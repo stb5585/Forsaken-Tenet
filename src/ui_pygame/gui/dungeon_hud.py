@@ -183,7 +183,7 @@ class DungeonHUD:
         rect = pygame.Rect(self.hud_x + 16, y_offset, self.hud_width - 32, 32)
         pygame.draw.rect(self.screen, (66, 42, 72), rect, border_radius=4)
         pygame.draw.rect(self.screen, (190, 118, 205), rect, 1, border_radius=4)
-        label = f"{effect.icon_label} {effect.label}"
+        label = effect.label
         surface = self.small_font.render(label, True, (247, 226, 245))
         self.screen.blit(surface, surface.get_rect(center=rect.center))
         return rect.bottom + 12

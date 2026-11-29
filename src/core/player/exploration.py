@@ -342,7 +342,7 @@ class PlayerExplorationMixin:
             cat_list = ["Stat"]
         else:
             cat_list = ["Health", "Mana", "Elixir", "Stat"]
-        if item.subtyp in cat_list or item.name == "Sanctuary Scroll":
+        if item.subtyp in cat_list or item.name in {"Sanctuary Scroll", "Water Bladder"}:
             return True
         return False
 

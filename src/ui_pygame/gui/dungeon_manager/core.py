@@ -99,6 +99,7 @@ class DungeonCoreMixin:
         self._render_error_logged = False
         self._cached_view = None  # pygame.Surface
         self._cached_frame = None  # pygame.Surface
+        self._cached_health_state = (player_char.health.current, player_char.health.max)
         self._touch_log_last_y: int | None = None
 
         # Load dungeon background for in-dungeon popups and character menu.
@@ -617,8 +618,17 @@ class DungeonCoreMixin:
         self.view_dirty = True
         self.ui_dirty = True
 
+    def _sync_health_render_state(self) -> None:
+        """Invalidate the cached danger cue when current or maximum HP changes."""
+        health = self.player_char.health
+        state = (health.current, health.max)
+        if state != self._cached_health_state:
+            self._cached_health_state = state
+            self._mark_view_dirty()
+
     def _refresh_cached_frame(self):
         """Ensure cached background reflects the current tile before popups/combat."""
+        self._sync_health_render_state()
         if self.view_dirty or self.ui_dirty or self._cached_view is None:
             self._render()
 

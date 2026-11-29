@@ -96,7 +96,9 @@ class AbilitySelectionMixin:
     def _combat_item_is_usable(item, *, support_only=False) -> bool:
         """Return whether an inventory item belongs in the combat item picker."""
         subtyp = getattr(item, "subtyp", "")
-        if subtyp in {"Health", "Mana", "Elixir", "Status"}:
+        if subtyp in {"Health", "Mana", "Elixir", "Status"} or (
+            getattr(item, "name", "") == "Water Bladder"
+        ):
             return True
         if support_only:
             return False

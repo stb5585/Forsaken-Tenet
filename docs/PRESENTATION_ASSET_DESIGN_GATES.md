@@ -56,8 +56,8 @@ Story-scene dialogue follows the same complete-passage wrapping rule as cards.
 Story scenes use a dark visual-novel composition rather than a cumulative
 transcript: the background remains visible, one beat occupies a lower dialogue
 box, and no more than three existing portraits are staged at once. Principal
-participants hold opposite sides, associated third participants use a smaller
-recessed position, and only the least-relevant slot changes when another speaker
+participants hold opposite sides, associated third participants use an inward
+position at the same portrait scale, and only the least-relevant slot changes when another speaker
 enters. Narration retains the staged scene without naming or picturing a
 narrator. Dialogue history provides access to earlier authored beats.
 
@@ -65,6 +65,10 @@ Player dialogue bodies are transparent full-figure cutouts mapped from the same
 canonical appearance ID as the character-creation face atlas. All 70 playable
 race, sex, and portrait-variant combinations are populated; character creation
 continues to use its existing face crops.
+Runtime dialogue framing crops the lower legs from tall player cutouts to match
+the NPC art's closer head-and-torso composition, preserving aspect ratio and
+reusing the scaled-surface cache. All three stage positions use the same size so
+entering an inward slot does not shrink the player. Original assets stay intact.
 The hero consumes one of the three staged-character slots and follows the same
 beat-relevance rotation as NPCs: it enters for authored player beats, can remain
 visible while relevant, and rotates out without special protection. Each mapped
@@ -437,3 +441,20 @@ Focused tests should cover:
   when new generated batches are integrated.
 - Enemy identity presentation for invisible reveal text, form-change notes, and
   construct bleed-flavor wording without changing the canonical effect name.
+
+## Combat Readability And Special Tiles
+
+Automatic combat uses the same pacing in Debug and ordinary play. At 60 FPS,
+enemy turns hold for 0.3 seconds before acting and 0.7 seconds after the result,
+with a 0.1-second post-turn handoff. These are presentation delays only; core
+readiness, action costs, and balance remain unchanged.
+
+The shared dungeon/combat HUD names the Anti-Magic Field without redundant
+initials. Future presentation work should improve visual and audio indications
+for special tiles, including an identifiable Anti-Magic field treatment and
+entry/exit cues. Preserve text-complete feedback and provide accessible cues
+that do not depend solely on color or sound.
+
+Storage Locker, Store Items, and Retrieve Items use the barracks interior.
+Solitary story choices select an action or internal decision without a spoken
+player-response beat; conversation choices continue to echo player speech.

@@ -147,7 +147,7 @@ class DummyCombatView:
 
 def test_combat_entry_and_turn_delay_constants():
     assert combat_manager.COMBAT_START_TRANSITION_FRAMES == 12
-    assert combat_manager.POST_TURN_DELAY_FRAMES == 1
+    assert combat_manager.POST_TURN_DELAY_FRAMES == 6
 
 
 class DummyLevelUpScreen:
@@ -2936,3 +2936,25 @@ def test_enemy_shapeshift_gets_one_same_turn_followup_action(monkeypatch):
     assert executed == [("Use Skill", "Shapeshift"), ("Use Skill", "Claw")]
     assert manager.combat_view.reload_calls == [enemy]
     assert player.health.current == 43
+
+
+def test_barghest_aftermath_requires_guardian_defeat():
+    from src.ui_pygame.gui.combat_manager.outcomes import CombatOutcomeMixin
+
+    calls = []
+    manager = SimpleNamespace(
+        game=SimpleNamespace(show_triangulus_threshold=lambda: calls.append(1))
+    )
+    for name, alive in [("Barghest", True), ("Wolf", False), ("Barghest", False)]:
+        CombatOutcomeMixin._show_barghest_aftermath(
+            manager, SimpleNamespace(name=name, is_alive=lambda: alive)
+        )
+    assert calls == [1]
+
+
+def test_water_bladder_appears_in_combat_item_picker():
+    from src.ui_pygame.gui.combat_manager.selection_abilities import AbilitySelectionMixin
+
+    bladder = items.WaterBladder()
+    assert AbilitySelectionMixin._combat_item_is_usable(bladder)
+    assert AbilitySelectionMixin._combat_item_is_usable(bladder, support_only=True)

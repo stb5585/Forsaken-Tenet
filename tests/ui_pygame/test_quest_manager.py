@@ -6,6 +6,8 @@ from __future__ import annotations
 from copy import deepcopy
 from types import SimpleNamespace
 
+import pytest
+
 from src.core import items as core_items
 from src.core import quest_progress
 from src.core.data.data_loader import get_quests
@@ -157,7 +159,7 @@ def test_sergeant_starts_with_uncertain_reports_not_holy_relics():
 
 
 def test_first_relic_report_turn_in_creates_holy_relics(monkeypatch):
-    player = _make_player(level=20)
+    player = _make_player(level=15)
     player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = _content_quest(
         "Sergeant", "Main", quest_progress.UNCERTAIN_REPORTS
     )
@@ -192,6 +194,9 @@ def test_first_relic_report_turn_in_creates_holy_relics(monkeypatch):
     assert [beat.speaker for beat in scenes[0][:5]] == ["Edrin", "You", "Edrin", "You", "Caedmon"]
     assert scenes[0][1].portrait_name == quest_manager.PLAYER_PORTRAIT_KEY
     assert scenes[0][3].portrait_name == quest_manager.PLAYER_PORTRAIT_KEY
+    assert scenes[0][3].text == (
+        "Her chalk marks led into the sealed chamber and stopped there. I couldn't find her."
+    )
     assert scenes[0][5].speaker == "Narrator"
     assert "ledgers" in scenes[0][5].text
     assert scene_kwargs[0]["background_image"] == "barracks.jpg"
@@ -928,3 +933,87 @@ def test_locket_return_keeps_liora_and_provisions_and_grants_one_locker_key(monk
     assert beef["Who"] == "Waitress" and beef["Collected"] == 7
     assert [call[0] for call in player.inventory_calls].count("Brass Key") == 1
     assert all("Where's the Beef?" not in group for group in manager._eligible_quests("Busboy")[1])
+
+
+def test_level_15_can_claim_barghest_credit_after_reporting_triangulus(monkeypatch):
+    player = _make_player(level=15)
+    player.main_story = {"opening_ledger_seen": True}
+    player.world_dict = {(18, 2, 1): BarghestBossRoom()}
+    player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = {"Turned In": True}
+    player.quest_dict["Main"][quest_progress.HOLY_RELICS] = {"Completed": False, "Turned In": False}
+    manager = _manager(
+        player,
+        quest_text_renderer=lambda _text: None,
+        quest_choice_renderer=lambda _prompt, _options: 1,
+    )
+    manager._offer_barghest_briefing = lambda: True
+    claimed = []
+
+    def turn_in(name, category):
+        quest = player.quest_dict[category][name]
+        assert quest["Completed"] is True
+        claimed.append((name, quest["Reward"], quest["Experience"]))
+        quest["Turned In"] = True
+
+    monkeypatch.setattr(manager, "_turn_in", turn_in)
+    assert manager.has_available_or_active_quest("Sergeant")
+    assert manager.check_and_offer("Sergeant") == (True, True)
+    assert player.quest_dict["Main"]["Cry Havoc!"]["Completed"]
+    assert manager.check_and_offer("Sergeant") == (True, True)
+    assert claimed == [("Cry Havoc!", [core_items.PowerRing], 500)]
+    manager.check_and_offer("Sergeant")
+    assert len(claimed) == 1
+
+
+@pytest.mark.parametrize(
+    ("giver", "name", "relic"),
+    [
+        ("Sergeant", "Ignis Equus", "Triangulus"),
+        ("Priest", "The Power of Elysia Compels You!", "Quadrata"),
+        ("Drunkard", "Hotter Than Hades", "Polaris"),
+    ],
+)
+def test_campaign_offers_follow_relics_at_level_one(giver, name, relic):
+    player = _make_player(level=1)
+    player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = {"Turned In": True}
+    manager = _manager(player)
+    mains, _sides = manager._eligible_quests(giver)
+    definition = next(group[name] for group in mains if name in group)
+    assert manager._can_offer_quest(name, definition, "Main") is False
+    player.special_inventory[relic] = [object()]
+    assert manager._can_offer_quest(name, definition, "Main") is True
+
+
+def test_side_and_progression_quests_keep_levels_but_accepted_quests_remain_visible():
+    player = _make_player(level=1)
+    manager = _manager(player)
+    mains, sides = manager._eligible_quests("Barkeep")
+    assert not any("The Butcher" in group for group in mains)
+    assert any("Rat Trap" in group for group in sides)
+    assert not any("Knock Back a Couple Brewskis" in group for group in sides)
+    player.quest_dict["Progression"] = {"The Butcher": {"Completed": True, "Turned In": False}}
+    mains, _sides = manager._eligible_quests("Barkeep")
+    assert any("The Butcher" in group for group in mains)
+
+
+@pytest.mark.parametrize(
+    ("giver", "name"),
+    [
+        ("Waitress", "A Bad Dream"),
+        ("Sergeant", "In the Day of Our Lord"),
+        ("Hooded Figure", "Dracarys"),
+    ],
+)
+def test_later_story_offers_follow_events_without_a_level_floor(giver, name):
+    player = _make_player(level=1)
+    manager = _manager(player)
+    mains, _sides = manager._eligible_quests(giver)
+    definition = next(group[name] for group in mains if name in group)
+    assert manager._can_offer_quest(name, definition, "Main") is False
+    if name == "A Bad Dream":
+        player.main_story = {"joffrey_departed": True}
+    elif name == "In the Day of Our Lord":
+        player.quest_dict["Main"]["A Bad Dream"] = {"Completed": True}
+    else:
+        player.special_inventory["Polaris"] = [core_items.Relic5()]
+    assert manager._can_offer_quest(name, definition, "Main") is True

@@ -994,3 +994,9 @@ def test_render_hud_full_flow(monkeypatch):
         "compass",
         "map",
     ]
+
+
+def test_anti_magic_warning_uses_full_label_without_initials(monkeypatch):
+    hud = _make_hud(monkeypatch).hud
+    hud._render_environmental_effects(SimpleNamespace(anti_magic_active=True), 100)
+    assert hud.small_font.render_calls == ["Anti-Magic Field"]

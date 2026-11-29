@@ -104,7 +104,7 @@ class InnManager(TownScreenBase):
                 StoryBeat("Uneasy Patron", "In here? My sister sleeps just upstairs."),
                 StoryBeat(
                     "Angry Patron",
-                    "Tomas is dead and Mira's gone. Give me a hammer. I'll see to it.",
+                    "Tomas is dead and Mira's gone. That thing should be destroyed. Give me a hammer. I'll see to it.",
                 ),
                 StoryBeat("Liora", "Gone where? If somebody's heard from Mira, I'd like to know."),
                 StoryBeat("Angry Patron", "I meant she hasn't come back."),
@@ -121,6 +121,15 @@ class InnManager(TownScreenBase):
                     "Oren slides Pell's bowl back within reach. Tavin clears an untouched cup beside you.",
                 ),
                 StoryBeat("Tavin", "When you picked it up, did it say anything?"),
+                StoryBeat(
+                    "Narrator",
+                    "You meet Tavin's eyes and leave the question unanswered. His hand stops on the cup.",
+                ),
+                StoryBeat("Tavin", "I—sorry. Only wondered. I'll bring you a clean cup."),
+                StoryBeat(
+                    "Oren",
+                    "Enough questions. Leave our guest alone. Sit down and get on with your suppers.",
+                ),
             )
         )
         story["first_relic_tavern_aftermath_seen"] = True
@@ -149,6 +158,11 @@ class InnManager(TownScreenBase):
                 ),
                 StoryBeat(
                     "Hooded Figure",
+                    "A moment. In the chamber where you found Triangulus, you were asked what "
+                    "would still be yours without title, bloodline, or other people's expectations.",
+                ),
+                StoryBeat(
+                    "Hooded Figure",
                     f"“{echo}”" if echo else "You answered the question at the altar.",
                 ),
             )
@@ -168,6 +182,31 @@ class InnManager(TownScreenBase):
                         "The tavern door opens behind you. The Figure waits for it to shut.",
                     ),
                     StoryBeat("Hooded Figure", "Does anyone in there know what you said?"),
+                    StoryBeat(
+                        player_name,
+                        "That's mine to tell. You still haven't said how you know.",
+                        PLAYER_PORTRAIT_KEY,
+                    ),
+                    StoryBeat(
+                        "Hooded Figure",
+                        "Then keep it yours. I meant to warn you: people will tell you what that "
+                        "answer makes you. You needn't let them decide who you are.",
+                    ),
+                    StoryBeat(player_name, "That includes you.", PLAYER_PORTRAIT_KEY),
+                    StoryBeat("Hooded Figure", "It does. Go on. I won't keep you."),
+                    StoryBeat(
+                        "Narrator",
+                        "The Figure steps aside. You leave the eaves and walk back into the street.",
+                    ),
+                )
+            )
+        else:
+            scene.show_dialogue(
+                (
+                    StoryBeat(
+                        "Narrator",
+                        "You keep walking. The Figure lets you go without another word.",
+                    ),
                 )
             )
         story["hooded_figure_triangulus_response_seen"] = True

@@ -434,16 +434,22 @@ class SoulGem(Misc):
 
 
 class WaterBladder(Misc):
-    """Reusable water container that counters magical thirst."""
+    """Ten-sip water container that heals and counters magical thirst."""
 
     def __init__(self, charges: int = 10):
         self.charges = max(0, int(charges))
         super().__init__(
             name="Water Bladder",
-            description=f"Carries ten restorative sips of water. Sips remaining: {self.charges}.",
+            description=self._sip_description(),
             value=400,
             rarity=0.8,
             subtyp="Tool",
+        )
+
+    def _sip_description(self) -> str:
+        return (
+            "Each sip restores 5% of maximum health and relieves magical thirst. "
+            f"Sips remaining: {self.charges}."
         )
 
     def use(self, user, target=None, tile=None) -> str:
@@ -454,7 +460,7 @@ class WaterBladder(Misc):
 
         self.charges -= 1
         message = afflictions.drink(user)
-        self.description = f"Carries restorative water. Sips remaining: {self.charges}."
+        self.description = self._sip_description()
         return message
 
 

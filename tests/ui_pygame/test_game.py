@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.core import items, main_story
+from src.core import items, main_story, opening_story
 from src.core.classes import class_rings
 from src.ui_pygame import game as pygame_game
 
@@ -117,8 +117,8 @@ def test_dungeon_story_scenes_use_clean_location_background(monkeypatch):
             self.kwargs = kwargs
             scenes.append(self)
 
-        def show_dialogue(self, _beats, **_kwargs):
-            return None
+        def show_dialogue(self, beats, **_kwargs):
+            self.beats = list(beats)
 
         def choose(self, _prompt, _options, **_kwargs):
             return 0
@@ -130,9 +130,13 @@ def test_dungeon_story_scenes_use_clean_location_background(monkeypatch):
 
     assert game.choose_triangulus_identity() == "ChosenName"
     game.show_triangulus_threshold()
+    game.show_triangulus_threshold()
+    assert game.player_char.main_story["opening_patrol_fate_seen"] is True
     game.show_relic_discovery("A relic waits in the stone.")
 
     assert len(scenes) == 3
+    assert scenes[1].beats[0].text == opening_story.PATROL_FATE_TEXT.split("\n\n")[0]
+    assert "dead end" in scenes[1].beats[0].text
     assert all(scene.kwargs["background_image"] == "dungeon.png" for scene in scenes)
     assert all("background_draw_func" not in scene.kwargs for scene in scenes)
 
