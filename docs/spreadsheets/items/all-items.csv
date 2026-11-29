@@ -212,7 +212,7 @@ Chiryu Koma,ChiryuKoma,Misc,Summon - Dilong,0,0.1,0,,,,,,0,,,,False,True,False,"
 Lockpick Kit,LockpickKit,Misc,Tool,1500,0.55,0,,,,,,0,,,,False,True,False,"A compact set of picks, tension wrenches, and shims required to use lockpicking skills. Durability: 3."
 Monocane,Monocane,Misc,Tool,2500,0.45,0,,,,,,0,,,,False,True,False,A potent medicinal powder that causes those affected by it to fall asleep. Required to cast Sleeping Powder.
 Smoke Bomb,SmokeBomb,Misc,Tool,750,0.65,0,,,,,,0,,,,False,True,False,A packed clay pellet that bursts into concealing smoke. Required and consumed by Smoke Screen.
-Water Bladder,WaterBladder,Misc,Tool,400,0.8,0,,,,,,0,,,,False,True,False,Carries ten restorative sips of water. Sips remaining: 10.
+Water Bladder,WaterBladder,Misc,Tool,400,0.8,0,,,,,,0,,,,False,True,False,Each sip restores 5% of maximum health and relieves magical thirst. Sips remaining: 10.
 Amatoxin,Amatoxin,Misc,Toxin,15000,0,0,,,,,,0,,,,False,False,False,Standard: Severe poison with a chance to enfeeble. Severe: Critical poison that can kill in five turns if not cured.
 Hemotoxin,Hemotoxin,Misc,Toxin,8000,0,0,,,,,,0,,,,False,False,False,Standard: Moderate poison with a chance to blind. Severe: Severe poison and hemorrhaging.
 Mild Toxin,MildToxin,Misc,Toxin,1000,0,0,,,,,,0,,,,False,False,False,Standard: Mild poison. Severe: Moderate poison.
