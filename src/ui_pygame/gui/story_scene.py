@@ -219,9 +219,9 @@ class StorySceneScreen(TownScreenBase):
         self.background_draw_func = background_draw_func
         self.player_char = player_char or getattr(presenter, "player", None)
         self.player_dialogue_art_manager = player_dialogue_art_manager or PlayerDialogueArtManager()
-        self._scaled_portraits = ScaledSurfaceCache[tuple[pygame.Surface, tuple[int, int], bool]](
-            8 * 1024**2
-        )
+        self._scaled_portraits = ScaledSurfaceCache[
+            tuple[pygame.Surface, tuple[int, int], tuple[int, int], bool]
+        ](8 * 1024**2)
         self.current_beat = StoryBeat("Narrator", "")
         self.transcript: list[StoryBeat] = []
         self._staged_portraits: dict[str, StagedPortrait] = {}
@@ -376,8 +376,8 @@ class StorySceneScreen(TownScreenBase):
             main_width,
             portrait_height,
         )
-        support_width = max(1, int(main_width * 0.72))
-        support_height = max(1, int(portrait_height * 0.78))
+        support_width = main_width
+        support_height = portrait_height
         support_top = portrait_bottom - support_height
         support_inset = max(8, int(main_width * 0.1))
         left_support = pygame.Rect(
@@ -421,21 +421,26 @@ class StorySceneScreen(TownScreenBase):
         *,
         active_speaker: str | None,
     ) -> None:
-        """Draw one full-figure portrait with speaker/listener emphasis."""
+        """Draw a portrait with consistent framing and speaker/listener emphasis."""
         portrait = self._portrait_surface(staged.portrait_name)
         if portrait is None:
             return
         source_width, source_height = portrait.get_size()
+        if staged.portrait_name == PLAYER_PORTRAIT_KEY:
+            # Player cutouts include the lower legs; NPC art is framed closer.
+            # Keep the head and torso at the same scale without changing assets.
+            source_height = min(source_height, max(1, int(source_width * 1.5)))
         scale = min(rect.width / max(1, source_width), rect.height / max(1, source_height))
         size = (
             max(1, int(source_width * scale)),
             max(1, int(source_height * scale)),
         )
         mirror = self._portrait_should_mirror(staged)
-        key = (portrait, size, mirror)
+        key = (portrait, (source_width, source_height), size, mirror)
         fitted = self._scaled_portraits.get(key)
         if fitted is None:
-            fitted = pygame.transform.smoothscale(portrait, size)
+            source = portrait.subsurface((0, 0, source_width, source_height))
+            fitted = pygame.transform.smoothscale(source, size)
             if mirror:
                 fitted = pygame.transform.flip(fitted, True, False)
             self._scaled_portraits[key] = fitted
@@ -725,10 +730,20 @@ class StorySceneScreen(TownScreenBase):
         *,
         speaker: str = "You",
         portrait_name: str | None = None,
-        record_selection: bool = True,
+        record_selection: bool | None = None,
         allow_cancel: bool = True,
     ) -> int | None:
-        """Draw the story context and open a guarded modal response menu."""
+        """Choose an action alone or speak a response during a conversation.
+
+        By default, only scenes with participants or prior spoken dialogue echo
+        the selection as player speech. Explicit record_selection overrides this.
+        """
+        if record_selection is None:
+            player_name = str(getattr(self.player_char, "name", "You"))
+            record_selection = bool(self.participants) or any(
+                beat.speaker not in {"Narrator", "You", player_name} and beat.portrait_name != ""
+                for beat in self.transcript
+            )
         choice_beat = StoryBeat(speaker, prompt, portrait_name)
         choice_transcript = [*self.transcript, choice_beat]
         self.draw_frame(choice_beat, transcript=choice_transcript, do_flip=True)

@@ -150,23 +150,32 @@ class QuestManager:
         level = self.player_char.player_level()
         main_list: list[dict[str, Any]] = []
         side_list: list[dict[str, Any]] = []
-        for lvl, q in data.get("Main", {}).items():
-            if level >= int(lvl):
-                main_list.append(q)
-        for lvl, q in data.get("Progression", {}).items():
-            if level >= int(lvl):
-                main_list.append(q)
-        for lvl, q in data.get("Side", {}).items():
-            if level >= int(lvl):
-                if (
-                    getattr(self.player_char, "main_story", {}).get("liora_reply")
-                    and "Where's the Beef?" in q
-                ):
-                    q = dict(q)
-                    beef = q.pop("Where's the Beef?")
-                    if giver == "Waitress":
-                        q["Where's the Beef?"] = {**beef, **quest_progress.CHURCH_PROVISIONS}
-                side_list.append(q)
+
+        def eligible_group(category: str, lvl: str, group: dict[str, Any]) -> dict[str, Any]:
+            accepted = self.player_char.quest_dict.get(category, {})
+            return {
+                name: definition
+                for name, definition in group.items()
+                if level >= int(lvl) or definition.get("Level Gated") is False or name in accepted
+            }
+
+        for category in ("Main", "Progression", "Side"):
+            for lvl, group in data.get(category, {}).items():
+                q = eligible_group(category, lvl, group)
+                if not q:
+                    continue
+                if category == "Side":
+                    if (
+                        getattr(self.player_char, "main_story", {}).get("liora_reply")
+                        and "Where's the Beef?" in q
+                    ):
+                        q = dict(q)
+                        beef = q.pop("Where's the Beef?")
+                        if giver == "Waitress":
+                            q["Where's the Beef?"] = {**beef, **quest_progress.CHURCH_PROVISIONS}
+                    side_list.append(q)
+                else:
+                    main_list.append(q)
         return main_list, side_list
 
     def _quest_category(self, giver: str, quest_name: str, fallback: str) -> str:
@@ -203,24 +212,8 @@ class QuestManager:
         return quest_progress.has_pending_conversation(self.player_char, npc_name)
 
     def _can_offer_quest(self, quest_name: str, q: dict[str, Any], typ: str) -> bool:
-        """Check if quest can be offered based on prerequisites."""
-        if not quest_progress.can_offer_authored_quest(self.player_char, quest_name):
-            return False
-        # Check if quest requires another quest to be turned in first
-        required_quest = q.get("Requires")
-        if required_quest:
-            # Look for the required quest in both Main and Side
-            for quest_type in quest_progress.AUTHORED_QUEST_CATEGORIES:
-                if required_quest in self.player_char.quest_dict.get(quest_type, {}):
-                    req_data = self.player_char.quest_dict[quest_type][required_quest]
-                    if not req_data.get("Turned In", False):
-                        return False
-                    # Required quest is turned in, can proceed
-                    return True
-            # Required quest not found in player's quest dict - cannot offer
-            return False
-        # No requirements, can offer
-        return True
+        """Use the shared authored prerequisites for a new quest offer."""
+        return quest_progress.can_offer_authored_quest(self.player_char, quest_name, q)
 
     def get_quest_status_summary(self) -> dict[str, Any]:
         """Return compact quest completion/turn-in counts for diagnostics."""
@@ -282,7 +275,7 @@ class QuestManager:
                 StoryBeat("Edrin", "Was Mira with him?"),
                 StoryBeat(
                     player_name,
-                    "I found her chalk marks past the door. That's as far as I could follow them.",
+                    "Her chalk marks led into the sealed chamber and stopped there. I couldn't find her.",
                     PLAYER_PORTRAIT_KEY,
                 ),
                 StoryBeat("Caedmon", "I'll leave her name on the board."),

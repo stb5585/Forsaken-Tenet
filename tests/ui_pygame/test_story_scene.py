@@ -633,3 +633,58 @@ def test_each_speaker_appends_to_the_same_transcript(monkeypatch):
 
     assert [len(draw["transcript"]) for draw in draws] == [1, 2]
     assert draws[-1]["transcript"] == list(beats)
+
+
+def test_solitary_choice_does_not_echo_as_player_dialogue(monkeypatch):
+    monkeypatch.setattr(
+        story_scene.StorySceneScreen,
+        "_load_background",
+        lambda self: setattr(self, "background", None),
+    )
+
+    class FakeChoicePopup:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def show(self, **_kwargs):
+            return 0
+
+    monkeypatch.setattr(story_scene, "StoryChoicePopup", FakeChoicePopup)
+    scene = story_scene.StorySceneScreen(_presenter(), "An empty chamber")
+    scene.transcript = [story_scene.StoryBeat("Narrator", "An altar waits.")]
+    scene.draw_frame = lambda *_args, **_kwargs: None
+    spoken = []
+    scene.show_dialogue = lambda beats: spoken.extend(beats)
+    assert scene.choose("What remains yours?", ["My name"]) == 0
+    assert spoken == []
+
+
+def test_player_full_body_art_matches_npc_dialogue_framing_and_reuses_cache(monkeypatch):
+    monkeypatch.setattr(
+        story_scene.StorySceneScreen,
+        "_load_background",
+        lambda self: setattr(self, "background", None),
+    )
+    player_art = pygame.Surface((200, 420), pygame.SRCALPHA)
+    npc_art = pygame.Surface((200, 300), pygame.SRCALPHA)
+    scene = story_scene.StorySceneScreen(_presenter(), "Comparable portrait scale")
+    scene._portrait_surface = lambda name: (
+        player_art if name == story_scene.PLAYER_PORTRAIT_KEY else npc_art
+    )
+    scene._portrait_should_mirror = lambda _staged: False
+    portraits = []
+    scene.screen = SimpleNamespace(
+        blit=lambda surface, _destination: (
+            portraits.append(surface.get_size()) if surface.get_height() > 8 else None
+        )
+    )
+    hero = story_scene.StagedPortrait("Hero", story_scene.PLAYER_PORTRAIT_KEY, "left_support")
+    npc = story_scene.StagedPortrait("Soldier", "Soldier", "right")
+    _title, _dialogue, slots = scene._layout()
+    assert slots["left_support"].size == slots["right"].size
+    scene._draw_staged_portrait(hero, slots["left_support"], active_speaker="Hero")
+    scene._draw_staged_portrait(npc, slots["right"], active_speaker="Soldier")
+    scene._draw_staged_portrait(hero, slots["left_support"], active_speaker="Hero")
+    assert portraits[0] == portraits[1] == portraits[2]
+    assert player_art.get_size() == (200, 420)
+    assert scene.scaled_cache_stats()["hits"] == 1

@@ -303,3 +303,22 @@ class TestItemConsumables:
         unknown = TestGameState.create_player(class_name="Warrior", race_name="Human")
         unknown.equipment["Ring"] = items.ClassRing()
         assert unknown.equipment["Ring"].get_description(unknown) == ring.description
+
+
+def test_water_bladder_heals_each_sip_caps_health_and_stops_when_empty():
+    player = TestGameState.create_player(health=(100, 93))
+    bladder = items.WaterBladder(charges=2)
+    player.inventory[bladder.name] = [bladder]
+    assert player.usable_item(bladder)
+
+    bladder.use(player)
+    assert player.health.current == 98
+    assert bladder.charges == 1
+    assert "Sips remaining: 1" in bladder.description
+    bladder.use(player)
+    assert player.health.current == 100
+    assert bladder.charges == 0
+    player.health.current = 50
+    assert "empty" in bladder.use(player)
+    assert player.health.current == 50
+    assert player.inventory[bladder.name] == [bladder]

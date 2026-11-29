@@ -3305,3 +3305,59 @@ def test_last_dungeon_manager_branches_cover_quit_paths_and_render_bookkeeping(m
     manager.ui_dirty = True
     manager._cached_view = DummySurface((640, 480))
     manager._render()
+
+
+def test_health_changes_refresh_danger_cue_without_navigation_input(monkeypatch):
+    manager, _presenter, player, game = _make_manager(monkeypatch)
+    player.world_dict[(player.location_x, player.location_y, player.location_z)] = DummyTile()
+    game.debug_mode = False
+    player.health.current = 10
+    player.health.max = 30
+    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
+    manager._suppress_navigation_input = lambda *_args, **_kwargs: None
+    manager.add_message = lambda _message: None
+    manager._check_random_cry = lambda: None
+    danger_frames = []
+
+    def render_frame():
+        danger_frames.append(player.health.current / player.health.max <= 0.25)
+        manager._cached_view = "cached"
+        manager.view_dirty = False
+        manager.ui_dirty = False
+
+    manager._render = render_frame
+    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: [])
+    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
+    ticks = []
+
+    def tick(_fps):
+        ticks.append(True)
+        if len(ticks) == 1:
+            player.health.max = 50  # A level-up crosses the critical ratio at unchanged HP.
+        elif len(ticks) == 3:
+            player.health.current = 20  # Recovery clears the cue without movement too.
+        elif len(ticks) == 4:
+            player.to_town()
+
+    monkeypatch.setattr(
+        "src.ui_pygame.gui.dungeon_manager.pygame.time.Clock",
+        lambda: SimpleNamespace(tick=tick),
+    )
+
+    assert manager.explore_dungeon() is True
+    assert danger_frames == [False, True, False]
+
+
+def test_popup_background_refreshes_after_maximum_health_changes(monkeypatch):
+    manager, _presenter, player, _game = _make_manager(monkeypatch)
+    manager.view_dirty = False
+    manager.ui_dirty = False
+    manager._cached_view = "cached"
+    renders = []
+    manager._render = lambda: renders.append((manager.view_dirty, manager.ui_dirty))
+
+    manager._refresh_cached_frame()
+    assert renders == []
+    player.health.max *= 3
+    manager._refresh_cached_frame()
+    assert renders == [(True, True)]

@@ -1002,10 +1002,12 @@ class PygameGame:
 
     def show_triangulus_threshold(self) -> None:
         """Present Tomas, Mira, and the prior-explorer fragment in the story UI."""
+        story = main_story.ensure_state(self.player_char)
+        if story["opening_patrol_fate_seen"]:
+            return
         scene = StorySceneScreen(
             self.presenter,
             "The Sealed Threshold",
-            participants=("Tomas Reed", "Mira Venn"),
             background_image="dungeon.png",
             player_char=self.player_char,
         )
@@ -1014,8 +1016,9 @@ class PygameGame:
                 StoryBeat(
                     "Narrator",
                     "Beneath fallen stone lies Tomas Reed, identified by his patrol clasp. "
-                    "Mira Venn is not here. Her chalk route marks continue beyond Tomas, cross "
-                    "the threshold, and end without a body or a clear return path.",
+                    "Mira Venn is not here. Her chalk route marks lead beyond Tomas into the "
+                    "sealed chamber and stop there. The chamber is a dead end, and Mira is "
+                    "nowhere to be found.",
                     portrait_name="",
                 ),
                 StoryBeat(
@@ -1027,6 +1030,7 @@ class PygameGame:
                 ),
             )
         )
+        opening_story.record_triangulus_threshold(story)
 
     def show_relic_discovery(self, message: str) -> None:
         """Present a relic discovery without falling back to a generic event popup."""

@@ -349,10 +349,11 @@ Existing placement, keys, quest rewards, and access rules remain unchanged.
 
 1. Witnesses give incompatible descriptions of the same Barghest because its
    form changes with expectation and fear.
-2. The hero reaches evidence left by the prior explorer. The fragment treats a
-   name, role, or class as proof of identity, foreshadowing a later crisis.
+2. The hero reaches evidence left by the prior explorer. The fragment
+   treats a name, role, or class as proof of identity, foreshadowing a later crisis.
 3. The Barghest encounter turns the chapter's uncertainty into a concrete
-   confrontation.
+   confrontation. Immediately after victory, The Sealed Threshold reveals
+   Tomas's fate, Mira's missing trail, and the Weathered Note once. Interacting with the Triangulus altar does not trigger or replay that scene. Its identity selection is a solitary decision and does not produce spoken player dialogue.
 4. Triangulus responds to mind, body, and remembered choice.
 5. Relic discovery clarifies that the old patrol accounts described one
    repeating structure rather than unrelated rooms.
@@ -923,7 +924,9 @@ A difficult boss, large reward, floor gate, or memorable joke is not sufficient
 by itself. The accepted quest roles are:
 
 - **Main:** advances the campaign's causal story route. Main quests use explicit
-  story-state prerequisites; level remains a secondary eligibility check.
+  story-state prerequisites; the campaign spine unlocks from story milestones
+  without a minimum character level. The runtime eligibility table lives in
+  `QUEST_STORY_INTEGRATION_DESIGN.md`.
 - **Progression:** owns a mechanically required gate without claiming narrative
   causality. This is an approved third authored category, but its runtime,
   presentation, save, and test migration remains implementation work.
@@ -955,7 +958,7 @@ new quest identifiers. Individual relic chapters use story-state milestones and
 existing associated quests. Polaris is a staged milestone inside the aggregate
 quest rather than a new dedicated quest.
 
-`A Bad Dream` retains its current level and rewards but requires completion of
+`A Bad Dream` retains its rewards and requires completion of
 Joffrey's four living scenes and the preceding relic states. It reveals that
 Domingo killed Joffrey after Vesperion's distorted evidence drew him onto the
 fatal route. `In the Day of Our Lord` unlocks only after `A Bad Dream` is

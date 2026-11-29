@@ -301,8 +301,37 @@ def ensure_uncertain_reports_quest(player) -> dict[str, Any]:
     return quest
 
 
-def can_offer_authored_quest(player, quest_name: str) -> bool:
-    """Apply story-state prerequisites not expressible as a turned-in quest."""
+def can_offer_authored_quest(
+    player, quest_name: str, definition: dict[str, Any] | None = None
+) -> bool:
+    """Apply authored quest, relic, and story prerequisites independently of level."""
+    if definition is None:
+        from src.core.data.data_loader import get_quests
+
+        definition = next(
+            (
+                group[quest_name]
+                for giver in get_quests().values()
+                for category in AUTHORED_QUEST_CATEGORIES
+                for group in giver.get(category, {}).values()
+                if quest_name in group
+            ),
+            {},
+        )
+    required_quest = definition.get("Requires")
+    if required_quest and not any(
+        getattr(player, "quest_dict", {}).get(category, {}).get(required_quest, {}).get("Turned In")
+        for category in AUTHORED_QUEST_CATEGORIES
+    ):
+        return False
+    required_relic = definition.get("Requires Relic")
+    if required_relic:
+        holy = getattr(player, "quest_dict", {}).get("Main", {}).get(HOLY_RELICS, {})
+        if not (
+            required_relic in getattr(player, "special_inventory", {})
+            or holy.get(f"{required_relic} Recovered")
+        ):
+            return False
     if quest_name == "A Bad Dream":
         return bool(main_story.ensure_state(player)["joffrey_departed"])
     if quest_name == "In the Day of Our Lord":
@@ -315,7 +344,7 @@ def can_offer_authored_quest(player, quest_name: str) -> bool:
     if quest_name != "Cry Havoc!":
         return True
     uncertain = ensure_quest_categories(player)["Main"].get(UNCERTAIN_REPORTS)
-    if not isinstance(uncertain, dict) or uncertain.get("Turned In"):
+    if not isinstance(uncertain, dict):
         return False
     ensure_story = getattr(player, "ensure_main_story_state", None)
     story = ensure_story() if callable(ensure_story) else main_story.ensure_state(player)
@@ -354,7 +383,6 @@ def collect_relic(
     if floor == 1:
         if triangulus_answer not in opening_story.TRIANGULUS_IDENTITY_ANSWERS:
             return RelicCollectionResult(False, relic=relic)
-        threshold_revealed = opening_story.record_triangulus_threshold(story)
         opening_story.record_triangulus_answer(story, triangulus_answer)
 
     player.modify_inventory(relic, rare=True, quest=True)

@@ -24,8 +24,10 @@ class InventoryPopupMenu(BasePopupMenu):
 
     def _is_combat_usable(self, item) -> bool:
         subtyp = getattr(item, "subtyp", None)
-        return subtyp in ("Health", "Mana", "Elixir", "Status") or (
-            subtyp == "Scroll" and getattr(item, "name", "") != "Sanctuary Scroll"
+        return (
+            getattr(item, "name", "") == "Water Bladder"
+            or subtyp in ("Health", "Mana", "Elixir", "Status")
+            or (subtyp == "Scroll" and getattr(item, "name", "") != "Sanctuary Scroll")
         )
 
     def _current_mode(self) -> str:
@@ -176,10 +178,10 @@ class InventoryPopupMenu(BasePopupMenu):
 
         # Check if item is usable (consumable) - check subtyp, not category
         item_subtyp = getattr(obj, "subtyp", None)
-        if (
-            item_subtyp in ("Health", "Mana", "Elixir", "Stat")
-            or getattr(obj, "name", "") == "Sanctuary Scroll"
-        ):
+        if item_subtyp in ("Health", "Mana", "Elixir", "Stat") or getattr(obj, "name", "") in {
+            "Sanctuary Scroll",
+            "Water Bladder",
+        }:
             actions.append("Use")
 
         actions.extend(["Drop", "Cancel"])

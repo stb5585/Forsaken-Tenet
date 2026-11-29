@@ -588,6 +588,8 @@ class CombatOutcomeMixin:
             if outcome.level_up:
                 self.level_up_screen.show_level_up(player_char, self.game)
 
+            self._show_barghest_aftermath(enemy)
+
             self.combat_view.reset_combat_log()
             self._combat_background = None
             self._last_combat_timeline = ()
@@ -607,6 +609,14 @@ class CombatOutcomeMixin:
         self.combat_view.reset_combat_log()
         self._combat_background = None
         return True
+
+    def _show_barghest_aftermath(self, enemy) -> None:
+        """Reveal the sealed threshold after defeating its guardian."""
+        if enemy.name != "Barghest" or enemy.is_alive():
+            return
+        show_threshold = getattr(self.game, "show_triangulus_threshold", None)
+        if callable(show_threshold):
+            show_threshold()
 
     @staticmethod
     def _bounty_progress_snapshot(player_char, encounter, enemy) -> dict[str, tuple[int, int]]:

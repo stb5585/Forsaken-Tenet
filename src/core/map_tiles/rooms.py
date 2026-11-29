@@ -1,6 +1,6 @@
 """Chest, door, quest, and event-room tiles."""
 
-from .. import enemies, items, opening_story, quest_progress
+from .. import enemies, items, quest_progress
 from .bosses import BossRoom
 from .paths import CavePath, MapTile, SpecialTile, Wall
 from .rules import chalice_altar_visible, relic_discovery_text
@@ -342,16 +342,7 @@ class RelicRoom(SpecialTile):
         if not self.read:
             floor = game.player_char.location_z
             answer = None
-            story = game.player_char.ensure_main_story_state()
             if floor == 1:
-                if not story.get("opening_patrol_fate_seen"):
-                    show_threshold = getattr(game, "show_triangulus_threshold", None)
-                    if callable(show_threshold):
-                        show_threshold()
-                    else:
-                        game.special_event(
-                            "Triangulus Threshold", message=opening_story.PATROL_FATE_TEXT
-                        )
                 choose_answer = getattr(game, "choose_triangulus_identity", None)
                 if not callable(choose_answer):
                     return "The relic waits for an answer you have not yet given.\n"

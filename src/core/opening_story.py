@@ -48,8 +48,8 @@ FIRST_DESCENT_TEXT = (
 
 PATROL_FATE_TEXT = (
     "Beneath fallen stone lies Tomas Reed, identified by his patrol clasp. Mira Venn is "
-    "not here. Her chalk route marks continue beyond Tomas, cross the threshold, and end "
-    "without a body or a clear return path.\n\n"
+    "not here. Her chalk route marks lead beyond Tomas into the sealed chamber and stop "
+    "there. The chamber is a dead end, and Mira is nowhere to be found.\n\n"
     "A weathered note waits beside the threshold:\n\n"
     '"I wrote my name beside every turn so the dark could not take it. At the seventh mark, '
     "the letters were mine but the hand was not. A name is proof only while someone still "

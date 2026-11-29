@@ -6,6 +6,8 @@ from __future__ import annotations
 from copy import deepcopy
 from types import SimpleNamespace
 
+import pytest
+
 from src.core import items, opening_story, quest_progress
 from src.core.data.data_loader import get_quests
 from tests.test_framework import TestGameState
@@ -31,7 +33,7 @@ def test_progression_category_migrates_the_butcher_atomically():
     }
 
 
-def test_cry_havoc_requires_active_opening_report_and_reviewed_ledger():
+def test_cry_havoc_requires_reviewed_ledger_and_remains_available_after_report():
     player = TestGameState.create_player(level=20)
     quest_progress.ensure_uncertain_reports_quest(player)
 
@@ -39,7 +41,7 @@ def test_cry_havoc_requires_active_opening_report_and_reviewed_ledger():
     opening_story.record_ledger_review(player.ensure_main_story_state())
     assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is True
     player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS]["Turned In"] = True
-    assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is False
+    assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is True
 
 
 def test_first_descent_story_text_is_returned_once():
@@ -64,12 +66,12 @@ def test_triangulus_collection_requires_answer_and_updates_story_once():
 
     assert rejected.collected is False
     assert result.collected is True
-    assert result.threshold_revealed is True
+    assert result.threshold_revealed is False
     assert "Triangulus" in player.special_inventory
     assert player.health.current == player.health.max
     assert player.mana.current == player.mana.max
-    assert player.main_story["opening_patrol_fate_seen"] is True
-    assert player.main_story["acolyte_triangulus_fragment_seen"] is True
+    assert player.main_story["opening_patrol_fate_seen"] is False
+    assert player.main_story["acolyte_triangulus_fragment_seen"] is False
     assert player.main_story["triangulus_identity_answer"] == "ChosenName"
     assert player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS]["Stage"] == (
         "report_first_relic"
@@ -296,3 +298,28 @@ def test_late_act_two_boss_rooms_follow_their_quest_milestones():
     quest_progress.collect_relic(player, 5)
     assert player.quest_dict["Main"]["The Holy Relics"]["Polaris Recovered"]
     assert not dragon.story_blocker(player)
+
+
+@pytest.mark.parametrize(
+    ("name", "relic"),
+    [
+        ("Ignis Equus", "Triangulus"),
+        ("The Power of Elysia Compels You!", "Quadrata"),
+        ("Hotter Than Hades", "Polaris"),
+    ],
+)
+def test_campaign_relic_prerequisites_are_shared_with_core(name, relic):
+    player = TestGameState.create_player(level=100)
+    quest_progress.ensure_uncertain_reports_quest(player)["Turned In"] = True
+    assert quest_progress.can_offer_authored_quest(player, name) is False
+    player.special_inventory[relic] = [object()]
+    assert quest_progress.can_offer_authored_quest(player, name) is True
+
+
+def test_ignis_equus_waits_for_the_first_relic_report():
+    player = TestGameState.create_player()
+    player.special_inventory["Triangulus"] = [items.Relic1()]
+    quest = quest_progress.ensure_uncertain_reports_quest(player)
+    assert quest_progress.can_offer_authored_quest(player, "Ignis Equus") is False
+    quest["Turned In"] = True
+    assert quest_progress.can_offer_authored_quest(player, "Ignis Equus") is True

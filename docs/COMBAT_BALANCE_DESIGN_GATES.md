@@ -220,6 +220,27 @@ spec changes them; numeric tuning remains separately gated.
   mitigation rules, UI/log text, simulator impact, and regression coverage.
 - Unlockable races, unlockable classes, level caps, and difficulty tiers.
 
+### Ability-Specific Turn Recovery — Planned Improvement
+
+Review powerful abilities for an explicit recovery cost that delays the user's
+next readiness opportunity. Choosing a heavier action should be able to trade
+power for turn frequency under the shipped Speed-based scheduler. This is a
+future balance slice; no ability costs or Speed values change in this fix.
+
+Prefer an action-specific readiness cost over changing the actor's Speed stat:
+Speed also contributes to evasion, and a recovery penalty should affect when the
+actor acts again without implicitly changing contact odds. Standard actions
+currently cost 100 readiness units, divided by current bounded tempo. A future
+spec must name the affected immutable ability slugs and define each cost,
+including charge start/release, cancellation, failure, item, reaction, summon,
+and forced-action behavior. Delays must be core-owned and reflected in timeline
+previews, combat logs, and player-facing descriptions.
+
+Preserve the encounter-start median, tempo bounds, and two-consecutive-turn
+protection. Validate costs with deterministic scheduler and simulator tests,
+then compare seed-1337 class and encounter reports before shipping numeric
+changes. UI animation pauses remain independent of gameplay readiness.
+
 ### Architecture Expansions
 
 - Multi-enemy combat has an implemented development pilot. Its post-refactor

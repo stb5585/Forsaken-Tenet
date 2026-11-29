@@ -417,18 +417,7 @@ class DungeonInteractionMixin:
         relic = quest_progress.relic_for_floor(z)
         if relic is not None:
             answer = None
-            story = self.player_char.ensure_main_story_state()
             if z == 1:
-                if not story.get("opening_patrol_fate_seen"):
-                    show_threshold = getattr(self.game, "show_triangulus_threshold", None)
-                    if callable(show_threshold):
-                        show_threshold()
-                    elif self.game is not None:
-                        self.game.special_event(
-                            "Triangulus Threshold", message=opening_story.PATROL_FATE_TEXT
-                        )
-                    else:
-                        self.add_message(opening_story.PATROL_FATE_TEXT)
                 choose_answer = getattr(self.game, "choose_triangulus_identity", None)
                 if callable(choose_answer):
                     answer = choose_answer()

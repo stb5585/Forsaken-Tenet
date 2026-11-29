@@ -400,8 +400,8 @@ def test_manage_storage_store_and_retrieve(monkeypatch):
     content_values = iter([0, 1, 0, 1])
 
     class FakeLocationMenuScreen:
-        def __init__(self, _presenter, _title):
-            pass
+        def __init__(self, _presenter, _title, **kwargs):
+            assert kwargs["background_image"] == "barracks.jpg"
 
         def set_location_portrait(self, _npc_name):
             return None
@@ -475,3 +475,37 @@ def test_relic_reports_remember_the_order_and_deliver_once(monkeypatch):
         story = barracks.main_story.normalize_state(story)
     assert story["route_order"] == "SignOut"
     assert len(scenes) == len(set(scenes)) == 3
+
+
+def test_south_gate_rescue_identifies_sella_and_explains_the_key(monkeypatch):
+    scenes = []
+
+    class Scene:
+        def __init__(self, _presenter, title, **_kwargs):
+            self.title = title
+            self.beats = []
+            scenes.append(self)
+
+        def show_dialogue(self, beats):
+            self.beats.extend(beats)
+
+        def choose(self, _prompt, options, **_kwargs):
+            assert "bearers can follow" in options[1]
+            return 1
+
+    monkeypatch.setattr(barracks, "StorySceneScreen", Scene)
+    manager = object.__new__(barracks.BarracksManager)
+    manager.presenter = object()
+    manager.player_char = SimpleNamespace(special_inventory={})
+    story = main_story.default_state()
+    manager._review_relic_routes(story)
+    text = " ".join(beat.text for beat in scenes[0].beats)
+    assert "patrol partner, Sella" in text
+    assert "no word of Mira" in text
+    assert "locked the south gate" in text
+    assert "unlock the gate for the bearers" in text
+    assert story["route_order"] == "Exception"
+    manager.player_char.special_inventory["Quadrata"] = []
+    manager._review_relic_routes(story)
+    assert any("Sella's home safe" in beat.text for beat in scenes[1].beats)
+    assert story["quadrata_report_seen"] is True

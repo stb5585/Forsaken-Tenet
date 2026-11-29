@@ -559,6 +559,9 @@ class DungeonExplorationMixin:
             ):
                 self.ui_dirty = True
 
+            # Health can change in a modal, including max HP gained on level-up.
+            self._sync_health_render_state()
+
             # Only redraw when something changed.
             if self.view_dirty or self.ui_dirty or self._cached_view is None:
                 frame_started = perf_counter()
@@ -863,6 +866,7 @@ class DungeonExplorationMixin:
 
     def _render(self):
         """Render the complete dungeon view."""
+        self._sync_health_render_state()
         # Ensure we have a cached view surface for the current resolution.
         screen = self.presenter.screen
         if self._cached_view is None or self._cached_view.get_size() != screen.get_size():

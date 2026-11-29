@@ -1834,3 +1834,24 @@ def test_second_popup_menus_pass_covers_remaining_helper_branches(monkeypatch):
     equip_sel.draw_details(player)
     equip_sel.selected_index = 2
     equip_sel.draw_details(player)
+
+
+def test_water_bladder_inventory_menu_offers_use(monkeypatch):
+    _patch_visuals(monkeypatch)
+    popup = popup_menus.InventoryPopupMenu(_make_presenter(), _make_parent())
+    player = _make_player()
+    bladder = items.WaterBladder()
+    menus = []
+
+    class ActionPopup:
+        def __init__(self, *_args, **kwargs):
+            menus.append(kwargs["options"])
+            self.draw_background = lambda _surface: None
+
+        def show(self, *_args, **_kwargs):
+            return None
+
+    monkeypatch.setattr(popup_menus.inventory, "SelectionPopup", ActionPopup)
+    popup.on_select(player, (bladder.name, bladder, 1))
+    assert menus == [["Use", "Drop", "Cancel"]]
+    assert popup._is_combat_usable(bladder)

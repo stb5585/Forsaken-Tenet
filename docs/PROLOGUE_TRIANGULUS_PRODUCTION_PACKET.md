@@ -45,7 +45,7 @@ separate approved specification.
 | Section | Entry state | Required result | Exit state |
 | --- | --- | --- | --- |
 | Prologue — The Lantern At The Edge | A newly created hero has completed character creation and the existing intro is ready to play. | Record why the hero came to Silvana, introduce the central town circle in motion, witness an incomplete patrol return, and offer `Uncertain Reports`. | The hero can accept or defer the first investigation and enter the ordinary town loop. |
-| Chapter 1 — Names In The Ledger | `Uncertain Reports` is active. Level-1 routes and the separate Minotaur gate retain current state. | Show that the dungeon consumes named people, establish Joffrey as a living route-mapper, and reveal that contradictions repeat. Preserve the Minotaur as the independent Progression gate to level 2. | The Barghest report becomes the strongest surviving lead and `Cry Havoc!` becomes available under its existing level requirement; Minotaur state does not control that handoff. |
+| Chapter 1 — Names In The Ledger | `Uncertain Reports` is active. Level-1 routes and the separate Minotaur gate retain current state. | Show that the dungeon consumes named people, establish Joffrey as a living route-mapper, and reveal that contradictions repeat. Preserve the Minotaur as the independent Progression gate to level 2. | The Barghest report becomes the strongest surviving lead and `Cry Havoc!` becomes available after the ledger review, without a minimum character level; Minotaur state does not control that handoff. |
 | Chapter 2 — The Shape Of Proof | `Cry Havoc!` is active and the Barghest route is reachable. | Defeat the Barghest, discover the first unnamed Acolyte trace, answer Triangulus, recover the relic, and report it. | `Uncertain Reports` is turned in, `The Holy Relics` is created, and Silvana knows only that a possible six-part pattern exists. |
 
 ## Information Boundary
@@ -76,7 +76,7 @@ yet known.
 | C3 | Chapter 1 | Level 1 routes | Hero; Timmy or the Rookie when their optional quests are active | Existing exploration and quest interactions. | Optional rescue and burial outcomes gain multi-character reactions but never gate the main route. |
 | C4 | Chapter 1 | Tavern or barracks | Joffrey, Caedmon, Liora, hero | Short mandatory scene on next eligible town return. | Joffrey compares the hero's observations with his own maps; Liora challenges the normalization of repeated risk; complete Joffrey's route-review scene. |
 | C5 | Chapter 1 | Minotaur route at `(3, 2, 1)` | Hero, Minotaur | Existing boss interaction and combat; timing is independent of the Main route. | The Butcher remains the sole Progression gate to the level-2 stair at `(3, 0, 1)`, not a relic custodian or prerequisite for the Barghest. Mechanics and rewards remain unchanged. |
-| C6 | Chapter 1 | Barracks | Edrin, Joffrey, Caedmon, hero | Accept or defer the assignment. | Caedmon identifies the Barghest account as the one lead that survives every rewrite. `Cry Havoc!` becomes available when its level requirement is also met. |
+| C6 | Chapter 1 | Barracks | Edrin, Joffrey, Caedmon, hero | Accept or defer the assignment. | Caedmon identifies the Barghest account as the one lead that survives every rewrite. `Cry Havoc!` becomes available after the ledger review, regardless of character level. |
 | C7 | Chapter 2 | Barghest route at `(18, 2, 1)` | Hero, Barghest | Existing boss interaction and combat. | Witness descriptions are reconciled as different forms of the same creature. The Barghest remains a later occupant, not a Guardian. |
 | C8 | Chapter 2 | Sealed-chamber threshold | Hero | Inspect or continue; the patrol discovery and fragment must be presented before relic interaction. | Confirm Tomas Reed's death, preserve Mira Venn as missing, and recover the first unnamed prior-explorer fragment without using the title Acolyte. |
 | C9 | Chapter 2 | Relic room at `(19, 0, 1)` | Hero, Triangulus response | Choose one of four identity lenses. | Record Chosen Name, Deeds, Memory, or Next Choice; recover Triangulus; advance `Uncertain Reports` to report-back. |
@@ -307,7 +307,7 @@ and is not a prerequisite for `Cry Havoc!`, the Barghest, or Triangulus.
 
 ### C6 — Barghest Lead
 
-When the existing quest and level prerequisites are met, the barracks offer opens on Joffrey's bestiary.
+When the opening investigation is accepted and the ledgers are reviewed, the barracks offer opens on Joffrey's bestiary.
 
 - **Narrator** “Joffrey props the bestiary open so Edrin can see the drawing.”
 - **Joffrey** “The hound on this page. Does it look familiar?”
@@ -333,8 +333,9 @@ as an appointed custodian and does not administer a deliberate trial.
 
 After the Barghest is defeated and before Triangulus can be collected, the hero
 finds Tomas Reed beneath fallen stone, identifiable by his patrol clasp. Mira
-Venn is not present. Her chalk route marks continue beyond Tomas, cross the
-threshold, and end without a body or a clear return path. This confirms Tomas's
+Venn is not present. Her chalk route marks lead beyond Tomas into the sealed
+chamber and stop there. The chamber is a dead end, and Mira is nowhere to be
+found. No stairs or unexplored passage are implied. This confirms Tomas's
 death while preserving Mira as missing; neither the Barghest nor the relic is
 presented as a complete explanation for her disappearance.
 
@@ -386,7 +387,7 @@ Turning in `Uncertain Reports` creates `The Holy Relics`. The hero reports the p
 - **Edrin** “Tomas?”
 - **Hero** “I found him under the stone. He was dead.”
 - **Edrin** “Was Mira with him?”
-- **Hero** “I found her chalk marks past the door. That's as far as I could follow them.”
+- **Hero** “Her chalk marks led into the sealed chamber and stopped there. I couldn't find her.”
 - **Caedmon** “I'll leave her name on the board.”
 Caedmon takes three ledgers down from the shelf. Each has a sketch in the margin.
 - **Caedmon** “Three different patrols drew these. Joffrey, lay the relic here.”
@@ -403,7 +404,7 @@ On the next tavern visit, a rumor that Mira is gone reaches Liora. The hero can 
 A stool scrapes as you come in. Someone at the bar makes room for you and half the bench leans closer.
 - **Excited Patron** “Six of them, is it? Let's see the one you brought up.”
 - **Uneasy Patron** “In here? My sister sleeps just upstairs.”
-- **Angry Patron** “Tomas is dead and Mira's gone. Give me a hammer. I'll see to it.”
+- **Angry Patron** “Tomas is dead and Mira's gone. That thing should be destroyed. Give me a hammer. I'll see to it.”
 - **Liora** “Gone where? If somebody's heard from Mira, I'd like to know.”
 - **Angry Patron** “I meant she hasn't come back.”
 - **Oren** “Then say that. And you can leave my hammer where it is.”
@@ -411,14 +412,45 @@ A stool scrapes as you come in. Someone at the bar makes room for you and half t
 - **Pell** “Anybody mind if I finish my supper before you get the hammer out?”
 Oren slides Pell's bowl back within reach. Tavin clears an untouched cup beside you.
 - **Tavin** “When you picked it up, did it say anything?”
+- **Narrator** “You meet Tavin's eyes and leave the question unanswered. His hand stops on the cup.”
+- **Tavin** “I—sorry. Only wondered. I'll bring you a clean cup.”
+- **Oren** “Enough questions. Leave our guest alone. Sit down and get on with your suppers.”
 
 ### C12 — Hooded Figure Response
 
-On the first exit after C11, a voice under the eaves repeats the exact answer the hero gave at the altar. Use the same wording as the C9 choice. For a save without a recorded answer the Figure says, “You answered the question at the altar.”
+On the first exit after C11, the Figure calls for the hero's attention under
+the eaves and recalls Triangulus's question about what remains without title,
+bloodline, or other people's expectations. Only then repeat the exact C9 answer.
+For a save without a recorded answer, say, “You answered the question at the
+altar.” This provides context without inventing a migrated choice.
 
-Walking on or dismissing the prompt ends the encounter immediately. If the hero asks “Who told you that?”, the tavern door opens. The Figure waits for it to shut before asking, “Does anyone in there know what you said?” End there. The Figure respects the hero’s privacy in a way that can feel like an attempt to isolate them. The scene leaves their source and allegiance unexplained.
+Walking on or dismissing the prompt receives a brief departure beat and ends
+the encounter. If the hero asks “Who told you that?”, the tavern door opens.
+The Figure waits for it to shut before asking, “Does anyone in there know what
+you said?” The exchange continues:
 
+- **Hero** “That's mine to tell. You still haven't said how you know.”
+- **Hooded Figure** “Then keep it yours. I meant to warn you: people will tell you what that answer makes you. You needn't let them decide who you are.”
+- **Hero** “That includes you.”
+- **Hooded Figure** “It does. Go on. I won't keep you.”
+- **Narrator** “The Figure steps aside. You leave the eaves and walk back into the street.”
+
+The source of the Figure's knowledge and their allegiance remain unexplained,
+but the player establishes a boundary and the exchange reaches a clear ending.
 Both paths consume the one-time encounter and lead directly back to town.
+
+### Later Barracks Follow-Up — The South Gate Key
+
+The injured guard is Sella, the soldier's partner from a new patrol that morning;
+she is a separate person from the still-missing Mira. She twisted her knee and
+waits on the first landing of the south stair. The soldier locked the south gate
+to keep creatures out and returned for help; the key is needed to reach her.
+Caedmon sends two bearers with a litter in every choice. The player advises
+whether the soldier travels with them, goes ahead to Sella, or records the key
+holder and rescue destination before departure. Preserve the existing `Escort`,
+`Exception`, and `SignOut` values and the later Quadrata report, which confirms
+Sella returned safely and the key was brought back. This scene grants no key
+item and neither resolves Mira's disappearance nor opens a new route.
 
 ## Quest Mapping
 
@@ -426,7 +458,7 @@ Both paths consume the one-time encounter and lead directly back to town.
 | --- | --- | --- | --- |
 | `Uncertain Reports` | Main | Rewrite offer/help/report copy; retain staged implementation and reward. | Offered after P2/P3; first relic advances it; turn-in creates `The Holy Relics`. |
 | `The Butcher` | Progression | Preserve target, rewards, level, and sole level-2 gate; correct its framing and category. | Independent of the Barghest/Triangulus Main route. Runtime category migration must occur atomically with the approved Progression work. |
-| `Cry Havoc!` | Main | Preserve target, reward, level, and combat; revise Barghest framing. | Requires active `Uncertain Reports`, the completed ledger scene, and current level eligibility. It is independent of Minotaur state. |
+| `Cry Havoc!` | Main | Preserve target, rewards, and combat; use story milestones instead of a level gate. | Requires accepted `Uncertain Reports` and the completed ledger scene; remains claimable after report-back. It is independent of Minotaur state. |
 | `The Holy Relics` | Main | No split. Preserve aggregate six-relic contract. | Created only when `Uncertain Reports` is turned in after Triangulus. |
 | `Bring Him Home` | Side | Preserve optional rescue and rewards; add town acknowledgement. | Never gates Main progression. |
 | `Rookie Mistake` | Side | Preserve death/body recovery mechanics and rewards; rewrite blame and add ledger reaction. | Never gates Main progression. |
@@ -445,8 +477,8 @@ Both paths consume the one-time encounter and lead directly back to town.
 | Rookie body | `(8, 8, 1)` | Preserve body recovery, combat, inventory, drop, and burial behavior. |
 | Minotaur room | `(3, 2, 1)` | Preserve encounter; revise narrative framing only. |
 | Locked door | `(11, 18, 1)` | Preserve existing key and door behavior; no new story lock. |
-| Barghest room | `(18, 2, 1)` | Preserve encounter; revise presentation and prerequisite. |
-| Relic room | `(19, 0, 1)` | C8 fragment trigger and C9 Triangulus choice/discovery. |
+| Barghest room | `(18, 2, 1)` | Preserve encounter; trigger C8 once after victory. |
+| Relic room | `(19, 0, 1)` | C9 Triangulus choice/discovery; no C8 replay. |
 
 ### Verified Runtime Anchors
 
@@ -463,8 +495,8 @@ coordinate used by this packet:
 | `(19, 0, 1)` | GID 32 / `RelicRoom` | The level-indexed relic interaction grants `Relic1`/Triangulus and performs the existing full restoration. |
 
 C8 is not a new threshold tile. Its patrol fate and fragment presentation must
-run once from the existing approach/interact flow before the first successful
-C9 interaction with the `RelicRoom` at `(19, 0, 1)`.
+run once after Barghest victory, before the first successful C9 interaction
+with the `RelicRoom` at `(19, 0, 1)`. The relic interaction does not trigger C8.
 
 ### Verified Runtime Constraints
 
@@ -477,7 +509,7 @@ C9 interaction with the `RelicRoom` at `(19, 0, 1)`.
 - `Cry Havoc!` currently lives at `Sergeant/Main/20` with no `Requires`
   field. Pygame eligibility currently checks only level plus a single
   prerequisite that must already be turned in. The opening slice must add a
-  shared story-state eligibility predicate for active `Uncertain Reports` and
+  shared story-state eligibility predicate for accepted `Uncertain Reports` and
   `opening_ledger_seen`. It must not encode `Requires: Uncertain Reports`,
   because that would delay `Cry Havoc!` until after Triangulus is recovered
   and reported.
@@ -685,9 +717,9 @@ decisions and events but must not become the sole owner of story rules.
 - `Uncertain Reports` is offered after P2 and can be deferred safely.
 - `The Butcher` retains target, rewards, experience, coordinates, and sole
   level-2 access behavior while moving to Progression.
-- `Cry Havoc!` cannot appear before its story prerequisites and existing level
-  requirement, does not depend on Minotaur defeat, and retains target, reward,
-  and combat.
+- `Cry Havoc!` cannot appear before its story prerequisites, does not depend
+  on character level or Minotaur defeat, and retains target, reward, and combat.
+  Prior Barghest victory remains creditable after Triangulus report-back.
 - Tomas's death, Mira's missing status, and the unnamed fragment always appear
   before first Triangulus collection.
 - Triangulus cannot be duplicated by reload or repeated interaction.

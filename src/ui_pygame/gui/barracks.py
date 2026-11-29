@@ -280,25 +280,31 @@ class BarracksManager(TownScreenBase):
                     ),
                     StoryBeat(
                         "Soldier",
-                        "My partner twisted her knee. I left her at the landing. I need the key back.",
+                        "My patrol partner, Sella, twisted her knee on the south stair. "
+                        "I left her on the first landing and came back for help.",
                     ),
                     StoryBeat(
                         "Caedmon",
-                        "Last night I sent two people down for a man who'd already come home. Nobody saw him come in.",
+                        "Sella went out with this morning's patrol. We still have no word of Mira.",
                     ),
-                    StoryBeat("Soldier", "She'll be trying those steps on her own by now."),
+                    StoryBeat(
+                        "Soldier",
+                        "I locked the south gate behind me to keep the creatures out. "
+                        "I need the key to get back to Sella before she tries the stairs alone.",
+                    ),
                     StoryBeat(
                         "Caedmon",
-                        "I'm sending a litter either way. What would you do about the key?",
+                        "I'm sending two bearers with a litter. The key opens their way in, "
+                        "but I need to know who has it. How would you arrange this?",
                     ),
                 )
             )
             choice = scene.choose(
                 "What do you suggest?",
                 [
-                    "Have him guide the litter crew down.",
-                    "Give him the key. She knows his voice.",
-                    "Write down who takes it. They sign it back in.",
+                    "Send him down with the litter crew.",
+                    "Let him go ahead to Sella. The bearers can follow.",
+                    "Record who takes the key and where the crew is going.",
                 ],
                 allow_cancel=False,
             )
@@ -308,9 +314,12 @@ class BarracksManager(TownScreenBase):
                     StoryBeat(
                         "Caedmon",
                         (
-                            "Get two bearers. You know the landing, so you lead.",
-                            "Here. Stay with her when the bearers reach you.",
-                            "Pencil's by your elbow. Put the landing beside your name.",
+                            "Take the key and fetch two bearers. Lead them to Sella, "
+                            "then bring her and the key back here.",
+                            "Take the key and unlock the gate for the bearers. "
+                            "Stay with Sella until they reach you.",
+                            "Sign for the key and write down the first landing. "
+                            "Then lead the bearers there. Sign it back in when Sella is safe.",
                         )[choice],
                     ),
                 )
@@ -333,7 +342,7 @@ class BarracksManager(TownScreenBase):
                             "SignOut": "Someone saw the landing beside my name and sent a blanket down after us.",
                         }[order],
                     ),
-                    StoryBeat("Caedmon", "She's home. There's the key on its hook."),
+                    StoryBeat("Caedmon", "Sella's home safe. There's the key on its hook."),
                     StoryBeat(
                         "Soldier",
                         "Can we move that hook? You have to stand on his desk to reach it.",
@@ -812,7 +821,9 @@ class BarracksManager(TownScreenBase):
         if self.player_char.storage:
             storage_options.insert(1, "Retrieve Items")
 
-        storage_screen = LocationMenuScreen(self.presenter, "Storage Locker")
+        storage_screen = LocationMenuScreen(
+            self.presenter, "Storage Locker", background_image="barracks.jpg"
+        )
 
         while True:
             choice = storage_screen.navigate(
@@ -848,7 +859,9 @@ class BarracksManager(TownScreenBase):
 
         from .confirmation_popup import QuantityPopup
 
-        store_screen = LocationMenuScreen(self.presenter, "Store Items")
+        store_screen = LocationMenuScreen(
+            self.presenter, "Store Items", background_image="barracks.jpg"
+        )
 
         while True:
             # Build item list
@@ -911,7 +924,9 @@ class BarracksManager(TownScreenBase):
 
         from .confirmation_popup import QuantityPopup
 
-        storage_screen = LocationMenuScreen(self.presenter, "Retrieve Items")
+        storage_screen = LocationMenuScreen(
+            self.presenter, "Retrieve Items", background_image="barracks.jpg"
+        )
 
         while True:
             # Build storage list

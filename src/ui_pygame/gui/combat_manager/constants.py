@@ -37,8 +37,8 @@ VESPERION_FALSE_FINAL_ENEMY_TURNS = 3
 # Hold the opening combat frame briefly so encounters have a readable handoff.
 COMBAT_START_TRANSITION_FRAMES = 12
 # Keep automatic turns legible without making rapid enemies feel sluggish.
-ENEMY_PRE_ACTION_HOLD_FRAMES = 6
-ENEMY_RESULT_HOLD_FRAMES = 10
-POST_TURN_DELAY_FRAMES = 1
+ENEMY_PRE_ACTION_HOLD_FRAMES = 18
+ENEMY_RESULT_HOLD_FRAMES = 42
+POST_TURN_DELAY_FRAMES = 6
 DEFEAT_PAUSE_MS = 250
 FLEE_PAUSE_MS = 200

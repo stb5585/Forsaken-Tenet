@@ -57,6 +57,7 @@
     "Main": {
       "35": {
         "A Bad Dream": {
+          "Level Gated": false,
           "Who": "Waitress",
           "Type": "Locate",
           "What": "Joffrey",
@@ -149,6 +150,8 @@
       },
       "65": {
         "Hotter Than Hades": {
+          "Level Gated": false,
+          "Requires Relic": "Polaris",
           "Who": "Drunkard",
           "Type": "Defeat",
           "What": "Cerberus",
@@ -219,6 +222,7 @@
       },
       "60": {
         "Dracarys": {
+          "Level Gated": false,
           "Who": "Hooded Figure",
           "Type": "Defeat",
           "What": "Red Dragon",
@@ -368,6 +372,8 @@
     "Main": {
       "45": {
         "The Power of Elysia Compels You!": {
+          "Level Gated": false,
+          "Requires Relic": "Quadrata",
           "Who": "Priest",
           "Type": "Defeat",
           "What": "Wendigo",
@@ -406,6 +412,7 @@
     "Main": {
       "1": {
         "Uncertain Reports": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Story",
           "What": "First Relic Report",
@@ -435,6 +442,7 @@
       },
       "20": {
         "Cry Havoc!": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Defeat",
           "What": "Barghest",
@@ -451,6 +459,7 @@
       },
       "21": {
         "The Holy Relics": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Collect",
           "What": "Relics",
@@ -476,6 +485,9 @@
       },
       "35": {
         "Ignis Equus": {
+          "Level Gated": false,
+          "Requires Relic": "Triangulus",
+          "Requires": "Uncertain Reports",
           "Who": "Sergeant",
           "Type": "Defeat",
           "What": "Nightmare",
@@ -508,6 +520,7 @@
       },
       "60": {
         "In the Day of Our Lord": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Defeat",
           "What": "Domingo",

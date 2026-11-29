@@ -75,6 +75,11 @@ simulator baseline rather than being bundled into the architecture change.
 
 Owner reference: [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md).
 
+Follow-up: review powerful abilities for action-specific recovery costs that
+delay the next readiness opportunity. The planned improvement and required
+balance evidence are recorded in that owner document; current action costs and
+Speed/contact formulas remain unchanged.
+
 ### 3. Visibility, Reveal, And Targetability
 
 State: `Approved`

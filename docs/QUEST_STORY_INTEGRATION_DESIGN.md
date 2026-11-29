@@ -57,40 +57,68 @@ under `Main` to one accepted role:
 | `Hotter Than Hades` | Main | Chapter 7 Infinitas route. |
 
 `Main` is reserved for causal story progression. Every Main quest uses
-explicit story-state prerequisites; character level is only a secondary
-eligibility check. `Progression` is a distinct authored category for required
+explicit story-state prerequisites; the campaign spine now has no minimum
+character level. Its existing level buckets are pacing references only. `Progression` is a distinct authored category for required
 mechanical gates that do not advance the central narrative. `Side` remains
 the runtime category for optional supporting content and may receive chapter
 role metadata. `Bounty` remains outside the authored campaign route.
 
-The current runtime still assumes `Main`, `Side`, and `Bounty`.
-`Progression` therefore remains an accepted implementation contract until the
-loader, player state, advancement helpers, Pygame quest surfaces, serializers,
-normalization, and regressions are migrated together. Content must not move
-`The Butcher` or `Immovable Object` in isolation.
+The runtime supports `Main`, `Progression`, `Side`, and `Bounty`. `The Butcher`
+is already authored under Progression; `Immovable Object` remains in its legacy
+Main bucket. Completing the remaining category audit is separate from this
+story-eligibility change.
 
-`The Butcher` joins `Immovable Object` in Progression. The Minotaur remains the
-unavoidable guard before the only stair from level 1 to level 2, but defeating
-it does not cause access to the level-1 Barghest, Triangulus, or first-relic
-report. Its target, level, rewards, coordinates, combat, and gate remain
-unchanged.
+The Minotaur remains the unavoidable guard before the only stair from level 1
+to level 2, but defeating it does not cause access to the level-1 Barghest,
+Triangulus, or first-relic report. Its target, level, rewards, coordinates,
+combat, and gate remain unchanged.
 
 Static verification confirms that `Cry Havoc!` currently has no `Requires`
 field and Pygame's generic prerequisite path accepts only a quest that has
 already been turned in. The opening implementation must therefore use shared
-story-state eligibility for active `Uncertain Reports` plus the completed
-ledger scene. Adding `Requires: Uncertain Reports` would be incorrect because
+story-state eligibility for accepted `Uncertain Reports` plus the completed
+ledger scene. Reporting Triangulus does not close an unclaimed Barghest
+contract. Adding `Requires: Uncertain Reports` would be incorrect because
 it would delay the Barghest lead until after Triangulus report-back.
 
 `The Holy Relics` remains the aggregate six-relic quest. Polaris is represented
 as one of its staged milestones, and `Dracarys` unlocks only after that
 milestone. No separate Polaris quest is required.
 
-`A Bad Dream` retains its current level and rewards but is unavailable until
+`A Bad Dream` retains its rewards but is unavailable until
 Joffrey's four living scenes and the preceding relic states are complete.
 Domingo kills Joffrey after Vesperion's distorted evidence draws him onto the
 fatal route. `In the Day of Our Lord` unlocks only after `A Bad Dream` is
 completed.
+
+## Story-Driven Eligibility — Runtime Contract
+
+Campaign definitions declare `"Level Gated": false`; their existing numeric
+buckets remain recommended pacing levels and do not suppress offers, hints,
+completion checks, or turn-ins. Unmarked definitions retain their level gate.
+Accepted quests remain visible even below their authored bucket, including
+completed quests awaiting rewards. Existing saves need no reset or migration:
+offer eligibility reads the current catalog, while saved progress is retained.
+
+| Main quest | Required story milestone |
+| --- | --- |
+| `Uncertain Reports` | Opening investigation offer; available from the start. |
+| `Cry Havoc!` | Accepted `Uncertain Reports` and reviewed opening ledgers. Remains claimable after the investigation is turned in; existing Barghest kill/room evidence receives credit. |
+| `The Holy Relics` | `Uncertain Reports` turned in; existing automatic creation remains. |
+| `Ignis Equus` | First relic report turned in and Triangulus recovered. |
+| `The Power of Elysia Compels You!` | Quadrata recovered. |
+| `A Bad Dream` | Joffrey has departed after his living scenes and prior relic reports. |
+| `In the Day of Our Lord` | `A Bad Dream` completed. |
+| `Dracarys` | Polaris recovered, including the aggregate quest's persisted milestone. |
+| `Hotter Than Hades` | Polaris recovered, opening the final relic leg. |
+
+`Requires` continues to mean a turned-in quest; `Requires Relic` names a
+recovered relic. Shared core eligibility owns these rules and the special
+story-state checks. High character level cannot bypass a missing milestone.
+The Barghest requires no Minotaur victory. Side quests and mechanical
+Progression quests retain their authored level requirements, rewards, and
+world gates; `Immovable Object` still uses its current bucket despite its
+legacy Main storage category. This change does not recategorize quests.
 
 ## Accepted Side-Quest Audit
 
@@ -325,8 +353,9 @@ relic count reflects the actual saved inventory.
 
 - A new game offers `Uncertain Reports`, not `The Holy Relics`, at level 1.
 - `Uncertain Reports` contains no six-relic, Vesperion, or Voluntas spoiler.
-- `Cry Havoc!` remains the Barghest quest and keeps its existing level, target,
-  reward, and completion behavior.
+- `Cry Havoc!` remains the Barghest quest and keeps its target and rewards.
+  A level-15 early kill can be credited after the first relic report, without
+  waiting for level 20 or defeating the boss again.
 - Finding Triangulus marks `Uncertain Reports` ready to report without naming
   late-game identities.
 - Turning in `Uncertain Reports` creates active `The Holy Relics`.

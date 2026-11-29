@@ -95,14 +95,31 @@ def test_first_relic_aftermath_and_hooded_echo_are_one_time(monkeypatch, answer,
     assert scenes[-1].beats[0].speaker == "Narrator"
     spoken = scenes[-1].beats
     expected = opening_story.TRIANGULUS_ANSWER_TEXT.get(answer)
-    assert spoken[1].text == (
+    assert "Triangulus" in spoken[1].text
+    assert "title, bloodline" in spoken[1].text
+    assert spoken[2].text == (
         f"“{expected}”" if expected else "You answered the question at the altar."
     )
     if choice == 0:
-        assert spoken[2].portrait_name == inn.PLAYER_PORTRAIT_KEY
-        assert spoken[-1].speaker == "Hooded Figure"
+        assert spoken[3].portrait_name == inn.PLAYER_PORTRAIT_KEY
+        assert any(beat.text == "That includes you." for beat in spoken)
+        assert spoken[-2].speaker == "Hooded Figure"
+        assert "I won't keep you" in spoken[-2].text
+        assert spoken[-1].speaker == "Narrator"
+        assert "steps aside" in spoken[-1].text
     else:
-        assert len(spoken) == 2
+        assert len(spoken) == 4
+        assert "keep walking" in spoken[-1].text
+    aftermath = scenes[0].beats
+    tavin_question = next(
+        i for i, beat in enumerate(aftermath) if "did it say anything" in beat.text
+    )
+    assert aftermath[tavin_question + 1].speaker == "Narrator"
+    assert "unanswered" in aftermath[tavin_question + 1].text
+    assert aftermath[tavin_question + 2].speaker == "Tavin"
+    assert "sorry" in aftermath[tavin_question + 2].text
+    assert aftermath[-1].speaker == "Oren"
+    assert "Leave our guest alone" in aftermath[-1].text
 
 
 def _make_presenter():
