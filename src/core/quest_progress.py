@@ -6,10 +6,11 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from . import items, main_story, opening_story
+from . import items, main_story, opening_story, quest_access, town_services
 
 UNCERTAIN_REPORTS = "Uncertain Reports"
 HOLY_RELICS = "The Holy Relics"
+FOLLOW_UP_EXPLORATION_STEPS = 20
 RELIC_NAMES = (
     "Triangulus",
     "Quadrata",
@@ -123,6 +124,7 @@ def recover_joffrey(player, tile):
 
 def record_location(player, position: tuple[int, int, int]) -> str:
     """Record arrival at a location for active data-driven locate quests."""
+    quest_access.refresh_access(player)
     normalized_position = tuple(position)
 
     def matches(quest_data: dict[str, Any]) -> bool:
@@ -217,12 +219,43 @@ def record_collection(player, item) -> str:
     return "\n".join(messages) + ("\n" if messages else "")
 
 
+def refresh_collection_contracts(player) -> None:
+    """Migrate the old Iron Ledger scrap objective without discarding earned rewards."""
+    from .data.data_loader import get_quests
+
+    quest = ensure_quest_categories(player)["Side"].get("The Iron Ledger")
+    if not quest or quest.get("Turned In"):
+        return
+    scrap = items.ScrapMetal()
+    if not _collection_target_matches(quest.get("What"), scrap):
+        return
+    if quest.get("Completed"):
+        # The old delivery was already earned. Settle it as proof of salvage,
+        # leaving the metal available for the guard instead of charging twice.
+        quest["Consume Items"] = False
+        quest["Help Text"] = (
+            "Report your completed salvage account to Mara; keep the metal for the guard."
+        )
+        quest["End Text"] = (
+            "Your salvage account is complete. Keep the metal for the guard; the payment is yours."
+        )
+        return
+    definition = get_quests()["Mara Vale"]["Side"]["35"]["The Iron Ledger"]
+    for key in ("What", "Total", "Start Text", "End Text", "Help Text", "Requires Access"):
+        quest[key] = deepcopy(definition[key])
+    quest.pop("Consume Items", None)
+    # Scrap progress cannot become credit for a different material. Held acorns
+    # are durable evidence and are counted immediately by the normal synchronizer.
+    quest["Collected"] = 0
+
+
 def sync_collection_progress(player) -> None:
     """Reconcile active collection quests with items already in inventory.
 
     This repairs progress from saves created before ordinary enemy loot notified
     the quest system, and prevents a display count from exceeding its target.
     """
+    refresh_collection_contracts(player)
     for category in AUTHORED_QUEST_CATEGORIES:
         for quest_data in ensure_quest_categories(player)[category].values():
             if (
@@ -301,10 +334,31 @@ def ensure_uncertain_reports_quest(player) -> dict[str, Any]:
     return quest
 
 
+def has_reached_dungeon_floor(player, floor: int) -> bool:
+    """Use current or persisted exploration evidence, never character level."""
+    if floor <= 0:
+        return True
+    current = int(getattr(player, "location_z", 0) or 0)
+    if floor <= current <= 6:
+        return True
+    holy = getattr(player, "quest_dict", {}).get("Main", {}).get(HOLY_RELICS, {})
+    if any(
+        index >= floor
+        and (name in getattr(player, "special_inventory", {}) or holy.get(f"{name} Recovered"))
+        for index, name in enumerate(RELIC_NAMES, start=1)
+    ):
+        return True
+    return any(
+        floor <= position[2] <= 6
+        and (getattr(tile, "visited", False) or getattr(tile, "defeated", False))
+        for position, tile in (getattr(player, "world_dict", {}) or {}).items()
+    )
+
+
 def can_offer_authored_quest(
     player, quest_name: str, definition: dict[str, Any] | None = None
 ) -> bool:
-    """Apply authored quest, relic, and story prerequisites independently of level."""
+    """Apply service-opening, access, relic, and story prerequisites to offers."""
     if definition is None:
         from src.core.data.data_loader import get_quests
 
@@ -318,6 +372,84 @@ def can_offer_authored_quest(
             ),
             {},
         )
+    if definition.get("Continuation Only"):
+        existing = getattr(player, "quest_dict", {}).get("Side", {}).get(quest_name, {})
+        return bool(
+            existing
+            and existing.get("Who") == definition.get("Who")
+            and not existing.get("Turned In")
+        )
+    if any(
+        quest_name in getattr(player, "quest_dict", {}).get(category, {})
+        for category in AUTHORED_QUEST_CATEGORIES
+    ):
+        return True
+    if not follow_up_is_ready(player, definition):
+        return False
+    # The wedding provisions can change purpose only if already accepted.
+    # Do not let an old availability cache create a new late-story food quest.
+    story = main_story.ensure_state(player)
+    if quest_name == "Where's the Beef?" and (
+        story.get("joffrey_found")
+        or story.get("liora_reply")
+        or getattr(player, "quest_dict", {}).get("Main", {}).get("A Bad Dream", {}).get("Turned In")
+    ):
+        return False
+    if not town_services.quest_giver_is_available(player, definition.get("Who", "")):
+        return False
+    # Recheck the authored access milestone before a cached offer. Milestones
+    # are durable, but a corrected catalog must not retain an old premature offer.
+    access = definition.get("Requires Access")
+    if access:
+        milestones = quest_access.refresh_access(player)
+        objective_proven = definition.get("Type") == "Collect" and milestones.get(
+            quest_access.objective_milestone(definition.get("What", ""))
+        )
+        if not milestones.get(access) and not objective_proven:
+            return False
+    story = main_story.ensure_state(player)
+    offer_key = f"offer:{definition.get('Who', '')}:{quest_name}"
+    if definition.get("Requires Access") and story["quest_access_milestones"].get(offer_key):
+        return True
+    eligible = _meets_authored_quest_requirements(player, quest_name, definition)
+    if eligible and definition.get("Requires Access"):
+        main_story.ensure_state(player)["quest_access_milestones"][offer_key] = True
+    return eligible
+
+
+def follow_up_is_ready(player, definition: dict[str, Any]) -> bool:
+    """Wait for exploration after the required quest's reward claim, when recorded."""
+    required = definition.get("Requires")
+    if not required:
+        return True
+    steps = int(getattr(player, "gameplay_stats", {}).get("steps_taken", 0) or 0)
+    for category in AUTHORED_QUEST_CATEGORIES:
+        quest = getattr(player, "quest_dict", {}).get(category, {}).get(required, {})
+        if quest.get("Turned In"):
+            # Older saves lack turn-in timing. Do not invent an exploration debt.
+            return steps >= int(quest.get("Follow-up Available After Steps", 0) or 0)
+    return True  # The ordinary prerequisite check handles an unclaimed requirement.
+
+
+def _meets_authored_quest_requirements(player, quest_name: str, definition: dict[str, Any]) -> bool:
+    """Evaluate current prerequisites before permanently unlocking an offer."""
+    floor = definition.get("Requires Dungeon Floor")
+    if floor is not None and not has_reached_dungeon_floor(player, int(floor)):
+        return False
+    story_flag = definition.get("Requires Story Flag")
+    if story_flag and not getattr(player, "main_story", {}).get(story_flag):
+        return False
+    required_ability = definition.get("Requires Ability")
+    if required_ability:
+        from .abilities.catalog import ensure_catalog_ability_identity
+
+        learned_ids = set()
+        for book in getattr(player, "spellbook", {}).values():
+            for ability in book.values():
+                ensure_catalog_ability_identity(ability)
+                learned_ids.add(getattr(ability, "ability_id", None))
+        if required_ability not in learned_ids:
+            return False
     required_quest = definition.get("Requires")
     if required_quest and not any(
         getattr(player, "quest_dict", {}).get(category, {}).get(required_quest, {}).get("Turned In")
@@ -528,13 +660,20 @@ def sync_relic_story_progress(player) -> str:
 
 
 def handle_quest_turn_in(player, quest_name: str) -> None:
-    """Apply story quest side effects after a quest is turned in."""
-    if quest_name == UNCERTAIN_REPORTS:
-        ensure_holy_relics_quest(player)
+    """Record a durable exploration gap before offers unlocked by this reward claim."""
+    steps = int(getattr(player, "gameplay_stats", {}).get("steps_taken", 0) or 0)
+    for category in AUTHORED_QUEST_CATEGORIES:
+        quest = ensure_quest_categories(player)[category].get(quest_name)
+        if quest and quest.get("Turned In"):
+            quest.setdefault("Follow-up Available After Steps", steps + FOLLOW_UP_EXPLORATION_STEPS)
+            break
+    # Follow-up contracts, including The Holy Relics, are offered by their giver
+    # after the gap. Previously accepted contracts remain accepted.
 
 
 def migrate_relic_story_quests(player) -> None:
     """Replace old immediate Holy Relics quest state with the staged chain."""
+    refresh_collection_contracts(player)
     quest_dict = ensure_quest_categories(player)
     main_quests = quest_dict["Main"]
     progression_quests = quest_dict["Progression"]

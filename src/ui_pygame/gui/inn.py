@@ -5,7 +5,7 @@ Implements the core tavern logic from town.py adapted for Pygame presenter.
 
 import random
 
-from src.core import main_story, opening_story
+from src.core import main_story, opening_story, quest_access, quest_progress
 from src.core.town import (
     MAX_ACTIVE_BOUNTIES,
     PATRON_DIALOGUES,
@@ -17,6 +17,7 @@ from .confirmation_popup import ConfirmationPopup
 from .level_up import LevelUpScreen
 from .location_menu import LocationMenuScreen
 from .story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StorySceneScreen
+from .tavern_patrons import TavernPatronScreen
 from .town_base import TownScreenBase
 
 
@@ -51,6 +52,7 @@ class InnManager(TownScreenBase):
             background_image="tavern.jpg",
         )
         self._popup_background_draw_func = lambda: inn_screen.draw_frame(do_flip=False)
+        self._joffrey_on_patrol = None
         self._show_first_relic_aftermath()
         self._show_joffrey_departure()
         self._show_late_relic_scene()
@@ -449,6 +451,20 @@ class InnManager(TownScreenBase):
                     "Pell sat with me this morning. Didn't say much. That helped.",
                 )
             )
+        if patron == "Busboy":
+            story = main_story.ensure_state(self.player_char)
+            if story["joffrey_found"]:
+                combined_pool.append(
+                    "Liora asked for a quiet table. I'll keep the other patrons away."
+                )
+            elif story["joffrey_departed"]:
+                combined_pool.append(
+                    "Scout Joffrey went after a missing patrol. Liora keeps looking at the door."
+                )
+            else:
+                combined_pool.append(
+                    "Scout Joffrey comes and goes on patrol. Liora saves him a place when he's here."
+                )
         dialogues = PATRON_DIALOGUES.get(patron)
         player_level = self.player_char.player_level()
         if dialogues:
@@ -484,27 +500,43 @@ class InnManager(TownScreenBase):
         # Pell is present in the arrival scene, so he remains available from
         # the player's first deliberate tavern visit onward.
         options.append("Pell")
-        if self.player_char.player_level() >= 10:
+        tavin = (
+            "Tavin’s notes"
+            if getattr(self.player_char, "main_story", {}).get("closing_tavern_seen")
+            else "Tavin"
+        )
+        if tavin not in options:
+            options.append(tavin)
+        if (
+            quest_progress.has_reached_dungeon_floor(self.player_char, 1)
+            or main_story.ensure_state(self.player_char)["joffrey_departed"]
+        ):
             gone = main_story.ensure_state(self.player_char)[
                 "joffrey_departed"
             ] or "A Bad Dream" in self.player_char.quest_dict.get("Main", {})
-            options.append("Duty Soldier" if gone else "Joffrey")
-            if self.player_char.player_level() >= 25:
-                if "Red Dragon" in self.player_char.quest_dict.get("Main", {}):
-                    if not self.player_char.quest_dict["Main"]["Red Dragon"].get("Turned In"):
-                        options.append("Hooded Figure")
-                else:
-                    options.append("Hooded Figure")
+            story = main_story.ensure_state(self.player_char)
+            # Mandatory introductions and route scenes play before ordinary patrols.
+            can_patrol = all(
+                story[key]
+                for key in (
+                    "joffrey_tavern_scene_seen",
+                    "joffrey_patrol_briefing_seen",
+                    "joffrey_route_review_seen",
+                )
+            )
+            if getattr(self, "_joffrey_on_patrol", None) is None:
+                self._joffrey_on_patrol = can_patrol and random.random() < 0.4
+            options.append("Duty Soldier" if gone or self._joffrey_on_patrol else "Joffrey")
+        if quest_access.has_access(
+            self.player_char, "floor_2_route"
+        ) or "Payback" in self.player_char.quest_dict.get("Main", {}):
+            options.append("Hooded Figure")
         options.append("Back")
         return options
 
     def talk_to_patrons(self):
         """Talk to tavern patrons and access their quests."""
-        patrons_screen = LocationMenuScreen(
-            self.presenter,
-            "The Thirsty Dog - Patrons",
-            background_image="tavern.jpg",
-        )
+        patrons_screen = TavernPatronScreen(self.presenter)
 
         while True:
             # Rebuild patron list each iteration to reflect quest state changes
@@ -561,8 +593,10 @@ class InnManager(TownScreenBase):
                     )
                     if comment:
                         pool.append(comment)
-                    if pool:
-                        selection = random.choice(pool)
+                    selection = quest_access.choose_conversation_hint(
+                        self.player_char, patron_role, pool
+                    )
+                    if selection:
                         qm.quest_text_renderer(selection)
             else:
                 # This branch is not used since all patrons are handled above,
@@ -589,7 +623,9 @@ class InnManager(TownScreenBase):
                 if callable(update_bounties):
                     update_bounties()
 
-                bounty_options = ["Accept Bounty", "View Active Bounties", "Leave"]
+                bounty_options = ["View Active Bounties", "Leave"]
+                if any(name not in bounty_dict for name in getattr(game, "bounties", {})):
+                    bounty_options.insert(0, "Accept Bounty")
 
                 # Check if any bounties are complete
                 completable = [name for name, data in bounty_dict.items() if data[2]]

@@ -51,11 +51,10 @@ class UnlockedChestRoom(ChestRoom):
         if not self.open:
             if player_char.state == "fight":
                 action_list = ["Attack", "Use Item", "Flee"]
-                if not player_char.abilities_suppressed():
-                    if player_char.usable_abilities("Spells"):
-                        action_list.insert(1, "Cast Spell")
-                    if player_char.usable_abilities("Skills"):
-                        action_list.insert(1, "Use Skill")
+                if player_char.usable_abilities("Spells"):
+                    action_list.insert(1, "Cast Spell")
+                if player_char.usable_abilities("Skills"):
+                    action_list.insert(1, "Use Skill")
                 action_list.insert(1, "Defend")
                 if player_char.is_disarmed():
                     action_list.insert(2, "Pickup Weapon")
@@ -94,11 +93,10 @@ class LockedChestRoom(ChestRoom):
                 return []
             if player_char.state == "fight":
                 action_list = ["Attack", "Use Item", "Flee"]
-                if not player_char.abilities_suppressed():
-                    if player_char.usable_abilities("Spells"):
-                        action_list.insert(1, "Cast Spell")
-                    if player_char.usable_abilities("Skills"):
-                        action_list.insert(1, "Use Skill")
+                if player_char.usable_abilities("Spells"):
+                    action_list.insert(1, "Cast Spell")
+                if player_char.usable_abilities("Skills"):
+                    action_list.insert(1, "Use Skill")
                 action_list.insert(1, "Defend")
                 if player_char.is_disarmed():
                     action_list.insert(2, "Pickup Weapon")
@@ -427,11 +425,10 @@ class IncubusLair(BossRoom):
     def available_actions(self, player_char):
         if player_char.state == "fight":
             action_list = ["Attack", "Use Item"]
-            if not player_char.abilities_suppressed():
-                if player_char.usable_abilities("Spells"):
-                    action_list.insert(1, "Cast Spell")
-                if player_char.usable_abilities("Skills"):
-                    action_list.insert(1, "Use Skill")
+            if player_char.usable_abilities("Spells"):
+                action_list.insert(1, "Cast Spell")
+            if player_char.usable_abilities("Skills"):
+                action_list.insert(1, "Use Skill")
             action_list = player_char.additional_actions(action_list)
             return action_list
         return []
@@ -551,11 +548,10 @@ class DeadBody(SpecialTile):
     def available_actions(self, player_char):
         if player_char.state == "fight":
             action_list = ["Attack", "Use Item", "Flee"]
-            if not player_char.abilities_suppressed():
-                if player_char.usable_abilities("Spells"):
-                    action_list.insert(1, "Cast Spell")
-                if player_char.usable_abilities("Skills"):
-                    action_list.insert(1, "Use Skill")
+            if player_char.usable_abilities("Spells"):
+                action_list.insert(1, "Cast Spell")
+            if player_char.usable_abilities("Skills"):
+                action_list.insert(1, "Use Skill")
             action_list.insert(1, "Defend")
             if player_char.is_disarmed():
                 action_list.insert(2, "Pickup Weapon")

@@ -116,8 +116,10 @@ class QuestManager:
         return False
 
     def get_random_help_hint(self, giver: str) -> str | None:
-        """Return a single random help hint for active quests from the given giver.
+        """Return active quest help or reactive dialogue for an ordinary conversation.
+
         Does not render anything; returns None if no applicable hints.
+        The Quests menu separately restricts its hints to active quest help.
         """
 
         def flatten(lst):
@@ -156,7 +158,16 @@ class QuestManager:
             return {
                 name: definition
                 for name, definition in group.items()
-                if level >= int(lvl) or definition.get("Level Gated") is False or name in accepted
+                if (level >= int(lvl) or definition.get("Level Gated") is False or name in accepted)
+                and (name not in accepted or accepted[name].get("Who", giver) == giver)
+                and (
+                    not definition.get("Continuation Only")
+                    or (
+                        name in accepted
+                        and accepted[name].get("Who") == giver
+                        and not accepted[name].get("Turned In")
+                    )
+                )
             }
 
         for category in ("Main", "Progression", "Side"):
@@ -281,7 +292,7 @@ class QuestManager:
                 StoryBeat("Caedmon", "I'll leave her name on the board."),
                 StoryBeat(
                     "Narrator",
-                    "Caedmon takes three ledgers down from the shelf. Each has a sketch in the margin.",
+                    "Sergeant Varr takes three ledgers down from the shelf. Each has a sketch in the margin.",
                 ),
                 StoryBeat(
                     "Caedmon", "Three different patrols drew these. Joffrey, lay the relic here."
@@ -318,6 +329,7 @@ class QuestManager:
         return bool(qdata.get("Turned In"))
 
     def _turn_in(self, quest_name: str, typ: str, *, show_end_text: bool = True) -> None:
+        quest_progress.refresh_collection_contracts(self.player_char)
         qdata = self.player_char.quest_dict[typ][quest_name]
         reward = qdata.get("Reward", [])
         reward_num = qdata.get("Reward Number", 1)
@@ -497,7 +509,7 @@ class QuestManager:
         )
 
         # Remove collected items if this is a Collect type quest
-        if qdata.get("Type") == "Collect":
+        if qdata.get("Type") == "Collect" and qdata.get("Consume Items", True):
             quest_item = qdata.get("What")
             if quest_item:
                 try:
@@ -634,7 +646,7 @@ class QuestManager:
                             "Liora",
                             (
                                 "Thank you for staying with him.",
-                                "You saw tracks? Show Caedmon where they went.",
+                                "You saw tracks? Show Sergeant Varr where they went.",
                                 "Right down there? I kept looking at the fork.",
                             )[answer],
                         ),
@@ -707,7 +719,7 @@ class QuestManager:
                 (
                     StoryBeat(
                         "Narrator",
-                        "Caedmon unpicks the stitches in six ledgers. He lays the chamber rubbings edge to edge. Every page has a thumb-wide strip of clean paper in the same place.",
+                        "Sergeant Varr unpicks the stitches in six ledgers. He lays the chamber rubbings edge to edge. Every page has a thumb-wide strip of clean paper in the same place.",
                     ),
                     StoryBeat(
                         "Soldier",
@@ -760,22 +772,22 @@ class QuestManager:
                 StoryBeat(
                     "Narrator",
                     "The gate watch falls silent when you enter Silvana carrying the fallen "
-                    "recruit. Caedmon crosses the courtyard before anyone can call for him.",
+                    "recruit. Sergeant Varr crosses the courtyard before anyone can call for him.",
                     portrait_name="",
                 ),
                 StoryBeat("Caedmon", "Clear the gate. Give them room."),
                 StoryBeat(
                     player_name,
-                    "First level. I carried him up from there.",
+                    "I found him on the first level and brought him here, at least what is left...",
                     portrait_name=PLAYER_PORTRAIT_KEY,
                 ),
                 StoryBeat(
                     "Caedmon",
-                    "He asked me if he was ready. I told him he was.",
+                    "He asked me if he was ready. I told him he was...",
                 ),
                 StoryBeat(
                     "Narrator",
-                    "Caedmon takes the recruit's patrol clasp and closes his hand around it. "
+                    "Sergeant Varr takes the recruit's patrol clasp and closes his hand around it. "
                     "The Priest is waiting at the graveyard.",
                     portrait_name="",
                 ),
@@ -800,15 +812,15 @@ class QuestManager:
                     "Joffrey, Liora, and townspeople stand together in the rain.",
                     portrait_name="",
                 ),
-                StoryBeat("Priest", "Take the foot, Caedmon. Easy now."),
+                StoryBeat("Priest", "Grab his foot, Sergeant Varr. Easy now."),
                 StoryBeat(
                     "Narrator",
-                    "You and Caedmon lower the recruit into the grave. Caedmon opens his hand. The patrol clasp has left a mark in his palm.",
+                    "You and Sergeant Varr lower the recruit into the grave. Sergeant Varr opens his hand. The patrol clasp has left a mark in his palm.",
                 ),
                 StoryBeat("Soldier", "We should have gone with him."),
                 StoryBeat(
                     "Narrator",
-                    "The soldier takes the clasp from Caedmon and pins it to the wooden marker. The Priest waits beside him until he steps back.",
+                    "The soldier takes the clasp from Sergeant Varr and pins it to the wooden marker. The Priest waits beside him until he steps back.",
                 ),
             ),
             fade_in_ms=1000,
@@ -832,7 +844,7 @@ class QuestManager:
             (
                 StoryBeat(
                     "Narrator",
-                    "Timmy's parents come running across the barracks yard. Caedmon steps out of their way.",
+                    "Timmy's parents come running across the barracks yard. Sergeant Varr steps out of their way.",
                 ),
                 StoryBeat("Timmy's Mother", "Timmy."),
                 StoryBeat(
@@ -866,7 +878,8 @@ class QuestManager:
             scene.show_dialogue(
                 (
                     StoryBeat(
-                        "Narrator", "Joffrey props the bestiary open so Edrin can see the drawing."
+                        "Narrator",
+                        "Joffrey props the bestiary open so Scout Shaw can see the drawing.",
                     ),
                     StoryBeat("Joffrey", "The hound on this page. Does it look familiar?"),
                     StoryBeat("Edrin", "The eyes do. It was taller when it came after me."),
@@ -1077,12 +1090,6 @@ class QuestManager:
                     return True, True
                 showed_message = True  # declined quest still showed a popup
         for name, q in flatten(sides):
-            # Skip debug-only pandora/ultima style special cases
-            if name == "Pandora's Box" and "Photon Sphere" not in self.player_char.spellbook.get(
-                "Spells", {}
-            ):
-                continue
-
             if name not in self.player_char.quest_dict.get("Side", {}):
                 # Check prerequisites before offering
                 if not self._can_offer_quest(name, q, "Side"):
@@ -1107,12 +1114,10 @@ class QuestManager:
             pdata = self.player_char.quest_dict.get("Side", {}).get(name)
             if pdata and not pdata.get("Turned In"):
                 help_texts.append(pdata.get("Help Text", ""))
-        help_texts.extend(get_reactive_town_hints(self.player_char, giver))
-        if help_texts and show_help:
-            # Show a single random hint per interaction instead of all at once
-            candidates = [ht for ht in help_texts if isinstance(ht, str) and ht.strip()]
-            if candidates:
-                hint = random.choice(candidates)
+        candidates = [ht for ht in help_texts if isinstance(ht, str) and ht.strip()]
+        if show_help:
+            hint = random.choice(candidates) if candidates else None
+            if hint:
                 if self.quest_text_renderer:
                     self.quest_text_renderer(self._format_for_renderer(hint))
                 else:
@@ -1120,7 +1125,7 @@ class QuestManager:
                     popup = ConfirmationPopup(self.presenter, wrapped_hint, show_buttons=False)
                     self._show_popup(popup)
                 showed_message = True
-        elif not quest_was_offered and not suppress_no_quests_message:
+        if not showed_message and not quest_was_offered and not suppress_no_quests_message:
             # Only show "no quests" if no quest was offered at all and not suppressed
             popup = ConfirmationPopup(
                 self.presenter, "I have no new quests for you at this time.", show_buttons=False

@@ -14,7 +14,7 @@ mapping verification are complete against `master` commit
 
 This packet owns the first implementation-quality narrative slice: the Prologue,
 Chapter 1, and Chapter 2 through the recovery of Triangulus, the report back to
-Caedmon Varr, and the creation of `The Holy Relics`.
+Sergeant Varr, and the later offer of `The Holy Relics`.
 
 It implements the accepted direction in `NARRATIVE_FOUNDATION.md`,
 `MAIN_STORY_OUTLINE.md`, and `QUEST_STORY_INTEGRATION_DESIGN.md`. Those
@@ -45,8 +45,8 @@ separate approved specification.
 | Section | Entry state | Required result | Exit state |
 | --- | --- | --- | --- |
 | Prologue — The Lantern At The Edge | A newly created hero has completed character creation and the existing intro is ready to play. | Record why the hero came to Silvana, introduce the central town circle in motion, witness an incomplete patrol return, and offer `Uncertain Reports`. | The hero can accept or defer the first investigation and enter the ordinary town loop. |
-| Chapter 1 — Names In The Ledger | `Uncertain Reports` is active. Level-1 routes and the separate Minotaur gate retain current state. | Show that the dungeon consumes named people, establish Joffrey as a living route-mapper, and reveal that contradictions repeat. Preserve the Minotaur as the independent Progression gate to level 2. | The Barghest report becomes the strongest surviving lead and `Cry Havoc!` becomes available after the ledger review, without a minimum character level; Minotaur state does not control that handoff. |
-| Chapter 2 — The Shape Of Proof | `Cry Havoc!` is active and the Barghest route is reachable. | Defeat the Barghest, discover the first unnamed Acolyte trace, answer Triangulus, recover the relic, and report it. | `Uncertain Reports` is turned in, `The Holy Relics` is created, and Silvana knows only that a possible six-part pattern exists. |
+| Chapter 1 — Names In The Ledger | `Uncertain Reports` is active. Level-1 routes and the separate Minotaur gate retain current state. | Show that the dungeon consumes named people, establish Joffrey as a living route-mapper, and reveal that contradictions repeat. Preserve the Minotaur as the independent Progression gate to level 2. | The Barghest report becomes the strongest surviving lead and `Cry Havoc!` becomes available after the ledger review and established Barghest-route access, without a minimum character level; the Barghest-access milestone also requires an Old Key, a Master Key, usable Master Lockpick tools, or an opened route. The Butcher reward normally supplies the keys. |
+| Chapter 2 — The Shape Of Proof | `Cry Havoc!` is active and the Barghest route is reachable. | Defeat the Barghest, discover the first unnamed Acolyte trace, answer Triangulus, recover the relic, and report it. | `Uncertain Reports` is turned in, `The Holy Relics` becomes an explicit offer after 20 exploration steps, and Silvana knows only that a possible six-part pattern exists. |
 
 ## Information Boundary
 
@@ -75,12 +75,12 @@ yet known.
 | C2 | Chapter 1 | Town and first descent | Hero; town NPCs reactively | Normal town and dungeon control. | First descent receives a one-time environmental beat; town services remain available in the current order. |
 | C3 | Chapter 1 | Level 1 routes | Hero; Timmy or the Rookie when their optional quests are active | Existing exploration and quest interactions. | Optional rescue and burial outcomes gain multi-character reactions but never gate the main route. |
 | C4 | Chapter 1 | Tavern or barracks | Joffrey, Caedmon, Liora, hero | Short mandatory scene on next eligible town return. | Joffrey compares the hero's observations with his own maps; Liora challenges the normalization of repeated risk; complete Joffrey's route-review scene. |
-| C5 | Chapter 1 | Minotaur route at `(3, 2, 1)` | Hero, Minotaur | Existing boss interaction and combat; timing is independent of the Main route. | The Butcher remains the sole Progression gate to the level-2 stair at `(3, 0, 1)`, not a relic custodian or prerequisite for the Barghest. Mechanics and rewards remain unchanged. |
-| C6 | Chapter 1 | Barracks | Edrin, Joffrey, Caedmon, hero | Accept or defer the assignment. | Caedmon identifies the Barghest account as the one lead that survives every rewrite. `Cry Havoc!` becomes available after the ledger review, regardless of character level. |
+| C5 | Chapter 1 | Minotaur route at `(3, 2, 1)` | Hero, Minotaur | Existing boss interaction and combat; timing is independent of the Main route. | The Butcher remains the sole Progression gate to the level-2 stair at `(3, 0, 1)`, not a relic custodian. Its quest reward normally provides the Old Keys for the Barghest route; alternate unlocking remains valid. Mechanics and rewards remain unchanged. |
+| C6 | Chapter 1 | Barracks | Edrin, Joffrey, Caedmon, hero | Accept or defer the assignment. | Caedmon identifies the Barghest account as the one lead that survives every rewrite. `Cry Havoc!` becomes available after the ledger review and established Barghest-route access, regardless of character level. |
 | C7 | Chapter 2 | Barghest route at `(18, 2, 1)` | Hero, Barghest | Existing boss interaction and combat. | Witness descriptions are reconciled as different forms of the same creature. The Barghest remains a later occupant, not a Guardian. |
 | C8 | Chapter 2 | Sealed-chamber threshold | Hero | Inspect or continue; the patrol discovery and fragment must be presented before relic interaction. | Confirm Tomas Reed's death, preserve Mira Venn as missing, and recover the first unnamed prior-explorer fragment without using the title Acolyte. |
 | C9 | Chapter 2 | Relic room at `(19, 0, 1)` | Hero, Triangulus response | Choose one of four identity lenses. | Record Chosen Name, Deeds, Memory, or Next Choice; recover Triangulus; advance `Uncertain Reports` to report-back. |
-| C10 | Chapter 2 | Barracks | Caedmon, Joffrey, Edrin, hero | Turn in `Uncertain Reports`. | Caedmon identifies a possible six-part pattern, marks uncertainty explicitly, and creates `The Holy Relics`. Edrin's recognition ties the proof back to the opening loss. |
+| C10 | Chapter 2 | Barracks | Caedmon, Joffrey, Edrin, hero | Turn in `Uncertain Reports`. | Caedmon identifies a possible six-part pattern, marks uncertainty explicitly, and leads to the later `The Holy Relics` offer. Edrin's recognition ties the proof back to the opening loss. |
 | C11 | Chapter 2 | The Thirsty Dog | Oren, Liora, Joffrey, Tavin, Pell, hero | Hear short reactions; no new mandatory choice. | Show the relic's effect on ordinary people. Tavin asks a subtle identity question; no one supplies the correct interpretation. |
 | C12 | Chapter 2 | Town threshold after C11 | Hooded Figure, hero | Challenge the Figure or keep walking. | The Figure knows what the hero said in private. Their interest feels intrusive and their purpose stays hidden. |
 
@@ -277,7 +277,7 @@ If the player dismisses the question, the meeting continues. The answer stays lo
 
 - **Caedmon** “Leave both marks. I want the next patrol to see them.”
 - **Liora** “And if they get down there and neither mark fits?”
-- **Joffrey** “Then I go with them.”
+- **Joffrey** “Then I'll go with them.”
 - **Liora** “I thought you might say that.”
 
 Set `joffrey_route_review_seen`. This is the third required living Joffrey
@@ -303,7 +303,7 @@ Use this framing:
 The Minotaur is a recent threat rather than the reason older expeditions could
 not reach level 2. It is neither a Guardian nor part of the relic doctrine. It
 is not part of Edrin's patrol route, cannot be bypassed on the way to level 2,
-and is not a prerequisite for `Cry Havoc!`, the Barghest, or Triangulus.
+and its quest reward normally supplies the first Old Keys for the Barghest door. Cry Havoc! requires a means through that door, not Minotaur victory itself; Master Key or usable Master Lockpick tools are valid alternatives.
 
 ### C6 — Barghest Lead
 
@@ -315,7 +315,7 @@ When the opening investigation is accepted and the ledgers are reviewed, the bar
 - **Joffrey** “Barghest. Turn the page. That's still the same beast.”
 - **Caedmon** “I've got two other reports of those eyes. Both by the sealed chamber.”
 
-Caedmon asks the hero to hunt the Barghest and search the chamber. If the beast is already dead, he asks for the hero's account instead. A player who defers gets the current question on their next visit. The target, rewards, level requirement, and turn-in remain the same.
+Caedmon asks the hero to hunt the Barghest and search the chamber. If the beast is already dead, he asks for the hero's account instead. A player who defers gets the current question on their next visit. The target, rewards, and turn-in remain the same. Character level is replaced by the opening-story and Barghest-access requirements.
 
 ### C7 — Barghest Encounter
 
@@ -382,7 +382,10 @@ After the answer, grant Triangulus exactly once, set `Uncertain Reports` to
 
 ### C10 — Barracks Report
 
-Turning in `Uncertain Reports` creates `The Holy Relics`. The hero reports the patrol’s fate to Edrin before Caedmon opens the ledgers.
+Turning in `Uncertain Reports` records the first relic report. After 20 further
+exploration steps, the hero may return to explicitly accept `The Holy Relics`;
+turn-in does not automatically accept it. The hero reports the patrol’s fate
+to Sergeant Varr and Corporal Holt before the ledgers are reviewed.
 
 - **Edrin** “Tomas?”
 - **Hero** “I found him under the stone. He was dead.”
@@ -456,15 +459,15 @@ item and neither resolves Mira's disappearance nor opens a new route.
 
 | Quest | Category | Packet action | Prerequisite and handoff |
 | --- | --- | --- | --- |
-| `Uncertain Reports` | Main | Rewrite offer/help/report copy; retain staged implementation and reward. | Offered after P2/P3; first relic advances it; turn-in creates `The Holy Relics`. |
-| `The Butcher` | Progression | Preserve target, rewards, level, and sole level-2 gate; correct its framing and category. | Independent of the Barghest/Triangulus Main route. Runtime category migration must occur atomically with the approved Progression work. |
-| `Cry Havoc!` | Main | Preserve target, rewards, and combat; use story milestones instead of a level gate. | Requires accepted `Uncertain Reports` and the completed ledger scene; remains claimable after report-back. It is independent of Minotaur state. |
+| `Uncertain Reports` | Main | Rewrite offer/help/report copy; retain staged implementation and reward. | Offered after P2/P3; first relic advances it; turn-in starts a 20-step gap before offering `The Holy Relics`. |
+| `The Butcher` | Progression | Preserve target, rewards, recommended pacing bucket, and the Minotaur-blocked descent; remove the character-level gate. | Offer after leaving the intro area for the outer paths. Normally supplies the Old Keys used to approach the Barghest; alternate unlocking methods remain valid. Runtime category migration must occur atomically with the approved Progression work. |
+| `Cry Havoc!` | Main | Preserve target, rewards, and combat; use story milestones instead of a level gate. | Requires accepted `Uncertain Reports`, the completed ledger scene, and permanent Barghest-access evidence; remains claimable after report-back. Minotaur defeat alone is insufficient; claiming The Butcher normally supplies the keys. |
 | `The Holy Relics` | Main | No split. Preserve aggregate six-relic contract. | Created only when `Uncertain Reports` is turned in after Triangulus. |
 | `Bring Him Home` | Side | Preserve optional rescue and rewards; add town acknowledgement. | Never gates Main progression. |
 | `Rookie Mistake` | Side | Preserve death/body recovery mechanics and rewards; rewrite blame and add ledger reaction. | Never gates Main progression. |
 | `A Candle for the Descent` | Side | Preserve optional tutorial route; keep instructions separate from Seraphine's voice. | May echo C2; never gates Main progression. |
 | `Rat Trap` | Side | Preserve as ordinary opening texture. | No story-state dependency. |
-| `An Honest Introduction` | Side | Preserve as optional character/system introduction. | No critical-path dependency. |
+| `An Honest Introduction` | Side | Preserve as optional character/system introduction. | Requires the Blacksmith to be open; Mara is approachable only after the Guild opens at level 10. No critical-path dependency. |
 | `Something to Cry About` | Side | Record the corrected expedition relationship for its later implementation. | May be offered only after `Rookie Mistake` turn-in; not required by this packet. |
 
 ## World Mapping
@@ -507,16 +510,15 @@ with the `RelicRoom` at `(19, 0, 1)`. The relic interaction does not trigger C8.
   atomic category migration; changing only quest content would lose offers,
   advancement, presentation, or save state.
 - `Cry Havoc!` currently lives at `Sergeant/Main/20` with no `Requires`
-  field. Pygame eligibility currently checks only level plus a single
-  prerequisite that must already be turned in. The opening slice must add a
-  shared story-state eligibility predicate for accepted `Uncertain Reports` and
-  `opening_ledger_seen`. It must not encode `Requires: Uncertain Reports`,
+  turn-in field. Shared core eligibility now checks accepted `Uncertain Reports`,
+  `opening_ledger_seen`, and permanent Barghest-route access instead of level.
+  It must not encode `Requires: Uncertain Reports`,
   because that would delay `Cry Havoc!` until after Triangulus is recovered
   and reported.
-- The shipped staged chain already advances `Uncertain Reports` when the first
-  relic enters special inventory and creates `The Holy Relics` only from the
-  shared post-turn-in hook. The new scenes must preserve those owners rather
-  than duplicate quest creation.
+- The staged chain advances `Uncertain Reports` when the first relic enters
+  special inventory. Shared turn-in logic records the exploration counter; the
+  normal quest menu offers `The Holy Relics` after 20 steps. Scenes must not
+  duplicate acceptance or bypass that delay.
 - Relic collection currently has two execution paths:
   `RelicRoom.special_text()` in core and
   `DungeonInteractionMixin._interact_relic()` in Pygame. Both grant the
@@ -648,8 +650,10 @@ character.
 - Use mapped project-local portrait art for every speaking character. Named
   characters sharing a scene must not resolve to the same generic portrait.
 - Caedmon Varr is the Sergeant, not a separate quest owner. Player-facing
-  barracks and quest presentation uses his personal name and portrait after
-  P2; the internal `Sergeant` giver key remains only as a compatibility boundary.
+  barracks and quest presentation uses Sergeant Varr and his portrait after
+  P2; official scout labels use Scout Shaw and Scout Joffrey. First names may
+  remain in familiar dialogue, such as Oren addressing Caedmon. The internal
+  `Sergeant` giver key remains only as a compatibility boundary.
   Deferring P3 leaves the offer with Caedmon at the barracks.
 - Keep the hero's motive and Triangulus answers in explicit selectable menus;
   do not encode them as free text.
@@ -718,14 +722,15 @@ decisions and events but must not become the sole owner of story rules.
 - `The Butcher` retains target, rewards, experience, coordinates, and sole
   level-2 access behavior while moving to Progression.
 - `Cry Havoc!` cannot appear before its story prerequisites, does not depend
-  on character level or Minotaur defeat, and retains target, reward, and combat.
+  on character level. It also requires Barghest-route unlocking means; Minotaur victory alone is insufficient. It retains target, reward, and combat.
   Prior Barghest victory remains creditable after Triangulus report-back.
 - Tomas's death, Mira's missing status, and the unnamed fragment always appear
   before first Triangulus collection.
 - Triangulus cannot be duplicated by reload or repeated interaction.
 - First relic collection advances `Uncertain Reports` without immediately
   creating `The Holy Relics`.
-- Turning in `Uncertain Reports` creates exactly one `The Holy Relics`.
+- Turning in `Uncertain Reports` does not accept `The Holy Relics`. After 20
+  exploration steps, explicitly accepting its offer creates exactly one contract.
 - Optional Timmy and Rookie outcomes never block the Main route.
 - The Rookie remains dead and all body drop/recovery regressions remain green.
 

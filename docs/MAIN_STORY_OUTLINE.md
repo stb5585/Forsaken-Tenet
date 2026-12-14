@@ -249,7 +249,9 @@ player, and early dungeon outcomes should affect several relationships at once.
 
 An unfamiliar character may initially appear under a role label. A natural
 introduction then replaces or supplements it with Oren Caldus, Liora Fen,
-Caedmon Varr, or Pell Morn as appropriate. Internal identifiers remain
+Sergeant Varr, or Pell Morn as appropriate. Military labels retain titles:
+Sergeant Varr, Scout Shaw, and Scout Joffrey (whose surname is not authored).
+Familiar friends may still use first names in speech. Internal identifiers remain
 unchanged. The Busboy uses Tavin as a harmless public alias and must not be
 identified as Vesperion prematurely.
 
@@ -333,7 +335,7 @@ answer repeatedly chosen.
 - the first sealed relic chamber;
 - Triangulus discovery;
 - Uncertain Reports report-back;
-- creation of The Holy Relics.
+- a later explicit offer of The Holy Relics after the report and exploration gap.
 
 ### Dungeon Expression
 
@@ -358,7 +360,8 @@ Existing placement, keys, quest rewards, and access rules remain unchanged.
 5. Relic discovery clarifies that the old patrol accounts described one
    repeating structure rather than unrelated rooms.
 6. Returning the evidence lets the Sergeant assemble a possible six-part
-   pattern and create The Holy Relics.
+   pattern. After 20 further exploration steps, The Holy Relics can be explicitly
+   accepted from the Sergeant.
 
 ### Recurring Character Responses
 

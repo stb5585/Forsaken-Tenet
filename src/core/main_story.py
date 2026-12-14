@@ -203,6 +203,8 @@ def guardian_memory(story, guardian):
 
 
 DEFAULT_MAIN_STORY_STATE = {
+    "quest_access_milestones": {},
+    "quest_leads_heard": {},
     "route_order": None,
     "joffrey_departed": False,
     "joffrey_found": False,
@@ -264,6 +266,15 @@ def normalize_state(state: object = None) -> dict[str, object]:
     normalized = default_state()
     if isinstance(state, dict):
         for key in DEFAULT_MAIN_STORY_STATE:
+            if key in {"quest_access_milestones", "quest_leads_heard"}:
+                saved = state.get(key, {})
+                if isinstance(saved, dict):
+                    normalized[key] = {
+                        name: True
+                        for name, earned in saved.items()
+                        if isinstance(name, str) and earned is True
+                    }
+                continue
             if key in {
                 "guardian_trials_started",
                 "guardian_trials_completed",

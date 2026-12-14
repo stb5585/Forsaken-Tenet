@@ -27,7 +27,7 @@ class TownMenuScreen(TownScreenBase):
 
     LOCATION_DETAILS = {
         "Barracks": (
-            "Caedmon Varr's maps, casualty ledgers, and the quartermaster's storage "
+            "Sergeant Varr's maps, casualty ledgers, and the quartermaster's storage "
             "lockers crowd the command room."
         ),
         "Shops": (

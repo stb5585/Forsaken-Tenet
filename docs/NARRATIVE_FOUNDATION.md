@@ -759,7 +759,8 @@ than isolated line edits:
 ## First Narrative Vertical Slice
 
 The first implementation-quality story packet should cover arrival through
-Triangulus and the creation of The Holy Relics. Its accepted exact contract is
+Triangulus and the later explicit offer of The Holy Relics after report-back
+and the exploration gap. Its accepted exact contract is
 [`PROLOGUE_TRIANGULUS_PRODUCTION_PACKET.md`](PROLOGUE_TRIANGULUS_PRODUCTION_PACKET.md);
 this foundation retains campaign authority while the packet owns implementation
 sequence and copy.
