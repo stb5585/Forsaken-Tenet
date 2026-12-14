@@ -8,6 +8,8 @@ from src.core import map_tiles
 from src.core.classes import class_rings, promotion_kits
 from src.core.player import DIRECTIONS
 
+ENCUMBERED_STEP_DELAY_MS = 250
+
 
 class DungeonNavigationMixin:
     def _sync_realm_scoped_effects(self) -> None:
@@ -25,6 +27,12 @@ class DungeonNavigationMixin:
 
     def move_forward(self):
         """Move one tile forward if the path is clear."""
+        now = pygame.time.get_ticks()
+        if getattr(self.player_char, "encumbered", False):
+            if now < getattr(self, "_encumbered_step_ready_at", 0):
+                return False
+        else:
+            self._encumbered_step_ready_at = 0
         dx, dy = DIRECTIONS[self.player_char.facing]["move"]
         ahead_pos = (
             self.player_char.location_x + dx,
@@ -106,6 +114,9 @@ class DungeonNavigationMixin:
         self._sync_realm_scoped_effects()
         if hasattr(self.player_char, "record_step"):
             self.player_char.record_step()
+
+        if getattr(self.player_char, "encumbered", False):
+            self._encumbered_step_ready_at = now + ENCUMBERED_STEP_DELAY_MS
 
         # The view definitely changed.
         self._mark_view_dirty()

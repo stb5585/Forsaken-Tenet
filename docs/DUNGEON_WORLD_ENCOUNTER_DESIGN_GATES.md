@@ -90,7 +90,7 @@ The current Realm of Cambion compatibility baseline is:
 
 - Nimue entry from the Underground Spring;
 - portal pairs and portal flavor;
-- anti-magic switch and clue code;
+- MP Lock switch and clue code (legacy `anti_magic_active` state);
 - alarm enemies;
 - Merzhin encounter and return handling.
 
@@ -175,3 +175,24 @@ Focused regression coverage now covers:
   and full HP/MP restore in Pygame and core relic-room validation;
 - low-health overlay visibility at or below 25% HP and absence above the
   threshold.
+
+## Current Hazard And Access Contract
+
+Traps spawn only on ordinary encounter paths at depths 1–6, excluding the
+first-floor CavePath0 starter band and the six-step town approach. The same
+eligibility check filters restored traps. Stairs and other non-combat tiles
+cannot acquire random traps or an MP Lock overlay. Cambion alone owns its
+realm-wide MP Lock state; initialization elsewhere cannot activate it.
+
+Unlocking a keyed door opens it immediately and refreshes the doorway visual.
+Successful encumbered forward movement has a nonblocking 250 ms minimum
+interval; turning, menus, and blocked movement remain responsive. Fire damage
+clamps HP at zero, completes its flash without further input, and uses the
+normal defeat/return flow before another encounter can start.
+
+Persisted quest-access milestones follow actual traversable routes and source
+regions, including stronger encounter bands on earlier floors. Seeing a stair
+or doorway through a wall does not prove access. See
+[`QUEST_STORY_INTEGRATION_DESIGN.md`](QUEST_STORY_INTEGRATION_DESIGN.md) for the
+per-quest matrix and old-save evidence rules. New leveling zones remain planned,
+not shipped; the roadmap retains the authored expansion gate.

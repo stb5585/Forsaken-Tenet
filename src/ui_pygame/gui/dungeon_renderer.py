@@ -55,6 +55,11 @@ class DungeonRenderer:
     def trigger_damage_flash(self, duration_ms=700, alpha=255, color=(255, 32, 16)):
         self.overlays.trigger_damage_flash(duration_ms=duration_ms, alpha=alpha, color=color)
 
+    @property
+    def damage_flash_active(self) -> bool:
+        """Return whether the damage overlay needs another animation frame."""
+        return self.overlays._damage_flash_active
+
     def render_damage_flash(self):
         self._refresh_screen_refs()
         self.overlays.render_damage_flash()

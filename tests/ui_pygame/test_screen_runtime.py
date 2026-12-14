@@ -197,3 +197,21 @@ def test_screen_runtime_is_the_only_direct_event_queue_reader():
         if "pygame.event.get(" in path.read_text(encoding="utf-8"):
             offenders.append(path)
     assert offenders == []
+
+
+def test_modal_return_blocks_new_and_previously_polled_pointer_events(monkeypatch):
+    from src.ui_pygame import screen_runtime
+    from src.ui_pygame.gui.input_guards import guarded_popup_result
+    from src.ui_pygame.gui.mouse_helpers import is_left_click
+
+    ticks = [1000]
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: ticks[0])
+    closing_click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(4, 6), button=1)
+    buffered_click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(8, 9), button=1)
+    assert guarded_popup_result(False, closing_click) is False
+    assert not is_left_click(buffered_click)
+    ticks[0] = 1399
+    assert screen_runtime._pointer_press_filter.filter([buffered_click]) == []
+    ticks[0] = 1400
+    assert is_left_click(buffered_click)
+    assert screen_runtime._pointer_press_filter.filter([buffered_click]) == [buffered_click]

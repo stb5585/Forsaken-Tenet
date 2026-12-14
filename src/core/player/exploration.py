@@ -217,13 +217,11 @@ class PlayerExplorationMixin:
             action_list.insert(1, "Transform")
         if self.is_disarmed() and "Pickup Weapon" not in action_list:
             action_list.insert(1, "Pickup Weapon")
-        if (
-            getattr(getattr(self, "cls", None), "name", "") == "Thaumaturgist"
-            and any(x.is_alive() for x in self.summons.values())
-            and not self.abilities_suppressed()
+        if getattr(getattr(self, "cls", None), "name", "") == "Thaumaturgist" and any(
+            x.is_alive() for x in self.summons.values()
         ):
             action_list.insert(1, "Summon")
-        if "Steal As Well" in self.spellbook["Skills"] and not self.abilities_suppressed():
+        if "Steal As Well" in self.spellbook["Skills"]:
             action_list.insert(1, "Steal As Well")
         # Note: Totem was previously duplicated here for Shaman/Soulcatcher
         # It's already accessible via the Skills submenu, so no need for separate action
@@ -347,9 +345,9 @@ class PlayerExplorationMixin:
         return False
 
     def usable_abilities(self, typ):
-        if self.abilities_suppressed():
-            return False
         for ability in self.spellbook[typ].values():
+            if self.abilities_suppressed(ability):
+                continue
             if not ability.passive and ability.cost <= self.mana.current:
                 if any(
                     [

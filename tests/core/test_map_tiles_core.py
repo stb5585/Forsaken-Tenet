@@ -504,6 +504,9 @@ class TestBasicTiles:
 
         fire_path.modify_player(game)
         assert player.health.current == 90
+        player.health.current = 1
+        fire_path.modify_player(game)
+        assert player.health.current == 0
 
         fire_path.enter_combat(player)
         assert isinstance(fire_path.enemy, enemies.FlameWisp)
@@ -665,7 +668,7 @@ class TestSpecialTiles:
         active_text = switch.intro_text(game)
         map_tiles.disable_cambion_anti_magic(player)
         inactive_text = switch.intro_text(game)
-        assert "anti-magic field" in active_text.lower()
+        assert "mp lock field" in active_text.lower()
         assert (
             "offline" in map_tiles.pop_cambion_messages(player + 0)
             if False

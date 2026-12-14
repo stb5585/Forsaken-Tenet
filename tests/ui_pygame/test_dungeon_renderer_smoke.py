@@ -4621,3 +4621,20 @@ def test_entry_prewarm_reuses_projections_for_entry_and_turns():
         assert renderer.textures.consume_projected_cache_activity()[1] > 0
     finally:
         pygame.quit()
+
+
+def test_damage_flash_public_state_expires_with_elapsed_time(monkeypatch):
+    pygame.init()
+    screen = pygame.display.set_mode((640, 480))
+    renderer = DungeonRenderer(SimpleNamespace(screen=screen, width=640, height=480))
+    now = [0]
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: now[0])
+    renderer.trigger_damage_flash(duration_ms=100, alpha=128)
+    assert renderer.damage_flash_active
+    now[0] = 50
+    renderer.render_damage_flash()
+    assert renderer.damage_flash_active
+    now[0] = 101
+    renderer.render_damage_flash()
+    assert not renderer.damage_flash_active
+    pygame.quit()

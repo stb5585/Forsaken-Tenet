@@ -10,14 +10,14 @@ from src.core.randomness import gameplay_random as random
 
 from .. import enemies
 from ..classes import footpad
-from ..constants import ARMOR_SCALING_FACTOR
+from ..constants import ARMOR_SCALING_FACTOR, TOWN_LOCATION
 from .rules import _queue_cambion_message, quest_biased_random_enemy
 
 TRAP_CHANCE = 0.06
 DEATHCAP_CHANCE = 0.015
 TRAP_TYPES = ("Tripwire", "Magic Ward", "Alert", "Red Alert")
 ELIGIBLE_PATH_TYPES = frozenset({"EmptyCavePath", "CavePath0", "CavePath1", "CavePath2"})
-STANDARD_DUNGEON_DEPTHS = frozenset(range(0, 7))
+STANDARD_DUNGEON_DEPTHS = frozenset(range(1, 7))
 MAGIC_WARD_SPELLS = (
     (0, "Firebolt", "Fire"),
     (0, "Tremor", "Earth"),
@@ -118,15 +118,29 @@ def disarm_tile_trap(tile: Any, player: Any, *, rng: Any = random) -> str:
     return f"{player.name} fails to disarm the {trap_type}. {message}"
 
 
+def trap_placement_allowed(tile: Any) -> bool:
+    """Keep traps on ordinary paths outside the town approach and starter band."""
+    depth = int(getattr(tile, "z", -1))
+    if type(tile).__name__ not in ELIGIBLE_PATH_TYPES or depth not in STANDARD_DUNGEON_DEPTHS:
+        return False
+    if depth == 1:
+        town_x, town_y, _town_z = TOWN_LOCATION
+        distance = abs(tile.x - town_x) + abs(tile.y - town_y)
+        if type(tile).__name__ == "CavePath0" or distance <= 6:
+            return False
+    return True
+
+
 def assign_dungeon_traps(world_dict: dict, *, rng: Any | None = None) -> int:
     """Randomly arm a stable, sparse set of ordinary cave-path tiles."""
     rng = rng or random.Random(0xD06E0)
     assigned = 0
     for tile in world_dict.values():
-        if (
-            type(tile).__name__ not in ELIGIBLE_PATH_TYPES
-            or int(getattr(tile, "z", -1)) not in STANDARD_DUNGEON_DEPTHS
-        ):
+        if not trap_placement_allowed(tile):
+            if hasattr(tile, "trap_type"):
+                tile.trap_type = None
+                tile.trap_triggered = False
+                tile.trap_warned = False
             continue
         tile.trap_type = None
         tile.trap_triggered = False

@@ -407,6 +407,10 @@ class DungeonInteractionMixin:
                 "The door is locked! You need an Old Key or Lockpick Kit with the Master Lockpick skill."
             )
 
+        if door_tile.open:
+            door_tile.enter = True
+            self._mark_view_dirty()
+
     def _interact_relic(self, relic_tile):
         """Handle relic room interaction."""
         if hasattr(relic_tile, "read") and relic_tile.read:

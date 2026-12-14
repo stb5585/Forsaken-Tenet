@@ -101,6 +101,8 @@ class TileStateSerializer:
         """Restore tile state from serialized data."""
         from src.core import map_tiles
 
+        from ..map_tiles.traps import trap_placement_allowed
+
         for pos_str, state in tile_states.items():
             if not isinstance(state, dict):
                 continue
@@ -130,12 +132,14 @@ class TileStateSerializer:
                 tile.warped = state["warped"]
             if "active" in state and hasattr(tile, "active"):
                 tile.active = state["active"]
-            if "trap_type" in state and hasattr(tile, "trap_type"):
-                tile.trap_type = state["trap_type"]
-            if "trap_triggered" in state and hasattr(tile, "trap_triggered"):
-                tile.trap_triggered = state["trap_triggered"]
-            if "trap_warned" in state and hasattr(tile, "trap_warned"):
-                tile.trap_warned = state["trap_warned"]
+            if trap_placement_allowed(tile):
+                for field in ("trap_type", "trap_triggered", "trap_warned"):
+                    if field in state and hasattr(tile, field):
+                        setattr(tile, field, state[field])
+            elif hasattr(tile, "trap_type"):
+                tile.trap_type = None
+                tile.trap_triggered = False
+                tile.trap_warned = False
             if "gathering_resource" in state and hasattr(tile, "gathering_resource"):
                 resource_id = state["gathering_resource"]
                 if resource_id in map_tiles.GATHERING_NODES:
