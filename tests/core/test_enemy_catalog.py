@@ -550,3 +550,54 @@ def test_enemy_priority_stack_can_request_specific_consumable(monkeypatch):
     monkeypatch.setattr(random, "choice", lambda seq: seq[0])
 
     assert potion_enemy.options(target, [], None) == ("Use Item", "Health Potion")
+
+
+def test_invisible_stalker_retains_ambush_style_with_lower_attack_pressure():
+    from src.core.randomness import using_random_source
+
+    def profile(*, previous_balance):
+        with using_random_source(random.Random(1337)):
+            stalker = enemies.InvisibleStalker()
+            if previous_balance:
+                stalker.stats.dex = 29
+                stalker.stats.strength = 19
+                stalker.combat.attack = 21
+            target = TestGameState.create_player(
+                class_name="Warrior", level=25, health=(1000000, 1000000)
+            )
+            target.equipment["Armor"] = items.ChainMail()
+            target.sight = True
+            total = 0
+            for _ in range(1000):
+                target.status_effects["Stun"].active = False
+                target.status_effects["Stun"].extra = 0
+                before = target.health.current
+                stalker.weapon_damage(target, basic_attack=True)
+                total += max(0, before - target.health.current)
+            return total / 1000, stalker.check_mod("speed", enemy=target)
+
+    previous_damage, previous_speed = profile(previous_balance=True)
+    damage, speed = profile(previous_balance=False)
+    assert damage < previous_damage
+    assert speed < previous_speed
+    # Relative ordinary-attack pressure against this fixed defender, not universal DPS.
+    assert damage * speed <= previous_damage * previous_speed * 0.85
+    stalker = enemies.InvisibleStalker()
+    assert stalker.invisible and stalker.sight
+    assert stalker.equipment["Weapon"].element == "Shadow"
+    assert stalker.equipment["OffHand"].element == "Shadow"
+    assert {"Kidney Punch", "Backstab", "Smoke Screen"} <= stalker.spellbook["Skills"].keys()
+
+
+def test_invisible_stalker_cannot_repeat_kidney_punch(monkeypatch):
+    from src.core.combat.action_queue import ActionPriority
+
+    stalker = enemies.InvisibleStalker()
+    target = TestGameState.create_player()
+    stalker.action_stack = [
+        {"ability": "Kidney Punch", "priority": ActionPriority.NORMAL},
+        {"ability": "Attack", "priority": ActionPriority.NORMAL},
+    ]
+    monkeypatch.setattr(random, "choice", lambda choices: choices[0])
+    assert stalker.options(target, [], None) == ("Use Skill", "Kidney Punch")
+    assert stalker.options(target, [], None) == ("Attack", None)

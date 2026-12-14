@@ -56,20 +56,20 @@ class InventoryActionMixin:
     def _execute_summon(self, choice: str | None) -> tuple[str, bool, Character | None]:
         """Summon a companion. Returns (message, success, summon_character)."""
         summoner = self.player
-        if summoner.abilities_suppressed():
-            reason = (
-                "the anti-magic field"
-                if getattr(summoner, "anti_magic_active", False)
-                else "being silenced"
-            )
-            return f"{summoner.name} cannot summon because of {reason}!\n", False, None
-
         summons = getattr(summoner, "summons", {}) or {}
         if not choice or choice not in summons:
             return f"{summoner.name} has nothing to summon.\n", False, None
 
         summon = summons[choice]
         mana_cost = self._summon_mana_cost(summon)
+        if mana_cost > 0 and summoner.abilities_suppressed():
+            reason = (
+                "the MP Lock field"
+                if getattr(summoner, "anti_magic_active", False)
+                else "being silenced"
+            )
+            return f"{summoner.name} cannot summon because of {reason}!\n", False, None
+
         gold_cost = self._summon_gold_cost(summon)
         if mana_cost and getattr(summoner.mana, "current", 0) < mana_cost:
             return f"{summoner.name} needs {mana_cost} MP to summon {summon.name}.\n", False, None

@@ -60,9 +60,9 @@ class SkillActionMixin:
             abilities_suppressed
             and not already_charging
             and not is_class_resource_skill
-            and (anti_magic_active or requires_mana)
+            and requires_mana
         ):
-            reason = "the anti-magic field" if anti_magic_active else "silence"
+            reason = "MP Lock" if anti_magic_active else "silence"
             return f"{self.attacker.name} cannot use skills because of {reason}!\n"
 
         if (

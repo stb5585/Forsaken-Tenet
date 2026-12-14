@@ -747,7 +747,7 @@ class TestPlayerUtilityBehaviors:
 
     def test_usable_abilities_handles_suppression_equipment_checks_and_wizard_power_up(self):
         player = TestGameState.create_player(class_name="Wizard", race_name="Human")
-        player.abilities_suppressed = lambda: False
+        player.abilities_suppressed = lambda ability=None: False
 
         player.spellbook["Spells"].clear()
         player.spellbook["Spells"]["Heal"] = abilities.Heal()
@@ -760,10 +760,10 @@ class TestPlayerUtilityBehaviors:
 
         player.cls.name = "Warrior"
         player.power_up = False
-        player.abilities_suppressed = lambda: True
+        player.abilities_suppressed = lambda ability=None: True
         assert player.usable_abilities("Spells") is False
 
-        player.abilities_suppressed = lambda: False
+        player.abilities_suppressed = lambda ability=None: False
         player.spellbook["Skills"].clear()
         player.spellbook["Skills"]["Shield Slam"] = abilities.ShieldSlam()
         player.equipment["OffHand"] = items.NoOffHand()
@@ -786,7 +786,7 @@ class TestPlayerUtilityBehaviors:
             name="Summon", class_name="Warrior", race_name="Human"
         )
         player.summons["Summon"] = alive_summon
-        player.abilities_suppressed = lambda: False
+        player.abilities_suppressed = lambda ability=None: False
         actions = player.additional_actions(["Attack", "Use Item", "Flee"])
 
         assert "Pickup Weapon" in actions

@@ -33,14 +33,6 @@ class SpellActionMixin:
         fractures = getattr(self.attacker, "fractures", {})
         if (fractures.get("Ribs") or fractures.get("Exoskeleton")) and random.random() < 0.25:
             return f"{self.attacker.name}'s fractured body disrupts the spell.\n"
-        if self.attacker.abilities_suppressed():
-            reason = (
-                "the anti-magic field"
-                if getattr(self.attacker, "anti_magic_active", False)
-                else "silence"
-            )
-            return f"{self.attacker.name} cannot cast spells because of {reason}!\n"
-
         if choice and choice.startswith(STOLEN_SCROLL_CHOICE_PREFIX):
             return self._execute_stolen_scroll_spell(choice)
 
@@ -48,6 +40,10 @@ class SpellActionMixin:
             return f"{self.attacker.name} fumbles the spell.\n"
 
         spell = self.attacker.spellbook["Spells"][choice]
+        if self.attacker.abilities_suppressed(spell):
+            reason = "MP Lock" if getattr(self.attacker, "anti_magic_active", False) else "silence"
+            return f"{self.attacker.name} cannot cast spells because of {reason}!\n"
+
         from ... import persistent_afflictions as afflictions
 
         if afflictions.spell_delay(self.attacker):
@@ -246,12 +242,10 @@ class SpellActionMixin:
 
     def _execute_runic_boost(self, choice: str | None) -> str:
         """Spend a rune to empower and cast a matching natural spell."""
-        if self.attacker.abilities_suppressed():
-            reason = (
-                "the anti-magic field"
-                if getattr(self.attacker, "anti_magic_active", False)
-                else "silence"
-            )
+        if self.attacker.abilities_suppressed(
+            self.attacker.spellbook.get("Spells", {}).get(choice)
+        ):
+            reason = "MP Lock" if getattr(self.attacker, "anti_magic_active", False) else "silence"
             return f"{self.attacker.name} cannot cast spells because of {reason}!\n"
 
         if self.attacker != self.player or not astromancer.has_rune_system(self.player):
@@ -311,12 +305,10 @@ class SpellActionMixin:
         """Cast a selected spell or stolen-spell scroll, then steal if damage lands."""
         if self.attacker != self.player:
             return f"{self.attacker.name} cannot use Steal As Well.\n"
-        if self.attacker.abilities_suppressed():
-            reason = (
-                "the anti-magic field"
-                if getattr(self.attacker, "anti_magic_active", False)
-                else "silence"
-            )
+        if self.attacker.abilities_suppressed(
+            self.attacker.spellbook.get("Spells", {}).get(choice)
+        ):
+            reason = "MP Lock" if getattr(self.attacker, "anti_magic_active", False) else "silence"
             return f"{self.attacker.name} cannot use Steal As Well because of {reason}!\n"
         if not choice:
             return f"{self.attacker.name} fumbles the spell theft.\n"

@@ -955,3 +955,37 @@ def test_new_abilities_are_owned_by_the_mage_catalog():
 def test_obsolete_summon_training_abilities_are_removed():
     assert not hasattr(abilities, "Summon")
     assert not hasattr(abilities, "Summon2")
+
+
+@pytest.mark.parametrize(
+    ("physical_resistance", "expected_damage"), [(0.0, 40), (0.5, 20), (1.0, 2)]
+)
+def test_conjure_blade_uses_physical_resistance_and_retains_spell_cost(
+    monkeypatch, physical_resistance, expected_damage
+):
+    from src.core.abilities import mage
+
+    user = _player(level=10)
+    target = _player("Warrior", level=10)
+    target.resistance["Physical"] = physical_resistance
+    # Resistances are queried through the normal target reduction method.
+    original_check_mod = target.check_mod
+    monkeypatch.setattr(
+        target,
+        "check_mod",
+        lambda stat, **kwargs: (
+            target.resistance.get(kwargs.get("typ"), 0)
+            if stat == "resist"
+            else original_check_mod(stat, **kwargs)
+        ),
+    )
+    monkeypatch.setattr(mage.random, "randint", lambda *_: 10)
+    monkeypatch.setattr(mage.random, "random", lambda: 1.0)
+    emitted = []
+    monkeypatch.setattr(user, "_emit_damage_event", lambda *args, **kwargs: emitted.append(kwargs))
+    before_hp, before_mp = target.health.current, user.mana.current
+    abilities.ConjureBlade().cast(user, target)
+    assert before_hp - target.health.current == expected_damage  # Shared resistance cap stays 95%.
+    assert user.mana.current == before_mp - 5
+    assert emitted[0]["damage_type"] == "Physical"
+    assert emitted[0]["source"] == "spell"

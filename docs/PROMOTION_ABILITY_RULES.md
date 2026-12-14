@@ -15,7 +15,7 @@ generic meter-cap padding, and invented node-count targets remain prohibited.
 Footpad, Healer, and Pathfinder use authored joined base routes rather than one
 universal eight-point budget. Footpad combines an identity track with Control
 or Defense for a 13-point route including promotion. Healer's Bard, Cleric,
-and Priest routes cost 14 while Monk costs 8. Pathfinder routes cost 11-14.
+and Priest routes cost 14 while Monk costs 8. Pathfinder routes cost 13-15.
 Their promotion prerequisites follow the authored ability lanes, and no minimum
 node count is manufactured.
 
@@ -345,3 +345,14 @@ Purchased abilities stay active across promotions. Upgrade nodes require the
 earlier ability and replace it atomically in the active spellbook. Quest,
 Class Ring, Power Core, vow, contract, summon-bond, and Weapon Discipline
 rewards remain owned by their existing systems and do not become tree nodes.
+
+## Pathfinder base route revision
+
+Naturalism now follows Natural Attunement → Detect Animal (level 5) →
+Razor Talons (level 10) → Call Animal (level 15) → Creature Comforts (level 25).
+Ranger joins Detect Animal, Bounce Back, and True Strike. Shaman joins
+Quickstep, Primal Trance, and Scorch. Diviner joins Detect Elemental and
+Control Z; its former Magic rating node is removed, with Blinding Fog now
+following Chronology directly. The complete promotion routes cost 13 points
+for Druid and Diviner, 14 for Shaman, and 15 for Ranger, including promotion.
+Existing learned abilities remain retained across these graph changes.

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import Any
 
 from src.core.randomness import gameplay_random as random
 
+from ..character import Character
 from ..combat.combat_result import CombatResult, CombatResultGroup
 from ..combat.reactions import execute_reaction, reaction_result
 from ..combat.targeting import TargetLossPolicy, TargetScope
@@ -13,11 +14,6 @@ from ..constants import DAMAGE_VARIANCE_HIGH, DAMAGE_VARIANCE_LOW
 from ..events.event_bus import combat_event_context
 from .base import Skill, Spell
 from .enemy import Counterspell
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    from ..character import Character
 
 
 # Spell types
@@ -757,18 +753,18 @@ class ResistWind(_ResistElement):
 
 
 class ResistShadow(Spell):
-    """Long-lived exploration ward against Shadow damage."""
+    """Shadow ward usable in combat and during exploration."""
 
-    exploration_cast = True
+    exploration_cast = False
 
     def __init__(self):
         super().__init__(
             "Resist Shadow",
-            ("Increase Shadow resistance outside battle for 100 steps of game time."),
+            ("Gain 50% Shadow resistance for 5 combat turns, or 100 exploration steps."),
             school="Abjuration",
         )
         self.cost = 15
-        self.combat = False
+        self.combat = True
         self.subtyp = "Support"
 
     def cast(
@@ -777,7 +773,15 @@ class ResistShadow(Spell):
         target: Character | None = None,
         **kwargs: Any,
     ) -> str:
-        return "Resist Shadow must be cast outside battle.\n"
+        if user.mana.current < self.cost:
+            return f"{user.name} does not have enough mana to cast Resist Shadow.\n"
+        super().cast(user, user, **kwargs)
+        user.mana.current -= self.cost
+        effect = user.magic_effects["Resist Shadow"]
+        effect.active = True
+        effect.duration = max(effect.duration, 5)
+        effect.extra = max(float(effect.extra or 0), 0.5)
+        return f"{user.name} gains 50% Shadow resistance for 5 turns.\n"
 
     def cast_out(self, game_or_user) -> str:
         from ..classes import ability_mechanics

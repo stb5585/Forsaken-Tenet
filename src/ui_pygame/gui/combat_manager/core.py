@@ -623,6 +623,8 @@ class CombatManagerCoreMixin:
             return "reflect"
         if any(term in text for term in ("stun", "stunned", "prone", "knocked down")):
             return "status"
+        if choice == "Conjure Blade":
+            return "weapon"
         if action in {"Spells", "Cast Spell"}:
             return "spell"
         if action in {"Skills", "Resolve", "Use Skill"}:

@@ -80,6 +80,16 @@ def test_bad_omens_realizes_at_three_dread_and_respects_stun_protection():
     assert "omen comes true" in message
     assert nature_totems.dread_stacks(shaman, enemy) == 0
 
+    enemy.status_effects["Stun"].duration = 1
+    for _ in range(3):
+        nature_totems.add_dread(shaman, enemy, "critical hit")
+    assert enemy.status_effects["Stun"].duration == 1
+    enemy.status_effects["Stun"].active = False
+    enemy.status_effects["Stun"].extra = 1
+    for _ in range(3):
+        nature_totems.add_dread(shaman, enemy, "critical hit")
+    assert enemy.status_effects["Stun"].active is False
+
 
 def test_spirit_animal_uses_selected_form_and_spirit_claw_synergy():
     shaman = _player("Shaman", 60)

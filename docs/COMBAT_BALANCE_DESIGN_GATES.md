@@ -50,9 +50,13 @@ and gates future combat or balance changes behind explicit one-page specs.
 
 - Keep existing random-roll mechanics. Do not convert rolls to DnD-style dice
   notation without a promoted combat-balance decision.
-- Keep current Silence behavior: `abilities_suppressed()` blocks spells,
-  skills, summons, and other ability-like actions while Silence or anti-magic
-  is active.
+- Silence and the dungeon's MP Lock suppress abilities that require MP.
+  Zero-MP skills, including Resolve and Oath Conviction techniques, remain
+  legal subject to their own equipment, resource, health, and target rules.
+  `abilities_suppressed(ability)` provides the shared cost-aware check;
+  the no-argument form reports whether a suppression source is active.
+  Summons check their actual MP cost. Charging skills retain the existing
+  commitment/release rule rather than paying or validating their start cost again.
 - Keep current status-tick timing: start-of-turn effect ticks resolve before
   the actor's action, and those ticks may defeat the active actor.
 - Keep current shield, Reflect, ignore-defense, resistance, dodge, block, and
@@ -267,3 +271,50 @@ behavior are changed:
 ```bash
 ./.venv/bin/python -m pytest tests/core/test_combat_simulator.py tests/core/test_combat_simulator_advanced.py
 ```
+
+## Combat Log Presentation — Planned Follow-Up
+
+Revisit combat logging to combine adjacent messages from one action into a
+concise, readable result when the meaning remains complete. For example,
+`Hero uses Double Strike` followed by a miss can become `Hero uses Double
+Strike, but it misses.` A successful action can combine its damage and applied
+status into one sentence instead of repeating the actor and ability on several
+lines. Distinguish individual strikes and separate targets when needed.
+
+Keep structured combat events, action IDs, actor/target IDs, readiness stamps,
+and debug battle exports intact. Condense the player-facing projection, retain
+important costs, immunity, resistance, charge, and status information, and test
+misses, multi-strikes, reactions, concealed targets, and area results before
+changing formatting. This entry records future work; it does not merge combat
+log messages in the current fix.
+
+## Invisible Stalker: Targeted Ambush Balance Correction
+
+Reduce Dexterity from 29 to 23, Strength from 19 to 17, and base Attack from
+21 to 18. Kidney Punch uses normal priority and is selectable once per
+encounter. Preserve invisibility, Sight, both Shadow-element Invisible Blades,
+critical-hit stun procs, opportunistic Backstab, Piercing Strike, and Smoke
+Screen. These are explicit enemy balance changes, separate from the contact
+model and readiness scheduler; shared abilities and weapons are unchanged.
+
+A seed-1337 sample of 1,000 ordinary dual-blade attacks against the same
+level-25 Warrior with Chain Mail, Sight, and no Shadow resistance measured
+52.690 damage per action before and 48.344 after (about 8% lower). Multiplying
+by effective Speed gives a relative ordinary-attack pressure reduction of
+about 27%. This is a fixed-defender comparison, not universal battle DPS or
+win-rate evidence, and excludes skill selection and the new stun-setup limit.
+The regression test preserves the old stats as a counterfactual, checks reduced
+attack pressure, and verifies that the enemy retains its ambush tools. Runtime
+AI coverage checks that Kidney Punch cannot be selected twice.
+
+## Parry Calculation Clarification
+
+Parry currently has no cap based on the defender's weapon or incoming weapon
+size. Without a shield, base success probability is
+`clamp(0.25 + (Dexterity - 10) * 0.03, 0.10, 0.85)`, with explicit class/talent
+bonuses capped at 0.95. A successful Parry has a 20% full-deflection branch;
+otherwise it removes a uniformly chosen 50–85% of the incoming strike damage,
+rounded down (minimum one point). Thus an unbuffed 23-Dexterity Invisible
+Stalker has a 64% Parry chance and can fully deflect a 120+ damage two-handed
+strike. Weapon handedness does not change this calculation. This documents
+and regression-tests existing behavior; it does not rebalance shared Parry.

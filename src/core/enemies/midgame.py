@@ -927,22 +927,20 @@ class Antlion(Animal):
 
 
 class InvisibleStalker(Elemental):
-    """
-    Invisible
-    """
+    """Invisible ambusher with one deliberate stun setup and opportunistic backstabs."""
 
     def __init__(self):
         super().__init__(
             name="Invisible Stalker",
             health=random.randint(25, 46),
             mana=60,
-            strength=19,
+            strength=17,
             intel=13,
             wisdom=16,
             con=14,
             charisma=18,
-            dex=29,
-            attack=21,
+            dex=23,
+            attack=18,
             defense=27,
             magic=22,
             magic_def=22,
@@ -981,7 +979,7 @@ class InvisibleStalker(Elemental):
                     "else": ActionPriority.LOW,
                 },
             },
-            {"ability": "Kidney Punch", "priority": ActionPriority.HIGH},
+            {"ability": "Kidney Punch", "priority": ActionPriority.NORMAL},
             {"ability": "Piercing Strike", "priority": ActionPriority.NORMAL},
             {
                 "ability": "Smoke Screen",
@@ -993,6 +991,7 @@ class InvisibleStalker(Elemental):
                 },
             },
         ]
+        self.single_use_abilities = {"Kidney Punch"}
         self.level.pro_level = 3
         self.picture = "assassin.txt"
 

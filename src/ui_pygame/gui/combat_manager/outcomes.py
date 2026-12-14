@@ -6,6 +6,7 @@ import sys
 
 import pygame
 
+from src.core.quest_progress import AUTHORED_QUEST_CATEGORIES
 from src.ui_pygame.screen_runtime import get_events
 
 from ..combat_view.animator import DEATH_ANIMATION_FRAMES
@@ -447,6 +448,7 @@ class CombatOutcomeMixin:
 
         encounter = getattr(self.engine, "encounter", None)
         bounty_before = self._bounty_progress_snapshot(player_char, encounter, enemy)
+        quests_before = self._quest_progress_snapshot(player_char)
         tamed_members = (
             [
                 member
@@ -572,6 +574,7 @@ class CombatOutcomeMixin:
                 end_messages.append("\nLEVEL UP!")
 
             end_messages.extend(self._bounty_progress_lines(player_char, bounty_before))
+            end_messages.extend(self._quest_progress_lines(player_char, quests_before))
 
             _show_end_popup(
                 "\n".join(end_messages),
@@ -648,6 +651,51 @@ class CombatOutcomeMixin:
                 continue
             suffix = " — Ready to turn in!" if bool(entry[2]) else ""
             lines.append(f"Bounty: {name} {new_count}/{total}{suffix}")
+        return lines
+
+    @staticmethod
+    def _quest_progress_snapshot(
+        player_char,
+    ) -> dict[tuple[str, str], tuple[int, int, str, str | None]]:
+        """Capture active counted objectives before combat rewards update them."""
+        quests = getattr(player_char, "quest_dict", {})
+        snapshot = {}
+        for category in AUTHORED_QUEST_CATEGORIES:
+            for name, quest in quests.get(category, {}).items():
+                if quest.get("Completed") or quest.get("Turned In"):
+                    continue
+                field = {"Defeat": "Killed", "Collect": "Collected"}.get(quest.get("Type"))
+                if field is None:
+                    continue
+                total = max(1, int(quest.get("Total", 1) or 1))
+                snapshot[(category, name)] = (
+                    int(quest.get(field, 0) or 0),
+                    total,
+                    field,
+                    quest.get("Stage"),
+                )
+        return snapshot
+
+    @staticmethod
+    def _quest_progress_lines(
+        player_char, before: dict[tuple[str, str], tuple[int, int, str, str | None]]
+    ) -> list[str]:
+        """Report changed quest counts alongside bounty progress in the victory recap."""
+        quests = getattr(player_char, "quest_dict", {})
+        lines = []
+        for (category, name), (old_count, total, field, stage) in before.items():
+            quest = quests.get(category, {}).get(name)
+            if not quest or quest.get("Turned In"):
+                continue
+            advanced = quest.get("Stage") != stage
+            complete = bool(quest.get("Completed"))
+            count = total if advanced or complete else min(total, int(quest.get(field, 0) or 0))
+            if count <= old_count:
+                continue
+            suffix = (
+                " — Ready to turn in!" if complete else " — Objective complete." if advanced else ""
+            )
+            lines.append(f"Quest: {name} {count}/{total}{suffix}")
         return lines
 
     def _pause_with_events(self, duration_ms: int) -> None:

@@ -1680,7 +1680,7 @@ Bard/Troubadour findings:
 
 ### Pathfinder Lineage Implementation Audit
 
-Audit updated: 2026-09-04. Pathfinder's 40-node base tree is authored and has
+Audit updated: 2026-12-01. Pathfinder's 39-node base tree is authored and has
 focused coverage for its Nature damage types, moonlight suppression, vines,
 poison strike, shared passives, animal utility, Primal Trance, Geomancy, and
 Control Z. Every promoted Pathfinder tree now has an authored graph; generic

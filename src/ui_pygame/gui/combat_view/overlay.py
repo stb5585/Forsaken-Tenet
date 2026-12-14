@@ -626,7 +626,9 @@ class CombatOverlayMixin:
 
     def _render_environmental_effect_banner(self, effects) -> None:
         """Show world modifiers not already represented by the persistent HUD."""
-        effects = [effect for effect in effects if effect.label != "Anti-Magic Field"]
+        effects = [
+            effect for effect in effects if effect.stable_key != "environment.anti_magic_field"
+        ]
         if not effects:
             return
         view_width = self.dungeon_view_width
@@ -763,7 +765,7 @@ class CombatOverlayMixin:
             action = slot.action
             enabled = action is not None and action.enabled
             selected = selected_action == index
-            fill = (45, 52, 66) if enabled else (45, 40, 47)
+            fill = (45, 52, 66) if enabled else (24, 25, 30)
             border = (244, 204, 91) if selected else (118, 128, 150) if enabled else (100, 74, 86)
             self._draw_panel_surface(
                 rect,
@@ -780,12 +782,14 @@ class CombatOverlayMixin:
             icon_key = getattr(action, "icon_key", "unknown") if action is not None else "unknown"
             icon_size = self.native_unit(34)
             icon = icon_manager.get_scaled_icon(icon_key, (icon_size, icon_size))
+            if not enabled:
+                icon = icon.copy()
+                icon.fill((105, 105, 105, 255), special_flags=pygame.BLEND_RGBA_MULT)
             self.screen.blit(
                 icon,
                 icon.get_rect(centerx=rect.centerx, top=rect.top + self.native_unit(18)),
             )
-            label = action.display_name if action is not None else "Empty"
-            label = label.replace("Spell: ", "").replace("Skill: ", "")
+            label = action.shortcut_name if action is not None else "Empty"
             label = self._truncate_text(name_font, label, rect.width - self.native_unit(8))
             color = (242, 242, 238) if enabled else (178, 154, 160)
             label_surf = name_font.render(label, True, color)
@@ -793,15 +797,6 @@ class CombatOverlayMixin:
                 label_surf,
                 label_surf.get_rect(centerx=rect.centerx, top=rect.top + self.native_unit(57)),
             )
-            if action is not None and not action.enabled:
-                reason = self._truncate_text(
-                    name_font, action.availability.reason, rect.width - self.native_unit(8)
-                )
-                reason_surf = name_font.render(reason, True, (226, 154, 148))
-                self.screen.blit(
-                    reason_surf,
-                    reason_surf.get_rect(centerx=rect.centerx, top=rect.top + self.native_unit(78)),
-                )
 
         commands = actions[6:]
         command_y = menu_y + self.native_unit(122)

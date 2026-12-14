@@ -383,7 +383,6 @@ def test_resist_shadow_uses_exploration_time_and_expires_after_100_steps():
     baseline = player.check_mod("resist", typ="Shadow")
     spell = abilities.ResistShadow()
 
-    assert "outside battle" in spell.cast(player)
     assert spell.cast_out(player).endswith("game time.\n")
     assert player.mana.current == 85
     assert player.temporary_exploration_effects["resist_shadow"] == 100
@@ -831,6 +830,15 @@ def test_shield_ricochet_hits_and_stuns_every_enemy(monkeypatch):
     assert [result.target_id for result in group.results] == ["a", "b"]
     assert all(result.damage > 0 for result in group.results)
     assert all(target.status_effects["Stun"].duration == 1 for target in targets)
+
+    targets[0].status_effects["Stun"].duration = 2
+    targets[1].status_effects["Stun"].active = False
+    targets[1].status_effects["Stun"].extra = 1
+    abilities.ShieldRicochet().use_group(
+        player, [("a", targets[0]), ("b", targets[1])], battle_engine=engine, rng=_CertainRng()
+    )
+    assert targets[0].status_effects["Stun"].duration == 2
+    assert targets[1].status_effects["Stun"].active is False
 
 
 @pytest.mark.parametrize("outcome", ("heal", "barrier", "judgment"))

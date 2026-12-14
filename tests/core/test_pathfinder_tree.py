@@ -21,10 +21,10 @@ EXPECTED_COLUMNS = (
     ),
     (
         "Natural Attunement",
+        "Detect Animal",
         "Razor Talons",
         "Call Animal",
         None,
-        "Detect Animal",
         "Creature Comforts",
     ),
     (
@@ -38,7 +38,7 @@ EXPECTED_COLUMNS = (
     ("Piercing Strike", "Quickstep", "+10 Attack", None, "Parry", "True Strike"),
     ("Spirit Strike", "Conversion", "+25 MP", "Hydration", "Very Superstitious", "Primal Trance"),
     ("Tremor", "Water Jet", "Gust", "Scorch", "Fundamental Harmony", "Detect Elemental"),
-    ("Intensify Elements", "Chronology", "+10 Magic", "Blinding Fog", "Geomancy", "Control Z"),
+    ("Intensify Elements", "Chronology", None, "Blinding Fog", "Geomancy", "Control Z"),
 )
 EXPECTED_LEVELS = (None, 5, 10, 15, 20, 25)
 
@@ -57,7 +57,7 @@ def test_pathfinder_tree_matches_requested_columns_gaps_and_gates():
         node.payload["target_class"]: node for node in tree.nodes if node.kind == NodeKind.PROMOTION
     }
 
-    assert len(development) == 40
+    assert len(development) == 39
     assert tree.branches == (
         "Druid",
         "Naturalism",

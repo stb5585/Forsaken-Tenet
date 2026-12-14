@@ -143,3 +143,40 @@ def test_monocane_has_five_casting_uses_before_removal():
         if uses_left:
             assert player.inventory["Monocane"][0].charges == uses_left
     assert not player.inventory.get("Monocane")
+
+
+@pytest.mark.parametrize("rolls,expected", [((0.63, 0.19), 0), ((0.63, 0.5), 60), ((0.65,), 120)])
+def test_stalker_parry_is_percentage_based_even_against_large_two_handed_hits(
+    monkeypatch, rolls, expected
+):
+    attacker = TestGameState.create_player(class_name="Warrior", level=22)
+    attacker.equipment["Weapon"] = items.Claymore()
+    defender = enemies.InvisibleStalker()
+    assert defender.stats.dex == 23
+    values = iter(rolls)
+    monkeypatch.setattr("src.core.character.offense.random.random", lambda: next(values))
+    monkeypatch.setattr("src.core.character.offense.random.uniform", lambda *_args: 0.5)
+    remaining, _message, parried, _aborted = attacker._apply_parry(defender, 120)
+    assert remaining == expected
+    assert parried is (expected < 120)
+
+
+@pytest.mark.parametrize("ability_type", DETECT_CLASSES)
+def test_detection_is_field_castable_and_retains_catalog_identity(ability_type):
+    spell = ability_type()
+    assert spell.exploration_cast is True
+    assert spell.combat is False
+    # Six existing catalog Detect spells retain their saved slugs.
+    from src.core.abilities.catalog import catalog_ability_from_id, ensure_catalog_ability_identity
+
+    if ability_type in (
+        abilities.DetectAnimal,
+        abilities.DetectElemental,
+        abilities.DetectFiend,
+        abilities.DetectHumanoid,
+        abilities.DetectSlime,
+        abilities.DetectUndead,
+    ):
+        slug = ensure_catalog_ability_identity(spell)
+        assert slug
+        assert isinstance(catalog_ability_from_id(slug), ability_type)

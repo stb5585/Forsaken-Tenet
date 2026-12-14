@@ -23,6 +23,7 @@ class SelectionSupportMixin:
         is_resolve_skill = self._is_resolve_skill(skill)
         if (
             getattr(player_char, "anti_magic_active", False)
+            and int(getattr(skill, "cost", 0) or 0) > 0
             and not is_resolve_skill
             and getattr(skill, "resource_type", None) != "Oath Conviction"
         ):

@@ -2099,3 +2099,35 @@ def test_generic_combat_sprite_key_renders_manager_fallback(monkeypatch):
         getattr(surface, "text", "") == "generic-combat-sprite"
         for surface, _pos, _args, _kwargs in view.screen.blit_calls
     )
+
+
+def test_disabled_shortcut_is_dark_without_an_inline_requirement(monkeypatch):
+    view = _make_view()
+    font = RecordingFont()
+    monkeypatch.setattr(pygame.font, "Font", lambda *_args, **_kwargs: font)
+    monkeypatch.setattr(pygame.draw, "rect", lambda *_args, **_kwargs: None)
+    fills = []
+    view._draw_panel_surface = lambda _rect, **kwargs: fills.append(kwargs["fill"])
+    icon = pygame.Surface((34, 34), pygame.SRCALPHA)
+    icon.fill((240, 220, 200, 255))
+    monkeypatch.setattr(
+        "src.ui_pygame.gui.combat_view.overlay.get_ability_icon_manager",
+        lambda: SimpleNamespace(get_scaled_icon=lambda *_args: icon),
+    )
+    action = SimpleNamespace(
+        enabled=False,
+        display_name="Adrenaline",
+        shortcut_name="Adrenaline",
+        icon_key="unknown",
+        availability=SimpleNamespace(reason="Adrenaline requires HP below 10% of maximum health."),
+    )
+    slots = [SimpleNamespace(action=action)] + [SimpleNamespace(action=None) for _ in range(5)]
+    view._render_action_menu_overlay(
+        ["Adrenaline", "Empty", "Empty", "Empty", "Empty", "Empty", "Attack"],
+        6,
+        interface_snapshot=SimpleNamespace(shortcuts=slots),
+    )
+    assert "Adrenaline" in font.render_calls
+    assert not any("requires" in line or "Requirement" in line for line in font.render_calls)
+    assert fills[1] == (24, 25, 30)
+    assert icon.get_at((0, 0)) == (240, 220, 200, 255)  # Cached icon is not mutated.

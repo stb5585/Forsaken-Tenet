@@ -67,7 +67,8 @@ def test_all_actions_keep_unavailable_learned_actions_visible_with_reason():
 
     assert [entry.choice for entry in entries] == ["Firebolt", "Shield Bash"]
     assert entries[0].availability.code is ActionAvailabilityCode.INSUFFICIENT_MP
-    assert "Not enough MP" in entries[0].display_label
+    assert "requires" in entries[0].display_label
+    assert "MP; you have" in entries[0].display_label
     assert entries[1].enabled is True
     assert entries[0].icon_key == "spell_arcane"
     assert entries[1].icon_key == "skill_offense"
@@ -172,4 +173,25 @@ def test_snapshot_exposes_active_environmental_effects(monkeypatch):
     snapshot = combat_interface_snapshot(engine, player)
 
     assert snapshot.environmental_effects[0].stable_key == "environment.anti_magic_field"
-    assert snapshot.environmental_effects[0].icon_label == "AM"
+    assert snapshot.environmental_effects[0].icon_label == "MP"
+
+
+def test_adrenaline_unavailable_hint_names_its_health_requirement():
+    from src.core.abilities import Adrenaline
+
+    player = _player()
+    player.health = SimpleNamespace(current=20, max=100)
+    player.spellbook["Skills"] = {"Adrenaline": Adrenaline()}
+    entry = next(
+        action for action in learned_action_presentations(player) if action.choice == "Adrenaline"
+    )
+    assert not entry.enabled
+    assert "Adrenaline" in entry.availability.reason
+    assert "below 10%" in entry.availability.reason
+
+
+def test_shortcut_name_omits_mp_cost_without_hiding_catalog_cost():
+    action = learned_action_presentations(_player())[0]
+    assert action.shortcut_name == "Firebolt"
+    assert action.display_name == "Spell: Firebolt (3 MP)"
+    assert "3 MP" in action.availability.reason

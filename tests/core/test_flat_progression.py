@@ -176,7 +176,7 @@ def test_base_graph_parity_and_promotion_route_costs():
         if class_name == "Healer":
             expected_node_count = 36
         if class_name == "Pathfinder":
-            expected_node_count = 40
+            expected_node_count = 39
         assert sum(node.kind != NodeKind.PROMOTION for node in tree.nodes) == expected_node_count
         for promotion in (node for node in tree.nodes if node.kind == NodeKind.PROMOTION):
             assert promotion.cost == 2
@@ -186,9 +186,9 @@ def test_base_graph_parity_and_promotion_route_costs():
             if class_name == "Pathfinder":
                 expected_route_cost = {
                     "Druid": 13,
-                    "Ranger": 14,
+                    "Ranger": 15,
                     "Shaman": 14,
-                    "Diviner": 11,
+                    "Diviner": 13,
                 }[promotion.payload["target_class"]]
             assert (
                 sum(by_id[node_id].cost for node_id in prerequisite_closure(promotion))
@@ -475,12 +475,12 @@ def test_explicit_base_promotions_follow_authored_capstones():
         if node.kind == NodeKind.PROMOTION
     }
     assert pathfinder_promotions["Shaman"].prerequisites == (
-        "pathfinder.rating.attack.1",
+        "pathfinder.ability.quickstep",
         "pathfinder.ability.primal-trance",
-        "pathfinder.ability.gust",
+        "pathfinder.ability.scorch",
     )
     assert pathfinder_promotions["Diviner"].prerequisites == (
-        "pathfinder.ability.gust",
+        "pathfinder.ability.detect-elemental",
         "pathfinder.ability.control-z",
     )
 
@@ -1206,9 +1206,9 @@ def test_extreme_one_stat_training_has_no_cap_but_does_not_bypass_other_gates():
     player.progression.level = 30
     assert purchase_node(player, "pathfinder.ability.naturalattunement").success
     for node_id in (
+        "pathfinder.ability.detect-animal",
         "pathfinder.ability.razor-talons",
         "pathfinder.ability.call-animal",
-        "pathfinder.ability.detect-animal",
         "pathfinder.ability.creature-comforts",
         "pathfinder.ability.poison-dart",
         "pathfinder.ability.regrowth",
@@ -1237,8 +1237,7 @@ def test_promotion_retains_abilities_does_not_reset_level_and_closes_branch():
     )
     player.progression.unspent_points = 20
     assert purchase_node(player, "pathfinder.ability.naturalattunement").success
-    assert purchase_node(player, "pathfinder.ability.razor-talons").success
-    assert purchase_node(player, "pathfinder.ability.call-animal").success
+    assert purchase_node(player, "pathfinder.ability.detect-animal").success
     assert purchase_node(player, "pathfinder.ability.stumble-upon").success
     assert purchase_node(player, "pathfinder.ability.zephyrstrike").success
     assert purchase_node(player, "pathfinder.ability.cautious-assault").success
@@ -1248,6 +1247,8 @@ def test_promotion_retains_abilities_does_not_reset_level_and_closes_branch():
     assert purchase_node(player, "pathfinder.ability.piercingstrike").success
     assert purchase_node(player, "pathfinder.ability.quickstep").success
     assert purchase_node(player, "pathfinder.rating.attack.1").success
+    assert purchase_node(player, "pathfinder.ability.parry").success
+    assert purchase_node(player, "pathfinder.ability.truestrike").success
     preview = promotion_preview(player, "pathfinder.promotion.ranger")
     old_level = player.level.level
 
@@ -1426,3 +1427,37 @@ def test_current_spell_reflection_node_id_round_trips_unchanged():
     restored = ProgressionState.from_dict(state.to_dict())
 
     assert restored.purchased_node_ids == {"sentinel.ability.spell-reflection"}
+
+
+@pytest.mark.parametrize(
+    ("slug", "level", "previous"),
+    [
+        ("detect-animal", 5, "naturalattunement"),
+        ("razor-talons", 10, "detect-animal"),
+        ("call-animal", 15, "razor-talons"),
+    ],
+)
+def test_pathfinder_naturalism_purchase_levels(slug, level, previous):
+    player = _player()
+    initialize_progression(player)
+    player.progression.unspent_points = 20
+    nodes = {node.id: node for node in ABILITY_TREES["Pathfinder"].nodes}
+    node = nodes[f"pathfinder.ability.{slug}"]
+    assert node.prerequisites == (f"pathfinder.ability.{previous}",)
+    assert node.payload["level_requirement"] == level
+    player.progression.level = level
+    path = ["naturalattunement", "detect-animal", "razor-talons"]
+    for prerequisite in path[: path.index(previous) + 1]:
+        assert purchase_node(player, f"pathfinder.ability.{prerequisite}").success
+    player.progression.level = level - 1
+    assert not purchase_node(player, node.id).success
+    player.progression.level = level
+    assert purchase_node(player, node.id).success
+
+
+def test_diviner_has_no_magic_rating_and_blinding_fog_follows_chronology():
+    nodes = {node.id: node for node in ABILITY_TREES["Pathfinder"].nodes}
+    assert "pathfinder.rating.magic.1" not in nodes
+    assert nodes["pathfinder.ability.blinding-fog"].prerequisites == (
+        "pathfinder.ability.chronology",
+    )
