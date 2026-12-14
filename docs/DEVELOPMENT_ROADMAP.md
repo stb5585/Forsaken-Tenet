@@ -1,6 +1,6 @@
 # The Forsaken Tenet Development Roadmap
 
-*Updated: November 19, 2026*
+*Updated: December 14, 2026*
 
 This roadmap contains the current priority, completed baseline summaries needed
 for sequencing, ordered candidates, and deferred decision gates. Detailed
@@ -8,6 +8,12 @@ shipped history belongs in [`CHANGELOG.md`](../CHANGELOG.md), and runtime
 contracts belong in their owner documents.
 
 ## Current Baseline
+
+Package baseline: **2.2.0**; save schema remains **2**. The current quest-access,
+combat/dungeon fixes, and town UI release is recorded in
+[`CHANGELOG.md`](../CHANGELOG.md#220---2026-12-14). Quest offers use persisted
+access and story rules; shop opening levels remain unchanged. Current manual
+checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
 
 - Pygame is the supported player-facing frontend. Core logic lives under
   `src/core/`; headless tests, simulators, and reports provide non-graphical
@@ -187,9 +193,11 @@ sex/stat screens, generic sprite tools, alternate presenters, composite-effect
 facade, and the completed taxonomy migration script were removed.
 
 CI now checks Ruff B004/B023/B039, strict types for the new stable contracts,
-and a committed asset budget: a 240,718,690-byte baseline, 50 MiB aggregate
+and a committed asset budget: a 243,029,529-byte baseline, 50 MiB aggregate
 allowance, and 4 MiB per-file cap. The allowance includes the complete set of
-70 appearance-matched, transparent player dialogue cutouts.
+70 appearance-matched, transparent player dialogue cutouts. The baseline also
+includes the requested 2,310,839-byte War Turtle shell-stance sprite; its
+addition preserves the existing allowance and remaining headroom.
 
 Bounded implementation backlog:
 
@@ -314,3 +322,14 @@ needs before changing shop availability.
   each race and sex, aligned to the equipment slots.
 - Improve enemy AI conditionals so they don't waste as many turns
   - Wayward Priest needs conditional on Cleanse
+
+## World Expansion At Progression Choke Points
+
+Plan small authored zones and quest arcs at measured leveling gaps, following
+the Underground Spring model. Prioritize transitions where players currently
+need bounty/random-battle grinding, including early floor-3 readiness. Compare
+arrival levels and XP gaps across classes, then budget optional exploration or
+story-required branches with quests available before one-time objectives.
+The detailed candidate audit and acceptance routes live in
+`QUEST_STORY_INTEGRATION_DESIGN.md` under World Expansion At Leveling Choke
+Points. New zones and XP tuning remain future content work.

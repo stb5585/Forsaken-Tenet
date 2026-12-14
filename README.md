@@ -6,6 +6,9 @@ earlier Dungeon Crawl working title.
 
 ## Current Status
 
+Current package version: **2.2.0**. See [CHANGELOG.md](CHANGELOG.md) for release
+history. Current saves retain schema version 2.
+
 The current source of truth is
 [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md). As of the latest
 roadmap pass:
@@ -20,10 +23,9 @@ roadmap pass:
 - All 49 authored class ability trees and the critical class-kit closure pass
   are complete.
 - The foundational gameplay refactor and campaign-wide narrative foundation are
-  complete. Main-quest classification and the Prologue-through-Triangulus
-  production packet are now the active planning lane; broader post-foundation
-  gameplay hardening and manual playtesting remain preserved for resumption
-  afterward.
+  complete. The opening story, access-based quest offers, and town/interface
+  follow-ups are implemented. Manual campaign playtesting and the remaining
+  narrative slices follow the roadmap and production packet.
 - Completed class-kit scope and deferred deep-kit gates are tracked in
   [docs/CLASS_KIT_DESIGN_GATES.md](docs/CLASS_KIT_DESIGN_GATES.md).
 - Combat architecture and balance decisions are specified in

@@ -60,7 +60,7 @@ or a proposed, separately approved tuning slice.
 ## World And Story Regression
 
 - Verify the staged relic route from `Uncertain Reports` through Triangulus
-  report-back and creation of `The Holy Relics`.
+  report-back, 20 exploration steps, and explicit acceptance of `The Holy Relics`.
 - Verify normal death, special-route defeat, town return, and postgame town
   dialogue.
 - On floors 1–6, verify visible gathering-node overlays. Druid/Archdruid should
@@ -69,6 +69,36 @@ or a proposed, separately approved tuning slice.
   Other classes should see unfamiliar growth but receive no harvest action.
 - Verify the Vesperion/Voluntas route, Liminal trials, Reflection, true-final
   completion, and ending continuity.
+
+## Version 2.2 Follow-Up Checks
+
+These are manual checks to record, not claims of completed manual testing.
+
+- Confirm a new level-1 character cannot obtain Cry Havoc! from opening dialogue
+  alone or The Butcher before reaching outer paths. Check each legitimate key,
+  usable-kit, and opened-door route, including spending the last tool and reload.
+- Verify unique boss and collection contracts appear before accessible objectives,
+  shop/Guild opening levels still apply, and old accepted/completed quests retain
+  their credit. Check both Acorn-ledger and Scrap Metal-guard turn-in orders.
+- Verify follow-up timing across save/reload, no repeated or closed-giver leads,
+  ordinary hints alongside quest leads, the always-available Sergeant Talk option,
+  Joffrey patrol absences, and automatic Bring Him Home settlement.
+- Defeat the Barghest before visiting the altar: verify the threshold scene,
+  solitary choices, Mira trail wording, later tavern resolution, and Figure reply.
+- Cast Detect Animal from Abilities; confirm its family/count label, replacement,
+  and expiry. Check Resist Shadow in battle, MP Lock/Silence with MP and Resolve
+  abilities, Conjure Blade Physical resistance and slash visual, and active Stun
+  not refreshing. Check Invisible Stalker pressure and the documented Parry partial/full-deflection branches.
+- Check starter/stair hazard exclusions, lethal fire return, flash completion,
+  encumbered movement delay, visible keyed-door opening, and critical HP after
+  increasing maximum health at level-up.
+- Verify tavern portrait dimming and NPC dialogue titles, barracks-backed storage
+  item inspection, comparison colors, compact menu sizing/spacing, Blacksmith
+  option memory, combat wraparound, and click protection when dismissing modals.
+- Type into each quantity digit by keyboard and keypad, including stock limits,
+  Backspace, mouse selection, and large existing stacks; ensure the controls stay
+  separate. Use a Water Bladder repeatedly through its final charge.
+- Trigger War Turtle Retract and break its shell; verify the art changes both ways.
 
 ## Exit Criteria
 

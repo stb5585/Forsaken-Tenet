@@ -467,3 +467,84 @@ The foundational refactor milestone is complete when:
 - focused automated and manual checks pass for each changed slice; and
 - [`playtest/CURRENT.md`](playtest/CURRENT.md) has been rebased onto the new
   gameplay baseline.
+
+## Post-Foundation MP Lock And Combat Ward Correction
+
+The existing Anti-Magic environment is presented as **MP Lock**. Retain the
+`anti_magic_active` save/map state and `environment.anti_magic_field` presentation
+key at the compatibility boundary; no save reset or map-ID migration is needed.
+Silence and MP Lock block MP-consuming abilities, while zero-MP skills and
+class-resource techniques remain legal. Shared core checks, enemy selection,
+action availability, and Pygame menus must agree. Do not alter readiness costs,
+contact curves, or already-committed charge release timing in this correction.
+
+Resist Shadow is usable in combat at its existing 15 MP cost, granting 50%
+Shadow resistance for five owner-turn ticks. Its outside-combat cast continues
+to grant the existing 100-step exploration ward. It is a combat-active catalog
+spell under the immutable `resist_shadow` slug, rather than exploration-only.
+
+### Stun application and refresh prevention
+
+Every stun source uses `Character.apply_stun`, including Shield Ricochet, Bad
+Omens, Temporary Stasis, and Polydipsia incapacitation. An active stun cannot
+be refreshed, extended, or replaced by another stun. The existing recovery
+immunity after expiration remains authoritative. Temporary Stasis must not
+reset its timer when stun application is rejected. Retain owner-opportunity
+status ticking and readiness scheduling; this correction does not alter stun
+lengths or the scheduler.
+
+### Approved enemy balance follow-up
+
+The requested Invisible Stalker correction is an isolated post-refactor balance
+change: reduce its base Dexterity, Strength, and Attack and limit its Kidney
+Punch setup. Preserve its stealth/critical ambush identity and the shared
+contact and readiness contracts. Measurements and the exact changes belong to
+`docs/COMBAT_BALANCE_DESIGN_GATES.md`.
+
+### Combat menu navigation
+
+Horizontal keyboard and controller navigation wraps within the bottom combat
+command row. Shortcut slots remain directly selectable and do not interrupt
+that cycle. Ordinary location option panels retain their compact quarter-screen
+height regardless of option count; centered rows and labels fit within that
+panel. Tavern patrons instead use stable room hotspots with story-dependent
+NPC artwork, mouse selection, and directional keyboard navigation. The tavern
+background fills the viewport; nameplates are omitted and unselected portraits
+are dimmed while the selected portrait retains its normal brightness. Both paths
+retain the shared input-release guard and existing conversation flow.
+
+The Pathfinder base-route revision is authored in the shared manifest; see
+`PROMOTION_ABILITY_RULES.md` for the revised joins and Naturalism level gates.
+
+### Counted quest recap presentation
+
+The victory recap snapshots active counted quest objectives before combat
+rewards settle and displays only count changes afterward, alongside existing
+bounty updates. Completed objectives show their final count; intermediate
+stage transitions remain distinct from quests ready for reward. This is a
+presentation change and does not alter kill credit, acceptance, or rewards.
+
+Compact location menus use shop-equivalent vertical option spacing. Tavern
+conversation titles identify the selected NPC without restoring room nameplates.
+
+### Exploration casting and conjured physical damage
+
+Detect spells expose the existing field-cast flag so the Abilities menu offers
+confirmation and applies the usual MP check. Their existing canonical slugs
+remain resolvable for versioned saves despite being exploration-only actions.
+
+Conjure Blade remains an MP-costed Arcane spell with Intelligence-based scaling
+and spell potency. Its conjured weapon resolves the Physical damage channel
+for target resistance/reduction and damage events; the source remains spell.
+This requested channel correction does not retune shared mitigation caps.
+
+Quantity dialogs keep separate tens and ones controls. Typing or keypad input
+replaces the selected decimal digit without advancing focus; Backspace/Delete
+clears that digit. Input exceeding the caller's stock, affordability, or storage
+limit is rejected without changing the other digits. Arrow/wheel controls and
+higher digits in existing stacks above 99 remain supported.
+
+The dungeon HUD shows the active Detect family and remaining exploration steps,
+updates after movement or replacement, and removes the label on expiry.
+Conjure Blade uses the weapon impact visual while retaining its spell action
+and Physical damage contract; reflection/status result visuals retain priority.
