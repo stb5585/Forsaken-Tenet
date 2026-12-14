@@ -6,10 +6,13 @@ import pygame
 
 from src.ui_pygame.screen_runtime import get_events
 
-from .input_guards import prepare_guarded_input, release_guard_allows_input
+from .input_guards import guarded_popup_result, prepare_guarded_input, release_guard_allows_input
 from .mouse_helpers import hit_index, is_left_click, mouse_position
 
-QUANTITY_INSTRUCTIONS = "UP/DOWN: Adjust | LEFT/RIGHT: Switch | ENTER: Confirm | ESC: Cancel"
+QUANTITY_INSTRUCTIONS = (
+    "Type selected digit | BACKSPACE: Clear digit | Arrows / Scroll: Adjust | "
+    "ENTER: Confirm | ESC: Cancel"
+)
 
 
 def _get_safe_background_surface(presenter, screen):
@@ -288,12 +291,14 @@ class ConfirmationPopup:
                         elif event.key == pygame.K_RIGHT:
                             self.current_selection = 1
                         elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                            return finish(self.current_selection == 0)  # True for Yes, False for No
+                            return guarded_popup_result(
+                                finish(self.current_selection == 0), event
+                            )  # True for Yes, False for No
                         elif event.key == pygame.K_ESCAPE:
-                            return finish(False)  # ESC = No
+                            return guarded_popup_result(finish(False), event)  # ESC = No
                     else:
                         # Message only - any key to dismiss
-                        return finish(True)
+                        return guarded_popup_result(finish(True), event)
                 elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
                     if not input_armed:
                         continue
@@ -302,15 +307,19 @@ class ConfirmationPopup:
                     if min_display_ms and (pygame.time.get_ticks() - start_ms) < min_display_ms:
                         continue
                     if popup_close_clicked(event, self.popup_rect):
-                        return finish(False if self.show_buttons else True)
+                        return guarded_popup_result(
+                            finish(False if self.show_buttons else True), event
+                        )
                     if self.show_buttons:
                         hovered = hit_index(self.button_rects(), mouse_position(event))
                         if hovered is not None:
                             self.current_selection = hovered
                             if is_left_click(event):
-                                return finish(self.current_selection == 0)
+                                return guarded_popup_result(
+                                    finish(self.current_selection == 0), event
+                                )
                     elif event.type == pygame.MOUSEBUTTONDOWN:
-                        return finish(True)
+                        return guarded_popup_result(finish(True), event)
 
             self.presenter.clock.tick(30)
 
@@ -466,17 +475,17 @@ class ChoicePopup:
                     elif event.key == pygame.K_DOWN:
                         self.current_selection = (self.current_selection + 1) % len(self.options)
                     elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.current_selection
+                        return guarded_popup_result(self.current_selection, event)
                     elif event.key == pygame.K_ESCAPE:
-                        return None
+                        return guarded_popup_result(None, event)
                 elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
                     if popup_close_clicked(event, self.popup_rect):
-                        return None
+                        return guarded_popup_result(None, event)
                     hovered = hit_index(self.option_rects(), mouse_position(event))
                     if hovered is not None:
                         self.current_selection = hovered
                         if is_left_click(event):
-                            return self.current_selection
+                            return guarded_popup_result(self.current_selection, event)
 
             clock.tick(30)
 
@@ -670,14 +679,14 @@ class RewardSelectionPopup:
                             require_key_release=True,
                         )
                         if choice:
-                            return self.selected_index
+                            return guarded_popup_result(self.selected_index, event)
                     elif event.key == pygame.K_ESCAPE:
-                        return None
+                        return guarded_popup_result(None, event)
                 elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
                     if not input_armed:
                         continue
                     if popup_close_clicked(event, self.popup_rect):
-                        return None
+                        return guarded_popup_result(None, event)
                     hovered = hit_index(self.row_rects(), mouse_position(event))
                     if hovered is not None:
                         self.selected_index = hovered
@@ -695,7 +704,7 @@ class RewardSelectionPopup:
                                 require_key_release=True,
                             )
                             if choice:
-                                return self.selected_index
+                                return guarded_popup_result(self.selected_index, event)
 
             clock.tick(30)
 
@@ -717,8 +726,8 @@ def confirm_yes_no(presenter, message) -> bool:
 
 class QuantityPopup:
     """
-    A popup for selecting quantity with incremental controls.
-    UP/DOWN adjusts ones place, LEFT/RIGHT adjusts tens place.
+    Select a quantity by editing the highlighted digit.
+    Typing replaces that digit; Backspace clears it. Arrows and scrolling also adjust it.
     """
 
     def __init__(
@@ -750,7 +759,7 @@ class QuantityPopup:
 
         # State - quantity as [tens, ones], initialized from default_quantity
         default_quantity = min(default_quantity, max_quantity)  # Clamp to max
-        self.tens = (default_quantity // 10) % 10
+        self.tens = default_quantity // 10
         self.ones = default_quantity % 10
         self.selected_place = 0  # 0 = ones, 1 = tens
         self.focus_control = "ones"
@@ -804,7 +813,9 @@ class QuantityPopup:
         vertical_padding = unit(18)
         button_width = max(unit(110), self.small_font.size("Confirm")[0] + unit(28))
         button_height = self.small_font.get_height() + unit(16)
-        digit_width = max(unit(52), self.title_font.size("8")[0] + unit(28))
+        digit_width = max(
+            unit(52), self.title_font.size(str(max(9, self.max_quantity // 10)))[0] + unit(28)
+        )
         digit_height = self.title_font.get_height() + unit(16)
         control_gap = unit(18)
         quantity_label_width = self.normal_font.size("Quantity:")[0]
@@ -889,6 +900,21 @@ class QuantityPopup:
     def quantity(self):
         """Get current quantity."""
         return self.tens * 10 + self.ones
+
+    def _type_quantity(self, text: str) -> None:
+        """Replace only the selected decimal digit when the result is in stock."""
+        if self.focus_control not in {"tens", "ones"}:
+            return
+        digit = int(text)
+        place = 10 if self.selected_place else 1
+        current_digit = (self.quantity // place) % 10
+        value = self.quantity + (digit - current_digit) * place
+        if value <= self.max_quantity:
+            self.tens, self.ones = divmod(value, 10)
+
+    def _backspace_quantity(self) -> None:
+        """Clear the selected digit without changing focus or the other digits."""
+        self._type_quantity("0")
 
     def _focus_order(self) -> list[str]:
         return ["tens", "ones", "confirm", "cancel"]
@@ -1048,8 +1074,28 @@ class QuantityPopup:
                 elif event.type == pygame.KEYDOWN:
                     if not input_armed:
                         continue
-                    if event.key == pygame.K_ESCAPE:
-                        return finish(None)
+                    digit = getattr(event, "unicode", "")
+                    keypad = {
+                        pygame.K_KP0: "0",
+                        pygame.K_KP1: "1",
+                        pygame.K_KP2: "2",
+                        pygame.K_KP3: "3",
+                        pygame.K_KP4: "4",
+                        pygame.K_KP5: "5",
+                        pygame.K_KP6: "6",
+                        pygame.K_KP7: "7",
+                        pygame.K_KP8: "8",
+                        pygame.K_KP9: "9",
+                    }
+                    digit = keypad.get(event.key, digit)
+                    if len(digit) == 1 and digit in "0123456789":
+                        self._type_quantity(digit)
+                    elif event.key == pygame.K_BACKSPACE:
+                        self._backspace_quantity()
+                    elif event.key == pygame.K_DELETE:
+                        self._backspace_quantity()
+                    elif event.key == pygame.K_ESCAPE:
+                        return guarded_popup_result(finish(None), event)
                     elif event.key == pygame.K_UP:
                         # Increase current digit (clamp to 0-9)
                         if self.focus_control not in {"ones", "tens"}:
@@ -1057,7 +1103,7 @@ class QuantityPopup:
                         if self.selected_place == 0:  # Ones
                             self.ones = min(9, self.ones + 1)
                         else:  # Tens
-                            self.tens = min(9, self.tens + 1)
+                            self.tens = min(self.max_quantity // 10, self.tens + 1)
 
                         # Ensure we don't exceed max quantity
                         if self.quantity > self.max_quantity:
@@ -1083,20 +1129,20 @@ class QuantityPopup:
 
                     elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                         if self.focus_control == "cancel":
-                            return finish(None)
+                            return guarded_popup_result(finish(None), event)
                         if self.quantity > 0:
-                            return finish(self.quantity)
+                            return guarded_popup_result(finish(self.quantity), event)
                 elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL):
                     if not input_armed:
                         continue
                     if popup_close_clicked(event, self.popup_rect):
-                        return finish(None)
+                        return guarded_popup_result(finish(None), event)
                     if event.type == pygame.MOUSEWHEEL:
                         delta = 1 if getattr(event, "y", 0) > 0 else -1
                         if self.selected_place == 0:
                             self.ones = max(0, min(9, self.ones + delta))
                         else:
-                            self.tens = max(0, min(9, self.tens + delta))
+                            self.tens = max(0, min(self.max_quantity // 10, self.tens + delta))
                         if self.quantity > self.max_quantity:
                             if self.selected_place == 0:
                                 self.ones = max(0, self.ones - 1)
@@ -1105,7 +1151,8 @@ class QuantityPopup:
                         continue
                     digit_hit = hit_index(self.digit_rects(), mouse_position(event))
                     if digit_hit is not None:
-                        self._set_focus("tens" if digit_hit == 0 else "ones")
+                        if is_left_click(event):
+                            self._set_focus("tens" if digit_hit == 0 else "ones")
                         continue
                     buttons = self.button_rects()
                     pos = mouse_position(event)
@@ -1115,9 +1162,9 @@ class QuantityPopup:
                             break
                     if is_left_click(event):
                         if buttons["confirm"].collidepoint(pos or (-1, -1)) and self.quantity > 0:
-                            return finish(self.quantity)
+                            return guarded_popup_result(finish(self.quantity), event)
                         if buttons["cancel"].collidepoint(pos or (-1, -1)):
-                            return finish(None)
+                            return guarded_popup_result(finish(None), event)
 
             self.presenter.clock.tick(30)
 
@@ -1278,7 +1325,7 @@ class CodeEntryPopup:
                     if not input_armed:
                         continue
                     if event.key == pygame.K_ESCAPE:
-                        return finish(None)
+                        return guarded_popup_result(finish(None), event)
                     if event.key == pygame.K_LEFT:
                         self.selected_digit = max(0, self.selected_digit - 1)
                     elif event.key == pygame.K_RIGHT:
@@ -1292,12 +1339,14 @@ class CodeEntryPopup:
                             0, self.digits[self.selected_digit] - 1
                         )
                     elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        return finish("".join(str(digit) for digit in self.digits))
+                        return guarded_popup_result(
+                            finish("".join(str(digit) for digit in self.digits)), event
+                        )
                 elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL):
                     if not input_armed:
                         continue
                     if popup_close_clicked(event, self.popup_rect):
-                        return finish(None)
+                        return guarded_popup_result(finish(None), event)
                     if event.type == pygame.MOUSEWHEEL:
                         delta = 1 if getattr(event, "y", 0) > 0 else -1
                         self.digits[self.selected_digit] = max(
@@ -1312,9 +1361,11 @@ class CodeEntryPopup:
                         buttons = self.button_rects()
                         pos = mouse_position(event)
                         if buttons["confirm"].collidepoint(pos or (-1, -1)):
-                            return finish("".join(str(digit) for digit in self.digits))
+                            return guarded_popup_result(
+                                finish("".join(str(digit) for digit in self.digits)), event
+                            )
                         if buttons["cancel"].collidepoint(pos or (-1, -1)):
-                            return finish(None)
+                            return guarded_popup_result(finish(None), event)
             self.presenter.clock.tick(30)
 
     def _get_background_surface(self):

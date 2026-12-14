@@ -291,6 +291,13 @@ class EnemyCombatSpriteManager:
         ):
             return "polymorph_bunny"
         name = self.enemy_name(enemy)
+        if (
+            name == "War Turtle"
+            and getattr(enemy, "turtle", False)
+            and int(getattr(enemy, "war_turtle_shell_health", 0) or 0) > 0
+            and "war_turtle_shell" in self.available_keys
+        ):
+            return "war_turtle_shell"
         picture_key = self._picture_key(enemy)
         if picture_key and picture_key in self.available_keys:
             return picture_key

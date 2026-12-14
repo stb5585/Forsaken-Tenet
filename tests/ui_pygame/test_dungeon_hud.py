@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pygame
 
 from src.core import items
+from src.core.abilities.detection import DetectAnimal, DetectUndead, tick_detection
 from src.core.classes import class_rings, promotion_kits
 from src.ui_pygame.gui import dungeon_hud
 from src.ui_pygame.gui.status_icons import prioritize_status_icons
@@ -999,4 +1000,26 @@ def test_render_hud_full_flow(monkeypatch):
 def test_anti_magic_warning_uses_full_label_without_initials(monkeypatch):
     hud = _make_hud(monkeypatch).hud
     hud._render_environmental_effects(SimpleNamespace(anti_magic_active=True), 100)
-    assert hud.small_font.render_calls == ["Anti-Magic Field"]
+    assert hud.small_font.render_calls == ["MP Lock"]
+
+
+def test_detection_hud_shows_family_remaining_steps_replacement_and_expiry(monkeypatch):
+    hud = _make_hud(monkeypatch).hud
+    player = _make_player()
+    monkeypatch.setattr(hud, "_collect_status_icons", lambda _player: [])
+    DetectAnimal().cast_out(player)
+    assert hud._render_status_icons(player, 100) == 126
+    assert any(
+        getattr(surface, "text", None) == "Detect Animal: 50 steps"
+        for surface, _position in hud.screen.blit_calls
+    )
+    tick_detection(player, 3)
+    hud._render_status_icons(player, 100)
+    assert hud.screen.blit_calls[-1][0].text == "Detect Animal: 47 steps"
+    DetectUndead().cast_out(player)
+    hud._render_status_icons(player, 100)
+    assert hud.screen.blit_calls[-1][0].text == "Detect Undead: 50 steps"
+    tick_detection(player, 50)
+    before = len(hud.screen.blit_calls)
+    assert hud._render_status_icons(player, 100) == 100
+    assert len(hud.screen.blit_calls) == before

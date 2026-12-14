@@ -177,7 +177,7 @@ class FakeShopScreen:
         )
         FakeShopScreen.instances.append(self)
 
-    def set_options(self, options):
+    def set_options(self, options, reset_cursor=True):
         self.options = list(options)
         self.set_calls.append(list(options))
 
@@ -1156,3 +1156,32 @@ def test_purchase_charges_only_for_capacity_even_if_popup_returns_excess(monkeyp
 
     assert len(player.inventory[item.name]) == 99
     assert player.gold == 290
+
+
+def test_blacksmith_retains_main_option_after_quest_dialogue(monkeypatch):
+    manager = _manager(monkeypatch, level=12)
+    original_set_options = shops.ShopScreen.set_options
+    observed = []
+
+    class RememberingShop(FakeShopScreen):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.options_list = []
+            self.current_option = 0
+
+        def set_options(self, options, reset_cursor=True):
+            original_set_options(self, options, reset_cursor=reset_cursor)
+
+        def navigate_options(self):
+            observed.append(self.current_option)
+            choice = super().navigate_options()
+            self.current_option = self.options_list.index(choice)
+            return choice
+
+    FakeShopScreen.option_sequences = [["Quests", "Sell", "Leave"]]
+    monkeypatch.setattr(shops, "ShopScreen", RememberingShop)
+    monkeypatch.setattr(shops, "ConfirmationPopup", FakePopup)
+    monkeypatch.setattr("src.ui_pygame.gui.quest_manager.QuestManager", FakeQuestManager)
+    monkeypatch.setattr(manager, "sell_items", lambda: None)
+    manager.visit_blacksmith()
+    assert observed == [0, 2, 1]

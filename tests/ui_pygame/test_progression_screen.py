@@ -843,9 +843,9 @@ def test_base_promotions_describe_exact_required_branch_endpoints():
     ]
     assert progression_screen.ProgressionScreen._promotion_requirement_lines(ranger) == [
         "Path requirements (all required):",
-        "- Naturalism: Call Animal",
+        "- Naturalism: Detect Animal",
         "- Ranger: Bounce Back",
-        "- Melee: +10 Attack",
+        "- Melee: True Strike",
     ]
 
 

@@ -32,7 +32,7 @@ def mapped_sprite_keys(sprite_root: Path) -> list[str]:
         data = json.loads(map_path.read_text(encoding="utf-8"))
         keys.update(str(key) for key in data.values())
 
-    for fallback_key in ("boss", "generic_enemy"):
+    for fallback_key in ("boss", "generic_enemy", "war_turtle_shell"):
         if (sprite_root / f"{fallback_key}.png").exists():
             keys.add(fallback_key)
 

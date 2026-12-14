@@ -449,12 +449,90 @@ enemy turns hold for 0.3 seconds before acting and 0.7 seconds after the result,
 with a 0.1-second post-turn handoff. These are presentation delays only; core
 readiness, action costs, and balance remain unchanged.
 
-The shared dungeon/combat HUD names the Anti-Magic Field without redundant
+The shared dungeon/combat HUD names MP Lock without redundant
 initials. Future presentation work should improve visual and audio indications
-for special tiles, including an identifiable Anti-Magic field treatment and
+for special tiles, including an identifiable MP Lock field treatment and
 entry/exit cues. Preserve text-complete feedback and provide accessible cues
 that do not depend solely on color or sound.
 
 Storage Locker, Store Items, and Retrieve Items use the barracks interior.
 Solitary story choices select an action or internal decision without a spoken
 player-response beat; conversation choices continue to echo player speech.
+
+## Storage, Comparison, And Disabled-Action Feedback
+
+Storage Locker and its Store/Retrieve browsers use the shop panel layout,
+item artwork, descriptions, and equipment comparisons. Inspect the actual
+item instance so remaining charges and other mutable details are accurate.
+Storage has no prices, purchase restrictions, or rarity filtering; transfers
+preserve the existing quantity and inventory ownership rules. Item.use owns
+consumption: menu code must not also remove a charged tool or a second potion.
+
+Shop stat comparisons use the same before/after numeric direction as the equip
+screen: increases are green, decreases red, and unchanged/non-numeric rows stay
+neutral. Disabled shortcuts keep their names but darken their cards and icons;
+keep requirement text out of the compact card. Attempting a disabled action
+reports its specific requirement, such as Adrenaline needing HP below 10%,
+without spending a turn. The complete availability reason remains in All Actions.
+
+Fire-tile damage flashes remain time-based overlays. The dungeon loop observes
+the renderer's public animation state and redraws through the final cleared
+frame, so the cue fades without further input.
+
+### Dungeon navigation and Character Menu consistency
+
+Action Layout shares the Character Menu popup frame: dimmed background,
+centered gold title, neutral border, close button, and help footer. Keep the
+skills/spells catalogs and six editable shortcuts inside that frame.
+
+Unlocking a door also opens it, permits entry, and invalidates the dungeon view
+so the open doorway appears immediately. Lethal environmental damage follows
+the same defeat/return flow as combat and ends exploration before an encounter
+can begin. Fire damage clamps health at zero.
+
+Encumbered exploration adds a 250 ms minimum interval between successful
+forward steps. Use a nonblocking cooldown so input handling, turning, menus,
+and animated feedback remain responsive. Blocked attempts do not start the
+cooldown, and removing encumbrance restores ordinary movement immediately.
+
+### Compact shortcuts and War Turtle stance artwork
+
+Combat shortcut cards and the six slots in Action Layout display ability names
+without MP costs. Retain costs in the full action catalog and availability
+hints so resource decisions remain clear without shortening the quick-key name.
+
+War Turtle uses `war_turtle_shell.png` while Retract is active and its shell
+health is positive, then resumes `war_turtle.png` when the shell breaks.
+Polymorph presentation takes precedence. Resolve the sprite key from current
+state before consulting the scaled-surface cache so stance changes appear on
+the next frame without discarding reusable sprites. Include the shell variant
+in sprite review tooling. Generation provenance and the final built-in-tool
+prompt are recorded in `docs/assets/war-turtle-shell-generation.txt`.
+
+### Modal Returns And Safe Dungeon Hazards
+
+Confirmation, quantity/code/selection, inventory, story-choice, and loot modal
+returns start a 400 ms primary-pointer guard for the newly exposed parent.
+Filter newly polled presses and reject buffered parent clicks via the shared
+mouse helper; release/hover events and keyboard navigation remain responsive.
+Closing a popup must end its event batch rather than activating another row.
+
+Traps belong only on ordinary paths at dungeon depths 1–6, excluding the
+first-floor CavePath0 starter band and six-step town approach. Apply the same
+eligibility rule when restoring tile state so old traps cannot reappear in
+protected areas or on stairs. MP Lock is a realm-wide state in Cambion, not a
+random overlay on ordinary stairs. Message-queue initialization outside that
+realm must not activate it.
+
+### Detection Status And Digit Editing
+
+The dungeon HUD names the active Detect creature family and its remaining
+exploration steps. Movement updates the count, another Detect cast replaces the
+family, and expiry removes the line. This supplements the cast confirmation.
+Conjure Blade uses a weapon impact visual while retaining spell identity and
+Physical mitigation; reflection and hard-control result cues keep priority.
+
+Quantity input preserves the two existing tens/ones controls. Typing replaces
+the selected decimal digit, keeps focus fixed, and never switches to a combined
+field. Backspace/Delete clears that digit. Reject out-of-limit edits without
+changing the other digit; mouse, arrows, and wheel remain supported.

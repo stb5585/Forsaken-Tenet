@@ -267,3 +267,24 @@ Focused tests should cover:
   combat results, item state changes, and save/load.
 - Economy content: rarity bucket placement, shop availability, drop eligibility,
   icon/render lookup, and no invalid restricted, ultimate, or generated drops.
+
+## Current Shop, Storage, And Quantity Controls
+
+Storage uses the shop layout, actual item artwork, descriptions, charge counts,
+and equipment comparisons over the barracks background. Transfers preserve item
+instances and have no purchase filters or prices. Shop comparisons use green for
+increases and red for decreases, matching the Character Menu equipment screen.
+The Blacksmith retains its selected menu option after nested flows.
+
+Buy, sell, store, and retrieve quantity popups retain separate tens/ones controls.
+Number-row or keypad input replaces the highlighted decimal digit without moving
+focus. Backspace/Delete clears that digit; arrows, clicking, and wheel controls
+remain available. Digits that would exceed the caller's quantity limit are
+ignored without altering another digit. Existing hundreds in large stacks are
+preserved. Typing does not merge the controls into a single field.
+
+A consumable's use method owns charge consumption and removal. Menus and combat
+must not remove a second item after use; a Water Bladder heals on each use and
+remains until its charges are exhausted. Food and water survival requirements
+remain unimplemented. The Iron Ledger consumes ten Acorns while Metalingus
+consumes eight Scrap Metal; the quest owner document defines old-save handling.

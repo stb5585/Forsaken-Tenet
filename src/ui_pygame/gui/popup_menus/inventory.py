@@ -368,11 +368,8 @@ class InventoryPopupMenu(BasePopupMenu):
             except Exception as e:
                 self.presenter.show_message(f"Error using item: {e}")
 
-        # Remove item from inventory
-        if category in player_char.inventory and item in player_char.inventory[category]:
-            player_char.inventory[category].remove(item)
-            if not player_char.inventory[category]:
-                del player_char.inventory[category]
+        # Item.use owns consumption. Charged tools remain in inventory between uses,
+        # and consumables already remove exactly one copy through modify_inventory.
 
         # Rebuild items list
         self.build_items(player_char)

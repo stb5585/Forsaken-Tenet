@@ -4,6 +4,7 @@ Implements the core shop logic from town.py adapted for Pygame presenter.
 """
 
 from src.core import items as items_module
+from src.core import town_services
 from src.core.classes import dragoon
 
 from .confirmation_popup import ConfirmationPopup
@@ -17,7 +18,7 @@ class ShopManager(TownScreenBase):
 
     MAGIC_SHOPKEEPER = "Seraphine Voss"
     MAGIC_SHOP_MESSAGE = "Seraphine Voss's Magic Shop"
-    MAGIC_SHOP_MIN_LEVEL = 3
+    MAGIC_SHOP_MIN_LEVEL = town_services.MAGIC_SHOP_MIN_LEVEL
 
     def __init__(self, presenter, player_char):
         super().__init__(presenter)
@@ -46,7 +47,7 @@ class ShopManager(TownScreenBase):
 
     def visit_blacksmith(self):
         """Visit Griswold's Blacksmith - weapons and shields."""
-        if self.player_char.player_level() < 5:
+        if not town_services.blacksmith_is_open(self.player_char):
             popup = ConfirmationPopup(
                 self.presenter,
                 "Sorry but the blacksmith is currently closed. Try again later.",
@@ -103,7 +104,7 @@ class ShopManager(TownScreenBase):
                 self.sell_items()
             elif choice in {"Quests", "Talk to Griswold"}:
                 qm.check_and_offer("Griswold")
-                shop_screen.set_options(self._shop_options(qm, "Griswold"))
+                shop_screen.set_options(self._shop_options(qm, "Griswold"), reset_cursor=False)
 
     def _offer_ultimate_weapon_crafting(self):
         """Offer the Unobtainium ultimate weapon craft through the pygame UI."""
@@ -187,7 +188,7 @@ class ShopManager(TownScreenBase):
 
     def visit_jeweler(self):
         """Visit the Jeweler - rings and pendants."""
-        if self.player_char.player_level() < 10:
+        if not town_services.jeweler_is_open(self.player_char):
             popup = ConfirmationPopup(
                 self.presenter,
                 "Sorry but the jeweler is currently closed. Try again later.",
@@ -256,7 +257,7 @@ class ShopManager(TownScreenBase):
 
     def visit_magic_shop(self):
         """Visit the Magic Shop - scrolls and arcane implements."""
-        if self.player_char.player_level() < self.MAGIC_SHOP_MIN_LEVEL:
+        if not town_services.magic_shop_is_open(self.player_char):
             popup = ConfirmationPopup(
                 self.presenter,
                 "The Magic Shop is currently closed.",

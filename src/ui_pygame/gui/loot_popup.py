@@ -9,6 +9,7 @@ from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 from src.ui_pygame.screen_runtime import get_events
 
 from .input_guards import (
+    guarded_popup_result,
     prepare_guarded_input,
     release_guard_allows_input,
     update_input_armed_from_event,
@@ -107,6 +108,8 @@ class LootPopup:
                         continue
                     if self.animation_time >= self.max_animation_time:
                         waiting = False
+                        guarded_popup_result(None, event)
+                        break
 
             background_draw_func()
             self._render_loot_popup(items, chest_type)
@@ -144,11 +147,14 @@ class LootPopup:
             for event in get_events():
                 if event.type == pygame.QUIT:
                     waiting = False
+                    break
                 input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
                 if event.type == pygame.KEYDOWN or event.type == pygame.MOUSEBUTTONDOWN:
                     if not input_armed:
                         continue
                     waiting = False
+                    guarded_popup_result(None, event)
+                    break
 
             background_draw_func()
             self._render_empty_chest(chest_type)
@@ -357,7 +363,7 @@ class LootPopup:
             input_armed = release_guard_allows_input(require_key_release, input_armed)
             for event in get_events():
                 if event.type == pygame.QUIT:
-                    return False
+                    return guarded_popup_result(False, event)
                 input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
                 if event.type == pygame.KEYDOWN:
                     if not input_armed:
@@ -367,9 +373,9 @@ class LootPopup:
                     elif event.key in [pygame.K_DOWN, pygame.K_s]:
                         selected = (selected + 1) % len(options)
                     elif event.key == pygame.K_RETURN:
-                        return selected == 0
+                        return guarded_popup_result(selected == 0, event)
                     elif event.key == pygame.K_ESCAPE:
-                        return False
+                        return guarded_popup_result(False, event)
 
             background_draw_func()
             self._render_unlock_prompt(locked_type, options, selected)

@@ -13,13 +13,14 @@ from src.core.combat.action_interface import (
 from src.ui_pygame.assets.ability_icon_manager import get_ability_icon_manager
 from src.ui_pygame.screen_runtime import get_events
 
-from ..confirmation_popup import ConfirmationPopup, draw_popup_close_button, popup_close_clicked
+from ..confirmation_popup import ConfirmationPopup, popup_close_clicked
 from ..input_guards import (
     prepare_guarded_input,
     release_guard_allows_input,
     update_input_armed_from_event,
 )
 from ..mouse_helpers import hit_index, is_left_click, mouse_position
+from ..popup_menus.base import BasePopupMenu
 from ..popup_menus.equipment import EquipmentPopupMenu
 from ..popup_menus.inventory import InventoryPopupMenu
 from ..popup_menus.journals import BestiaryPopupMenu, QuestPopupMenu
@@ -385,6 +386,7 @@ class CharacterEquipmentMixin:
             )
             popup.show(flush_events=True, require_key_release=True)
             return
+        popup = BasePopupMenu(self.presenter, self, title="Action Layout")
         selected_action = 0
         selected_slot = 0
         category_offsets = {"Skill": 0, "Spell": 0}
@@ -395,27 +397,13 @@ class CharacterEquipmentMixin:
         unit = metrics.unit if metrics is not None else int
         while True:
             self.draw_all(player_char, do_flip=False)
-            panel_margin = unit(24)
+            popup.draw_background(self.screen.copy())
             panel_padding = unit(18)
             header_height = unit(80)
             row_height = unit(45)
             row_gap = unit(5)
-            panel = pygame.Rect(
-                self.content_rect.left + panel_margin,
-                self.content_rect.top + panel_margin,
-                self.content_rect.width - (panel_margin * 2),
-                self.content_rect.height - (panel_margin * 2),
-            )
-            self.draw_semi_transparent_panel(panel, alpha=235)
-            pygame.draw.rect(self.screen, self.colors.GOLD, panel, 2)
-            draw_popup_close_button(self.screen, panel, self.small_font)
-            self._draw_text(
-                "Action Layout",
-                self.large_font,
-                self.colors.GOLD,
-                panel.left + panel_padding,
-                panel.top + unit(14),
-            )
+            panel = popup.popup_rect
+            popup.draw_frame("Enter: Assign   Backspace: Clear   Esc: Close")
             self._draw_text(
                 "Drag to a shortcut · Wheel or Up/Down scrolls · Enter assigns · "
                 "Backspace clears · Esc closes",
@@ -429,7 +417,7 @@ class CharacterEquipmentMixin:
                 panel.left + panel_padding,
                 panel.top + header_height,
                 panel.width - (panel_padding * 2),
-                panel.height - unit(220),
+                panel.height - unit(260),
             )
             gap = unit(14)
             column_width = (catalog_rect.width - gap) // 2
@@ -544,7 +532,7 @@ class CharacterEquipmentMixin:
                         )
 
             slot_rows = []
-            slot_y = panel.bottom - unit(116)
+            slot_y = panel.bottom - unit(140)
             self._draw_text(
                 "Combat Shortcuts",
                 self.normal_font,
@@ -588,7 +576,7 @@ class CharacterEquipmentMixin:
                     self.screen.blit(
                         icon, icon.get_rect(centerx=rect.centerx, top=rect.top + unit(8))
                     )
-                    label = slot.action.display_name.replace("Spell: ", "").replace("Skill: ", "")
+                    label = slot.action.shortcut_name
                 else:
                     label = "Empty"
                 self._draw_text(

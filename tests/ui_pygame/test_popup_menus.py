@@ -1855,3 +1855,67 @@ def test_water_bladder_inventory_menu_offers_use(monkeypatch):
     popup.on_select(player, (bladder.name, bladder, 1))
     assert menus == [["Use", "Drop", "Cancel"]]
     assert popup._is_combat_usable(bladder)
+
+
+def test_inventory_use_keeps_charged_water_and_consumes_only_one_potion(monkeypatch):
+    from tests.test_framework import TestGameState
+
+    player = TestGameState.create_player(health=(100, 1))
+    bladder = items.WaterBladder()
+    spare = items.WaterBladder()
+    player.inventory = {bladder.name: [bladder, spare]}
+    popup = object.__new__(popup_menus.InventoryPopupMenu)
+    popup.build_items = lambda _player: None
+    popup.presenter = SimpleNamespace(show_message=lambda message: pytest.fail(message))
+    popup.screen = SimpleNamespace(blit=lambda *_args: None)
+
+    class ResultPopup:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def show(self, **_kwargs):
+            return True
+
+    monkeypatch.setattr(popup_menus.inventory, "ConfirmationPopup", ResultPopup)
+    for expected_charges in (9, 8):
+        popup._use_item(player, bladder, bladder.name, background_surface=object())
+        assert bladder.charges == expected_charges
+        assert player.inventory[bladder.name] == [bladder, spare]
+    potion, spare_potion = items.HealthPotion(), items.HealthPotion()
+    player.inventory[potion.name] = [potion, spare_potion]
+    popup._use_item(player, potion, potion.name, background_surface=object())
+    assert player.inventory[potion.name] == [spare_potion]
+
+
+@pytest.mark.parametrize(
+    "mana,accept,expected_steps", [(20, True, 50), (5, True, 0), (20, False, 0)]
+)
+def test_detect_animal_casts_from_abilities_menu_with_normal_mana_and_confirmation(
+    monkeypatch, mana, accept, expected_steps
+):
+    from src.core import abilities
+
+    presenter = _make_presenter()
+    player = _make_player()
+    player.name = "Hero"
+    player.mana = SimpleNamespace(current=mana)
+    spell = abilities.DetectAnimal()
+    popup = popup_menus.SimpleListPopupMenu(
+        presenter, _make_parent(), "Abilities", lambda _: [spell]
+    )
+    popup._capture_menu_surface = lambda _: "menu-background"
+    messages = []
+
+    class Confirmation:
+        def __init__(self, presenter, message, **kwargs):
+            messages.append(message)
+
+        def show(self, **kwargs):
+            return accept
+
+    monkeypatch.setattr(popup_menus.mechanics, "ConfirmationPopup", Confirmation)
+    popup.build_items(player)
+    popup.on_select(player, popup.items[0])
+    assert getattr(player, "detect_enemy_steps", 0) == expected_steps
+    assert player.mana.current == (mana - 10 if expected_steps else mana)
+    assert messages

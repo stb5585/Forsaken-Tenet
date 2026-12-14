@@ -62,6 +62,12 @@ The packaged map definitions and their 32-pixel editor tiles live under
 the tile images follow the same reported GPT-generated provenance as the other
 visual assets.
 
+The War Turtle defensive-stance sprite was generated from the existing turtle
+reference with the built-in image editing workflow on November 30, 2026. It is
+stored as transparent `enemy_combat_sprites/war_turtle_shell.png`; the reference,
+method, and final prompt are recorded in
+[`assets/war-turtle-shell-generation.txt`](assets/war-turtle-shell-generation.txt).
+
 ## Audio
 
 `src/ui_pygame/assets/sounds/` and `src/ui_pygame/assets/music/` are required
