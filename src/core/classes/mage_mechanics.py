@@ -760,11 +760,15 @@ def set_transient_companion(
     kind: str,
     source: str,
     damage: int | None = None,
+    health: int | None = None,
+    turns: int | None = None,
 ) -> dict[str, Any]:
     """Replace the single transient companion and start its step duration."""
     level = max(1, int(getattr(getattr(character, "level", None), "level", 1)))
     binding = has_talent(character, "mage.binding-circle")
     base_damage = damage if damage is not None else max(2, level + character.stats.intel // 2)
+    maximum_health = max(1, health if health is not None else level * 3 + character.stats.intel)
+    maximum_health = max(1, int(maximum_health * (1.10 if binding else 1.0)))
     duration = TRANSIENT_SUMMON_STEPS
     if kind == "undead" and has_talent(character, "mage.forbidden-studies"):
         duration = int(duration * 1.50)
@@ -774,7 +778,12 @@ def set_transient_companion(
         "source": str(source),
         "steps_remaining": duration,
         "damage": max(1, int(base_damage * (1.10 if binding else 1.0))),
+        "health": maximum_health,
+        "max_health": maximum_health,
     }
+    if turns is not None:
+        state.pop("steps_remaining")
+        state["turns_remaining"] = max(1, int(turns))
     character.transient_companion = state
     return state
 
@@ -837,6 +846,7 @@ def conjure_standard_companion(
         kind=str(category).lower(),
         source=source,
         damage=damage,
+        health=int(enemy.health.max),
     )
     state["enemy_type"] = str(getattr(enemy, "enemy_typ", category))
     return state
@@ -858,7 +868,7 @@ def tick_exploration(character: Any, steps: int) -> None:
     """Advance Mage transient summons, Torchlight, and conjuration cooldowns."""
     step_count = max(0, int(steps or 0))
     companion = getattr(character, "transient_companion", None)
-    if isinstance(companion, dict):
+    if isinstance(companion, dict) and "turns_remaining" not in companion:
         companion["steps_remaining"] = max(
             0, int(companion.get("steps_remaining", 0) or 0) - step_count
         )
@@ -878,20 +888,48 @@ def tick_exploration(character: Any, steps: int) -> None:
     character.torchlight_steps = max(0, torchlight_steps - step_count)
 
 
-def transient_companion_action(character: Any, enemies: list[Any], *, rng: Any = random) -> str:
+def transient_companion_action(
+    character: Any,
+    enemies: list[Any],
+    *,
+    rng: Any = random,
+    can_act: bool = True,
+    actor: Any = None,
+) -> str:
     """Resolve the companion's independent random follow-up action."""
     companion = getattr(character, "transient_companion", None)
     living = [enemy for enemy in enemies if getattr(enemy, "is_alive", lambda: False)()]
     if not isinstance(companion, dict) or not living:
         return ""
-    target = rng.choice(living)
-    spread = rng.uniform(0.80, 1.20)
-    damage = max(1, int(int(companion.get("damage", 1) or 1) * spread))
-    target.health.current -= damage
-    return (
-        f"{companion['name']} acts independently and strikes {target.name} "
-        f"for {damage} damage.\n"
-    )
+    if int(companion.get("health", 1)) <= 0:
+        character.transient_companion = None
+        return ""
+    message = ""
+    if can_act:
+        target = rng.choice(living)
+        spread = rng.uniform(0.80, 1.20)
+        damage = max(1, int(int(companion.get("damage", 1) or 1) * spread))
+        reduction = ""
+        if companion.get("kind") == "blade":
+            _, reduction, damage = target.damage_reduction(damage, character, typ="Physical")
+        target.health.current -= damage
+        (actor if actor is not None else character)._emit_damage_event(
+            target,
+            damage,
+            damage_type="Physical",
+            source="companion",
+            ability_name=companion.get("source", "Conjuration"),
+        )
+        message = reduction + (
+            f"Allied {companion['name']} acts independently and strikes {target.name} "
+            f"for {damage} damage.\n"
+        )
+    if "turns_remaining" in companion:
+        companion["turns_remaining"] = max(0, int(companion["turns_remaining"]) - 1)
+        if companion["turns_remaining"] == 0:
+            character.transient_companion = None
+            message += f"Allied {companion['name']} fades away.\n"
+    return message
 
 
 def permanent_summon_multipliers(character: Any) -> tuple[float, float]:

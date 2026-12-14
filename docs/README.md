@@ -4,9 +4,10 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.0** (December 14, 2026); saves retain schema 2.
-The release notes summarize the access-based quests, combat/dungeon fixes, and
-town/UI changes. The owner documents below define their current behavior.
+Current package baseline: **2.2.1** (December 14, 2026); saves retain schema 2.
+The release notes summarize targetable conjured helpers, temporary blades,
+Web reapplication prevention, and progression cues, alongside the 2.2.0 baseline.
+The owner documents below define their current behavior.
 
 ## Start Here
 

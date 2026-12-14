@@ -535,7 +535,8 @@ remain resolvable for versioned saves despite being exploration-only actions.
 
 Conjure Blade remains an MP-costed Arcane spell with Intelligence-based scaling
 and spell potency. Its conjured weapon resolves the Physical damage channel
-for target resistance/reduction and damage events; the source remains spell.
+for target resistance/reduction. The casting action remains a spell; its
+independent strikes use companion damage events.
 This requested channel correction does not retune shared mitigation caps.
 
 Quantity dialogs keep separate tens and ones controls. Typing or keypad input
@@ -548,3 +549,33 @@ The dungeon HUD shows the active Detect family and remaining exploration steps,
 updates after movement or replacement, and removes the label on expiry.
 Conjure Blade uses the weapon impact visual while retaining its spell action
 and Physical damage contract; reflection/status result visuals retain priority.
+
+### Targetable conjurations and temporary blades
+
+One transient helper shares the owner's side without replacing the player-side
+actor slot or adding a readiness actor. It follows committed player actions,
+including the summoning turn. A later transient conjuration replaces it.
+Conjure Blade now occupies that slot for 3–6 random player-turn opportunities,
+including its first and last strike. Level/Intelligence and spell potency set
+its damage at creation; each strike uses Physical mitigation. Inactive helpers
+still consume a blade opportunity. Blades clear at battle end, including fleeing.
+Ordinary creature helpers retain their existing exploration-step durations.
+
+A helper has HP, an `Allied` display prefix, and the stable target ID
+`ally:conjuration`. Enemy single-opponent choices can target either living allied
+combatant; typed area casts include both and pay once. Allies are target choices,
+not hostile encounter members. Defeat removes the helper without defeating its
+owner, granting loot, or advancing permanent summon XP/bonds. The owner remains
+available to act. Helper damage/status ticks resolve on owner opportunities.
+
+Persist health and maximum health as primitive fields inside the existing
+version-2 transient-companion dictionary. Runtime Character projections and
+status objects remain encounter-local. Old version-2 helper dictionaries without
+health initialize it from owner level while retaining their remaining steps.
+Combat Focus shows helper identity, HP, and steps/turns rather than XP.
+
+Web is skipped by enemy AI when its target is already Prone. Core intent
+validation also rejects a stale Web choice without paying MP or consuming an
+opportunity, and the authored Web definition cannot extend an existing Prone.
+Learned progression node borders are bright white; available remains gold and
+unlearned/blocked remains soft gray, including the existing hover-path precedence.

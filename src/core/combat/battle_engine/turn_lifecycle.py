@@ -137,6 +137,9 @@ class TurnLifecycleMixin:
         if not self._turn_action_committed:
             return result
 
+        ally_message = self._settle_conjured_ally()
+        if ally_message:
+            result.messages.append(ally_message)
         if not self.flee:
             # Defender's passive special effects (e.g. thorns, counter-attack)
             special = self._resolve_reaction_once(
@@ -174,12 +177,7 @@ class TurnLifecycleMixin:
                 resonance_msg = promotion_kits.pop_messages(self.player)
                 if resonance_msg:
                     result.messages.append(resonance_msg)
-                from ...classes import mage_mechanics
-
-                companion_message = mage_mechanics.transient_companion_action(
-                    self.player,
-                    [member.enemy for member in self.encounter.living_members],
-                )
+                companion_message = self._conjured_ally_turn()
                 if companion_message:
                     result.messages.append(companion_message)
                     self._record_final_enemy_resolutions()
@@ -333,7 +331,7 @@ class TurnLifecycleMixin:
             active_user = self.summon if self.summon_active else self.player
             if self.attacker == active_user:
                 self.attacker = self.encounter.primary_enemy
-                self.defender = active_user
+                self.defender = self._choose_allied_target()
             else:
                 self.attacker = active_user
                 self.defender = self.encounter.primary_enemy
@@ -402,6 +400,10 @@ class TurnLifecycleMixin:
         """
         if self._completed_outcome is not None:
             return self._completed_outcome
+        self._settle_conjured_ally()
+        helper = getattr(self.player, "transient_companion", None)
+        if isinstance(helper, dict) and "turns_remaining" in helper:
+            self.player.transient_companion = None
         self.player.floating_crystal = None
         self.player.barrier_wall_hp = 0
         if len(self.encounter.members) > 1:

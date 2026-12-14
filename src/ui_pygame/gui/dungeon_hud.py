@@ -135,6 +135,13 @@ class DungeonHUD:
             self._render_combat_features(player_char, enemy, feature_y, **feature_kwargs)
             return
 
+        # Field duration labels remain visible between fights.
+        if getattr(player_char, "detect_enemy_type", None) and getattr(
+            player_char, "detect_enemy_steps", 0
+        ):
+            y_offset = self._render_status_icons(player_char, y_offset)
+        y_offset = self._render_exploration_helper(player_char, y_offset)
+
         # Compass - hide during combat and keep it above the anchored minimap.
         if not combat_mode:
             y_offset = self._render_compass(player_char, y_offset)
@@ -300,6 +307,20 @@ class DungeonHUD:
 
         return prioritize_status_icons(combine_duplicate_status_icons(icons))
 
+    def _render_exploration_helper(self, player_char, y_offset):
+        """Name the step-limited helper between battles without duplicating Combat Focus."""
+        x_margin = self.hud_x + 20
+        helper = getattr(player_char, "transient_companion", None)
+        if isinstance(helper, dict) and "turns_remaining" not in helper:
+            font = pygame.font.Font(None, 20)
+            label = f"Ally: {helper['name']} ({helper.get('steps_remaining', 0)} steps)"
+            text = font.render(
+                self._truncate_text(font, label, self.hud_width - 40), True, (170, 210, 255)
+            )
+            self.screen.blit(text, (x_margin, y_offset))
+            y_offset += 26
+        return y_offset
+
     def _render_status_icons(self, player_char, y_offset, max_rows=2):
         x_margin = self.hud_x + 20
         family = getattr(player_char, "detect_enemy_type", None)
@@ -436,6 +457,7 @@ class DungeonHUD:
         label_prefix: str = "",
         border_width: int = 2,
         row_gap: int = 10,
+        show_mana: bool = True,
     ):
         """Render HP and MP bars for a combatant and return the next y offset."""
         health = getattr(character, "health", None)
@@ -470,6 +492,8 @@ class DungeonHUD:
         )
         y_offset += bar_height + row_gap
 
+        if not show_mana:
+            return y_offset
         mp_percent = mp_current / mp_max
         mp_text = f"{label_prefix}MP: {mp_current}/{mp_max}"
 
@@ -916,36 +940,46 @@ class DungeonHUD:
         self.screen.blit(title_surf, (x, y))
         y += title_surf.get_height() + 3
 
-        level_obj = getattr(active_summon, "level", None)
-        exp_to_gain = getattr(level_obj, "exp_to_gain", 0)
-        if isinstance(exp_to_gain, str):
-            xp_percent = 1.0
-            xp_text = "MAX LEVEL"
+        helper = getattr(active_summon, "conjuration_state", None)
+        if isinstance(helper, dict):
+            unit = "turns" if "turns_remaining" in helper else "steps"
+            remaining = helper.get(f"{unit}_remaining", 0)
+            duration = self.small_font.render(
+                f"{remaining} {unit} remaining", True, self.text_color
+            )
+            self.screen.blit(duration, (x, y))
+            y += duration.get_height() + 4
         else:
-            try:
-                creature_level = max(1, int(getattr(level_obj, "level", 1) or 1))
-                pro_level = max(1, int(getattr(level_obj, "pro_level", 1) or 1))
-                exp_scale = max(1, int(getattr(active_summon, "exp_scale", 1000) or 1000))
-                total_xp = max(1, pro_level * exp_scale * creature_level)
-                remaining = max(0, int(exp_to_gain or 0))
-            except (TypeError, ValueError):
-                total_xp = 1
-                remaining = 0
-            progress = max(0, min(total_xp, total_xp - remaining))
-            xp_percent = progress / total_xp
-            xp_text = f"{progress}/{total_xp} XP"
+            level_obj = getattr(active_summon, "level", None)
+            exp_to_gain = getattr(level_obj, "exp_to_gain", 0)
+            if isinstance(exp_to_gain, str):
+                xp_percent = 1.0
+                xp_text = "MAX LEVEL"
+            else:
+                try:
+                    creature_level = max(1, int(getattr(level_obj, "level", 1) or 1))
+                    pro_level = max(1, int(getattr(level_obj, "pro_level", 1) or 1))
+                    exp_scale = max(1, int(getattr(active_summon, "exp_scale", 1000) or 1000))
+                    total_xp = max(1, pro_level * exp_scale * creature_level)
+                    remaining = max(0, int(exp_to_gain or 0))
+                except (TypeError, ValueError):
+                    total_xp = 1
+                    remaining = 0
+                progress = max(0, min(total_xp, total_xp - remaining))
+                xp_percent = progress / total_xp
+                xp_text = f"{progress}/{total_xp} XP"
 
-        xp_rect = pygame.Rect(x, y, width, 10)
-        pygame.draw.rect(self.screen, (40, 40, 45), xp_rect)
-        pygame.draw.rect(
-            self.screen, self.exp_color, pygame.Rect(x, y, int(width * xp_percent), 10)
-        )
-        pygame.draw.rect(self.screen, self.border_color, xp_rect, 1)
-        xp_surf = self.small_font.render(
-            self._truncate_text(self.small_font, xp_text, width), True, self.text_color
-        )
-        self.screen.blit(xp_surf, (x + max(0, (width - xp_surf.get_width()) // 2), y - 5))
-        y += 16
+            xp_rect = pygame.Rect(x, y, width, 10)
+            pygame.draw.rect(self.screen, (40, 40, 45), xp_rect)
+            pygame.draw.rect(
+                self.screen, self.exp_color, pygame.Rect(x, y, int(width * xp_percent), 10)
+            )
+            pygame.draw.rect(self.screen, self.border_color, xp_rect, 1)
+            xp_surf = self.small_font.render(
+                self._truncate_text(self.small_font, xp_text, width), True, self.text_color
+            )
+            self.screen.blit(xp_surf, (x + max(0, (width - xp_surf.get_width()) // 2), y - 5))
+            y += 16
 
         y = self._render_resource_pair(
             active_summon,
@@ -956,6 +990,7 @@ class DungeonHUD:
             font=self.small_font,
             border_width=1,
             row_gap=4,
+            show_mana=not isinstance(helper, dict),
         )
         y = self._render_status_icons(active_summon, y, max_rows=1)
         return y + 9

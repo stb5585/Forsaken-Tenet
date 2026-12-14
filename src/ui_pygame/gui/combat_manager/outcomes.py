@@ -344,6 +344,10 @@ class CombatOutcomeMixin:
             is_alive = getattr(summon, "is_alive", None)
             if summon is not None and (bool(is_alive()) if callable(is_alive) else True):
                 active_summon = summon
+        if active_summon is None and self.engine is not None:
+            helper = getattr(self.engine, "active_transient_companion", None)
+            if callable(helper):
+                active_summon = helper()
         self.hud.render_hud(
             player_char,
             combat_mode=True,

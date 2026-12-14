@@ -371,10 +371,10 @@ class TurnPreparationMixin:
 
     def get_enemy_action(self) -> tuple[str, str | None]:
         """Ask the enemy AI for its chosen action. Returns (action, choice)."""
-        if not is_revealed_to(self.attacker, self.active_player_character):
+        if not is_revealed_to(self.attacker, self.defender):
             return "Nothing", None
         return self.attacker.options(
-            self.active_player_character,
+            self.defender,
             self.available_actions,
             self.tile,
         )

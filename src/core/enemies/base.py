@@ -80,6 +80,7 @@ class Enemy(Character):
         "Charge": {"status": "Stun"},
         "Crushing Blow": {"status": "Stun"},
         "Trip": {"physical": "Prone"},
+        "Web": {"physical": "Prone"},
         "Goad": {"status": "Berserk"},
         "Blinding Fog": {"status": "Blind"},
     }

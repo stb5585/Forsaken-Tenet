@@ -2848,14 +2848,14 @@ class TestBatch4YAMLLoading:
         assert ability._physical is True
         assert ability._status_name == "Prone"
 
-    def test_web_loads_with_extend_if_active(self):
+    def test_web_loads_without_refreshing_active_prone(self):
         from src.core.data.ability_loader import AbilityFactory
         from src.core.data.data_driven_abilities import DataDrivenStatusSkill
 
         ability = AbilityFactory.create_from_yaml(self.YAML_DIR / "web.yaml")
         assert isinstance(ability, DataDrivenStatusSkill)
-        assert ability._extend_if_active == 1
-        assert ability._skip_if_active is False
+        assert ability._extend_if_active == 0
+        assert ability._skip_if_active is True
         assert ability._status_name == "Prone"
 
     def test_disarm_loads_with_all_features(self):
@@ -3093,7 +3093,7 @@ class TestBatch4CombatIntegration:
         result = web.use(user, target)
         assert "no effect" in result.lower()
 
-    def test_web_extends_existing_prone(self):
+    def test_web_preserves_existing_prone_duration(self):
         from src.core import abilities
 
         user, target = self._make_combatants()
@@ -3101,10 +3101,9 @@ class TestBatch4CombatIntegration:
         target.physical_effects["Prone"].duration = 2
         user.stats.strength = 100  # ensure contest win
         web = abilities.Web()
-        result = web.use(user, target)
-        # Should extend by 1 → 2 + 1 = 3
-        if "web" in result.lower() or "prone" in result.lower():
-            assert target.physical_effects["Prone"].duration == 3
+        web.use(user, target)
+        assert target.physical_effects["Prone"].active
+        assert target.physical_effects["Prone"].duration == 2
 
     # -- Disarm -------------------------------------------------------------
 

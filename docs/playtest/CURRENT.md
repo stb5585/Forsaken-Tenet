@@ -100,6 +100,25 @@ These are manual checks to record, not claims of completed manual testing.
   separate. Use a Water Bladder repeatedly through its final charge.
 - Trigger War Turtle Retract and break its shell; verify the art changes both ways.
 
+## Version 2.2.1 Follow-Up Checks
+
+- Confirm learned ability boxes are bright white, available boxes gold, and
+  blocked boxes soft gray. Check pending purchases and hovered prerequisite paths.
+- Summon a helper matching the enemy species: Combat Focus must show its Allied
+  name, HP, and duration without XP/MP bars; attack logs must distinguish the ally
+  from the hostile. Check the helper name and timer between fights as well.
+- Let enemy attacks and typed area spells hit the helper. Verify damage persists,
+  status effects affect its follow-up actions, destruction removes it, and the
+  player's survival and turn availability remain independent of the helper.
+- Conjure Blade must strike on its casting opportunity and last 3–6 player-turn
+  opportunities. Check its final strike, Physical mitigation, replacement by
+  another helper, and cleanup on victory or fleeing. Incapacity still ages it.
+- Save/reload a surviving ordinary helper and a version-2 helper state created
+  before HP tracking. Confirm current health or the documented initial HP and
+  remaining exploration steps survive without granting permanent summon progress.
+- Verify enemies skip Web against Prone targets and stale Web intents spend
+  neither MP nor a turn. Web must not extend an existing Prone duration.
+
 ## Exit Criteria
 
 The comprehensive readiness pass is complete when:

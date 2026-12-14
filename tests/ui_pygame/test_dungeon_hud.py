@@ -1023,3 +1023,26 @@ def test_detection_hud_shows_family_remaining_steps_replacement_and_expiry(monke
     before = len(hud.screen.blit_calls)
     assert hud._render_status_icons(player, 100) == 100
     assert len(hud.screen.blit_calls) == before
+
+
+def test_combat_focus_shows_conjured_helper_health_and_duration_without_xp(monkeypatch):
+    from src.core.classes import mage_mechanics
+    from src.core.combat.battle_engine import BattleEngine
+    from tests.test_framework import TestGameState
+
+    state = _make_hud(monkeypatch)
+    player = TestGameState.create_player(class_name="Mage", race_name="Human", level=10)
+    mage_mechanics.set_transient_companion(
+        player, name="Giant Centipede", kind="animal", source="Conjure Animal", health=30
+    )
+    from src.core.enemies import Goblin
+
+    engine = BattleEngine(
+        player, Goblin(), SimpleNamespace(boss=False, available_actions=lambda _player: ["Attack"])
+    )
+    helper = engine.active_transient_companion()
+    state.hud._render_active_summon_focus(helper, pygame.Rect(600, 200, 300, 300), 210)
+    labels = state.small_font.render_calls
+    assert any("Allied Giant Centipede" in label for label in labels)
+    assert "50 steps remaining" in labels
+    assert not any("XP" in label or label.startswith("MP:") for label in labels)

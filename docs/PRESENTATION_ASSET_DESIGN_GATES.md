@@ -536,3 +536,13 @@ Quantity input preserves the two existing tens/ones controls. Typing replaces
 the selected decimal digit, keeps focus fixed, and never switches to a combined
 field. Backspace/Delete clears that digit. Reject out-of-limit edits without
 changing the other digit; mouse, arrows, and wheel remain supported.
+
+### Allied helper visibility
+
+Conjured helpers appear in Combat Focus with an Allied name, HP, and remaining
+steps or player turns. They do not display a permanent-summon XP bar. Field
+exploration also shows the ordinary helper's name and remaining steps. Allied
+log names distinguish a helper from an enemy of the same species. The helper's
+core target ID is independent of either display name; enemy AI can select it.
+Learned progression boxes use bright white rather than green to distinguish
+ownership from the gold available state and soft-gray blocked state.

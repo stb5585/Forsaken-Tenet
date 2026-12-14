@@ -119,6 +119,16 @@ class IntentResolutionMixin:
         targets = self._validated_intent_targets(intent, scope)
         if isinstance(targets, ActionResult):
             return targets
+        ability = self._ability_for_action(intent.engine_action, intent.choice)
+        status_target = targets[0].enemy if targets else self.defender
+        if (
+            getattr(ability, "ability_id", None) == "web"
+            and status_target.physical_effects["Prone"].active
+        ):
+            return self._reject_intent(
+                ActionValidationCode.UNAVAILABLE_TARGET,
+                f"{status_target.name} is already prone; Web cannot be reapplied.\n",
+            )
         confused_friendly_fire = False
         if (
             scope == TargetScope.SINGLE_ENEMY
@@ -145,13 +155,13 @@ class IntentResolutionMixin:
         if scope == TargetScope.SELF:
             target_ids = (actor_id or PLAYER_ACTOR_ID,)
         elif scope == TargetScope.ALL_ENEMIES and actor_id != PLAYER_ACTOR_ID:
-            target_ids = (PLAYER_ACTOR_ID,)
+            target_ids = tuple(self._actor_id_for(ally) for ally in self.allied_targets())
         elif (
             scope == TargetScope.SINGLE_ENEMY
             and actor_id != PLAYER_ACTOR_ID
             and not confused_friendly_fire
         ):
-            target_ids = (PLAYER_ACTOR_ID,)
+            target_ids = (self._actor_id_for(self.defender),)
         group = CombatResultGroup(
             action=intent.choice or intent.engine_action,
             actor_id=actor_id,
@@ -202,7 +212,11 @@ class IntentResolutionMixin:
             else (
                 actor_id
                 if scope == TargetScope.SELF
-                else PLAYER_ACTOR_ID if scope == TargetScope.SINGLE_ENEMY else None
+                else (
+                    self._actor_id_for(resolved_target)
+                    if scope == TargetScope.SINGLE_ENEMY
+                    else None
+                )
             )
         )
         raw_portion = getattr(self, "_last_combat_result", None)
