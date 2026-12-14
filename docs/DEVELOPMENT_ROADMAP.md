@@ -9,9 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.0**; save schema remains **2**. The current quest-access,
-combat/dungeon fixes, and town UI release is recorded in
-[`CHANGELOG.md`](../CHANGELOG.md#220---2026-12-14). Quest offers use persisted
+Package baseline: **2.2.1**; save schema remains **2**. The current helper-targeting,
+temporary blade, Web, and progression-cue follow-up is recorded in
+[`CHANGELOG.md`](../CHANGELOG.md#221---2026-12-14). Quest offers use persisted
 access and story rules; shop opening levels remain unchanged. Current manual
 checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
 

@@ -6,7 +6,7 @@ earlier Dungeon Crawl working title.
 
 ## Current Status
 
-Current package version: **2.2.0**. See [CHANGELOG.md](CHANGELOG.md) for release
+Current package version: **2.2.1**. See [CHANGELOG.md](CHANGELOG.md) for release
 history. Current saves retain schema version 2.
 
 The current source of truth is

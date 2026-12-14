@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-14
+
+- Made learned progression nodes bright white, retaining gold available nodes
+  and gray blocked nodes.
+- Added named, targetable conjured helpers with HP/duration in Combat Focus,
+  allied log labels, persisted health, and enemy single/area target support.
+- Changed Conjure Blade to a 3–6-player-turn helper that strikes on the summoning
+  turn and uses Physical mitigation; later conjurations replace the same slot.
+- Prevented Web from refreshing existing Prone; enemy AI skips it and stale
+  intents do not spend MP or a turn.
+- Retained save schema version 2. Existing helper dictionaries initialize HP
+  when projected into combat; remaining exploration steps and saved health are
+  preserved. Battle-local helper statuses and turn-limited blades do not become
+  permanent summon-roster entries.
+
 ## [2.2.0] - 2026-12-14
 
 ### Access-Based Quests And Story Continuity
