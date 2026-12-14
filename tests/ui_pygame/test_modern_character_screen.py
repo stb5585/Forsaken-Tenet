@@ -2926,12 +2926,14 @@ def test_abilities_workspace_splits_icons_and_accepts_drag_to_shortcut(monkeypat
         "src.ui_pygame.gui.modern_character_screen.pygame.display.flip", lambda: None
     )
 
-    panel = screen.content_rect.inflate(-48, -48)
+    from src.ui_pygame.gui.popup_menus.base import BasePopupMenu
+
+    panel = BasePopupMenu(presenter, screen).popup_rect
     catalog_rect = pygame.Rect(
         panel.left + 18,
         panel.top + 80,
         panel.width - 36,
-        panel.height - 220,
+        panel.height - 260,
     )
     skill_card_center = (
         catalog_rect.left + (catalog_rect.width - 14) // 4,
@@ -2940,7 +2942,7 @@ def test_abilities_workspace_splits_icons_and_accepts_drag_to_shortcut(monkeypat
     slot_width = max(72, (panel.width - 48) // 6)
     slot_center = (
         panel.left + 18 + slot_width // 2,
-        panel.bottom - 116 + 44,
+        panel.bottom - 140 + 44,
     )
     event_batches = iter(
         [
@@ -2981,6 +2983,8 @@ def test_abilities_workspace_splits_icons_and_accepts_drag_to_shortcut(monkeypat
     rendered = _rendered_text(presenter)
     assert {"Skills", "Spells"}.issubset(rendered)
     assert any("Wheel or Up/Down scrolls" in text for text in rendered)
+    assert "Action Layout" in presenter.title_font.render_calls
+    assert "Enter: Assign   Backspace: Clear   Esc: Close" in rendered
 
 
 def test_modern_character_aerial_tempo_tab_toggles_jump_mods_inline(monkeypatch):

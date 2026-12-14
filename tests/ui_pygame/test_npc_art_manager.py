@@ -148,6 +148,9 @@ def test_default_npc_art_map_covers_opening_story_aliases():
 
     expected = {
         "Caedmon": "caedmon_varr.png",
+        "Sergeant Varr": "caedmon_varr.png",
+        "Scout Shaw": "edrin_shaw.png",
+        "Scout Joffrey": "joffrey.png",
         "Edrin": "edrin_shaw.png",
         "Joffrey": "joffrey.png",
         "Liora": "waitress.png",

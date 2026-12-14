@@ -897,11 +897,7 @@ def shield_ricochet(
         )
         stunned = damage > 0 and generator.random() < stun_chance
         if stunned:
-            target.status_effects["Stun"].active = True
-            target.status_effects["Stun"].duration = max(
-                1,
-                int(target.status_effects["Stun"].duration or 0),
-            )
+            stunned = target.apply_stun(1, source="Shield Ricochet", applier=character)
         message = defense_message
         message += f"The shield ricochets into {target.name} for {damage} damage.\n"
         if stunned:

@@ -10,7 +10,7 @@ import sys
 
 import pygame
 
-from src.core import items, main_story, opening_story, quest_progress, thieves_guild
+from src.core import items, main_story, opening_story, quest_progress, thieves_guild, town_services
 from src.core.character import Combat, Level, Resource, Stats
 from src.core.classes import archdruid, class_rings, classes_dict
 from src.core.data.data_loader import get_intro_story, get_special_events
@@ -863,11 +863,11 @@ class PygameGame:
             (
                 StoryBeat(
                     "Narrator",
-                    "The tavern door strikes the wall. Joffrey catches Edrin before he falls; "
+                    "The tavern door strikes the wall. Joffrey catches Scout Shaw before he falls; "
                     "Liora clears a table and begins binding his wounds.",
                     portrait_name="",
                 ),
-                StoryBeat("Caedmon", "Edrin. You left with Mira and Tomas. Where are they?"),
+                StoryBeat("Caedmon", "Scout Shaw. You left with Mira and Tomas. Where are they?"),
                 StoryBeat(
                     "Edrin",
                     "Still down there. We took your north route, Joffrey. Mira chalked the turns.",
@@ -910,7 +910,7 @@ class PygameGame:
         aid_responses = (
             (
                 StoryBeat("Narrator", "You ease the onlookers back from the table."),
-                StoryBeat("Liora", "That's better. Edrin, can you see me?"),
+                StoryBeat("Liora", "That's better. Scout Shaw, can you see me?"),
             ),
             (
                 StoryBeat("Liora", "Here. His elbow. Hold him just there."),
@@ -919,7 +919,9 @@ class PygameGame:
             (
                 StoryBeat("Oren", "Here. Use the back of the drinks bill."),
                 StoryBeat("Caedmon", "How many junctions did you put down?"),
-                StoryBeat(hero_name, "Four. That's how many Edrin counted.", PLAYER_PORTRAIT_KEY),
+                StoryBeat(
+                    hero_name, "Four. That's how many Scout Shaw counted.", PLAYER_PORTRAIT_KEY
+                ),
             ),
             (
                 StoryBeat("Narrator", "You bring the kit and a basin of clean water."),
@@ -967,12 +969,12 @@ class PygameGame:
         if offer_choice == 0:
             quest_progress.ensure_uncertain_reports_quest(self.player_char)
             handoff_text = (
-                "Caedmon takes Edrin's report back to the barracks. He tells you the patrol "
+                "Sergeant Varr takes Scout Shaw's report back to the barracks. He tells you the patrol "
                 "ledgers will be ready there. For now, Silvana is open to you."
             )
         else:
             handoff_text = (
-                "Caedmon takes Edrin's report back to the barracks. His offer remains open if "
+                "Sergeant Varr takes Scout Shaw's report back to the barracks. His offer remains open if "
                 "you decide to hear it. For now, Silvana is open to you."
             )
         scene.show_dialogue((StoryBeat("Narrator", handoff_text, portrait_name=""),))
@@ -1061,9 +1063,20 @@ class PygameGame:
             show_end_text=False,
         )
 
+    def _resolve_timmy_on_arrival(self) -> bool:
+        """Reunite the rescued child with his parents before town navigation."""
+        quest = self.player_char.quest_dict.get("Side", {}).get("Bring Him Home")
+        if not quest or not quest.get("Completed") or quest.get("Turned In"):
+            return False
+        from .gui.quest_manager import QuestManager
+
+        manager = QuestManager(self.presenter, self.player_char)
+        return manager.turn_in_completed_quest("Bring Him Home", "Side", show_end_text=False)
+
     def town_menu(self):
         """Display town menu and handle selection."""
         self._play_location_music("town")
+        self._resolve_timmy_on_arrival()
         self._resolve_rookie_mistake_on_arrival()
         story_state = main_story.ensure_state(self.player_char)
         if opening_story.should_show_route_review(story_state):
@@ -1114,7 +1127,7 @@ class PygameGame:
                 (
                     StoryBeat(
                         "Narrator",
-                        "Caedmon clears the planning table. Joffrey lays two maps beside the "
+                        "Sergeant Varr clears the planning table. Joffrey lays two maps beside the "
                         "patrol ledgers and pins the disputed junction beneath a brass weight.",
                         portrait_name="",
                     ),
@@ -1145,7 +1158,7 @@ class PygameGame:
                 (
                     StoryBeat("Caedmon", "Leave both marks. I want the next patrol to see them."),
                     StoryBeat("Liora", "And if they get down there and neither mark fits?"),
-                    StoryBeat("Joffrey", "Then I go with them."),
+                    StoryBeat("Joffrey", "Then I'll go with them."),
                     StoryBeat("Liora", "I thought you might say that."),
                 )
             )
@@ -1576,7 +1589,7 @@ class PygameGame:
 
     def visit_thieves_guild(self, background_draw_func=None):
         """Visit the public Thieves Guild shop and member backroom."""
-        if self.player_char.player_level() < 10:
+        if not town_services.thieves_guild_is_open(self.player_char):
             popup = ConfirmationPopup(
                 self.presenter,
                 "Mara Vale's ledger is closed for now. Try again later.",

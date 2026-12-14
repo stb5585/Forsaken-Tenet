@@ -354,3 +354,30 @@ def _concrete_enemy_names() -> set[str]:
             names.add(assigned_name.group(2))
 
     return names
+
+
+def test_war_turtle_sprite_tracks_shell_stance_and_recovers_original_art():
+    from src.core import abilities
+
+    manager = EnemyCombatSpriteManager()
+    turtle = enemies.WarTurtle()
+    original = manager.get_sprite(turtle)
+    assert manager.get_sprite_key_for_enemy(turtle) == "war_turtle"
+    abilities.Retract().use(turtle)
+    assert manager.get_sprite_key_for_enemy(turtle) == "war_turtle_shell"
+    shell = manager.get_sprite(turtle)
+    assert shell is not original
+    assert shell.get_flags() & pygame.SRCALPHA
+    turtle.status_effects["Polymorph"] = SimpleNamespace(active=True)
+    assert manager.get_sprite_key_for_enemy(turtle) == "polymorph_bunny"
+    turtle.status_effects["Polymorph"].active = False
+    assert "war_turtle_shell" in mapped_sprite_keys(manager.sprite_root)
+    with Image.open(manager.sprite_root / "war_turtle_shell.png") as image:
+        assert image.mode == "RGBA"
+        assert image.getchannel("A").getextrema() == (0, 255)
+    attacker = enemies.WarTurtle()
+    damage = turtle.war_turtle_shell_health
+    turtle.health.current -= damage
+    attacker._emit_damage_event(turtle, damage, damage_type="Holy")
+    assert turtle.turtle is False
+    assert manager.get_sprite(turtle) is original

@@ -73,55 +73,31 @@ class LocationMenuScreen(TownScreenBase):
         )
 
     def _options_panel_rect(self, option_count: int) -> pygame.Rect:
-        """Return the left list panel, with bounty rows sized from their font."""
+        """Return stable panel bounds independent of the current choices."""
         top_rect = self._top_rect()
-        options_width = self.width // 3
-        if not self._uses_bounty_layout():
-            return pygame.Rect(0, top_rect.bottom, options_width, self.height // 4)
-        metrics = self.presenter.layout_metrics
-        vertical_padding = metrics.unit(6)
-        row_height = self.normal_font.get_height() + (vertical_padding * 2)
-        row_gap = metrics.unit(6)
-        panel_height = (
-            (vertical_padding * 2)
-            + (row_height * option_count)
-            + (row_gap * max(0, option_count - 1))
-        )
-        return pygame.Rect(
-            0,
-            top_rect.bottom,
-            options_width,
-            min(self.height - top_rect.bottom, panel_height),
-        )
+        return pygame.Rect(0, top_rect.bottom, self.width // 3, self.height // 4)
+
+    def dialogue_portrait_rect(self) -> pygame.Rect:
+        """Keep portraits beneath the fixed options panel."""
+        panel = self._options_panel_rect(0)
+        return pygame.Rect(0, panel.bottom, panel.width, self.height - panel.bottom)
 
     def option_rects(self, options: list[str] | None = None) -> list[pygame.Rect]:
-        """Return clickable rectangles for the visible location options."""
+        """Return centered, nonoverlapping clickable rows inside the fixed panel."""
         options = options if options is not None else self.options_list
         if not options:
             return []
-        options_rect = self._options_panel_rect(len(options))
+        panel = self._options_panel_rect(len(options))
         metrics = self.presenter.layout_metrics
-        vertical_padding = metrics.unit(6)
-        horizontal_padding = metrics.unit(12)
-        if self._uses_bounty_layout():
-            row_height = self.normal_font.get_height() + (vertical_padding * 2)
-            row_gap = metrics.unit(6)
-            return [
-                pygame.Rect(
-                    options_rect.left + horizontal_padding,
-                    options_rect.top + vertical_padding + (idx * (row_height + row_gap)),
-                    options_rect.width - (horizontal_padding * 2),
-                    row_height,
-                )
-                for idx, _option in enumerate(options)
-            ]
-        option_height = options_rect.height // (len(options) + 1)
-        row_height = self.normal_font.get_height() + (vertical_padding * 2)
+        padding = metrics.unit(6)
+        step = panel.height // (len(options) + 1)
+        row_height = min(self.normal_font.get_height() + metrics.unit(10), max(1, step - 2))
+        top = panel.centery - ((len(options) - 1) * step + row_height) // 2
         return [
             pygame.Rect(
-                options_rect.left + horizontal_padding,
-                options_rect.top + ((idx + 1) * option_height) - vertical_padding,
-                options_rect.width - (horizontal_padding * 2),
+                panel.left + padding * 2,
+                top + idx * step,
+                panel.width - padding * 4,
                 row_height,
             )
             for idx, _option in enumerate(options)
@@ -257,6 +233,16 @@ class LocationMenuScreen(TownScreenBase):
             # Draw option text centered
             text = self.normal_font.render(option, True, color)
             row_rect = option_rects[idx]
+            scale = min(
+                1.0,
+                (row_rect.width - 8) / max(1, text.get_width()),
+                (row_rect.height - 4) / max(1, text.get_height()),
+            )
+            if scale < 1:
+                text = pygame.transform.smoothscale(
+                    text,
+                    (max(1, int(text.get_width() * scale)), max(1, int(text.get_height() * scale))),
+                )
             text_x = row_rect.centerx - text.get_width() // 2
             text_y = row_rect.centery - text.get_height() // 2
 
@@ -355,6 +341,14 @@ class LocationMenuScreen(TownScreenBase):
                         self.screen.blit(text_surface, (text_x, text_y))
                         text_y += 25
 
+    def _move_option_selection(self, key: int) -> bool:
+        """Move through ordinary list options when a navigation key is pressed."""
+        if key not in (pygame.K_UP, pygame.K_DOWN) or not self.options_list:
+            return False
+        step = -1 if key == pygame.K_UP else 1
+        self.current_option = (self.current_option + step) % len(self.options_list)
+        return True
+
     def navigate(
         self,
         options,
@@ -412,10 +406,8 @@ class LocationMenuScreen(TownScreenBase):
                         continue
                     if event.key == pygame.K_ESCAPE:
                         return None
-                    elif event.key == pygame.K_UP:
-                        self.current_option = (self.current_option - 1) % len(self.options_list)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_option = (self.current_option + 1) % len(self.options_list)
+                    elif self._move_option_selection(event.key):
+                        continue
                     elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                         return self.current_option
 

@@ -120,8 +120,8 @@ def test_distant_promotion_requirements_route_through_column_gutters():
     pathfinder = render_tree_svg("Pathfinder")
     paladin = render_tree_svg("Paladin")
 
-    assert "M 358.0 354.0 V 362.0 H 469.0 V 723.0 H 580.0" in pathfinder
-    assert "M 770.7 354.0 V 362.0 H 691.0 V 723.0 H 580.0" in pathfinder
+    assert "M 358.0 254.0 V 262.0 H 469.0 V 723.0 H 580.0" in pathfinder
+    assert "M 802.0 254.0 V 262.0 H 913.0 V 723.0 H 1024.0" in pathfinder
     assert "M 358.0 154.0 V 162.0 H 469.0 V 834.0 H 597.0" in paladin
     assert "M 1024.0 154.0 V 162.0 H 913.0 V 834.0 H 785.0" in paladin
 

@@ -977,6 +977,8 @@ def test_interact_door_relic_warp_terminal_and_room_pickups(monkeypatch):
     manager._interact_door(regular)
     assert regular.open is True
     assert regular.blocked is None
+    assert regular.enter is True
+    assert dirty_calls == ["dirty", "dirty"]
     assert sfx_calls == ["open_door", "open_door"]
 
     player.location_z = 2
@@ -1225,7 +1227,7 @@ def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
         render_dungeon_view=lambda player_char, world_dict: manager.messages.append("render-view"),
         render_message_area=lambda messages, **kwargs: manager.messages.append("render-messages"),
         render_damage_flash=lambda: manager.messages.append("render-flash"),
-        _damage_flash_active=False,
+        damage_flash_active=False,
     )
     manager.hud = SimpleNamespace(
         render_hud=lambda player_char: manager.messages.append("render-hud")
@@ -2917,7 +2919,7 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
             "render-message-area"
         ),
         render_damage_flash=lambda: manager.messages.append("render-damage-flash"),
-        _damage_flash_active=False,
+        damage_flash_active=False,
     )
     manager.hud = SimpleNamespace(
         render_hud=lambda player_char: manager.messages.append("render-hud")
@@ -2984,7 +2986,7 @@ def test_explore_dungeon_refreshes_damage_flash_without_input(monkeypatch):
     manager._cached_view = "cached"
     manager.view_dirty = False
     manager.ui_dirty = False
-    manager.renderer = SimpleNamespace(_damage_flash_active=True, trap_feedback_active=False)
+    manager.renderer = SimpleNamespace(damage_flash_active=True, trap_feedback_active=False)
     render_calls = []
 
     def render_frame():
@@ -2993,7 +2995,7 @@ def test_explore_dungeon_refreshes_damage_flash_without_input(monkeypatch):
         manager.view_dirty = False
         manager.ui_dirty = False
         if len(render_calls) == 2:
-            manager.renderer._damage_flash_active = False
+            manager.renderer.damage_flash_active = False
 
     manager._render = render_frame
     monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: [])
@@ -3151,7 +3153,7 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
             RuntimeError("msg boom")
         ),
         render_damage_flash=lambda: (_ for _ in ()).throw(RuntimeError("flash boom")),
-        _damage_flash_active=False,
+        damage_flash_active=False,
     )
     manager.hud = SimpleNamespace(
         render_hud=lambda _player: (_ for _ in ()).throw(RuntimeError("hud boom"))
@@ -3218,7 +3220,7 @@ def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monk
         render_dungeon_view=lambda *_args, **_kwargs: None,
         render_message_area=lambda *_args, **_kwargs: None,
         render_damage_flash=lambda: None,
-        _damage_flash_active=True,
+        damage_flash_active=True,
     )
     manager.hud = SimpleNamespace(render_hud=lambda _player: None)
     manager._cached_view = DummySurface((640, 480))
@@ -3291,7 +3293,7 @@ def test_last_dungeon_manager_branches_cover_quit_paths_and_render_bookkeeping(m
             RuntimeError("msg boom")
         ),
         render_damage_flash=lambda: (_ for _ in ()).throw(RuntimeError("flash boom")),
-        _damage_flash_active=False,
+        damage_flash_active=False,
     )
     manager.hud = SimpleNamespace(render_hud=lambda _player: None)
     manager._cached_view = DummySurface((640, 480))
@@ -3361,3 +3363,47 @@ def test_popup_background_refreshes_after_maximum_health_changes(monkeypatch):
     player.health.max *= 3
     manager._refresh_cached_frame()
     assert renders == [(True, True)]
+
+
+@pytest.mark.parametrize("health", [3, 1])
+def test_lethal_fire_tile_resolves_defeat_before_combat(monkeypatch, health):
+    manager, _presenter, player, game = _make_manager(monkeypatch)
+    tile = FirePath()
+    tile.special_text = lambda _game: ""
+    tile.enemy = SimpleNamespace(name="Must not fight")
+    player.health.current = health
+    player.world_dict[(5, 5, 1)] = tile
+    player.in_realm_of_cambion = lambda: False
+    deaths = []
+    player.death = lambda: deaths.append("death") or "Returned to town."
+    game.player_char = player
+    manager.running = True
+    manager.combat_manager.start_combat = lambda *_args: pytest.fail("Combat after lethal fire")
+    manager._check_tile_effects()
+    assert deaths == ["death"]
+    assert manager.running is False
+    assert player.state == "normal"
+    assert "Returned to town." in manager.messages
+
+
+def test_encumbrance_adds_step_cooldown_without_delaying_turns(monkeypatch):
+    manager, _presenter, player, _game = _make_manager(monkeypatch)
+    player.encumbered = True
+    ticks = [1000]
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: ticks[0])
+    for y in range(1, 6):
+        player.world_dict[(5, y, 1)] = DummyTile()
+    manager._get_tile_intro = lambda: []
+    manager._check_tile_effects = lambda: None
+    manager._check_hidden_cache = lambda: None
+    assert manager.move_forward() is True
+    assert manager.move_forward() is False
+    assert player.location_y == 4
+    manager.turn_right()
+    assert player.facing == "east"
+    manager.turn_left()
+    ticks[0] = 1250
+    assert manager.move_forward() is True
+    player.encumbered = False
+    assert manager.move_forward() is True
+    assert player.location_y == 2

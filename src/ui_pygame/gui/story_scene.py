@@ -6,12 +6,14 @@ from dataclasses import dataclass
 
 import pygame
 
+from src.core.npc_names import npc_display_name
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
 from src.ui_pygame.assets.player_dialogue_art_manager import PlayerDialogueArtManager
 from src.ui_pygame.assets.scaled_surface_cache import ScaledSurfaceCache
 from src.ui_pygame.screen_runtime import get_events
 
 from .input_guards import (
+    guarded_popup_result,
     prepare_guarded_input,
     release_guard_allows_input,
     update_input_armed_from_event,
@@ -30,6 +32,13 @@ class StoryBeat:
     speaker: str
     text: str
     portrait_name: str | None = None
+
+    @property
+    def display_speaker(self) -> str:
+        """Show military titles without changing staging or player identity."""
+        if self.portrait_name == PLAYER_PORTRAIT_KEY:
+            return self.speaker
+        return npc_display_name(self.speaker)
 
     @property
     def portrait(self) -> str | None:
@@ -182,16 +191,16 @@ class StoryChoicePopup:
                     self.current_selection = hovered
                 elif hovered is not None and is_left_click(event) and input_armed:
                     self.current_selection = hovered
-                    return hovered
+                    return guarded_popup_result(hovered, event)
                 elif event.type == pygame.KEYDOWN and input_armed:
                     if event.key in (pygame.K_UP, pygame.K_w):
                         self.current_selection = (self.current_selection - 1) % len(self.options)
                     elif event.key in (pygame.K_DOWN, pygame.K_s):
                         self.current_selection = (self.current_selection + 1) % len(self.options)
                     elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        return self.current_selection
+                        return guarded_popup_result(self.current_selection, event)
                     elif event.key == pygame.K_ESCAPE and self.allow_cancel:
-                        return None
+                        return guarded_popup_result(None, event)
             self.presenter.clock.tick(30)
 
 
@@ -471,7 +480,7 @@ class StorySceneScreen(TownScreenBase):
         for beat in beats:
             narration = beat.speaker in ("", "Narrator")
             if not narration:
-                lines.append((beat.speaker, self.colors.GOLD))
+                lines.append((beat.display_speaker, self.colors.GOLD))
             wrapped = wrap_text_to_pixel_width(beat.text, self.small_font, text_width)
             lines.extend((line, self.colors.LIGHT_GRAY) for line in wrapped)
             lines.append(("", self.colors.LIGHT_GRAY))
@@ -576,7 +585,7 @@ class StorySceneScreen(TownScreenBase):
         lines = wrapped.splitlines() or [""]
         text_y = dialogue_rect.top + max(20, dialogue_rect.height // 10)
         if not narration:
-            name = self.normal_font.render(beat.speaker, True, self.colors.GOLD)
+            name = self.normal_font.render(beat.display_speaker, True, self.colors.GOLD)
             self.screen.blit(name, (dialogue_rect.left + padding, text_y))
             text_y += self.normal_font.get_height() + 8
         else:

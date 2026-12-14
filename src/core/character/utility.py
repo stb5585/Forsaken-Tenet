@@ -57,6 +57,12 @@ class CharacterUtilityMixin:
         quest: bool = False,
         storage: bool = False,
     ) -> None:
+        # Preserve access before spending the last key or lockpicking tool.
+        if hasattr(self, "main_story"):
+            from .. import quest_access
+
+            if subtract:
+                quest_access.refresh_access(self)
         inventory = self.special_inventory if rare else self.inventory
         if subtract:
             for _ in range(num):
@@ -77,6 +83,8 @@ class CharacterUtilityMixin:
                     self.storage[item.name].pop(0)
                     if not len(self.storage[item.name]):
                         del self.storage[item.name]
+        if not subtract and num > 0 and hasattr(self, "main_story"):
+            quest_access.record_item(self, item)
         if quest:
             self.quests(item=item)
 

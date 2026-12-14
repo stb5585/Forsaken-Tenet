@@ -136,6 +136,8 @@ class Rally(Skill):
 class Adrenaline(Skill):
     """Emergency self-heal usable only below ten percent health."""
 
+    unavailable_reason = "Adrenaline requires HP below 10% of maximum health."
+
     def __init__(self):
         super().__init__(
             name="Adrenaline",

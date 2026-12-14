@@ -24,8 +24,8 @@ TREE_SIZE_OVERRIDES = {
     "Footpad": (34, 34),
     # Healer uses six complete authored tracks with three shared promotion joins.
     "Healer": (36, 36),
-    # Seven authored tracks with two intentional blank development positions.
-    "Pathfinder": (40, 40),
+    # Seven authored tracks with three intentional blank development positions.
+    "Pathfinder": (39, 39),
     # Six authored Mage columns plus the mutually exclusive Sorcerer fork.
     "Mage": (36, 36),
     # Four promotion routes plus two complete shared Warrior disciplines.
@@ -723,28 +723,28 @@ BASE_TREE_NODE_SPECS = {
             (1, 0),
         ),
         _base_node(
+            "pathfinder.ability.detect-animal",
+            "ability",
+            "DetectAnimal",
+            "Naturalism",
+            (1, 1),
+            ("pathfinder.ability.naturalattunement",),
+        ),
+        _base_node(
             "pathfinder.ability.razor-talons",
             "ability",
             "RazorTalons",
             "Naturalism",
-            (1, 1),
-            ("pathfinder.ability.naturalattunement",),
+            (1, 2),
+            ("pathfinder.ability.detect-animal",),
         ),
         _base_node(
             "pathfinder.ability.call-animal",
             "ability",
             "CallAnimal",
             "Naturalism",
-            (1, 2),
+            (1, 3),
             ("pathfinder.ability.razor-talons",),
-        ),
-        _base_node(
-            "pathfinder.ability.detect-animal",
-            "ability",
-            "DetectAnimal",
-            "Naturalism",
-            (1, 4),
-            ("pathfinder.ability.call-animal",),
         ),
         _base_node(
             "pathfinder.ability.creature-comforts",
@@ -752,7 +752,7 @@ BASE_TREE_NODE_SPECS = {
             "CreatureComforts",
             "Naturalism",
             (1, 5),
-            ("pathfinder.ability.detect-animal",),
+            ("pathfinder.ability.call-animal",),
         ),
         _base_node("pathfinder.ability.stumble-upon", "ability", "StumbleUpon", "Ranger", (2, 0)),
         _base_node(
@@ -923,20 +923,12 @@ BASE_TREE_NODE_SPECS = {
             ("pathfinder.ability.intensify-elements",),
         ),
         _base_node(
-            "pathfinder.rating.magic.1",
-            "rating",
-            "Magic",
-            "Diviner",
-            (6, 2),
-            ("pathfinder.ability.chronology",),
-        ),
-        _base_node(
             "pathfinder.ability.blinding-fog",
             "ability",
             "BlindingFog",
             "Diviner",
             (6, 3),
-            ("pathfinder.rating.magic.1",),
+            ("pathfinder.ability.chronology",),
         ),
         _base_node(
             "pathfinder.ability.geomancy",
@@ -1002,9 +994,9 @@ BASE_TREE_PROMOTION_SPECS = {
             "Ranger",
             (2, 6),
             (
-                "pathfinder.ability.call-animal",
+                "pathfinder.ability.detect-animal",
                 "pathfinder.ability.bounce-back",
-                "pathfinder.rating.attack.1",
+                "pathfinder.ability.truestrike",
             ),
         ),
         (
@@ -1012,16 +1004,16 @@ BASE_TREE_PROMOTION_SPECS = {
             "Shaman",
             (4, 6),
             (
-                "pathfinder.rating.attack.1",
+                "pathfinder.ability.quickstep",
                 "pathfinder.ability.primal-trance",
-                "pathfinder.ability.gust",
+                "pathfinder.ability.scorch",
             ),
         ),
         (
             "Diviner",
             "Diviner",
             (5.5, 6),
-            ("pathfinder.ability.gust", "pathfinder.ability.control-z"),
+            ("pathfinder.ability.detect-elemental", "pathfinder.ability.control-z"),
         ),
     ),
 }

@@ -318,11 +318,10 @@ class CavePath(MapTile):
     def available_actions(self, player_char):
         if player_char.state == "fight":
             action_list = ["Attack", "Use Item", "Flee"]
-            if not player_char.abilities_suppressed():
-                if player_char.usable_abilities("Spells"):
-                    action_list.insert(1, "Cast Spell")
-                if player_char.usable_abilities("Skills"):
-                    action_list.insert(1, "Use Skill")
+            if player_char.usable_abilities("Spells"):
+                action_list.insert(1, "Cast Spell")
+            if player_char.usable_abilities("Skills"):
+                action_list.insert(1, "Use Skill")
             action_list.insert(1, "Defend")
             if player_char.is_disarmed():
                 action_list.insert(2, "Pickup Weapon")
@@ -408,6 +407,7 @@ class CavePath0(CavePath):
                     game.special_event("Timmy")
                     game.player_char.quest_dict["Side"]["Bring Him Home"]["Completed"] = True
                     game.player_char.to_town()
+                    return
         if "Ticket to Ride" in game.player_char.quest_dict["Side"]:
             if not game.player_char.quest_dict["Side"]["Ticket to Ride"]["Completed"]:
                 if not random.randint(0, 20 - game.player_char.check_mod("luck", luck_factor=5)):
@@ -639,7 +639,7 @@ class FirePath(EmptyCavePath):
             resist = game.player_char.check_mod("resist", typ="Fire")
             health_10per = max(0, int(game.player_char.health.max * 0.1 * (1 - resist)))
             damage = random.randint(health_10per // 2, health_10per)
-            game.player_char.health.current -= damage
+            game.player_char.health.current = max(0, game.player_char.health.current - damage)
 
 
 class FirePathSpecial(FirePath):

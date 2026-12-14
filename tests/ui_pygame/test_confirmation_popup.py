@@ -6,6 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from src.ui_pygame.display_scaling import DisplayConfiguration, LayoutMetrics
 from src.ui_pygame.gui import confirmation_popup
@@ -79,8 +80,8 @@ def _make_presenter(*, debug_mode=False, size=(640, 480)):
     )
 
 
-def _event(event_type, key=None):
-    evt = SimpleNamespace(type=event_type)
+def _event(event_type, key=None, **attributes):
+    evt = SimpleNamespace(type=event_type, **attributes)
     if key is not None:
         evt.key = key
     return evt
@@ -800,3 +801,98 @@ def test_confirm_yes_no_uses_stale_input_guard(monkeypatch):
         "flush_events": True,
         "require_key_release": True,
     }
+
+
+def test_exit_no_blocks_the_underlying_menu_until_return_cooldown_expires(monkeypatch):
+    from src.ui_pygame.gui.mouse_helpers import is_left_click
+
+    _patch_visuals(monkeypatch)
+    presenter = _make_presenter()
+    popup = confirmation_popup.ConfirmationPopup(presenter, "Exit Game?")
+    popup.draw_popup = lambda: None
+    ticks = [1000]
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: ticks[0])
+    no_click = pygame.event.Event(
+        pygame.MOUSEBUTTONDOWN, button=1, pos=popup.button_rects()[1].center
+    )
+    buffered_parent_click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(30, 30))
+    monkeypatch.setattr(confirmation_popup, "get_events", lambda: [no_click])
+    assert popup.show() is False
+    assert not is_left_click(buffered_parent_click)
+    ticks[0] = 1399
+    assert not is_left_click(buffered_parent_click)
+    ticks[0] = 1400
+    assert is_left_click(buffered_parent_click)
+
+
+@pytest.mark.parametrize("action", ("buy", "sell", "store", "retrieve"))
+def test_quantity_popup_typing_edits_selected_digit_without_moving_focus(monkeypatch, action):
+    _patch_visuals(monkeypatch)
+    popup = confirmation_popup.QuantityPopup(
+        _make_presenter(), "Scrap Metal", max_quantity=999, action=action, default_quantity=45
+    )
+    original_rects = popup.digit_rects()
+    events = iter(
+        [
+            [_event(pygame.KEYDOWN, pygame.K_1, unicode="1")],
+            [_event(pygame.KEYDOWN, pygame.K_2, unicode="2")],
+            [_event(pygame.KEYDOWN, pygame.K_LEFT)],
+            [_event(pygame.KEYDOWN, pygame.K_3, unicode="3")],
+            [_event(pygame.KEYDOWN, pygame.K_BACKSPACE)],
+            [_event(pygame.KEYDOWN, pygame.K_4, unicode="4")],
+            [_event(pygame.KEYDOWN, pygame.K_RETURN)],
+        ]
+    )
+    monkeypatch.setattr(confirmation_popup.pygame.event, "get", lambda: next(events))
+    assert popup.show() == 42
+    assert popup.focus_control == "tens"
+    assert popup.digit_rects() == original_rects
+
+
+def test_quantity_popup_keypad_rejects_excess_without_changing_other_digit(monkeypatch):
+    _patch_visuals(monkeypatch)
+    popup = confirmation_popup.QuantityPopup(
+        _make_presenter(), "Potion", max_quantity=23, default_quantity=23
+    )
+    events = iter(
+        [
+            [_event(pygame.KEYDOWN, pygame.K_KP9)],
+            [_event(pygame.KEYDOWN, pygame.K_LEFT)],
+            [_event(pygame.KEYDOWN, pygame.K_KP9)],
+            [_event(pygame.KEYDOWN, pygame.K_a, unicode="a")],
+            [_event(pygame.KEYDOWN, pygame.K_MINUS, unicode="-")],
+            [_event(pygame.KEYDOWN, pygame.K_RETURN)],
+        ]
+    )
+    monkeypatch.setattr(confirmation_popup.pygame.event, "get", lambda: next(events))
+    assert popup.show() == 23
+
+
+def test_quantity_popup_preserves_hundreds_and_ignores_typing_on_buttons(monkeypatch):
+    _patch_visuals(monkeypatch)
+    popup = confirmation_popup.QuantityPopup(
+        _make_presenter(), "Potion", max_quantity=500, default_quantity=124
+    )
+    popup._set_focus("tens")
+    popup._type_quantity("3")
+    assert popup.quantity == 134
+    popup._set_focus("confirm")
+    popup._type_quantity("9")
+    popup._backspace_quantity()
+    assert popup.quantity == 134
+
+
+def test_quantity_popup_zero_cannot_confirm(monkeypatch):
+    _patch_visuals(monkeypatch)
+    popup = confirmation_popup.QuantityPopup(
+        _make_presenter(), "Potion", max_quantity=9, default_quantity=4
+    )
+    events = iter(
+        [
+            [_event(pygame.KEYDOWN, pygame.K_DELETE)],
+            [_event(pygame.KEYDOWN, pygame.K_RETURN)],
+            [_event(pygame.KEYDOWN, pygame.K_ESCAPE)],
+        ]
+    )
+    monkeypatch.setattr(confirmation_popup.pygame.event, "get", lambda: next(events))
+    assert popup.show() is None

@@ -142,7 +142,9 @@ def test_visit_barracks_routes_and_special_event(monkeypatch):
         def check_and_offer(self, giver):
             self.quest_text_renderer(f"{giver} quest")
 
-    nav_values = iter([0, 1, 2])
+    nav_values = iter([0, 1, 2, 3])
+    monkeypatch.setattr(barracks, "get_reactive_town_hints", lambda *_: ["Patrol hint"])
+    monkeypatch.setattr(barracks.quest_access, "choose_conversation_hint", lambda *_: "Patrol hint")
     rendered = []
     portraits = []
 
@@ -158,6 +160,7 @@ def test_visit_barracks_routes_and_special_event(monkeypatch):
             portraits.append(npc_name)
 
         def navigate(self, _options, reset_cursor=False, **_kwargs):
+            assert _options == ["Talk with Sergeant", "Storage Locker", "Quests", "Leave"]
             return next(nav_values)
 
         def display_quest_text(self, text, **kwargs):
@@ -169,7 +172,10 @@ def test_visit_barracks_routes_and_special_event(monkeypatch):
     manager.visit_barracks()
 
     assert portraits == ["Caedmon Varr"]
-    assert rendered == [("Sergeant quest", "Caedmon Varr")]
+    assert rendered == [
+        ("Patrol hint", "Caedmon Varr"),
+        ("Sergeant quest", "Caedmon Varr"),
+    ]
     assert storage_calls == [True]
     assert any("Joffrey's Letter" in message for message in FakePopup.messages)
     assert any(call.get("flush_events") for call in FakePopup.calls)
@@ -412,7 +418,7 @@ def test_manage_storage_store_and_retrieve(monkeypatch):
         def navigate_with_content(self, _items, **_kwargs):
             return next(content_values)
 
-    monkeypatch.setattr("src.ui_pygame.gui.barracks.LocationMenuScreen", FakeLocationMenuScreen)
+    monkeypatch.setattr("src.ui_pygame.gui.barracks.StorageScreen", FakeLocationMenuScreen)
 
     store_calls = []
     retrieve_calls = []

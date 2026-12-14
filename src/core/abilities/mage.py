@@ -706,7 +706,7 @@ class ConjureBlade(Spell):
         super().__init__(
             "Conjure Blade",
             "Call a level-scaled blade from another dimension; its damage uses "
-            "the caster's Intelligence instead of Strength.",
+            "the caster's Intelligence instead of Strength and deals Physical damage.",
             school="Arcane",
         )
         self.cost = 5
@@ -741,7 +741,7 @@ class ConjureBlade(Spell):
         _, reduction_message, damage = target.damage_reduction(
             damage,
             user,
-            typ="Magic",
+            typ="Physical",
         )
         from ..classes import promotion_kits
 
@@ -754,7 +754,7 @@ class ConjureBlade(Spell):
         user._emit_damage_event(
             target,
             damage,
-            damage_type="Arcane",
+            damage_type="Physical",
             source="spell",
             ability_name=self.name,
             is_critical=critical,

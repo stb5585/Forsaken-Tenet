@@ -65,10 +65,10 @@ def test_dungeon_anti_magic_suppresses_player_and_enemy_abilities():
     assert enemy.anti_magic_active is True
     engine.attacker = player
     engine.defender = enemy
-    assert "anti-magic field" in engine._execute_skill("Rally").lower()
+    assert "mp lock" in engine._execute_skill("Rally").lower()
     engine.attacker = enemy
     engine.defender = player
-    assert "anti-magic field" in engine._execute_spell("Firebolt").lower()
+    assert "mp lock" in engine._execute_spell("Firebolt").lower()
 
 
 def test_start_battle_encumbered_player_loses_initiative():
@@ -666,3 +666,31 @@ def test_take_it_on_the_run_attempts_theft_after_smoke_escape(monkeypatch):
 
     assert result.fled is True
     assert "Take It On the Run steals 7 gold" in result.message
+
+
+def test_mp_lock_and_silence_allow_free_skills_but_block_mp_skills():
+    for source in ("mp_lock", "silence"):
+        engine, player = _make_engine_with_player_attacking()
+        player.anti_magic_active = source == "mp_lock"
+        player.status_effects["Silence"].active = source == "silence"
+        player.spellbook["Skills"]["Rally"] = abilities.Rally()
+        player.spellbook["Skills"]["Adrenaline"] = abilities.Adrenaline()
+        player.health.current = 1
+        before_mana = player.mana.current
+        assert "cannot use skills" in engine._execute_skill("Rally")
+        engine._execute_skill("Adrenaline")
+        assert player.health.current > 1
+        assert player.mana.current == before_mana
+        assert player.usable_abilities("Skills")
+
+
+def test_resist_shadow_casts_in_combat_and_spends_mp_once():
+    engine, player = _make_engine_with_player_attacking()
+    player.spellbook["Spells"]["Resist Shadow"] = abilities.ResistShadow()
+    player.mana.current = 30
+    message = engine._execute_spell("Resist Shadow")
+    assert "50% Shadow resistance" in message
+    assert player.mana.current == 15
+    effect = player.magic_effects["Resist Shadow"]
+    assert effect.active and effect.duration == 5
+    assert effect.extra == 0.5

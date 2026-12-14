@@ -1,6 +1,6 @@
 {
   "asset_root": "src/ui_pygame/assets",
-  "baseline_bytes": 240718690,
+  "baseline_bytes": 243029529,
   "total_allowance_bytes": 52428800,
   "per_file_limit_bytes": 4194304,
   "excluded_suffixes": [".py", ".pyc"]

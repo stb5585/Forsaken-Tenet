@@ -512,12 +512,12 @@ def test_story_frame_renders_only_current_beat_but_history_keeps_prior_lines(mon
     scene.normal_font = RecordingFont(scene.normal_font)
     scene.draw_frame(current, transcript=[prior, current], do_flip=False)
 
-    assert "Caedmon" in rendered_text
+    assert "Sergeant Varr" in rendered_text
     assert "Then we verify it." in rendered_text
-    assert "Edrin" not in rendered_text
+    assert "Scout Shaw" not in rendered_text
     assert "The route changed." not in rendered_text
     history = scene._history_render_lines([prior, current], 700)
-    assert ("Edrin", scene.colors.GOLD) in history
+    assert ("Scout Shaw", scene.colors.GOLD) in history
     assert ("The route changed.", scene.colors.LIGHT_GRAY) in history
 
 
@@ -688,3 +688,16 @@ def test_player_full_body_art_matches_npc_dialogue_framing_and_reuses_cache(monk
     assert portraits[0] == portraits[1] == portraits[2]
     assert player_art.get_size() == (200, 420)
     assert scene.scaled_cache_stats()["hits"] == 1
+
+
+def test_military_speaker_titles_preserve_portrait_and_player_identity():
+    for speaker, title in (
+        ("Caedmon", "Sergeant Varr"),
+        ("Edrin", "Scout Shaw"),
+        ("Joffrey", "Scout Joffrey"),
+    ):
+        beat = story_scene.StoryBeat(speaker, "A report.")
+        assert beat.display_speaker == title
+        assert beat.portrait == speaker
+    player = story_scene.StoryBeat("Caedmon", "My answer.", story_scene.PLAYER_PORTRAIT_KEY)
+    assert player.display_speaker == "Caedmon"

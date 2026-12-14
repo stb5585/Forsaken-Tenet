@@ -59,7 +59,7 @@ class DungeonExplorationMixin:
                 messages.append("An underground spring bubbles nearby. (Press O to interact)")
             elif "AntiMagicSwitch" in tile_type:
                 messages.append(
-                    "A humming terminal waits here. The anti-magic field may be tied to it."
+                    "A humming terminal waits here. The MP Lock field may be tied to it."
                 )
             elif "UnobtainiumRoom" in tile_type:
                 if not (hasattr(current_tile, "looted") and not current_tile.looted):
@@ -303,6 +303,10 @@ class DungeonExplorationMixin:
                 self.ui_dirty = True
                 self.view_dirty = True
 
+        if self.player_char.health.current <= 0:
+            self._handle_exploration_defeat()
+            return
+
         cambion_messages = map_tiles.pop_cambion_messages(self.player_char)
         trap_feedback = map_tiles.pop_trap_feedback(self.player_char)
         for feedback in trap_feedback:
@@ -399,32 +403,7 @@ class DungeonExplorationMixin:
                     self._sync_dungeon_music()
                     self._mark_view_dirty()
             elif not self.player_char.is_alive():
-                # Player died - return to town or exit funhouse
-                if self.player_char.location_z == 7:
-                    # In funhouse - exit instead of going to town
-                    self.add_message("You were defeated... The funhouse spits you back out.")
-                    self.player_char.exit_funhouse()
-                    self._sync_dungeon_music()
-                elif self.player_char.in_realm_of_cambion():
-                    self.add_message(
-                        "You were defeated... The Realm of Cambion hurls you back to the spring."
-                    )
-                    self.player_char.exit_realm_of_cambion()
-                    self._sync_dungeon_music()
-                    self._mark_view_dirty()
-                else:
-                    self.add_message("You were defeated...")
-                    self._detach_dungeon_background_provider()
-                    self._cached_view = None
-                    self._cached_frame = None
-                    self._mark_view_dirty()
-                    death_message = self.player_char.death()
-                    for line in str(death_message or "").splitlines():
-                        if line.strip():
-                            self.add_message(line.strip())
-                self.player_char.state = "normal"
-                # End dungeon exploration loop (return control to town menu)
-                self.running = False
+                self._handle_exploration_defeat()
             else:
                 # Player fled - enemy moves away/disappears
                 current_tile.enemy = None
@@ -436,6 +415,35 @@ class DungeonExplorationMixin:
                 "*** WARNING: Enemies beyond this point increase in difficulty. Plan accordingly. ***"
             )
             current_tile._warning_shown = True
+
+    def _handle_exploration_defeat(self):
+        """Resolve lethal combat or environmental damage before exploration continues."""
+        # Player died - return to town or exit funhouse
+        if self.player_char.location_z == 7:
+            # In funhouse - exit instead of going to town
+            self.add_message("You were defeated... The funhouse spits you back out.")
+            self.player_char.exit_funhouse()
+            self._sync_dungeon_music()
+        elif self.player_char.in_realm_of_cambion():
+            self.add_message(
+                "You were defeated... The Realm of Cambion hurls you back to the spring."
+            )
+            self.player_char.exit_realm_of_cambion()
+            self._sync_dungeon_music()
+            self._mark_view_dirty()
+        else:
+            self.add_message("You were defeated...")
+            self._detach_dungeon_background_provider()
+            self._cached_view = None
+            self._cached_frame = None
+            self._mark_view_dirty()
+            death_message = self.player_char.death()
+            for line in str(death_message or "").splitlines():
+                if line.strip():
+                    self.add_message(line.strip())
+        self.player_char.state = "normal"
+        # End dungeon exploration loop (return control to town menu)
+        self.running = False
 
     def explore_dungeon(self):
         """
@@ -554,7 +562,7 @@ class DungeonExplorationMixin:
                 self._last_cry_time = now
 
             # Keep UI refreshing while a damage flash is active so the fade animates
-            if getattr(self.renderer, "_damage_flash_active", False) or getattr(
+            if getattr(self.renderer, "damage_flash_active", False) or getattr(
                 self.renderer, "trap_feedback_active", False
             ):
                 self.ui_dirty = True

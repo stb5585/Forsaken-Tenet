@@ -3,17 +3,19 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from types import SimpleNamespace
 
 import pygame
 import pytest
 
-from src.core import abilities, enemies, items, main_story
+from src.core import abilities, enemies, items, main_story, quest_progress
 from src.core.classes import ability_mechanics, class_rings, promotion_kits
 from src.core.combat.action_interface import CombatActionPresentation
 from src.core.combat.battle_engine.models import ForcedAction
 from src.core.combat.targeting import ActionIntent
 from src.core.contracts import ActionAvailability
+from src.core.data.data_loader import get_quests
 from src.ui_pygame.gui import combat_manager
 from src.ui_pygame.gui.combat_manager.outcomes import POST_DEATH_PAUSE_MS
 from src.ui_pygame.gui.combat_view.animator import DEATH_ANIMATION_FRAMES
@@ -1167,7 +1169,7 @@ def test_execute_action_handles_suppression_and_slot_machine_skill(monkeypatch):
     player.abilities_suppressed = lambda: True
     player.anti_magic_active = True
     assert manager._execute_action("Spells", player, enemy) is None
-    assert "cannot cast spells because of the anti-magic field" in manager.combat_view.messages[-1]
+    assert "cannot cast spells because of MP Lock" in manager.combat_view.messages[-1]
 
     manager.combat_view.messages.clear()
     player.abilities_suppressed = lambda: False
@@ -2418,6 +2420,25 @@ def test_player_turn_covers_preturn_forced_actions_and_grid_selection(monkeypatc
     assert manager._player_turn(player, enemy) is True
     assert actions == ["2. Skill: Guard"]
 
+    for keys, expected in (
+        ([pygame.K_LEFT], "Flee"),
+        ([pygame.K_LEFT, pygame.K_RIGHT], "Attack"),
+        ([pygame.K_RIGHT, pygame.K_RIGHT], "Attack"),
+        ([pygame.K_a], "Flee"),
+        ([pygame.K_a, pygame.K_d], "Attack"),
+    ):
+        actions.clear()
+        event_batches = iter(
+            [[SimpleNamespace(type=pygame.KEYDOWN, key=key)] for key in keys]
+            + [[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)]]
+        )
+        monkeypatch.setattr(
+            "src.ui_pygame.gui.combat_manager.pygame.event.get",
+            lambda: next(event_batches, []),
+        )
+        assert manager._player_turn(player, enemy) is True
+        assert actions == [expected]
+
     manager.available_actions = ["Attack", "Defend", "Items"]
     actions.clear()
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
@@ -2958,3 +2979,94 @@ def test_water_bladder_appears_in_combat_item_picker():
     bladder = items.WaterBladder()
     assert AbilitySelectionMixin._combat_item_is_usable(bladder)
     assert AbilitySelectionMixin._combat_item_is_usable(bladder, support_only=True)
+
+
+@pytest.mark.parametrize("prior_kills", (0, 3))
+def test_honest_introduction_progress_is_in_actual_victory_recap(monkeypatch, prior_kills):
+    manager = _make_manager(monkeypatch)
+    player = _make_player()
+    enemy = _make_enemy("Bandit")
+    quest = deepcopy(get_quests()["Mara Vale"]["Side"]["10"]["An Honest Introduction"])
+    player.quest_dict = {
+        "Main": {},
+        "Progression": {},
+        "Side": {"An Honest Introduction": quest},
+        "Bounty": {},
+    }
+    quest_progress.record_conversation(player, "Griswold")
+    quest["Killed"] = prior_kills
+    messages = []
+
+    class Popup:
+        def __init__(self, presenter, message, **kwargs):
+            messages.append(message)
+
+        def show(self, **kwargs):
+            return True
+
+    def end_battle():
+        message = quest_progress.record_defeat(player, "Bandit")
+        return SimpleNamespace(result="victory", message=message, level_up=False)
+
+    manager.engine = SimpleNamespace(flee=False, end_battle=end_battle)
+    monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", Popup)
+    monkeypatch.setattr(manager, "_render_combat_frame", lambda *args, **kwargs: None)
+    assert manager._handle_combat_end(player, enemy, fled=False)
+    expected = f"Quest: An Honest Introduction {prior_kills + 1}/4"
+    assert expected in messages[0]
+    assert ("Ready to turn in!" in messages[0]) is (prior_kills == 3)
+
+
+def test_quest_recap_omits_unchanged_inactive_and_already_completed_objectives(monkeypatch):
+    manager = _make_manager(monkeypatch)
+    player = _make_player()
+    player.quest_dict = {
+        "Side": {
+            "Active": {"Type": "Defeat", "Total": 4, "Killed": 1},
+            "Talk": {"Type": "Talk", "Total": 1},
+            "Done": {"Type": "Defeat", "Total": 1, "Completed": True},
+            "Claimed": {"Type": "Defeat", "Total": 1, "Turned In": True},
+            "Materials": {"Type": "Collect", "Total": 3, "Collected": 0},
+        }
+    }
+    before = manager._quest_progress_snapshot(player)
+    assert manager._quest_progress_lines(player, before) == []
+    assert {name for category, name in before} == {"Active", "Materials"}
+    player.quest_dict["Side"]["Materials"]["Collected"] = 2
+    assert manager._quest_progress_lines(player, before) == ["Quest: Materials 2/3"]
+
+
+def test_intermediate_counted_stage_recap_does_not_claim_reward_is_ready(monkeypatch):
+    manager = _make_manager(monkeypatch)
+    player = _make_player()
+    quest = {
+        "Type": "Defeat",
+        "What": "Bandit",
+        "Total": 2,
+        "Killed": 1,
+        "Stage": "clear_route",
+        "Stages": {
+            "clear_route": {"Next Stage": "report"},
+            "report": {"Type": "Talk", "What": "Griswold", "Total": 1},
+        },
+    }
+    player.quest_dict = {"Side": {"Patrol": quest}}
+    before = manager._quest_progress_snapshot(player)
+    quest_progress.record_defeat(player, "Bandit")
+    assert manager._quest_progress_lines(player, before) == [
+        "Quest: Patrol 2/2 — Objective complete."
+    ]
+    assert not quest.get("Completed")
+
+
+def test_conjured_blade_uses_weapon_impact_without_reclassifying_spells(monkeypatch):
+    manager = _make_manager(monkeypatch)
+    manager._show_combat_damage_effect(
+        "enemy", "Spells", "Conjure Blade", "A conjured blade strikes Goblin for 20 damage.", 20
+    )
+    assert manager.combat_view.impact_calls[0] == ("enemy", "weapon", None, False)
+    assert manager._combat_effect_kind("Spells", "Magic Missile") == "spell"
+    assert (
+        manager._combat_effect_kind("Spells", "Conjure Blade", "The spell reflects for 20 damage.")
+        == "reflect"
+    )

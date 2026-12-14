@@ -11,7 +11,16 @@ if TYPE_CHECKING:
 
 
 class CharacterEventsMixin:
-    def abilities_suppressed(self) -> bool:
+    def abilities_suppressed(self, ability: object | None = None) -> bool:
+        """Return whether Silence or MP Lock blocks this MP-consuming ability.
+
+        Without an ability, report whether either suppression source is active.
+        """
+        if ability is not None and (
+            int(getattr(ability, "cost", 0) or 0) <= 0
+            or getattr(ability, "resource_type", None) in {"Resolve", "Oath Conviction"}
+        ):
+            return False
         return bool(
             self.status_effects["Silence"].active or getattr(self, "anti_magic_active", False)
         )

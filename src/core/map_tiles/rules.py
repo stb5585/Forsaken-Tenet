@@ -319,8 +319,8 @@ for left, right in CAMBION_PORTAL_PAIRS:
     CAMBION_PORTAL_FLAVOR.setdefault(right, CAMBION_PORTAL_FLAVOR[left])
 
 CAMBION_ROTATOR_FLAVOR = {
-    True: "The anti-magic field hums through the mechanism as the room rights itself.",
-    False: "With the anti-magic field silent, the mechanism wobbles before throwing you onward.",
+    True: "The MP Lock field hums through the mechanism as the room rights itself.",
+    False: "With the MP Lock field silent, the mechanism wobbles before throwing you onward.",
 }
 
 RELIC_DISCOVERY_TEXT = {
@@ -471,7 +471,9 @@ def _ensure_cambion_state(player_char) -> dict:
     state.setdefault("alarm_count", 0)
     state.setdefault("clues_found", {})
     state.setdefault("messages", [])
-    player_char.anti_magic_active = bool(state["anti_magic_active"])
+    player_char.anti_magic_active = bool(state["anti_magic_active"]) and (
+        getattr(player_char, "location_z", None) == REALM_OF_CAMBION_LEVEL
+    )
     return state
 
 

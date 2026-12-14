@@ -376,7 +376,6 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
             self.attacker == self.player
             and "Tame" in getattr(self.player, "spellbook", {}).get("Skills", {})
             and not ability_mechanics.has_living_tamed_companion(self.player)
-            and not self.player.abilities_suppressed()
             and "Tame" not in actions
         ):
             insert_at = actions.index("Attack") + 1 if "Attack" in actions else len(actions)
@@ -384,7 +383,6 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
         if (
             self.attacker == self.player
             and ability_mechanics.available_beast_companion_commands(self.player)
-            and not self.player.abilities_suppressed()
             and "Companion" not in actions
         ):
             insert_at = actions.index("Attack") + 1 if "Attack" in actions else len(actions)
@@ -392,7 +390,6 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
         if (
             self.attacker == self.player
             and bard.mastered_repertoire_songs(self.player)
-            and not self.player.abilities_suppressed()
             and "Repertoire" not in actions
         ):
             insert_at = actions.index("Use Skill") + 1 if "Use Skill" in actions else len(actions)

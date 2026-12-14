@@ -797,6 +797,15 @@ def _render_quest_exports() -> dict[Path, str]:
         "Start Text",
         "Help Text",
         "End Text",
+        "Level Gated",
+        "Requires Dungeon Floor",
+        "Requires Access",
+        "Town Lead",
+        "Continuation Only",
+        "Requires Quest",
+        "Requires Relic",
+        "Requires Ability",
+        "Requires Story Flag",
     )
     rows = []
     for giver, story_types in quest_data.items():
@@ -821,6 +830,15 @@ def _render_quest_exports() -> dict[Path, str]:
                             quest.get("Start Text", ""),
                             quest.get("Help Text", ""),
                             quest.get("End Text", ""),
+                            quest.get("Level Gated", True),
+                            quest.get("Requires Dungeon Floor", ""),
+                            quest.get("Requires Access", ""),
+                            quest.get("Town Lead", ""),
+                            quest.get("Continuation Only", False),
+                            quest.get("Requires", ""),
+                            quest.get("Requires Relic", ""),
+                            quest.get("Requires Ability", ""),
+                            quest.get("Requires Story Flag", ""),
                         )
                     )
     rows.sort(key=lambda row: (int(row[2]), row[1], row[3], row[0]))

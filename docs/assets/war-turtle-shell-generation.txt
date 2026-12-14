@@ -1,0 +1,26 @@
+War Turtle shell-stance combat sprite
+
+Output: src/ui_pygame/assets/enemy_combat_sprites/war_turtle_shell.png
+Reference: src/ui_pygame/assets/enemy_combat_sprites/war_turtle.png
+Method: built-in image_gen image editing, transparent_background=true.
+Generated: 2026-11-30.
+
+Final prompt:
+Use case: identity-preserve. Asset type: dark fantasy RPG enemy combat sprite,
+a separate defensive-stance variant of the referenced War Turtle. Edit target:
+the supplied War Turtle sprite. Change its pose so its head, all four feet,
+and tail are fully withdrawn inside the shell; the shell sits low on the
+ground, its openings dark and closed-looking. Keep the SAME turtle's
+distinctive mossy green rugged carapace, huge ivory spikes, rusty chains,
+iron shields, tattered burgundy cloth, pole banner, and lantern. Match the
+detailed painted dark fantasy style, lighting, three-quarter view,
+orientation, scale of shell and silhouette framing. The absence of exposed
+head and limbs must clearly communicate an impenetrable defensive stance.
+One creature only, centered and fully in frame, no text, no floor or
+environment, genuinely transparent alpha background. Compact square game
+sprite, intended for display around 300 pixels tall.
+
+Asset budget: the requested additional PNG is 2,310,839 bytes. Add exactly
+that amount to the committed baseline, retaining the existing 50 MiB general
+allowance, its remaining headroom, and the 4 MiB per-file cap. The original
+sprite and generated alpha remain unchanged.

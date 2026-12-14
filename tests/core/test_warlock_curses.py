@@ -54,3 +54,21 @@ def test_necromancer_uses_polydipsia_without_mana_shield():
     assert "Curse of Polydipsia" in enemy.spellbook["Spells"]
     assert "Inflate Health" not in enemy.spellbook["Spells"]
     assert "Mana Shield" not in enemy.spellbook["Skills"]
+
+
+def test_polydipsia_incapacitation_cannot_refresh_stun_or_bypass_recovery():
+    from types import SimpleNamespace
+
+    from tests.test_framework import TestGameState
+
+    player = TestGameState.create_player()
+    afflictions.apply_curse(player, "Polydipsia")
+    afflictions.ensure_curses(player)["Polydipsia"]["turns"] = 30
+    assert player.apply_stun(2, source="Earlier stun") is True
+    afflictions.polydipsia_tick(player, rng=SimpleNamespace(random=lambda: 1.0))
+    assert player.status_effects["Stun"].duration == 2
+    player.status_effects["Stun"].active = False
+    player.status_effects["Stun"].extra = 1
+    message = afflictions.polydipsia_tick(player, rng=SimpleNamespace(random=lambda: 1.0))
+    assert player.status_effects["Stun"].active is False
+    assert "struggles" in message

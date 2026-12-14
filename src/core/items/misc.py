@@ -499,7 +499,8 @@ def _materialize_inventory_item(character, item_name: str):
 
 def has_lockpick_kit(character) -> bool:
     """Return whether a character carries the reusable lockpicking tools."""
-    return bool(_inventory_stack(character, "Lockpick Kit"))
+    stack = _inventory_stack(character, "Lockpick Kit")
+    return bool(stack and int(getattr(stack[0], "charges", 3)) > 0)
 
 
 def has_smoke_bomb(character) -> bool:
@@ -566,11 +567,16 @@ def use_lockpick_kit(
 ) -> tuple[bool, str]:
     """Spend durability on a Lockpick Kit and possibly break it."""
     stack = _inventory_stack(character, "Lockpick Kit")
-    if not stack:
-        return False, "You need a Lockpick Kit."
+    if not has_lockpick_kit(character):
+        return False, "You need a usable Lockpick Kit."
 
+    # Capture a usable capability before the last charge or a break removes it.
+    if hasattr(character, "main_story"):
+        from .. import quest_access
+
+        quest_access.refresh_access(character)
     kit = stack[0]
-    charges = int(getattr(kit, "charges", 3) or 3)
+    charges = int(getattr(kit, "charges", 3))
     kit.charges = max(0, charges - 1)
     if hasattr(kit, "description"):
         kit.description = (

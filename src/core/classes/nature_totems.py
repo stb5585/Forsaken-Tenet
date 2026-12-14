@@ -82,13 +82,10 @@ def add_dread(character: Any, target: Any, reason: str) -> str:
     if stacks < 3:
         return message
     dread[key] = 0
-    if target.has_status_protection("Stun"):
-        return message + f"{target.name} resists the omen.\n"
-    stun = target.status_effects["Stun"]
-    stun.active = True
     duration = 3 if has_nature_talent(character, "shaman.inevitable-omen") else 2
-    stun.duration = max(int(stun.duration or 0), duration)
-    stun.source = "Bad Omens"
+    if not target.apply_stun(duration, source="Bad Omens", applier=character):
+        return message + f"{target.name} resists the omen.\n"
+    target.status_effects["Stun"].source = "Bad Omens"
     return message + f"The omen comes true: {target.name} is Stunned for {duration} turns.\n"
 
 

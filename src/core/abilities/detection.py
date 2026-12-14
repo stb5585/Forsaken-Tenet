@@ -16,6 +16,7 @@ class DetectEnemy(Spell):
     """Maintain one timed creature-family detection spell at a time."""
 
     enemy_type = ""
+    exploration_cast = True
 
     def __init__(self) -> None:
         super().__init__(

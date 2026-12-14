@@ -199,9 +199,15 @@ class Enemy(Character):
             action_list = ["Attack"]
         else:
             action_list = []
-        if not self.abilities_suppressed():
+        if any(
+            not self.abilities_suppressed(ability)
+            for book in ("Spells", "Skills")
+            for ability in self.spellbook[book].values()
+        ):
             spell_list = []
             for spell_name, spell in self.spellbook["Spells"].items():
+                if self.abilities_suppressed(spell):
+                    continue
                 if (
                     spell_name in self.single_use_abilities
                     and spell_name in self._used_single_use_abilities
@@ -221,7 +227,9 @@ class Enemy(Character):
             if spell_list:
                 action_list.append("Cast Spell")
             skill_list = []
-            for skill_name, _ in self.spellbook["Skills"].items():
+            for skill_name, skill in self.spellbook["Skills"].items():
+                if self.abilities_suppressed(skill):
+                    continue
                 if (
                     skill_name in self.single_use_abilities
                     and skill_name in self._used_single_use_abilities
@@ -343,7 +351,8 @@ class Enemy(Character):
                 ability_name = None
                 usable = self.is_disarmed()
             elif ability_name in self.spellbook.get("Spells", {}):
-                if self.abilities_suppressed():
+                ability = self.spellbook["Spells"][ability_name]
+                if self.abilities_suppressed(ability):
                     continue
                 if self._should_skip_reapply_debuff(ability_name, target):
                     continue
@@ -360,7 +369,8 @@ class Enemy(Character):
                 action_type = "Cast Spell"
                 usable = True
             elif ability_name in self.spellbook.get("Skills", {}):
-                if self.abilities_suppressed():
+                ability = self.spellbook["Skills"][ability_name]
+                if self.abilities_suppressed(ability):
                     continue
                 if self._should_skip_reapply_debuff(ability_name, target):
                     continue
@@ -472,8 +482,14 @@ class Enemy(Character):
         spell_list = []
         skill_list = []
 
-        if not self.abilities_suppressed():
+        if any(
+            not self.abilities_suppressed(ability)
+            for book in ("Spells", "Skills")
+            for ability in self.spellbook[book].values()
+        ):
             for spell_name, spell in self.spellbook["Spells"].items():
+                if self.abilities_suppressed(spell):
+                    continue
                 if (
                     spell_name in self.single_use_abilities
                     and spell_name in self._used_single_use_abilities
@@ -491,7 +507,9 @@ class Enemy(Character):
             if spell_list:
                 action_list.append("Cast Spell")
 
-            for skill_name, _ in self.spellbook["Skills"].items():
+            for skill_name, skill in self.spellbook["Skills"].items():
+                if self.abilities_suppressed(skill):
+                    continue
                 if (
                     skill_name in self.single_use_abilities
                     and skill_name in self._used_single_use_abilities

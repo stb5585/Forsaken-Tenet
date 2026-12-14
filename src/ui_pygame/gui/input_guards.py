@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
+from typing import TypeVar
+
 import pygame
+
+from src.ui_pygame.screen_runtime import protect_modal_return
+
+PopupResult = TypeVar("PopupResult")
+
+
+def guarded_popup_result(result: PopupResult, event: pygame.event.Event) -> PopupResult:
+    """Return a modal selection after guarding the newly exposed parent menu."""
+    protect_modal_return(event)
+    return result
 
 
 def _input_devices_released(require_key_release: bool) -> bool:

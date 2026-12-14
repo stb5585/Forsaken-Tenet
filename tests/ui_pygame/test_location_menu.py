@@ -178,8 +178,8 @@ def test_bounty_rows_use_shared_measured_rects_at_supported_viewports(monkeypatc
     )
 
     option_rect = screen.option_rects()[1]
-    assert option_rect.height >= presenter.normal_font.get_height() + (
-        presenter.layout_metrics.unit(6) * 2
+    assert option_rect.height == presenter.normal_font.get_height() + presenter.layout_metrics.unit(
+        10
     )
     screen.draw_options()
     assert option_rect in draw_calls
@@ -500,3 +500,27 @@ def test_location_menu_quit_event_raises(monkeypatch):
     with pytest.raises(SystemExit):
         screen.navigate(["A", "B"])
     assert quit_calls
+
+
+@pytest.mark.parametrize("size", ((900, 700), (1080, 1920)))
+@pytest.mark.parametrize("name", ("Barracks", "Bounty Board", "The Thirsty Dog - Patrons"))
+def test_location_options_keep_fixed_panel_and_center_rows(size, name):
+    screen = location_menu.LocationMenuScreen(_make_presenter(size), name)
+    original = screen._options_panel_rect(2)
+    assert original == screen._options_panel_rect(4)
+    assert original.height == screen.height // 4
+    for options in (["Quests", "Leave"], ["An unusually long option title"] * 4):
+        rects = screen.option_rects(options)
+        assert all(original.contains(rect) for rect in rects)
+        assert abs((rects[0].top + rects[-1].bottom) // 2 - original.centery) <= 1
+        assert all(first.bottom <= second.top for first, second in zip(rects, rects[1:]))
+    assert screen.dialogue_portrait_rect().top == original.bottom
+
+
+@pytest.mark.parametrize("count", (2, 4))
+def test_location_option_spacing_matches_shop_menu(count):
+    screen = location_menu.LocationMenuScreen(_make_presenter(), "Barracks")
+    rows = screen.option_rects([str(index) for index in range(count)])
+    shop_step = screen._options_panel_rect(count).height // (count + 1)
+    assert rows[1].centery - rows[0].centery == shop_step
+    assert rows[0].bottom < rows[1].top

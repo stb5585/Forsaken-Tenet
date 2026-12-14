@@ -20,6 +20,7 @@ from .input_guards import (
     update_input_armed_from_event,
 )
 from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .popup_menus.selections import EquipmentSelectionPopup
 from .town_base import TownScreenBase
 
 
@@ -64,9 +65,18 @@ class ShopScreen(TownScreenBase):
 
     def set_options(self, options_list, reset_cursor=True):
         """Replace options and optionally reset the selection index."""
+        previous = (
+            self.options_list[self.current_option]
+            if 0 <= self.current_option < len(self.options_list)
+            else None
+        )
         self.options_list = options_list
         if reset_cursor:
             self.current_option = 0
+        elif previous in options_list:
+            self.current_option = options_list.index(previous)
+        else:
+            self.current_option = max(0, min(self.current_option, len(options_list) - 1))
 
     def set_location_portrait(self, npc_name: str | None) -> None:
         """Set a persistent shopkeeper portrait for the main shop menu."""
@@ -482,9 +492,10 @@ class ShopScreen(TownScreenBase):
                             stat_value = parts[1]
 
                             # Color code based on positive/negative
-                            if stat_value.startswith("+"):
+                            direction = EquipmentSelectionPopup._diff_value_direction(stat_value)
+                            if direction > 0:
                                 value_color = self.colors.GREEN
-                            elif stat_value.startswith("-"):
+                            elif direction < 0:
                                 value_color = self.colors.RED
                             else:
                                 value_color = self.colors.WHITE

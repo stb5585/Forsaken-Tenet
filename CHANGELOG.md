@@ -2,6 +2,83 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-14
+
+### Access-Based Quests And Story Continuity
+
+- Replaced character-level quest gates with persisted route, encounter-source,
+  and story prerequisites across authored Main, Progression, and Side quests.
+  Town shop and Guild opening levels remain in force for their quest givers.
+- Cry Havoc! requires the opening investigation, ledger review, and actual
+  Barghest-route access. Minotaur victory opens deeper-route offers; claiming
+  The Butcher supplies the normal Old Keys. Usable lockpick tools, Master Key,
+  opened doors, visited destinations, and held materials provide access proof.
+- Preserved accepted quests, retroactive boss credit, reward claims, and
+  durable access when keys or tools are spent. Existing version-2 saves backfill
+  supported milestones without inventing unavailable item history.
+- Added contextual quest leads without replacing ordinary conversation hints,
+  referring to closed shops, or advertising the Busboy's continuation quest.
+  Barracks has an always-available Talk with Sergeant option; active-quest
+  hints stay with Quests. Empty bounty boards omit Accept Bounty.
+- The Butcher waits for exploration beyond the introduction. The Guild retains
+  its level-10 opening, and An Honest Introduction respects Blacksmith access.
+- Follow-up offers with a turned-in prerequisite wait for 20 exploration steps.
+  The Holy Relics now requires explicit acceptance after that gap. Saved timing
+  survives reloads; accepted quests and older saves keep earned access.
+- Changed The Iron Ledger to ten Acorns for ledger ink, leaving Metalingus at
+  eight Scrap Metal. Incomplete old ledger contracts migrate to Acorns;
+  completed old contracts retain rewards without consuming the metal again.
+- Triggered The Sealed Threshold after Barghest victory, separated solitary
+  choices from spoken responses, clarified Mira's trail and the South Gate Key,
+  and completed the tavern aftermath and Hooded Figure exchanges.
+- Restored rank-based soldier references, balanced player dialogue portrait
+  size, added story-aware Joffrey patrol absences and Tavin hints, and made
+  Bring Him Home settle automatically on returning to town.
+
+### Combat, Abilities, And Dungeon Rules
+
+- Renamed the Anti-Magic field to MP Lock in player-facing text. Silence and
+  MP Lock block MP-consuming abilities while leaving free and alternate-resource
+  abilities usable. Resist Shadow can be cast during battle.
+- Detect spells are available from field Abilities; the dungeon HUD displays
+  the active creature family and remaining steps. Existing saved ability IDs
+  remain valid. Conjure Blade keeps its spell cost and Intelligence scaling,
+  but uses Physical mitigation and a weapon impact visual.
+- Updated Pathfinder node levels and promotion dependencies, including removing
+  Diviner's Magic node. Regenerated the tree reference and catalog exports.
+- Prevented refresh of an active Stun and reduced Invisible Stalker's speed,
+  attack, and repeated-stun pressure while preserving its ambush identity.
+  Documented the existing Parry probability, partial reduction, and 20%
+  full-deflection branch without changing its balance.
+- Protected starter paths and non-combat tiles from traps, limited MP Lock to
+  Cambion, opened keyed doors visibly, and applied normal defeat handling to
+  lethal environmental damage.
+- Added a nonblocking movement delay while encumbered, made fire-tile flashes
+  finish without extra input, and refreshed critical-health cues after level-up.
+- Preserved charged-item ownership so using a Water Bladder consumes a charge
+  rather than removing the entire item early.
+
+### Town And Interface Polish
+
+- Added a full-screen tavern patron selection with darkened unselected figures,
+  no portrait nameplates, and selected NPC names in the ensuing dialogue UI.
+- Applied shop-style artwork, descriptions, and item comparisons to storage;
+  kept the barracks background throughout locker visits and reordered its menu.
+- Kept location menus compact and stable for two to four options, matched shop
+  option spacing, retained Blacksmith selection memory, and wrapped combat
+  navigation between the first and last options.
+- Added quantity typing and keypad support that edit the highlighted digit in
+  the existing tens/ones controls. Backspace/Delete clears that digit; input
+  above stock or affordability limits is rejected without changing other digits.
+- Unified Action Layout styling, removed MP costs from compact shortcut labels,
+  darkened unavailable abilities with specific selection hints, and added talk
+  objective progress to the combat recap.
+- Extended modal click-through protection, matched shop comparison colors to
+  the equipment screen, and added separate War Turtle shell-stance artwork.
+- Recorded follow-up design work for ability-dependent turn timing, combined
+  combat log messages, stronger special-tile cues, and authored progression zones.
+
+
 ### Prologue Through Triangulus
 
 - Added the playable Silvana arrival, wounded-patrol interruption, remembered

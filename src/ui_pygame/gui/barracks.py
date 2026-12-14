@@ -3,12 +3,14 @@ Barracks system for GUI - handles quests and storage.
 Implements the core barracks logic from town.py adapted for Pygame presenter.
 """
 
-from src.core import enemies, items, main_story, map_tiles, opening_story
+from src.core import enemies, items, main_story, map_tiles, opening_story, quest_access
 from src.core.classes import class_rings, grandmaster
 from src.core.data.data_loader import get_special_events
+from src.core.town import get_reactive_town_hints
 
 from .confirmation_popup import ConfirmationPopup
 from .location_menu import LocationMenuScreen
+from .storage_screen import StorageScreen
 from .story_scene import StoryBeat, StorySceneScreen
 from .town_base import TownScreenBase
 
@@ -122,7 +124,7 @@ class BarracksManager(TownScreenBase):
 
     def visit_barracks(self):
         """Visit the barracks for quests and storage."""
-        barracks_options = ["Quests", "Storage Locker"]
+        barracks_options = ["Talk with Sergeant", "Storage Locker", "Quests"]
         story_state = main_story.ensure_state(self.player_char)
         quest_dict = getattr(self.player_char, "quest_dict", {})
         if "The Holy Relics" in quest_dict.get("Main", {}) and story_state.get(
@@ -131,7 +133,7 @@ class BarracksManager(TownScreenBase):
             self._review_relic_routes(story_state)
         uncertain = quest_dict.get("Main", {}).get("Uncertain Reports")
         if isinstance(uncertain, dict) and not story_state.get("opening_ledger_seen"):
-            barracks_options.insert(1, "Review Patrol Ledgers")
+            barracks_options.append("Review Patrol Ledgers")
         if self._berserker_duel_available():
             barracks_options.append("No Healing Duel")
         if self._legacy_barracks_trial_available():
@@ -228,6 +230,16 @@ class BarracksManager(TownScreenBase):
                     story_background_draw_func=draw_barracks_background,
                 )
                 qm.check_and_offer("Sergeant")
+
+            elif choice_label == "Talk with Sergeant":
+                hints = [
+                    "Mark the route back before you push farther. A clear retreat saves lives.",
+                    "Keep a usable lockpick kit or a spare key. A locked door can halt a patrol.",
+                    "Watch the ground as well as the enemy. Strange fields can seal your abilities.",
+                ]
+                hints.extend(get_reactive_town_hints(self.player_char, "Sergeant"))
+                hint = quest_access.choose_conversation_hint(self.player_char, "Sergeant", hints)
+                barracks_screen.display_quest_text(hint, npc_name="Caedmon Varr")
 
             elif choice_label == "Review Patrol Ledgers":
                 self._review_opening_ledgers(draw_barracks_background)
@@ -447,7 +459,7 @@ class BarracksManager(TownScreenBase):
             (
                 StoryBeat(
                     "Narrator",
-                    "Caedmon places three patrol ledgers on the table and opens each to a "
+                    "Sergeant Varr places three patrol ledgers on the table and opens each to a "
                     "marked entry.",
                     portrait_name="",
                 ),
@@ -821,8 +833,12 @@ class BarracksManager(TownScreenBase):
         if self.player_char.storage:
             storage_options.insert(1, "Retrieve Items")
 
-        storage_screen = LocationMenuScreen(
-            self.presenter, "Storage Locker", background_image="barracks.jpg"
+        storage_screen = StorageScreen(
+            self.presenter,
+            "Storage Locker",
+            background_image="barracks.jpg",
+            player_char=self.player_char,
+            collection="storage",
         )
 
         while True:
@@ -859,8 +875,12 @@ class BarracksManager(TownScreenBase):
 
         from .confirmation_popup import QuantityPopup
 
-        store_screen = LocationMenuScreen(
-            self.presenter, "Store Items", background_image="barracks.jpg"
+        store_screen = StorageScreen(
+            self.presenter,
+            "Store Items",
+            background_image="barracks.jpg",
+            player_char=self.player_char,
+            collection="inventory",
         )
 
         while True:
@@ -924,8 +944,12 @@ class BarracksManager(TownScreenBase):
 
         from .confirmation_popup import QuantityPopup
 
-        storage_screen = LocationMenuScreen(
-            self.presenter, "Retrieve Items", background_image="barracks.jpg"
+        storage_screen = StorageScreen(
+            self.presenter,
+            "Retrieve Items",
+            background_image="barracks.jpg",
+            player_char=self.player_char,
+            collection="storage",
         )
 
         while True:

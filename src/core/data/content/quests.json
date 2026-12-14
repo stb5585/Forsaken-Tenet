@@ -3,6 +3,7 @@
     "Progression": {
       "10": {
         "The Butcher": {
+          "Level Gated": false,
           "Who": "Barkeep",
           "Type": "Defeat",
           "What": "Minotaur",
@@ -10,17 +11,22 @@
           "Start Text": "That stair was open a week ago. Then the Minotaur came up from the lower passages and claimed the corridor before it. Patrols reached the second level before; now no patrol, rescue party, or explorer can go deeper. Kill the Butcher and I will give you the keys carried by the last people who tried.",
           "End Text": "The stair is open again. That does not make it safe. Take the keys. Their last owners will not need them.",
           "Help Text": "If you are having trouble finding the Minotaur, he is located north of the entrance to the town.",
-          "Reward": ["OldKey"],
+          "Reward": [
+            "OldKey"
+          ],
           "Reward Number": 2,
           "Experience": 200,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "outer_paths",
+          "Town Lead": "Oren promised keys to whoever clears the Minotaur from the stair. Speak to him at the Thirsty Dog."
         }
       }
     },
     "Side": {
       "1": {
         "Rat Trap": {
+          "Level Gated": false,
           "Who": "Barkeep",
           "Type": "Collect",
           "What": "RatTail",
@@ -28,15 +34,20 @@
           "Start Text": "Darn pesky rats keep getting into my food supply and I'd bet anything they come up from that dungeon. Help my out by killing as many as you need to collect 6 tails and I'll pay you 600 gold.",
           "End Text": "Good riddance to the bastards, hopefully this will keep my food supplies in good order. Here's the gold I promised you.",
           "Help Text": "Search the area around town on the first floor of the dungeon for those pesky little rat vermin.",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 600,
           "Experience": 100,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Oren is losing food to the rats near town. Ask him what proof he wants brought back."
         }
       },
       "40": {
         "Knock Back a Couple Brewskis": {
+          "Level Gated": false,
           "Who": "Barkeep",
           "Type": "Collect",
           "What": "CursedHops",
@@ -44,11 +55,15 @@
           "Start Text": "My stock of beer is running low and my supplier says the reason is a shortage of the hops used to make it. The previous owner of the tavern once told me about a form of hops that could be found within the depths. He claimed it makes the most delicious drink you've ever tasted. If you could get me a few of them, I'll make sure you are the first to try it once it's done brewing. I'll also throw in some gold for your troubles.",
           "End Text": "I don't believe it, I was sure the old coot was out of his mind with that tale but you found them! Come back later and I'll save you a glass. Also here's some gold for your troubles.",
           "Help Text": "Hops can be found growing on certain types of flowering plants. I am not sure how many plants you'll find down there...",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 10000,
           "Experience": 3000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:cursed_hops",
+          "Town Lead": "Oren is running short of hops. Ask him about the strange plants growing below."
         }
       }
     }
@@ -62,20 +77,25 @@
           "Type": "Locate",
           "What": "Joffrey",
           "Total": 1,
-          "Start Text": "Caedmon has the slip. Joffrey took chalk and enough oil for one lamp. If you cross his trail, will you see whether he reached the patrol?",
+          "Start Text": "Sergeant Varr has the slip. Joffrey took chalk and enough oil for one lamp. If you cross his trail, will you see whether he reached the patrol?",
           "End Text": "My pendant...Elysia take me...he left me these keys last I saw of him...please avenge my love...(the waitress runs out sobbing...)",
           "Help Text": "He said to look low on the wall. Start on the fourth floor, where the survey route turns toward the pens.",
-          "Reward": ["OldKey"],
+          "Reward": [
+            "OldKey"
+          ],
           "Reward Number": 3,
           "Experience": 3500,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Liora is waiting for word of Joffrey. Speak to her at the Thirsty Dog before following his trail."
         }
       }
     },
     "Side": {
       "5": {
         "Where's the Beef?": {
+          "Level Gated": false,
           "Who": "Waitress",
           "Type": "Collect",
           "What": "MysteryMeat",
@@ -83,11 +103,15 @@
           "Start Text": "My wedding day is fast approaching and we are trying to save a few gold, so I am cooking the meal for the guests. If you could bring me back 12 pieces of mystery meat, I can reward you with this potion I received as a tip once.",
           "End Text": "Thank you, thank you, thank you! You have made my special day that much easier. Please take this as a token of my appreciation.",
           "Help Text": "The wedding guests aren't picky when it comes to the food, so any animal meat will do.",
-          "Reward": ["GreatHealthPotion"],
+          "Reward": [
+            "GreatHealthPotion"
+          ],
           "Reward Number": 1,
           "Experience": 150,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Liora at the Thirsty Dog is trying to feed her wedding guests. Ask her what you can bring back."
         }
       }
     }
@@ -96,6 +120,7 @@
     "Main": {
       "65": {
         "No Laughing Matter": {
+          "Level Gated": false,
           "Who": "Soldier",
           "Type": "Defeat",
           "What": "Jester",
@@ -103,17 +128,22 @@
           "Start Text": "During my first week of training, a senior officer told us a story about a former recruit who went mad. He was a bit of an outcast and many of the other soldiers bullied him for his weirdness, as it was told. He had a fondness for card tricks and claimed he was an 'Agent of Chaos', whatever that means...anyway, he finally cracked one day and disappeared, never to be heard from again...that is until we started receiving the body parts...the freak has been sending back parts of adventurers with notes talking about revenge and signed by the Jester. Someone needs to take this sick bastard out before anyone else gets hurt. Be careful, you never truly know what you may get with this guy.",
           "End Text": "Excellent work! Hopefully the souls of those tortured by the Jester will be able to rest now. This magical ring was shipped back with one of the body parts, it increases your chance to evade attacks in combat. I'm sure the Jester thought he was being clever, since it took so long for someone to finally catch him. It's fitting that you would wear it now.",
           "Help Text": "The Jester has a bag full of tricks. Word is he even has the ability to change his resistances each round to keep you on your toes.",
-          "Reward": ["EvasionRing"],
+          "Reward": [
+            "EvasionRing"
+          ],
           "Reward Number": 1,
           "Experience": 15000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "funhouse_route",
+          "Town Lead": "Ask the duty soldier at the Thirsty Dog about the Jester. Those passages hold more than locked doors."
         }
       }
     },
     "Side": {
       "25": {
         "Metalingus": {
+          "Level Gated": false,
           "Who": "Soldier",
           "Type": "Collect",
           "What": "ScrapMetal",
@@ -121,11 +151,20 @@
           "Start Text": "The city guard are in desperate need of new equipment but we unfortunately are running short on the required materials. If you can bring back 8 pieces of scrap metal, I can use my connections with the alchemist shop and get you a really nice potion for your troubles.",
           "End Text": "You are a life saver, literally. This metal will help to fortify the town against the scum that patrols the dungeon. Take one of these potions as a token of my appreciation.",
           "Help Text": "There are a few sources of metal that would be usable, including broken equipment, metal constructs, and enemies that consume items.",
-          "Reward": ["StrengthPotion", "IntelPotion", "WisdomPotion", "ConPotion", "CharismaPotion", "DexterityPotion"],
+          "Reward": [
+            "StrengthPotion",
+            "IntelPotion",
+            "WisdomPotion",
+            "ConPotion",
+            "CharismaPotion",
+            "DexterityPotion"
+          ],
           "Reward Number": 1,
           "Experience": 750,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:scrap_metal",
+          "Town Lead": "The duty soldier at the Thirsty Dog needs metal for the guard. Ask what scraps can still be used."
         }
       }
     }
@@ -134,6 +173,7 @@
     "Main": {
       "35": {
         "Lapidation": {
+          "Level Gated": false,
           "Who": "Drunkard",
           "Type": "Defeat",
           "What": "Cockatrice",
@@ -141,11 +181,15 @@
           "Start Text": "Rutger shoved this necklace over my head so hard the clasp cut me. I turned round to give it back. He was still reaching for me, and his fingers were stone. If you find that bird on the third floor, kill it.",
           "End Text": "Pell gives you the necklace Rutger put around his neck.",
           "Help Text": "Rutger and I were on the 3rd floor of the dungeon when we encountered the Cockatrice. Make sure you prepare for the powerful enemies on your way.",
-          "Reward": ["GorgonPendant"],
+          "Reward": [
+            "GorgonPendant"
+          ],
           "Reward Number": 1,
           "Experience": 3000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Pell has a story about a bird on the third floor. Ask him what happened to his companion."
         }
       },
       "65": {
@@ -159,17 +203,22 @@
           "Start Text": "Water tonight. Tomorrow you can ask me again. There's a reason I wanted a clear head: a bearer came in with three sets of tooth marks on his shield. Cerberus is still walking that same strip of floor. If you're going that deep, you'll have to get past him.",
           "End Text": "All those years on watch. I keep wondering who was supposed to come after him. Sit down a minute, will you?",
           "Help Text": "Cerberus is no joke. Obviously fire is a no go but I'd imagine dispel is also very useful. Hit 'em hard and hit 'em fast.",
-          "Reward": ["Megalixir"],
+          "Reward": [
+            "Megalixir"
+          ],
           "Reward Number": 5,
           "Experience": 150000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Pell has heard of a bearer mauled by Cerberus. Ask him where the beast keeps its watch."
         }
       }
     },
     "Side": {
       "8": {
         "Ticket to Ride": {
+          "Level Gated": false,
           "Who": "Drunkard",
           "Type": "Collect",
           "What": "TicketPiece",
@@ -177,15 +226,20 @@
           "Start Text": "Hey, HEY, you! Can you...help me (hic)? I swear I had my ticket for the ra..raff...raffle in my left...no right pocket but it's no..(hic) nowhere to be found. I must have d...DROPPED it when I went down into the dungeon. It should be (hic) close to the stairs, I didn't go too far. Please find it for ME!",
           "End Text": "That's it! Ah man...(hic), oh shoot, I didn't win...DAMN!!! Well...(hic) thanks anyways...OH yeah here's something for the ef..effort.",
           "Help Text": "They've got to be somewhere around here...WHERE IS IT!!!",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 1000,
           "Experience": 175,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Pell at the Thirsty Dog has lost part of a raffle ticket near town. He could use another pair of eyes."
         }
       },
       "18": {
         "I'm Molting!": {
+          "Level Gated": false,
           "Who": "Drunkard",
           "Type": "Collect",
           "What": "SnakeSkin",
@@ -193,11 +247,15 @@
           "Start Text": "SNAKES! Oh my I hate those things... (hic) ...slithering about. It's unnatural...I think... (hic)...what was I saying?...Oh yeah, bring me some snake skins and I'll give you these poison curing thingies I found... (hic)",
           "End Text": "WHY WOULD YOU BRING...oh yeah I asked you to... (hic) ..thanks I guess. Here's those things...ANTIDOTES, that's what they're called. BARKEEP, another beer please... (hic).",
           "Help Text": "Watch out for the snake's venom, as it can drain your health quickly.",
-          "Reward": ["Antidote"],
+          "Reward": [
+            "Antidote"
+          ],
           "Reward Number": 5,
           "Experience": 400,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:snake_skin",
+          "Town Lead": "Pell has a use for snake skins. Ask him at the Thirsty Dog before throwing yours away."
         }
       }
     }
@@ -206,6 +264,7 @@
     "Main": {
       "30": {
         "Payback": {
+          "Level Gated": false,
           "Who": "Hooded Figure",
           "Type": "Defeat",
           "What": "Pseudodragon",
@@ -213,11 +272,15 @@
           "Start Text": "A wizard has been asking about the Pseudodragon. She wants a familiar. I've seen what becomes of the ones she takes. If you mean to face the creature, reach it before she does.",
           "End Text": "You won't have to meet that creature at the end of her leash. Here is what I promised.",
           "Help Text": "Do not mistake the Pseudodragon's miniature size, for its power is very potent. Beware of the deadly Fireball spell, as it can be devastating.",
-          "Reward": ["Elixir"],
+          "Reward": [
+            "Elixir"
+          ],
           "Reward Number": 1,
           "Experience": 2000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Town Lead": "The Hooded Figure at the Thirsty Dog has been asking for someone who can reach the second floor."
         }
       },
       "60": {
@@ -230,17 +293,23 @@
           "Start Text": "You rubbed the grit out of the star with your sleeve. It left a little cut on your thumb. Look at the rock above the next stair. See where the soot stops? The red dragon has to turn her head to breathe there. Go and look for yourself before you take another step.",
           "End Text": "Hold out your hand. The ring is cold now. It may wake to your hand. If you find out what wakes it, I'd like to hear.",
           "Help Text": "Watch the roof. When the red light runs along it, get out of the passage. The stair to the sixth floor is behind her.",
-          "Reward": ["ClassRing"],
+          "Reward": [
+            "ClassRing"
+          ],
           "Reward Number": 1,
           "Experience": 25000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "The Hooded Figure at the Thirsty Dog has been asking about the Red Dragon. Hear what he knows before going farther."
         }
       }
     },
     "Side": {
       "1": {
         "Pandora's Box": {
+          "Requires Ability": "ultima",
+          "Level Gated": false,
           "Who": "Hooded Figure",
           "Type": "Collect",
           "What": "Phylactery",
@@ -248,11 +317,15 @@
           "Start Text": "Oh impressive, you have obtained the powerful Photon Sphere spell. Interested in making it more powerful? Of course you are, who wouldn't? Bring me the soul of a Lich and I will create an item on a scale hitherto undreamt of.",
           "End Text": "What a wonderful specimen you have brought me, this will do well in the ritual...oh right, here's that item I promised you.",
           "Help Text": "A Lich is a powerful foe, do not underestimate them!",
-          "Reward": ["UltimaScepter"],
+          "Reward": [
+            "UltimaScepter"
+          ],
           "Reward Number": 1,
           "Experience": 30000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:phylactery",
+          "Town Lead": "The Hooded Figure at the Thirsty Dog has questions about a Lich's phylactery. Ask what he wants with it."
         }
       }
     }
@@ -262,6 +335,7 @@
     "Side": {
       "15": {
         "Eight Is Enough": {
+          "Level Gated": false,
           "Who": "Griswold",
           "Type": "Collect",
           "What": "Leather",
@@ -269,15 +343,20 @@
           "Start Text": "The thieves guild has placed an order for several sets of leather armor but my supply of materials is getting short at the moment. Say, you look capable enough, do you think you could retrieve some for me? I'll pay top dollar for them.",
           "End Text": "I knew it when I first saw you that you were the person for the job. As promised here's some gold for your efforts.",
           "Help Text": "I am able to fashion leather armor out of either fresh animal hides or by using scraps from old armor pieces.",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 2500,
           "Experience": 250,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:leather",
+          "Town Lead": "Griswold at the Blacksmith is short of leather for an order. Ask him which hides he can use."
         }
       },
       "60": {
         "This Thing's Nuclear": {
+          "Level Gated": false,
           "Who": "Griswold",
           "Type": "Collect",
           "What": "PowerCore",
@@ -285,15 +364,20 @@
           "Start Text": "I came across an old dusty tome while cleaning out the belongings of my mentor. Most of it contained random armor designs but there was a loose piece of parchment that contained a blueprint for a way to increase a person's defensive prowess, however it requires some hard to find items. The hardest to come by is a nuclear power core, which sounds fake and may actually be, who knows? If by some miracle you find one, bring it to me and you will reap the benefit.",
           "End Text": "So a power core is the secret to creating golems? This bit of information may prove to be more valuable than any thing I could give you. I do have an idea though. There may be a way to harness the power into you. If you're up for it of course. Step into the back and we will start the process.",
           "Help Text": "I met an old wizard at the tavern who mentioned that power cores do indeed exist. I don't know how he knows this but he seems pretty credible. Maybe they are used to power something of incredible size?",
-          "Reward": ["Power Up"],
+          "Reward": [
+            "Power Up"
+          ],
           "Reward Number": 1,
           "Experience": 5000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:power_core",
+          "Town Lead": "Griswold has found an old design that calls for a Power Core. Ask him about it at the Blacksmith."
         }
       },
       "70": {
         "He Ain't Heavy": {
+          "Level Gated": false,
           "Who": "Griswold",
           "Type": "Locate",
           "What": "Chisolm",
@@ -301,11 +385,15 @@
           "Start Text": "I am so glad you stopped in, I really need your help. My baby brother, Chisolm, has been missing for far too long. He regularly goes into the dungeon but never for this long. Please help me find him and I will forever be indebted to you.",
           "End Text": "By the light of Elysia, you have found him! I must admit I had given up hope. It comes at no surprise that he chose to stay in the depths to help those in need, perhaps he will choose to come home once the primal evil has been vanquished. As a reward, take this key—Chisolm told me of a vault deep below where legendary ore is kept. This key will grant you access.",
           "Help Text": "I haven't the faintest idea where Chisolm may be but he is a strong warrior and I have no doubt he is still alive. I have heard rumors of secret passageways in the depths but they have never been confirmed.",
-          "Reward": ["CrypticKey"],
+          "Reward": [
+            "CrypticKey"
+          ],
           "Reward Number": 1,
           "Experience": 20000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_4_route",
+          "Town Lead": "Griswold at the Blacksmith is looking for his brother Chisolm. Tell him you can reach the deeper passages."
         }
       }
     }
@@ -315,6 +403,7 @@
     "Side": {
       "20": {
         "Put A Feather In It": {
+          "Level Gated": false,
           "Who": "Alchemist",
           "Type": "Collect",
           "What": "Feather",
@@ -322,15 +411,20 @@
           "Start Text": "As you may or may not know, all of my tinctures are created here in my lab. I need some more ingredients to make more Phoenix Down potions, so any Feathers that you find I will pay you for them.",
           "End Text": "Excellent! Here's the gold I promised, spend it wisely.",
           "Help Text": "Birds have feathers, so try killing some birds. You may also find them on other enemies, as bird is a favorite dish to eat.",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 4000,
           "Experience": 500,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:feather",
+          "Town Lead": "The Alchemist is buying feathers. Ask what he needs before selling your finds elsewhere."
         }
       },
       "45": {
         "Naivete": {
+          "Level Gated": false,
           "Who": "Alchemist",
           "Type": "Collect",
           "What": "SpringWater",
@@ -338,11 +432,15 @@
           "Start Text": "An adventurer brought me this magical potion the other day, asking me to make more for them. He offered to pay me a small fortune, as these Elixirs are very powerful and very rare. Unfortunately I need some pure spring water, as the water here in town is much too polluted. Take this empty vial and fill it with some if you happen to come across one and I will give you any extras I make.",
           "End Text": "Hmmm...how do I know that this isn't regular water...well for one, it's not dark brown! I honestly wasn't even sure if there was a spring in the dungeon or if the water was as pure as needed. Give me just a sec, this won't take long.....................................................................that about does it. Here you go, thanks for your help!",
           "Help Text": "I've heard that the spring is somewhere on the 3rd floor but I cannot confirm that.",
-          "Reward": ["Elixir"],
+          "Reward": [
+            "Elixir"
+          ],
           "Reward Number": 3,
           "Experience": 7500,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "The Alchemist is looking for water from a spring below. Ask for a vial before you go."
         }
       }
     }
@@ -352,6 +450,7 @@
     "Side": {
       "50": {
         "Earth, Wind, and Fire...and Water and...": {
+          "Level Gated": false,
           "Who": "Jeweler",
           "Type": "Collect",
           "What": "ElementalMote",
@@ -359,11 +458,15 @@
           "Start Text": "Long before I owned this shop, I was apprentice to a master craftsman. He taught me how to make a very powerful item called an Elemental Amulet, which requires the core of 6 elementals. However I have never been able to make this item since I was never able to obtain the components. Bring me the 6 Elemental Motes and the pendant will be yours.",
           "End Text": "Absolutely amazing, I doubted if I would ever be able to put this skill to the test. Please wait a moment while I place these motes into the amulet...here you go, I hope it serves you well!",
           "Help Text": "The elemental beasts known as Myrmidons come in many variations. Unfortunately the only way to know what type you are fighting is to see what elements work or don't work against them.",
-          "Reward": ["ElementalChain"],
+          "Reward": [
+            "ElementalChain"
+          ],
           "Reward Number": 1,
           "Experience": 6000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:elemental_mote",
+          "Town Lead": "The Jeweler is looking for elemental motes. Speak to them before returning to the deeper passages."
         }
       }
     }
@@ -381,17 +484,22 @@
           "Start Text": "We hung food in the passage to draw the Wendigo away from the spring. It ate the mule that brought the sacks. People still have to fetch water down there. Will you go?",
           "End Text": "They brought up the first full barrel this morning. Here. I set this aside for you.",
           "Help Text": "As with many creatures of the night, your best option for cleansing the world of the Wendigo is Fire. Stay away from using Ice magic.",
-          "Reward": ["AardBeing"],
+          "Reward": [
+            "AardBeing"
+          ],
           "Reward Number": 1,
           "Experience": 6000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "The Priest at the church has heard troubling reports of a Wendigo. Ask what must be done."
         }
       }
     },
     "Side": {
       "40": {
         "The Shocker": {
+          "Level Gated": false,
           "Who": "Priest",
           "Type": "Collect",
           "What": "BirdFat",
@@ -399,11 +507,16 @@
           "Start Text": "I need fat..no not for eating. We have many lamps throughout the church that require fuel and one of the primary sources is a special type of fat from a Golden Eagle. Three should be enough to last for quite some time. I can't offer you payment but I can offer you information that may be specifically interesting to you. I look forward to your return.",
           "End Text": "Excellent work! This will keep us going and help us continue to do our good work. Now for your reward...while I do not condone the art of witchcraft, we sometimes must ally with some less than savory characters to defeat a greater evil. Follow me...",
           "Help Text": "The Golden Eagle can be found on the third floor of the dungeon. Be careful of it piercing call, for it can deafen you.",
-          "Reward": ["Izulu", "Remedy"],
+          "Reward": [
+            "Izulu",
+            "Remedy"
+          ],
           "Reward Number": 5,
           "Experience": 3000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "material:bird_fat",
+          "Town Lead": "The Priest at the church needs bird fat for a preparation. Ask which birds to look for."
         }
       }
     }
@@ -421,7 +534,7 @@
           "Stages": {
             "investigate": {
               "Title": "Investigate the patrol reports",
-              "Help Text": "Follow the Sergeant's leads into the dungeon and watch for sealed chambers, old symbols, or anything the patrol ledgers cannot explain.",
+              "Help Text": "Follow the leads into the dungeon and watch for sealed chambers, old symbols, or anything the patrol ledgers cannot explain.",
               "Trigger": "accept"
             },
             "report_first_relic": {
@@ -431,13 +544,15 @@
             }
           },
           "Start Text": "Still willing to look into those reports? The ledgers are here. Read them before you go down. If you find a mark you recognize, make a copy and bring it back.",
-          "End Text": "Tomas died at the threshold. Mira's marks continued beyond it. Three patrol sketches fit Triangulus, and an older record shows six positions around an empty center. Bring any matching finds to Caedmon.",
-          "Help Text": "Follow the Sergeant's leads into the dungeon and watch for sealed chambers, old symbols, or anything the patrol ledgers cannot explain.",
+          "End Text": "Tomas died at the threshold. Mira's marks continued beyond it. Three patrol sketches fit Triangulus, and an older record shows six positions around an empty center. Bring any matching finds to Sergeant Varr.",
+          "Help Text": "Follow the leads into the dungeon and watch for sealed chambers, old symbols, or anything the patrol ledgers cannot explain.",
           "Reward": [],
           "Reward Number": 1,
           "Experience": 500,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Sergeant Varr is comparing the missing patrol reports at the barracks. He needs someone willing to look below."
         }
       },
       "20": {
@@ -447,14 +562,18 @@
           "Type": "Defeat",
           "What": "Barghest",
           "Total": 1,
-          "Start Text": "Edrin recognized the pale eyes in Joffrey's bestiary. Two other patrols saw them near the sealed chamber. Hunt the Barghest and search the chamber.",
+          "Start Text": "Scout Shaw recognized the pale eyes in Scout Joffrey's bestiary. Two other patrols saw them near the sealed chamber. Hunt the Barghest and search the chamber.",
           "End Text": "Here. The ring's yours. I'll tell the next patrol they can search that stretch again.",
           "Help Text": "The locked door south of town leads toward the sealed chamber. Watch the eyes if it changes shape.",
-          "Reward": ["PowerRing"],
+          "Reward": [
+            "PowerRing"
+          ],
           "Reward Number": 1,
           "Experience": 500,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "barghest_route",
+          "Town Lead": "Now that you can pass the locked door, ask Sergeant Varr about the hound beyond it."
         }
       },
       "21": {
@@ -476,11 +595,18 @@
           "Start Text": "I've matched your relic against the old ledgers. The names and shapes are damaged, but the pattern is too consistent to ignore. Six reports. Six sealed chambers. Six objects that made wounded soldiers sound like priests and liars at the same time. I won't pretend I understand what they are, but the final threshold reacts to this kind of power. Recover the rest before something down there decides the pattern for us.",
           "End Text": "Six relics, six reports, and somehow the ledgers make less sense than when we started. Still, the final threshold answers to them. I don't know if they are weapons, keys, or warnings, but they are the only proof we have that the way ahead can be opened and survived.",
           "Help Text": "The relics appear tied to sealed chambers and powerful guardians. Recover each one you find; the Sergeant is comparing their markings against old patrol reports.",
-          "Reward": ["MedusaShield", "Magus", "RainbowRod", "AardBeing"],
+          "Reward": [
+            "MedusaShield",
+            "Magus",
+            "RainbowRod",
+            "AardBeing"
+          ],
           "Reward Number": 1,
           "Experience": 500000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Sergeant Varr has more to say about the relic reports. Bring your questions to the barracks."
         }
       },
       "35": {
@@ -495,15 +621,20 @@
           "Start Text": "Two men followed the chalk line all the way to a patch of burned boots. One kept walking. The other dragged him back. Find the horse they saw in that hall before I send anyone else through.",
           "End Text": "Both men are here. Would you tell them yourself? One still thinks he saw his friend catch fire.",
           "Help Text": "Subterfuge will not work on this steed, who sees and hears all. That and the whole 'made of fire' thing. Oh and it can fly, unreal.",
-          "Reward": ["Gold"],
+          "Reward": [
+            "Gold"
+          ],
           "Reward Number": 8500,
           "Experience": 4200,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Sergeant Varr has a report about a nightmare haunting the second floor. Ask him about it at the barracks."
         }
       },
       "50": {
         "Immovable Object": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Defeat",
           "What": "Iron Golem",
@@ -511,11 +642,20 @@
           "Start Text": "Only a powerful wizard is capable of creating a golem and a truly powerful wizard must have created the Iron Golem. While we do not know who created this monstrosity, the fact is you will not be able to get to the 5th floor without taking it out.",
           "End Text": "I shouldn't be surprised at this point but again you've done what was thought impossible. Choose your reward and good luck going forward, although it doesn't seem that you need much luck...",
           "Help Text": "Do not let the Iron Golem get its hands on you, as it will literally crush you to oblivion.",
-          "Reward": ["FireAmulet", "IceAmulet", "ElectricAmulet", "WaterAmulet", "EarthAmulet", "WindAmulet"],
+          "Reward": [
+            "FireAmulet",
+            "IceAmulet",
+            "ElectricAmulet",
+            "WaterAmulet",
+            "EarthAmulet",
+            "WindAmulet"
+          ],
           "Reward Number": 1,
           "Experience": 20000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_4_route",
+          "Town Lead": "Sergeant Varr has reports of an iron guardian near the fourth-floor descent. Speak to him before going farther."
         }
       },
       "60": {
@@ -528,17 +668,22 @@
           "Start Text": "We hatched Domingo here. The little thing used to curl up against the warm side of the incubator. We wanted a town guard. When it grew too big to handle, we put it in irons. The straps have torn clean out of the wall. I need you to find it before anyone else does.",
           "End Text": "The keepers want their tag back. I'll take it to them. They ought to hear how it ended from someone who signed the order. The staffed warp point is open to you now.",
           "Help Text": "The magical creature excels at, you guessed it, magic. Look out for the powerful Photon Sphere spell. The scientists will not risk opening the deeper warp until Domingo is gone.",
-          "Reward": ["Warp Point"],
+          "Reward": [
+            "Warp Point"
+          ],
           "Reward Number": 1,
           "Experience": 50000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Sergeant Varr needs to hear what happened to Joffrey. Speak to him at the barracks about Domingo."
         }
       }
     },
     "Side": {
       "3": {
         "Bring Him Home": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Locate",
           "What": "Timmy",
@@ -546,15 +691,20 @@
           "Start Text": "We received a report about a small child named Timmy who somehow made it past my guards and into the dungeon. While my men have been punished accordingly, we still need to find the boy before something bad happens to him. Locate him (he shouldn't have gone far) and bring him home to his family.",
           "End Text": "Timmy is home with his parents.",
           "Help Text": "That kid must be an expert at hide-and-seek. I have sent several sentries to find him and haven't seen a trace. I guess there is an alternate outcome...let's not think that way.",
-          "Reward": ["HealthPotion"],
+          "Reward": [
+            "HealthPotion"
+          ],
           "Reward Number": 5,
           "Experience": 150,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Timmy is missing. Sergeant Varr at the barracks can tell you where to begin looking."
         }
       },
       "12": {
         "Rookie Mistake": {
+          "Level Gated": false,
           "Who": "Sergeant",
           "Type": "Locate",
           "What": "Rookie",
@@ -562,11 +712,15 @@
           "Start Text": "I need your help finding one of our new recruits. He went below before he was ready, and I let a barracks culture that praises risk convince him courage was the same thing as preparation. He has not come back. Find him, dead or alive, and bring him home.",
           "End Text": "The recruit was buried in Silvana. His patrol clasp marks the grave.",
           "Help Text": "I'd be surprised if he made it out of the first level of the dungeon, so I'd start by searching there.",
-          "Reward": ["ManaPotion"],
+          "Reward": [
+            "ManaPotion"
+          ],
           "Reward Number": 4,
           "Experience": 300,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "outer_paths",
+          "Town Lead": "A recruit has not returned from the outer paths. Ask Sergeant Varr at the barracks about the search."
         }
       }
     }
@@ -576,6 +730,7 @@
     "Side": {
       "1": {
         "Something to Cry About": {
+          "Level Gated": false,
           "Who": "Busboy",
           "Type": "Locate",
           "What": "Expedition Survivor",
@@ -583,37 +738,47 @@
           "Start Text": "The woman from that lost expedition came in for a blanket. Said her friend was cold. Oren says they only brought one of them back alive. Would you look in on her? Second floor.",
           "End Text": "I kept a place by the fire in case either of them came up. I'll put the blanket away.",
           "Help Text": "Listen near the old expedition camp on the second floor.",
-          "Reward": ["HPPotion", "MPPotion"],
+          "Reward": [
+            "HPPotion",
+            "MPPotion"
+          ],
           "Reward Number": 1,
           "Experience": 5000,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Town Lead": "Tavin at the Thirsty Dog is waiting for news of the lost expedition. Ask him whose trail to follow."
         }
       },
       "5": {
         "Where's the Beef?": {
-          "Who": "Waitress",
+          "Level Gated": false,
+          "Who": "Busboy",
           "Type": "Collect",
           "What": "MysteryMeat",
           "Total": 12,
           "Start Text": "My wedding day is fast approaching and we are trying to save a few gold, so I am cooking the meal for the guests. If you could bring me back 12 pieces of mystery meat, I can reward you with this potion I received as a tip once.",
           "End Text": "Thank you, thank you, thank you! You have made my special day that much easier. Please take this as a token of my appreciation.",
           "Help Text": "The wedding guests aren't picky when it comes to the food, so any animal meat will do.",
-          "Reward": ["GreatHealthPotion"],
+          "Reward": [
+            "GreatHealthPotion"
+          ],
           "Reward Number": 1,
           "Experience": 150,
           "Completed": false,
-          "Turned In": false
+          "Turned In": false,
+          "Requires Access": "town",
+          "Continuation Only": true
         }
       }
     }
   },
   "Nimue": {
-    "Main": {
-    },
+    "Main": {},
     "Side": {
       "55": {
         "Oedipal Complex": {
+          "Level Gated": false,
           "Who": "Nimue",
           "Type": "Defeat",
           "What": "Incubus",
@@ -621,16 +786,21 @@
           "Start Text": "Legend says that Merzhin was sired from the union of a virgin and a demon, resulting in a powerful being with the cunning of a demon and the resilience of a human. The Incubus is said to be Merzhin's father, and it is rumored that he still lurks in the depths below. If you can find and defeat him, I will reward you with something that may help you on your quest.",
           "End Text": "You have defeated the Incubus, a feat that many have attempted but few have accomplished. This creature is a powerful foe, and you should be proud of your victory. As a reward, take this pendant. It is said to make you harder to hit by magic, which may come in handy as you face the challenges ahead.",
           "Help Text": "The Incubus is a master of illusion and manipulation, using sleep and terror to frighten his foes. Be cautious of his abilities that can drain your health and mana.",
-          "Reward": ["MagicPendant"],
+          "Reward": [
+            "MagicPendant"
+          ],
           "Reward Number": 1,
           "Experience": 10000,
           "Completed": false,
           "Turned In": false,
-          "Requires": null
+          "Requires": null,
+          "Requires Access": "nimue_met",
+          "Town Lead": "Nimue at the Underground Spring has unfinished business with an Incubus. Speak with her."
         }
       },
       "60": {
         "The Holy Grail of Quests": {
+          "Level Gated": false,
           "Who": "Nimue",
           "Type": "Locate",
           "What": "Golden Chalice",
@@ -638,16 +808,21 @@
           "Start Text": "Your strength and courage have both been tested. Now you must seek that which was lost—the Golden Chalice, a sacred vessel imbued with ancient power. It lies hidden somewhere in the depths below, guarded by trials and riddles. Many have sought it; few have found it. If you can locate this relic and bring it to me, you will have proven yourself worthy of Merzhin's defeat. The chalice will amplify your spirit and prepare you for the trials ahead.",
           "End Text": "You have found the Golden Chalice! Its holy radiance fills my spring, and I can feel the balance of power shifting in your favor. You are truly ready now. When you wish to enter the Realm of Cambion and face Merzhin, return to me. The chalice's blessing will guide you through his illusions.",
           "Help Text": "The Golden Chalice was lost in the deepest levels long ago. Speak with the travelers and keepers of knowledge throughout the dungeon—they may provide clues to its location. Search wisely.",
-          "Reward": ["AbilityUpgrade"],
+          "Reward": [
+            "AbilityUpgrade"
+          ],
           "Reward Number": 1,
           "Experience": 15000,
           "Completed": false,
           "Turned In": false,
-          "Requires": "Oedipal Complex"
+          "Requires": "Oedipal Complex",
+          "Requires Access": "town",
+          "Town Lead": "Return to Nimue at the Underground Spring. She has another search in mind."
         }
       },
       "65": {
         "The Wizard's Folly": {
+          "Level Gated": false,
           "Who": "Nimue",
           "Type": "Defeat",
           "What": "Merzhin",
@@ -655,12 +830,16 @@
           "Start Text": "You have proven yourself worthy. Now I shall grant you passage to the Realm of Cambion, where Merzhin awaits. He is a master of illusion and deception, and the realm beyond my spring bends itself around his will. Navigate his tricks, find him in the labyrinth, and defeat him. Only then will you have my eternal gratitude. Be warned: nothing in his realm is as it seems.",
           "End Text": "At last, Merzhin has been vanquished! His illusions fade and his realm crumbles. You have done what I could not—freed me from his relentless torment. Take this blade, forged from the waters of my spring. It carries my blessing and will serve you well in the battles to come. May the waters guide you, champion.",
           "Help Text": "Nimue can send you into the Realm of Cambion from the Underground Spring. Merzhin resides deep within that shifting maze. Trust nothing you see, and be prepared for his mind games.",
-          "Reward": ["Excalibur"],
+          "Reward": [
+            "Excalibur"
+          ],
           "Reward Number": 1,
           "Experience": 50000,
           "Completed": false,
           "Turned In": false,
-          "Requires": "The Holy Grail of Quests"
+          "Requires": "The Holy Grail of Quests",
+          "Requires Access": "town",
+          "Town Lead": "Nimue at the Underground Spring knows a way into Merzhin's realm. Hear her out before entering."
         }
       }
     }
@@ -670,18 +849,30 @@
     "Side": {
       "3": {
         "A Candle for the Descent": {
-          "Who": "Seraphine Voss", "Type": "Talk", "What": "Barkeep", "Total": 1,
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Talk",
+          "What": "Barkeep",
+          "Total": 1,
           "Stage": "ask_barkeep",
           "Stages": {
             "ask_barkeep": {
-              "Type": "Talk", "What": "Barkeep", "Total": 1,
+              "Type": "Talk",
+              "What": "Barkeep",
+              "Total": 1,
               "Help Text": "Speak with the Barkeep at the Thirsty Dog about the first descent.",
               "Next Stage": "find_descent",
               "Progress Text": "The Barkeep marks the safer descent on your map: the stairs at the north edge of the first floor."
             },
             "find_descent": {
-              "Type": "Locate", "What": "First Descent", "Total": 1,
-              "Target Position": [3, 0, 1],
+              "Type": "Locate",
+              "What": "First Descent",
+              "Total": 1,
+              "Target Position": [
+                3,
+                0,
+                1
+              ],
               "Help Text": "Find the stairs at the north edge of the first dungeon floor.",
               "Completion Text": "You have confirmed the first descent and can report the route to Seraphine."
             }
@@ -689,39 +880,83 @@
           "Start Text": "The old Barkeep keeps practical notes on the first descent. Ask him which route the newest adventurers are surviving, then follow his marked route before you report back to me.",
           "End Text": "Good. A prepared mage lives longer than a brilliant but lost one. Keep your eyes open for the stairs and do not mistake the first floor for the whole dungeon.",
           "Help Text": "Speak with the Barkeep at the Thirsty Dog about the first descent.",
-          "Reward": ["ManaPotion"], "Reward Number": 2, "Experience": 120,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "ManaPotion"
+          ],
+          "Reward Number": 2,
+          "Experience": 120,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Seraphine Voss wants the first descent checked. Speak to her before following the stair below."
         }
       },
       "7": {
         "Spores in the Dark": {
-          "Who": "Seraphine Voss", "Type": "Collect", "What": "FungusSpore", "Total": 4,
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Collect",
+          "What": "FungusSpore",
+          "Total": 4,
           "Start Text": "The first few dungeon levels conceal more than rats and rust. Bring me four Fungus Spores from the cave paths so I can finish a lantern reagent for explorers willing to seek deeper routes.",
           "End Text": "These are fresh enough to hold their glow. Take this draught, and remember: when the first floor grows familiar, the stairs are an invitation rather than a wall.",
           "Help Text": "Fungus Spores come from fungal growth and themed creature loot on the early dungeon floors.",
-          "Reward": ["ManaPotion"], "Reward Number": 3, "Experience": 220,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "ManaPotion"
+          ],
+          "Reward Number": 3,
+          "Experience": 220,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "town",
+          "Town Lead": "Seraphine Voss needs fungal spores from the passages near town. Ask what she is studying."
         }
       },
       "16": {
         "The Spring's Reflection": {
-          "Who": "Seraphine Voss", "Type": "Locate", "What": "Underground Spring", "Total": 1,
-          "Target Position": [4, 9, 3],
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Locate",
+          "What": "Underground Spring",
+          "Total": 1,
+          "Target Position": [
+            4,
+            9,
+            3
+          ],
           "Start Text": "A reflection in my scrying glass points to an underground spring. Find the place itself and note how its water answers magic; I need proof, not another tavern rumor.",
           "End Text": "So the spring is real. Your observation will spare several apprentices a dangerous guess.",
           "Help Text": "Search the third dungeon floor for the Underground Spring.",
-          "Reward": ["GreatManaPotion"], "Reward Number": 2, "Experience": 850,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "GreatManaPotion"
+          ],
+          "Reward Number": 2,
+          "Experience": 850,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Seraphine Voss is studying a spring below. She may have work for someone who can reach it."
         }
       },
       "55": {
         "The Unquiet Thesis": {
-          "Who": "Seraphine Voss", "Type": "Defeat", "What": "Lich", "Total": 1,
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Defeat",
+          "What": "Lich",
+          "Total": 1,
           "Start Text": "A Lich has turned scholarship into an excuse for cruelty. End its research before its notes find their way into the wrong hands.",
           "End Text": "Its work is ash, and its knowledge will remain buried. Take this elixir for the battles that still demand more from you.",
           "Help Text": "Liches haunt the deepest dungeon floors and command dangerous arcane magic.",
-          "Reward": ["Elixir"], "Reward Number": 1, "Experience": 3500,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "Elixir"
+          ],
+          "Reward Number": 1,
+          "Experience": 3500,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "material:phylactery",
+          "Town Lead": "Seraphine Voss is tracing the work of a Lich. Speak to her before following that trail."
         }
       }
     }
@@ -731,17 +966,25 @@
     "Side": {
       "10": {
         "An Honest Introduction": {
-          "Who": "Mara Vale", "Type": "Talk", "What": "Griswold", "Total": 1,
+          "Level Gated": false,
+          "Who": "Mara Vale",
+          "Type": "Talk",
+          "What": "Griswold",
+          "Total": 1,
           "Stage": "ask_griswold",
           "Stages": {
             "ask_griswold": {
-              "Type": "Talk", "What": "Griswold", "Total": 1,
+              "Type": "Talk",
+              "What": "Griswold",
+              "Total": 1,
               "Help Text": "Speak with Griswold at the Blacksmith about Mara's missing crates.",
               "Next Stage": "close_the_ledger",
               "Progress Text": "Griswold identifies the culprits: Bandits have been stripping the marked crates before they reach town."
             },
             "close_the_ledger": {
-              "Type": "Defeat", "What": "Bandit", "Total": 4,
+              "Type": "Defeat",
+              "What": "Bandit",
+              "Total": 4,
               "Help Text": "Defeat four Bandits and return to Mara Vale with the route cleared.",
               "Completion Text": "The marked-crate bandits have been dealt with. Return to Mara Vale."
             }
@@ -749,39 +992,83 @@
           "Start Text": "Griswold knows which shipments arrive damaged before they reach my ledger. Ask him about the missing crates, then act on what you learn; call it an introduction to honest work.",
           "End Text": "You listened, remembered, and did not embellish. Those are rarer skills than a sharp knife.",
           "Help Text": "Speak with Griswold at the Blacksmith about Mara's missing crates.",
-          "Reward": ["Gold"], "Reward Number": 900, "Experience": 300,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 900,
+          "Experience": 300,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "blacksmith_open",
+          "Town Lead": "Mara Vale is trying to trace some missing crates. She could use someone willing to ask around."
         }
       },
       "14": {
         "Loose Ends": {
-          "Who": "Mara Vale", "Type": "Collect", "What": "Key", "Total": 5,
+          "Level Gated": false,
+          "Who": "Mara Vale",
+          "Type": "Collect",
+          "What": "Key",
+          "Total": 5,
           "Start Text": "Too many keys from the old routes have fallen into untrained hands. Recover five before an amateur opens something they cannot close.",
           "End Text": "These keys will be catalogued or melted down. Either result is safer than leaving them in the dark.",
           "Help Text": "Keys can be found in chests and carried by creatures on the early dungeon floors.",
-          "Reward": ["Gold"], "Reward Number": 1800, "Experience": 600,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 1800,
+          "Experience": 600,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "material:key",
+          "Town Lead": "Mara Vale is looking for spare keys. Ask which ones she needs before selling them."
         }
       },
       "22": {
         "A Breath Between Stones": {
-          "Who": "Mara Vale", "Type": "Locate", "What": "Wind Communion", "Total": 1,
-          "Target Position": [5, 5, 3],
+          "Level Gated": false,
+          "Who": "Mara Vale",
+          "Type": "Locate",
+          "What": "Wind Communion",
+          "Total": 1,
+          "Target Position": [
+            5,
+            5,
+            3
+          ],
           "Start Text": "One of my runners heard a wind where no wind should be. Find the draft on the third floor and learn whether it marks a route worth putting on a private map.",
           "End Text": "A hidden route is worth more than a full purse when the purses run dry. You have earned a share.",
           "Help Text": "Search the third dungeon floor for an unnatural draft among the cave paths.",
-          "Reward": ["Gold"], "Reward Number": 3500, "Experience": 1100,
-          "Completed": false, "Turned In": false
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 3500,
+          "Experience": 1100,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Mara Vale has heard of a strange draft below. Ask her what she wants checked."
         }
       },
       "35": {
         "The Iron Ledger": {
-          "Who": "Mara Vale", "Type": "Collect", "What": "ScrapMetal", "Total": 10,
-          "Start Text": "The Guild's locks and tools do not replace themselves. Bring me ten pieces of Scrap Metal from the depths and I will see that you are paid for every useful ounce.",
-          "End Text": "This will keep our doors opening for the right people. Your payment is already counted.",
-          "Help Text": "Scrap Metal comes from constructs, broken equipment, and enemies that consume metal.",
-          "Reward": ["Gold"], "Reward Number": 7000, "Experience": 2200,
-          "Completed": false, "Turned In": false
+          "Level Gated": false,
+          "Who": "Mara Vale",
+          "Type": "Collect",
+          "What": "Acorn",
+          "Total": 10,
+          "Start Text": "The Guild's iron ledger has survived fire, floods, and three owners. Its ink has fared less well. Bring me ten Acorns from the Treants below; their oak tannins will give us an ink that lasts. The guard can keep its claim on the scrap metal.",
+          "End Text": "Enough oak tannin for a good batch of ink. Griswold can mend the iron clasps; now the pages will last as long as the cover. Your payment is already counted.",
+          "Help Text": "Collect ten Acorns from Treants in the deeper encounter paths and bring them to Mara Vale for ledger ink.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 7000,
+          "Experience": 2200,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "material:acorn",
+          "Town Lead": "Mara Vale needs Acorns for ink that will last in the Guild's old ledger. Ask her about the work."
         }
       }
     }

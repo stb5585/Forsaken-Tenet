@@ -141,6 +141,7 @@ def test_visit_inn_and_patron_helpers(monkeypatch):
     FakePopup.messages = []
     FakePopup.show_kwargs = []
     player = _make_player(level=30)
+    player.location_z = 1
     presenter = _make_presenter()
     monkeypatch.setattr(
         inn.InnManager, "_load_background", lambda self: setattr(self, "background", None)
@@ -180,11 +181,13 @@ def test_visit_inn_and_patron_helpers(monkeypatch):
     assert FakePopup.show_kwargs[-1]["require_key_release"] is True
     assert callable(FakePopup.show_kwargs[-1]["background_draw_func"])
 
+    player.location_z = 2
     player.quest_dict["Main"] = {"A Bad Dream": {"Turned In": False}}
     assert manager._build_patron_list() == [
         "Oren",
         "Liora",
         "Pell",
+        "Tavin",
         "Duty Soldier",
         "Hooded Figure",
         "Back",
@@ -217,7 +220,7 @@ def test_talk_to_patrons_accepts_quest_or_shows_hint(monkeypatch):
     rendered = []
 
     class FakeLocationMenuScreen:
-        def __init__(self, _presenter, _title, **_kwargs):
+        def __init__(self, _presenter):
             pass
 
         def set_option_portraits(self, _npc_names):
@@ -241,7 +244,7 @@ def test_talk_to_patrons_accepts_quest_or_shows_hint(monkeypatch):
         def get_random_help_hint(self, patron):
             return f"{patron} hint"
 
-    monkeypatch.setattr("src.ui_pygame.gui.inn.LocationMenuScreen", FakeLocationMenuScreen)
+    monkeypatch.setattr("src.ui_pygame.gui.inn.TavernPatronScreen", FakeLocationMenuScreen)
     monkeypatch.setattr("src.ui_pygame.gui.quest_manager.QuestManager", FakeQuestManager)
     monkeypatch.setattr("src.ui_pygame.gui.inn.random.choice", lambda seq: seq[0])
 
@@ -380,7 +383,7 @@ def test_bounty_accept_starts_at_zero_despite_prior_defeats(monkeypatch):
     assert all("Prior defeats counted" not in message for message in FakePopup.messages)
 
 
-def test_empty_bounty_popup_uses_bounty_board_background(monkeypatch):
+def test_empty_bounty_board_hides_accept_action(monkeypatch):
     FakePopup.messages = []
     FakePopup.show_kwargs = []
     player = _make_player(level=20)
@@ -406,9 +409,9 @@ def test_empty_bounty_popup_uses_bounty_board_background(monkeypatch):
             nonlocal board_calls
             if self.title == "Bounty Board":
                 board_calls += 1
-                return (
-                    options.index("Accept Bounty") if board_calls == 1 else options.index("Leave")
-                )
+                assert "Accept Bounty" not in options
+                assert options == ["View Active Bounties", "Leave"]
+                return options.index("Leave")
             return None
 
         def draw_frame(self, *, do_flip=False):
@@ -418,10 +421,9 @@ def test_empty_bounty_popup_uses_bounty_board_background(monkeypatch):
 
     manager.show_bounty_board()
 
-    assert "No new bounties available at this time." in FakePopup.messages
-    background_draw = FakePopup.show_kwargs[-1]["background_draw_func"]
-    background_draw()
-    assert drawn_frames == [("Bounty Board", False)]
+    assert board_calls == 1
+    assert not FakePopup.messages
+    assert manager._popup_background_draw_func is None
 
 
 def test_bounty_board_can_abandon_active_bounty(monkeypatch):
@@ -681,3 +683,107 @@ def test_closing_wage_book_preserves_the_missing_patrons_quest_access(monkeypatc
     assert "Liora" in options and "Tavin" not in options
     assert manager.PATRON_ROLES["Tavin’s notes"] == "Busboy"
     assert "Tavin’s notes" in options
+
+
+def test_hooded_figure_and_early_busboy_quests_follow_exploration_not_level():
+    manager = object.__new__(inn.InnManager)
+    player = _make_player(level=1)
+    manager.player_char = player
+    assert "Tavin" in manager._build_patron_list()
+    assert "Hooded Figure" not in manager._build_patron_list()
+    player.location_z = 1
+    assert "Hooded Figure" not in manager._build_patron_list()
+    player.kill_dict = {"Boss": {"Minotaur": 1}}
+    assert "Hooded Figure" in manager._build_patron_list()
+    player.location_z = 0
+    player.world_dict = {(5, 10, 1): SimpleNamespace(visited=True)}
+    assert "Hooded Figure" in manager._build_patron_list()
+
+
+def test_bounty_board_removes_accept_after_last_available_bounty(monkeypatch):
+    manager = object.__new__(inn.InnManager)
+    manager.player_char = _make_player()
+    manager.presenter = SimpleNamespace(game=SimpleNamespace(bounties={"Rat Hunt": {}}))
+    manager._popup_background_draw_func = None
+    seen = []
+
+    class Board:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def navigate(self, options, **_kwargs):
+            seen.append(list(options))
+            return options.index("Accept Bounty" if len(seen) == 1 else "Leave")
+
+    def accept():
+        manager.presenter.game.bounties.clear()
+
+    monkeypatch.setattr(inn, "LocationMenuScreen", Board)
+    manager.accept_bounty = accept
+    manager.show_bounty_board()
+    assert "Accept Bounty" in seen[0]
+    assert "Accept Bounty" not in seen[1]
+
+
+def test_bounty_board_hides_already_accepted_offers(monkeypatch):
+    manager = object.__new__(inn.InnManager)
+    manager.player_char = _make_player()
+    manager.player_char.quest_dict["Bounty"] = {"Rat Hunt": [{}, 0, False]}
+    manager.presenter = SimpleNamespace(game=SimpleNamespace(bounties={"Rat Hunt": {}}))
+    manager._popup_background_draw_func = None
+
+    class Board:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def navigate(self, options, **_kwargs):
+            assert "Accept Bounty" not in options
+            assert "Abandon Bounty" in options
+            return options.index("Leave")
+
+    monkeypatch.setattr(inn, "LocationMenuScreen", Board)
+    manager.show_bounty_board()
+
+
+@pytest.mark.parametrize("patrolling", (False, True))
+def test_joffrey_patrol_presence_is_stable_and_preserves_early_story(monkeypatch, patrolling):
+    player = _make_player()
+    manager = inn.InnManager.__new__(inn.InnManager)
+    manager.player_char = player
+    monkeypatch.setattr(inn.quest_progress, "has_reached_dungeon_floor", lambda *_: True)
+    monkeypatch.setattr(inn.random, "random", lambda: 0.0 if patrolling else 1.0)
+    assert "Joffrey" in manager._build_patron_list()
+    for key in (
+        "joffrey_tavern_scene_seen",
+        "joffrey_patrol_briefing_seen",
+        "joffrey_route_review_seen",
+    ):
+        player.main_story[key] = True
+    manager._joffrey_on_patrol = None
+    options = manager._build_patron_list()
+    assert ("Duty Soldier" in options) is patrolling
+    assert ("Joffrey" in options) is not patrolling
+    monkeypatch.setattr(inn.random, "random", lambda: 1.0 if patrolling else 0.0)
+    assert manager._build_patron_list() == options
+    player.main_story["joffrey_departed"] = True
+    assert "Joffrey" not in manager._build_patron_list()
+    assert "Duty Soldier" in manager._build_patron_list()
+
+
+@pytest.mark.parametrize(
+    ("flag", "expected"),
+    [
+        (None, "comes and goes"),
+        ("joffrey_departed", "missing patrol"),
+        ("joffrey_found", "quiet table"),
+    ],
+)
+def test_tavin_comments_follow_joffrey_story_without_presuming_a_death(monkeypatch, flag, expected):
+    player = _make_player(level=1)
+    if flag:
+        player.main_story[flag] = True
+    manager = inn.InnManager.__new__(inn.InnManager)
+    manager.player_char = player
+    monkeypatch.setattr(inn.random, "choice", lambda pool: pool[0])
+    assert expected in manager._random_patron_comment("Busboy")
+    assert all("fiance was killed" not in line for line in inn.PATRON_DIALOGUES["Busboy"][1])

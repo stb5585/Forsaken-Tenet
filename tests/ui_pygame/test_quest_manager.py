@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.core import items as core_items
-from src.core import quest_progress
+from src.core import quest_access, quest_progress
 from src.core.data.data_loader import get_quests
 from src.ui_pygame.gui import quest_manager
 from tests.test_framework import TestGameState
@@ -158,7 +158,7 @@ def test_sergeant_starts_with_uncertain_reports_not_holy_relics():
     assert "voluntas" not in offered_text.lower()
 
 
-def test_first_relic_report_turn_in_creates_holy_relics(monkeypatch):
+def test_first_relic_report_turn_in_waits_before_holy_relics_offer(monkeypatch):
     player = _make_player(level=15)
     player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = _content_quest(
         "Sergeant", "Main", quest_progress.UNCERTAIN_REPORTS
@@ -187,10 +187,10 @@ def test_first_relic_report_turn_in_creates_holy_relics(monkeypatch):
 
     assert (acted, showed) == (True, True)
     assert player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS]["Turned In"] is True
-    holy = player.quest_dict["Main"][quest_progress.HOLY_RELICS]
-    assert holy["Completed"] is False
-    assert holy["Stage"] == "collecting"
-    assert "Recovered 1/6 relics" in holy["Help Text"]
+    assert quest_progress.HOLY_RELICS not in player.quest_dict["Main"]
+    assert not quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+    player.gameplay_stats = {"steps_taken": quest_progress.FOLLOW_UP_EXPLORATION_STEPS}
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
     assert [beat.speaker for beat in scenes[0][:5]] == ["Edrin", "You", "Edrin", "You", "Caedmon"]
     assert scenes[0][1].portrait_name == quest_manager.PLAYER_PORTRAIT_KEY
     assert scenes[0][3].portrait_name == quest_manager.PLAYER_PORTRAIT_KEY
@@ -984,13 +984,20 @@ def test_campaign_offers_follow_relics_at_level_one(giver, name, relic):
     assert manager._can_offer_quest(name, definition, "Main") is True
 
 
-def test_side_and_progression_quests_keep_levels_but_accepted_quests_remain_visible():
+def test_side_and_progression_quests_use_locations_and_keep_accepted_quests_visible():
     player = _make_player(level=1)
     manager = _manager(player)
     mains, sides = manager._eligible_quests("Barkeep")
-    assert not any("The Butcher" in group for group in mains)
+    assert any("The Butcher" in group for group in mains)
     assert any("Rat Trap" in group for group in sides)
-    assert not any("Knock Back a Couple Brewskis" in group for group in sides)
+    brews = next(
+        group["Knock Back a Couple Brewskis"]
+        for group in sides
+        if "Knock Back a Couple Brewskis" in group
+    )
+    assert manager._can_offer_quest("Knock Back a Couple Brewskis", brews, "Side") is False
+    player.location_z = 3
+    assert manager._can_offer_quest("Knock Back a Couple Brewskis", brews, "Side") is True
     player.quest_dict["Progression"] = {"The Butcher": {"Completed": True, "Turned In": False}}
     mains, _sides = manager._eligible_quests("Barkeep")
     assert any("The Butcher" in group for group in mains)
@@ -1017,3 +1024,132 @@ def test_later_story_offers_follow_events_without_a_level_floor(giver, name):
     else:
         player.special_inventory["Polaris"] = [core_items.Relic5()]
     assert manager._can_offer_quest(name, definition, "Main") is True
+
+
+def test_early_pseudodragon_kill_can_be_claimed_without_level_30(monkeypatch):
+    from src.core import map_tiles
+
+    player = _make_player(level=12)
+    tile = map_tiles.PseudodragonBossRoom(7, 13, 2)
+    tile.defeated = True
+    player.world_dict = {(7, 13, 2): tile}
+    manager = _manager(player)
+    manager._confirm_standard_offer = lambda *_args: True
+    manager._show_hint = lambda *_args: None
+    manager._show_popup = lambda *_args, **_kwargs: True
+    manager.quest_text_renderer = lambda *_args: None
+    definition = next(
+        group["Payback"]
+        for group in manager._eligible_quests("Hooded Figure")[0]
+        if "Payback" in group
+    )
+    assert manager._can_offer_quest("Payback", definition, "Main")
+    assert manager._offer("Hooded Figure", "Payback", definition, "Main")
+    assert player.quest_dict["Main"]["Payback"]["Completed"] is True
+
+
+def test_quests_do_not_show_general_conversation_leads(monkeypatch):
+    manager = _manager(_make_player(level=1))
+    rendered = []
+    manager.quest_text_renderer = rendered.append
+    monkeypatch.setattr(manager, "_eligible_quests", lambda giver: ([], []))
+    monkeypatch.setattr(manager, "_handle_chalice_giver_hint", lambda giver: False)
+    monkeypatch.setattr(
+        quest_access,
+        "choose_conversation_hint",
+        lambda *_: "Ask Oren about the keys.",
+    )
+    assert manager.check_and_offer("Sergeant", suppress_no_quests_message=True) == (False, False)
+    assert rendered == []
+
+
+def test_conversation_objective_takes_priority_over_a_new_quest_lead(monkeypatch):
+    manager = _manager(_make_player(level=1))
+    rendered = []
+    manager.quest_text_renderer = rendered.append
+    monkeypatch.setattr(
+        quest_manager.quest_progress,
+        "record_conversation",
+        lambda *_: "The patrol report is complete.",
+    )
+    leads = []
+    monkeypatch.setattr(quest_access, "choose_conversation_hint", lambda *_: leads.append(True))
+    assert manager.check_and_offer("Sergeant") == (True, True)
+    assert rendered == ["The patrol report is complete."]
+    assert leads == []
+
+
+def test_quests_do_not_show_general_reactive_hints(monkeypatch):
+    manager = _manager(_make_player(level=3))
+    rendered = []
+    manager.quest_text_renderer = rendered.append
+    monkeypatch.setattr(manager, "_eligible_quests", lambda giver: ([], []))
+    monkeypatch.setattr(manager, "_handle_chalice_giver_hint", lambda giver: False)
+    monkeypatch.setattr(
+        quest_manager, "get_reactive_town_hints", lambda *_: ["An older patrol hint."]
+    )
+    monkeypatch.setattr(quest_manager.random, "choice", lambda pool: pool[0])
+    assert manager.check_and_offer("Sergeant", suppress_no_quests_message=True) == (False, False)
+    assert rendered == []
+    assert not getattr(manager.player_char, "main_story", {}).get("quest_leads_heard")
+
+
+def test_transferred_food_quest_keeps_progress_and_can_only_turn_in_with_tavin(monkeypatch):
+    player = _make_player(level=10)
+    beef = deepcopy(get_quests()["Waitress"]["Side"]["5"]["Where's the Beef?"])
+    beef.update(Who="Busboy", Collected=12, Completed=True, **{"Turned In": False})
+    player.quest_dict["Side"]["Where's the Beef?"] = beef
+    manager = _manager(player)
+    assert any("Where's the Beef?" in group for group in manager._eligible_quests("Busboy")[1])
+    assert all(
+        "Where's the Beef?" not in group for group in manager._eligible_quests("Waitress")[1]
+    )
+    turnins = []
+    monkeypatch.setattr(
+        manager, "_turn_in", lambda name, category: turnins.append((name, category))
+    )
+    assert manager.check_and_offer("Busboy", show_help=False) == (True, True)
+    assert turnins == [("Where's the Beef?", "Side")]
+    assert beef["Collected"] == 12
+
+
+def test_tavin_menu_never_offers_a_new_food_continuation():
+    player = _make_player(level=10)
+    player.main_story = {"joffrey_found": True, "liora_reply": "map"}
+    manager = _manager(player)
+    assert all("Where's the Beef?" not in group for group in manager._eligible_quests("Busboy")[1])
+
+
+@pytest.mark.parametrize(
+    "order", [("The Iron Ledger", "Metalingus"), ("Metalingus", "The Iron Ledger")]
+)
+def test_metal_and_ledger_quests_consume_different_materials(monkeypatch, order):
+    player = _make_player(level=35)
+    player.inventory["Scrap Metal"] = [core_items.ScrapMetal() for _ in range(8)]
+    player.inventory["Acorn"] = [core_items.Acorn() for _ in range(10)]
+    player.quest_dict["Side"]["Metalingus"] = _content_quest("Soldier", "Side", "Metalingus")
+    player.quest_dict["Side"]["The Iron Ledger"] = _content_quest(
+        "Mara Vale", "Side", "The Iron Ledger"
+    )
+    player.quest_dict["Side"]["Metalingus"].update(Reward=["Gold"], **{"Reward Number": 10})
+    manager = _manager(player, quest_text_renderer=lambda _: None)
+    manager._show_popup = lambda *args, **kwargs: True
+    monkeypatch.setattr(quest_manager, "LevelUpScreen", FakeLevelUpScreen)
+    for name in order:
+        manager._turn_in(name, "Side")
+    assert not player.inventory
+    assert all(player.quest_dict["Side"][name]["Turned In"] for name in order)
+
+
+def test_completed_legacy_ledger_turn_in_keeps_metal_for_guard(monkeypatch):
+    player = _make_player(level=35)
+    player.inventory["Scrap Metal"] = [core_items.ScrapMetal() for _ in range(10)]
+    ledger = _content_quest("Mara Vale", "Side", "The Iron Ledger")
+    ledger["What"] = "ScrapMetal"
+    player.quest_dict["Side"]["The Iron Ledger"] = ledger
+    manager = _manager(player, quest_text_renderer=lambda _: None)
+    manager._show_popup = lambda *args, **kwargs: True
+    monkeypatch.setattr(quest_manager, "LevelUpScreen", FakeLevelUpScreen)
+    manager._turn_in("The Iron Ledger", "Side")
+    assert len(player.inventory["Scrap Metal"]) == 10
+    assert ledger["Turned In"]

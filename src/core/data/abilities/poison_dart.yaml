@@ -17,7 +17,7 @@ name: Poison Dart
 type: Spell
 subtype: Poison
 description: >-
-  Shape a thorn into a venomous dart and send it into the enemy.
+  Shape a thorn into a venomous dart and shoot it into the enemy.
 cost: 8
 damage_mod: 1.15
 crit: 6

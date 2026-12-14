@@ -1,6 +1,6 @@
 # Quest Story Integration Design
 
-Status: `Holy Relics V1 Implemented; Quest Audit Accepted; Opening Packet Ready`
+Status: `Opening Story And Access-Based Quest Offers Implemented; Campaign Playtest Pending`
 
 This document owns quest-system changes whose purpose is to stage story
 information, preserve mystery, and keep quest guidance aligned with the
@@ -21,8 +21,8 @@ The shipped chain starts with Sergeant-led uncertainty:
 2. `Cry Havoc!` points at the Barghest as a dangerous lead near one sealed
    chamber, not as the confirmed first guardian of six relics.
 3. Finding the first relic updates `Uncertain Reports` to a report-back stage.
-4. Turning in `Uncertain Reports` creates `The Holy Relics` as the long
-   collection quest.
+4. Turning in `Uncertain Reports` starts a 20-step exploration gap, after which
+   the Sergeant offers `The Holy Relics` for explicit acceptance.
 5. `The Holy Relics` then preserves the existing six-relic collection and final
    threshold gating behavior.
 
@@ -42,7 +42,7 @@ under `Main` to one accepted role:
 | Current quest | Accepted category | Campaign role |
 | --- | --- | --- |
 | `Uncertain Reports` | Main | Chapters 1-2 investigation. |
-| `The Butcher` | Progression | Sole gate from level 1 to level 2; independent of the Triangulus Main route. |
+| `The Butcher` | Progression | Opens the first descent; its reward normally supplies the Old Keys for the Barghest route. |
 | `Cry Havoc!` | Main | Chapter 2 Barghest confrontation. |
 | `The Holy Relics` | Main | Chapters 2-8 aggregate campaign spine. |
 | `Payback` | Side | Chapter 3 supporting threat. |
@@ -68,18 +68,15 @@ is already authored under Progression; `Immovable Object` remains in its legacy
 Main bucket. Completing the remaining category audit is separate from this
 story-eligibility change.
 
-The Minotaur remains the unavoidable guard before the only stair from level 1
-to level 2, but defeating it does not cause access to the level-1 Barghest,
-Triangulus, or first-relic report. Its target, level, rewards, coordinates,
-combat, and gate remain unchanged.
-
-Static verification confirms that `Cry Havoc!` currently has no `Requires`
-field and Pygame's generic prerequisite path accepts only a quest that has
-already been turned in. The opening implementation must therefore use shared
-story-state eligibility for accepted `Uncertain Reports` plus the completed
-ledger scene. Reporting Triangulus does not close an unclaimed Barghest
-contract. Adding `Requires: Uncertain Reports` would be incorrect because
-it would delay the Barghest lead until after Triangulus report-back.
+The Minotaur guards the first descent. Defeating it opens the second-floor
+route; turning in The Butcher supplies the first Old Keys. Cry Havoc! requires
+accepted Uncertain Reports, the reviewed ledger, and permanent evidence of a
+way through the Barghest door: acquiring an Old Key, holding a Master Key,
+Master Lockpick with a usable kit, or an already opened route. Alternate access
+does not require Minotaur victory. Reporting Triangulus never closes an
+unclaimed contract; prior boss evidence still receives credit. `Requires`
+continues to mean turn-in, so Cry Havoc! must not require turning in Uncertain
+Reports, which would put its offer after the first relic report.
 
 `The Holy Relics` remains the aggregate six-relic quest. Polaris is represented
 as one of its staged milestones, and `Dracarys` unlocks only after that
@@ -93,9 +90,10 @@ completed.
 
 ## Story-Driven Eligibility — Runtime Contract
 
-Campaign definitions declare `"Level Gated": false`; their existing numeric
-buckets remain recommended pacing levels and do not suppress offers, hints,
-completion checks, or turn-ins. Unmarked definitions retain their level gate.
+All authored Main, Progression, and Side definitions declare `"Level Gated": false`;
+their numeric buckets remain recommended pacing levels and do not suppress
+offers, hints, completion checks, or turn-ins. Bounty generation and town-service
+opening levels retain their own rules.
 Accepted quests remain visible even below their authored bucket, including
 completed quests awaiting rewards. Existing saves need no reset or migration:
 offer eligibility reads the current catalog, while saved progress is retained.
@@ -103,9 +101,9 @@ offer eligibility reads the current catalog, while saved progress is retained.
 | Main quest | Required story milestone |
 | --- | --- |
 | `Uncertain Reports` | Opening investigation offer; available from the start. |
-| `Cry Havoc!` | Accepted `Uncertain Reports` and reviewed opening ledgers. Remains claimable after the investigation is turned in; existing Barghest kill/room evidence receives credit. |
-| `The Holy Relics` | `Uncertain Reports` turned in; existing automatic creation remains. |
-| `Ignis Equus` | First relic report turned in and Triangulus recovered. |
+| `Cry Havoc!` | Accepted `Uncertain Reports`, reviewed opening ledgers, and established Barghest-route access. Remains claimable after the investigation is turned in; existing Barghest kill/room evidence receives credit. |
+| `The Holy Relics` | `Uncertain Reports` turned in, followed by 20 exploration steps; accept from the Sergeant. |
+| `Ignis Equus` | First relic report turned in, 20 exploration steps afterward, and Triangulus recovered. |
 | `The Power of Elysia Compels You!` | Quadrata recovered. |
 | `A Bad Dream` | Joffrey has departed after his living scenes and prior relic reports. |
 | `In the Day of Our Lord` | `A Bad Dream` completed. |
@@ -115,10 +113,9 @@ offer eligibility reads the current catalog, while saved progress is retained.
 `Requires` continues to mean a turned-in quest; `Requires Relic` names a
 recovered relic. Shared core eligibility owns these rules and the special
 story-state checks. High character level cannot bypass a missing milestone.
-The Barghest requires no Minotaur victory. Side quests and mechanical
-Progression quests retain their authored level requirements, rewards, and
-world gates; `Immovable Object` still uses its current bucket despite its
-legacy Main storage category. This change does not recategorize quests.
+The usual Barghest approach uses The Butcher reward; alternate unlocking methods remain valid. Authored Side and remaining boss
+quests now use the exploration-driven offers below. Rewards, world gates,
+and runtime categories remain intact; this change does not recategorize quests.
 
 ## Accepted Side-Quest Audit
 
@@ -151,8 +148,8 @@ completion trigger.
 | `I'm Molting!` | Preserve | Optional material/economy texture; retain background humor. |
 | `Put A Feather In It` | Preserve | Optional material/economy texture; retain background humor. |
 | `A Breath Between Stones` | Preserve | Chapter 4 environmental support and quiet counterpoint. |
-| `Metalingus` | Preserve | Guard-facing salvage work. It may share a Scrap Metal target with `The Iron Ledger` because the owners and purposes differ. |
-| `The Iron Ledger` | Preserve | Guild/economy salvage work. Do not merge it with `Metalingus` without later pacing evidence. |
+| `Metalingus` | Preserve | Guard-facing salvage work requiring eight Scrap Metal; The Iron Ledger uses a separate material. |
+| `The Iron Ledger` | Preserve | Guild ledger supplies: collect ten Acorns from Treants for durable ledger ink. |
 | `Knock Back a Couple Brewskis` | Preserve | Town-character texture supporting the Drunkard's longer endurance arc. |
 | `The Shocker` | Revise | Preserve its class/mechanical role; replace generic "greater evil" framing with a local threat and earned consequence. |
 | `Naivete` | Preserve | Chapter 4 nature and judgment support; polish copy as needed. |
@@ -317,7 +314,8 @@ for:
 
 - syncing staged quest progress after relic pickup;
 - syncing aggregate relic collection completion;
-- creating `The Holy Relics` after `Uncertain Reports` is turned in;
+- offering `The Holy Relics` after the report turn-in and exploration gap,
+  with explicit acceptance through the normal quest menu;
 - defensively collapsing obsolete immediate `The Holy Relics` entries when
   encountered; this is normalization, not a compatibility guarantee.
 
@@ -358,7 +356,8 @@ relic count reflects the actual saved inventory.
   waiting for level 20 or defeating the boss again.
 - Finding Triangulus marks `Uncertain Reports` ready to report without naming
   late-game identities.
-- Turning in `Uncertain Reports` creates active `The Holy Relics`.
+- Turning in `Uncertain Reports` does not automatically accept `The Holy Relics`;
+  20 exploration steps unlock its offer, including after a save/reload.
 - The six-relic count and completion behavior remain correct in Pygame quest
   menus and headless core validation.
 - Current quest-state normalization covers 0, 1, 5, 6, completed, and turned-in
@@ -367,3 +366,194 @@ relic count reflects the actual saved inventory.
   restoration, and Zahhak binding without changing quest gates or rewards.
 - Postgame town dialogue appears only after `main_story_complete`, is
   repeat-safe, and does not mutate quest/shop/bounty/town service state.
+
+## Access-Driven Authored Quest Offers
+
+All authored Main, Progression, and Side quests declare `Level Gated: false`
+and a named `Requires Access` milestone. Numeric buckets remain pacing labels.
+Shared core eligibility first checks the giver's service opening (Magic Shop at
+level 3, Blacksmith at level 5, Jeweler and Guild at level 10), then combines access with existing story, quest-turn-in,
+relic, and canonical ability requirements. The first successful evaluation
+latches the offer; the current authored access rule and service opening are
+rechecked before a cached, unaccepted offer can appear. This corrects old
+premature offer caches without resetting accepted progress. Accepted quests
+remain available regardless of later changes.
+
+| Quest | Access requirement |
+| --- | --- |
+| Uncertain Reports, opening rats/meat/ticket/Timmy/spores errands, A Candle for the Descent | Opening-area objectives; their giver must be available (including the level-3 Magic Shop). |
+| The Butcher | Leave the intro area and reach the first-floor outer encounter paths; prior Minotaur victory also proves access. |
+| An Honest Introduction | Blacksmith opened (level 5), with Mara only approachable when the Guild opens at level 10. |
+| Cry Havoc! | Barghest unlocking means plus the opening-story requirements above. |
+| Rookie Mistake | First-floor outer encounter paths. |
+| Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather, feather, and ordinary-key sources; feathers and keys already occur near town. |
+| Payback, Something to Cry About | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
+| I'm Molting!, Metalingus | Snake-skin/scrap-metal encounter regions, including stronger first-floor paths. |
+| The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
+| Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones | Third-floor route: stand on a second-floor descent or reach the destination. |
+| Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
+| Oedipal Complex | Nimue revealed at the Spring. |
+| The Holy Grail of Quests, The Wizard's Folly | Existing preceding quest turned in; no extra floor prerequisite. |
+| Immovable Object, He Ain't Heavy | Fourth-floor route; finding Chisolm's hidden shop is not required. |
+| No Laughing Matter | Fourth-floor route plus usable ordinary-door means or opened Funhouse approach; actual Funhouse entry also qualifies. |
+| Earth, Wind, and Fire...and Water and... | Myrmidon source regions. |
+| This Thing's Nuclear | Fixed Iron Golem route or acquired Power Core; reward still requires second promotion. |
+| The Unquiet Thesis, Pandora's Box | Lich source regions; Pandora also requires canonical `ultima`. |
+| Ignis Equus, The Holy Relics, The Power of Elysia Compels You!, A Bad Dream, In the Day of Our Lord, Dracarys, Hotter Than Hades | Preserve existing story/relic prerequisites. |
+
+Material-source membership is reviewed against enemy inventories; encounter
+bands come from the actual random encounter catalog. Visited stronger paths
+count independently of the surrounding floor. Requested collection materials
+also prove access, including acquired or stored materials. Revealed tiles
+across walls do not count. A descent requires standing on its tile, not `near`
+visibility. These rules do not introduce physical encounter blockers.
+
+`main_story.quest_access_milestones` and `quest_leads_heard` persist as named
+boolean dictionaries within the existing versioned-save boundary. Material
+evidence uses registered item IDs; legacy quest target names are adapted only
+at the authored-data boundary. Item
+acquisition records access before consumption. Existing saves backfill only
+from actual evidence: held/stored items, claimed key rewards, opened doors,
+visited destinations, boss history, and relic milestones. Unknown historical
+items are not guessed. Ordinary unlocking shares the door system's usable
+kit requirement; an exhausted kit is insufficient.
+
+The Hooded Figure appears by second-floor access, with an accepted Payback
+contract retained for compatibility. Existing patrol and character-specific
+story availability remains intact. The Sergeant's Talk option and ordinary
+tavern conversations can give at most one unheard contextual lead toward another
+eligible giver. It joins the reactive and flavor conversation pool; tavern
+conversations also include active quest help after authored dialogue and offers
+resolve. The Quests option itself displays only active quest help. Only displayed
+leads are recorded; heard leads never repeat, and accepted quests leave the
+pool. Referrals between tavern residents are suppressed to avoid directing
+someone across the same room with out-of-location wording. Shared shop-opening
+checks apply even to old cached offers; unavailable Liora cannot be a referral
+target. Mandatory story scenes retain priority.
+There are no journal/log announcements, automatic acceptances, or entry popups.
+Existing defeated-room and kill-ledger evidence still credits earlier kills;
+reward claims follow normal turn-in paths, including authored automatic arrival
+settlements. CSV exports include access rules and lead text.
+
+## World Expansion At Leveling Choke Points — Planned Content
+
+Add authored zones where story progress currently runs ahead of comfortable
+combat levels, using the Underground Spring on floor 3 as a reference for a
+small area with its own identity, encounters, NPCs, and useful rewards.
+Candidates to measure in playtests include the first relic / descent toward
+Nightmare and Pseudodragon, the transition into floor 3 (including a level-22
+Warrior facing Invisible Stalkers), the Hexagonum/Joffrey leg toward floor 4,
+and the later Polaris / Red Dragon / final-descent transitions.
+
+Each expansion should supply a short quest arc and meaningful exploration XP,
+not require repeated bounties or random battles as its primary progression
+path. Optional branches should offer enough experience and equipment to close
+an observed readiness gap; any required branch needs a clear story reason and
+must unlock before the encounter it prepares the player for. Include an early
+quest lead, a return route, and useful rewards for multiple classes. Preserve
+safe approaches, existing relic order, and progression ownership.
+
+Before choosing sizes or rewards, measure arrival levels, experience to the
+next milestone, encounter difficulty, and time spent grinding across several
+classes. Validate a first-time route without bounties, an optional-exploration
+route, and low-level early boss victories. New quest offers must appear before
+one-time objectives and retain credit if the player discovers an objective
+first. This is a content backlog entry; no new maps or XP-rate changes ship
+with the current fixes.
+
+## Military Forms Of Address
+
+Official speaker labels, narration, and quest leads use Sergeant Varr and Scout
+Shaw; portrait and staging identity keys remain unchanged. Joffrey has no
+authored surname, so official labels use Scout Joffrey. Familiar tavern dialogue
+may retain first names where the relationship is established, including Oren
+addressing Caedmon and Joffrey's private letter. Player names are never converted
+into an NPC title, even if they match an NPC's first name.
+
+The Bounty Board shows Accept Bounty only while an unaccepted posting remains.
+It rechecks after restocking and after each board action; completed/active
+bounties keep their viewing, turn-in, and abandonment actions.
+
+### Food-Quest Continuations
+
+The Busboy catalog entry for Where's the Beef? is marked `Continuation Only`,
+has no Town Lead, and is available only to an existing quest explicitly owned
+by Busboy. It preserves legacy transfers and their collection progress/rewards;
+it cannot start a new food quest. The current story keeps Liora as the owner
+and changes her accepted wedding provisions to church supplies. If the wedding
+quest was never accepted, Joffrey's recovery/Liora's response/search turn-in
+closes its fresh offer, including an earlier cached offer. NPC menus and active
+hints show the accepted quest only under its current owner. Completed but
+unclaimed food quests retain their normal reward claim.
+
+### Ordinary conversation and town arrivals
+
+The Barracks always offers **Talk with Sergeant**, mixing ordinary patrol advice,
+reactive story hints, and eligible unheard referrals. **Quests** reserves its
+help rotation for accepted quests; mandatory scenes, offers, and normal reward
+turn-in retain priority. Tavern patron conversations retain their ordinary
+hint rotation. Tavin's early dialogue no longer assumes Liora has left or
+Joffrey has died; his patrol comments follow Joffrey's actual story state.
+
+After his introduction, patrol briefing, and route review, Scout Joffrey has a
+40% chance of being away on an ordinary patrol each tavern visit. This choice
+is stable while navigating that visit. A duty soldier covers the quest counter
+while he is away. His authored departure remains permanent, and mandatory
+story scenes run before ordinary patron availability is selected.
+
+Rescuing Timmy still returns the player to town. Bring Him Home immediately
+plays its reunion and settles through the normal reward path before town
+navigation, exactly once, matching the existing automatic rookie reception.
+
+### Tavern room selection and compact location menus
+
+Ordinary location option panels retain their original quarter-screen height,
+independent of whether two or four options are available. Rows stay centered
+inside that fixed panel. The Barracks base order is Talk with Sergeant, Storage
+Locker, Quests, Leave; unlocked ledger/training actions appear before Leave.
+
+The tavern patron list is replaced by a visual room selection. Existing NPC
+artwork appears at stable positions only while those patrons are available.
+Patrol and story availability continue to use the existing quest/story rules.
+A duty soldier occupies Joffrey's place while he is away; Tavin's notes replace
+his portrait after his departure. Mouse selection and directional keyboard
+navigation use the same room hotspots, with the usual release guard on entry
+and return. Selecting a patron opens the existing conversation/quest flow.
+
+The tavern backdrop stretches to fill the viewport without letterbox borders.
+Patrons have no nameplates; the highlighted portrait keeps its original
+brightness while every other portrait is dimmed. Notes follow the same
+selection emphasis. The Back control and navigation instructions remain visible.
+
+### Counted objectives in combat recaps
+
+Combat victory recaps report count changes for accepted Defeat and Collect
+objectives alongside bounty progress. This includes An Honest Introduction's
+Bandit stage after speaking to Griswold: each victory shows its updated count,
+and the final required defeat marks it ready to turn in. Unchanged, completed,
+and turned-in objectives do not add progress lines. A stage transition reports
+the finished objective without claiming the entire quest is ready for reward.
+
+Location menu rows use the same vertical spacing as shop option menus while
+retaining their fixed quarter-screen panels. The Blacksmith retains the selected
+main option after quest dialogue, following the same label if options change
+and clamping the cursor if that action disappears. Tavern dialogue titles name
+the selected NPC; quest headings and dialogue content are retained below them.
+
+### Collection objectives and follow-up pacing
+
+Metalingus continues to consume eight Scrap Metal. The Iron Ledger now consumes
+ten Acorns for durable ledger ink; Treants already drop Acorns, and the access
+rule follows their actual encounter regions. Existing unclaimed ledger quests
+still gathering Scrap Metal migrate to Acorns and count currently held Acorns.
+An old ledger quest already completed keeps its earned reward, settles without
+consuming the metal again, and leaves those materials available for the guard.
+Claimed rewards are unchanged.
+
+Turning in a prerequisite records a saved exploration counter: newly unlocked
+follow-up offers require 20 further exploration steps. Revisiting a menu or
+reloading does not bypass the gap. Shared eligibility, NPC menus, and referrals
+all use that rule. Already accepted quests remain accessible; already available
+independent offers remain available. Older saves without turn-in timing do not
+receive an invented delay. The Holy Relics is no longer automatically accepted
+when reporting the first relic: return to the Sergeant after the gap to accept.

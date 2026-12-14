@@ -182,9 +182,9 @@ def polydipsia_tick(character: Any, *, rng: Any = random) -> str:
         if rng.random() < min(0.75, 0.15 + ((turn - 31) * 0.06)):
             character.health.current = 0
             return f"{character.name}'s organs fail from the curse.\n"
-        character.status_effects["Stun"].active = True
-        character.status_effects["Stun"].duration = 1
-        return f"{character.name} is incapacitated by failing organs.\n"
+        if character.apply_stun(1, source="Curse of Polydipsia"):
+            return f"{character.name} is incapacitated by failing organs.\n"
+        return f"{character.name} struggles against failing organs.\n"
     if turn >= 21:
         damage = max(1, int(character.health.max * 0.10))
         character.health.current = max(0, character.health.current - damage)

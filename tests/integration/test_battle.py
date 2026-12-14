@@ -571,18 +571,6 @@ class TestBattleEngineBasics:
         engine.attacker = player
         engine.defender = enemy
 
-        player.abilities_suppressed = lambda: True
-        assert (
-            "cannot cast spells because of silence"
-            in engine.execute_intent(engine.prepare_intent("Cast Spell", "Missing")).message
-        )
-
-        player.abilities_suppressed = lambda: False
-        assert (
-            "fumbles the spell"
-            in engine.execute_intent(engine.prepare_intent("Cast Spell", "Missing")).message
-        )
-
         class DummySpell:
             cost = 3
 
@@ -590,6 +578,18 @@ class TestBattleEngineBasics:
                 return f"Hit {target.name}.\n"
 
         player.spellbook["Spells"]["Test Spell"] = DummySpell()
+        player.status_effects["Silence"].active = True
+        assert (
+            "cannot cast spells because of silence"
+            in engine.execute_intent(engine.prepare_intent("Cast Spell", "Test Spell")).message
+        )
+
+        player.status_effects["Silence"].active = False
+        assert (
+            "fumbles the spell"
+            in engine.execute_intent(engine.prepare_intent("Cast Spell", "Missing")).message
+        )
+
         player.mana.current = 2
         assert (
             "does not have enough mana"
@@ -869,18 +869,23 @@ class TestBattleEngineBasics:
         assert outcome.winner == enemy.name
         assert defeat_called == [True]
 
-    def test_silence_prevents_summoning(self):
+    def test_silence_blocks_paid_summon_but_allows_free_summon(self):
         engine, player, enemy, _tile = self._make_engine()
         engine.attacker = player
         engine.defender = enemy
 
         player.status_effects["Silence"].active = True
         player.status_effects["Silence"].duration = 2
+        enemy.summon_mana_cost = 5
         player.summons["TestSummon"] = enemy
 
         result = engine.execute_intent(engine.prepare_intent("Summon", choice="TestSummon"))
         assert "silenced" in result.message.lower()
         assert result.summon_started is False
+
+        enemy.summon_mana_cost = 0
+        result = engine.execute_intent(engine.prepare_intent("Summon", choice="TestSummon"))
+        assert result.summon_started is True
 
     def test_summon_uses_player_summons_when_enemy_is_current_attacker(self):
         engine, player, enemy, _tile = self._make_engine()

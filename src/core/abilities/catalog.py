@@ -86,6 +86,7 @@ from .defender import (
 from .detection import (
     DetectAnimal,
     DetectElemental,
+    DetectEnemy,
     DetectFiend,
     DetectHumanoid,
     DetectSlime,
@@ -1765,8 +1766,12 @@ def _python_catalog_ability_ids() -> tuple[dict[type, str], dict[str, type]]:
             for entry in levels.values():
                 for ability_ctor in ability_classes_for(entry):
                     ability = ability_ctor()
-                    if getattr(ability, "passive", False) or getattr(
-                        ability, "exploration_cast", False
+                    if getattr(ability, "passive", False):
+                        continue
+                    # Detect spells already have persisted canonical IDs. Keep
+                    # those IDs resolvable after correcting their field-cast flag.
+                    if getattr(ability, "exploration_cast", False) and not isinstance(
+                        ability, DetectEnemy
                     ):
                         continue
                     existing_id = getattr(ability, "ability_id", None)

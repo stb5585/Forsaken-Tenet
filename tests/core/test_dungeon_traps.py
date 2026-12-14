@@ -46,8 +46,8 @@ def _player(class_name="Warrior"):
 
 def test_traps_are_only_assigned_to_exact_ordinary_path_types():
     ordinary = [
-        map_tiles.EmptyCavePath(0, 0, 0),
-        map_tiles.CavePath0(1, 0, 0),
+        map_tiles.EmptyCavePath(0, 0, 2),
+        map_tiles.CavePath0(1, 0, 2),
         map_tiles.CavePath1(2, 0, 1),
         map_tiles.CavePath2(3, 0, 2),
     ]
@@ -274,3 +274,21 @@ def test_legacy_deathcap_state_restores_as_a_gathering_node():
     assert restored.gathering_resource == "deathcap_mushroom"
     assert restored.gathering_available is True
     assert restored.gathering_harvested is False
+
+
+def test_starter_band_and_town_approach_never_receive_or_restore_traps():
+    protected = [
+        map_tiles.CavePath0(1, 1, 0),
+        map_tiles.CavePath0(15, 15, 1),
+        map_tiles.CavePath1(5, 11, 1),
+        map_tiles.StairsUp(5, 10, 1),
+    ]
+    world = {(tile.x, tile.y, tile.z): tile for tile in protected}
+    for tile in protected:
+        tile.trap_type = "Red Alert"
+        tile.trap_triggered = False
+        tile.trap_warned = True
+    assert map_tiles.assign_dungeon_traps(world, rng=_PlacementRng()) == 0
+    state = {str(pos): {"trap_type": "Magic Ward", "trap_warned": True} for pos in world}
+    TileStateSerializer.restore_tile_state(world, state)
+    assert all(tile.trap_type is None and not tile.trap_warned for tile in protected)

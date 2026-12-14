@@ -683,18 +683,12 @@ class TemporaryStasis(Spell):
         if user.mana.current < self.cost:
             result.message = f"{user.name} does not have enough mana.\n"
             return result
-        if target.has_status_protection("Stun"):
+        if not target.apply_stun(2, source=self.name, applier=user):
             result.message = f"{target.name} resists Temporary Stasis.\n"
             return result
         user.mana.current -= self.cost
-        target._temporary_stasis_turns = max(
-            2,
-            int(getattr(target, "_temporary_stasis_turns", 0) or 0),
-        )
-        stun = target.status_effects["Stun"]
-        stun.active = True
-        stun.duration = max(2, int(stun.duration or 0))
-        stun.source = self.name
+        target._temporary_stasis_turns = 2
+        target.status_effects["Stun"].source = self.name
         result.hit = True
         result.effects_applied["Status"].append("Stun")
         result.message = f"{target.name} is suspended outside time.\n"

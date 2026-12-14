@@ -302,6 +302,13 @@ class DungeonHUD:
 
     def _render_status_icons(self, player_char, y_offset, max_rows=2):
         x_margin = self.hud_x + 20
+        family = getattr(player_char, "detect_enemy_type", None)
+        steps = int(getattr(player_char, "detect_enemy_steps", 0) or 0)
+        if family and steps > 0:
+            font = pygame.font.Font(None, 20)
+            text = font.render(f"Detect {family}: {steps} steps", True, (100, 220, 140))
+            self.screen.blit(text, (x_margin, y_offset))
+            y_offset += 26
         icons = self._collect_status_icons(player_char)
         if not icons:
             return y_offset

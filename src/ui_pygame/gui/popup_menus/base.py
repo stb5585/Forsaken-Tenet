@@ -11,6 +11,7 @@ from src.ui_pygame.screen_runtime import get_events
 
 from ..confirmation_popup import draw_popup_close_button, popup_close_clicked
 from ..input_guards import (
+    guarded_popup_result,
     prepare_guarded_input,
     release_guard_allows_input,
     update_input_armed_from_event,
@@ -489,7 +490,8 @@ class BasePopupMenu:
         overlay.fill((0, 0, 0, 180))
         self.screen.blit(overlay, (0, 0))
 
-    def draw_popup(self, player_char):
+    def draw_frame(self, help_text=None):
+        """Draw the shared character-popup frame, title, close button, and footer."""
         pygame.draw.rect(self.screen, self.BLACK, self.popup_rect)
         pygame.draw.rect(self.screen, self.BORDER_COLOR, self.popup_rect, 2)
         draw_popup_close_button(self.screen, self.popup_rect, self.small_font)
@@ -501,19 +503,20 @@ class BasePopupMenu:
             (self.popup_rect.centerx - title_text.get_width() // 2, self.popup_rect.top + 16),
         )
 
+        help_str = self.help_footer() if help_text is None else help_text
+        footer = self.small_font.render(help_str, True, self.WHITE)
+        self.screen.blit(
+            footer,
+            (self.popup_rect.left + 16, self.popup_rect.bottom - footer.get_height() - 12),
+        )
+
+    def draw_popup(self, player_char):
+        self.draw_frame()
         # Column borders
         pygame.draw.rect(self.screen, self.BLACK, self.list_rect)
         pygame.draw.rect(self.screen, self.BORDER_COLOR, self.list_rect, 2)
         pygame.draw.rect(self.screen, self.BLACK, self.details_rect)
         pygame.draw.rect(self.screen, self.BORDER_COLOR, self.details_rect, 2)
-
-        # Help footer
-        help_str = self.help_footer()
-        help_text = self.small_font.render(help_str, True, self.WHITE)
-        self.screen.blit(
-            help_text,
-            (self.popup_rect.left + 16, self.popup_rect.bottom - help_text.get_height() - 12),
-        )
 
     def draw_list(self):
         # Visible rows
@@ -686,6 +689,8 @@ class BasePopupMenu:
                 input_armed = release_guard_allows_input(require_key_release, input_armed)
 
                 for event in get_events():
+                    if not running:
+                        break
                     if event.type == pygame.QUIT:
                         pygame.quit()
                         import sys
@@ -760,6 +765,8 @@ class BasePopupMenu:
                         elif event.key == pygame.K_PAGEDOWN:
                             self._page_selection(1)
                             self._quick_scroll_frame = 0
+                if not running:
+                    result = guarded_popup_result(result, event)
                 self._handle_held_scroll()
                 clock.tick(30)
         finally:

@@ -39,6 +39,8 @@ def test_cry_havoc_requires_reviewed_ledger_and_remains_available_after_report()
 
     assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is False
     opening_story.record_ledger_review(player.ensure_main_story_state())
+    assert not quest_progress.can_offer_authored_quest(player, "Cry Havoc!")
+    player.modify_inventory(items.OldKey())
     assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is True
     player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS]["Turned In"] = True
     assert quest_progress.can_offer_authored_quest(player, "Cry Havoc!") is True
@@ -102,18 +104,16 @@ def test_first_relic_completes_uncertain_reports_without_creating_holy_relics():
     assert quest_progress.UNCERTAIN_REPORTS in message
 
 
-def test_uncertain_reports_turn_in_creates_active_holy_relics_quest():
+def test_uncertain_reports_turn_in_delays_a_separate_holy_relics_offer():
     player = _player()
+    player.gameplay_stats = {"steps_taken": 50}
+    player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = {"Turned In": True}
     player.special_inventory["Triangulus"] = [items.Relic1()]
-
     quest_progress.handle_quest_turn_in(player, quest_progress.UNCERTAIN_REPORTS)
-
-    holy = player.quest_dict["Main"][quest_progress.HOLY_RELICS]
-    assert holy["Stage"] == "collecting"
-    assert holy["Type"] == "Collect"
-    assert holy["What"] == "Relics"
-    assert holy["Completed"] is False
-    assert "Recovered 1/6 relics" in holy["Help Text"]
+    assert quest_progress.HOLY_RELICS not in player.quest_dict["Main"]
+    assert not quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+    player.gameplay_stats["steps_taken"] += quest_progress.FOLLOW_UP_EXPLORATION_STEPS
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
 
 
 def test_all_relics_complete_holy_relics_without_removing_staged_metadata():
@@ -323,3 +323,108 @@ def test_ignis_equus_waits_for_the_first_relic_report():
     assert quest_progress.can_offer_authored_quest(player, "Ignis Equus") is False
     quest["Turned In"] = True
     assert quest_progress.can_offer_authored_quest(player, "Ignis Equus") is True
+
+
+@pytest.mark.parametrize(
+    "giver,group,name,floor",
+    [
+        ("Alchemist", "45", "Naivete", 3),
+        ("Seraphine Voss", "16", "The Spring's Reflection", 3),
+        ("Griswold", "60", "This Thing's Nuclear", 4),
+    ],
+)
+def test_side_quests_unlock_before_their_destination_independent_of_level(
+    giver, group, name, floor
+):
+    player = TestGameState.create_player(level={"Griswold": 5, "Seraphine Voss": 3}.get(giver, 1))
+    definition = get_quests()[giver]["Side"][group][name]
+    assert definition["Level Gated"] is False
+    player.location_z = 0
+    player.world_dict = {}
+    assert not quest_progress.can_offer_authored_quest(player, name, definition)
+    player.location_z = floor
+    assert quest_progress.can_offer_authored_quest(player, name, definition)
+    player.location_z = 0
+    player.world_dict = {(1, 1, floor): SimpleNamespace(visited=True)}
+    assert quest_progress.can_offer_authored_quest(player, name, definition)
+
+
+def test_side_quest_chain_and_canonical_ultimate_requirement_remain_in_force():
+    from src.core import abilities
+
+    player = TestGameState.create_player(level=1)
+    player.location_z = 5
+    assert not quest_progress.can_offer_authored_quest(player, "Pandora's Box")
+    player.spellbook["Spells"]["Ultima"] = abilities.PhotonSphere()
+    assert quest_progress.can_offer_authored_quest(player, "Pandora's Box")
+    assert not quest_progress.can_offer_authored_quest(player, "The Holy Grail of Quests")
+    player.quest_dict["Side"]["Oedipal Complex"] = {"Turned In": True}
+    assert quest_progress.can_offer_authored_quest(player, "The Holy Grail of Quests")
+
+
+def test_all_authored_side_quests_have_explicit_exploration_unlocks():
+    for giver in get_quests().values():
+        for group in giver.get("Side", {}).values():
+            for definition in group.values():
+                assert definition["Level Gated"] is False
+                assert isinstance(definition["Requires Access"], str)
+                assert "Requires Dungeon Floor" not in definition
+
+
+def test_followup_exploration_gap_survives_save_round_trip_and_preserves_accepted_quests():
+    from src.core.save_system.quests import QuestDataSerializer
+
+    player = TestGameState.create_player(level=30)
+    player.gameplay_stats["steps_taken"] = 100
+    player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = {
+        "Turned In": True,
+        "Completed": True,
+    }
+    quest_progress.handle_quest_turn_in(player, quest_progress.UNCERTAIN_REPORTS)
+    encoded = QuestDataSerializer.serialize_quest_dict(player.quest_dict)
+    player.quest_dict = QuestDataSerializer.deserialize_quest_dict(encoded)
+    assert not quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+    player.gameplay_stats["steps_taken"] = 119
+    assert not quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+    player.gameplay_stats["steps_taken"] = 120
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+    player.quest_dict["Main"][quest_progress.HOLY_RELICS] = {"Completed": False}
+    player.gameplay_stats["steps_taken"] = 100
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+
+
+def test_legacy_claimed_quests_do_not_get_invented_timing_debt():
+    player = _player()
+    player.quest_dict["Main"][quest_progress.UNCERTAIN_REPORTS] = {"Turned In": True}
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.HOLY_RELICS)
+
+
+def test_iron_ledger_active_legacy_objective_migrates_to_acorns_without_scrap_credit():
+    player = TestGameState.create_player(level=30)
+    ledger = deepcopy(get_quests()["Mara Vale"]["Side"]["35"]["The Iron Ledger"])
+    ledger.update(What="ScrapMetal", Collected=7)
+    player.quest_dict["Side"]["The Iron Ledger"] = ledger
+    player.modify_inventory(items.ScrapMetal(), num=8)
+    player.modify_inventory(items.Acorn(), num=2)
+    quest_progress.sync_collection_progress(player)
+    assert ledger["What"] == "Acorn"
+    assert ledger["Collected"] == 2
+    assert not ledger["Completed"]
+    assert ledger["Requires Access"] == "material:acorn"
+
+
+def test_completed_legacy_iron_ledger_keeps_earned_credit_and_guard_materials():
+    player = _player()
+    ledger = {
+        "Type": "Collect",
+        "What": "ScrapMetal",
+        "Total": 10,
+        "Collected": 10,
+        "Completed": True,
+        "Turned In": False,
+    }
+    player.quest_dict["Side"]["The Iron Ledger"] = ledger
+    quest_progress.refresh_collection_contracts(player)
+    assert ledger["Completed"]
+    assert ledger["Consume Items"] is False
+    assert ledger["What"] == "ScrapMetal"

@@ -307,3 +307,20 @@ def test_grove_pulse_adds_an_aspect_while_dealing_damage_and_healing():
     assert result.damage > 0
     assert result.healing > 0
     assert promotion_kits._aspect_counts(archdruid) == {"Growth": 1}
+
+
+def test_temporary_stasis_cannot_refresh_existing_stun_or_bypass_recovery():
+    from tests.test_framework import TestGameState
+
+    caster = TestGameState.create_player(class_name="Wizard", mana=(100, 100))
+    target = TestGameState.create_player()
+    spell = abilities.TemporaryStasis()
+    assert target.apply_stun(1, source="Earlier stun") is True
+    result = spell.cast(caster, target)
+    assert "resists" in result.message
+    assert target.status_effects["Stun"].duration == 1
+    assert getattr(target, "_temporary_stasis_turns", 0) == 0
+    target.status_effects["Stun"].active = False
+    target.status_effects["Stun"].extra = 1
+    spell.cast(caster, target)
+    assert target.status_effects["Stun"].active is False

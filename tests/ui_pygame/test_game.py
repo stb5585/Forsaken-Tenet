@@ -15,9 +15,9 @@ from src.ui_pygame import game as pygame_game
 @pytest.mark.parametrize(
     ("aid", "saved_aid", "observed_reply"),
     [
-        (0, "ClearSpace", "Edrin, can you see me?"),
+        (0, "ClearSpace", "Scout Shaw, can you see me?"),
         (1, "SteadySurvivor", "Your sleeve."),
-        (2, "RememberAccount", "Four. That's how many Edrin counted."),
+        (2, "RememberAccount", "Four. That's how many Scout Shaw counted."),
         (3, "FetchHelp", "Set it by my knee."),
     ],
 )
@@ -1695,7 +1695,8 @@ def test_visit_shop_lists_magic_shop_and_thieves_guild_from_start(monkeypatch):
     assert calls == [("music", "shop"), "guild"]
 
 
-def test_thieves_guild_shop_is_closed_before_level_10(monkeypatch):
+@pytest.mark.parametrize("level", [1, 9])
+def test_thieves_guild_shop_is_closed_before_level_10_even_after_exploring(monkeypatch, level):
     popup_messages = []
     popup_calls = []
 
@@ -1708,7 +1709,7 @@ def test_thieves_guild_shop_is_closed_before_level_10(monkeypatch):
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()
-    game.player_char = SimpleNamespace(player_level=lambda: 9)
+    game.player_char = SimpleNamespace(player_level=lambda: level, location_z=1)
     game._play_location_music = lambda *_args, **_kwargs: (_ for _ in ()).throw(
         AssertionError("should not open")
     )
@@ -1793,7 +1794,12 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
         town_heal=lambda: None,
         _suppress_heal_message=True,
         special_inventory={"Dead Soldier": [SimpleNamespace(name="Dead Soldier")]},
-        quest_dict={"Side": {"Rookie Mistake": {"Completed": True, "Turned In": False}}},
+        quest_dict={
+            "Side": {
+                "Rookie Mistake": {"Completed": True, "Turned In": False},
+                "Bring Him Home": {"Completed": True, "Turned In": False},
+            }
+        },
         warp_point=False,
         quit=False,
     )
@@ -1810,7 +1816,8 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
             quest = self.player_char.quest_dict[typ][quest_name]
             assert quest["Completed"] is True
             quest["Turned In"] = True
-            del self.player_char.special_inventory["Dead Soldier"]
+            if quest_name == "Rookie Mistake":
+                del self.player_char.special_inventory["Dead Soldier"]
             return True
 
     class FakePopup:
@@ -1831,6 +1838,7 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
             return None
 
         def navigate(self, options, **_kwargs):
+            assert game.player_char.quest_dict["Side"]["Bring Him Home"]["Turned In"]
             return len(options) - 1
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
@@ -1841,7 +1849,10 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
     )
 
     assert game.town_menu() == "quit"
-    assert turn_ins == [("Rookie Mistake", "Side", False)]
+    assert turn_ins == [
+        ("Bring Him Home", "Side", False),
+        ("Rookie Mistake", "Side", False),
+    ]
     assert "Dead Soldier" not in game.player_char.special_inventory
     assert game.player_char.quest_dict["Side"]["Rookie Mistake"]["Completed"] is True
     assert game.player_char.quest_dict["Side"]["Rookie Mistake"]["Turned In"] is True
@@ -1949,3 +1960,28 @@ def test_main_can_launch_direct_town_navigation(monkeypatch):
         "dungeon",
         "cleanup",
     ]
+
+
+def test_timmy_arrival_uses_normal_turn_in_once(monkeypatch):
+    game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
+    game.presenter = SimpleNamespace()
+    quest = {"Completed": False, "Turned In": False}
+    game.player_char = SimpleNamespace(quest_dict={"Side": {"Bring Him Home": quest}})
+    calls = []
+
+    class Manager:
+        def __init__(self, presenter, player):
+            assert presenter is game.presenter
+            assert player is game.player_char
+
+        def turn_in_completed_quest(self, name, category, **kwargs):
+            calls.append((name, category, kwargs))
+            quest["Turned In"] = True
+            return True
+
+    monkeypatch.setattr("src.ui_pygame.gui.quest_manager.QuestManager", Manager)
+    assert not game._resolve_timmy_on_arrival()
+    quest["Completed"] = True
+    assert game._resolve_timmy_on_arrival()
+    assert not game._resolve_timmy_on_arrival()
+    assert calls == [("Bring Him Home", "Side", {"show_end_text": False})]

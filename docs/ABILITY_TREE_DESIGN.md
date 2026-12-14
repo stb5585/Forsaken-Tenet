@@ -626,14 +626,17 @@ codas, and ring mechanics remain available through universal promotion retention
 
 ### Pathfinder Lineage
 
-Pathfinder's 40 development nodes are split into seven vertical tracks: Druid,
-Naturalism, Ranger, Melee, Shaman, Elemental, and Diviner. Two deliberate row-4
-gaps preserve the requested Naturalism and Melee pacing. Druid joins its nature
-spells to the shared Naturalism capstone; Ranger draws from Naturalism, its full
-melee identity, and the shared Attack training; Shaman joins the same Attack
-training to its full spirit identity and elemental magic; and Diviner joins
-Elemental to its complete time/divination identity. Including promotion, the
-routes cost 13, 14, 14, and 11 points respectively, keeping every promotion
+Pathfinder's 39 development nodes are split into seven vertical tracks: Druid,
+Naturalism, Ranger, Melee, Shaman, Elemental, and Diviner. Naturalism now follows
+Natural Attunement, Detect Animal (level 5), Razor Talons (level 10), Call Animal
+(level 15), and Creature Comforts (level 25). Its level-20 row remains empty;
+Melee retains its level-15 gap, and Diviner's removed Magic node leaves a
+level-10 gap. Blinding Fog follows Chronology directly.
+
+Druid joins Poison Strike and Creature Comforts. Ranger requires Detect Animal,
+Bounce Back, and True Strike. Shaman requires Quickstep, Primal Trance, and
+Scorch. Diviner joins Detect Elemental and Control Z. Including promotion, the
+routes cost 13, 15, 14, and 13 points respectively, keeping every promotion
 reachable within the 16 points earned by level 30 without making the shared
 tracks identical.
 

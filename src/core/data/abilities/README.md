@@ -445,3 +445,10 @@ Candidates: Dim Mak, Arcane Blast, Disintegrate, Detonate, ultimates.
 - The `DataDrivenSkill` fallback handles types without explicit routing
 - Data-driven ability behavior is covered by `tests/test_data_driven_abilities.py`
 - Event system emits `SPELL_CAST`/`SKILL_USE` events for analytics and UI
+
+## Python Catalog Ward Correction
+
+`ResistShadow` / `resist_shadow` is combat-active: 15 MP grants 50% Shadow
+resistance for five owner turns. Its `cast_out` path keeps the 100-step
+exploration duration. It is still owned by `abilities/spell_types.py`; no YAML
+identity or legacy class-name serialization is introduced by this correction.

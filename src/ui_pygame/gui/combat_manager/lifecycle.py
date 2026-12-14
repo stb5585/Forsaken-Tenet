@@ -646,11 +646,13 @@ class CombatLifecycleMixin:
                     elif key == pygame.K_DOWN or key == pygame.K_s:
                         continue
                     elif key == pygame.K_LEFT or key == pygame.K_a:
-                        if selected_action > shortcut_count:
-                            selected_action -= 1
+                        selected_action = shortcut_count + (
+                            selected_action - shortcut_count - 1
+                        ) % (len(actions) - shortcut_count)
                     elif key == pygame.K_RIGHT or key == pygame.K_d:
-                        if shortcut_count <= selected_action < len(actions) - 1:
-                            selected_action += 1
+                        selected_action = shortcut_count + (
+                            selected_action - shortcut_count + 1
+                        ) % (len(actions) - shortcut_count)
                     elif key == pygame.K_y:
                         action_result = self._execute_action("All Actions", player_char, enemy)
                         if action_result == "flee":
@@ -963,12 +965,12 @@ class CombatLifecycleMixin:
             choice = selected_item.name
 
         elif action == "Spells":
-            if actor.abilities_suppressed():
-                reason = (
-                    "the anti-magic field"
-                    if getattr(actor, "anti_magic_active", False)
-                    else "silence"
-                )
+            if actor.abilities_suppressed() and not any(
+                not actor.abilities_suppressed(spell)
+                for spell in actor.spellbook.get("Spells", {}).values()
+                if not getattr(spell, "passive", False)
+            ):
+                reason = "MP Lock" if getattr(actor, "anti_magic_active", False) else "silence"
                 self.combat_view.add_combat_message(
                     f"{actor.name} cannot cast spells because of {reason}!"
                 )
@@ -992,16 +994,6 @@ class CombatLifecycleMixin:
             choice = selected_spell
 
         elif action == "Runic Boost":
-            if player_char.abilities_suppressed():
-                reason = (
-                    "the anti-magic field"
-                    if getattr(player_char, "anti_magic_active", False)
-                    else "silence"
-                )
-                self.combat_view.add_combat_message(
-                    f"{player_char.name} cannot cast spells because of {reason}!"
-                )
-                return None
             selected_spell = self._select_runic_boost_spell(player_char, enemy)
             if not selected_spell:
                 return None
@@ -1014,16 +1006,6 @@ class CombatLifecycleMixin:
             choice = selected_spell
 
         elif action == "Companion":
-            if player_char.abilities_suppressed():
-                reason = (
-                    "the anti-magic field"
-                    if getattr(player_char, "anti_magic_active", False)
-                    else "silence"
-                )
-                self.combat_view.add_combat_message(
-                    f"{player_char.name} cannot command their companion because of {reason}!"
-                )
-                return None
             selected_command = self._select_companion_command(player_char, enemy)
             if not selected_command:
                 return None
@@ -1077,16 +1059,6 @@ class CombatLifecycleMixin:
             choice = selected_skill
 
         elif action == "Summon":
-            if player_char.abilities_suppressed():
-                reason = (
-                    "the anti-magic field"
-                    if getattr(player_char, "anti_magic_active", False)
-                    else "silence"
-                )
-                self.combat_view.add_combat_message(
-                    f"{player_char.name} cannot summon because of {reason}!"
-                )
-                return None
             selected_summon = self._select_summon(player_char, enemy)
             if not selected_summon:
                 return None

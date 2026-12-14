@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
@@ -50,6 +51,12 @@ class CombatActionPresentation:
         if self.enabled or not self.availability.reason:
             return self.display_name
         return f"{self.display_name} — {self.availability.reason}"
+
+    @property
+    def shortcut_name(self) -> str:
+        """Return the compact ability name without category or MP cost."""
+        name = self.display_name.removeprefix("Spell: ").removeprefix("Skill: ")
+        return re.sub(r" \(\d+ MP\)$", "", name)
 
 
 @dataclass(frozen=True)
@@ -118,29 +125,36 @@ def _ability_availability(
     choice: str | None = None,
 ) -> ActionAvailability:
     """Return presentation availability without duplicating target legality in UI."""
+    name = str(getattr(ability, "name", "Ability"))
     if getattr(ability, "passive", False):
         return ActionAvailability(
-            ActionAvailabilityCode.CLASS_RESTRICTED, "Passive abilities are read-only."
+            ActionAvailabilityCode.CLASS_RESTRICTED, f"{name} is passive and cannot be activated."
         )
     resource_type = str(getattr(ability, "resource_type", "") or "")
     bypasses_magic_block = resource_type in {"Resolve", "Oath Conviction"}
-    if getattr(player, "anti_magic_active", False) and not bypasses_magic_block:
+    cost = int(getattr(ability, "cost", 0) or 0)
+    if getattr(player, "anti_magic_active", False) and cost > 0 and not bypasses_magic_block:
         return ActionAvailability(
             ActionAvailabilityCode.BLOCKED_BY_STATUS,
-            "Blocked by the anti-magic field.",
+            f"MP Lock blocks {name}, which requires {cost} MP.",
         )
     silence = (getattr(player, "status_effects", {}) or {}).get("Silence")
-    cost = int(getattr(ability, "cost", 0) or 0)
     if getattr(silence, "active", False) and cost > 0 and not bypasses_magic_block:
-        return ActionAvailability(ActionAvailabilityCode.BLOCKED_BY_STATUS, "Blocked by Silence.")
+        return ActionAvailability(
+            ActionAvailabilityCode.BLOCKED_BY_STATUS,
+            f"Silence blocks {name}, which requires {cost} MP.",
+        )
     mana = getattr(player, "mana", None)
     if mana is not None and cost > int(getattr(mana, "current", 0) or 0):
-        return ActionAvailability(ActionAvailabilityCode.INSUFFICIENT_MP, "Not enough MP.")
+        return ActionAvailability(
+            ActionAvailabilityCode.INSUFFICIENT_MP,
+            f"{name} requires {cost} MP; you have {int(getattr(mana, 'current', 0) or 0)} MP.",
+        )
     if getattr(ability, "weapon", False):
         is_disarmed = getattr(player, "is_disarmed", None)
         if callable(is_disarmed) and is_disarmed():
             return ActionAvailability(
-                ActionAvailabilityCode.WRONG_EQUIPMENT, "Weapon is unavailable."
+                ActionAvailabilityCode.WRONG_EQUIPMENT, f"{name} requires a usable weapon."
             )
     is_available = getattr(ability, "is_available", None)
     if callable(is_available):
@@ -152,10 +166,16 @@ def _ability_availability(
             if resource_type:
                 return ActionAvailability(
                     ActionAvailabilityCode.INSUFFICIENT_CLASS_RESOURCE,
-                    f"Requires {resource_type}.",
+                    f"{name} requires {resource_type}.",
                 )
             return ActionAvailability(
-                ActionAvailabilityCode.CLASS_RESTRICTED, "Requirements not met."
+                ActionAvailabilityCode.CLASS_RESTRICTED,
+                str(
+                    getattr(ability, "unavailable_reason", "")
+                    or (
+                        f"{ability.name}: {getattr(ability, 'description', 'Requirements are not met.')}"
+                    )
+                ),
             )
     target_scope = getattr(engine, "target_scope_for_action", None)
     encounter = getattr(engine, "encounter", None)
@@ -163,7 +183,9 @@ def _ability_availability(
         scope = target_scope(engine_action, choice)
         scope_name = str(getattr(scope, "value", scope))
         if scope_name == "single_opponent" and not getattr(encounter, "living_members", ()):
-            return ActionAvailability(ActionAvailabilityCode.NO_LEGAL_TARGET, "No legal target.")
+            return ActionAvailability(
+                ActionAvailabilityCode.NO_LEGAL_TARGET, f"No legal target for {name}."
+            )
     return ActionAvailability()
 
 
@@ -318,9 +340,9 @@ def environmental_effect_presentations(player: Any) -> tuple[EnvironmentalEffect
     return (
         EnvironmentalEffectPresentation(
             stable_key="environment.anti_magic_field",
-            label="Anti-Magic Field",
-            detail="Spells and standard skills are suppressed.",
-            icon_label="AM",
+            label="MP Lock",
+            detail="Abilities that require MP are blocked; MP-free skills remain usable.",
+            icon_label="MP",
         ),
     )
 

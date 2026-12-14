@@ -43,6 +43,13 @@ Dungeon navigation scale is tuned separately through `enemy_combat_sprites/enemy
 
 Jester form changes should remain visually legible. When his combat `picture` changes between `jester.png` and `jester1.png` through `jester4.png`, combat briefly alternates between old and new sprites with a small horizontal shudder before settling on the new form.
 
+War Turtle has a separate `war_turtle_shell.png` stance. Retract with positive
+shell health selects it; breaking the shell restores `war_turtle.png`.
+Polymorph overrides stance selection. Resolve the current sprite key before
+scaled-cache lookup so state changes appear on the next frame. The sprite review
+tool includes the variant; its generation record is
+[`assets/war-turtle-shell-generation.txt`](assets/war-turtle-shell-generation.txt).
+
 ## Layer 2: Enemy Token
 
 Enemy tokens are compact circular portraits generated automatically from combat sprites. They are used for compact combat UI such as turn/initiative banners, future target lists, future encounter summaries, and other status-heavy layouts.

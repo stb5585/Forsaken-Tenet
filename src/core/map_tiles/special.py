@@ -47,11 +47,10 @@ class UndergroundSpring(SpecialTile):
     def available_actions(self, player_char):
         if player_char.state == "fight":
             action_list = ["Attack", "Use Item"]
-            if not player_char.abilities_suppressed():
-                if player_char.usable_abilities("Spells"):
-                    action_list.insert(1, "Cast Spell")
-                if player_char.usable_abilities("Skills"):
-                    action_list.insert(1, "Use Skill")
+            if player_char.usable_abilities("Spells"):
+                action_list.insert(1, "Cast Spell")
+            if player_char.usable_abilities("Skills"):
+                action_list.insert(1, "Use Skill")
             action_list.insert(1, "Defend")
             if player_char.is_disarmed():
                 action_list.insert(2, "Pickup Weapon")
@@ -219,9 +218,9 @@ class AntiMagicSwitch(EmptyCavePath):
     def intro_text(self, game):
         intro_str = super().intro_text(game)
         if cambion_anti_magic_active(game.player_char):
-            intro_str += "A humming terminal pulses here, bound to the realm's anti-magic field.\n"
+            intro_str += "A humming terminal pulses here, bound to the realm's MP Lock field.\n"
         else:
-            intro_str += "The terminal sits dark and silent. The anti-magic field is down.\n"
+            intro_str += "The terminal sits dark and silent. The MP Lock field is down.\n"
         return intro_str
 
     def modify_player(self, game):
@@ -254,7 +253,7 @@ class AntiMagicSwitch(EmptyCavePath):
             disable_cambion_anti_magic(player_char)
             _queue_cambion_message(
                 player_char,
-                "The terminal accepts the code. The anti-magic field collapses, and distant portals flare in reply.",
+                "The terminal accepts the code. The MP Lock field collapses, and distant portals flare in reply.",
             )
             return True
 

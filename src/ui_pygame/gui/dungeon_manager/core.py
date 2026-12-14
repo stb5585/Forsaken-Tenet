@@ -84,6 +84,7 @@ class DungeonCoreMixin:
 
         # Control state
         self.running = True
+        self._encumbered_step_ready_at = 0
         self._navigation_input_suppressed_until = 0
         self._navigation_keys_awaiting_release: set[int] = set()
         self.playtest_controls = (

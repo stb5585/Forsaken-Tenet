@@ -715,3 +715,37 @@ def test_navigation_guard_accepts_fresh_key_without_keyup(monkeypatch):
     )
 
     assert screen.navigate_options(flush_events=True, require_key_release=True) == "Buy"
+
+
+def test_shop_comparison_colors_arrow_values_like_equipment_screen(monkeypatch):
+    screen = _make_shop(monkeypatch)
+    monkeypatch.setattr(pygame.draw, "rect", lambda *_args, **_kwargs: None)
+    screen.item_list = [
+        ("Silver Ring", DummyItem("Silver Ring", typ="Accessory", subtyp="Ring"), 0, 1)
+    ]
+    screen.player_char.equip_diff = lambda *_args, **_kwargs: (
+        "Attack            5 -> 8\nDefense           9 -> 3\n"
+        "Fire Resist       +50% -> +25%\nShadow Resist     -10% -> -5%"
+    )
+    colors = []
+    render = screen.normal_font.render
+
+    def record(text, antialias, color):
+        colors.append((text, color))
+        return render(text, antialias, color)
+
+    screen.normal_font.render = record
+    screen.draw_mod()
+    assert ("5 -> 8", screen.colors.GREEN) in colors
+    assert ("9 -> 3", screen.colors.RED) in colors
+    assert ("+50% -> +25%", screen.colors.RED) in colors
+    assert ("-10% -> -5%", screen.colors.GREEN) in colors
+
+
+def test_option_memory_follows_label_and_clamps_removed_actions(monkeypatch):
+    screen = _make_shop(monkeypatch)
+    screen.current_option = 2
+    screen.set_options(["Buy", "Sell", "Craft", "Quests", "Leave"], reset_cursor=False)
+    assert screen.current_option == 3
+    screen.set_options(["Buy", "Sell", "Leave"], reset_cursor=False)
+    assert screen.current_option == 2

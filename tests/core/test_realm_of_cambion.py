@@ -78,7 +78,7 @@ def test_rotator_pushes_to_a_walkable_neighbor():
     )
     messages = map_tiles.pop_cambion_messages(player)
     assert "The room spins violently" in messages[-2]
-    assert "anti-magic field hums" in messages[-1]
+    assert "MP Lock field hums" in messages[-1]
 
 
 def test_rotator_flavor_changes_after_anti_magic_field_drops():
@@ -97,7 +97,7 @@ def test_rotator_flavor_changes_after_anti_magic_field_drops():
     rotator.modify_player(game)
 
     messages = map_tiles.pop_cambion_messages(player)
-    assert "anti-magic field silent" in messages[-1]
+    assert "MP Lock field silent" in messages[-1]
 
 
 def test_anti_magic_switch_disables_field_with_correct_code():
@@ -129,3 +129,16 @@ def test_anti_magic_switch_wrong_code_triggers_alarm_combat():
     assert player.state == "fight"
     assert switch.enemy is not None
     assert switch.enemy.anti_magic_active is True
+
+
+def test_trap_message_queue_cannot_activate_mp_lock_outside_its_realm():
+    player = _build_player()
+    player.location_z = 1
+    map_tiles._queue_cambion_message(player, "A trap was triggered.")
+    assert player.anti_magic_active is False
+    assert map_tiles.pop_cambion_messages(player) == ["A trap was triggered."]
+    player.location_x, player.location_y = 5, 10  # Stairs leading back to town.
+    assert player.anti_magic_active is False
+    player.location_z = REALM_OF_CAMBION_LEVEL
+    assert map_tiles.cambion_anti_magic_active(player)
+    assert player.anti_magic_active is True

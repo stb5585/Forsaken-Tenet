@@ -89,6 +89,15 @@ class PointerPressFilter:
             raise ValueError("pointer cooldown cannot be negative")
         self.cooldown_ms = cooldown_ms
         self._last_primary_press_ms: int | None = None
+        self._primary_blocked_until_ms = 0
+
+    def suppress_primary(self, *, now_ms: int, duration_ms: int = 400) -> None:
+        """Start a fresh pointer cooldown when a modal returns to its parent."""
+        self._primary_blocked_until_ms = max(self._primary_blocked_until_ms, now_ms + duration_ms)
+
+    def primary_allowed(self, *, now_ms: int) -> bool:
+        """Check modal-return protection, including events already polled by a parent."""
+        return now_ms >= self._primary_blocked_until_ms
 
     def filter(
         self,
@@ -124,7 +133,9 @@ class PointerPressFilter:
                     or press_time is None
                     or press_time - self._last_primary_press_ms >= self.cooldown_ms
                 )
-                if cooldown_elapsed:
+                if cooldown_elapsed and (
+                    not use_cooldown or self.primary_allowed(now_ms=int(press_time or 0))
+                ):
                     filtered.append(event)
                     if use_cooldown:
                         self._last_primary_press_ms = press_time
@@ -134,6 +145,19 @@ class PointerPressFilter:
 
 
 _pointer_press_filter = PointerPressFilter()
+
+
+def pointer_activation_allowed(event: pygame.event.Event) -> bool:
+    """Reject stale real pointer events across a modal return boundary."""
+    if not isinstance(event, pygame.event.EventType):
+        return True  # Scripted test events have no shared SDL clock.
+    return _pointer_press_filter.primary_allowed(now_ms=pygame.time.get_ticks())
+
+
+def protect_modal_return(event: pygame.event.Event) -> None:
+    """Prevent a closing click from immediately activating the underlying menu."""
+    if isinstance(event, pygame.event.EventType):
+        _pointer_press_filter.suppress_primary(now_ms=pygame.time.get_ticks())
 
 
 _KEY_COMMANDS: dict[int, UiCommand] = {
