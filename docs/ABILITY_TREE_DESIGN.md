@@ -326,7 +326,8 @@ or stat requirements differ.
   -> Conjure Shackles -> Conjure Potion` at levels
   `1/path-only/10/15/20/25`, then Conjurer. Binding Circle grants `+10 Defense`
   and `+10%` health/damage to conjured or summoned allies. Conjure Blade uses
-  Intelligence and caster level instead of Strength; Conjure Animal selects
+  Intelligence and caster level instead of Strength, lasts 3–6 player turns in
+  the shared transient-helper slot, and strikes on the casting turn. Conjure Animal selects
   only implemented `Animal` enemies, preferring those on the current dungeon
   floor before searching the nearest floor. Shackles first contests Dexterity, holds the
   enemy prone for up to three turns, and permits a Strength escape roll each
@@ -704,3 +705,7 @@ current tree; other historical development stays closed.
 Node and talent IDs are part of the current save shape. Renaming one may
 invalidate local development saves; update the serializer and document any
 required local-save reset.
+
+Learned progression-tree boxes use bright white, available boxes gold, and
+blocked/unlearned boxes soft gray. Pending purchases and hovered prerequisite
+paths retain their existing separate highlights.

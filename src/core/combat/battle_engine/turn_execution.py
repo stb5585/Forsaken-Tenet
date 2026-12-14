@@ -273,17 +273,23 @@ class TurnExecutionMixin:
             self.current_actor_id is None and self.is_player_turn()
         )
         if not player_side:
+            allies = {self._actor_id_for(ally): ally for ally in self.allied_targets()}
             if supplied:
-                return self._reject_intent(
-                    ActionValidationCode.WRONG_TARGET_SCOPE,
-                    "Enemy actions target the active player-side combatant.\n",
-                )
-            if not is_revealed_to(self.attacker, self.active_player_character):
+                if len(supplied) != 1 or supplied[0] not in allies:
+                    return self._reject_intent(
+                        ActionValidationCode.UNAVAILABLE_TARGET,
+                        "Choose one living opposing combatant.\n",
+                    )
+                self.defender = allies[supplied[0]]
+            elif self.defender not in allies.values():
+                self.defender = self._choose_allied_target()
+            if not is_revealed_to(self.attacker, self.defender):
                 return self._reject_intent(
                     ActionValidationCode.CONCEALED_TARGET,
                     "That concealed opponent cannot be targeted directly. Wait for detection or use an area action.\n",
                 )
             return []
+
         if not supplied:
             return self._reject_intent(
                 ActionValidationCode.MISSING_TARGET,

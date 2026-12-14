@@ -27,8 +27,8 @@ target_hi_divisor: 1
 duration_stat: strength
 duration_divisor: 20
 duration_min: 1
-skip_if_active: false
-extend_if_active: 1
+skip_if_active: true
+extend_if_active: 0
 messages:
   success: "{target} is trapped in a web and is prone.\n"
   fail: "{target} evades the web.\n"

@@ -58,7 +58,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
     )
 
     STATE_COLORS = {
-        NodeState.OWNED: (90, 190, 110),
+        NodeState.OWNED: (245, 245, 245),
         NodeState.AVAILABLE: (218, 165, 32),
         NodeState.BLOCKED: (130, 130, 130),
         NodeState.CLOSED: (120, 60, 60),

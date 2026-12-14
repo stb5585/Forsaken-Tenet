@@ -736,7 +736,9 @@ the six creature-category spells. The level-60, three-point Thaumaturgist promot
 accepts the terminal node of any discipline.
 
 Mage transient companions remain separate: one acts randomly after the
-player, lasts 50 exploration steps, is replaced by a later transient summon,
+player, uses a targetable HP pool, and is replaced by a later transient summon.
+Ordinary creatures last 50 exploration steps; Conjure Blade lasts 3–6 player turns
+and attacks on the casting turn. Each is labeled Allied in the HUD and logs,
 and gains no XP, bond, loot, quest credit, or permanent-roster state.
 `Enliven Dead` uses the last defeated non-boss enemy and a Charisma/Luck check;
 Forbidden Studies increases Shadow Bolt damage by 20% and raised-undead

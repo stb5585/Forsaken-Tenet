@@ -27,6 +27,7 @@ from ..actor_cycle import (
 from ..battle_logger import BattleLogger
 from ..encounter import CombatEncounter
 from .actions import BattleActionMixin
+from .allies import CONJURED_ALLY_ID, ConjuredAllyMixin
 from .models import ActionResult, ForcedAction
 from .outcomes import BattleOutcomeMixin
 from .turns import BattleTurnMixin
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
     from ...player import Player
 
 
-class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
+class BattleEngine(ConjuredAllyMixin, BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
     """
     UI-agnostic combat engine.
 
@@ -259,6 +260,8 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
         return None
 
     def _actor_id_for(self, character: Character | None) -> str | None:
+        if character is not None and character is getattr(self, "_conjuration_actor", None):
+            return CONJURED_ALLY_ID
         if character is self.player or character is self.summon:
             return PLAYER_ACTOR_ID
         member = self._member_for_character(character)
@@ -296,7 +299,7 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
             )
         else:
             self.attacker = self.encounter.member_by_id(actor_id).enemy
-            self.defender = self.active_player_character
+            self.defender = self._choose_allied_target()
 
     @contextmanager
     def _target_resolution_context(self, member, scope, target_ids):
@@ -307,12 +310,12 @@ class BattleEngine(BattleTurnMixin, BattleActionMixin, BattleOutcomeMixin):
         elif getattr(scope, "value", scope) == "self":
             target_id = self._actor_id_for(self.attacker)
         elif getattr(scope, "value", scope) == "single_enemy":
-            target_id = PLAYER_ACTOR_ID
+            target_id = self._actor_id_for(self.defender)
         elif (
             getattr(scope, "value", scope) == "all_enemies"
             and self._actor_id_for(self.attacker) != PLAYER_ACTOR_ID
         ):
-            target_id = PLAYER_ACTOR_ID
+            target_id = self._actor_id_for(self.defender)
         else:
             target_id = None
         try:

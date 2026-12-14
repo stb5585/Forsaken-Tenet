@@ -702,70 +702,43 @@ class EnlivenDead(Spell):
 
 
 class ConjureBlade(Spell):
+    """Call a temporary physical blade into the transient allied helper slot."""
+
     def __init__(self) -> None:
         super().__init__(
             "Conjure Blade",
-            "Call a level-scaled blade from another dimension; its damage uses "
-            "the caster's Intelligence instead of Strength and deals Physical damage.",
+            "Call a blade for 3–6 player turns, replacing your current conjured helper. "
+            "It strikes independently, including on the casting turn, dealing "
+            "Physical damage scaled by level and Intelligence. Enemies can attack it.",
             school="Arcane",
         )
         self.cost = 5
         self.subtyp = "Arcane"
+        self.target_scope = TargetScope.SELF
+        self.self_target = True
 
     def cast(self, user: Any, target: Any | None = None, **kwargs: Any) -> str:
-        del kwargs
-        if target is None:
-            return "There is no target for the conjured blade.\n"
+        from ..classes import mage_mechanics, wizard
+
+        del target, kwargs
         user.mana.current -= self.cost
         level = max(1, int(user.level.level))
         damage = max(1, random.randint(level, level * 2) + int(user.stats.intel))
-        critical = False
-        try:
-            from ..classes import mage_mechanics, wizard
-
-            critical = mage_mechanics.fire_inside_critical_bonus(user) > random.random()
-            mage_mechanics.consume_fire_inside(user)
-            critical_multiplier = 2.0 if critical else 1.0
-            critical_multiplier = mage_mechanics.arcane_critical_multiplier(
-                user,
-                critical_multiplier,
-            )
-            damage = int(
-                damage
-                * critical_multiplier
-                * mage_mechanics.spell_potency_multiplier(user, self)
-                * (1 + wizard.affinity_damage_bonus(user, "Arcane"))
-            )
-        except Exception:
-            pass
-        _, reduction_message, damage = target.damage_reduction(
-            damage,
+        damage = int(
+            damage
+            * mage_mechanics.spell_potency_multiplier(user, self)
+            * (1 + wizard.affinity_damage_bonus(user, "Arcane"))
+        )
+        duration = random.randint(3, 6)
+        mage_mechanics.set_transient_companion(
             user,
-            typ="Physical",
+            name="Conjured Blade",
+            kind="blade",
+            source=self.name,
+            damage=damage,
+            turns=duration,
         )
-        from ..classes import promotion_kits
-
-        damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
-            target,
-            damage,
-            source="spell",
-        )
-        target.health.current -= damage
-        user._emit_damage_event(
-            target,
-            damage,
-            damage_type="Physical",
-            source="spell",
-            ability_name=self.name,
-            is_critical=critical,
-        )
-        critical_text = " (Critical hit!)" if critical else ""
-        return (
-            reduction_message
-            + shield_message
-            + f"A conjured blade strikes {target.name} for {damage} damage"
-            f"{critical_text}, then vanishes.\n"
-        )
+        return f"{user.name} conjures an allied blade for {duration} player turns.\n"
 
 
 class ConjureAnimal(Spell):

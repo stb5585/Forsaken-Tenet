@@ -187,10 +187,10 @@ class BattleLogger:
             "flags": flags or [],
             "status_changes": status_changes or {},
             "notes": notes,
-            "actor_health": actor.health.current / actor.health.max if actor else None,
-            "actor_mana": actor.mana.current / actor.mana.max if actor else None,
-            "target_health": target.health.current / target.health.max if target else None,
-            "target_mana": target.mana.current / target.mana.max if target else None,
+            "actor_health": actor.health.current / max(1, actor.health.max) if actor else None,
+            "actor_mana": actor.mana.current / max(1, actor.mana.max) if actor else None,
+            "target_health": target.health.current / max(1, target.health.max) if target else None,
+            "target_mana": target.mana.current / max(1, target.mana.max) if target else None,
         }
         self.events.append(event)
 

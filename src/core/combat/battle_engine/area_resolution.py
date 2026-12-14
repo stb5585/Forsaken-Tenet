@@ -287,7 +287,47 @@ class AreaActionResolutionMixin:
         intent: ActionIntent,
         group: CombatResultGroup,
     ) -> ActionResult:
-        """Resolve an enemy area action against the one active player-side slot."""
+        """Resolve enemy area actions against all living opposing allies."""
+        allies = self.allied_targets()
+        ability = self._ability_for_action(intent.engine_action, intent.choice)
+        resolver = getattr(ability, "cast_group", None)
+        if len(allies) > 1 and callable(resolver):
+            if self.attacker.abilities_suppressed(ability):
+                return ActionResult(message=f"{self.attacker.name}'s ability is suppressed.\n")
+            for index, ally in enumerate(allies):
+                target_id = self._actor_id_for(ally)
+                original_defender = self.defender
+                self.defender = ally
+                try:
+                    with self._target_resolution_context(
+                        None, TargetScope.ALL_ENEMIES, group.target_ids
+                    ):
+                        raw = ability.cast(self.attacker, target=ally, _skip_cost=index > 0)
+                finally:
+                    self.defender = original_defender
+                if isinstance(raw, CombatResult):
+                    portion = deepcopy(raw)
+                else:
+                    portion = deepcopy(ability.result)
+                    portion.message = str(raw)
+                portion.actor_id = self.current_actor_id
+                portion.target_id = target_id
+                portion.target = ally
+                group.add(portion)
+                self._event_bus.emit(
+                    create_combat_event(
+                        EventType.ACTION_RESULT,
+                        actor=self.attacker,
+                        target=ally,
+                        result=portion,
+                        encounter_id=self.encounter.encounter_id,
+                        actor_id=self.current_actor_id,
+                        target_id=target_id,
+                        target_scope=TargetScope.ALL_ENEMIES.value,
+                        expanded_target_ids=list(group.target_ids),
+                    )
+                )
+            return ActionResult(message=group.message, combat_results=group)
         with self._target_resolution_context(None, TargetScope.ALL_ENEMIES, group.target_ids):
             result = self._execute_committed_action(intent.engine_action, intent.choice)
         raw_portion = getattr(self, "_last_combat_result", None)

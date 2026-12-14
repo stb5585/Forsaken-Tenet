@@ -985,7 +985,12 @@ def test_conjure_blade_uses_physical_resistance_and_retains_spell_cost(
     monkeypatch.setattr(user, "_emit_damage_event", lambda *args, **kwargs: emitted.append(kwargs))
     before_hp, before_mp = target.health.current, user.mana.current
     abilities.ConjureBlade().cast(user, target)
+    assert target.health.current == before_hp  # The helper resolves after the committed cast.
+    from src.core.classes import mage_mechanics
+
+    monkeypatch.setattr(mage_mechanics.random, "uniform", lambda *_: 1.0)
+    mage_mechanics.transient_companion_action(user, [target])
     assert before_hp - target.health.current == expected_damage  # Shared resistance cap stays 95%.
     assert user.mana.current == before_mp - 5
     assert emitted[0]["damage_type"] == "Physical"
-    assert emitted[0]["source"] == "spell"
+    assert emitted[0]["source"] == "companion"
