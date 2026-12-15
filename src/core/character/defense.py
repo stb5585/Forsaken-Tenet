@@ -285,12 +285,9 @@ class CharacterDefenseMixin:
                 float(defender.magic_effects["Mana Shield"].duration or 0) / 100.0,
             ),
         )
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            redirect_percent *= mage_mechanics.arcane_potency_multiplier(defender)
-        except Exception:
-            pass
+        redirect_percent *= mage_mechanics.arcane_potency_multiplier(defender)
         available_mana = max(0, int(defender.mana.current))
         if available_mana <= 0:
             self._emit_status_event(defender, "Mana Shield", applied=False, source="Mana Depleted")
@@ -460,18 +457,15 @@ class CharacterDefenseMixin:
             msg += stronghold_message
         except Exception:
             pass
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            damage, shelter_message = paladin.oath_shelter_damage_reduction(
-                defender,
-                self,
-                damage,
-            )
-            msg += shelter_message
-            msg += paladin.resolve_oath_judgment_counter(defender, self)
-        except Exception:
-            pass
+        damage, shelter_message = paladin.oath_shelter_damage_reduction(
+            defender,
+            self,
+            damage,
+        )
+        msg += shelter_message
+        msg += paladin.resolve_oath_judgment_counter(defender, self)
 
         barrier = int(getattr(defender, "restorative_barrier", 0) or 0)
         if barrier > 0 and damage > 0:
@@ -671,13 +665,10 @@ class CharacterDefenseMixin:
             hit = not fully_absorbed
 
         if hit and typ == "Magic":
-            try:
-                from src.core.classes import nature_totems
+            from src.core.classes import nature_totems
 
-                damage, ward_message = nature_totems.water_ward_absorb(self, damage)
-                message += ward_message
-            except Exception:
-                pass
+            damage, ward_message = nature_totems.water_ward_absorb(self, damage)
+            message += ward_message
 
         return (hit, message, damage)
 
@@ -701,19 +692,16 @@ class CharacterDefenseMixin:
             tuple: (hit: bool, message: str, final_damage: int)
         """
         if typ != "Physical" and damage > 0:
-            try:
-                from ..classes import ability_mechanics
+            from ..classes import ability_mechanics
 
-                if ability_mechanics.spend_nature_shield_orb(self):
-                    healing = max(1, int(damage * 0.5))
-                    self.health.current = min(self.health.max, self.health.current + healing)
-                    return (
-                        False,
-                        f"A Nature Shield orb intercepts the spell and heals {self.name} for {healing}.\n",
-                        0,
-                    )
-            except Exception:
-                pass
+            if ability_mechanics.spend_nature_shield_orb(self):
+                healing = max(1, int(damage * 0.5))
+                self.health.current = min(self.health.max, self.health.current + healing)
+                return (
+                    False,
+                    f"A Nature Shield orb intercepts the spell and heals {self.name} for {healing}.\n",
+                    0,
+                )
 
         if typ == "Holy" and damage > 0:
             try:
@@ -729,15 +717,12 @@ class CharacterDefenseMixin:
             resist = self.check_mod("resist", enemy=attacker, typ=typ)
         if typ == "Shadow" and getattr(attacker, "_piercing_bolt_cast", False):
             resist *= 0.5 if resist > 0 else 1.5
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            resist = min(
-                0.95,
-                resist + mage_mechanics.ice_resistance_bonus(self, typ),
-            )
-        except Exception:
-            pass
+        resist = min(
+            0.95,
+            resist + mage_mechanics.ice_resistance_bonus(self, typ),
+        )
 
         message = ""
         final_damage = int(damage * (1 - resist))
@@ -773,12 +758,9 @@ class CharacterDefenseMixin:
             message += frozen_message
         except Exception:
             pass
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            final_damage = int(final_damage * mage_mechanics.incoming_damage_multiplier(self))
-        except Exception:
-            pass
+        final_damage = int(final_damage * mage_mechanics.incoming_damage_multiplier(self))
 
         if resist > 0 and final_damage < damage:
             reduction = damage - final_damage
@@ -803,17 +785,14 @@ class CharacterDefenseMixin:
             message += landing_message
         except Exception:
             pass
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            final_damage, shelter_message = paladin.oath_shelter_damage_reduction(
-                self,
-                attacker,
-                final_damage,
-            )
-            message += shelter_message
-        except Exception:
-            pass
+        final_damage, shelter_message = paladin.oath_shelter_damage_reduction(
+            self,
+            attacker,
+            final_damage,
+        )
+        message += shelter_message
 
         final_damage, temporary_health_message = self._apply_temporary_health(
             self,

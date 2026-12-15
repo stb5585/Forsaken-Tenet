@@ -66,13 +66,9 @@ class DataDrivenMagicMissileSpell(Spell):
         highest_crit = 1
 
         # ── 1. Mana cost (free with Wizard Power Up) ────────────────
-        effective_cost = self.cost
-        try:
-            from src.core.classes import mage_mechanics
+        from ...classes import mage_mechanics
 
-            effective_cost = mage_mechanics.spell_mana_cost(caster, self)
-        except Exception:
-            pass
+        effective_cost = mage_mechanics.spell_mana_cost(caster, self)
         result.extra["cost"] = effective_cost
         if self.name == "Photon Sphere":
             try:
@@ -94,14 +90,9 @@ class DataDrivenMagicMissileSpell(Spell):
             return result.message
 
         spell_mod = caster.check_mod("magic", enemy=target)
-        fire_inside_bonus = 0.0
-        try:
-            from src.core.classes import mage_mechanics
 
-            fire_inside_bonus = mage_mechanics.fire_inside_critical_bonus(caster)
-            mage_mechanics.consume_fire_inside(caster)
-        except Exception:
-            pass
+        fire_inside_bonus = mage_mechanics.fire_inside_critical_bonus(caster)
+        mage_mechanics.consume_fire_inside(caster)
         hits: list[bool] = []
 
         # ── 3. Per-missile loop ─────────────────────────────────────
@@ -131,7 +122,6 @@ class DataDrivenMagicMissileSpell(Spell):
                     crit = 2
                 if fire_inside_bonus and random.random() < fire_inside_bonus:
                     crit = 2
-                fire_inside_bonus = 0.0
 
                 # Duplicates (Mirror Image) interception
                 if hits[i] and target.magic_effects["Duplicates"].active:
@@ -144,28 +134,21 @@ class DataDrivenMagicMissileSpell(Spell):
 
                 if hits[i]:
                     crit_per = random.uniform(1, crit)
-                    try:
-                        from src.core.classes import mage_mechanics
 
-                        crit_per = mage_mechanics.arcane_critical_multiplier(
-                            caster,
-                            crit_per,
-                            self,
-                        )
-                    except Exception:
-                        pass
+                    crit_per = mage_mechanics.arcane_critical_multiplier(
+                        caster,
+                        crit_per,
+                        self,
+                    )
                     damage = int(self.dmg_mod * spell_mod * crit_per)
-                    try:
-                        from src.core.classes import mage_mechanics, wizard
+                    from ...classes import wizard
 
-                        damage = int(damage * mage_mechanics.spell_potency_multiplier(caster, self))
-                        damage = int(
-                            damage * mage_mechanics.spell_damage_multiplier(caster, self, target)
-                        )
-                        school = mage_mechanics.school_from_ability(self)
-                        damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
-                    except Exception:
-                        pass
+                    damage = int(damage * mage_mechanics.spell_potency_multiplier(caster, self))
+                    damage = int(
+                        damage * mage_mechanics.spell_damage_multiplier(caster, self, target)
+                    )
+                    school = mage_mechanics.school_from_ability(self)
+                    damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
 
                     # Mana Shield
                     if target.magic_effects["Mana Shield"].active:
@@ -237,16 +220,12 @@ class DataDrivenMagicMissileSpell(Spell):
                         and target.is_alive()
                         and random.random() < 0.05
                     ):
-                        try:
-                            from src.core.classes import mage_mechanics
 
-                            if mage_mechanics.has_skill(caster, "Spaghettification"):
-                                target.health.current = 0
-                                cast_message += (
-                                    f"Spaghettification erases {target.name} from existence.\n"
-                                )
-                        except Exception:
-                            pass
+                        if mage_mechanics.has_skill(caster, "Spaghettification"):
+                            target.health.current = 0
+                            cast_message += (
+                                f"Spaghettification erases {target.name} from existence.\n"
+                            )
                     if damage > 0:
                         damage_instances.append(int(damage))
                         highest_crit = max(highest_crit, crit)

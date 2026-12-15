@@ -109,6 +109,54 @@ Report questions to answer before changing balance values:
 Numeric tuning remains out of scope until the reports above are generated,
 saved, and reviewed against actual playtest findings.
 
+## Combat Mechanic Failure Boundaries
+
+The 2.2.3 reliability slice (December 15) removes 41 broad exception fallbacks from
+selected combat rules and their callers. An unexpected rule failure must reach
+the calling resolver with its original exception, rather than report an ordinary
+hit, an unmodified damage value, missing talent, or absent reaction.
+
+| Selected path | Failure behavior now enforced |
+| --- | --- |
+| Mana Shield, Water Totem absorption and Nature Shield orbs | Scaling, absorption and orb-spend failures propagate; Water Totem healing-event failures also propagate. |
+| Mage weapon enhancements | Terra Firma scaling, Wind Currents accuracy, Fire Inside crit/consumption and Electrified retaliation do not silently disappear. |
+| YAML spells and missiles | Mana-cost calculation, Fire Inside, potency/output/affinity and critical scaling failures propagate through the cast, including nested talent and Threaded Cast hooks. |
+| Python Mage spells | Mana Rupture potency/follow-up, Prismatic Cataclysm observation/convergence and Polymorph duration-scaling failures propagate. |
+| Mage cast hooks | Demonologist cast processing and progression talent lookups do not substitute a no-effect result when broken. |
+| Oath's Judgment / Retribution Shelter | Counter execution and reflected-damage event failures propagate through weapon/spell reduction callers; they cannot consume a reaction and then silently return no counter or unreduced damage. |
+| Status and healing | Silent Lucidity eligibility, racial/Lycan healing, purge immunity, stun contests and stun-event emission do not hide implementation or invalid-state errors. |
+
+Existing eligibility guards remain normal behavior: an absent talent, inactive
+shield, absent/expired Oath effect, missing weapon, resisted Polymorph or missing
+target still uses its authored neutral/rejection result. A character without a
+progression tree is not an error merely because the shared talent hook runs.
+No success probabilities, multipliers, costs, event ordering, resource spending,
+reaction limits, targeting rules or status timing change in the healthy path.
+
+This is a bounded rule-hardening slice, not a transaction or recovery layer.
+A late error can follow HP, MP or reaction-state changes already made by the
+resolver. It must unwind to the caller instead of continuing combat as if that
+result succeeded; this slice does not add rollback, automatic retry, or error
+recovery. Preserve existing reaction-scope cleanup when an exception unwinds.
+
+Optional event subscribers retain their existing logged, bounded
+`EventDispatchFailure` diagnostics in `events/event_bus.py`; this does not
+change that separate observer boundary. Broad catches in other class-kit,
+item, economy and presentation paths remain separate audit work. In particular,
+this pass does not claim that every combat hook has been migrated.
+
+Regression coverage in `tests/core/test_combat_mechanic_failures.py` injects
+both runtime and missing-contract errors at actual damage, cast, status and
+counter entry points, and checks malformed purge state and neutral unlearned
+mechanics. Existing Mage, nature, Paladin and status tests preserve authored
+successful behavior. Validate with:
+
+```bash
+./.venv/bin/python -m pytest tests/core/test_combat_mechanic_failures.py -q --tb=short
+./.venv/bin/python -m pytest tests/core tests/integration tests/test_data_driven_abilities.py tests/test_balance_tuning.py -q --tb=short
+./.venv/bin/python -m ruff check src
+```
+
 ## Enemy Ability Prerequisites
 
 Enemy priority, legacy, and fallback candidate pools share deterministic

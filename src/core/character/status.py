@@ -90,12 +90,9 @@ class CharacterStatusMixin:
             self._distracted_turns = distracted - 1
             return False, f"{self.name} is distracted and cannot act."
         if self.status_effects["Sleep"].active:
-            try:
-                from ..classes import astromancer
+            from ..classes import astromancer
 
-                if not astromancer.silent_lucidity_active(self):
-                    return False, f"{self.name} is asleep and cannot act."
-            except Exception:
+            if not astromancer.silent_lucidity_active(self):
                 return False, f"{self.name} is asleep and cannot act."
         polymorph = self.status_effects.get("Polymorph")
         if polymorph is not None and polymorph.active:
@@ -125,20 +122,14 @@ class CharacterStatusMixin:
         if self.status_effects.get("Poison") and self.status_effects["Poison"].active:
             mult *= POISON_HEALING_MULTIPLIER
         # Racial traits (7 sins / 7 virtues)
-        try:
-            race_name = getattr(getattr(self, "race", None), "name", None)
-            if race_name == "Elf":
-                mult *= ELF_HEALING_RECEIVED_MULTIPLIER
-            elif race_name == "Half Elf":
-                mult *= HALF_ELF_HEALING_RECEIVED_MULTIPLIER
-        except Exception:
-            pass
-        try:
-            from ..classes import lycan
+        race_name = getattr(getattr(self, "race", None), "name", None)
+        if race_name == "Elf":
+            mult *= ELF_HEALING_RECEIVED_MULTIPLIER
+        elif race_name == "Half Elf":
+            mult *= HALF_ELF_HEALING_RECEIVED_MULTIPLIER
+        from ..classes import lycan
 
-            mult *= lycan.healing_multiplier(self)
-        except Exception:
-            pass
+        mult *= lycan.healing_multiplier(self)
         return mult
 
     # ── Economy helpers shared by presentation and headless tools ─────
@@ -193,12 +184,9 @@ class CharacterStatusMixin:
         stun.duration = max(int(duration), stun.duration)
         stun.extra = 0
 
-        try:
-            (applier or self)._emit_status_event(
-                self, "Stun", applied=True, duration=stun.duration, source=source
-            )
-        except Exception:
-            pass
+        (applier or self)._emit_status_event(
+            self, "Stun", applied=True, duration=stun.duration, source=source
+        )
         return True
 
     def has_status_protection(self, status_name: str) -> bool:
@@ -210,13 +198,10 @@ class CharacterStatusMixin:
             return True
         if "Status-All" in getattr(self, "status_immunity", []):
             return True
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            if int(promotion_kits.combat_state(self).get("purge_immunity_turns", 0) or 0):
-                return True
-        except Exception:
-            pass
+        if int(promotion_kits.combat_state(self).get("purge_immunity_turns", 0) or 0):
+            return True
         if self.magic_effects.get("Tree of Life") and self.magic_effects["Tree of Life"].active:
             return True
         if (
@@ -261,11 +246,8 @@ class CharacterStatusMixin:
         mult = max(STUN_LEVEL_DIFF_MULT_MIN, min(STUN_LEVEL_DIFF_MULT_MAX, mult))
         adj_attacker = int(attacker_roll * mult)
         # Racial status-resist tuning: Humans are slightly more susceptible to control.
-        try:
-            if getattr(getattr(self, "race", None), "name", None) == "Human":
-                defender_roll = int(defender_roll * HUMAN_STATUS_RESIST_MULTIPLIER)
-        except Exception:
-            pass
+        if getattr(getattr(self, "race", None), "name", None) == "Human":
+            defender_roll = int(defender_roll * HUMAN_STATUS_RESIST_MULTIPLIER)
         return adj_attacker > defender_roll
 
     def effect_handler(self, effect: str) -> EffectMap:

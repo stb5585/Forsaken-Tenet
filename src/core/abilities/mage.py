@@ -298,12 +298,9 @@ class ManaRupture(Spell):
         if not hit:
             result.message = message + f"Mana Rupture misses {target.name}.\n"
             return result
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            damage = int(damage * mage_mechanics.spell_potency_multiplier(user, self))
-        except Exception:
-            pass
+        damage = int(damage * mage_mechanics.spell_potency_multiplier(user, self))
         damage = max(0, damage)
         target.health.current -= damage
         user._emit_damage_event(
@@ -320,16 +317,13 @@ class ManaRupture(Spell):
         result.message = (
             message + f"{user.name} ruptures {target.name}'s mana for {damage} damage.\n"
         )
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            result.message += mage_mechanics.resolve_mana_rupture(
-                user,
-                target,
-                battle_engine=battle_engine,
-            )
-        except Exception:
-            pass
+        result.message += mage_mechanics.resolve_mana_rupture(
+            user,
+            target,
+            battle_engine=battle_engine,
+        )
         return result
 
 
@@ -361,21 +355,14 @@ class PrismaticCataclysm(Spell):
         if not kwargs.get("_skip_cost", False):
             caster.mana.current -= self.cost
         message = ""
-        try:
-            from ..classes import wizard
+        from ..classes import wizard
 
-            message += wizard.observe_elemental_ultimate(target, caster)
-        except Exception:
-            pass
+        message += wizard.observe_elemental_ultimate(target, caster)
         total_damage = 0
         instances: list[int] = []
-        converging = False
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            converging = mage_mechanics.has_skill(caster, "Elemental Convergence")
-        except Exception:
-            pass
+        converging = mage_mechanics.has_skill(caster, "Elemental Convergence")
         for index, element in enumerate(self.ELEMENTS):
             portion, damage = _simple_spell_damage(
                 caster,
@@ -633,12 +620,9 @@ class Polymorph(Spell):
         if is_boss_enemy(target) and random.random() >= self.BOSS_SUCCESS_CHANCE:
             return f"{target.name} resists the polymorph.\n"
         duration = 2
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            duration = max(1, int(duration * mage_mechanics.spell_potency_multiplier(user, self)))
-        except Exception:
-            pass
+        duration = max(1, int(duration * mage_mechanics.spell_potency_multiplier(user, self)))
         effect = target.status_effects["Polymorph"]
         effect.active = True
         effect.duration = max(effect.duration, duration)

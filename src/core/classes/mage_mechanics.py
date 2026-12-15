@@ -45,12 +45,9 @@ def has_skill(character: Any, name: str) -> bool:
 
 def has_talent(character: Any, key: str) -> bool:
     """Return whether a named progression talent is owned."""
-    try:
-        from ..progression import has_talent as progression_has_talent
+    from ..progression import has_talent as progression_has_talent
 
-        return progression_has_talent(character, key)
-    except Exception:
-        return False
+    return progression_has_talent(character, key)
 
 
 def enhance_blade_bonus(character: Any) -> int:
@@ -146,12 +143,9 @@ def spell_damage_multiplier(
 ) -> float:
     """Return authored Mage-talent damage scaling for a spell."""
     multiplier = 1.0
-    try:
-        from . import astromancer
+    from . import astromancer
 
-        multiplier *= 1.0 + astromancer.threaded_bonus(character, "output")
-    except Exception:
-        pass
+    multiplier *= 1.0 + astromancer.threaded_bonus(character, "output")
     if str(getattr(ability, "name", "")).startswith("Shadow Bolt") and has_talent(
         character, "mage.forbidden-studies"
     ):
@@ -258,17 +252,14 @@ def arcane_critical_multiplier(
     ability: Any | None = None,
 ) -> float:
     """Increase only Magic Missile projectile critical bonus damage by 20%."""
-    try:
-        from ..progression import has_talent
+    from ..progression import has_talent
 
-        if (
-            multiplier > 1
-            and _is_magic_missile(ability)
-            and has_talent(character, "mage.arcane-fundamentals")
-        ):
-            return 1 + ((multiplier - 1) * 1.20)
-    except Exception:
-        pass
+    if (
+        multiplier > 1
+        and _is_magic_missile(ability)
+        and has_talent(character, "mage.arcane-fundamentals")
+    ):
+        return 1 + ((multiplier - 1) * 1.20)
     return multiplier
 
 
@@ -329,12 +320,9 @@ def process_cast(
     from . import promotion_kits
 
     message = promotion_kits.record_spell_signature(character, ability)
-    try:
-        from . import demonologist
+    from . import demonologist
 
-        message += demonologist.process_spell_cast(character, ability, target, rng=rng)
-    except Exception:
-        pass
+    message += demonologist.process_spell_cast(character, ability, target, rng=rng)
     school = school_from_ability(ability)
     message += _apply_sorcerer_modifier(character, ability, target, school, rng=rng)
     message += _apply_wizard_modifier(character, ability, target, school, rng=rng)

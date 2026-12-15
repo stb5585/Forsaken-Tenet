@@ -1494,31 +1494,28 @@ def resolve_oath_judgment_counter(
     attacker: Any,
 ) -> str:
     """Resolve and consume the Retribution form of Oath's Judgment."""
-    try:
-        from . import promotion_kits
+    from . import promotion_kits
 
-        state = promotion_kits.combat_state(defender)
-        counter = state.get("oath_judgment_counter")
-        if not isinstance(counter, dict) or int(counter.get("turns", 0) or 0) <= 0:
-            return ""
-        from ..combat.reactions import execute_reaction
-
-        def resolve() -> str:
-            state["oath_judgment_counter"] = None
-            if weapon_missing(defender):
-                return "Oath's Judgment cannot answer while its user is disarmed.\n"
-            message, _hit, _crit = defender.weapon_damage(
-                attacker,
-                dmg_mod=float(counter.get("damage_mod", 0.25) or 0.25),
-                use_offhand=False,
-                attack_slots=("Weapon",),
-                damage_type_override="Holy",
-            )
-            return "Oath's Judgment answers with a Holy counter.\n" + message
-
-        return execute_reaction("oaths_judgment", defender, resolve) or ""
-    except Exception:
+    state = promotion_kits.combat_state(defender)
+    counter = state.get("oath_judgment_counter")
+    if not isinstance(counter, dict) or int(counter.get("turns", 0) or 0) <= 0:
         return ""
+    from ..combat.reactions import execute_reaction
+
+    def resolve() -> str:
+        state["oath_judgment_counter"] = None
+        if weapon_missing(defender):
+            return "Oath's Judgment cannot answer while its user is disarmed.\n"
+        message, _hit, _crit = defender.weapon_damage(
+            attacker,
+            dmg_mod=float(counter.get("damage_mod", 0.25) or 0.25),
+            use_offhand=False,
+            attack_slots=("Weapon",),
+            damage_type_override="Holy",
+        )
+        return "Oath's Judgment answers with a Holy counter.\n" + message
+
+    return execute_reaction("oaths_judgment", defender, resolve) or ""
 
 
 def oath_shelter_damage_reduction(
@@ -1529,38 +1526,32 @@ def oath_shelter_damage_reduction(
     """Consume Retribution Shelter and return prevented damage as Holy."""
     if damage <= 0:
         return damage, ""
-    try:
-        from . import promotion_kits
+    from . import promotion_kits
 
-        state = promotion_kits.combat_state(defender)
-        shelter = state.get("oath_retribution_shelter")
-        if not isinstance(shelter, dict) or int(shelter.get("turns", 0) or 0) <= 0:
-            return damage, ""
-        state["oath_retribution_shelter"] = None
-        prevented = max(
-            1,
-            int(damage * float(shelter.get("reduction", 0.08) or 0.08)),
-        )
-        prevented = min(damage, prevented)
-        attacker.health.current = max(0, attacker.health.current - prevented)
-        try:
-            defender._emit_damage_event(
-                attacker,
-                prevented,
-                damage_type="Holy",
-                source="Oath's Shelter",
-            )
-        except Exception:
-            pass
-        return (
-            damage - prevented,
-            (
-                f"Oath's Shelter prevents {prevented} damage and returns it "
-                f"to {attacker.name} as Holy damage.\n"
-            ),
-        )
-    except Exception:
+    state = promotion_kits.combat_state(defender)
+    shelter = state.get("oath_retribution_shelter")
+    if not isinstance(shelter, dict) or int(shelter.get("turns", 0) or 0) <= 0:
         return damage, ""
+    state["oath_retribution_shelter"] = None
+    prevented = max(
+        1,
+        int(damage * float(shelter.get("reduction", 0.08) or 0.08)),
+    )
+    prevented = min(damage, prevented)
+    attacker.health.current = max(0, attacker.health.current - prevented)
+    defender._emit_damage_event(
+        attacker,
+        prevented,
+        damage_type="Holy",
+        source="Oath's Shelter",
+    )
+    return (
+        damage - prevented,
+        (
+            f"Oath's Shelter prevents {prevented} damage and returns it "
+            f"to {attacker.name} as Holy damage.\n"
+        ),
+    )
 
 
 def mercy_lethal_message(character: Any, incoming_damage: int) -> str:

@@ -85,4 +85,4 @@ regression passed separately, and all three development-tool tests passed:
 309 distinct focused tests in total. Source-wide Ruff, changed-file Black/isort,
 the existing 22-file strict mypy baseline, and whitespace checks also passed.
 Manual display/input checks remain in the
-[current playtest queue](../playtest/CURRENT.md#unreleased-dungeon-rendering-follow-up).
+[current playtest queue](../playtest/CURRENT.md#version-223-dungeon-rendering-follow-up).

@@ -4,10 +4,12 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.2** (December 14, 2026); saves retain schema 2.
-The release adds enemy ability prerequisite checks and records their localized
-balance impact. See [balance tooling](BALANCE_TOOLING.md) for reusable evidence
-capture and comparison commands. Owner documents define the current behavior.
+Current package baseline: **2.2.3** (December 15, 2026); saves retain schema 2.
+The release reduces dungeon/combat scenery work and makes failures in selected
+combat mechanics observable. The [combat failure boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries)
+and [rendering evidence](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+record scope, measured results and validation limits. Earlier enemy AI balance
+findings remain available in the combat owner document.
 
 ## Start Here
 

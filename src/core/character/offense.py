@@ -316,19 +316,13 @@ class CharacterOffenseMixin:
             hit_mod += ability_mechanics.duelist_accuracy_bonus(self)
             hit_mod += paladin.sword_and_board_accuracy_bonus(self)
             hit_mod += warrior.commitment_accuracy_bonus(self)
-            try:
-                from ..classes import mage_mechanics
+            from ..classes import mage_mechanics
 
-                hit_mod += mage_mechanics.melee_accuracy_bonus(self)
-            except Exception:
-                pass
+            hit_mod += mage_mechanics.melee_accuracy_bonus(self)
         elif typ == "magic":
-            try:
-                from ..classes import astromancer
+            from ..classes import astromancer
 
-                hit_mod += astromancer.threaded_bonus(self, "accuracy")
-            except Exception:
-                pass
+            hit_mod += astromancer.threaded_bonus(self, "accuracy")
             hit_mod += max(0.0, float(getattr(self, "_totem_surge_reliability", 0.0) or 0.0))
         return max(0, hit_mod)
 
@@ -374,12 +368,9 @@ class CharacterOffenseMixin:
                 0.0,
                 float(getattr(attacker, "_totem_surge_reliability", 0.0) or 0.0),
             )
-            try:
-                from ..classes import astromancer
+            from ..classes import astromancer
 
-                chance -= astromancer.threaded_bonus(attacker, "accuracy")
-            except Exception:
-                pass
+            chance -= astromancer.threaded_bonus(attacker, "accuracy")
         # Footpad-line passive: scale *weapon* dodge slightly with DEX so "glass cannon"
         # races/classes have a defensive path that doesn't require changing race resistances.
         # We intentionally do not apply this to spell-avoidance, which is governed by WIS/CHA.
@@ -466,12 +457,9 @@ class CharacterOffenseMixin:
         berserk = self.status_effects.get("Berserk")
         if berserk is not None and berserk.active and int(getattr(berserk, "extra", 0) or 0) == 1:
             crit_chance += 0.15
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            crit_chance += mage_mechanics.fire_inside_critical_bonus(self)
-        except Exception:
-            pass
+        crit_chance += mage_mechanics.fire_inside_critical_bonus(self)
         try:
             from ..classes import paladin
 
@@ -762,17 +750,12 @@ class CharacterOffenseMixin:
                     weapon_dam_str += self._build_damage_message(
                         defender, damage, typ, crits[i], att
                     )
-                    try:
-                        from ..classes import mage_mechanics
+                    from ..classes import mage_mechanics
 
-                        if not electrified_triggered:
-                            retaliation = mage_mechanics.electrified_retaliation(
-                                self, defender, damage
-                            )
-                            weapon_dam_str += retaliation
-                            electrified_triggered = bool(retaliation)
-                    except Exception:
-                        pass
+                    if not electrified_triggered:
+                        retaliation = mage_mechanics.electrified_retaliation(self, defender, damage)
+                        weapon_dam_str += retaliation
+                        electrified_triggered = bool(retaliation)
                     riposte = getattr(defender, "_riposte_line", None)
                     if (
                         isinstance(riposte, dict)
@@ -910,14 +893,11 @@ class CharacterOffenseMixin:
                 self._shadow_evasion_turns = 2
         conversion_bonus = pathfinder.consume_conversion(self)
 
-        try:
-            from ..classes import mage_mechanics
+        from ..classes import mage_mechanics
 
-            dmg_mod *= mage_mechanics.melee_damage_multiplier(self)
-            fire_inside_active = random.random() < mage_mechanics.fire_inside_critical_bonus(self)
-            mage_mechanics.consume_fire_inside(self)
-        except Exception:
-            fire_inside_active = False
+        dmg_mod *= mage_mechanics.melee_damage_multiplier(self)
+        fire_inside_active = random.random() < mage_mechanics.fire_inside_critical_bonus(self)
+        mage_mechanics.consume_fire_inside(self)
         self._last_attack_parried = False
         self._last_weapon_primary_damage = 0
         self._last_weapon_primary_damage_instances = []

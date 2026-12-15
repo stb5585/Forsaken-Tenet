@@ -256,6 +256,12 @@ gates. `CLASS_RING_SYSTEM.md` owns Class Ring activation,
 `PROMOTION_ABILITY_RULES.md` owns promotion ability retention, and
 `COMBAT_BALANCE_DESIGN_GATES.md` owns combat semantics and balance-report gates.
 
+Shared Mage, Nature Shield and Oath hook error behavior follows the selected
+[combat failure boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
+Unexpected rule errors must not be mistaken for a missing talent or an unused
+reaction. Normal absent/expired effects and eligibility rejections keep their
+authored results; this reliability contract does not change tuning thresholds.
+
 The V1 promotion kit pass and authored tree completion are implemented.
 UI/log readability remains a parallel evidence task. Future tuning may deepen
 existing mechanics but may not silently introduce the broader deferred
