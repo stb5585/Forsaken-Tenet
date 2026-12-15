@@ -1,0 +1,31 @@
+{
+  "baseline_commit": "ab5f59b0b0367f242ada20bd44a87e374719389a",
+  "branch": "fix/enemy-ai-action-prerequisites",
+  "python": "/home/tom/Projects/Dungeon-Crawl/.venv/bin/python",
+  "seed": 1337,
+  "screen_iterations": 8,
+  "confirmation_iterations": 200,
+  "race": "Human",
+  "baseline_root": "/tmp/dungeon-ai-balance/baseline",
+  "working_root": "/home/tom/Projects/Dungeon-Crawl",
+  "files": {
+    "src/core/enemies/base.py": {
+      "before": "df4cee091d5f9e1f87393774fdf2231e397863e36bf47ee2d9fb646bb1d1aeba",
+      "after": "2b9529f423a0f066a9762bedd9b64c13ed1104e52ea20bc3a4fe26795d674c06"
+    },
+    "src/core/effects/special.py": {
+      "before": "2237c6abac9ea0d711697deb92375c42dfc9a7f92ebad8c0adfdebd68712e908",
+      "after": "cd28541e8fba85caeb789581505be7ffea33f7818910cd43476ce8f713cfbcb7"
+    }
+  },
+  "measurement_notes": [
+    "All runs use the same Human reference builds, seed ranges, and stock suite player policy; no gameplay numbers were changed.",
+    "Both the context-local RNG and legacy stdlib effect RNG are seeded per battle; PYTHONHASHSEED=0.",
+    "The stock CombatStats.total_damage_taken is always zero; avg_damage_taken instead counts emitted DAMAGE_DEALT and damaging STATUS_TICK events targeting the player. Direct HP changes without events are not included.",
+    "The stock consumables_used counter compares legacy action names to canonical action IDs; consumption fields are retained for transparency but are not used to draw conclusions.",
+    "Only the known RuntimeError: Actor cycle has no valid actors. is isolated per battle; failed seeds are recorded and excluded from paired win-rate comparisons.",
+    "The 200-opportunity simulator cap and automatic reference builds limit extrapolation to real play and campaign pacing.",
+    "The documented 10/20/30 tier grid contains debug-built promotions below runtime unlock levels 30/60; it is a regression probe, not a directly playable campaign matrix. Separate reachable-level follow-ups qualify promoted outliers.",
+    "The stock suite uses stale second-promotion race lists. Missing Human Demonologist and Shadowcaster cases are measured separately using runtime-equivalent first-promotion-only race gating."
+  ]
+}

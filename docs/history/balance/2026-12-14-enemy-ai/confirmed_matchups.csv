@@ -1,0 +1,15 @@
+profile_type,level,class_name,enemy,n,before_win_pct,after_win_pct,delta_win_pp,before_turns,after_turns,new_losses,new_wins,mcnemar_exact_p
+at_or_above_promotion_level,10,Footpad,Wayward Priest,100,79.0,39.0,-40.0,19.68,21.04,45,5,4.209852022540872e-09
+debug_below_promotion_level,20,Diviner,Mimic,60,35.0,11.666666666666666,-23.333333333333332,64.11666666666666,62.63333333333333,14,0,0.0001220703125
+at_or_above_promotion_level,10,Pathfinder,Mimic,100,12.0,2.0,-10.0,61.36,47.95,11,1,0.00634765625
+debug_below_promotion_level,30,Arcane Trickster,Night Hag,200,84.0,74.0,-10.0,28.83,30.61,29,9,0.0016580525261815637
+at_or_above_promotion_level,10,Mage,Mimic,200,32.5,26.5,-6.0,20.725,19.45,14,2,0.004180908203125
+at_or_above_promotion_level,10,Footpad,Mimic,200,61.0,58.5,-2.5,18.055,16.99,5,0,0.0625
+at_or_above_promotion_level,20,Footpad,Night Hag,30,100.0,100.0,0.0,7.433333333333334,7.9,0,0,1.0
+at_or_above_promotion_level,20,Healer,Night Hag,30,50.0,50.0,0.0,27.633333333333333,24.066666666666666,5,5,1.0
+at_or_above_promotion_level,20,Mage,Night Hag,30,56.666666666666664,53.333333333333336,-3.3333333333333335,17.7,16.2,3,2,1.0
+at_or_above_promotion_level,20,Pathfinder,Night Hag,100,88.0,80.0,-8.0,14.6,14.99,8,0,0.0078125
+at_or_above_promotion_level,20,Warrior,Night Hag,30,70.0,63.333333333333336,-6.666666666666667,13.9,15.4,4,2,0.6875
+at_or_above_promotion_level,20,Warrior,War Turtle,100,91.0,66.0,-25.0,44.67,47.73,25,0,5.960464477539063e-08
+at_or_above_promotion_level,30,Diviner,Mimic,100,2.0,4.0,2.0,56.99,49.86,0,2,0.5
+at_or_above_promotion_level,60,Arcane Trickster,Night Hag,100,100.0,100.0,0.0,8.73,9.75,0,0,1.0

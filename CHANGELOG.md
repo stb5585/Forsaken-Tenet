@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-14
+
+- Prevented enemy priority, legacy, and fallback selection from wasting actions
+  on abilities with unmet prerequisites or no useful effect; retained committed
+  charges, damaging secondary actions, and existing numeric balance constants.
+- Shared Destroy Metal item eligibility between execution and enemy selection.
+- Recorded seeded before/after evidence and existing tuning requirements;
+  Wayward Priest and War Turtle have substantial localized difficulty increases
+  requiring focused manual review and a separate tuning decision.
+- Preserved reusable seeded balance capture and paired-report comparison tools,
+  including explicit failed-seed reporting and passive damage diagnostics.
+- Bumped the package to 2.2.2; save schema remains 2.
+
 ## [2.2.1] - 2026-12-14
 
 - Made learned progression nodes bright white, retaining gold available nodes

@@ -316,6 +316,7 @@ def test_priority_if_targets_positive_effects_for_dispel(monkeypatch):
     assert (action, ability) == ("Attack", None)
 
     target.stat_effects["Attack"].active = True
+    target.stat_effects["Attack"].extra = 3
     action, ability = enemy.options(target, [], None)
     assert (action, ability) == ("Cast Spell", "Dispel")
 

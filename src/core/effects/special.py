@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..items.base import Item
 from .base import Effect
 
 if TYPE_CHECKING:
@@ -560,6 +561,10 @@ class DestroyMetalEffect(Effect):
         super().__init__()
         self.metal_subtypes = metal_subtypes or self.METAL_SUBTYPES_DEFAULT
 
+    def can_destroy(self, item: Item) -> bool:
+        """Return whether this item is eligible for metal destruction."""
+        return item.subtyp in self.metal_subtypes and not item.ultimate and item.rarity > 0
+
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         import random as _rng
 
@@ -569,16 +574,15 @@ class DestroyMetalEffect(Effect):
 
         from src.core.items import remove_equipment
 
-        metal_items = self.metal_subtypes
         destroy_list: list = []
         destroy_loc = "inv"
-        for item in [target.inventory[x][0] for x in target.inventory]:
-            if item.subtyp in metal_items and not item.ultimate and item.rarity > 0:
+        for item in [entries[0] for entries in target.inventory.values() if entries]:
+            if self.can_destroy(item):
                 destroy_list.append(item)
         if len(destroy_list) == 0:
             destroy_loc = "equip"
             for item in target.equipment.values():
-                if item.subtyp in metal_items and not item.ultimate and item.rarity > 0:
+                if self.can_destroy(item):
                     destroy_list.append(item)
         try:
             destroy_item = _rng.choice(destroy_list)
