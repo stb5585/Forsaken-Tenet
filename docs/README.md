@@ -79,6 +79,10 @@ capture and comparison commands. Owner documents define the current behavior.
 
 ## Architecture And Development References
 
+- [Dungeon rendering performance](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+  — measured scenery costs, viewport-clipping boundaries, and reproducible
+  profiling commands; excludes complete frame and input latency.
+
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — runtime boundaries, public APIs,
   combat/targeting flow, save policy, resource paths, and distribution.
 - [`MOBILE_PLATFORM_ROADMAP.md`](MOBILE_PLATFORM_ROADMAP.md) — active,

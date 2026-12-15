@@ -1224,7 +1224,9 @@ def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
     )
     manager.renderer = SimpleNamespace(
         trigger_damage_flash=lambda: manager.messages.append("flash"),
-        render_dungeon_view=lambda player_char, world_dict: manager.messages.append("render-view"),
+        render_dungeon_view=lambda player_char, world_dict, **kwargs: manager.messages.append(
+            ("render-view", kwargs)
+        ),
         render_message_area=lambda messages, **kwargs: manager.messages.append("render-messages"),
         render_damage_flash=lambda: manager.messages.append("render-flash"),
         damage_flash_active=False,
@@ -2914,7 +2916,9 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
     manager._render = original_render
 
     manager.renderer = SimpleNamespace(
-        render_dungeon_view=lambda player_char, world_dict: None,
+        render_dungeon_view=lambda player_char, world_dict, **kwargs: manager.messages.append(
+            ("render-view", kwargs)
+        ),
         render_message_area=lambda messages, **kwargs: manager.messages.append(
             "render-message-area"
         ),
@@ -2929,6 +2933,7 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
     manager.ui_dirty = True
     manager._render()
     assert manager._cached_view.get_size() == screen_size
+    assert ("render-view", {"clip_to_viewport": True}) in manager.messages
     assert manager._cached_frame == "screen-copy"
     assert manager.view_dirty is False and manager.ui_dirty is False
 

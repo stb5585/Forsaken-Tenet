@@ -684,6 +684,7 @@ def test_render_combat_frame_preserves_enemy_draw_before_overlay(monkeypatch):
     manager._render_combat_frame(player, enemy, ["Attack"], 0)
 
     assert dungeon_calls
+    assert dungeon_calls[0][1] == {"clip_to_viewport": True}
     assert [call[0] for call in manager.combat_view.render_calls] == ["enemy", "overlay"]
     assert manager.combat_view.render_calls[0][1] == (player, enemy)
     assert manager.combat_view.render_calls[1][2]["current_turn"] is None

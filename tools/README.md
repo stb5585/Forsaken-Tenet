@@ -100,3 +100,30 @@ Or adjust Python path:
 import sys
 sys.path.insert(0, '/path/to/the-forsaken-tenet')
 ```
+
+## Rendering Performance
+
+Run these module entry points from the project root with the repo virtual
+environment. Dummy SDL drivers allow repeatable headless comparisons:
+
+```bash
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.profile_dungeon_rendering --frames 100 --clip-to-viewport
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.profile_cold_frames --repeats 3
+```
+
+`profile_dungeon_rendering` reports JSON median, p95 and maximum scenery-draw
+times at an authored camera after explicit warmups. Set `--width`, `--height`,
+`--position X Y Z` and `--facing` to compare other views. Use
+`--clip-to-viewport` to match exploration and combat manager rendering; omit it
+for the full-surface control or an older baseline checkout. Optional
+`--profile /tmp/dungeon.prof` writes cProfile data; collect profiling separately
+from uninstrumented timing comparisons.
+
+`profile_cold_frames` measures first-use and repeat draws across dungeon entry,
+turns, door changes, combat art, shops and dialogue. Its scenery calls use the
+same viewport clipping as the managers. Neither tool measures display flip,
+streaming or input latency, and scenery-only results omit combat sprites and
+HUD work. They are evidence tools, not hardware-dependent CI performance gates.
+
+See the [rendering evidence](../docs/history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+for the baseline commit, retained data, limits and validation commands.

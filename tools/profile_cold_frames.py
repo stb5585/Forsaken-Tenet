@@ -99,7 +99,7 @@ def run_session(presenter, samples: TransitionSamples) -> None:
     renderer = samples.sample("dungeon setup", lambda: DungeonRenderer(presenter))
 
     def dungeon():
-        renderer.render_dungeon_view(player, world)
+        renderer.render_dungeon_view(player, world, clip_to_viewport=True)
 
     samples.sample("dungeon entrance draw", dungeon)
     samples.sample("entrance repeat", dungeon)

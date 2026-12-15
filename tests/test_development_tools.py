@@ -1,5 +1,7 @@
 """Regression coverage for standalone development tools."""
 
+import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -47,3 +49,37 @@ def test_ci_pins_dependencies_and_checks_stable_type_contracts():
         "src/core/save_system/manager.py",
     ):
         assert strict_target in workflow
+
+
+def test_dungeon_profile_reports_real_warm_samples():
+    """The headless tool measures actual scenery without imposing timing gates."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "tools.profile_dungeon_rendering",
+            "--width",
+            "160",
+            "--height",
+            "120",
+            "--frames",
+            "2",
+            "--warmup",
+            "1",
+            "--clip-to-viewport",
+        ],
+        cwd=PROJECT_ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy"),
+    )
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout.splitlines()[-1])
+    assert report["frames"] == 2
+    assert report["warmup"] == 1
+    assert report["clip_to_viewport"] is True
+    assert report["size"] == [160, 120]
+    assert report["tiles"] > 0
+    assert 0 <= report["median_ms"] <= report["p95_ms"] <= report["max_ms"]

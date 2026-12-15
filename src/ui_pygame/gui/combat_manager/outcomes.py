@@ -256,7 +256,9 @@ class CombatOutcomeMixin:
         # This is passed from dungeon_manager
         if self.dungeon_renderer and self.player_world_dict:
             try:
-                self.dungeon_renderer.render_dungeon_view(player_char, self.player_world_dict)
+                self.dungeon_renderer.render_dungeon_view(
+                    player_char, self.player_world_dict, clip_to_viewport=True
+                )
             except Exception:
                 # Fallback to black screen if dungeon rendering fails
                 self.screen.fill((0, 0, 0))

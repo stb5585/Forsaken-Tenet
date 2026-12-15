@@ -172,6 +172,7 @@ Start with [docs/README.md](docs/README.md). The most useful current docs are:
 ./.venv/bin/python tools/dev_tools.py events
 ./.venv/bin/python tools/dev_tools.py abilities --directory src/core/data/abilities
 ./.venv/bin/python tools/run_balance_suite.py --help
+./.venv/bin/python -m tools.profile_dungeon_rendering --help
 ```
 
 See [tools/README.md](tools/README.md) for more.

@@ -225,7 +225,7 @@ class RendererSpecialTileMixin:
                 opening_rect, tile, side, center_tile=center_tile
             )
             if clip_rect is not None:
-                self.screen.set_clip(clip_rect)
+                self.screen.set_clip(previous_clip.clip(clip_rect))
             self._render_jester_force_field(
                 render_rect,
                 darkness=self._get_layer_darkness(depth),
@@ -390,7 +390,7 @@ class RendererSpecialTileMixin:
         previous_clip = self.screen.get_clip()
         try:
             if clip_rect is not None:
-                self.screen.set_clip(clip_rect)
+                self.screen.set_clip(previous_clip.clip(clip_rect))
             self._render_special_tile(
                 tile,
                 render_rect,
@@ -402,16 +402,19 @@ class RendererSpecialTileMixin:
         finally:
             self.screen.set_clip(previous_clip)
 
-    def _precache_jester_force_field_bodies(self, world_dict, zones) -> None:
-        sealed_jester_tiles = [
-            tile
-            for tile in world_dict.values()
-            if map_tiles.jester_force_field_blocks_entry(tile, self.player_char)
-        ]
-        if not sealed_jester_tiles:
+    def _prepare_jester_force_field_bodies(self, world_dict, zones):
+        """Warm one field body per loading step, never during ordinary frames."""
+        sample_tile = next(
+            (
+                tile
+                for tile in world_dict.values()
+                if map_tiles.jester_force_field_blocks_entry(tile, self.player_char)
+            ),
+            None,
+        )
+        if sample_tile is None:
             return
 
-        sample_tile = sealed_jester_tiles[0]
         for depth, zone in zones.items():
             darkness = self._get_layer_darkness(depth)
             alpha = self._get_jester_force_field_alpha(darkness, depth)
@@ -419,6 +422,7 @@ class RendererSpecialTileMixin:
                 pygame.Rect(zone.back_wall_rect.to_int_tuple()),
                 alpha,
             )
+            yield
             for side in ("left", "right"):
                 opening_rect = self._get_side_opening_rect(zone, side)
                 render_rect = self._get_side_special_render_rect(
@@ -438,6 +442,7 @@ class RendererSpecialTileMixin:
                         max(1, round(render_rect.h)),
                     )
                 self._precache_jester_force_field_body_for_rect(render_rect, alpha)
+                yield
                 if zones.get(depth + 1) is None:
                     continue
                 surface_rect = self._get_side_special_render_rect(
@@ -457,6 +462,7 @@ class RendererSpecialTileMixin:
                         max(1, round(surface_rect.h)),
                     )
                 self._precache_jester_force_field_body_for_rect(surface_rect, alpha)
+                yield
 
     def _precache_jester_force_field_body_for_rect(self, rect: pygame.Rect, alpha: int) -> None:
         field_rect = self._get_jester_force_field_rect(rect)
