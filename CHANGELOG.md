@@ -2,11 +2,21 @@
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-15
+
+- Removed 41 silent catch-all fallbacks from selected shield, Mage enhancement,
+  Oath reaction, status and healing mechanics, including YAML/missile callers.
+  Unexpected errors now propagate instead of quietly disabling the rule;
+  normal eligibility guards, costs, timing and numeric balance are preserved.
+- Added failure-injection regressions for runtime/missing-contract errors,
+  invalid purge immunity, and neutral behavior without optional mechanics.
 - Reduced exploration redraw and combat-background work by clipping scenery
   hidden behind the opaque HUD while retaining live effects and caller clips.
 - Moved full-map Jester force-field prewarming out of frame rendering into
   incremental loading steps; visible fields retain lazy rendering fallback.
 - Added a reproducible warm scenery benchmark and headless before/after evidence.
+- Retained save schema 2; this release changes neither numeric combat balance nor
+  normal resource, event or turn ordering.
 
 ## [2.2.2] - 2026-12-14
 

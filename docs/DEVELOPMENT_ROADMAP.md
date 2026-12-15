@@ -9,9 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.2**; save schema remains **2**. The enemy AI prerequisite
-checks and balance evidence are recorded in
-[`CHANGELOG.md`](../CHANGELOG.md#222---2026-12-14). Quest offers use persisted
+Package baseline: **2.2.3**; save schema remains **2**. Selected combat failure
+boundaries and the dungeon rendering follow-up are recorded in
+[`CHANGELOG.md`](../CHANGELOG.md#223---2026-12-15). Quest offers use persisted
 access and story rules; shop opening levels remain unchanged. Current manual
 checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
 
@@ -39,6 +39,12 @@ exclude pixels hidden by the HUD, and force-field prewarming runs incrementally
 in loading preparation instead of scanning the world each frame. See
 [rendering evidence](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md) for the
 measured impact and remaining frame-cost limits.
+
+Combat reliability follow-up: selected Mage/status/shield and Oath reaction
+paths now propagate unexpected rule failures, including their YAML and missile
+callers. Normal eligibility checks and numeric balance are preserved. The exact
+scope and remaining audit boundary are recorded in
+[Combat Mechanic Failure Boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
 
 ## Planning States
 

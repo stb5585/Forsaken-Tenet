@@ -319,10 +319,7 @@ def water_ward_absorb(defender: Any, damage: int) -> tuple[int, str]:
     if absorbed <= 0:
         return damage, ""
     defender.health.current = min(defender.health.max, defender.health.current + absorbed)
-    try:
-        defender._emit_healing_event(absorbed, source="Water Totem")
-    except Exception:
-        pass
+    defender._emit_healing_event(absorbed, source="Water Totem")
     return damage - absorbed, (
         f"{defender.name}'s water totem absorbs {absorbed} spell damage "
         f"and restores {absorbed} health.\n"

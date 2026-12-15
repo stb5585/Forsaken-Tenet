@@ -66,6 +66,14 @@ carry status and resolution effects, and `BattleOutcome` carries final
 settlement. Events and the battle logger observe this flow without becoming the
 source of combat truth.
 
+Selected shield, Mage, Oath and status/healing hooks propagate unexpected rule
+exceptions instead of returning ordinary combat results. Neutral eligibility
+outcomes remain explicit guards. The exact migrated paths and remaining audit
+scope are in [Combat Mechanic Failure Boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
+This boundary adds no transaction rollback or automatic retry after partial
+HP/MP/reaction mutations. Optional event subscribers keep their separate logged,
+bounded dispatch-failure diagnostics.
+
 The next combat architecture phase is intentionally deferred. Large mutation
 methods such as weapon damage and status-effect resolution should be replaced
 incrementally by typed, ordered modifier pipelines operating on explicit

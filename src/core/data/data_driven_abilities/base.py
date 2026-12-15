@@ -136,13 +136,9 @@ class DataDrivenSpell(Spell):
         **kwargs: Any,
     ) -> CombatResult:
         result = self._reset_result(actor=caster, target=target)
-        effective_cost = self.cost
-        try:
-            from src.core.classes import mage_mechanics
+        from ...classes import mage_mechanics
 
-            effective_cost = mage_mechanics.spell_mana_cost(caster, self)
-        except Exception:
-            pass
+        effective_cost = mage_mechanics.spell_mana_cost(caster, self)
         result.extra["cost"] = effective_cost
         msg = ""
 
@@ -171,14 +167,9 @@ class DataDrivenSpell(Spell):
 
         # ── 4. Dodge / hit rolls ────────────────────────────────────
         spell_mod = caster.check_mod("magic", enemy=target)
-        fire_inside_bonus = 0.0
-        try:
-            from ...classes import mage_mechanics
 
-            fire_inside_bonus = mage_mechanics.fire_inside_critical_bonus(caster)
-            mage_mechanics.consume_fire_inside(caster)
-        except Exception:
-            pass
+        fire_inside_bonus = mage_mechanics.fire_inside_critical_bonus(caster)
+        mage_mechanics.consume_fire_inside(caster)
         contact = caster.resolve_contact(
             target,
             typ="magic",
@@ -208,17 +199,13 @@ class DataDrivenSpell(Spell):
         if fire_inside_bonus and random.random() < fire_inside_bonus:
             crit = 2
         crit_per = _floor_uniform(caster, random.uniform(1, crit), 1, crit)
-        try:
-            from ...classes import mage_mechanics
 
-            if mage_mechanics.school_from_ability(self) == "Arcane":
-                crit_per = mage_mechanics.arcane_critical_multiplier(
-                    caster,
-                    crit_per,
-                    self,
-                )
-        except Exception:
-            pass
+        if mage_mechanics.school_from_ability(self) == "Arcane":
+            crit_per = mage_mechanics.arcane_critical_multiplier(
+                caster,
+                crit_per,
+                self,
+            )
         result.crit = crit_per if crit > 1 else None
 
         # ── 6. Base damage ──────────────────────────────────────────
@@ -291,18 +278,13 @@ class DataDrivenSpell(Spell):
                     and getattr(target.status_effects.get("Fear"), "active", False)
                 ):
                     damage = int(damage * 1.25)
-                try:
-                    from src.core.classes import mage_mechanics, wizard
+                from ...classes import wizard
 
-                    damage = int(damage * mage_mechanics.spell_potency_multiplier(caster, self))
-                    damage = int(
-                        damage * mage_mechanics.spell_damage_multiplier(caster, self, target)
-                    )
-                    damage += mage_mechanics.consume_shadow_overheal_bonus(caster, self)
-                    school = mage_mechanics.school_from_ability(self)
-                    damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
-                except Exception:
-                    pass
+                damage = int(damage * mage_mechanics.spell_potency_multiplier(caster, self))
+                damage = int(damage * mage_mechanics.spell_damage_multiplier(caster, self, target))
+                damage += mage_mechanics.consume_shadow_overheal_bonus(caster, self)
+                school = mage_mechanics.school_from_ability(self)
+                damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
                 try:
                     from src.core.classes import class_rings
 

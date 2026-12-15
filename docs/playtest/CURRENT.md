@@ -172,7 +172,7 @@ The comprehensive readiness pass is complete when:
   alongside the [AI balance evidence](../COMBAT_BALANCE_DESIGN_GATES.md).
   Numeric tuning remains a separate decision.
 
-## Unreleased Dungeon Rendering Follow-Up
+## Version 2.2.3 Dungeon Rendering Follow-Up
 
 - Compare exploration movement/turning and combat in windowed and fullscreen
   modes, including resize and an odd window width. Look for a gap or seam at
@@ -188,3 +188,20 @@ The comprehensive readiness pass is complete when:
   The [headless rendering measurements](../history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
   exclude HUD, display presentation and input latency; verify real play before
   claiming an end-to-end frame-rate or responsiveness improvement.
+
+## Version 2.2.3 Combat Reliability Follow-Up
+
+- Check Mana Shield MP redirection/depletion, Water Totem absorption/healing,
+  and Nature Shield orb consumption against ordinary physical and spell damage.
+- Exercise Fire Inside, Wind Currents and Electrified, plus Mana Rupture,
+  Prismatic Cataclysm and Polymorph. Confirm normal damage, duration, MP costs
+  and successful/ineffective messages remain consistent.
+- Check learned Silent Lucidity while asleep, ordinary Sleep rejection, purge
+  immunity and stun recovery, and healing with racial/Lycan modifiers.
+- Exercise Retribution Shelter and Oath's Judgment, including a disarmed counter
+  and fights without an active Oath effect. Record an unexpected traceback as
+  a reproducible defect with the action and build; do not treat a broken rule
+  as a successful action or retry a partially applied result automatically.
+- Automated fault injection verifies the
+  [selected error boundaries](../COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
+  These are reliability checks, not numeric balance adjustments or manual passes.
