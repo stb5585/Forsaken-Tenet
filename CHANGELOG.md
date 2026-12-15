@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Reduced exploration redraw and combat-background work by clipping scenery
+  hidden behind the opaque HUD while retaining live effects and caller clips.
+- Moved full-map Jester force-field prewarming out of frame rendering into
+  incremental loading steps; visible fields retain lazy rendering fallback.
+- Added a reproducible warm scenery benchmark and headless before/after evidence.
+
 ## [2.2.2] - 2026-12-14
 
 - Prevented enemy priority, legacy, and fallback selection from wasting actions

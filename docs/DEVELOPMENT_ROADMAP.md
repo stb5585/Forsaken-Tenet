@@ -1,6 +1,6 @@
 # The Forsaken Tenet Development Roadmap
 
-*Updated: December 14, 2026*
+*Updated: December 15, 2026*
 
 This roadmap contains the current priority, completed baseline summaries needed
 for sequencing, ordered candidates, and deferred decision gates. Detailed
@@ -33,6 +33,12 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   selection, including Cleanse, conditional attacks, theft/resources, equipment,
   defensive magic, and movement/transformation state. See
   [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md#enemy-ability-prerequisites).
+
+Dungeon rendering follow-up: exploration redraws and combat backgrounds now
+exclude pixels hidden by the HUD, and force-field prewarming runs incrementally
+in loading preparation instead of scanning the world each frame. See
+[rendering evidence](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md) for the
+measured impact and remaining frame-cost limits.
 
 ## Planning States
 

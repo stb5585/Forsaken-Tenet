@@ -1,0 +1,130 @@
+{
+  "baseline_commit": "17db9f150a371784de45d764e18ae940f2debc3e",
+  "branch": "perf/dungeon-rendering-stalls",
+  "drivers": {
+    "SDL_VIDEODRIVER": "dummy",
+    "SDL_AUDIODRIVER": "dummy"
+  },
+  "samples": {
+    "before_1024": {
+      "clip_to_viewport": false,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 20.471451978664845,
+      "median_ms": 13.13148849294521,
+      "p95_ms": 15.518548956606537,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1024,
+        768
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    },
+    "before_1920": {
+      "clip_to_viewport": false,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 42.11916704662144,
+      "median_ms": 25.918214523699135,
+      "p95_ms": 36.85682197101414,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1920,
+        1080
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    },
+    "after_unclipped_1024": {
+      "clip_to_viewport": false,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 17.958093027118593,
+      "median_ms": 13.986481499159709,
+      "p95_ms": 15.666146005969495,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1024,
+        768
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    },
+    "after_unclipped_1920": {
+      "clip_to_viewport": false,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 41.496418009046465,
+      "median_ms": 25.19115700852126,
+      "p95_ms": 29.815378016792238,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1920,
+        1080
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    },
+    "after_clipped_1024": {
+      "clip_to_viewport": true,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 21.42809599172324,
+      "median_ms": 6.693459989037365,
+      "p95_ms": 11.907868960406631,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1024,
+        768
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    },
+    "after_clipped_1920": {
+      "clip_to_viewport": true,
+      "facing": "east",
+      "frames": 100,
+      "max_ms": 12.672137992922217,
+      "median_ms": 6.625316484132782,
+      "p95_ms": 9.220404957886785,
+      "position": [
+        5,
+        10,
+        1
+      ],
+      "profiled": false,
+      "size": [
+        1920,
+        1080
+      ],
+      "tiles": 3510,
+      "warmup": 3
+    }
+  }
+}

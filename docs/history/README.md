@@ -11,6 +11,10 @@ new implementation; current contracts and gates remain under `docs/`.
 - [`playtest/SHIPPED_REGRESSIONS.md`](playtest/SHIPPED_REGRESSIONS.md) preserves
   historical manual-regression prompts.
 
+- [`DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md`](DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+  records dungeon/combat scenery profiling, before/after measurements and
+  reproduction commands; the adjacent JSON retains sample summaries.
+
 `docs/archive/` is intentionally ignored by Git and is reserved for local
 recovery copies that are not useful to ordinary repository users. Git history
 remains the recovery path for deleted stale material.

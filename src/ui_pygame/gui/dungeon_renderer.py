@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from time import perf_counter
 
+import pygame
+
 from .dungeon.assets import TextureLibrary
 from .dungeon.overlays import OverlayRenderer
 from .dungeon.performance import DungeonPerformanceDiagnostics
@@ -33,8 +35,25 @@ class DungeonRenderer:
         """Return the prewarm steps for the upcoming dungeon frame."""
         return self.scene_renderer.prepare_projection_cache(player_char, world_dict)
 
-    def render_dungeon_view(self, player_char, world_dict):
+    def render_dungeon_view(self, player_char, world_dict, *, clip_to_viewport: bool = False):
+        """Draw live scenery, optionally excluding pixels covered by the opaque HUD."""
         self._refresh_screen_refs()
+        previous_clip = self.screen.get_clip()
+        if clip_to_viewport:
+            viewport = pygame.Rect((0, 0), self.scene_renderer._get_viewport_size())
+            metrics = getattr(self.presenter, "layout_metrics", None)
+            hud_fraction = metrics.dungeon_hud_fraction if metrics is not None else 0.35
+            # HUD and view widths round independently at native resolutions.
+            # Retain the possible one-pixel gap immediately before the HUD.
+            viewport.width = max(viewport.width, self.width - int(self.width * hud_fraction))
+            self.screen.set_clip(previous_clip.clip(viewport))
+        try:
+            self._render_dungeon_layers(player_char, world_dict)
+        finally:
+            self.screen.set_clip(previous_clip)
+
+    def _render_dungeon_layers(self, player_char, world_dict):
+        """Draw geometry and live overlays under the caller's clip."""
         started = perf_counter()
         self.scene_renderer.render(player_char, world_dict)
         self.performance_diagnostics.record("scene", perf_counter() - started)

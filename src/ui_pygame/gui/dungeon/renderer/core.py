@@ -51,7 +51,6 @@ class RendererCoreMixin:
         view_w, view_h = self._get_viewport_size()
 
         scene, zones, commands = self._prepare_scene(player_char, world_dict, (view_w, view_h))
-        self._precache_jester_force_field_bodies(world_dict, zones)
 
         self._emit_debug_snapshot(scene, commands)
         self._render_structure(commands, (view_w, view_h))
@@ -81,7 +80,10 @@ class RendererCoreMixin:
     def prepare_projection_cache(self, player_char, world_dict):
         """Warm the entry view, then its immediate turns, without drawing."""
         yield from self.textures.load_texture_steps()
+        self.player_char = player_char
         view_size = self._get_viewport_size()
+        _, zones, _ = self._prepare_scene(player_char, world_dict, view_size)
+        yield from self._prepare_jester_force_field_bodies(world_dict, zones)
         directions = ("north", "east", "south", "west")
         facing_index = directions.index(player_char.facing)
         for offset in (0, -1, 1):

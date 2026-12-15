@@ -171,3 +171,20 @@ The comprehensive readiness pass is complete when:
 - Use reachable promotion levels (30/60), gear/loadout and manual observations
   alongside the [AI balance evidence](../COMBAT_BALANCE_DESIGN_GATES.md).
   Numeric tuning remains a separate decision.
+
+## Unreleased Dungeon Rendering Follow-Up
+
+- Compare exploration movement/turning and combat in windowed and fullscreen
+  modes, including resize and an odd window width. Look for a gap or seam at
+  the HUD boundary, clipped scenery, stale door/fake-wall state, and incorrect
+  popup backgrounds after moving or leaving combat.
+- Visit sealed Jester fields from the front and side; confirm their bodies and
+  animated arcs remain visible, and their appearance changes when token or
+  defeat state changes. Interrupt loading where supported and verify a newly
+  visible field still renders through lazy preparation.
+- Check animated Warp Points and the low-health vignette during exploration
+  and combat; effects should remain live and stay within their intended area.
+- Record loading responsiveness separately from warm scenery/frame timings.
+  The [headless rendering measurements](../history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+  exclude HUD, display presentation and input latency; verify real play before
+  claiming an end-to-end frame-rate or responsiveness improvement.

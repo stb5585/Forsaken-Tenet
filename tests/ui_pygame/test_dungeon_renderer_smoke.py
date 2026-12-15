@@ -4084,6 +4084,9 @@ def test_scene_renderer_prewarms_jester_force_field_body_cache_for_area():
 
     scene_renderer.render(player, world)
 
+    assert not scene_renderer._jester_force_field_body_cache
+    for _ in scene_renderer.prepare_projection_cache(player, world):
+        pass
     assert len(scene_renderer._jester_force_field_body_cache) > 1
 
     pygame.quit()
@@ -4638,3 +4641,119 @@ def test_damage_flash_public_state_expires_with_elapsed_time(monkeypatch):
     renderer.render_damage_flash()
     assert not renderer.damage_flash_active
     pygame.quit()
+
+
+def test_render_frames_do_not_scan_the_world_for_prewarming():
+    """Offscreen population cannot add whole-map work to each frame."""
+
+    class VisibleOnlyWorld(dict):
+        def values(self):
+            raise AssertionError("Frame rendering must only inspect visible tiles")
+
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((320, 240))
+        renderer = SceneRenderer(DummyPresenter(320, 240, screen), TextureLibrary())
+        player = DummyPlayer()
+        world = VisibleOnlyWorld({(0, 0, 1): OpenTile(), (1, 0, 1): OpenTile()})
+        renderer.render(player, world)
+        renderer.render(player, world)
+        # A field becoming visible still renders without completing entry prewarm.
+        world[(1, 0, 1)] = JesterBossRoom(enemy=DummyEnemy("Jester"))
+        renderer.render(player, world)
+        assert renderer._jester_force_field_body_cache
+    finally:
+        pygame.quit()
+
+
+def test_force_field_prewarm_yields_after_each_body(monkeypatch):
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((320, 240))
+        renderer = SceneRenderer(DummyPresenter(320, 240, screen), TextureLibrary())
+        renderer.player_char = DummyPlayer()
+        world = {(0, 0, 1): JesterBossRoom(enemy=DummyEnemy("Jester"))}
+        _, zones, _ = renderer._prepare_scene(renderer.player_char, world, (208, 240))
+        bodies = []
+        monkeypatch.setattr(
+            renderer,
+            "_precache_jester_force_field_body_for_rect",
+            lambda *args: bodies.append(args),
+        )
+        steps = renderer._prepare_jester_force_field_bodies(world, zones)
+        next(steps)
+        assert len(bodies) == 1
+        next(steps)
+        assert len(bodies) == 2
+        steps.close()
+    finally:
+        pygame.quit()
+
+
+@pytest.mark.parametrize("width", [320, 321])
+def test_combat_clip_preserves_viewport_pixels_and_hud(monkeypatch, width):
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((width, 240))
+        presenter = DummyPresenter(width, 240, screen)
+        renderer = DungeonRenderer(presenter)
+        player = DummyPlayer()
+        world = {(0, 0, 1): OpenTile(), (1, 0, 1): OpenTile(), (2, 0, 1): LockedDoor()}
+        _, height = renderer.scene_renderer._get_viewport_size()
+        hud_left = width - int(width * 0.35)
+        viewport = pygame.Rect(0, 0, hud_left, height)
+        hud = pygame.Rect(hud_left, 0, width - hud_left, height)
+        screen.fill("green")
+        renderer.render_dungeon_view(player, world)
+        expected = pygame.image.tobytes(screen.subsurface(viewport), "RGB")
+        screen.fill("green")
+        renderer.render_dungeon_view(player, world, clip_to_viewport=True)
+        assert pygame.image.tobytes(screen.subsurface(viewport), "RGB") == expected
+        assert all(screen.get_at((x, 120)) == pygame.Color("green") for x in range(hud.left, width))
+        assert screen.get_clip() == screen.get_rect()
+
+        original_clip = pygame.Rect(10, 10, 40, 40)
+        screen.set_clip(original_clip)
+        observed_clips = []
+
+        def fail_render(*args):
+            observed_clips.append(screen.get_clip())
+            raise RuntimeError("render failed")
+
+        monkeypatch.setattr(renderer.scene_renderer, "render", fail_render)
+        with pytest.raises(RuntimeError, match="render failed"):
+            renderer.render_dungeon_view(player, world, clip_to_viewport=True)
+        assert observed_clips == [original_clip]
+        assert screen.get_clip() == original_clip
+    finally:
+        pygame.quit()
+
+
+def test_side_special_intersects_parent_clip(monkeypatch):
+    """A side effect cannot expand a viewport or caller damage-region clip."""
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((320, 240))
+        screen.fill("green")
+        renderer = SceneRenderer(DummyPresenter(320, 240, screen), TextureLibrary())
+        parent_clip = pygame.Rect(10, 10, 40, 40)
+        screen.set_clip(parent_clip)
+        monkeypatch.setattr(
+            renderer, "_get_side_special_render_rect", lambda *args, **kwargs: screen.get_rect()
+        )
+        monkeypatch.setattr(
+            renderer,
+            "_get_side_special_clip_rect",
+            lambda *args, **kwargs: pygame.Rect(0, 0, 300, 200),
+        )
+        monkeypatch.setattr(
+            renderer, "_render_special_tile", lambda *args, **kwargs: screen.fill("red")
+        )
+        renderer._render_side_special_tile(
+            ChestRoom(), screen.get_rect(), 0, 1, "left", opening_tile=OpenTile()
+        )
+        assert screen.get_clip() == parent_clip
+        assert screen.get_at((20, 20)) == pygame.Color("red")
+        assert screen.get_at((80, 80)) == pygame.Color("green")
+    finally:
+        pygame.quit()

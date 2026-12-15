@@ -885,7 +885,9 @@ class DungeonExplorationMixin:
         if self.view_dirty:
             screen.fill((0, 0, 0))
             try:
-                self.renderer.render_dungeon_view(self.player_char, self.player_char.world_dict)
+                self.renderer.render_dungeon_view(
+                    self.player_char, self.player_char.world_dict, clip_to_viewport=True
+                )
 
                 # Cache the freshly-rendered 3D view *before* overlay UI is drawn.
                 self._cached_view.blit(screen, (0, 0))

@@ -546,3 +546,30 @@ log names distinguish a helper from an enemy of the same species. The helper's
 core target ID is independent of either display name; enemy AI can select it.
 Learned progression boxes use bright white rather than green to distinguish
 ownership from the gold available state and soft-gray blocked state.
+
+## Dungeon And Combat Scenery Work
+
+Dungeon exploration redraws and combat backgrounds clip scenery to the region
+before the opaque HUD. The renderer facade's `clip_to_viewport` option defaults
+to false for callers requiring the original full-surface behavior. Clipping
+preserves the possible one-pixel gap from independently rounded view/HUD widths
+and intersects with any existing caller clip; nested special-tile clips must
+also intersect rather than replace it. Restore the caller clip even on failure.
+
+Retain the existing opaque structure/projection caches, live special tiles,
+force-field arcs, Warp Point animation, low-health cues and dynamic tile state.
+Do not replace combat scenery with a frozen screenshot to save work. Door state,
+visited fake walls, quest state, player health and viewport changes still reach
+the normal frame renderer.
+
+Force-field body prewarming belongs in `prepare_projection_cache`, yielding
+after each body so the loading loop can process events between steps. Scan for
+one sealed Jester room once per preparation, not once per frame. Visible fields
+still lazily build a body when preparation was interrupted or skipped. Ordinary
+frames inspect visible tiles; offscreen world population must not add a full-map
+scan to each draw.
+
+The [December 15 measurements](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
+record baseline, headless method, limits and reproduction commands. Regression
+coverage checks viewport pixel parity, HUD exclusion, rounded boundaries, clip
+restoration, incremental prewarming, visible-field fallback and manager opt-in.
