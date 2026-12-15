@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [2.2.4] - 2026-12-15
+
+- Added a repeatable headless campaign checkpoint harness for early collection,
+  relic reporting and delayed follow-ups, two promotions, repeated quest-giver
+  visits, and Minotaur defeat/retry/turn-in through production managers and saves.
+- Retained checkpoint reports, version-2 saves, dialogue transcripts, and boss combat
+  logs for reproduction; regression tests verify replay and failure diagnostics.
+- Documented scenario fixtures, reproduction commands, extension points, and
+  remaining manual campaign checks. All 17 checkpoints passed with seeds 1337
+  and 42; the related integration, quest, and progression run passed 231 tests.
+- Bumped the package to 2.2.4; save schema remains 2 and gameplay balance is unchanged.
+
 ## [2.2.3] - 2026-12-15
 
 - Removed 41 silent catch-all fallbacks from selected shield, Mage enhancement,

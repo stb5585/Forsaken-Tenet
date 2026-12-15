@@ -6,7 +6,7 @@ earlier Dungeon Crawl working title.
 
 ## Current Status
 
-Current package version: **2.2.3**. See [CHANGELOG.md](CHANGELOG.md) for release
+Current package version: **2.2.4**. See [CHANGELOG.md](CHANGELOG.md) for release
 history. Current saves retain schema version 2.
 
 The current source of truth is
@@ -17,6 +17,9 @@ roadmap pass:
 - The supported visual frontend lives under `src/ui_pygame/`.
 - Terminal development remains available through tests, simulators, reports,
   and diagnostic tools rather than a second playable frontend.
+- The [campaign checkpoint harness](docs/CAMPAIGN_CHECKPOINT_HARNESS.md) connects
+  representative quest, promotion, and boss recovery sequences through real
+  managers and disk saves, retaining artifacts for regression reproduction.
 - All catalog abilities use typed YAML-backed identities under
   `src/core/data/abilities/`; the completeness validator reports no legacy
   abilities.

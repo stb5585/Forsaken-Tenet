@@ -1,5 +1,20 @@
 # Development Tools
 
+## Campaign Checkpoints
+
+Run repeatable quest, story, promotion, and boss recovery sequences through real
+managers and versioned disk saves:
+
+```bash
+./.venv/bin/python -m tools.campaign_checkpoints --seed 1337
+```
+
+Use `--scenario NAME` to select a sequence and `--output-dir PATH` to retain its
+saves, checkpoint reports, dialogue, and combat logs at a chosen location. The
+default also retains artifacts under `/tmp`. See
+[the harness guide](../docs/CAMPAIGN_CHECKPOINT_HARNESS.md) for coverage, fixtures,
+failure reproduction, and extension instructions.
+
 ## Asset Budget
 
 Validate the committed aggregate and per-file asset limits used by CI:

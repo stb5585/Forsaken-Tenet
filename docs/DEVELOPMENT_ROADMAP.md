@@ -9,8 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.3**; save schema remains **2**. Selected combat failure
-boundaries and the dungeon rendering follow-up are recorded in
+Package baseline: **2.2.4**; save schema remains **2**. Campaign checkpoint
+coverage is recorded in [`CHANGELOG.md`](../CHANGELOG.md#224---2026-12-15).
+Selected combat failure boundaries and the dungeon rendering follow-up are recorded in
 [`CHANGELOG.md`](../CHANGELOG.md#223---2026-12-15). Quest offers use persisted
 access and story rules; shop opening levels remain unchanged. Current manual
 checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
@@ -45,6 +46,12 @@ paths now propagate unexpected rule failures, including their YAML and missile
 callers. Normal eligibility checks and numeric balance are preserved. The exact
 scope and remaining audit boundary are recorded in
 [Combat Mechanic Failure Boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
+
+Campaign regression follow-up: the fourth ROI target now has a repeatable
+[checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) covering early collection,
+first-relic reporting and follow-up timing, two promotions, repeated giver visits,
+and a boss loss/retry with real managers and full-world disk reloads. This provides
+automated regression evidence; broad campaign playtesting remains the active gate.
 
 ## Planning States
 

@@ -347,6 +347,15 @@ relic count reflects the actual saved inventory.
 - Postgame tavern fallout lives in `src/core/town.py`; Pygame uses the shared
   non-mutating reactive-hint source.
 
+## Automated Campaign Sequences
+
+The [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) connects Rat Trap
+collection before acceptance, one-time rewards and item consumption, the first
+relic/report scene, and the 20-step Holy Relics follow-up across real manager calls
+and full-world saves. It also exercises retroactive Butcher credit after a boss
+loss and successful retry. These fixtures supplement the regression targets below
+and the manual campaign queue; they do not certify every quest branch or route.
+
 ## Regression Targets
 
 - A new game offers `Uncertain Reports`, not `The Holy Relics`, at level 1.

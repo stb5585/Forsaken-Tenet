@@ -4,9 +4,10 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.3** (December 15, 2026); saves retain schema 2.
-The release reduces dungeon/combat scenery work and makes failures in selected
-combat mechanics observable. The [combat failure boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries)
+Current package baseline: **2.2.4** (December 15, 2026); saves retain schema 2.
+The release adds a [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
+for repeatable quest, promotion, and boss recovery regressions across disk saves.
+The [combat failure boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries)
 and [rendering evidence](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
 record scope, measured results and validation limits. Earlier enemy AI balance
 findings remain available in the combat owner document.
@@ -19,6 +20,8 @@ findings remain available in the combat owner document.
   gameplay-refactor contract, implementation record, and preserved boundaries.
 - [`CONTACT_MODEL_CONTRACT.md`](CONTACT_MODEL_CONTRACT.md) — active fitted-contact
   behavior and characterization acceptance thresholds.
+- [`CAMPAIGN_CHECKPOINT_HARNESS.md`](CAMPAIGN_CHECKPOINT_HARNESS.md) — repeatable
+  quest, promotion, and boss recovery sequences with checkpoint saves and reports.
 - [`PLAYTEST_CHECKLIST.md`](PLAYTEST_CHECKLIST.md) — playtest index and current
   evidence policy.
 
