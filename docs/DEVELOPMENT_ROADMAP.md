@@ -9,9 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.1**; save schema remains **2**. The current helper-targeting,
-temporary blade, Web, and progression-cue follow-up is recorded in
-[`CHANGELOG.md`](../CHANGELOG.md#221---2026-12-14). Quest offers use persisted
+Package baseline: **2.2.2**; save schema remains **2**. The enemy AI prerequisite
+checks and balance evidence are recorded in
+[`CHANGELOG.md`](../CHANGELOG.md#222---2026-12-14). Quest offers use persisted
 access and story rules; shop opening levels remain unchanged. Current manual
 checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
 
@@ -29,6 +29,10 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   singleton.
 - The Vesperion/Voluntas endgame route, Class Ring awakening paths, Pygame
   dungeon/town/combat flows, and the current save contract are implemented.
+- Enemy ability prerequisite checks now cover priority, legacy, and fallback
+  selection, including Cleanse, conditional attacks, theft/resources, equipment,
+  defensive magic, and movement/transformation state. See
+  [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md#enemy-ability-prerequisites).
 
 ## Planning States
 
@@ -247,7 +251,8 @@ presentation and remote streaming.
 
 The first seeded level-30 balance sample used eight fights per matchup.
 Against Aboleth, Crusader won eight fights while Wizard and Warlock lost
-all eight. Check the encounter with representative player builds and
+all eight. These are synthetic profiles below second-promotion unlock level 60.
+Check the encounter with representative player builds and
 inspect the long caster fights before adjusting stats or abilities.
 
 ## Ready After The Foundational Refactors
@@ -274,6 +279,9 @@ These are bounded follow-ups, not current priorities:
 | Profiles, achievements, run summaries, and account-wide Bestiary data | Ownership, privacy, storage, migration, and reset contract. | This roadmap plus a future dedicated spec. |
 | Mobile and multi-platform support | Phase 1 semantic input remains in progress; Phase 2 native-resolution/adaptive-layout migration and Phase 3 runtime adoption are underway. Promotion beyond the shared foundations still requires a successful Android feasibility spike and explicit release ownership. | [`MOBILE_PLATFORM_ROADMAP.md`](MOBILE_PLATFORM_ROADMAP.md) |
 | Broad UI/core cleanup | A concrete duplicated rule or save/testability defect with a bounded extraction plan. | The affected domain owner document. |
+
+The [December 14 AI study](COMBAT_BALANCE_DESIGN_GATES.md#december-14-2026-enemy-ai-findings)
+prioritizes Priest and War Turtle tuning evidence; numeric changes remain gated.
 
 ## Watch Items
 
@@ -314,14 +322,17 @@ the next slice must approve starter access, route guidance, and class-equipment
 needs before changing shop availability.
 
 ## Playtest Findings
+
 - Level up should show a brilliant light surrounding the player
 - Full restoration (like when looting a relic) should appear as a wash over of green/blue energy
-- Barghest was nerfed too much; instead of scaling power, increase endurance for a longer 
+- Barghest may need more endurance after its earlier nerf; gather fight-length
+  evidence before choosing an HP/defense change or target duration.
 - Combine Action Layout with Abilities
 - Add an equipment-screen character silhouette with distinct silhouettes for
   each race and sex, aligned to the equipment slots.
-- Improve enemy AI conditionals so they don't waste as many turns
-  - Wayward Priest needs conditional on Cleanse
+- Verify enemy prerequisite filtering during playtesting, including Wayward
+  Priest retaining Cleanse until it has an actual removable ailment. Record
+  further reproducible wasted-action cases against the shared selection checks.
 
 ## World Expansion At Progression Choke Points
 

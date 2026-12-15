@@ -158,3 +158,16 @@ The comprehensive readiness pass is complete when:
   one-time combat-entry explanation before selecting an ability.
 - Exercise Sleeping Powder or Smoke Screen on an enemy and a familiar without
   an item, then verify player item-gated use still requires its tool.
+
+## Version 2.2.2 Follow-Up Checks
+
+- Verify Wayward Priest reserves Cleanse for removable ailments and does not
+  repeat an active ward. Play the floor-3 route with ordinary equipment and
+  record Holy II pressure, healing, resource use, and return-to-town needs.
+- Check War Turtle against a level-20 Warrior: repeated Reflect is filtered;
+  record Headbutt/attack pressure and defensive counterplay.
+- Check level-10 Pathfinder/Mage versus Mimic after its gold pool empties and
+  level-20 Pathfinder versus Night Hag when Sleep ends.
+- Use reachable promotion levels (30/60), gear/loadout and manual observations
+  alongside the [AI balance evidence](../COMBAT_BALANCE_DESIGN_GATES.md).
+  Numeric tuning remains a separate decision.

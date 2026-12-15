@@ -109,6 +109,133 @@ Report questions to answer before changing balance values:
 Numeric tuning remains out of scope until the reports above are generated,
 saved, and reviewed against actual playtest findings.
 
+## Enemy Ability Prerequisites
+
+Enemy priority, legacy, and fallback candidate pools share deterministic
+relevance checks keyed by immutable ability slugs. These selection checks do
+not spend resources, roll success chances, or impose new player restrictions.
+
+- Cleanse requires an active ailment that it actually removes. Beneficial
+  statuses, physical injuries, stat debuffs, and damage-over-time effects alone
+  do not qualify. Nightmare Fuel requires active Sleep with remaining duration.
+- Dispel requires a positive stat modifier or an active magic effect on its
+  removal list. Authored narrower conditions, including Jester's stat-only
+  preference, still apply.
+- Mana Drain requires MP on the opponent, even if the caster's MP is full.
+  Gold Toss checks its private spending pool when present, otherwise ordinary
+  gold. Steal and Consume Item require inventory or gold on the opponent.
+  Destroy Metal shares the effect's item eligibility predicate, including its
+  exclusions for ultimate and zero-rarity items.
+- Mana Shield requires its authored effect activation cost and is not selected
+  merely to toggle an active shield off. Shield Slam requires an equipped shield;
+  Disarm requires a disarmable weapon that is not already disarmed.
+- Surface requires the actor to be underground; Tunnel cannot be selected again
+  while underground. Shapeshift respects moonlight suppression and its existing
+  cooldown. Mirror Image, Reflect, and Resist Shadow wait for their existing
+  effect to expire before recasting.
+- Existing ability availability hooks and configured incapacitation requirements
+  apply in every candidate pool. Full-health direct healing remains excluded
+  even when a priority stack falls back to ordinary selection.
+
+Damage-bearing actions retain their useful primary effect: Mug remains eligible
+without loot, and Health/Mana Drain remains eligible against an opponent with
+health but no MP. Existing Regen setup/refresh preferences, action weights,
+numeric costs, and combat success rolls are preserved. Already committed charged
+releases keep their existing continuation behavior.
+
+Regression coverage: `tests/core/test_enemy_action_conditions.py` and
+`tests/core/test_enemy_priority.py`.
+
+## December 14, 2026 Enemy AI Findings
+
+Status: `Evidence Recorded — Numeric Tuning Not Yet Approved`
+
+The prerequisite fix leaves most historical matchups unchanged but substantially
+increases pressure in specific encounters. Prioritize Wayward Priest, then War
+Turtle; review early Mimic and Night Hag separately. Preserve the relevance
+checks when proposing tuning. No numeric balance changes accompany this fix.
+
+All cases below use Human reference builds and matched seeds starting at 1337.
+Win rates are player wins; changes are percentage points, not relative percent.
+
+| Matchup | Successful paired seeds | Before → after | Change |
+| --- | ---: | ---: | ---: |
+| Level 10 Footpad / Wayward Priest | 100 | 79% → 39% | -40 pp |
+| Level 20 Warrior / War Turtle | 100 | 91% → 66% | -25 pp |
+| Level 10 Pathfinder / Mimic | 100 | 12% → 2% | -10 pp |
+| Level 10 Mage / Mimic | 200 | 32.5% → 26.5% | -6 pp |
+| Level 20 Pathfinder / Night Hag | 100 | 88% → 80% | -8 pp |
+
+Priest attribution runs isolate the two checks: original AI won 79/100 player
+fights, ward repetition filtering alone 69/100, irrelevant Cleanse filtering
+alone 56/100, and both 39/100. Cleanse casts fell from 122 to zero while Holy II
+rose from 136 to 287 and Heal II from 105 to 218. Event-recorded incoming damage
+rose from 144.49 to 267.18 per fight. War Turtle Reflect casts fell from 247 to
+185, Headbutt rose from 256 to 377, and incoming damage rose from 272.66 to
+352.58. This supports reviewing offensive pressure and resource/cadence tradeoffs.
+Mimic attacks after exhausting its Gold Toss pool; Night Hag avoids Nightmare
+Fuel on awake targets and retains MP for useful actions.
+
+The broad screen covered all 49 classes × 23 stock singleton enemies, eight
+seeds each, with 9,013 successful paired fights per side. Three identical
+pre-existing actor-cycle failures per side were excluded, never counted as
+losses. Of 1,127 matchups, 999 had identical captured outcomes. Historical tier
+win rates changed by -0.33 pp (base), -0.82 pp (first), and -0.14 pp (second).
+These aggregate reference-build rates are not campaign difficulty estimates.
+The identical `Actor cycle has no valid actors.` failures were level-20
+Assassin/Necromancer (seed 1344), Conjurer/Mimic (1337), and Thief/Necromancer
+(1344); track these as simulator defects separately from difficulty.
+
+The documented level-10/20/30 tier presets are historical regression profiles;
+first and second promotions actually unlock at global levels 30 and 60. Large
+synthetic Diviner/Mimic and Arcane Trickster/Night Hag drops did not recur as
+win-rate drops at their unlock levels (2% → 4% and 100% → 100%, respectively,
+100 seeds). Do not tune promoted classes using below-unlock results alone.
+
+The stock suite omits Human Demonologist and Shadowcaster through stale second
+promotion race lists; separate runtime-rule captures filled those rows. Legacy
+standard-library effect RNG also needs explicit per-battle seeding. The current
+stock incoming-damage and consumable counters are unreliable; the study used
+passively recorded damage events and drew no conclusions from consumable counts.
+Direct HP changes without events, automatic player policy, and the simulator's
+200-opportunity cap limit extrapolation. No new failing seed/matchups appeared.
+
+The [full study](history/balance/2026-12-14-enemy-ai/REPORT.md),
+[confirmation data](history/balance/2026-12-14-enemy-ai/confirmed_matchups.csv),
+and [source provenance](history/balance/2026-12-14-enemy-ai/experiment_metadata.json)
+are committed. Full raw local reports and command manifests remain ignored under
+`reports/balance_baselines/20261214_enemy_ai/`.
+[Balance tooling](BALANCE_TOOLING.md) documents reusable capture and paired
+comparison commands. Next: manually check the floor-3 Priest route and Turtle
+encounters with representative equipment before promoting any numeric spec.
+
+## Existing Balance Requirements And Target Register
+
+These predate the AI study and remain open unless their owner says otherwise.
+They are evidence requirements and intended outcomes, not approved new constants.
+
+| Target | Existing requirement / next evidence | Owner |
+| --- | --- | --- |
+| Early Footpad | Check high damage versus fragility; no blanket damage/defense/stealth nerf. | Remaining tuning gates below |
+| Poison, multi-strike, Enfeeble, Dilong | Compare named sources, immunity/duration, per-hit accounting, application rates, and grounded Earth semantics before changing shared curves. | Remaining tuning gates below |
+| Ironwall Revenge / Repercussion; Resolve / Burst | Measure reliability, area output, resource generation and spend costs. | [Roadmap watch items](DEVELOPMENT_ROADMAP.md#watch-items) |
+| Race/class and stat-dump deltas | Compare Human controls, restrictions, dead stats, and extreme builds with progression/gear recorded. | Balance report plan above |
+| Class meters | Watch if a payoff usually cannot occur within three eligible ordinary fights, stays capped, or repeats without meaningful cost. | [Class-kit thresholds](CLASS_KIT_DESIGN_GATES.md#class-kit-balance-thresholds) |
+| Rings and action economy | Preservation must smooth rather than become mandatory; watch bonus output exceeding direct actions and low-input wins. Repeatable preservation or autonomous win loops require a spec. | [Class-kit gates](CLASS_KIT_DESIGN_GATES.md) |
+| Class progression cadence | Preserve the existing track-specific milestone/cadence references; record meter, ring and event evidence rather than treating them as universal numeric targets. | [Class-kit pacing reference](CLASS_KIT_DESIGN_GATES.md) |
+| Barghest | Manual note requests more endurance after a perceived over-nerf; no target duration or stat increase is approved. | [Playtest findings](DEVELOPMENT_ROADMAP.md#playtest-findings) |
+| Aboleth / caster stalls | Earlier 8-seed level-30 Crusader 8/8 versus Wizard/Warlock 0/8 needs representative reachable builds and long-fight inspection. | [Roadmap](DEVELOPMENT_ROADMAP.md) |
+| Ordinary drops and Bounty restock | Protect early consumables, quest/guaranteed sources and useful optional Steal/luck; collect drop/restock evidence before changing rates or prices. | [Economy gates](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#ordinary-drop-rate-tuning), roadmap |
+| Leveling choke points | Measure class arrival levels and XP gaps, especially early floor 3, before adding zones, quests or XP changes to reduce grinding. | [Roadmap world expansion](DEVELOPMENT_ROADMAP.md#world-expansion-at-progression-choke-points) |
+| Shop opening and starter access | Approve starter access, route guidance and class equipment needs before changing stock or opening gates. | [Economy gates](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md) |
+| Ordinary enemy pairs | Future approved candidates need 55–75% player wins, 1.25–2.0× harder-singleton turns, 20–60% median winning HP, no invalid intents or capped loops. None currently qualify; ordinary generation stays singleton. | [Multi-enemy gate](MULTI_ENEMY_FUTURE_GATE.md) |
+| Contact, timing, recovery costs | Preserve seed-1337 contact weighted mean error ≤3 pp and ordinary-cell maximum error ≤7 pp, tempo bounds and two-turn protection; separate numeric tuning from structural changes. Future ability recovery needs explicit slug-specific costs and timeline/log support. | [Contact contract](CONTACT_MODEL_CONTRACT.md), [foundation plan](FOUNDATIONAL_REFACTOR_PLAN.md), recovery gate below |
+
+Every tuning proposal still needs manual evidence and a one-page spec naming the
+problem, playable builds, target behavior, exact constants/triggers, regressions,
+simulator commands and manual checks. The AI results supply evidence for that
+process; they do not approve a blanket enemy nerf or a new universal win target.
+
 ## Remaining Improvement Tuning Gates
 
 Status: `Evidence Required`

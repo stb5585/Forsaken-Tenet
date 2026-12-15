@@ -8,6 +8,7 @@ from textwrap import wrap
 from src.core.randomness import gameplay_random as random
 
 from .. import items
+from ..abilities.base import Ability
 from ..character import Character, Combat, Resource, Stats, StatusEffect
 from ..combat.action_queue import ActionPriority
 from ..constants import ENEMY_LOW_HEALTH_THRESHOLD
@@ -218,6 +219,8 @@ class Enemy(Character):
                     continue
                 if self._should_skip_reapply_debuff(spell_name, target):
                     continue
+                if not self._ability_is_relevant(spell, target):
+                    continue
                 if self.tunnel:
                     if spell.subtyp not in ["Heal", "Support"]:
                         continue
@@ -251,6 +254,8 @@ class Enemy(Character):
                 ):
                     continue
                 if self._should_skip_reapply_debuff(skill_name, target):
+                    continue
+                if not self._ability_is_relevant(skill, target):
                     continue
                 if self.spellbook["Skills"][skill_name].cost <= self.mana.current:
                     skill_list.append(skill_name)
@@ -357,6 +362,8 @@ class Enemy(Character):
                     continue
                 if self._should_skip_reapply_debuff(ability_name, target):
                     continue
+                if not self._ability_is_relevant(ability, target):
+                    continue
                 spell = self.spellbook["Spells"][ability_name]
                 # Skip passive spells and check mana
                 if spell.passive or self.mana.current < spell.cost:
@@ -374,6 +381,8 @@ class Enemy(Character):
                 if self.abilities_suppressed(ability):
                     continue
                 if self._should_skip_reapply_debuff(ability_name, target):
+                    continue
+                if not self._ability_is_relevant(ability, target):
                     continue
                 skill = self.spellbook["Skills"][ability_name]
                 # Skip passive skills and check mana/target constraints
@@ -430,6 +439,110 @@ class Enemy(Character):
             self._used_single_use_abilities.add(ability_name)
         self._advance_debuff_failure_cooldowns()
         return action_type, ability_name
+
+    def _ability_is_relevant(self, ability: Ability, target: Character) -> bool:
+        """Check deterministic prerequisites without rolling or spending resources.
+
+        These are enemy selection preferences, not new player action restrictions.
+        Keep damage-bearing actions eligible when only their secondary effect is
+        irrelevant (for example, Mug against an opponent with nothing to steal).
+        """
+        from ..abilities.catalog import ensure_catalog_ability_identity
+        from ..effects.common import FullDispelEffect
+        from ..effects.enemy import MagicEffectToggleEffect
+        from ..effects.special import DestroyMetalEffect
+
+        if not ability.is_available(self, target):
+            return False
+        if getattr(ability, "_requires_incapacitated", False) and not target.incapacitated():
+            return False
+        if self._should_skip_full_health_heal(ability):
+            return False
+
+        ability_id = ensure_catalog_ability_identity(ability)
+        if ability_id == "cleanse":
+            # Cleanse does not remove physical injuries, stat debuffs, or DOT.
+            # Defend, Steal Success, and transformation bookkeeping are not ailments.
+            ailments = {
+                "Berserk",
+                "Blind",
+                "Blind Rage",
+                "Hangover",
+                "Doom",
+                "Poison",
+                "Silence",
+                "Sleep",
+                "Fear",
+                "Fractured",
+                "Stun",
+                "Polymorph",
+                "Peaceful",
+            }
+            return any(
+                effect.active for name, effect in self.status_effects.items() if name in ailments
+            )
+        if ability_id == "nightmare_fuel":
+            sleep = target.status_effects.get("Sleep")
+            return bool(sleep and sleep.active and sleep.duration > 0)
+        if ability_id == "mana_drain":
+            # Removing an opponent's MP is useful even when our MP is full.
+            return target.mana.current > 0
+        if ability_id == "gold_toss":
+            return getattr(self, "_gold_toss_pool", self.gold) > 0
+        if ability_id in {"steal", "consume_item"}:
+            return target.gold > 0 or any(target.inventory.values())
+        if ability_id == "destroy_metal":
+            candidates = [entries[0] for entries in target.inventory.values() if entries]
+            candidates.extend(target.equipment.values())
+            return any(
+                effect.can_destroy(item)
+                for effect in ability._effects
+                if isinstance(effect, DestroyMetalEffect)
+                for item in candidates
+            )
+        if ability_id == "dispel":
+            return any(
+                effect.active and effect.extra > 0
+                for name, effect in target.stat_effects.items()
+                if name in {"Attack", "Defense", "Magic", "Magic Defense", "Speed"}
+            ) or any(
+                target.magic_effects[name].active
+                for name in FullDispelEffect.DEFAULT_MAGIC_EFFECTS
+                if name in target.magic_effects
+            )
+        if ability_id in {"mana_shield", "mana_shield_2"}:
+            # Its activation cost lives in the effect rather than ability.cost.
+            activation_cost = sum(
+                effect.cost
+                for effect in ability._effects
+                if isinstance(effect, MagicEffectToggleEffect)
+            )
+            return (
+                not self.magic_effects["Mana Shield"].active
+                and self.mana.current >= activation_cost
+            )
+        if ability_id == "disarm":
+            return target.can_be_disarmed() and not target.is_disarmed()
+        if ability_id == "shield_slam":
+            return getattr(self.equipment.get("OffHand"), "subtyp", None) == "Shield"
+        if ability_id == "surface":
+            return self.tunnel
+        if ability_id == "tunnel":
+            return not self.tunnel
+        if ability_id == "shapeshift":
+            return (
+                not getattr(self, "shapeshift_suppressed", False)
+                and not self.status_effects["Shapeshifted"].active
+            )
+        magic_buffs = {
+            "mirror_image": "Duplicates",
+            "mirror_image_2": "Duplicates",
+            "reflect": "Reflect",
+            "resist_shadow": "Resist Shadow",
+        }
+        if ability_id in magic_buffs:
+            return not self.magic_effects[magic_buffs[ability_id]].active
+        return True
 
     def _is_full_health(self) -> bool:
         """Return whether an enemy has no missing health to restore."""
@@ -500,6 +613,8 @@ class Enemy(Character):
                     continue
                 if self._should_skip_reapply_debuff(spell_name, target):
                     continue
+                if not self._ability_is_relevant(spell, target):
+                    continue
                 if self.tunnel:
                     if spell.subtyp not in ["Heal", "Support"]:
                         continue
@@ -530,6 +645,8 @@ class Enemy(Character):
                 ):
                     continue
                 if self._should_skip_reapply_debuff(skill_name, target):
+                    continue
+                if not self._ability_is_relevant(skill, target):
                     continue
                 if self.spellbook["Skills"][skill_name].cost <= self.mana.current:
                     skill_list.append(skill_name)
