@@ -59,6 +59,10 @@ or a proposed, separately approved tuning slice.
 
 ## World And Story Regression
 
+The [automated checkpoint harness](../CAMPAIGN_CHECKPOINT_HARNESS.md) covers bounded
+quest, promotion, and boss loss/retry sequences with disk reloads. Its synthetic
+fixtures do not close any manual playtest item or establish balance and pacing.
+
 - Verify the staged relic route from `Uncertain Reports` through Triangulus
   report-back, 20 exploration steps, and explicit acceptance of `The Holy Relics`.
 - Verify normal death, special-route defeat, town return, and postgame town

@@ -42,6 +42,18 @@ Run a specific test:
 ./.venv/bin/python -m pytest tests/integration/test_battle.py::TestBattleLogger::test_export_payload_includes_metadata_events_and_summary -q
 ```
 
+## Campaign Checkpoints
+
+```bash
+./.venv/bin/python -m pytest tests/integration/test_campaign_checkpoints.py -q
+```
+
+The [campaign harness](../docs/CAMPAIGN_CHECKPOINT_HARNESS.md) connects early
+objectives, turn-ins, repeated giver visits, two promotions, and boss loss/retry
+through real managers and full-world save/reload boundaries. Tests replay every
+scenario and inject persistence/reward failures to verify actionable diagnostics.
+They run in normal pytest discovery and CI. Broad manual playtesting remains open.
+
 ## Coverage Areas
 
 High-coverage areas:

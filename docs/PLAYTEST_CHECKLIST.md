@@ -14,6 +14,11 @@ This file is an index, not a second implementation backlog.
 - [`FOUNDATIONAL_REFACTOR_PLAN.md`](FOUNDATIONAL_REFACTOR_PLAN.md) records the
   completed contract and baseline that the comprehensive queue now tests.
 
+Automated campaign sequences are documented in
+[`CAMPAIGN_CHECKPOINT_HARNESS.md`](CAMPAIGN_CHECKPOINT_HARNESS.md). They connect
+representative quest, promotion, and boss recovery checkpoints through disk saves;
+the manual queue remains open for full routes, pacing, presentation, and input.
+
 ## Foundational Refactor Record
 
 The following focused-validation rules applied while the foundational milestone
