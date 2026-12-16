@@ -3,6 +3,7 @@
 import pygame
 
 from ..confirmation_popup import ConfirmationPopup
+from ..shared_flow import run_action
 from .base import BasePopupMenu
 from .selections import SelectionPopup
 
@@ -141,13 +142,12 @@ class InventoryPopupMenu(BasePopupMenu):
         return None
 
     def on_select(self, player_char, item):
-        # Show action submenu for selected inventory item
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(self, self.on_select_action(player_char, item))
+
+    def on_select_action(self, player_char, item):
         category, obj, count = item
-
-        # Build action options based on item type
         actions = []
-
-        # Map item typ to equipment slot
         item_typ = getattr(obj, "typ", None)
         typ_to_slot = {
             "Weapon": "Weapon",
@@ -157,8 +157,6 @@ class InventoryPopupMenu(BasePopupMenu):
             "Ring": "Ring",
             "Pendant": "Pendant",
         }
-
-        # For accessories, check if it's a ring or pendant
         if item_typ == "Accessory":
             subtyp = getattr(obj, "subtyp", None)
             if subtyp == "Ring":
@@ -169,24 +167,17 @@ class InventoryPopupMenu(BasePopupMenu):
                 item_slot = None
         else:
             item_slot = typ_to_slot.get(item_typ)
-
-        # Can equip if it has a valid slot and isn't already equipped
         if item_slot:
             current_equipped = player_char.equipment.get(item_slot)
             if current_equipped != obj:
                 actions.append("Equip")
-
-        # Check if item is usable (consumable) - check subtyp, not category
         item_subtyp = getattr(obj, "subtyp", None)
         if item_subtyp in ("Health", "Mana", "Elixir", "Stat") or getattr(obj, "name", "") in {
             "Sanctuary Scroll",
             "Water Bladder",
         }:
             actions.append("Use")
-
         actions.extend(["Drop", "Cancel"])
-
-        # Show action menu
         action_popup = SelectionPopup(
             self.presenter,
             self.parent_screen,
@@ -194,43 +185,33 @@ class InventoryPopupMenu(BasePopupMenu):
             header_message=f"What would you like to do with {getattr(obj, 'name', 'this item')}?",
             options=actions,
         )
-
         item_name = getattr(obj, "name", str(obj))
-
-        # Capture inventory view once to avoid flicker between action menu uses
-        self.parent_screen.draw_all(player_char, do_flip=False)
-        self.draw_background(self.screen.copy())
-        self.draw_popup(player_char)
-        self.draw_list()
-        self.draw_details(player_char)
-        pygame.display.flip()
-        base_bg = self.screen.copy()
-
         while True:
-            # Temporarily override draw_background for nested popup
-            original_draw_bg = action_popup.draw_background
-            action_popup.draw_background = lambda surf: self.screen.blit(base_bg, (0, 0))
-            try:
-                result = action_popup.show(player_char, flush_events=True, require_key_release=True)
-            finally:
-                action_popup.draw_background = original_draw_bg
-
+            result = yield action_popup.configure(
+                player_char,
+                flush_events=True,
+                require_key_release=True,
+                background_draw_func=lambda: self._capture_menu_surface(player_char),
+            )
             if not result or result[0] != "selection":
                 break
-
             action = result[1]
             action_bg = self.screen.copy()
-
             if action == "Cancel":
                 break
             if action == "Equip":
-                self._equip_item(player_char, obj, category, background_surface=action_bg)
+                yield from self._equip_item_action(
+                    player_char, obj, category, background_surface=action_bg
+                )
                 break
             if action == "Use":
-                self._use_item(player_char, obj, category, background_surface=action_bg)
+                yield from self._use_item_action(
+                    player_char, obj, category, background_surface=action_bg
+                )
             elif action == "Drop":
-                self._drop_item(player_char, obj, category, background_surface=action_bg)
-
+                yield from self._drop_item_action(
+                    player_char, obj, category, background_surface=action_bg
+                )
             remaining = [
                 it
                 for it in player_char.inventory.get(category, [])
@@ -239,8 +220,6 @@ class InventoryPopupMenu(BasePopupMenu):
             if not remaining:
                 break
             obj = remaining[0]
-
-        # Return None to keep inventory open
         return None
 
     def handle_key_down(self, player_char, event) -> bool:
@@ -253,23 +232,41 @@ class InventoryPopupMenu(BasePopupMenu):
             return True
         return False
 
+    def handle_command(self, player_char, event):
+        if event.control == pygame.K_s or event.text.lower() == "s":
+            self._cycle_mode(player_char)
+            self.build_items(player_char)
+            self._ensure_visible()
+            return True
+        return False
+
     def help_footer(self) -> str:
         return (
             "Arrows: Navigate  Enter: Select  S: Cycle Sort/Filter  Esc: Close  PgUp/PgDn: Scroll"
         )
 
-    def _show_inventory_notice(self, player_char, message: str, background_surface=None) -> None:
-        menu_bg = background_surface or self._capture_menu_surface(player_char)
+    def _show_inventory_notice(self, player_char, message: str, background_surface=None):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(
+            self, self._show_inventory_notice_action(player_char, message, background_surface)
+        )
+
+    def _show_inventory_notice_action(self, player_char, message: str, background_surface=None):
         popup = ConfirmationPopup(self.presenter, message, show_buttons=False)
-        popup.show(
-            background_draw_func=lambda: self.screen.blit(menu_bg, (0, 0)),
+        yield popup.configure(
+            background_draw_func=lambda: self._capture_menu_surface(player_char),
             flush_events=True,
             require_key_release=True,
         )
 
     def _equip_item(self, player_char, item, category, background_surface=None):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(
+            self, self._equip_item_action(player_char, item, category, background_surface)
+        )
+
+    def _equip_item_action(self, player_char, item, category, background_surface=None):
         """Equip an item from inventory with class restrictions respected."""
-        # Map item typ to equipment slot
         typ_to_slot = {
             "Weapon": "Weapon",
             "Armor": "Armor",
@@ -277,27 +274,21 @@ class InventoryPopupMenu(BasePopupMenu):
             "Ring": "Ring",
             "Pendant": "Pendant",
         }
-
         item_typ = getattr(item, "typ", None)
         slot = typ_to_slot.get(item_typ)
-
-        # For accessories, check if it's a ring or pendant
         if item_typ == "Accessory":
             subtyp = getattr(item, "subtyp", None)
             if subtyp == "Ring":
                 slot = "Ring"
             elif subtyp == "Pendant":
                 slot = "Pendant"
-
         if not slot:
-            self._show_inventory_notice(
+            yield from self._show_inventory_notice_action(
                 player_char,
                 f"You cannot equip {getattr(item, 'name', 'that item')}.",
                 background_surface,
             )
             return
-
-        # Enforce class equip restrictions
         if hasattr(player_char, "cls") and hasattr(player_char.cls, "equip_check"):
             can_equip = getattr(player_char, "can_equip_item", None)
             allowed = (
@@ -306,7 +297,7 @@ class InventoryPopupMenu(BasePopupMenu):
                 else player_char.cls.equip_check(item, slot)
             )
             if not allowed:
-                self._show_inventory_notice(
+                yield from self._show_inventory_notice_action(
                     player_char,
                     f"You cannot equip {getattr(item, 'name', 'that item')}.",
                     background_surface,
@@ -316,83 +307,70 @@ class InventoryPopupMenu(BasePopupMenu):
         if callable(equip_method):
             result = equip_method(slot, item)
             if result is False:
-                self._show_inventory_notice(
+                yield from self._show_inventory_notice_action(
                     player_char,
                     f"You cannot equip {getattr(item, 'name', 'that item')}.",
                     background_surface,
                 )
                 return
         else:
-            # Check if current item can be unequipped
             current = player_char.equipment.get(slot)
-            if current and not getattr(current, "unequip", True):
-                self._show_inventory_notice(
+            if current and (not getattr(current, "unequip", True)):
+                yield from self._show_inventory_notice_action(
                     player_char,
                     f"You cannot unequip {getattr(current, 'name', 'this item')}.",
                     background_surface,
                 )
                 return
-
-            # Move current item to inventory (if it exists and is not a placeholder)
             if current and getattr(current, "name", None) not in (None, "None"):
                 player_char.inventory.setdefault(current.name, []).append(current)
-
-            # Equip new item
             player_char.equipment[slot] = item
-
-            # Remove from inventory
             if category in player_char.inventory and item in player_char.inventory[category]:
                 player_char.inventory[category].remove(item)
                 if not player_char.inventory[category]:
                     del player_char.inventory[category]
-
-        # Rebuild items list
         self.build_items(player_char)
 
     def _use_item(self, player_char, item, category, background_surface=None):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(
+            self, self._use_item_action(player_char, item, category, background_surface)
+        )
+
+    def _use_item_action(self, player_char, item, category, background_surface=None):
         """Use a consumable item."""
-        background_surface or self._capture_menu_surface(player_char)
-
-        # Call the item's use method if it has one
         if hasattr(item, "use") and callable(item.use):
-            try:
-                result = item.use(player_char)
-                if result:
-                    result_bg = background_surface or self._capture_menu_surface(player_char)
-                    result_popup = ConfirmationPopup(self.presenter, result, show_buttons=False)
-                    result_popup.show(
-                        background_draw_func=lambda: self.screen.blit(result_bg, (0, 0)),
-                        flush_events=True,
-                        require_key_release=True,
-                    )
-            except Exception as e:
-                self.presenter.show_message(f"Error using item: {e}")
-
-        # Item.use owns consumption. Charged tools remain in inventory between uses,
-        # and consumables already remove exactly one copy through modify_inventory.
-
-        # Rebuild items list
+            result = item.use(player_char)
+            if result:
+                result_popup = ConfirmationPopup(self.presenter, result, show_buttons=False)
+                yield result_popup.configure(
+                    background_draw_func=lambda: self._capture_menu_surface(player_char),
+                    flush_events=True,
+                    require_key_release=True,
+                )
         self.build_items(player_char)
 
     def _drop_item(self, player_char, item, category, background_surface=None):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(
+            self, self._drop_item_action(player_char, item, category, background_surface)
+        )
+
+    def _drop_item_action(self, player_char, item, category, background_surface=None):
         """Drop an item from inventory."""
-        # Confirm drop
-        menu_bg = background_surface or self._capture_menu_surface(player_char)
         popup = ConfirmationPopup(
             self.presenter, f"Drop {getattr(item, 'name', 'this item')}? This cannot be undone."
         )
-        if not popup.show(
-            background_draw_func=lambda: self.screen.blit(menu_bg, (0, 0)),
-            flush_events=True,
-            require_key_release=True,
+        if not (
+            yield popup.configure(
+                background_draw_func=lambda: self._capture_menu_surface(player_char),
+                flush_events=True,
+                require_key_release=True,
+            )
         ):
             return
-
-        # Remove from inventory
         if category in player_char.inventory and item in player_char.inventory[category]:
             player_char.inventory[category].remove(item)
             if not player_char.inventory[category]:
                 del player_char.inventory[category]
-
-        # Rebuild items list
         self.build_items(player_char)

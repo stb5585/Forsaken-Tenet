@@ -54,6 +54,18 @@ through real managers and full-world save/reload boundaries. Tests replay every
 scenario and inject persistence/reward failures to verify actionable diagnostics.
 They run in normal pytest discovery and CI. Broad manual playtesting remains open.
 
+## Load And Confirmation Runtime
+
+```bash
+./.venv/bin/python -m pytest tests/ui_pygame/test_screen_runtime.py tests/ui_pygame/test_load_game.py tests/ui_pygame/test_confirmation_popup.py tests/ui_pygame/test_main_menu.py tests/ui_pygame/test_load_confirmation_runtime.py -q
+```
+
+These tests cover the shared event pump and screen lifecycle, real-file deletion
+and cancellation, invalid-save and failed-delete notices, normalized touch and
+controller events, held-input barriers, and display replacement with a child open.
+They exercise native event translation headlessly; hardware and visual evidence
+remains in [the playtest queue](../docs/playtest/CURRENT.md#load-and-confirmation-runtime-follow-up).
+
 ## Coverage Areas
 
 High-coverage areas:
@@ -115,7 +127,7 @@ focused Ruff baseline configured in `pyproject.toml`, and runs `compileall` for
 `src`. The incremental strict mypy baseline is:
 
 ```bash
-./.venv/bin/mypy --strict --follow-imports=skip \
+./.venv/bin/python -m mypy --strict --follow-imports=skip \
   src/paths.py \
   tools/build_distribution.py \
   src/core/combat/encounter.py \
@@ -129,7 +141,10 @@ focused Ruff baseline configured in `pyproject.toml`, and runs `compileall` for
   src/core/data/ability_traits.py \
   src/core/progression/models.py \
   src/core/save_system/manager.py \
+  src/ui_common/input.py \
   src/ui_pygame/screen_runtime.py \
+  src/ui_pygame/gui/shared_flow.py \
+  src/ui_pygame/gui/runtime_state.py \
   src/core/combat/contact.py \
   tools/fit_contact_model.py \
   tools/characterize_foundational_contract.py
@@ -140,3 +155,25 @@ the strict set through imports. Expand Ruff and strict mypy coverage one
 package at a time after that package passes; do not disable useful rules
 globally to absorb the existing backlog. Frozen artifact builds are
 intentionally limited to manual dispatches and releases.
+
+Shared selector/modal regressions run through the real runtime in
+`tests/ui_pygame/test_shared_flow_runtime.py`: reward decline/accept and parent
+resize, inventory drop cancellation/confirmation and one-time charged use, queued
+quit before mutation, Unicode/IME editing across child confirmation, keypad/code
+entry, empty shop lists, storage row identity, illustrated notice scaling/fallback,
+and runtime annotation resolution. Domain unit tests use scripted child states;
+these integration tests reject nested runtime calls. Run the focused coverage with:
+
+```bash
+./.venv/bin/python -m pytest tests/ui_pygame/test_shared_flow_runtime.py tests/ui_pygame/test_load_confirmation_runtime.py -q
+```
+
+Dedicated-state regressions in `tests/ui_pygame/test_dedicated_screen_runtime.py`
+exercise story/history, spatial town, progression drafts, character children,
+shortcut editing, dungeon lifecycle, and real combat decisions on the runtime.
+Domain unit tests drive yielded scripted children; runtime integration tests cover
+actual input, stack, display, quit, and one-time mutation behavior. Run:
+
+```bash
+./.venv/bin/python -m pytest tests/ui_pygame/test_dedicated_screen_runtime.py -q
+```

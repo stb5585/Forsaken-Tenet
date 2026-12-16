@@ -3,6 +3,7 @@
 import pygame
 import pytest
 
+from src.ui_pygame import screen_runtime
 from src.ui_pygame.gui import location_menu, tavern_patrons
 from tests.ui_pygame.test_location_menu import _make_presenter
 
@@ -56,10 +57,10 @@ def test_spatial_keyboard_navigation_and_return_selection(monkeypatch):
     assert view._move_option_selection(pygame.K_LEFT)
     assert view.current_option != 0  # Wrap to the opposite side of the room.
     view.current_option = 1
-    monkeypatch.setattr(view, "draw_all", lambda: None)
+    monkeypatch.setattr(view, "draw_all", lambda **kwargs: None)
     monkeypatch.setattr(
-        location_menu,
-        "get_events",
+        screen_runtime,
+        "_poll_pygame_events",
         lambda: [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)],
     )
     assert view.navigate(["Oren", "Liora", "Pell", "Back"], reset_cursor=False) == 2
@@ -70,16 +71,19 @@ def test_patron_mouse_selection_respects_inherited_release_guard(monkeypatch, bl
     view = _view()
     view.options_list = ["Oren", "Pell", "Back"]
     click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=view.option_rects()[1].center)
-    events = iter([[click], [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)]])
-    monkeypatch.setattr(location_menu, "get_events", lambda: next(events))
-    monkeypatch.setattr(view, "draw_all", lambda: None)
-    monkeypatch.setattr(location_menu, "prepare_guarded_input", lambda **_: not blocked)
-    monkeypatch.setattr(location_menu, "release_guard_allows_input", lambda *_: not blocked)
-    monkeypatch.setattr(location_menu, "update_input_armed_from_event", lambda *_: True)
-    # The release event arms the next input, but a held opening click must not activate a patron.
-    if blocked:
-        states = iter([False, True])
-        monkeypatch.setattr(location_menu, "update_input_armed_from_event", lambda *_: next(states))
+    events = iter(
+        [
+            [click],
+            [
+                pygame.event.Event(pygame.KEYUP, key=pygame.K_RETURN),
+                pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE),
+            ],
+        ]
+    )
+    monkeypatch.setattr(screen_runtime, "_poll_pygame_events", lambda: next(events))
+    monkeypatch.setattr(view, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.key, "get_pressed", lambda: [blocked])
+    monkeypatch.setattr(pygame.mouse, "get_pressed", lambda: (False, False, False))
     assert view.navigate(view.options_list, require_key_release=True) == (None if blocked else 1)
 
 

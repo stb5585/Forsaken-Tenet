@@ -3,21 +3,16 @@
 from __future__ import annotations
 
 import random
-import sys
 from pathlib import Path
 
 import pygame
 
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.portrait_manager import PORTRAIT_ROOT, PortraitManager
-from src.ui_pygame.screen_runtime import get_events
 
 from .confirmation_popup import ConfirmationPopup
 from .creation_theme import draw_creation_background, draw_creation_panel
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
+from .shared_flow import SharedScreen, run_screen
 from .town_base import TownColors
 
 PORTRAIT_DIR = PORTRAIT_ROOT
@@ -253,10 +248,11 @@ class CharacterNamingScreen:
         input_width = self.name_rect.width - 84
         input_height = max(64, self.large_font.get_height() + 28)
         input_rect = pygame.Rect(x, title_y + title.get_height() + 42, input_width, input_height)
+        pygame.key.set_text_input_rect(input_rect)
         pygame.draw.rect(self.screen, self.colors.DARK_GRAY, input_rect)
         pygame.draw.rect(self.screen, self.colors.GOLD, input_rect, 2)
 
-        display_text = f"{self.text}_" if self.text else "_"
+        display_text = f"{self.text}{getattr(self, 'composition', '')}_"
         available_width = input_rect.width - 36
         entry_font = self.large_font
         if entry_font.render(display_text, True, self.colors.WHITE).get_width() > available_width:
@@ -289,75 +285,70 @@ class CharacterNamingScreen:
         self.draw_preview()
         self.draw_name_entry()
 
-    def navigate(
-        self,
-        default: str = "Hero",
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ) -> str | None:
-        input_armed = prepare_guarded_input(
+    def configure(self, default="Hero", flush_events=False, require_key_release=False):
+        """Build an SDL text editor with separate committed and composing text."""
+        self.composition = ""
+
+        def draw():
+            state.sync()
+            self.draw()
+
+        def handle(event):
+            if event.source == "composition":
+                self.composition = event.text
+                return None
+            if event.source == "text":
+                self.text += "".join(c for c in event.text if c.isprintable())[
+                    : max(0, MAX_NAME_LENGTH - len(self.text))
+                ]
+                self.composition = ""
+                return None
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish(None)
+            if (
+                self.composition
+                and event.pressed
+                and event.command in (UiCommand.CONFIRM, UiCommand.DELETE)
+            ):
+                return None
+            if event.pressed and event.command is UiCommand.CONFIRM:
+                return state.finish(self.text.strip() or default)
+            if event.pressed and event.command is UiCommand.DELETE:
+                self.text = self.text[:-1]
+                self.composition = ""
+            if event.pressed and event.command in (
+                UiCommand.NAVIGATE_LEFT,
+                UiCommand.NAVIGATE_RIGHT,
+            ):
+                self.cycle_portrait(-1 if event.command is UiCommand.NAVIGATE_LEFT else 1)
+            if event.pressed and event.button == 1 and event.pointer is not None:
+                if self.previous_portrait_rect and self.previous_portrait_rect.collidepoint(
+                    event.pointer
+                ):
+                    self.cycle_portrait(-1)
+                elif self.next_portrait_rect and self.next_portrait_rect.collidepoint(
+                    event.pointer
+                ):
+                    self.cycle_portrait(1)
+                for sex, rect in self.sex_button_rects.items():
+                    if rect.collidepoint(event.pointer):
+                        self.select_sex(sex)
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=self.calculate_rects,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        state.uses_text_input = True
+        return state
 
-        while True:
-            self.draw()
-            pygame.display.flip()
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
-
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if (
-                    event.type == pygame.MOUSEBUTTONDOWN
-                    and getattr(event, "button", None) == 1
-                    and input_armed
-                ):
-                    pos = getattr(event, "pos", None)
-                    if pos is not None:
-                        if (
-                            self.previous_portrait_rect
-                            and self.previous_portrait_rect.collidepoint(pos)
-                        ):
-                            self.cycle_portrait(-1)
-                            continue
-                        if self.next_portrait_rect and self.next_portrait_rect.collidepoint(pos):
-                            self.cycle_portrait(1)
-                            continue
-                        for sex, rect in self.sex_button_rects.items():
-                            if rect.collidepoint(pos):
-                                self.select_sex(sex)
-                                continue
-                if event.type != pygame.KEYDOWN or not input_armed:
-                    continue
-                if event.key == pygame.K_LEFT:
-                    self.cycle_portrait(-1)
-                    continue
-                if event.key == pygame.K_RIGHT:
-                    self.cycle_portrait(1)
-                    continue
-                text_input = getattr(event, "unicode", "")
-                printable_text = bool(text_input and text_input.isprintable())
-                if event.key == pygame.K_m and not printable_text:
-                    self.select_sex("Male")
-                    continue
-                if event.key == pygame.K_f and not printable_text:
-                    self.select_sex("Female")
-                    continue
-                if event.key == pygame.K_RETURN:
-                    return self.text.strip() or default
-                if event.key == pygame.K_ESCAPE:
-                    return None
-                if event.key == pygame.K_BACKSPACE:
-                    self.text = self.text[:-1]
-                    continue
-                if text_input and text_input.isprintable() and len(self.text) < MAX_NAME_LENGTH:
-                    self.text += text_input
-
-            self.presenter.clock.tick(30)
+    def navigate(self, default="Hero", flush_events=False, require_key_release=False):
+        """Return an edited name through the shared runtime."""
+        return run_screen(self.configure(default, flush_events, require_key_release))
 
 
 class CompanionNamingScreen:
@@ -436,10 +427,11 @@ class CompanionNamingScreen:
         input_rect = pygame.Rect(
             x, y + 18, self.panel_rect.width - 96, max(62, self.large_font.get_height() + 26)
         )
+        pygame.key.set_text_input_rect(input_rect)
         pygame.draw.rect(self.screen, self.colors.DARK_GRAY, input_rect)
         pygame.draw.rect(self.screen, self.colors.GOLD, input_rect, 2)
 
-        display_text = f"{self.text}_" if self.text else "_"
+        display_text = f"{self.text}{getattr(self, 'composition', '')}_"
         entry_font = self.large_font
         available_width = input_rect.width - 36
         if entry_font.render(display_text, True, self.colors.WHITE).get_width() > available_width:
@@ -462,51 +454,70 @@ class CompanionNamingScreen:
         )
         self.screen.blit(hint, hint.get_rect(left=x, bottom=self.panel_rect.bottom - 36))
 
-    def navigate(
-        self,
-        default: str = "",
-        flush_events: bool = False,
-        require_key_release: bool = False,
-        background_surface: pygame.Surface | None = None,
-    ) -> str | None:
-        input_armed = prepare_guarded_input(
+    def configure(
+        self, default="", flush_events=False, require_key_release=False, background_surface=None
+    ):
+        """Build an SDL text editor with separate committed and composing text."""
+        self.composition = ""
+
+        def draw():
+            state.sync()
+            self.draw(background_surface)
+
+        def handle(event):
+            if event.source == "composition":
+                self.composition = event.text
+                return None
+            if event.source == "text":
+                self.text += "".join(c for c in event.text if c.isprintable())[
+                    : max(0, MAX_NAME_LENGTH - len(self.text))
+                ]
+                self.composition = ""
+                return None
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish(default)
+            if (
+                self.composition
+                and event.pressed
+                and event.command in (UiCommand.CONFIRM, UiCommand.DELETE)
+            ):
+                return None
+            if event.pressed and event.command is UiCommand.CONFIRM:
+                chosen = self.text.strip() or default
+                display_name = chosen or self.companion_name
+                if chosen and chosen != self.companion_name:
+                    display_name = f"{chosen} ({self.companion_name})"
+
+                def action():
+                    return (
+                        yield ConfirmationPopup(
+                            self.presenter, f"Keep the name {display_name}?"
+                        ).configure(background_draw_func=draw, require_key_release=True)
+                    )
+
+                return state.start_action(
+                    action(), lambda accepted: state.finish(chosen) if accepted else None
+                )
+            if event.pressed and event.command is UiCommand.DELETE:
+                self.text = self.text[:-1]
+                self.composition = ""
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=self.calculate_rects,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        state.uses_text_input = True
+        return state
 
-        while True:
-            self.draw(background_surface)
-            pygame.display.flip()
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type != pygame.KEYDOWN or not input_armed:
-                    continue
-                if event.key == pygame.K_RETURN:
-                    chosen = self.text.strip() or default
-                    display_name = chosen or self.companion_name
-                    if chosen and chosen != self.companion_name:
-                        display_name = f"{chosen} ({self.companion_name})"
-                    confirm = ConfirmationPopup(
-                        self.presenter, f"Keep the name {display_name}?", show_buttons=True
-                    )
-                    if confirm.show(
-                        background_draw_func=lambda: self.draw(background_surface),
-                        flush_events=True,
-                        require_key_release=True,
-                    ):
-                        return chosen
-                    input_armed = prepare_guarded_input(flush_events=True, require_key_release=True)
-                    continue
-                if event.key == pygame.K_ESCAPE:
-                    return default
-                if event.key == pygame.K_BACKSPACE:
-                    self.text = self.text[:-1]
-                    continue
-                text_input = getattr(event, "unicode", "")
-                if text_input and text_input.isprintable() and len(self.text) < MAX_NAME_LENGTH:
-                    self.text += text_input
-            self.presenter.clock.tick(30)
+    def navigate(
+        self, default="", flush_events=False, require_key_release=False, background_surface=None
+    ):
+        """Return an edited name through the shared runtime."""
+        return run_screen(
+            self.configure(default, flush_events, require_key_release, background_surface)
+        )

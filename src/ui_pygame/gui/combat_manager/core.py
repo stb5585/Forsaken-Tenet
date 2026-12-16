@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import datetime
 import random
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -17,16 +16,16 @@ from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.battle_logger import BattleLogger
 from src.core.player import LIMINAL_GAP_ENTRY_FACING, LIMINAL_GAP_ENTRY_POS, Player
 from src.paths import DEBUG_LOGS_DIR
-from src.ui_pygame.screen_runtime import get_events
 
+from ..combat_runtime import CombatDamageFlashState, CombatPauseState, SlotRevealState
 from ..combat_view.view import CombatView
 from ..input_guards import (
     prepare_guarded_input,
-    release_guard_allows_input,
     update_input_armed_from_event,
 )
 from ..level_up import LevelUpScreen
 from ..mouse_helpers import hit_index, is_left_click, mouse_position
+from ..runtime_state import run_flow, run_state
 from .constants import (
     SLOT_CARD_DECK,
     SLOT_CARD_ORDER,
@@ -686,7 +685,11 @@ class CombatManagerCoreMixin:
         # Enemy sprites already provide a localized tint, recoil, impact, and
         # floating text. A second full-battlefield snapshot flash could briefly
         # replace the live lane rendering and make the target appear to blink.
-        if target == "player":
+        if target == "player" and getattr(self, "_runtime_combat_active", False):
+            self._runtime_presentations.append(
+                CombatDamageFlashState(self, self._runtime_player, self._runtime_enemy)
+            )
+        elif target == "player":
             self.combat_view.show_damage_flash(
                 True,
                 event_handler=self._handle_combat_log_scroll_event,
@@ -737,32 +740,32 @@ class CombatManagerCoreMixin:
         self.combat_view.trigger_floating_text(target, f"+{amount}", color)
 
     def _play_smoke_screen_visual(
-        self,
-        player_char: Player,
-        enemy: Character,
-        target: str,
-        frames: int = 24,
-    ) -> None:
+        self, player_char: Player, enemy: Character, target: str, frames: int = 24
+    ):
+        return run_flow(
+            self, self._play_smoke_screen_visual_flow(player_char, enemy, target, frames)
+        )
+
+    def _play_smoke_screen_visual_flow(
+        self, player_char: Player, enemy: Character, target: str, frames: int = 24
+    ):
         """Briefly show smoke for instant Smoke Screen escapes."""
         self.combat_view.trigger_smoke_screen_visual(target)
-        clock = pygame.time.Clock()
-        for _ in range(frames):
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit(0)
-                self._handle_combat_log_scroll_event(event)
-            self._render_combat_frame(self._selection_frame_player(player_char), enemy, [], -1)
-            pygame.display.flip()
-            clock.tick(60)
+        yield CombatPauseState(self, player_char, enemy, frames / 60)
 
-    def _show_slot_machine_reveal(self, user: Character, target: Character) -> str:
-        """Animate a Slot Machine spin popup and reveal cards left-to-right."""
+    def _show_slot_machine_reveal(self, user, target):
+        state = self._configure_slot_reveal(user, target)
+        if getattr(self, "_runtime_combat_active", False):
+            self._runtime_presentations.append(state)
+            return state.spin
+        return run_state(state, frames_per_second=90)
+
+    def _configure_slot_reveal(self, user: Character, target: Character) -> SlotRevealState:
+        """Choose three cards once and build their timed reveal state."""
         cards = random.sample(SLOT_CARD_DECK, 3)
         spin = ",".join(cards)
         result_label = self._slot_machine_result_label(spin)
         symbols = self._slot_symbol_surfaces()
-        clock = pygame.time.Clock()
 
         def draw_symbol(
             symbol_index: int, reel_rect: pygame.Rect, alpha: int = 255, y_offset: int = 0
@@ -782,7 +785,6 @@ class CombatManagerCoreMixin:
                 )
                 self.screen.blit(symbol_surface, symbol_rect)
                 return
-
             fallback_font = pygame.font.Font(None, 62)
             fallback_text = (
                 SLOT_CARD_DECK[symbol_index] if 0 <= symbol_index < len(SLOT_CARD_DECK) else "?"
@@ -797,19 +799,16 @@ class CombatManagerCoreMixin:
 
         def draw_overlay(revealed_count: int, final: bool = False) -> None:
             self._render_combat_frame(user, target, [], -1)
-
             overlay = pygame.Surface(
                 (self.combat_view.combat_width, self.combat_view.combat_height), pygame.SRCALPHA
             )
             overlay.fill((0, 0, 0, 185))
             self.screen.blit(overlay, (0, 0))
-
             popup_width = min(560, self.combat_view.combat_width - 40)
             popup_height = min(390, self.combat_view.combat_height - 40)
             popup_x = (self.combat_view.combat_width - popup_width) // 2
             popup_y = (self.combat_view.combat_height - popup_height) // 2
             popup_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
-
             pygame.draw.rect(self.screen, (42, 9, 16), popup_rect, border_radius=8)
             pygame.draw.rect(
                 self.screen, (144, 24, 34), popup_rect.inflate(-14, -14), border_radius=6
@@ -818,18 +817,11 @@ class CombatManagerCoreMixin:
             pygame.draw.rect(
                 self.screen, (72, 14, 24), popup_rect.inflate(-34, -32), border_radius=5
             )
-
             top_rect = pygame.Rect(
                 popup_rect.left + 42, popup_rect.top + 22, popup_rect.width - 84, 64
             )
-            pygame.draw.rect(
-                self.screen,
-                (122, 20, 34),
-                top_rect,
-                border_radius=6,
-            )
+            pygame.draw.rect(self.screen, (122, 20, 34), top_rect, border_radius=6)
             pygame.draw.rect(self.screen, (244, 202, 88), top_rect, 3, border_radius=6)
-
             for index in range(11):
                 bulb_x = popup_rect.left + 28 + index * ((popup_rect.width - 56) // 10)
                 bulb_color = (
@@ -843,14 +835,11 @@ class CombatManagerCoreMixin:
                     pygame.Rect(bulb_x - 5, popup_rect.top + 8, 10, 10),
                     border_radius=5,
                 )
-
             title_font = pygame.font.Font(None, 46)
             subtitle_font = pygame.font.Font(None, 25)
-
             title_text = title_font.render("Slots", True, (255, 225, 106))
             title_rect = title_text.get_rect(center=(popup_rect.centerx, top_rect.centery - 2))
             self.screen.blit(title_text, title_rect)
-
             reel_area = pygame.Rect(
                 popup_rect.left + 58, popup_rect.top + 104, popup_rect.width - 136, 158
             )
@@ -872,7 +861,6 @@ class CombatManagerCoreMixin:
                     self.screen, (255, 250, 224), reel_rect.inflate(-8, -8), border_radius=4
                 )
                 pygame.draw.rect(self.screen, (40, 24, 30), reel_rect, 3, border_radius=5)
-
                 symbol_index = SLOT_CARD_ORDER[cards[i]]
                 if i >= revealed_count:
                     spin_index = (pygame.time.get_ticks() // 145 + i * 11) % len(SLOT_CARD_DECK)
@@ -885,7 +873,6 @@ class CombatManagerCoreMixin:
                     )
                 else:
                     draw_symbol(symbol_index, reel_rect)
-
             payout_rect = pygame.Rect(
                 popup_rect.left + 120, popup_rect.bottom - 82, popup_rect.width - 240, 26
             )
@@ -896,7 +883,6 @@ class CombatManagerCoreMixin:
                 payout_text, True, (245, 225, 150) if final else (120, 112, 116)
             )
             self.screen.blit(payout, payout.get_rect(center=payout_rect.center))
-
             handle_x = popup_rect.right - 34
             pygame.draw.rect(
                 self.screen,
@@ -910,43 +896,10 @@ class CombatManagerCoreMixin:
                 (handle_x - 12, popup_rect.top + 98, 34, 34),
                 border_radius=16,
             )
-
             subtitle_text = "Press any key or click to continue" if final else "Reels spinning..."
             subtitle_color = (245, 225, 150) if final else (194, 182, 176)
             subtitle = subtitle_font.render(subtitle_text, True, subtitle_color)
             subtitle_rect = subtitle.get_rect(center=(popup_rect.centerx, popup_rect.bottom - 34))
             self.screen.blit(subtitle, subtitle_rect)
 
-            pygame.display.flip()
-
-        for reveal_idx in range(1, 4):
-            frames = 18 + reveal_idx * 8
-            for _ in range(frames):
-                for event in get_events():
-                    if event.type == pygame.QUIT:
-                        pygame.quit()
-                        sys.exit(0)
-                draw_overlay(reveal_idx)
-                clock.tick(90)
-
-        input_armed = prepare_guarded_input(flush_events=False, require_key_release=True)
-        waiting = True
-        while waiting:
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit(0)
-                input_armed = self._arm_guarded_input(event, input_armed)
-                if (
-                    event.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.JOYBUTTONDOWN)
-                    and input_armed
-                ):
-                    waiting = False
-                    break
-            if waiting:
-                if release_guard_allows_input(True, input_armed):
-                    input_armed = True
-                draw_overlay(3, final=True)
-                clock.tick(18)
-
-        return spin
+        return SlotRevealState(self, spin, draw_overlay)

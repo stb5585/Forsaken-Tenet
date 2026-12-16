@@ -6,8 +6,14 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from src.ui_pygame.gui import load_game
+
+
+@pytest.fixture(autouse=True)
+def headless_runtime_display(monkeypatch):
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
 
 class DummySurface:
@@ -39,6 +45,9 @@ class RecordingFont:
         self.render_calls.append(text)
         return DummySurface((max(8, len(text) * 8), 20), text=text)
 
+    def size(self, text):
+        return (max(8, len(text) * 8), 20)
+
     def get_height(self):
         return 20
 
@@ -52,6 +61,9 @@ class RecordingScreen:
     def fill(self, color):
         self.fill_calls.append(color)
 
+    def get_size(self):
+        return getattr(self, "_size", (640, 480))
+
     def blit(self, surface, position):
         self.blit_calls.append((surface, position))
 
@@ -62,6 +74,7 @@ class RecordingScreen:
 def _make_presenter():
     return SimpleNamespace(
         screen=RecordingScreen(),
+        handle_display_event=lambda event: False,
         width=800,
         height=600,
         title_font=RecordingFont(),
@@ -203,7 +216,7 @@ def test_load_game_draw_helpers_and_data_loading(monkeypatch):
     screen.current_selection = 0
     screen.draw_all()
     assert presenter.screen.fill_calls
-    assert flip_calls
+    assert not flip_calls  # Only the runtime presents completed frames.
     assert draw_calls
 
 
@@ -294,7 +307,7 @@ def test_load_game_navigation_selects_and_cancels(monkeypatch):
         "src.ui_pygame.gui.load_game.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.load_game.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.load_game.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     assert (
         screen.navigate(["a.save", "b.save"], flush_events=True, require_key_release=True)
@@ -366,6 +379,7 @@ def test_load_game_scrolls_visible_save_window(monkeypatch):
 def test_load_game_rows_use_touch_target_height(monkeypatch):
     presenter = _make_presenter()
     presenter.width, presenter.height = (1920, 1080)
+    presenter.screen._size = (1920, 1080)
     screen = load_game.LoadGameScreen(presenter)
     screen.save_data = [{"name": "Hero", "level": 1, "file": "hero.save"}]
 
@@ -397,21 +411,22 @@ def test_load_game_navigation_deletes_selected_save(monkeypatch):
 
     popup_messages = []
 
-    class FakePopup:
-        def __init__(self, _presenter, message, show_buttons=True):
+    class FakePopup(load_game.ConfirmationPopup):
+        def __init__(self, presenter, message, show_buttons=True):
+            super().__init__(presenter, message, show_buttons=show_buttons)
             popup_messages.append((message, show_buttons))
 
-        def show(self, **kwargs):
-            assert kwargs["flush_events"] is True
-            assert kwargs["require_key_release"] is True
-            kwargs["background_draw_func"]()
-            return True
+        def render(self, surface):
+            pass
 
     monkeypatch.setattr(load_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     event_batches = iter(
         [
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_DELETE)],
+            [SimpleNamespace(type=pygame.KEYUP, key=pygame.K_DELETE)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
+            [SimpleNamespace(type=pygame.KEYUP, key=pygame.K_RETURN)],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
@@ -444,21 +459,22 @@ def test_load_game_navigation_warns_for_unloadable_save_without_returning(monkey
 
     popup_messages = []
 
-    class FakePopup:
-        def __init__(self, _presenter, message, show_buttons=True):
+    class FakePopup(load_game.ConfirmationPopup):
+        def __init__(self, presenter, message, show_buttons=True):
+            super().__init__(presenter, message, show_buttons=show_buttons)
             popup_messages.append((message, show_buttons))
 
-        def show(self, **kwargs):
-            assert kwargs["flush_events"] is True
-            assert kwargs["require_key_release"] is True
-            kwargs["background_draw_func"]()
-            return True
+        def render(self, surface):
+            pass
 
     monkeypatch.setattr(load_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     event_batches = iter(
         [
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
+            [SimpleNamespace(type=pygame.KEYUP, key=pygame.K_RETURN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
+            [SimpleNamespace(type=pygame.KEYUP, key=pygame.K_SPACE)],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_DOWN)],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]

@@ -512,8 +512,9 @@ def test_draw_mod_centers_already_equipped_feedback(monkeypatch):
 def test_navigation_helpers_support_selection_wrapping_and_scroll(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
-    monkeypatch.setattr("src.ui_pygame.gui.shop_screen.pygame.event.clear", lambda: None)
+    monkeypatch.setattr("src.ui_pygame.gui.shop_screen.pygame.event.clear", lambda *args: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     option_events = iter(
         [
@@ -552,6 +553,7 @@ def test_navigation_helpers_support_selection_wrapping_and_scroll(monkeypatch):
 def test_shop_option_navigation_supports_mouse_hover_and_click(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
 
     click_pos = screen.option_rects()[1].center
@@ -572,6 +574,7 @@ def test_shop_option_navigation_supports_mouse_hover_and_click(monkeypatch):
 def test_shop_item_navigation_supports_mouse_rows_wheel_and_tabs(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     screen.item_list = [(f"Item {i}", DummyItem(f"Item {i}"), 10, 0) for i in range(25)]
 
@@ -636,6 +639,7 @@ def test_shop_item_navigation_supports_mouse_rows_wheel_and_tabs(monkeypatch):
 def test_item_navigation_supports_page_home_and_end_keys(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     screen.item_list = [(f"Item {i}", DummyItem(f"Item {i}"), 10, 0) for i in range(45)]
 
@@ -663,6 +667,7 @@ def test_item_navigation_supports_page_home_and_end_keys(monkeypatch):
 def test_item_navigation_switches_buy_tabs_with_left_right(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     screen.update_item_list(
         {
@@ -691,10 +696,11 @@ def test_item_navigation_switches_buy_tabs_with_left_right(monkeypatch):
 def test_navigation_helpers_can_opt_out_of_stale_input_guard(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
     clear_calls = []
     monkeypatch.setattr(
-        "src.ui_pygame.gui.shop_screen.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.shop_screen.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     option_events = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)]])
     monkeypatch.setattr(
@@ -708,6 +714,7 @@ def test_navigation_helpers_can_opt_out_of_stale_input_guard(monkeypatch):
 def test_navigation_guard_accepts_fresh_key_without_keyup(monkeypatch):
     screen = _make_shop(monkeypatch)
     monkeypatch.setattr(screen, "draw_all", lambda do_flip=True: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     monkeypatch.setattr(
         "src.ui_pygame.gui.shop_screen.pygame.event.get",

@@ -10,6 +10,8 @@ import pytest
 
 from src.ui_pygame.gui import character_naming
 
+from .runtime_helpers import CompletedScreen
+
 
 class DummySurface:
     def __init__(self, size=(64, 24), text=None):
@@ -210,10 +212,10 @@ def test_character_naming_navigation_confirm_and_cancel(monkeypatch):
 
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_a, unicode="A")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_d, unicode="d")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="A")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="d")],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_BACKSPACE)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_a, unicode="a")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="a")],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
@@ -245,8 +247,8 @@ def test_character_naming_allows_m_and_f_as_name_characters(monkeypatch):
 
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_m, unicode="m")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_f, unicode="f")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="m")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="f")],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
@@ -292,15 +294,18 @@ def test_companion_naming_uses_background_and_confirmation(monkeypatch):
             kwargs["background_draw_func"]()
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr("src.ui_pygame.gui.character_naming.ConfirmationPopup", FakePopup)
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_n, unicode="N")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_e, unicode="e")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_e, unicode="e")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_d, unicode="d")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_l, unicode="l")],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_e, unicode="e")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="N")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="e")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="e")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="d")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="l")],
+            [SimpleNamespace(type=pygame.TEXTINPUT, text="e")],
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
@@ -322,9 +327,6 @@ def test_character_naming_quit_exits(monkeypatch):
     monkeypatch.setattr("src.ui_pygame.gui.character_naming.pygame.display.flip", lambda: None)
     monkeypatch.setattr(
         "src.ui_pygame.gui.character_naming.pygame.quit", lambda: quit_calls.append(True)
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.character_naming.sys.exit", lambda: (_ for _ in ()).throw(SystemExit())
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.character_naming.pygame.event.get",

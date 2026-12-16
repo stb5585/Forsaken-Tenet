@@ -16,6 +16,13 @@ from src.core.progression import (
 from src.ui_pygame.display_scaling import DisplayConfiguration, LayoutMetrics
 from src.ui_pygame.gui import progression_screen
 
+from .runtime_helpers import CompletedScreen, drive_child, drive_runtime_flow
+
+
+@pytest.fixture(autouse=True)
+def scripted_domain_continuations(monkeypatch):
+    monkeypatch.setattr(progression_screen, "run_flow", drive_runtime_flow)
+
 
 def _node():
     return AbilityTreeNode(
@@ -155,6 +162,9 @@ def test_paladin_promotion_uses_descriptive_vow_popup_and_confirmation(
             calls.append(("vow-show", kwargs))
             return "Protection"
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     class FakeConfirmation:
         def __init__(self, presenter, message, show_buttons=False):
             calls.append(("confirm-init", presenter, message, show_buttons))
@@ -162,6 +172,9 @@ def test_paladin_promotion_uses_descriptive_vow_popup_and_confirmation(
         def show(self, **kwargs):
             calls.append(("confirm-show", kwargs))
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(
         progression_screen,
@@ -195,12 +208,18 @@ def test_canceling_paladin_vow_confirmation_cancels_promotion_choice(
         def show(self, **_kwargs):
             return "Redemption"
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     class FakeConfirmation:
         def __init__(self, *_args, **_kwargs):
             pass
 
         def show(self, **_kwargs):
             return False
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(
         progression_screen,
@@ -234,6 +253,9 @@ def test_spend_button_commits_entire_distribution_once(monkeypatch):
 
         def show(self, **_kwargs):
             return None
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(progression_screen, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(
@@ -329,6 +351,9 @@ def test_exit_confirmation_discards_staged_distribution(monkeypatch):
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(progression_screen, "ConfirmationPopup", FakePopup)
 
     assert screen.confirm_discard_pending()
@@ -360,7 +385,7 @@ def test_spending_a_promotion_reuses_church_promotion_screen(monkeypatch):
     screen.pending_attributes = {}
     screen.presenter = object()
     screen.background_draw_func = None
-    screen._promotion_choices = lambda _target: {}
+    screen._promotion_choices_flow = lambda _target: {}
     popup_messages = []
     promotion_screens = []
     committed = []
@@ -371,6 +396,9 @@ def test_spending_a_promotion_reuses_church_promotion_screen(monkeypatch):
 
         def show(self, **_kwargs):
             return None
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     class FakePromotionScreen:
         def __init__(
@@ -395,6 +423,9 @@ def test_spending_a_promotion_reuses_church_promotion_screen(monkeypatch):
 
         def navigate(self):
             return "Weapon Master"
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     monkeypatch.setattr(progression_screen, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(progression_screen, "PromotionScreen", FakePromotionScreen)

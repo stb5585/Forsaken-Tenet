@@ -5,15 +5,10 @@ Displays chest contents with visual flair.
 
 import pygame
 
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
-from src.ui_pygame.screen_runtime import get_events
 
-from .input_guards import (
-    guarded_popup_result,
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
+from .shared_flow import SharedScreen, run_screen, selection_screen
 
 
 class LootPopup:
@@ -51,115 +46,77 @@ class LootPopup:
         self.animation_time = 0
         self.max_animation_time = 30  # frames
 
+    def configure_loot(
+        self,
+        items,
+        chest_type="Chest",
+        background_draw_func=None,
+        flush_events=False,
+        require_key_release=False,
+    ):
+        """Build an animated acknowledgement of loot already awarded by gameplay."""
+        items = items if isinstance(items, list) else [items] if items else []
+        items = [item for item in items if item is not None]
+        background = self._get_background_surface() if background_draw_func is None else None
+        self.animation_time = 0
+
+        def draw():
+            if background_draw_func is not None:
+                background_draw_func()
+            else:
+                self.screen.fill((0, 0, 0))
+                self.screen.blit(background, (0, 0))
+            if items:
+                self._render_loot_popup(items, chest_type)
+            else:
+                self._render_empty_chest(chest_type)
+
+        def update(elapsed):
+            self.animation_time = min(self.max_animation_time, self.animation_time + elapsed * 60)
+            return None
+
+        def handle(event):
+            if event.pressed and (
+                event.source == "keyboard"
+                or event.button == 1
+                or event.command in (UiCommand.CONFIRM, UiCommand.CANCEL)
+            ):
+                if not items or self.animation_time >= self.max_animation_time:
+                    return state.finish()
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            update=update,
+            frames_per_second=60,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+        return state
+
     def show_loot(
         self,
         items,
         chest_type="Chest",
         background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
+        flush_events=False,
+        require_key_release=False,
     ):
-        """
-        Display loot popup and wait for player to acknowledge.
-
-        Args:
-            items: Single item or list of items found in chest
-            chest_type: Type of chest (for display purposes)
-            background_draw_func: Optional function to draw the background
-        """
-        # Normalize to list
-        if not isinstance(items, list):
-            items = [items] if items else []
-
-        # Filter out None items
-        items = [item for item in items if item is not None]
-
-        if not items:
-            return self._show_empty_chest(
-                chest_type,
-                background_draw_func,
-                flush_events=flush_events,
-                require_key_release=require_key_release,
+        """Acknowledge loot through the shared runtime."""
+        return run_screen(
+            self.configure_loot(
+                items, chest_type, background_draw_func, flush_events, require_key_release
             )
-
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events,
-            require_key_release=require_key_release,
         )
-
-        self.animation_time = 0
-        waiting = True
-        clock = pygame.time.Clock()
-
-        while waiting:
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    waiting = False
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type == pygame.KEYDOWN or event.type == pygame.MOUSEBUTTONDOWN:
-                    if not input_armed:
-                        continue
-                    if self.animation_time >= self.max_animation_time:
-                        waiting = False
-                        guarded_popup_result(None, event)
-                        break
-
-            background_draw_func()
-            self._render_loot_popup(items, chest_type)
-            pygame.display.flip()
-
-            if self.animation_time < self.max_animation_time:
-                self.animation_time += 1
-
-            clock.tick(60)
 
     def _show_empty_chest(
-        self,
-        chest_type,
-        background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
+        self, chest_type, background_draw_func=None, flush_events=False, require_key_release=False
     ):
-        """Show empty chest message."""
-        waiting = True
-
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events,
-            require_key_release=require_key_release,
+        return self.show_loot(
+            [], chest_type, background_draw_func, flush_events, require_key_release
         )
-        clock = pygame.time.Clock()
-
-        while waiting:
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    waiting = False
-                    break
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type == pygame.KEYDOWN or event.type == pygame.MOUSEBUTTONDOWN:
-                    if not input_armed:
-                        continue
-                    waiting = False
-                    guarded_popup_result(None, event)
-                    break
-
-            background_draw_func()
-            self._render_empty_chest(chest_type)
-            pygame.display.flip()
-            clock.tick(60)
 
     def _render_loot_popup(self, items, chest_type):
         """Render the loot popup with items."""
@@ -326,60 +283,64 @@ class LootPopup:
         c3 = c1 + 1
         return 1 + c3 * pow(t - 1, 3) + c1 * pow(t - 1, 2)
 
+    def configure_unlock(
+        self,
+        locked_type="chest",
+        background_draw_func=None,
+        flush_events=False,
+        require_key_release=False,
+    ):
+        """Build the key-use selector on the shared runtime."""
+        options = ["Use Old Key" if locked_type == "door" else "Use Key", "Cancel"]
+        self.current_selection = 0
+        background = self._get_background_surface() if background_draw_func is None else None
+
+        def draw():
+            if background_draw_func is not None:
+                background_draw_func()
+            else:
+                self.screen.blit(background, (0, 0))
+            self._render_unlock_prompt(locked_type, options, self.current_selection)
+
+        def extra(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish(False)
+            return False
+
+        def rows():
+            return [
+                pygame.Rect(
+                    (self.width - 400) // 2 + 50, (self.height - 250) // 2 + 130 + i * 40, 300, 35
+                )
+                for i in range(2)
+            ]
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: 2,
+            index_name="current_selection",
+            rows=rows,
+            select=lambda index: index == 0,
+            extra=extra,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+        return state
+
     def show_unlock_prompt(
         self,
         locked_type="chest",
         background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
+        flush_events=False,
+        require_key_release=False,
     ):
-        """
-        Show prompt asking if player wants to use a key.
-
-        Args:
-            locked_type: "chest" or "door"
-
-        Returns:
-            bool: True if player wants to use key, False otherwise
-            background_draw_func: Optional function to draw the background
-        """
-        key_name = "Old Key" if locked_type == "door" else "Key"
-        options = [f"Use {key_name}", "Cancel"]
-        selected = 0
-        waiting = True
-
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events,
-            require_key_release=require_key_release,
+        """Return whether the player explicitly confirmed key use."""
+        return run_screen(
+            self.configure_unlock(
+                locked_type, background_draw_func, flush_events, require_key_release
+            )
         )
-
-        while waiting:
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    return guarded_popup_result(False, event)
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key in [pygame.K_UP, pygame.K_w]:
-                        selected = (selected - 1) % len(options)
-                    elif event.key in [pygame.K_DOWN, pygame.K_s]:
-                        selected = (selected + 1) % len(options)
-                    elif event.key == pygame.K_RETURN:
-                        return guarded_popup_result(selected == 0, event)
-                    elif event.key == pygame.K_ESCAPE:
-                        return guarded_popup_result(False, event)
-
-            background_draw_func()
-            self._render_unlock_prompt(locked_type, options, selected)
-            pygame.display.flip()
 
     def _get_background_surface(self):
         if hasattr(self.presenter, "get_background_surface"):

@@ -5,14 +5,9 @@ Provides a consistent menu interface with background support, using ShopScreen-s
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_common.input import UiCommand
 
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .shared_flow import SharedScreen, run_screen, selection_screen
 from .town_base import TownScreenBase
 
 
@@ -181,9 +176,9 @@ class LocationMenuScreen(TownScreenBase):
         max_scroll = max(0, item_count - max(1, max_visible))
         self.scroll_offset = max(0, min(max_scroll, self.scroll_offset + delta))
 
-    def draw_all(self):
+    def draw_all(self, do_flip=True):
         """Draw the location menu interface."""
-        self.draw_frame(do_flip=True)
+        self.draw_frame(do_flip=do_flip)
 
     def draw_frame(self, *, do_flip: bool = False):
         """Draw the location frame, optionally flipping the display."""
@@ -349,103 +344,71 @@ class LocationMenuScreen(TownScreenBase):
         self.current_option = (self.current_option + step) % len(self.options_list)
         return True
 
-    def navigate(
-        self,
-        options,
-        reset_cursor: bool = True,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Navigate the menu and return the selected option index.
-
-        Args:
-            options: List of menu options
-            reset_cursor: When False, retain current selection index
-
-        Returns:
-            Index of selected option, or None if escaped
-        """
+    def configure(self, options, reset_cursor=True, flush_events=False, require_key_release=False):
+        """Build a location selector on the shared runtime."""
         self.options_list = options
-        if reset_cursor:
-            self.current_option = 0
-            self.scroll_offset = 0
-        else:
-            # Clamp to valid range in case options changed
-            if self.options_list:
-                self.current_option = max(0, min(self.current_option, len(self.options_list) - 1))
-            else:
-                self.current_option = 0
-            self.scroll_offset = 0  # Reset scroll when options change
+        self.current_option = (
+            0 if reset_cursor else min(self.current_option, max(0, len(options) - 1))
+        )
+        self.scroll_offset = 0
 
-        input_armed = prepare_guarded_input(
+        def extra(event):
+            keys = {
+                UiCommand.NAVIGATE_UP: pygame.K_UP,
+                UiCommand.NAVIGATE_DOWN: pygame.K_DOWN,
+                UiCommand.NAVIGATE_LEFT: pygame.K_LEFT,
+                UiCommand.NAVIGATE_RIGHT: pygame.K_RIGHT,
+            }
+            if event.pressed and event.command in keys:
+                return self._move_option_selection(keys[event.command])
+            return False
+
+        return selection_screen(
+            self,
+            lambda: self.draw_all(do_flip=False),
+            count=lambda: len(self.options_list),
+            index_name="current_option",
+            rows=self.option_rects,
+            select=lambda index: index,
+            extra=extra,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
 
-        while True:
-            self.draw_all()
+    def navigate(self, options, reset_cursor=True, flush_events=False, require_key_release=False):
+        """Return the chosen location option through the shared runtime."""
+        return run_screen(self.configure(options, reset_cursor, flush_events, require_key_release))
 
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
+    def configure_items_display(self, items_data):
+        """Build an acknowledgement for an item summary."""
+        text = "\n".join(f"{name:30} x{quantity:3}" for name, quantity in items_data)
 
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                hovered = hit_index(self.option_rects(), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_option = hovered
-                elif hovered is not None and is_left_click(event):
-                    if input_armed:
-                        self.current_option = hovered
-                        return self.current_option
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_ESCAPE:
-                        return None
-                    elif self._move_option_selection(event.key):
-                        continue
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.current_option
-
-            self.presenter.clock.tick(30)
-
-    def display_items_list(self, items_data):
-        """
-        Display a list of items with quantities in the content area.
-        items_data: list of tuples (item_name, quantity)
-        """
-
-        # Build items display text
-        lines = []
-        for item_name, quantity in items_data:
-            lines.append(f"{item_name:30} x{quantity:3}")
-
-        items_text = "\n".join(lines)
-
-        # Continuously draw with items list displayed
-        while True:
+        def draw():
             self.draw_background()
             self.draw_top()
             self.draw_options()
             self.draw_npc_portrait(npc_name=self.current_portrait_name())
-            self.draw_content(items_text)
-            pygame.display.flip()
+            self.draw_content(text)
 
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
+        state = SharedScreen(
+            self,
+            draw,
+            lambda event: (
+                state.finish()
+                if event.pressed
+                and (
+                    event.source == "keyboard"
+                    or event.button == 1
+                    or event.command in (UiCommand.CONFIRM, UiCommand.CANCEL)
+                )
+                else None
+            ),
+        )
+        return state
 
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN or is_left_click(event):
-                    # Exit display on any key
-                    return
-
-            self.presenter.clock.tick(30)
+    def display_items_list(self, items_data):
+        """Acknowledge an item summary through the shared runtime."""
+        return run_screen(self.configure_items_display(items_data))
 
     def draw_options_instructions(self):
         """Draw instructions only on the left side, without menu highlighting."""
@@ -486,69 +449,42 @@ class LocationMenuScreen(TownScreenBase):
         if do_flip:
             pygame.display.flip()
 
-    def navigate_with_content(
-        self,
-        items_data,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Navigate menu with items displayed in the right content area.
-        items_data: list of tuples (item_name, quantity) to display and navigate on right
-        """
+    def configure_content(self, items_data, flush_events=False, require_key_release=False):
+        """Build a scrolling content selector with stable row identities."""
+        self.current_option = min(self.current_option, max(0, len(items_data) - 1))
+        self.scroll_offset = min(self.scroll_offset, max(0, len(items_data) - 1))
 
-        # Ensure indices are valid for the current items_data
-        if items_data:
-            self.current_option = min(self.current_option, max(0, len(items_data) - 1))
-            self.scroll_offset = min(self.scroll_offset, max(0, len(items_data) - 1))
-        else:
-            self.current_option = 0
-            self.scroll_offset = 0
+        def visible():
+            return self._content_item_layout()[2]
 
-        # Calculate max visible items
-        _content_rect, _line_height, max_visible, _cursor_x, _item_x, _quantity_x = (
-            self._content_item_layout()
-        )
+        def handle(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish()
+            if event.scroll:
+                self._scroll_content_view(-event.scroll, len(items_data), visible())
+            if event.pressed and event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                self._move_content_selection(
+                    -1 if event.command is UiCommand.NAVIGATE_UP else 1, len(items_data), visible()
+                )
+            if event.pointer is not None and event.pressed is not False:
+                hit = self._hit_content_row(len(items_data), event.pointer)
+                if hit is not None:
+                    self.current_option = hit
+                    if event.pressed and event.button == 1:
+                        return state.finish(hit)
+            if event.pressed and event.command is UiCommand.CONFIRM and items_data:
+                return state.finish(self.current_option)
+            return None
 
-        input_armed = prepare_guarded_input(
+        state = SharedScreen(
+            self,
+            lambda: self.draw_content_selection_frame(items_data, do_flip=False),
+            handle,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        while True:
-            self.draw_content_selection_frame(items_data, do_flip=True)
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                hovered = self._hit_content_row(len(items_data), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_option = hovered
-                    self._ensure_content_selection_visible(len(items_data), max_visible)
-                elif hovered is not None and is_left_click(event):
-                    if input_armed:
-                        self.current_option = hovered
-                        self._ensure_content_selection_visible(len(items_data), max_visible)
-                        return self.current_option
-                elif event.type == pygame.MOUSEWHEEL and items_data:
-                    wheel_y = getattr(event, "y", 0)
-                    if wheel_y:
-                        self._scroll_content_view(-wheel_y, len(items_data), max_visible)
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_ESCAPE:
-                        return None
-                    elif event.key == pygame.K_UP:
-                        self._move_content_selection(-1, len(items_data), max_visible)
-                    elif event.key == pygame.K_DOWN:
-                        self._move_content_selection(1, len(items_data), max_visible)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.current_option
-
-            self.presenter.clock.tick(30)
+    def navigate_with_content(self, items_data, flush_events=False, require_key_release=False):
+        """Return the chosen content row through the shared runtime."""
+        return run_screen(self.configure_content(items_data, flush_events, require_key_release))

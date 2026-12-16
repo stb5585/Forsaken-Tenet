@@ -9,6 +9,7 @@ import pygame
 from src.core.classes import ability_mechanics, grandmaster
 
 from ..confirmation_popup import ConfirmationPopup
+from ..runtime_state import run_flow
 from .companion_popup import ClassCompanionDetailsPopup
 from .models import RESISTANCE_SLOT_COUNT
 
@@ -697,18 +698,20 @@ class CharacterLayoutMixin:
             selected=selected,
         )
 
-    def _open_class_companion_popup(self, player_char) -> None:
+    def _open_class_companion_popup(self, player_char):
+        return run_flow(self, self._open_class_companion_popup_flow(player_char))
+
+    def _open_class_companion_popup_flow(self, player_char):
         entries = self.class_companion_entries(player_char)
         if not entries:
             return
         self.selected_class_companion_index = max(
-            0,
-            min(self.selected_class_companion_index, len(entries) - 1),
+            0, min(self.selected_class_companion_index, len(entries) - 1)
         )
         kind, companion = entries[self.selected_class_companion_index]
         background = self.screen.copy()
         popup = ClassCompanionDetailsPopup(self.presenter, self, player_char, kind, companion)
-        popup.show(
+        yield popup.configure(
             background_draw_func=lambda: self.screen.blit(background, (0, 0)),
             flush_events=True,
             require_key_release=True,
@@ -747,7 +750,10 @@ class CharacterLayoutMixin:
         ability_mechanics.activate_tamed_companion(player_char, roster_index)
         self.selected_class_companion_index = roster_index
 
-    def _release_selected_tamed_companion(self, player_char) -> None:
+    def _release_selected_tamed_companion(self, player_char):
+        return run_flow(self, self._release_selected_tamed_companion_flow(player_char))
+
+    def _release_selected_tamed_companion_flow(self, player_char):
         roster_index = self._selected_tamed_roster_index(player_char)
         if roster_index is None:
             return
@@ -764,32 +770,31 @@ class CharacterLayoutMixin:
                     companion_name = getattr(companion, "name", companion_name)
                     break
         background = self.screen.copy()
-        popup = ConfirmationPopup(
-            self.presenter,
-            f"Release {companion_name}?",
-            show_buttons=True,
-        )
-        if not popup.show(
-            background_draw_func=lambda: self.screen.blit(background, (0, 0)),
-            flush_events=True,
-            require_key_release=True,
+        popup = ConfirmationPopup(self.presenter, f"Release {companion_name}?", show_buttons=True)
+        if not (
+            yield popup.configure(
+                background_draw_func=lambda: self.screen.blit(background, (0, 0)),
+                flush_events=True,
+                require_key_release=True,
+            )
         ):
             return
         ability_mechanics.release_tamed_companion(player_char, roster_index)
         entries = self.class_companion_entries(player_char)
         self.selected_class_companion_index = max(
-            0,
-            min(self.selected_class_companion_index, max(0, len(entries) - 1)),
+            0, min(self.selected_class_companion_index, max(0, len(entries) - 1))
         )
         self.class_companion_selector_active = bool(entries)
 
-    def _open_weapon_discipline_popup(self, player_char) -> None:
+    def _open_weapon_discipline_popup(self, player_char):
+        return run_flow(self, self._open_weapon_discipline_popup_flow(player_char))
+
+    def _open_weapon_discipline_popup_flow(self, player_char):
         if not grandmaster.is_weapon_discipline_class(player_char):
             return
         weapon_types = grandmaster.weapon_discipline_types(player_char)
         self.selected_weapon_discipline_index = max(
-            0,
-            min(self.selected_weapon_discipline_index, len(weapon_types) - 1),
+            0, min(self.selected_weapon_discipline_index, len(weapon_types) - 1)
         )
         weapon_type = weapon_types[self.selected_weapon_discipline_index]
         background = self.screen.copy()
@@ -798,7 +803,7 @@ class CharacterLayoutMixin:
             self.weapon_discipline_detail_text(player_char, weapon_type),
             show_buttons=False,
         )
-        popup.show(
+        yield popup.configure(
             background_draw_func=lambda: self.screen.blit(background, (0, 0)),
             flush_events=True,
             require_key_release=True,

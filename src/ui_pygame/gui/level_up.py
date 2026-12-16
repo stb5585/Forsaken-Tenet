@@ -37,6 +37,16 @@ class LevelUpScreen:
 
         return level_info
 
+    def configure_level_up(self, player_char, game):
+        """Build a child acknowledgement for the player's recorded level increase."""
+        info = self._calculate_level_up(player_char)
+        self._popup_background = self._get_background_surface()
+        return LevelUpPopup(self.presenter, info).configure(
+            background_draw_func=self._draw_popup_background,
+            flush_events=True,
+            require_key_release=True,
+        )
+
     def _calculate_level_up(self, player_char):
         """Return display data from the canonical progression service."""
         from src.core.progression import (

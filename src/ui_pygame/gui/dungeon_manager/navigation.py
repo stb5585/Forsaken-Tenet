@@ -8,6 +8,8 @@ from src.core import map_tiles
 from src.core.classes import class_rings, promotion_kits
 from src.core.player import DIRECTIONS
 
+from ..runtime_state import action_result, run_flow
+
 ENCUMBERED_STEP_DELAY_MS = 250
 
 
@@ -26,6 +28,9 @@ class DungeonNavigationMixin:
             self.add_message(message)
 
     def move_forward(self):
+        return run_flow(self, self.move_forward_flow())
+
+    def move_forward_flow(self):
         """Move one tile forward if the path is clear."""
         now = pygame.time.get_ticks()
         if getattr(self.player_char, "encumbered", False):
@@ -39,12 +44,10 @@ class DungeonNavigationMixin:
             self.player_char.location_y + dy,
             self.player_char.location_z,
         )
-
         tile_ahead = self.player_char.world_dict.get(ahead_pos)
         if tile_ahead is None:
             self.add_message("You can't move that way.")
             return False
-
         tile_type = type(tile_ahead).__name__
         if isinstance(tile_ahead, map_tiles.BossRoom):
             blocker = tile_ahead.story_blocker(self.player_char)
@@ -54,97 +57,76 @@ class DungeonNavigationMixin:
         sync_tile = getattr(tile_ahead, "sync_for_player", None)
         if callable(sync_tile):
             sync_tile(self.player_char)
-
-        # Impassable tiles (walls, undetected hidden doors, etc.)
         if not getattr(tile_ahead, "enter", True):
             if tile_type == "OreVaultDoor" and getattr(tile_ahead, "locked", False):
                 self.add_message("A solid wall blocks your path.")
             else:
                 self.add_message("You can't move that way.")
             return False
-
-        # Closed or locked doors block movement
         if "Door" in tile_type:
             if hasattr(tile_ahead, "open") and tile_ahead.open:
                 pass
             elif getattr(tile_ahead, "locked", False):
                 self.add_message("A locked door blocks your path. (Press O to unlock)")
                 return False
-            elif hasattr(tile_ahead, "open") and not tile_ahead.open:
+            elif hasattr(tile_ahead, "open") and (not tile_ahead.open):
                 self.add_message("A closed door blocks your path. (Press O to open)")
                 return False
-
-        # Final blocker requires relics
-        if "FinalBlocker" in tile_type and not self.player_char.has_relics():
+        if "FinalBlocker" in tile_type and (not self.player_char.has_relics()):
             blocked_dir = getattr(tile_ahead, "blocked", None)
             if blocked_dir and blocked_dir.lower() == self.player_char.facing:
                 self.add_message("An invisible force prevents you from moving forward!")
                 return False
-
         current_tile = self.get_current_tile()
         if (
             current_tile
             and map_tiles.jester_force_field_blocks(
                 current_tile, self.player_char, self.player_char.facing
             )
-        ) or map_tiles.jester_force_field_blocks_entry(tile_ahead, self.player_char):
-            self._show_special_event_dialogue(
-                map_tiles.JESTER_FORCE_FIELD_EVENT,
-                title="Jester",
-                image_path=self._enemy_combat_sprite_image_path("jester.png"),
+            or map_tiles.jester_force_field_blocks_entry(tile_ahead, self.player_char)
+        ):
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    map_tiles.JESTER_FORCE_FIELD_EVENT,
+                    title="Jester",
+                    image_path=self._enemy_combat_sprite_image_path("jester.png"),
+                )
             )
             self.add_message("A crackling force field prevents you from moving forward!")
             return False
-
         trap_warning = map_tiles.find_trap_warning(tile_ahead, self.player_char, rng=random)
         if trap_warning:
             self.add_message(trap_warning)
             return False
-
-        # Record previous position for tiles that inspect it (doors, blockers, etc.)
         self.player_char.previous_location = (
             self.player_char.location_x,
             self.player_char.location_y,
             self.player_char.location_z,
         )
-
-        # Move the player
         self.player_char.location_x += dx
         self.player_char.location_y += dy
         self._sync_realm_scoped_effects()
         if hasattr(self.player_char, "record_step"):
             self.player_char.record_step()
-
         if getattr(self.player_char, "encumbered", False):
             self._encumbered_step_ready_at = now + ENCUMBERED_STEP_DELAY_MS
-
-        # The view definitely changed.
         self._mark_view_dirty()
-
-        # Update tile visited status
         new_tile = self.get_current_tile()
         if new_tile:
             new_tile.visited = True
             new_tile.adjacent_visited(self.player_char)
             self._check_hidden_cache()
-
-        # Debug: log tile type and FirePath state on each step
         try:
             tname = type(new_tile).__name__ if new_tile else "None"
-            if new_tile and ("FirePath" in tname):
+            if new_tile and "FirePath" in tname:
                 self.player_char.check_mod("resist", typ="Fire")
         except Exception:
             pass
-
-        # Get tile intro text
         intro_messages = self._get_tile_intro()
         if intro_messages:
             for message in intro_messages:
                 self.add_message(message)
-
-        # Check for random encounters or tile effects
-        self._check_tile_effects()
-
+        yield from action_result(self._check_tile_effects_flow())
         return True
 
     def turn_left(self):
@@ -187,20 +169,20 @@ class DungeonNavigationMixin:
                 self.add_message(message)
 
     def use_stairs_up(self):
+        return run_flow(self, self.use_stairs_up_flow())
+
+    def use_stairs_up_flow(self):
         """Use stairs to go up a level."""
         current_tile = self.get_current_tile()
         tile_type = type(current_tile).__name__
-
         if "StairsUp" not in tile_type and "LadderUp" not in tile_type:
             self.add_message("There are no stairs here!")
             return False
-
         target_level = self.player_char.location_z - 1
         loading_text = (
             "Returning to town..." if target_level <= 0 else f"Ascending to level {target_level}..."
         )
-        self._show_dungeon_loading_screen(loading_text)
-
+        yield from action_result(self._show_dungeon_loading_screen_flow(loading_text))
         self.player_char.location_z = target_level
         self._sync_realm_scoped_effects()
         self._sync_dungeon_music()
@@ -211,29 +193,28 @@ class DungeonNavigationMixin:
         self._mark_view_dirty()
         self._suppress_navigation_input()
         self.add_message("You climb the stairs upward...")
-
-        # Check if returned to town
         if self.player_char.in_town():
             self.add_message("You emerge back in town!")
-            self.running = False  # Exit dungeon mode
+            self.running = False
             return True
         else:
             self.add_message(f"Now on dungeon level {self.player_char.location_z}")
-
         return True
 
     def use_stairs_down(self):
+        return run_flow(self, self.use_stairs_down_flow())
+
+    def use_stairs_down_flow(self):
         """Use stairs to go down a level."""
         current_tile = self.get_current_tile()
         tile_type = type(current_tile).__name__
-
         if "StairsDown" not in tile_type and "LadderDown" not in tile_type:
             self.add_message("There are no stairs here!")
             return False
-
         target_level = self.player_char.location_z + 1
-        self._show_dungeon_loading_screen(f"Descending to level {target_level}...")
-
+        yield from action_result(
+            self._show_dungeon_loading_screen_flow(f"Descending to level {target_level}...")
+        )
         self.player_char.location_z = target_level
         self._sync_realm_scoped_effects()
         self._sync_dungeon_music()
@@ -246,7 +227,6 @@ class DungeonNavigationMixin:
         self.add_message("You descend the stairs deeper into the dungeon...")
         self.add_message(f"Now on dungeon level {self.player_char.location_z}")
         self._check_hidden_cache()
-
         return True
 
     def _suppress_navigation_input(self, ms: int = 250) -> None:

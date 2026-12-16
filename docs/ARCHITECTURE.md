@@ -15,6 +15,28 @@ into core operations and renders core state and results. The retired curses UI
 is preserved at the `curses-ui-final` Git tag and is not a second supported
 runtime.
 
+`ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
+main menu and shared selector/modal family use normalized input and explicit stack
+transitions. This includes load, choice/reward, popup menus, town/shop/storage
+selectors, creation/promotion selection, acknowledgements, numeric forms, and
+Unicode naming. Nested selectors and confirmations share their parent's runtime;
+legacy `navigate()`/`show()` adapters start standalone sessions for unmigrated callers.
+The runtime forwards display notifications through the presenter, and migrated
+screens rebind the active surface and layout before hit testing and rendering.
+See the [GUI runtime contract](../src/ui_pygame/gui/GUI_README.md#load-and-confirmation-runtime-contract)
+and [mobile roadmap](MOBILE_PLATFORM_ROADMAP.md#phase-3--screen-runtime-and-modal-migration)
+for the remaining conversion boundary. `SharedScreen` composes view callbacks and
+domain action generators that yield child states; it never owns a second event
+pump. SDL text-input sessions follow the active editor across child transitions.
+
+Dedicated states in `story_runtime.py`, `town_runtime.py`, `workspace_runtime.py`,
+`dungeon_runtime.py`, and `combat_runtime.py` share lifecycle infrastructure without
+using selector policy. Existing views render; core managers retain rule ownership.
+Child continuations preserve drafts, encounter identity, and one-time mutations.
+Dungeon presentation remains conditional on dirty state. Authored application,
+shop, settings, and tile callbacks retain synchronous compatibility boundaries;
+full application orchestration remains separate work.
+
 ## Public Package APIs
 
 Callers should import package-owned types from stable package entry points when

@@ -5,31 +5,23 @@ from __future__ import annotations
 import pygame
 
 from src.core.classes import grandmaster
-from src.core.combat.action_interface import (
-    assign_shortcut,
-    learned_action_presentations,
-    shortcut_presentations,
-)
+from src.core.combat.action_interface import assign_shortcut, shortcut_presentations
 from src.ui_pygame.assets.ability_icon_manager import get_ability_icon_manager
-from src.ui_pygame.screen_runtime import get_events
 
 from ..confirmation_popup import ConfirmationPopup, popup_close_clicked
-from ..input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
 from ..mouse_helpers import hit_index, is_left_click, mouse_position
-from ..popup_menus.base import BasePopupMenu
 from ..popup_menus.equipment import EquipmentPopupMenu
 from ..popup_menus.inventory import InventoryPopupMenu
 from ..popup_menus.journals import BestiaryPopupMenu, QuestPopupMenu
 from ..popup_menus.mechanics import SimpleListPopupMenu, TotemAspectsPopupMenu
+from ..runtime_state import action_result, run_flow, run_state
 from ..town_base import wrap_text_to_pixel_width
+from ..workspace_runtime import ActionLayoutState, CharacterWorkspaceState
 from .models import EQUIPMENT_SLOT_ORDER, EquipmentSlotSummary, ResistanceSummary
 
 
 class CharacterEquipmentMixin:
+
     def _draw_key_values(
         self,
         rows: list[tuple[str, str]],
@@ -136,7 +128,7 @@ class CharacterEquipmentMixin:
                 )
         x = rect.left + horizontal_padding
         y = rect.top + vertical_padding
-        width = rect.width - (horizontal_padding * 2)
+        width = rect.width - horizontal_padding * 2
         self._draw_text(slot.slot, self.normal_font, self.colors.GRAY, x, y, width)
         y += self.normal_font.get_height() + metrics.unit(2)
         art_width = min(metrics.unit(76), max(metrics.unit(46), rect.width // 4))
@@ -146,7 +138,6 @@ class CharacterEquipmentMixin:
             self._draw_item_art_backdrop(art_rect)
             render = self.item_render_manager.get_scaled_render(slot.icon_item, art_rect.size)
             self.screen.blit(render, art_rect)
-
         text_x = art_rect.right + metrics.unit(8)
         text_width = max(metrics.unit(40), rect.right - text_x - horizontal_padding)
         item_name = self._fit_text(slot.item_name, self.normal_font, text_width)
@@ -186,17 +177,15 @@ class CharacterEquipmentMixin:
         metrics = self.presenter.layout_metrics
         column_gap = metrics.unit(8)
         minimum_gap = metrics.unit(4)
-        box_width = min(metrics.unit(260), (rect.width - (column_gap * 2)) // 3)
+        box_width = min(metrics.unit(260), (rect.width - column_gap * 2) // 3)
         box_height = min(
-            metrics.unit(150),
-            max(metrics.unit(52), (rect.height - (minimum_gap * 2)) // 3),
+            metrics.unit(150), max(metrics.unit(52), (rect.height - minimum_gap * 2) // 3)
         )
         center_x = rect.centerx
-        row_gap = max(minimum_gap, (rect.height - (box_height * 3)) // 2)
+        row_gap = max(minimum_gap, (rect.height - box_height * 3) // 2)
         top_y = rect.top
         middle_y = top_y + box_height + row_gap
         bottom_y = middle_y + box_height + row_gap
-
         return {
             "Helmet": pygame.Rect(center_x - box_width // 2, top_y, box_width, box_height),
             "Weapon": pygame.Rect(rect.left, middle_y, box_width, box_height),
@@ -268,7 +257,7 @@ class CharacterEquipmentMixin:
         option_width = max(130, (self.actions_rect.width - 32) // max(1, len(self.menu_options)))
         return [
             pygame.Rect(
-                x + (index * option_width), y, option_width - 8, self.actions_rect.bottom - y - 12
+                x + index * option_width, y, option_width - 8, self.actions_rect.bottom - y - 12
             )
             for index, _option in enumerate(self.menu_options)
         ]
@@ -309,13 +298,16 @@ class CharacterEquipmentMixin:
         if do_flip:
             pygame.display.flip()
 
-    def _open_menu_choice(self, chosen: str, player_char) -> str | None:
+    def _open_menu_choice(self, chosen: str, player_char):
+        return run_flow(self, self._open_menu_choice_flow(chosen, player_char))
+
+    def _open_menu_choice_flow(self, chosen: str, player_char):
         if chosen == "Inventory":
             popup = InventoryPopupMenu(self.presenter, self)
-            popup.show(player_char, flush_events=True, require_key_release=True)
+            yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen == "Quests":
             popup = QuestPopupMenu(self.presenter, self)
-            _ = popup.show(player_char, flush_events=True, require_key_release=True)
+            _ = yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen == "Key Items":
             special_inv = getattr(player_char, "special_inventory", {})
             if not special_inv:
@@ -323,7 +315,7 @@ class CharacterEquipmentMixin:
                 popup = ConfirmationPopup(
                     self.presenter, "You do not have any key items.", show_buttons=False
                 )
-                popup.show(
+                yield popup.configure(
                     background_draw_func=lambda: self.draw_all(player_char, do_flip=False),
                     flush_events=True,
                     require_key_release=True,
@@ -332,23 +324,20 @@ class CharacterEquipmentMixin:
                 popup = SimpleListPopupMenu(
                     self.presenter, self, title="Key Items", source_fn=self._get_key_items_list
                 )
-                _ = popup.show(player_char, flush_events=True, require_key_release=True)
+                _ = yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen == "Bestiary":
             popup = BestiaryPopupMenu(self.presenter, self)
-            _ = popup.show(player_char, flush_events=True, require_key_release=True)
+            _ = yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen == "Abilities":
             popup = SimpleListPopupMenu(
-                self.presenter,
-                self,
-                title="Abilities",
-                source_fn=self._ability_reference_entries,
+                self.presenter, self, title="Abilities", source_fn=self._ability_reference_entries
             )
-            popup.show(player_char, flush_events=True, require_key_release=True)
+            yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen in {"Action Layout", "Specials"}:
-            self._edit_action_layout(player_char)
+            yield self.configure_action_layout(player_char)
         elif chosen == "Totem Aspects":
             popup = TotemAspectsPopupMenu(self.presenter, self, title="Totem Aspects")
-            _ = popup.show(player_char, flush_events=True, require_key_release=True)
+            _ = yield popup.configure(player_char, flush_events=True, require_key_release=True)
         elif chosen == "Exit Menu":
             return chosen
         return None
@@ -377,363 +366,12 @@ class CharacterEquipmentMixin:
             entries.extend(abilities.values())
         return entries
 
-    def _edit_action_layout(self, player_char) -> None:
-        """Edit the same persisted shortcut layout used by in-combat All Actions."""
-        actions = learned_action_presentations(player_char)
-        if not actions:
-            popup = ConfirmationPopup(
-                self.presenter, "No active learned actions.", show_buttons=False
-            )
-            popup.show(flush_events=True, require_key_release=True)
-            return
-        popup = BasePopupMenu(self.presenter, self, title="Action Layout")
-        selected_action = 0
-        selected_slot = 0
-        category_offsets = {"Skill": 0, "Spell": 0}
-        dragged_action = None
-        dragged_position = None
-        input_armed = prepare_guarded_input(flush_events=True, require_key_release=True)
-        metrics = getattr(self.presenter, "layout_metrics", None)
-        unit = metrics.unit if metrics is not None else int
-        while True:
-            self.draw_all(player_char, do_flip=False)
-            popup.draw_background(self.screen.copy())
-            panel_padding = unit(18)
-            header_height = unit(80)
-            row_height = unit(45)
-            row_gap = unit(5)
-            panel = popup.popup_rect
-            popup.draw_frame("Enter: Assign   Backspace: Clear   Esc: Close")
-            self._draw_text(
-                "Drag to a shortcut · Wheel or Up/Down scrolls · Enter assigns · "
-                "Backspace clears · Esc closes",
-                self.small_font,
-                self.colors.LIGHT_GRAY,
-                panel.left + panel_padding,
-                panel.top + unit(48),
-                panel.width - (panel_padding * 2),
-            )
-            catalog_rect = pygame.Rect(
-                panel.left + panel_padding,
-                panel.top + header_height,
-                panel.width - (panel_padding * 2),
-                panel.height - unit(260),
-            )
-            gap = unit(14)
-            column_width = (catalog_rect.width - gap) // 2
-            categories = {
-                "Skill": [
-                    (index, action)
-                    for index, action in enumerate(actions)
-                    if action.engine_action == "Use Skill"
-                ],
-                "Spell": [
-                    (index, action)
-                    for index, action in enumerate(actions)
-                    if action.engine_action == "Cast Spell"
-                ],
-            }
-            action_rows = []
-            column_rects = {}
-            icon_manager = get_ability_icon_manager()
-            visible_count = max(1, (catalog_rect.height - unit(34)) // (row_height + row_gap))
-            for column, category in enumerate(("Skill", "Spell")):
-                column_rect = pygame.Rect(
-                    catalog_rect.left + column * (column_width + gap),
-                    catalog_rect.top,
-                    column_width,
-                    catalog_rect.height,
-                )
-                column_rects[category] = column_rect
-                pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, column_rect, 1)
-                self._draw_text(
-                    f"{category}s",
-                    self.normal_font,
-                    self.colors.GOLD,
-                    column_rect.left + unit(8),
-                    column_rect.top + unit(7),
-                    column_rect.width - unit(16),
-                )
-                entries = categories[category]
-                selected_in_category = next(
-                    (
-                        position
-                        for position, (index, _action) in enumerate(entries)
-                        if index == selected_action
-                    ),
-                    None,
-                )
-                offset = min(category_offsets[category], max(0, len(entries) - visible_count))
-                if selected_in_category is not None:
-                    if selected_in_category < offset:
-                        offset = selected_in_category
-                    elif selected_in_category >= offset + visible_count:
-                        offset = selected_in_category - visible_count + 1
-                category_offsets[category] = offset
-                y = column_rect.top + unit(32)
-                for index, action in entries[offset : offset + visible_count]:
-                    rect = pygame.Rect(
-                        column_rect.left + unit(6),
-                        y,
-                        column_rect.width - unit(12),
-                        row_height,
-                    )
-                    action_rows.append((index, category, rect))
-                    fill = self.colors.HIGHLIGHT_BG if index == selected_action else (29, 29, 35)
-                    pygame.draw.rect(self.screen, fill, rect, border_radius=4)
-                    pygame.draw.rect(
-                        self.screen,
-                        self.colors.GOLD if index == selected_action else self.colors.BORDER_COLOR,
-                        rect,
-                        2 if index == selected_action else 1,
-                        border_radius=4,
-                    )
-                    icon_size = unit(34)
-                    icon = pygame.transform.smoothscale(
-                        icon_manager.get_icon(action.icon_key),
-                        (icon_size, icon_size),
-                    )
-                    self.screen.blit(icon, (rect.left + unit(6), rect.top + unit(5)))
-                    label = action.display_name.replace(f"{category}: ", "")
-                    self._draw_text(
-                        label,
-                        self.small_font,
-                        self.colors.WHITE,
-                        rect.left + unit(46),
-                        rect.top + unit(7),
-                        rect.width - unit(52),
-                    )
-                    y += row_height + row_gap
-                max_offset = max(0, len(entries) - visible_count)
-                if max_offset:
-                    track = pygame.Rect(
-                        column_rect.right - unit(5),
-                        column_rect.top + unit(34),
-                        unit(3),
-                        column_rect.height - unit(40),
-                    )
-                    pygame.draw.rect(self.screen, (56, 56, 64), track, border_radius=2)
-                    thumb_height = max(
-                        unit(18),
-                        int(track.height * min(1.0, visible_count / len(entries))),
-                    )
-                    thumb_travel = max(0, track.height - thumb_height)
-                    thumb_top = track.top + round(thumb_travel * offset / max_offset)
-                    thumb = pygame.Rect(track.left, thumb_top, track.width, thumb_height)
-                    pygame.draw.rect(self.screen, self.colors.GOLD, thumb, border_radius=2)
-                    if offset < max_offset:
-                        more_text = self.small_font.render("MORE v", True, self.colors.GOLD)
-                        self.screen.blit(
-                            more_text,
-                            more_text.get_rect(
-                                right=column_rect.right - unit(10),
-                                bottom=column_rect.bottom - unit(4),
-                            ),
-                        )
+    def configure_action_layout(self, player_char):
+        """Build a dedicated shortcut assignment and drag/drop workspace."""
+        return ActionLayoutState(self, player_char)
 
-            slot_rows = []
-            slot_y = panel.bottom - unit(140)
-            self._draw_text(
-                "Combat Shortcuts",
-                self.normal_font,
-                self.colors.GOLD,
-                panel.left + panel_padding,
-                slot_y - unit(25),
-                panel.width - (panel_padding * 2),
-            )
-            slot_width = max(unit(72), (panel.width - unit(48)) // 6)
-            for slot in shortcut_presentations(player_char):
-                rect = pygame.Rect(
-                    panel.left + panel_padding + slot.index * slot_width,
-                    slot_y,
-                    slot_width - unit(5),
-                    unit(88),
-                )
-                slot_rows.append(rect)
-                if slot.index == selected_slot:
-                    pygame.draw.rect(self.screen, self.colors.HIGHLIGHT_BG, rect)
-                pygame.draw.rect(
-                    self.screen,
-                    self.colors.GOLD if slot.index == selected_slot else self.colors.BORDER_COLOR,
-                    rect,
-                    2 if slot.index == selected_slot else 1,
-                    border_radius=4,
-                )
-                self._draw_text(
-                    str(slot.index + 1),
-                    self.small_font,
-                    self.colors.GOLD,
-                    rect.left + unit(6),
-                    rect.top + unit(5),
-                    unit(18),
-                )
-                if slot.action is not None:
-                    icon_size = unit(36)
-                    icon = pygame.transform.smoothscale(
-                        icon_manager.get_icon(slot.action.icon_key),
-                        (icon_size, icon_size),
-                    )
-                    self.screen.blit(
-                        icon, icon.get_rect(centerx=rect.centerx, top=rect.top + unit(8))
-                    )
-                    label = slot.action.shortcut_name
-                else:
-                    label = "Empty"
-                self._draw_text(
-                    label,
-                    self.small_font,
-                    self.colors.WHITE if slot.action is not None else self.colors.GRAY,
-                    rect.left + unit(5),
-                    rect.top + unit(51),
-                    rect.width - unit(10),
-                )
-            hovered_description = ""
-            hovered_row_rect = None
-            try:
-                pointer = pygame.mouse.get_pos()
-            except pygame.error:
-                pointer = (-1, -1)
-            for index, _category, rect in action_rows:
-                if rect.collidepoint(pointer):
-                    hovered_description = str(actions[index].description or "")
-                    hovered_row_rect = rect
-                    break
-            if hovered_description and hovered_row_rect is not None:
-                tooltip_width = min(unit(420), panel.width - (panel_padding * 2))
-                tooltip_padding = unit(10)
-                tooltip_lines = wrap_text_to_pixel_width(
-                    hovered_description,
-                    self.small_font,
-                    tooltip_width - (tooltip_padding * 2),
-                )
-                tooltip_line_height = self.small_font.get_height() + unit(3)
-                tooltip_height = (tooltip_padding * 2) + (len(tooltip_lines) * tooltip_line_height)
-                tooltip_left = max(
-                    panel.left + panel_padding,
-                    min(
-                        pointer[0] + unit(14),
-                        panel.right - panel_padding - tooltip_width,
-                    ),
-                )
-                below_top = hovered_row_rect.bottom + unit(8)
-                if below_top + tooltip_height <= slot_y - unit(8):
-                    tooltip_top = below_top
-                else:
-                    tooltip_top = hovered_row_rect.top - tooltip_height - unit(8)
-                tooltip_top = max(
-                    panel.top + header_height,
-                    min(tooltip_top, slot_y - unit(8) - tooltip_height),
-                )
-                tooltip = pygame.Rect(
-                    tooltip_left,
-                    tooltip_top,
-                    tooltip_width,
-                    tooltip_height,
-                )
-                pygame.draw.rect(self.screen, (20, 20, 26), tooltip, border_radius=4)
-                pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, tooltip, 1, border_radius=4)
-                text_y = tooltip.top + tooltip_padding
-                for line in tooltip_lines:
-                    text = self.small_font.render(line, True, self.colors.LIGHT_GRAY)
-                    self.screen.blit(text, (tooltip.left + tooltip_padding, text_y))
-                    text_y += tooltip_line_height
-            if dragged_action is not None and dragged_position is not None:
-                drag_icon = pygame.transform.smoothscale(
-                    icon_manager.get_icon(actions[dragged_action].icon_key),
-                    (unit(42), unit(42)),
-                )
-                drag_icon.set_alpha(210)
-                self.screen.blit(drag_icon, drag_icon.get_rect(center=dragged_position))
-            pygame.display.flip()
-            input_armed = release_guard_allows_input(True, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, True, input_armed)
-                if event.type == pygame.KEYDOWN and not input_armed:
-                    continue
-                if is_left_click(event) and input_armed and popup_close_clicked(event, panel):
-                    return
-                if event.type == pygame.KEYDOWN:
-                    if event.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
-                        if event.key == pygame.K_BACKSPACE:
-                            assign_shortcut(player_char, selected_slot, None)
-                            continue
-                        return
-                    if event.key in (pygame.K_UP, pygame.K_w):
-                        selected_action = (selected_action - 1) % len(actions)
-                    elif event.key in (pygame.K_DOWN, pygame.K_s):
-                        selected_action = (selected_action + 1) % len(actions)
-                    elif event.key in (pygame.K_LEFT, pygame.K_a):
-                        selected_slot = (selected_slot - 1) % 6
-                    elif event.key in (pygame.K_RIGHT, pygame.K_d):
-                        selected_slot = (selected_slot + 1) % 6
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        reference = actions[selected_action].reference
-                        if reference is not None:
-                            assign_shortcut(player_char, selected_slot, reference)
-                elif event.type == pygame.MOUSEWHEEL:
-                    position = pygame.mouse.get_pos()
-                    for category, column_rect in column_rects.items():
-                        if column_rect.collidepoint(position):
-                            entries = categories[category]
-                            category_offsets[category] = max(
-                                0,
-                                min(
-                                    max(0, len(entries) - visible_count),
-                                    category_offsets[category] - event.y,
-                                ),
-                            )
-                            break
-                elif event.type in (
-                    pygame.MOUSEMOTION,
-                    pygame.MOUSEBUTTONDOWN,
-                    pygame.MOUSEBUTTONUP,
-                ):
-                    position = mouse_position(event)
-                    action_index = next(
-                        (
-                            index
-                            for index, _category, rect in action_rows
-                            if rect.collidepoint(position)
-                        ),
-                        None,
-                    )
-                    slot_index = hit_index(slot_rows, position)
-                    if action_index is not None:
-                        selected_action = action_index
-                    if event.type == pygame.MOUSEBUTTONDOWN and is_left_click(event):
-                        if action_index is not None:
-                            dragged_action = action_index
-                            dragged_position = position
-                        elif slot_index is not None:
-                            selected_slot = slot_index
-                            slot_action = shortcut_presentations(player_char)[slot_index].action
-                            if slot_action is not None:
-                                dragged_action = next(
-                                    (
-                                        index
-                                        for index, learned in enumerate(actions)
-                                        if learned.reference == slot_action.reference
-                                    ),
-                                    None,
-                                )
-                                dragged_position = position
-                    elif event.type == pygame.MOUSEMOTION and dragged_action is not None:
-                        dragged_position = position
-                    elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-                        if slot_index is not None and dragged_action is not None:
-                            reference = actions[dragged_action].reference
-                            if reference is not None:
-                                assign_shortcut(player_char, slot_index, reference)
-                            selected_slot = slot_index
-                        dragged_action = None
-                        dragged_position = None
-                    elif slot_index is not None:
-                        selected_slot = slot_index
+    def _edit_action_layout(self, player_char):
+        return run_state(self.configure_action_layout(player_char))
 
     def open_selected_equipment_change(self, player_char) -> None:
         slot_name = self.selected_equipment_slot(player_char)
@@ -745,379 +383,673 @@ class CharacterEquipmentMixin:
                 popup.on_select(player_char, entry)
                 return
 
-    def _confirm_progression_departure(self, target_key: str | None = None) -> bool:
+    def _confirm_progression_departure(self, target_key: str | None = None):
+        return run_flow(self, self._confirm_progression_departure_flow(target_key))
+
+    def _confirm_progression_departure_flow(self, target_key: str | None = None):
         """Guard tab/menu exits while a point distribution is uncommitted."""
         if self.active_tab.key != "progression":
             return True
         if target_key == "progression":
             return True
-        return self.progression_view.confirm_discard_pending()
+        return (yield from action_result(self.progression_view.confirm_discard_pending_flow()))
+
+    def configure(self, player_char, flush_events=True, require_key_release=True):
+        """Build a character workspace with independent tabs and child dialogs."""
+        return CharacterWorkspaceState(
+            self, player_char, flush_events=flush_events, require_key_release=require_key_release
+        )
 
     def navigate(self, player_char, flush_events=True, require_key_release=True):
-        self._progression_player = player_char
-        self.progression_view.player_char = player_char
-        menu_options = self._base_menu_options()
-        if self._has_totem_aspects(player_char):
-            menu_options.insert(-1, "Totem Aspects")
-        self.menu_options = menu_options
-        self.current_selection = min(self.current_selection, len(self.menu_options) - 1)
+        return run_state(self.configure(player_char, flush_events, require_key_release))
 
-        started_in_town = player_char.in_town()
-        try:
-            input_armed = prepare_guarded_input(
-                flush_events=flush_events, require_key_release=require_key_release
+    def _draw_action_workspace(self, state, player_char):
+        self.draw_all(player_char, do_flip=False)
+        state.popup.draw_background(self.screen.copy())
+        panel_padding = state.unit(18)
+        header_height = state.unit(80)
+        row_height = state.unit(45)
+        row_gap = state.unit(5)
+        state.panel = state.popup.popup_rect
+        state.popup.draw_frame("Enter: Assign   Backspace: Clear   Esc: Close")
+        self._draw_text(
+            "Drag to a shortcut · Wheel or Up/Down scrolls · Enter assigns · Backspace clears · Esc closes",
+            self.small_font,
+            self.colors.LIGHT_GRAY,
+            state.panel.left + panel_padding,
+            state.panel.top + state.unit(48),
+            state.panel.width - panel_padding * 2,
+        )
+        catalog_rect = pygame.Rect(
+            state.panel.left + panel_padding,
+            state.panel.top + header_height,
+            state.panel.width - panel_padding * 2,
+            state.panel.height - state.unit(260),
+        )
+        gap = state.unit(14)
+        column_width = (catalog_rect.width - gap) // 2
+        state.categories = {
+            "Skill": [
+                (index, action)
+                for index, action in enumerate(state.actions)
+                if action.engine_action == "Use Skill"
+            ],
+            "Spell": [
+                (index, action)
+                for index, action in enumerate(state.actions)
+                if action.engine_action == "Cast Spell"
+            ],
+        }
+        state.action_rows = []
+        state.column_rects = {}
+        icon_manager = get_ability_icon_manager()
+        state.visible_count = max(
+            1, (catalog_rect.height - state.unit(34)) // (row_height + row_gap)
+        )
+        for column, category in enumerate(("Skill", "Spell")):
+            column_rect = pygame.Rect(
+                catalog_rect.left + column * (column_width + gap),
+                catalog_rect.top,
+                column_width,
+                catalog_rect.height,
             )
+            state.column_rects[category] = column_rect
+            pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, column_rect, 1)
+            self._draw_text(
+                f"{category}s",
+                self.normal_font,
+                self.colors.GOLD,
+                column_rect.left + state.unit(8),
+                column_rect.top + state.unit(7),
+                column_rect.width - state.unit(16),
+            )
+            entries = state.categories[category]
+            selected_in_category = next(
+                (
+                    position
+                    for position, (index, _action) in enumerate(entries)
+                    if index == state.selected_action
+                ),
+                None,
+            )
+            offset = min(
+                state.category_offsets[category], max(0, len(entries) - state.visible_count)
+            )
+            if selected_in_category is not None:
+                if selected_in_category < offset:
+                    offset = selected_in_category
+                elif selected_in_category >= offset + state.visible_count:
+                    offset = selected_in_category - state.visible_count + 1
+            state.category_offsets[category] = offset
+            y = column_rect.top + state.unit(32)
+            for index, action in entries[offset : offset + state.visible_count]:
+                rect = pygame.Rect(
+                    column_rect.left + state.unit(6),
+                    y,
+                    column_rect.width - state.unit(12),
+                    row_height,
+                )
+                state.action_rows.append((index, category, rect))
+                fill = self.colors.HIGHLIGHT_BG if index == state.selected_action else (29, 29, 35)
+                pygame.draw.rect(self.screen, fill, rect, border_radius=4)
+                pygame.draw.rect(
+                    self.screen,
+                    (
+                        self.colors.GOLD
+                        if index == state.selected_action
+                        else self.colors.BORDER_COLOR
+                    ),
+                    rect,
+                    2 if index == state.selected_action else 1,
+                    border_radius=4,
+                )
+                icon_size = state.unit(34)
+                icon = pygame.transform.smoothscale(
+                    icon_manager.get_icon(action.icon_key), (icon_size, icon_size)
+                )
+                self.screen.blit(icon, (rect.left + state.unit(6), rect.top + state.unit(5)))
+                label = action.display_name.replace(f"{category}: ", "")
+                self._draw_text(
+                    label,
+                    self.small_font,
+                    self.colors.WHITE,
+                    rect.left + state.unit(46),
+                    rect.top + state.unit(7),
+                    rect.width - state.unit(52),
+                )
+                y += row_height + row_gap
+            max_offset = max(0, len(entries) - state.visible_count)
+            if max_offset:
+                track = pygame.Rect(
+                    column_rect.right - state.unit(5),
+                    column_rect.top + state.unit(34),
+                    state.unit(3),
+                    column_rect.height - state.unit(40),
+                )
+                pygame.draw.rect(self.screen, (56, 56, 64), track, border_radius=2)
+                thumb_height = max(
+                    state.unit(18), int(track.height * min(1.0, state.visible_count / len(entries)))
+                )
+                thumb_travel = max(0, track.height - thumb_height)
+                thumb_top = track.top + round(thumb_travel * offset / max_offset)
+                thumb = pygame.Rect(track.left, thumb_top, track.width, thumb_height)
+                pygame.draw.rect(self.screen, self.colors.GOLD, thumb, border_radius=2)
+                if offset < max_offset:
+                    more_text = self.small_font.render("MORE v", True, self.colors.GOLD)
+                    self.screen.blit(
+                        more_text,
+                        more_text.get_rect(
+                            right=column_rect.right - state.unit(10),
+                            bottom=column_rect.bottom - state.unit(4),
+                        ),
+                    )
+        state.slot_rows = []
+        slot_y = state.panel.bottom - state.unit(140)
+        self._draw_text(
+            "Combat Shortcuts",
+            self.normal_font,
+            self.colors.GOLD,
+            state.panel.left + panel_padding,
+            slot_y - state.unit(25),
+            state.panel.width - panel_padding * 2,
+        )
+        slot_width = max(state.unit(72), (state.panel.width - state.unit(48)) // 6)
+        for slot in shortcut_presentations(player_char):
+            rect = pygame.Rect(
+                state.panel.left + panel_padding + slot.index * slot_width,
+                slot_y,
+                slot_width - state.unit(5),
+                state.unit(88),
+            )
+            state.slot_rows.append(rect)
+            if slot.index == state.selected_slot:
+                pygame.draw.rect(self.screen, self.colors.HIGHLIGHT_BG, rect)
+            pygame.draw.rect(
+                self.screen,
+                self.colors.GOLD if slot.index == state.selected_slot else self.colors.BORDER_COLOR,
+                rect,
+                2 if slot.index == state.selected_slot else 1,
+                border_radius=4,
+            )
+            self._draw_text(
+                str(slot.index + 1),
+                self.small_font,
+                self.colors.GOLD,
+                rect.left + state.unit(6),
+                rect.top + state.unit(5),
+                state.unit(18),
+            )
+            if slot.action is not None:
+                icon_size = state.unit(36)
+                icon = pygame.transform.smoothscale(
+                    icon_manager.get_icon(slot.action.icon_key), (icon_size, icon_size)
+                )
+                self.screen.blit(
+                    icon, icon.get_rect(centerx=rect.centerx, top=rect.top + state.unit(8))
+                )
+                label = slot.action.shortcut_name
+            else:
+                label = "Empty"
+            self._draw_text(
+                label,
+                self.small_font,
+                self.colors.WHITE if slot.action is not None else self.colors.GRAY,
+                rect.left + state.unit(5),
+                rect.top + state.unit(51),
+                rect.width - state.unit(10),
+            )
+        hovered_description = ""
+        hovered_row_rect = None
+        try:
+            pointer = pygame.mouse.get_pos()
         except pygame.error:
-            input_armed = not require_key_release
+            pointer = (-1, -1)
+        for index, _category, rect in state.action_rows:
+            if rect.collidepoint(pointer):
+                hovered_description = str(state.actions[index].description or "")
+                hovered_row_rect = rect
+                break
+        if hovered_description and hovered_row_rect is not None:
+            tooltip_width = min(state.unit(420), state.panel.width - panel_padding * 2)
+            tooltip_padding = state.unit(10)
+            tooltip_lines = wrap_text_to_pixel_width(
+                hovered_description, self.small_font, tooltip_width - tooltip_padding * 2
+            )
+            tooltip_line_height = self.small_font.get_height() + state.unit(3)
+            tooltip_height = tooltip_padding * 2 + len(tooltip_lines) * tooltip_line_height
+            tooltip_left = max(
+                state.panel.left + panel_padding,
+                min(pointer[0] + state.unit(14), state.panel.right - panel_padding - tooltip_width),
+            )
+            below_top = hovered_row_rect.bottom + state.unit(8)
+            if below_top + tooltip_height <= slot_y - state.unit(8):
+                tooltip_top = below_top
+            else:
+                tooltip_top = hovered_row_rect.top - tooltip_height - state.unit(8)
+            tooltip_top = max(
+                state.panel.top + header_height,
+                min(tooltip_top, slot_y - state.unit(8) - tooltip_height),
+            )
+            tooltip = pygame.Rect(tooltip_left, tooltip_top, tooltip_width, tooltip_height)
+            pygame.draw.rect(self.screen, (20, 20, 26), tooltip, border_radius=4)
+            pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, tooltip, 1, border_radius=4)
+            text_y = tooltip.top + tooltip_padding
+            for line in tooltip_lines:
+                text = self.small_font.render(line, True, self.colors.LIGHT_GRAY)
+                self.screen.blit(text, (tooltip.left + tooltip_padding, text_y))
+                text_y += tooltip_line_height
+        if state.dragged_action is not None and state.dragged_position is not None:
+            drag_icon = pygame.transform.smoothscale(
+                icon_manager.get_icon(state.actions[state.dragged_action].icon_key),
+                (state.unit(42), state.unit(42)),
+            )
+            drag_icon.set_alpha(210)
+            self.screen.blit(drag_icon, drag_icon.get_rect(center=state.dragged_position))
 
-        while True:
-            if not started_in_town and player_char.in_town():
-                return "Exit Menu"
+    def _handle_action_workspace_event(self, state, event, player_char):
+        return run_flow(self, self._handle_action_workspace_event_flow(state, event, player_char))
 
-            self.ensure_active_tab_visible(player_char)
-            self.draw_all(player_char)
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, True, input_armed)
-
-                if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    if self.active_tab.key == "progression" and self.content_rect.collidepoint(
-                        mouse_position(event)
-                    ):
-                        self.progression_selector_active = True
-                        if self.progression_view.handle_event(event):
-                            continue
-                    pos = mouse_position(event)
-                    tab_index = hit_index(self.tab_button_rects(player_char), pos)
-                    action_index = hit_index(self.action_rects(), pos)
-                    if action_index is not None and event.type == pygame.MOUSEMOTION:
-                        self.current_selection = action_index
-                    elif tab_index is not None and is_left_click(event):
-                        if input_armed:
-                            target_key = self.visible_tabs(player_char)[tab_index].key
-                            if not self._confirm_progression_departure(target_key):
-                                continue
-                            self.select_visible_tab_index(tab_index, player_char)
-                            if self.active_tab.key != "equipment":
-                                self.equipment_selector_active = False
-                            if self.active_tab.key != "class":
-                                self.class_companion_selector_active = False
-                        continue
-                    elif action_index is not None and is_left_click(event):
-                        if input_armed:
-                            self.current_selection = action_index
-                            chosen = self.menu_options[self.current_selection]
-                            if chosen == "Exit Menu" and not self._confirm_progression_departure():
-                                continue
-                            result = self._open_menu_choice(chosen, player_char)
-                            if result:
-                                return result
-                        continue
-                    elif self.active_tab.key == "equipment":
-                        slot_rects = self.equipment_slot_rects()
-                        slot_names = list(EQUIPMENT_SLOT_ORDER)
-                        slot_index = hit_index([slot_rects[name] for name in slot_names], pos)
-                        if slot_index is not None:
-                            self.equipment_selector_active = True
-                            self.set_selected_equipment_slot(player_char, slot_names[slot_index])
-                            if is_left_click(event) and input_armed:
-                                self.open_selected_equipment_change(player_char)
-                            continue
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Aerial Tempo"
-                    ):
-                        row_index = hit_index(self.jump_mod_row_rects(), pos)
-                        if row_index is not None:
-                            self.selected_jump_mod_index = row_index
-                            if is_left_click(event) and input_armed:
-                                self._toggle_selected_jump_mod(player_char)
-                            continue
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Forms"
-                    ):
-                        form_action = next(
+    def _handle_action_workspace_event_flow(self, state, event, player_char):
+        if is_left_click(event) and popup_close_clicked(event, state.panel):
+            return True
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                if event.key == pygame.K_BACKSPACE:
+                    assign_shortcut(player_char, state.selected_slot, None)
+                    return
+                return
+            if event.key in (pygame.K_UP, pygame.K_w):
+                state.selected_action = (state.selected_action - 1) % len(state.actions)
+            elif event.key in (pygame.K_DOWN, pygame.K_s):
+                state.selected_action = (state.selected_action + 1) % len(state.actions)
+            elif event.key in (pygame.K_LEFT, pygame.K_a):
+                state.selected_slot = (state.selected_slot - 1) % 6
+            elif event.key in (pygame.K_RIGHT, pygame.K_d):
+                state.selected_slot = (state.selected_slot + 1) % 6
+            elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                reference = state.actions[state.selected_action].reference
+                if reference is not None:
+                    assign_shortcut(player_char, state.selected_slot, reference)
+        elif event.type == pygame.MOUSEWHEEL:
+            position = pygame.mouse.get_pos()
+            for category, column_rect in state.column_rects.items():
+                if column_rect.collidepoint(position):
+                    entries = state.categories[category]
+                    state.category_offsets[category] = max(
+                        0,
+                        min(
+                            max(0, len(entries) - state.visible_count),
+                            state.category_offsets[category] - event.y,
+                        ),
+                    )
+                    break
+        elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+            position = mouse_position(event)
+            action_index = next(
+                (
+                    index
+                    for index, _category, rect in state.action_rows
+                    if rect.collidepoint(position)
+                ),
+                None,
+            )
+            slot_index = hit_index(state.slot_rows, position)
+            if action_index is not None:
+                state.selected_action = action_index
+            if event.type == pygame.MOUSEBUTTONDOWN and is_left_click(event):
+                if action_index is not None:
+                    state.dragged_action = action_index
+                    state.dragged_position = position
+                elif slot_index is not None:
+                    state.selected_slot = slot_index
+                    slot_action = shortcut_presentations(player_char)[slot_index].action
+                    if slot_action is not None:
+                        state.dragged_action = next(
                             (
-                                label
-                                for label, rect in getattr(self, "_form_action_rects", [])
-                                if rect.collidepoint(pos)
+                                index
+                                for index, learned in enumerate(state.actions)
+                                if learned.reference == slot_action.reference
                             ),
                             None,
                         )
-                        if form_action is not None and is_left_click(event) and input_armed:
-                            if form_action == "Dismiss Form":
-                                player_char.transform(back=True)
-                            elif player_char.select_transform_form(form_action):
-                                player_char.transform()
-                            continue
-                    elif (
-                        self.active_tab.key == "class"
-                        and not grandmaster.is_weapon_discipline_class(player_char)
-                    ):
-                        entries = self.class_companion_entries(player_char)
-                        tile_index = hit_index(self.class_companion_tile_rects(entries), pos)
-                        if tile_index is not None:
-                            self.class_companion_selector_active = True
-                            self.selected_class_companion_index = tile_index
-                            if is_left_click(event) and input_armed:
-                                self._open_class_companion_popup(player_char)
-                            continue
-                    elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
-                        player_char
-                    ):
-                        row_index = hit_index(self.weapon_discipline_row_rects(), pos)
-                        if row_index is not None:
-                            self.selected_weapon_discipline_index = row_index
-                            if is_left_click(event) and input_armed:
-                                self._open_weapon_discipline_popup(player_char)
-                            continue
+                        state.dragged_position = position
+            elif event.type == pygame.MOUSEMOTION and state.dragged_action is not None:
+                state.dragged_position = position
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                if slot_index is not None and state.dragged_action is not None:
+                    reference = state.actions[state.dragged_action].reference
+                    if reference is not None:
+                        assign_shortcut(player_char, slot_index, reference)
+                    state.selected_slot = slot_index
+                state.dragged_action = None
+                state.dragged_position = None
+            elif slot_index is not None:
+                state.selected_slot = slot_index
+        yield from ()
 
-                if event.type == pygame.KEYDOWN and not input_armed:
-                    continue
-                if event.type != pygame.KEYDOWN:
-                    continue
+    def _handle_character_workspace_event(self, state, event, player_char):
+        return run_flow(
+            self, self._handle_character_workspace_event_flow(state, event, player_char)
+        )
 
-                if self.active_tab.key == "progression" and event.key == pygame.K_p:
-                    self.progression_selector_active = not self.progression_selector_active
-                    continue
-
-                if (
-                    self.active_tab.key == "progression"
-                    and self.progression_selector_active
-                    and self.progression_view.handle_event(event)
+    def _handle_character_workspace_event_flow(self, state, event, player_char):
+        if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
+            if self.active_tab.key == "progression" and self.content_rect.collidepoint(
+                mouse_position(event)
+            ):
+                self.progression_selector_active = True
+                if (yield from action_result(self.progression_view.handle_event_flow(event))):
+                    return
+            pos = mouse_position(event)
+            tab_index = hit_index(self.tab_button_rects(player_char), pos)
+            action_index = hit_index(self.action_rects(), pos)
+            if action_index is not None and event.type == pygame.MOUSEMOTION:
+                self.current_selection = action_index
+            elif tab_index is not None and is_left_click(event):
+                target_key = self.visible_tabs(player_char)[tab_index].key
+                if not (
+                    yield from action_result(self._confirm_progression_departure_flow(target_key))
                 ):
-                    continue
-
-                if event.key == pygame.K_ESCAPE and self.equipment_selector_active:
+                    return
+                self.select_visible_tab_index(tab_index, player_char)
+                if self.active_tab.key != "equipment":
                     self.equipment_selector_active = False
-                elif event.key == pygame.K_ESCAPE and self.class_companion_selector_active:
+                if self.active_tab.key != "class":
                     self.class_companion_selector_active = False
-                elif event.key == pygame.K_ESCAPE and self.progression_selector_active:
-                    self.progression_selector_active = False
-                elif event.key == pygame.K_ESCAPE:
-                    if not self._confirm_progression_departure():
-                        continue
-                    return "Exit Menu"
-                elif event.key == pygame.K_e and self.active_tab.key == "equipment":
-                    self.equipment_selector_active = not self.equipment_selector_active
-                elif event.key == pygame.K_c and self.active_tab.key == "class":
-                    if self.active_mechanic_label(player_char) == "Totems":
-                        self._open_totem_aspects_popup(player_char)
-                    elif self.active_mechanic_label(player_char) == "Crescendo":
-                        self._open_composition_popup(player_char)
-                    elif not grandmaster.is_weapon_discipline_class(player_char):
-                        entries = self.class_companion_entries(player_char)
-                        self.class_companion_selector_active = (
-                            bool(entries) and not self.class_companion_selector_active
-                        )
-                elif event.key in (pygame.K_TAB, pygame.K_RIGHT):
-                    if (
-                        self.active_tab.key == "equipment"
-                        and self.equipment_selector_active
-                        and event.key == pygame.K_RIGHT
-                    ):
-                        self.move_equipment_selector(player_char, "right")
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.class_companion_selector_active
-                        and event.key == pygame.K_RIGHT
-                        and self.class_companion_entries(player_char)
-                    ):
-                        entries = self.class_companion_entries(player_char)
-                        self.selected_class_companion_index = min(
-                            len(entries) - 1, self.selected_class_companion_index + 1
-                        )
-                    else:
-                        visible = self.visible_tabs(player_char)
-                        active_index = next(
-                            (
-                                index
-                                for index, tab in enumerate(visible)
-                                if tab.key == self.active_tab.key
-                            ),
-                            0,
-                        )
-                        target_key = visible[(active_index + 1) % len(visible)].key
-                        if not self._confirm_progression_departure(target_key):
-                            continue
-                        self.move_tab(1, player_char)
-                elif event.key == pygame.K_LEFT:
-                    if self.active_tab.key == "equipment" and self.equipment_selector_active:
-                        self.move_equipment_selector(player_char, "left")
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.class_companion_selector_active
-                        and self.class_companion_entries(player_char)
-                    ):
-                        self.selected_class_companion_index = max(
-                            0, self.selected_class_companion_index - 1
-                        )
-                    else:
-                        visible = self.visible_tabs(player_char)
-                        active_index = next(
-                            (
-                                index
-                                for index, tab in enumerate(visible)
-                                if tab.key == self.active_tab.key
-                            ),
-                            0,
-                        )
-                        target_key = visible[(active_index - 1) % len(visible)].key
-                        if not self._confirm_progression_departure(target_key):
-                            continue
-                        self.move_tab(-1, player_char)
-                elif event.key == pygame.K_1:
-                    target_key = self.visible_tabs(player_char)[0].key
-                    if not self._confirm_progression_departure(target_key):
-                        continue
-                    self.select_visible_tab_index(0, player_char)
-                elif event.key == pygame.K_2:
-                    target_key = self.visible_tabs(player_char)[1].key
-                    if not self._confirm_progression_departure(target_key):
-                        continue
-                    self.select_visible_tab_index(1, player_char)
-                elif event.key == pygame.K_3:
-                    visible = self.visible_tabs(player_char)
-                    if len(visible) <= 2:
-                        continue
-                    target_key = visible[2].key
-                    if not self._confirm_progression_departure(target_key):
-                        continue
-                    self.select_visible_tab_index(2, player_char)
-                elif event.key == pygame.K_UP:
-                    if self.active_tab.key == "equipment" and self.equipment_selector_active:
-                        self.move_equipment_selector(player_char, "up")
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Aerial Tempo"
-                        and self.jump_mod_entries(player_char)
-                    ):
-                        self.selected_jump_mod_index = max(0, self.selected_jump_mod_index - 1)
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.class_companion_selector_active
-                        and self.class_companion_entries(player_char)
-                    ):
-                        self.selected_class_companion_index = max(
-                            0, self.selected_class_companion_index - 1
-                        )
-                    elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
-                        player_char
-                    ):
-                        self.selected_weapon_discipline_index = max(
-                            0, self.selected_weapon_discipline_index - 1
-                        )
-                    else:
-                        self.current_selection = (self.current_selection - 1) % len(
-                            self.menu_options
-                        )
-                elif event.key == pygame.K_DOWN:
-                    if self.active_tab.key == "equipment" and self.equipment_selector_active:
-                        self.move_equipment_selector(player_char, "down")
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Aerial Tempo"
-                        and self.jump_mod_entries(player_char)
-                    ):
-                        entries = self.jump_mod_entries(player_char)
-                        self.selected_jump_mod_index = min(
-                            len(entries) - 1, self.selected_jump_mod_index + 1
-                        )
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.class_companion_selector_active
-                        and self.class_companion_entries(player_char)
-                    ):
-                        entries = self.class_companion_entries(player_char)
-                        self.selected_class_companion_index = min(
-                            len(entries) - 1, self.selected_class_companion_index + 1
-                        )
-                    elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
-                        player_char
-                    ):
-                        weapon_types = grandmaster.weapon_discipline_types(
-                            player_char,
-                        )
-                        self.selected_weapon_discipline_index = min(
-                            len(weapon_types) - 1,
-                            self.selected_weapon_discipline_index + 1,
-                        )
-                    else:
-                        self.current_selection = (self.current_selection + 1) % len(
-                            self.menu_options
-                        )
-                elif (
-                    event.key == pygame.K_a
-                    and self.active_tab.key == "class"
-                    and self.class_companion_selector_active
-                    and self.class_companion_entries(player_char)
+                return
+            elif action_index is not None and is_left_click(event):
+                self.current_selection = action_index
+                chosen = self.menu_options[self.current_selection]
+                if chosen == "Exit Menu" and (
+                    not (yield from action_result(self._confirm_progression_departure_flow()))
                 ):
-                    self.selected_class_companion_index = max(
-                        0, self.selected_class_companion_index - 1
-                    )
-                elif (
-                    event.key == pygame.K_d
-                    and self.active_tab.key == "class"
-                    and self.class_companion_selector_active
-                    and self.class_companion_entries(player_char)
-                ):
-                    entries = self.class_companion_entries(player_char)
-                    self.selected_class_companion_index = min(
-                        len(entries) - 1, self.selected_class_companion_index + 1
-                    )
-                elif (
-                    event.key == pygame.K_s
-                    and self.active_tab.key == "class"
-                    and self.class_companion_selector_active
-                ):
-                    self._activate_selected_tamed_companion(player_char)
-                elif (
-                    event.key == pygame.K_r
-                    and self.active_tab.key == "class"
-                    and self.class_companion_selector_active
-                ):
-                    self._release_selected_tamed_companion(player_char)
-                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    if self.active_tab.key == "equipment" and self.equipment_selector_active:
+                    return
+                result = yield from action_result(self._open_menu_choice_flow(chosen, player_char))
+                if result:
+                    return result
+                return
+            elif self.active_tab.key == "equipment":
+                slot_rects = self.equipment_slot_rects()
+                slot_names = list(EQUIPMENT_SLOT_ORDER)
+                slot_index = hit_index([slot_rects[name] for name in slot_names], pos)
+                if slot_index is not None:
+                    self.equipment_selector_active = True
+                    self.set_selected_equipment_slot(player_char, slot_names[slot_index])
+                    if is_left_click(event):
                         self.open_selected_equipment_change(player_char)
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Aerial Tempo"
-                        and self._has_jump_mods(player_char)
-                    ):
+                    return
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Aerial Tempo"
+            ):
+                row_index = hit_index(self.jump_mod_row_rects(), pos)
+                if row_index is not None:
+                    self.selected_jump_mod_index = row_index
+                    if is_left_click(event):
                         self._toggle_selected_jump_mod(player_char)
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Totems"
-                    ):
-                        self._open_totem_aspects_popup(player_char)
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.active_mechanic_label(player_char) == "Crescendo"
-                    ):
-                        self._open_composition_popup(player_char)
-                    elif (
-                        self.active_tab.key == "class"
-                        and self.class_companion_selector_active
-                        and self.class_companion_entries(player_char)
-                    ):
-                        self._open_class_companion_popup(player_char)
-                    elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
-                        player_char
-                    ):
-                        self._open_weapon_discipline_popup(player_char)
-                    else:
-                        chosen = self.menu_options[self.current_selection]
-                        if chosen == "Exit Menu" and not self._confirm_progression_departure():
-                            continue
-                        result = self._open_menu_choice(chosen, player_char)
-                        if result:
-                            return result
-
-            self.presenter.clock.tick(30)
+                    return
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Forms"
+            ):
+                form_action = next(
+                    (
+                        label
+                        for label, rect in getattr(self, "_form_action_rects", [])
+                        if rect.collidepoint(pos)
+                    ),
+                    None,
+                )
+                if form_action is not None and is_left_click(event):
+                    if form_action == "Dismiss Form":
+                        player_char.transform(back=True)
+                    elif player_char.select_transform_form(form_action):
+                        player_char.transform()
+                    return
+            elif self.active_tab.key == "class" and (
+                not grandmaster.is_weapon_discipline_class(player_char)
+            ):
+                entries = self.class_companion_entries(player_char)
+                tile_index = hit_index(self.class_companion_tile_rects(entries), pos)
+                if tile_index is not None:
+                    self.class_companion_selector_active = True
+                    self.selected_class_companion_index = tile_index
+                    if is_left_click(event):
+                        yield from action_result(self._open_class_companion_popup_flow(player_char))
+                    return
+            elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
+                player_char
+            ):
+                row_index = hit_index(self.weapon_discipline_row_rects(), pos)
+                if row_index is not None:
+                    self.selected_weapon_discipline_index = row_index
+                    if is_left_click(event):
+                        yield from action_result(
+                            self._open_weapon_discipline_popup_flow(player_char)
+                        )
+                    return
+        if event.type != pygame.KEYDOWN:
+            return
+        if self.active_tab.key == "progression" and event.key == pygame.K_p:
+            self.progression_selector_active = not self.progression_selector_active
+            return
+        if (
+            self.active_tab.key == "progression"
+            and self.progression_selector_active
+            and (yield from action_result(self.progression_view.handle_event_flow(event)))
+        ):
+            return
+        if event.key == pygame.K_ESCAPE and self.equipment_selector_active:
+            self.equipment_selector_active = False
+        elif event.key == pygame.K_ESCAPE and self.class_companion_selector_active:
+            self.class_companion_selector_active = False
+        elif event.key == pygame.K_ESCAPE and self.progression_selector_active:
+            self.progression_selector_active = False
+        elif event.key == pygame.K_ESCAPE:
+            if not (yield from action_result(self._confirm_progression_departure_flow())):
+                return
+            return "Exit Menu"
+        elif event.key == pygame.K_e and self.active_tab.key == "equipment":
+            self.equipment_selector_active = not self.equipment_selector_active
+        elif event.key == pygame.K_c and self.active_tab.key == "class":
+            if self.active_mechanic_label(player_char) == "Totems":
+                yield from action_result(self._open_totem_aspects_popup_flow(player_char))
+            elif self.active_mechanic_label(player_char) == "Crescendo":
+                yield from action_result(self._open_composition_popup_flow(player_char))
+            elif not grandmaster.is_weapon_discipline_class(player_char):
+                entries = self.class_companion_entries(player_char)
+                self.class_companion_selector_active = bool(entries) and (
+                    not self.class_companion_selector_active
+                )
+        elif event.key in (pygame.K_TAB, pygame.K_RIGHT):
+            if (
+                self.active_tab.key == "equipment"
+                and self.equipment_selector_active
+                and (event.key == pygame.K_RIGHT)
+            ):
+                self.move_equipment_selector(player_char, "right")
+            elif (
+                self.active_tab.key == "class"
+                and self.class_companion_selector_active
+                and (event.key == pygame.K_RIGHT)
+                and self.class_companion_entries(player_char)
+            ):
+                entries = self.class_companion_entries(player_char)
+                self.selected_class_companion_index = min(
+                    len(entries) - 1, self.selected_class_companion_index + 1
+                )
+            else:
+                visible = self.visible_tabs(player_char)
+                active_index = next(
+                    (index for index, tab in enumerate(visible) if tab.key == self.active_tab.key),
+                    0,
+                )
+                target_key = visible[(active_index + 1) % len(visible)].key
+                if not (
+                    yield from action_result(self._confirm_progression_departure_flow(target_key))
+                ):
+                    return
+                self.move_tab(1, player_char)
+        elif event.key == pygame.K_LEFT:
+            if self.active_tab.key == "equipment" and self.equipment_selector_active:
+                self.move_equipment_selector(player_char, "left")
+            elif (
+                self.active_tab.key == "class"
+                and self.class_companion_selector_active
+                and self.class_companion_entries(player_char)
+            ):
+                self.selected_class_companion_index = max(
+                    0, self.selected_class_companion_index - 1
+                )
+            else:
+                visible = self.visible_tabs(player_char)
+                active_index = next(
+                    (index for index, tab in enumerate(visible) if tab.key == self.active_tab.key),
+                    0,
+                )
+                target_key = visible[(active_index - 1) % len(visible)].key
+                if not (
+                    yield from action_result(self._confirm_progression_departure_flow(target_key))
+                ):
+                    return
+                self.move_tab(-1, player_char)
+        elif event.key == pygame.K_1:
+            target_key = self.visible_tabs(player_char)[0].key
+            if not (yield from action_result(self._confirm_progression_departure_flow(target_key))):
+                return
+            self.select_visible_tab_index(0, player_char)
+        elif event.key == pygame.K_2:
+            target_key = self.visible_tabs(player_char)[1].key
+            if not (yield from action_result(self._confirm_progression_departure_flow(target_key))):
+                return
+            self.select_visible_tab_index(1, player_char)
+        elif event.key == pygame.K_3:
+            visible = self.visible_tabs(player_char)
+            if len(visible) <= 2:
+                return
+            target_key = visible[2].key
+            if not (yield from action_result(self._confirm_progression_departure_flow(target_key))):
+                return
+            self.select_visible_tab_index(2, player_char)
+        elif event.key == pygame.K_UP:
+            if self.active_tab.key == "equipment" and self.equipment_selector_active:
+                self.move_equipment_selector(player_char, "up")
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Aerial Tempo"
+                and self.jump_mod_entries(player_char)
+            ):
+                self.selected_jump_mod_index = max(0, self.selected_jump_mod_index - 1)
+            elif (
+                self.active_tab.key == "class"
+                and self.class_companion_selector_active
+                and self.class_companion_entries(player_char)
+            ):
+                self.selected_class_companion_index = max(
+                    0, self.selected_class_companion_index - 1
+                )
+            elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
+                player_char
+            ):
+                self.selected_weapon_discipline_index = max(
+                    0, self.selected_weapon_discipline_index - 1
+                )
+            else:
+                self.current_selection = (self.current_selection - 1) % len(self.menu_options)
+        elif event.key == pygame.K_DOWN:
+            if self.active_tab.key == "equipment" and self.equipment_selector_active:
+                self.move_equipment_selector(player_char, "down")
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Aerial Tempo"
+                and self.jump_mod_entries(player_char)
+            ):
+                entries = self.jump_mod_entries(player_char)
+                self.selected_jump_mod_index = min(
+                    len(entries) - 1, self.selected_jump_mod_index + 1
+                )
+            elif (
+                self.active_tab.key == "class"
+                and self.class_companion_selector_active
+                and self.class_companion_entries(player_char)
+            ):
+                entries = self.class_companion_entries(player_char)
+                self.selected_class_companion_index = min(
+                    len(entries) - 1, self.selected_class_companion_index + 1
+                )
+            elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
+                player_char
+            ):
+                weapon_types = grandmaster.weapon_discipline_types(player_char)
+                self.selected_weapon_discipline_index = min(
+                    len(weapon_types) - 1, self.selected_weapon_discipline_index + 1
+                )
+            else:
+                self.current_selection = (self.current_selection + 1) % len(self.menu_options)
+        elif (
+            event.key == pygame.K_a
+            and self.active_tab.key == "class"
+            and self.class_companion_selector_active
+            and self.class_companion_entries(player_char)
+        ):
+            self.selected_class_companion_index = max(0, self.selected_class_companion_index - 1)
+        elif (
+            event.key == pygame.K_d
+            and self.active_tab.key == "class"
+            and self.class_companion_selector_active
+            and self.class_companion_entries(player_char)
+        ):
+            entries = self.class_companion_entries(player_char)
+            self.selected_class_companion_index = min(
+                len(entries) - 1, self.selected_class_companion_index + 1
+            )
+        elif (
+            event.key == pygame.K_s
+            and self.active_tab.key == "class"
+            and self.class_companion_selector_active
+        ):
+            self._activate_selected_tamed_companion(player_char)
+        elif (
+            event.key == pygame.K_r
+            and self.active_tab.key == "class"
+            and self.class_companion_selector_active
+        ):
+            yield from action_result(self._release_selected_tamed_companion_flow(player_char))
+        elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+            if self.active_tab.key == "equipment" and self.equipment_selector_active:
+                self.open_selected_equipment_change(player_char)
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Aerial Tempo"
+                and self._has_jump_mods(player_char)
+            ):
+                self._toggle_selected_jump_mod(player_char)
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Totems"
+            ):
+                yield from action_result(self._open_totem_aspects_popup_flow(player_char))
+            elif (
+                self.active_tab.key == "class"
+                and self.active_mechanic_label(player_char) == "Crescendo"
+            ):
+                yield from action_result(self._open_composition_popup_flow(player_char))
+            elif (
+                self.active_tab.key == "class"
+                and self.class_companion_selector_active
+                and self.class_companion_entries(player_char)
+            ):
+                yield from action_result(self._open_class_companion_popup_flow(player_char))
+            elif self.active_tab.key == "class" and grandmaster.is_weapon_discipline_class(
+                player_char
+            ):
+                yield from action_result(self._open_weapon_discipline_popup_flow(player_char))
+            else:
+                chosen = self.menu_options[self.current_selection]
+                if chosen == "Exit Menu" and (
+                    not (yield from action_result(self._confirm_progression_departure_flow()))
+                ):
+                    return
+                result = yield from action_result(self._open_menu_choice_flow(chosen, player_char))
+                if result:
+                    return result

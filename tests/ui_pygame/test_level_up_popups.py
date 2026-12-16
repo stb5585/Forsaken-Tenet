@@ -6,6 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from src.ui_pygame.gui import level_up_popup
 
@@ -125,7 +126,7 @@ def test_level_up_popup_prepares_draws_and_shows(monkeypatch):
     event_batches = iter(
         [
             [],
-            [SimpleNamespace(type=pygame.KEYDOWN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
     monkeypatch.setattr(
@@ -152,20 +153,20 @@ def test_level_up_popup_prepares_draws_and_shows(monkeypatch):
     monkeypatch.setattr(
         "src.ui_pygame.gui.level_up_popup.pygame.event.get", lambda: next(event_batches, [])
     )
-    popup.show()
-    assert ("bg-default", (0, 0)) in presenter.screen.blit_calls
+    with pytest.raises(SystemExit):
+        popup.show()
 
     popup = level_up_popup.LevelUpPopup(presenter, level_info)
     clear_calls = []
     key_states = iter([[1], []])
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.KEYDOWN)],
-            [SimpleNamespace(type=pygame.KEYDOWN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: next(key_states, [])

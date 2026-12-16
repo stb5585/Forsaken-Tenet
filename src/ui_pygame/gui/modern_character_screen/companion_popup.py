@@ -6,14 +6,10 @@ from typing import Any, Protocol
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_common.input import UiCommand
 
-from ..confirmation_popup import draw_popup_close_button, popup_close_clicked
-from ..input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
+from ..confirmation_popup import draw_popup_close_button, popup_close_rect
+from ..shared_flow import SharedScreen, run_screen
 from .models import _whole_stat_text
 
 
@@ -48,14 +44,7 @@ class ClassCompanionDetailsPopup:
         self.large_font = presenter.large_font
         self.colors = parent_screen.colors
 
-        popup_width = min(self.width - 60, max(760, self.width * 9 // 10))
-        popup_height = min(self.height - 56, max(500, self.height * 4 // 5))
-        self.popup_rect = pygame.Rect(
-            (self.width - popup_width) // 2,
-            (self.height - popup_height) // 2,
-            popup_width,
-            popup_height,
-        )
+        self._layout()
 
     def _content_rects(self) -> tuple[pygame.Rect, pygame.Rect]:
         gap = 12
@@ -289,7 +278,7 @@ class ClassCompanionDetailsPopup:
             bottom_limit=rect.bottom - 16,
         )
 
-    def draw(self, background_surface) -> None:
+    def draw(self, background_surface, do_flip=True) -> None:
         self._draw_overlay(background_surface)
         name = self.parent_screen._attr_name(self.companion, self.kind)
         title = f"{name} Details"
@@ -399,44 +388,54 @@ class ClassCompanionDetailsPopup:
             footer_text,
             (self.popup_rect.left + 16, self.popup_rect.bottom - footer_text.get_height() - 12),
         )
-        pygame.display.flip()
+        if do_flip:
+            pygame.display.flip()
 
-    def show(
-        self,
-        background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ) -> None:
-        if background_draw_func is None:
-            background = self.screen.copy()
+    def configure(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Build a companion detail acknowledgement on the shared runtime."""
+        background = self.screen.copy() if background_draw_func is None else None
 
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
+        def draw():
+            if background_draw_func is not None:
+                background_draw_func()
+                surface = self.screen.copy()
+            else:
+                surface = background
+            self.draw(surface, do_flip=False)
 
-        background_draw_func()
-        background_surface = self.screen.copy()
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events, require_key_release=require_key_release
+        def handle(event):
+            if event.pressed and event.command in (UiCommand.CONFIRM, UiCommand.CANCEL):
+                return state.finish()
+            if (
+                event.pressed
+                and event.button == 1
+                and event.pointer is not None
+                and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
+            ):
+                return state.finish()
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=self._layout,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
         )
+        return state
 
-        while True:
-            self.draw(background_surface)
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
+    def show(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Acknowledge companion details through the shared runtime."""
+        return run_screen(self.configure(background_draw_func, flush_events, require_key_release))
 
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if popup_close_clicked(event, self.popup_rect):
-                    if input_armed:
-                        background_draw_func()
-                        return
-                    continue
-                if event.type != pygame.KEYDOWN or not input_armed:
-                    continue
-                if event.key in (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_SPACE):
-                    background_draw_func()
-                    return
-            self.presenter.clock.tick(30)
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        popup_width = min(self.width - 60, max(760, self.width * 9 // 10))
+        popup_height = min(self.height - 56, max(500, self.height * 4 // 5))
+        self.popup_rect = pygame.Rect(
+            (self.width - popup_width) // 2,
+            (self.height - popup_height) // 2,
+            popup_width,
+            popup_height,
+        )

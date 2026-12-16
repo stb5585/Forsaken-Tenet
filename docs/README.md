@@ -4,9 +4,13 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.4** (December 15, 2026); saves retain schema 2.
-The release adds a [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
-for repeatable quest, promotion, and boss recovery regressions across disk saves.
+Current package baseline: **2.2.5** (December 15, 2026); saves retain schema 2.
+The release migrates shared selectors/modals and dedicated gameplay/workspace
+controllers to `ScreenRuntime`. The [GUI runtime contract](../src/ui_pygame/gui/GUI_README.md)
+and [mobile roadmap](MOBILE_PLATFORM_ROADMAP.md#phase-3--screen-runtime-and-modal-migration)
+record shipped behavior, compatibility boundaries, and manual acceptance work.
+The [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) retains repeatable
+quest, promotion, and boss recovery regressions across disk saves.
 The [combat failure boundaries](COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries)
 and [rendering evidence](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
 record scope, measured results and validation limits. Earlier enemy AI balance

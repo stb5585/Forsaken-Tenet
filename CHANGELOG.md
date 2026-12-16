@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+## [2.2.5] - 2026-12-15
+
+- Added dedicated runtime states for story sequencing/history/fades, spatial town,
+  character/progression and shortcut editing, dungeon loading/exploration/map, and
+  combat encounter decisions and timed presentation. Gameplay services and views
+  retain their existing roles; child actions resume on the same stack.
+- Preserve cached dungeon presentation, staged progression, controller combat
+  bindings, and one-time slot rolls; keep quit and display handling responsive.
+- Migrated load-game and Yes/No/information confirmations to `ScreenRuntime`;
+  deletion, cancellation, and save notices share a stack instead of nested loops.
+- Added native touch and conventional joystick input translation, held-control
+  transition guards, and input flushing that preserves quit/display/release events.
+- Rebind active display surfaces and modal hitboxes, add pointer-accessible load
+  controls and long-confirmation scrolling, and preserve wheel scrolling on redraw.
+- Added regressions for real-file deletion/recovery, input devices, cancellation,
+  controller availability, and display changes while a child dialog is open.
+- Extended the shared runtime family to choices/rewards, inventory/equipment and
+  journal/class popups, town/location/shop/storage selectors, creation/promotion
+  selectors, acknowledgements, and numeric/naming forms. Child actions and
+  confirmations share their parent's stack; item mutations occur once.
+- Added committed Unicode/IME composition handling and editor session lifecycle,
+  native parent redraw behind child dialogs, illustrated information states, and
+  cross-family regressions for cancellation, resizing, item use/drop, and storage.
+- Validated with 1,142 UI, shared-input, campaign-checkpoint, and distribution
+  tests; source-wide Ruff and strict mypy across 25 modules pass.
+- Bumped the package to 2.2.5; save schema remains 2 and numeric gameplay balance
+  is unchanged. Application callback migration and native hardware acceptance
+  remain documented follow-ups.
+
 ## [2.2.4] - 2026-12-15
 
 - Added a repeatable headless campaign checkpoint harness for early collection,

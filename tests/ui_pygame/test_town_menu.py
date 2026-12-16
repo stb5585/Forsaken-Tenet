@@ -177,7 +177,7 @@ def test_town_menu_navigation_and_debug_level(monkeypatch):
         "src.ui_pygame.gui.town_menu.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.town_menu.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.town_menu.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     assert (
         screen.navigate(["Shops", "Inn", "Quit"], flush_events=True, require_key_release=True) == 1

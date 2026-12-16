@@ -4,15 +4,8 @@ Shop Selection screen for choosing which shop to visit.
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
-
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
 from .menu_layout import menu_unit, menu_viewport_size, touch_target_height
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .shared_flow import run_screen, selection_screen
 from .town_base import TownScreenBase
 
 
@@ -101,58 +94,30 @@ class ShopSelectionScreen(TownScreenBase):
             self.screen.blit(instr_text, instr_rect)
             instructions_y += menu_unit(self.presenter, 25)
 
-    def navigate(
-        self,
-        options,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Navigate the shop selection menu and return selected option index.
+    def configure(self, options, flush_events=False, require_key_release=False):
+        """Build a town selector on the shared runtime."""
+        self.current_selection = min(self.current_selection, max(0, len(options) - 1))
 
-        Args:
-            options: List of shop names to display
+        def draw():
+            self.draw_background()
+            self.draw_menu_panel(options)
 
-        Returns:
-            int: Index of selected option, or None if cancelled
-        """
-        input_armed = prepare_guarded_input(
+        def extra(event):
+            return False
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: len(options),
+            index_name="current_selection",
+            rows=lambda: self.option_rects(options),
+            select=lambda index: index,
+            extra=extra,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        while True:
-            # Draw background and panel
-            self.draw_background()
-            self.draw_menu_panel(options)
-            pygame.display.flip()
-
-            # Handle events
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                hovered = hit_index(self.option_rects(options), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_selection = hovered
-                elif hovered is not None and is_left_click(event):
-                    if input_armed:
-                        self.current_selection = hovered
-                        return self.current_selection
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(options)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(options)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.current_selection
-                    elif event.key == pygame.K_ESCAPE:
-                        return None  # Cancel
-
-            self.presenter.clock.tick(30)
+    def navigate(self, options, flush_events=False, require_key_release=False):
+        """Return the chosen option through the shared runtime."""
+        return run_screen(self.configure(options, flush_events, require_key_release))

@@ -22,8 +22,8 @@ def test_storage_browses_actual_charged_items_without_buying_or_removing_them(mo
         seen.append(screen.selected_item_for_artwork())
         return screen.item_list[0]
 
-    screen.navigate_items = select
-    assert screen.navigate_with_content(rows) == 0
+    state = screen.configure_content(rows)
+    assert state.result_transform(select()) == 0
     assert seen == [bladder]
     assert "Sips remaining: 9" in seen[0].description
     assert screen.item_list[1][1] is key  # Includes quest/zero-rarity items without filters.

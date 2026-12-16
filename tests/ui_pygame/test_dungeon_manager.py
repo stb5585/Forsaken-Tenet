@@ -13,7 +13,47 @@ from src.core import enemies, items, main_story
 from src.core.classes import class_rings
 from src.core.player import LIMINAL_GAP_ENTRY_FACING, LIMINAL_GAP_ENTRY_POS
 from src.paths import PYGAME_ASSETS_DIR
+from src.ui_common.input import UiCommand
 from src.ui_pygame.gui import dungeon_manager
+
+from .runtime_helpers import CompletedScreen, drive_child, drive_runtime_flow
+
+
+@pytest.fixture(autouse=True)
+def scripted_domain_continuations(monkeypatch):
+    from src.ui_pygame.gui.dungeon_manager import core, exploration, interactions, navigation, story
+
+    for module in (core, exploration, interactions, navigation, story):
+        monkeypatch.setattr(module, "run_flow", drive_runtime_flow, raising=False)
+        monkeypatch.setattr(module, "run_state", drive_child, raising=False)
+
+    class Information:
+        def __init__(self, presenter, message, *, title=None, image_path=None):
+            self.presenter, self.message = presenter, message
+            self.options = dict(title=title, image_path=image_path, split_layout=True)
+
+        def configure(self, **kwargs):
+            kwargs.pop("min_display_ms", None)
+            return CompletedScreen(
+                self.presenter.show_message(self.message, **self.options, **kwargs)
+            )
+
+    class Choice:
+        def __init__(self, presenter, prompt, options, **kwargs):
+            self.presenter, self.prompt, self.options, self.kwargs = (
+                presenter,
+                prompt,
+                options,
+                kwargs,
+            )
+
+        def configure(self, **kwargs):
+            return CompletedScreen(
+                self.presenter.render_menu(self.prompt, self.options, **self.kwargs, **kwargs)
+            )
+
+    monkeypatch.setattr(core, "InformationPopup", Information)
+    monkeypatch.setattr(core, "StoryChoicePopup", Choice)
 
 
 class RecordingScreen:
@@ -332,10 +372,15 @@ def _make_manager(monkeypatch):
         dungeon_manager.core, "DungeonRenderer", lambda presenter: SimpleNamespace()
     )
     monkeypatch.setattr(dungeon_manager.core, "DungeonHUD", lambda presenter: SimpleNamespace())
+
+    class FakeCombat(SimpleNamespace):
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.start_combat(*args, **kwargs))
+
     monkeypatch.setattr(
         dungeon_manager.core,
         "GUICombatManager",
-        lambda presenter, hud, game_instance: SimpleNamespace(
+        lambda presenter, hud, game_instance: FakeCombat(
             dungeon_renderer=None,
             start_combat=lambda *_args, **_kwargs: True,
             player_world_dict=None,
@@ -345,7 +390,10 @@ def _make_manager(monkeypatch):
         dungeon_manager.core,
         "LootPopup",
         lambda screen, presenter: SimpleNamespace(
-            show_unlock_prompt=lambda kind: True, show_loot=lambda *args: None
+            configure_unlock=lambda kind: CompletedScreen(True),
+            show_unlock_prompt=lambda kind: True,
+            configure_loot=lambda *args: CompletedScreen(None),
+            show_loot=lambda *args: None,
         ),
     )
     monkeypatch.setattr(
@@ -402,7 +450,10 @@ def test_deathcap_harvest_requires_specialist_interaction_and_uses_loot_popup(mo
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = tile
     loot_calls = []
     manager.loot_popup = SimpleNamespace(
-        show_loot=lambda item, label, **kwargs: loot_calls.append((item.name, label, kwargs))
+        configure_loot=lambda item, label, **kwargs: CompletedScreen(
+            loot_calls.append((item.name, label, kwargs))
+        ),
+        show_loot=lambda item, label, **kwargs: loot_calls.append((item.name, label, kwargs)),
     )
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
 
@@ -521,7 +572,7 @@ def test_background_loading_loading_screen_and_popup_background(monkeypatch, cap
     manager.view_dirty = True
     manager.ui_dirty = True
     loading_calls = []
-    manager._show_dungeon_loading_screen = lambda message, duration=1.25: loading_calls.append(
+    manager._show_dungeon_loading_screen_flow = lambda message, duration=1.25: loading_calls.append(
         (message, duration)
     )
 
@@ -558,7 +609,7 @@ def test_walkable_spawn_selection_and_stair_usage(monkeypatch):
 
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = StairsDownTile()
     player.location_z = 1
-    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
+    manager._show_dungeon_loading_screen_flow = lambda *_args, **_kwargs: None
     manager.add_message = lambda message: manager.messages.append(message)
     manager.use_stairs_down()
     assert player.location_z == 2
@@ -568,9 +619,9 @@ def test_walkable_spawn_selection_and_stair_usage(monkeypatch):
 def test_move_forward_branches_and_turning(monkeypatch):
     manager, _presenter, player, _game = _make_manager(monkeypatch)
     manager._get_tile_intro = lambda: ["Intro text"]
-    manager._check_tile_effects = lambda: manager.messages.append("effects")
+    manager._check_tile_effects_flow = lambda: manager.messages.append("effects")
     dialogues = []
-    manager._show_special_event_dialogue = (
+    manager._show_special_event_dialogue_flow = (
         lambda event_name, title="", image_path="": dialogues.append(
             (event_name, title, image_path)
         )
@@ -692,7 +743,7 @@ def test_sync_dungeon_music_selects_special_area_themes(monkeypatch):
 
 def test_use_stairs_up_interact_secret_shop_and_dialogue_helpers(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
-    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
+    manager._show_dungeon_loading_screen_flow = lambda *_args, **_kwargs: None
     manager._move_to_adjacent_from_stairs = lambda: manager.messages.append("moved-from-stairs")
     shown_messages = []
     presenter.show_message = lambda message, **kwargs: (
@@ -706,6 +757,7 @@ def test_use_stairs_up_interact_secret_shop_and_dialogue_helpers(monkeypatch):
     manager.shop_manager = SimpleNamespace(
         visit_secret_shop=lambda: manager.messages.append("shop-opened")
     )
+    manager._render = lambda: manager.messages.append("rendered")
 
     current_tile = StairsUpTile()
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = current_tile
@@ -759,7 +811,13 @@ def test_interact_chest_covers_unlock_mimic_loot_and_empty_cases(monkeypatch):
     unlock_prompts = []
     combat_calls = []
     manager.loot_popup = SimpleNamespace(
+        configure_unlock=lambda kind, **kwargs: CompletedScreen(
+            unlock_prompts.append((kind, kwargs)) or True
+        ),
         show_unlock_prompt=lambda kind, **kwargs: unlock_prompts.append((kind, kwargs)) or True,
+        configure_loot=lambda loot, label, **kwargs: CompletedScreen(
+            loot_calls.append((getattr(loot, "name", loot), label, kwargs))
+        ),
         show_loot=lambda loot, label, **kwargs: loot_calls.append(
             (getattr(loot, "name", loot), label, kwargs)
         ),
@@ -901,7 +959,11 @@ def test_interact_chest_requires_lockpick_kit_for_lockpick_skill(monkeypatch):
     manager, _presenter, player, _game = _make_manager(monkeypatch)
     loot_calls = []
     manager.loot_popup = SimpleNamespace(
+        configure_unlock=lambda *_args, **_kwargs: CompletedScreen(False),
         show_unlock_prompt=lambda *_args, **_kwargs: False,
+        configure_loot=lambda loot, label, **_kwargs: CompletedScreen(
+            loot_calls.append((getattr(loot, "name", loot), label))
+        ),
         show_loot=lambda loot, label, **_kwargs: loot_calls.append(
             (getattr(loot, "name", loot), label)
         ),
@@ -957,12 +1019,15 @@ def test_interact_door_relic_warp_terminal_and_room_pickups(monkeypatch):
     sfx_calls = []
     presenter.sound_manager = SimpleNamespace(play_sfx=lambda name: sfx_calls.append(name))
     manager.loot_popup = SimpleNamespace(
-        show_unlock_prompt=lambda kind, **_kwargs: True, show_loot=lambda *_args, **_kwargs: None
+        configure_unlock=lambda kind, **_kwargs: CompletedScreen(True),
+        show_unlock_prompt=lambda kind, **_kwargs: True,
+        configure_loot=lambda *_args, **_kwargs: CompletedScreen(None),
+        show_loot=lambda *_args, **_kwargs: None,
     )
     dirty_calls = []
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
     manager._mark_view_dirty = lambda: dirty_calls.append("dirty")
-    manager._show_dungeon_choice = lambda prompt, options: 0
+    manager._show_dungeon_choice_flow = lambda prompt, options: 0
 
     ore_door = OreVaultDoor(enter=False, locked=True)
     player.inventory["Cryptic Key"] = [SimpleNamespace(name="Cryptic Key")]
@@ -1013,7 +1078,7 @@ def test_interact_door_relic_warp_terminal_and_room_pickups(monkeypatch):
     player.warp_point = True
     warp_tile = SimpleNamespace(warped=True)
     loading_calls = []
-    manager._show_dungeon_loading_screen = lambda msg, duration=1.25: loading_calls.append(msg)
+    manager._show_dungeon_loading_screen_flow = lambda msg, duration=1.25: loading_calls.append(msg)
     manager.running = True
     manager._handle_warp_point(warp_tile)
     assert player.location_z == 0
@@ -1026,6 +1091,9 @@ def test_interact_door_relic_warp_terminal_and_room_pickups(monkeypatch):
 
         def show(self, **_kwargs):
             return "1234"
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.CodeEntryPopup", FakeCodeEntryPopup)
     monkeypatch.setattr(
@@ -1104,7 +1172,7 @@ def test_dead_body_waitress_hook_uses_existing_sprite_and_missing_safe_sfx(monke
     combats = []
     game.special_event = lambda name: events.append(name)
     presenter.sound_manager = SimpleNamespace(play_sfx=lambda name: sfx_calls.append(name))
-    manager._show_special_event_dialogue = (
+    manager._show_special_event_dialogue_flow = (
         lambda event_name, title="", image_path="": dialogues.append(
             (event_name, title, image_path)
         )
@@ -1144,13 +1212,13 @@ def test_underground_spring_intro_and_tile_effect_branches(monkeypatch):
     _presenter.sound_manager = SimpleNamespace(play_sfx=lambda name: sfx_calls.append(name))
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
     manager._animate_nimue_materialization = lambda: manager.messages.append("nimue-animation")
-    manager._show_special_event_dialogue = lambda *args, **kwargs: manager.messages.append(
+    manager._show_special_event_dialogue_flow = lambda *args, **kwargs: manager.messages.append(
         "nimue-dialogue"
     )
-    manager._show_dungeon_dialogue = lambda text, **kwargs: manager.messages.append(
+    manager._show_dungeon_dialogue_flow = lambda text, **kwargs: manager.messages.append(
         f"dialog:{text}"
     )
-    manager._show_dungeon_choice = lambda prompt, options, **kwargs: 0
+    manager._show_dungeon_choice_flow = lambda prompt, options, **kwargs: 0
     dirty_calls = []
     manager._mark_view_dirty = lambda: dirty_calls.append("dirty")
     game.special_event = lambda name: manager.messages.append(f"event:{name}")
@@ -1163,6 +1231,9 @@ def test_underground_spring_intro_and_tile_effect_branches(monkeypatch):
 
         def show(self, **_kwargs):
             return FakeConfirm.responses.pop(0)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     class FakeQuestManager:
         def __init__(self, *_args, **_kwargs):
@@ -1219,8 +1290,8 @@ def test_underground_spring_intro_and_tile_effect_branches(monkeypatch):
 def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
     manager, presenter, player, game = _make_manager(monkeypatch)
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
-    manager._show_town_entry_loading_screen = lambda *_args, **_kwargs: manager.messages.append(
-        "town-loading"
+    manager._show_town_entry_loading_screen_flow = (
+        lambda *_args, **_kwargs: manager.messages.append("town-loading")
     )
     manager.renderer = SimpleNamespace(
         trigger_damage_flash=lambda: manager.messages.append("flash"),
@@ -1277,6 +1348,9 @@ def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
         def show(self, **kwargs):
             popup_calls.append(("show", kwargs))
             return None
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakeConfirm)
     manager._check_tile_effects()
@@ -1341,52 +1415,18 @@ def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
     assert manager._cached_frame is None
     assert manager.view_dirty is True and manager.ui_dirty is True
 
-    popup_events = iter(
-        [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_DOWN)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
-        ]
+    manager.character_screen = SimpleNamespace(
+        configure=lambda _player: CompletedScreen("Exit Menu")
     )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(popup_events, [])
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface", lambda size, *_args: DummySurface(size)
-    )
-    assert manager._popup_menu("Menu", ["A", "B"]) == 1
-
-    events = iter(
-        [
-            [SimpleNamespace(type=pygame.KEYUP, key=pygame.K_RETURN)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_DOWN)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
-        ]
-    )
-    clear_calls = []
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(events, [])
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda: clear_calls.append(True)
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [1])
-    assert manager._popup_menu("Menu", ["A", "B"], flush_events=True, require_key_release=True) == 1
-    assert clear_calls == [True]
-
-    manager.character_screen = SimpleNamespace(navigate=lambda _player: "Exit Menu")
     manager.game = SimpleNamespace(
         debug_mode=False,
         running=True,
         save_game=lambda: manager.messages.append("saved"),
         debug_level_up=lambda: manager.messages.append("debug-level"),
     )
-    manager._popup_menu = lambda title, options, **_kwargs: 0
+    manager._popup_menu_flow = lambda title, options, **_kwargs: 0
     manager._show_menu()
-    manager._popup_menu = lambda title, options, **_kwargs: len(options) - 1
+    manager._popup_menu_flow = lambda title, options, **_kwargs: len(options) - 1
 
     class FakeConfirmMenu:
         def __init__(self, *_args, **_kwargs):
@@ -1394,6 +1434,9 @@ def test_get_tile_intro_check_tile_effects_and_menu_helpers(monkeypatch):
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakeConfirmMenu)
     manager._show_menu()
@@ -1476,86 +1519,57 @@ def test_merzhin_defeat_returns_from_realm_without_town_death_flow(monkeypatch):
 
 
 def test_dungeon_popup_menu_guard_accepts_fresh_key_without_keyup(monkeypatch):
-    manager, _presenter, _player, _game = _make_manager(monkeypatch)
+    manager, presenter, _player, _game = _make_manager(monkeypatch)
+    calls = []
 
-    events = iter(
-        [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
-        ]
-    )
-    clear_calls = []
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(events, [])
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda: clear_calls.append(True)
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface", lambda size, *_args: DummySurface(size)
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
+    class Choice:
+        def __init__(self, actual_presenter, title, options):
+            assert actual_presenter is presenter
+            calls.append((title, options))
 
-    assert manager._popup_menu("Menu", ["A", "B"], flush_events=True, require_key_release=True) == 0
-    assert clear_calls == [True]
+        def configure(self, flush_events, require_key_release):
+            calls.append((flush_events, require_key_release))
+            return CompletedScreen(0)
+
+    monkeypatch.setattr(dungeon_manager.exploration, "ChoicePopup", Choice)
+    assert manager._popup_menu("Menu", ["A", "B"], True, True) == 0
+    assert calls == [("Menu", ["A", "B"]), (True, True)]
 
 
 def test_dungeon_popup_menu_selects_option_with_mouse_click(monkeypatch):
-    manager, _presenter, _player, _game = _make_manager(monkeypatch)
-    second_option_center = (320, 229)
-    events = iter(
-        [[SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=second_option_center)]]
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(events, [])
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface", lambda size, *_args: DummySurface(size)
-    )
-
-    assert manager._popup_menu("Menu", ["A", "B"]) == 1
-
-
-def test_dungeon_popup_menu_dimmer_uses_active_surface_size(monkeypatch):
     manager, presenter, _player, _game = _make_manager(monkeypatch)
-    presenter.width, presenter.height = (1024, 768)
-    presenter.screen.size = (1366, 768)
-    surface_sizes = []
-    events = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_ESCAPE)]])
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(events, [])
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface",
-        lambda size, *_args: surface_sizes.append(size) or DummySurface(size),
-    )
+    calls = []
 
-    assert manager._popup_menu("Menu", ["A"]) is None
-    assert surface_sizes == [(1366, 768)]
+    class Choice:
+        def __init__(self, actual_presenter, title, options):
+            assert actual_presenter is presenter
+            calls.append((title, options))
 
+        def configure(self, flush_events, require_key_release):
+            calls.append((flush_events, require_key_release))
+            return CompletedScreen(None)
+
+    monkeypatch.setattr(dungeon_manager.exploration, "ChoicePopup", Choice)
+    assert manager._popup_menu("Menu", ["A", "B"], True, True) == None
+    assert calls == [("Menu", ["A", "B"]), (True, True)]
+
+
+def test_dungeon_commands_delegate_to_domain_flows(monkeypatch):
+    manager, presenter, _player, _game = _make_manager(monkeypatch)
     move_calls = []
-    manager.move_forward = lambda: move_calls.append("forward")
+    manager.move_forward_flow = lambda: move_calls.append("forward")
     manager.turn_left = lambda: move_calls.append("left")
     manager.turn_right = lambda: move_calls.append("right")
     manager.turn_around = lambda: move_calls.append("around")
-    manager.use_stairs_up = lambda: move_calls.append("up")
-    manager.use_stairs_down = lambda: move_calls.append("down")
-    manager.interact = lambda: move_calls.append("interact")
+    manager.use_stairs_up_flow = lambda: move_calls.append("up")
+    manager.use_stairs_down_flow = lambda: move_calls.append("down")
+    manager.interact_flow = lambda: move_calls.append("interact")
     manager.scroll_message_log = lambda delta: move_calls.append(delta)
-    manager._show_menu = lambda: move_calls.append("menu")
-    manager.character_screen = SimpleNamespace(navigate=lambda _player: "Exit Menu")
-    manager.presenter.show_message = lambda message: move_calls.append(message)
+    manager._show_menu_flow = lambda: move_calls.append("menu")
+    manager.character_screen = SimpleNamespace(
+        configure=lambda _player: CompletedScreen("Exit Menu")
+    )
+    manager.presenter.show_message = lambda message, **kwargs: move_calls.append(message)
     manager.game.debug_mode = True
     manager.game.debug_level_up = lambda: move_calls.append("debug")
     for key in (
@@ -1596,7 +1610,7 @@ def test_stair_transition_suppresses_buffered_navigation_input(monkeypatch):
         dungeon_manager.pygame.event, "clear", lambda events: clear_calls.append(events)
     )
     move_calls = []
-    manager.move_forward = lambda: move_calls.append("forward")
+    manager.move_forward_flow = lambda: move_calls.append("forward")
     manager.scroll_message_log = lambda delta: move_calls.append(delta)
 
     manager._suppress_navigation_input(ms=300)
@@ -1621,7 +1635,7 @@ def test_loading_suppression_waits_for_held_navigation_key_release(monkeypatch):
     monkeypatch.setattr(dungeon_manager.pygame.key, "get_pressed", PressedKeys)
     monkeypatch.setattr(dungeon_manager.pygame.event, "clear", lambda _events: None)
     moves = []
-    manager.move_forward = lambda: moves.append("forward")
+    manager.move_forward_flow = lambda: moves.append("forward")
 
     manager._suppress_navigation_input(ms=0)
     manager._handle_keypress(pygame.K_w)
@@ -1638,7 +1652,7 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
     presenter.show_message = lambda message, title=None, **kwargs: manager.messages.append(
         f"{kwargs.get('title', title)}:{message}"
     )
-    presenter.render_menu = lambda prompt, options: 0
+    presenter.render_menu = lambda prompt, options, **kwargs: 0
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -1671,12 +1685,12 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
         else "to-town"
     )
     loading_calls = []
-    manager._show_dungeon_loading_screen = lambda msg, duration=1.25: loading_calls.append(msg)
+    manager._show_dungeon_loading_screen_flow = lambda msg, duration=1.25: loading_calls.append(msg)
     manager._interact_final_room(final_tile)
     assert "to-town-after-detach" in manager.messages
     assert loading_calls == []
 
-    presenter.render_menu = lambda prompt, options: 1
+    presenter.render_menu = lambda prompt, options, **kwargs: 1
     old_y = player.location_y
     manager._interact_final_room(final_tile)
     assert player.location_y == old_y + 1
@@ -1700,6 +1714,9 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
         def show(self, **_kwargs):
             return FakeConfirm.responses.pop(0)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakeConfirm)
     chalice_tile = GoldenChaliceRoom()
     manager._interact_golden_chalice_room(chalice_tile)
@@ -1712,7 +1729,7 @@ def test_final_room_pending_false_final_enters_liminal_stub(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
     manager._refresh_cached_frame = lambda: None
     manager._mark_view_dirty = lambda: None
-    presenter.render_menu = lambda prompt, options: 0
+    presenter.render_menu = lambda prompt, options, **kwargs: 0
     shown = []
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
     monkeypatch.setattr(
@@ -1731,7 +1748,7 @@ def test_final_room_pending_false_final_enters_liminal_stub(monkeypatch):
             get_image_path=lambda name: f"npc:{name}" if name == "Vesperion" else ""
         ),
     )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda: None)
+    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda *args: None)
     monkeypatch.setattr("src.core.enemies.Vesperion", lambda: SimpleNamespace(name="Vesperion"))
 
     def start_false_final(*_args, **_kwargs):
@@ -1798,7 +1815,7 @@ def test_liminal_guide_reveals_hooded_figure_and_saves(monkeypatch, save_ok):
     game.save_game = lambda: game.save_calls.append("save") or save_ok
     shown = []
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: 0
+    manager._popup_menu_flow = lambda title, options, **kwargs: 0
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -1830,7 +1847,7 @@ def test_liminal_guide_reviews_awakened_guardian_clues(monkeypatch):
     player.main_story["guardian_trial_choices"]["Luna"] = "Release"
     player.main_story["voluntas_clues_found"]["Luna"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda *_args, **_kwargs: 1
+    manager._popup_menu_flow = lambda *_args, **_kwargs: 1
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -1859,7 +1876,7 @@ def test_liminal_guide_reviews_guardian_trial_depths(monkeypatch):
     player.main_story["guardian_trial_vignettes_seen"]["Triangulus"] = True
     player.main_story["guardian_trial_choices"]["Triangulus"] = "Memory"
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Review Trial Depths")
     monkeypatch.setattr(
@@ -1888,7 +1905,7 @@ def test_liminal_guide_affirm_class_path_visibility_requires_voluntas_and_ring(m
     player.main_story["liminal_gap_guide_revealed"] = True
     player.cls.name = "Wizard"
     player.equipment["Ring"] = items.ClassRing()
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
 
@@ -1904,7 +1921,7 @@ def test_liminal_guide_affirm_class_path_visibility_requires_voluntas_and_ring(m
     player.main_story["voluntas_revealed"] = True
     player.cls.name = "Wizard"
     player.equipment["Ring"] = items.NoRing()
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
 
@@ -1920,7 +1937,7 @@ def test_liminal_guide_affirm_class_path_visibility_requires_voluntas_and_ring(m
     player.main_story["voluntas_revealed"] = True
     player.cls.name = "Wizard"
     player.equipment["Ring"] = items.ClassRing()
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
 
@@ -1944,7 +1961,7 @@ def test_liminal_guide_affirms_class_path_once(monkeypatch, ring_awakened):
     if ring_awakened:
         class_rings.ensure_state(player)["awakened"]["Wizard"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Affirm Class Path")
     monkeypatch.setattr(
@@ -1983,7 +2000,7 @@ def test_liminal_guide_revisits_class_path_once(monkeypatch):
     player.main_story["class_voluntas_affirmed_ring_awakened"] = False
     player.main_story["class_voluntas_affirmed_archetype"] = "mystic"
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Revisit Class Path")
     monkeypatch.setattr(
@@ -2004,7 +2021,7 @@ def test_liminal_guide_revisits_class_path_once(monkeypatch):
     assert guide_tile.read is True
     assert "Wizard is remembered through a dormant Class Ring." in manager.messages
 
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
     manager._interact_liminal_guide(guide_tile)
@@ -2028,7 +2045,7 @@ def test_liminal_guide_bridges_recorded_class_identity_once_and_story_only(monke
     player.gold = 456
     player.experience = 123
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
     guide_tile = dungeon_manager.map_tiles.LiminalGuide(5, 4, LIMINAL_GAP_ENTRY_POS[2])
@@ -2038,7 +2055,7 @@ def test_liminal_guide_bridges_recorded_class_identity_once_and_story_only(monke
     assert "Bridge Class Identity" not in captured_options[-1]
 
     player.main_story["class_voluntas_followup_seen"] = True
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Bridge Class Identity")
     monkeypatch.setattr(
@@ -2065,7 +2082,7 @@ def test_liminal_guide_bridges_recorded_class_identity_once_and_story_only(monke
     assert player.inventory_calls == []
     assert player.main_story["true_final_unlocked"] is False
 
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
     manager._interact_liminal_guide(guide_tile)
@@ -2079,7 +2096,7 @@ def test_liminal_guide_witness_farewell_visibility_and_once(monkeypatch):
     captured_options = []
     player.main_story["liminal_gap_guide_revealed"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
     guide_tile = dungeon_manager.map_tiles.LiminalGuide(5, 4, LIMINAL_GAP_ENTRY_POS[2])
@@ -2089,7 +2106,7 @@ def test_liminal_guide_witness_farewell_visibility_and_once(monkeypatch):
     assert "Ask About the Witness" not in captured_options[-1]
 
     player.main_story["reflection_defeated"] = True
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Ask About the Witness")
     monkeypatch.setattr(
@@ -2106,7 +2123,7 @@ def test_liminal_guide_witness_farewell_visibility_and_once(monkeypatch):
     assert guide_tile.read is True
     assert "The Hooded Figure remains unnamed" in " ".join(manager.messages)
 
-    manager._popup_menu = lambda _title, options, **_kwargs: captured_options.append(
+    manager._popup_menu_flow = lambda _title, options, **_kwargs: captured_options.append(
         list(options)
     ) or options.index("Leave")
     manager._interact_liminal_guide(guide_tile)
@@ -2141,7 +2158,7 @@ def test_remaining_guardian_trials_complete_and_record_choice(
     menu_choices = iter([0, answer_index])
     player.main_story["liminal_gap_guide_revealed"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: next(menu_choices)
+    manager._popup_menu_flow = lambda title, options, **kwargs: next(menu_choices)
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -2201,7 +2218,7 @@ def test_triangulus_trial_completes_and_records_self_choice(monkeypatch):
     menu_choices = iter([0, 2])
     player.main_story["liminal_gap_guide_revealed"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: next(menu_choices)
+    manager._popup_menu_flow = lambda title, options, **kwargs: next(menu_choices)
     manager._refresh_cached_frame = lambda: None
     manager.combat_manager.start_combat = (
         lambda player_char, enemy, tile: combat_calls.append((player_char, enemy, tile)) or True
@@ -2249,7 +2266,7 @@ def test_combat_guardian_trial_defeat_is_retry_safe(monkeypatch):
     menu_choices = iter([0, 2])
     player.main_story["liminal_gap_guide_revealed"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: next(menu_choices)
+    manager._popup_menu_flow = lambda title, options, **kwargs: next(menu_choices)
     manager._refresh_cached_frame = lambda: None
     manager.combat_manager.start_combat = lambda *_args, **_kwargs: False
     monkeypatch.setattr(
@@ -2319,7 +2336,7 @@ def test_completed_triangulus_trial_does_not_reaward_progress(monkeypatch):
     player.main_story["voluntas_clues_found"]["Triangulus"] = True
     player.main_story["guardian_trial_vignettes_seen"]["Triangulus"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda *_args, **_kwargs: (_ for _ in ()).throw(
+    manager._popup_menu_flow = lambda *_args, **_kwargs: (_ for _ in ()).throw(
         AssertionError("trial menu should not reopen")
     )
     monkeypatch.setattr(
@@ -2347,7 +2364,7 @@ def test_completed_guardian_trial_can_recall_unseen_vignette_without_rewards(mon
     player.main_story["guardian_trial_choices"]["Triangulus"] = "Name"
     player.main_story["voluntas_clues_found"]["Triangulus"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: 0
+    manager._popup_menu_flow = lambda title, options, **kwargs: 0
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -2382,7 +2399,7 @@ def test_completed_guardian_trial_recall_falls_back_for_missing_choice(monkeypat
     player.main_story["guardian_trial_choices"]["Quadrata"] = None
     player.main_story["voluntas_clues_found"]["Quadrata"] = True
     presenter.show_message = lambda *args, **kwargs: shown.append((args, kwargs))
-    manager._popup_menu = lambda title, options, **kwargs: 0
+    manager._popup_menu_flow = lambda title, options, **kwargs: 0
     monkeypatch.setattr(
         dungeon_manager.core,
         "get_special_events",
@@ -2527,7 +2544,7 @@ def test_liminal_reflection_unlocks_true_final_after_voluntas_and_acolyte(monkey
         },
     )
     manager._refresh_cached_frame = lambda: None
-    manager._popup_menu = lambda title, options, **kwargs: 0
+    manager._popup_menu_flow = lambda title, options, **kwargs: 0
     reflection_tile = dungeon_manager.map_tiles.LiminalReflection(5, 8, LIMINAL_GAP_ENTRY_POS[2])
 
     manager._interact_liminal_reflection(reflection_tile)
@@ -2620,7 +2637,7 @@ def test_liminal_reflection_class_voluntas_echo_is_story_only_and_once(monkeypat
         },
     )
     menu_choices = iter([1])
-    manager._popup_menu = lambda title, options, **kwargs: next(menu_choices)
+    manager._popup_menu_flow = lambda title, options, **kwargs: next(menu_choices)
     reflection_tile = dungeon_manager.map_tiles.LiminalReflection(5, 8, LIMINAL_GAP_ENTRY_POS[2])
 
     manager._interact_liminal_reflection(reflection_tile)
@@ -2661,7 +2678,7 @@ def test_liminal_reflection_defeat_keeps_route_locked(monkeypatch):
             "Reflection Defeat": {"Text": ["Try again."]},
         },
     )
-    manager._popup_menu = lambda title, options, **kwargs: 2
+    manager._popup_menu_flow = lambda title, options, **kwargs: 2
     reflection_tile = dungeon_manager.map_tiles.LiminalReflection(5, 8, LIMINAL_GAP_ENTRY_POS[2])
 
     manager._interact_liminal_reflection(reflection_tile)
@@ -2718,7 +2735,7 @@ def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save
     manager, presenter, player, game = _make_manager(monkeypatch)
     manager._refresh_cached_frame = lambda: None
     manager._mark_view_dirty = lambda: None
-    presenter.render_menu = lambda prompt, options: 0
+    presenter.render_menu = lambda prompt, options, **kwargs: 0
     tavern_beats = []
 
     class TavernScene:
@@ -2731,6 +2748,12 @@ def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save
         def choose(self, prompt, options, **kwargs):
             assert len(options) == 3
             return 1
+
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
+
+        def configure_choice(self, *args, **kwargs):
+            return CompletedScreen(self.choose(*args, **kwargs))
 
     monkeypatch.setattr(
         "src.ui_pygame.gui.dungeon_manager.interactions.StorySceneScreen", TavernScene
@@ -2775,7 +2798,7 @@ def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save
             get_image_path=lambda name: f"npc:{name}" if name == "Vesperion" else ""
         ),
     )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda: None)
+    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda *args: None)
     monkeypatch.setattr("src.core.enemies.Vesperion", lambda: SimpleNamespace(name="Vesperion"))
     manager.combat_manager.start_combat = lambda *args, **_kwargs: combat_calls.append(args) or True
 
@@ -2851,7 +2874,9 @@ def test_non_debug_dungeon_menu_does_not_offer_ordinary_save(monkeypatch):
     manager, _presenter, _player, game = _make_manager(monkeypatch)
     captured_options = []
     game.debug_mode = False
-    manager._popup_menu = lambda title, options, **kwargs: captured_options.append(options) or 0
+    manager._popup_menu_flow = (
+        lambda title, options, **kwargs: captured_options.append(options) or 0
+    )
 
     manager._show_menu()
 
@@ -2868,11 +2893,11 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
     loading_calls = []
     suppressed = []
     handled_keys = []
-    manager._show_dungeon_loading_screen = (
+    manager._show_dungeon_loading_screen_flow = (
         lambda msg, duration=1.25, **_kwargs: loading_calls.append(msg)
     )
     manager._suppress_navigation_input = lambda ms=250: suppressed.append(ms)
-    manager._handle_keypress = lambda key: handled_keys.append(key) or setattr(
+    manager.handle_command_flow = lambda command: handled_keys.append(command) or setattr(
         manager, "running", False
     )
     manager._check_random_cry = lambda: manager.messages.append("cry-check")
@@ -2884,7 +2909,7 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
     manager.add_message = lambda message: manager.messages.append(message)
     manager.running = True
     player.quit = False
-    event_batches = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_w)], []])
+    event_batches = iter([[], [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_w)], []])
     tick_values = iter([0, 9000])
     monkeypatch.setattr(
         "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(event_batches, [])
@@ -2904,7 +2929,7 @@ def test_explore_dungeon_loop_and_render_paths(monkeypatch):
     assert manager.explore_dungeon() is True
     assert loading_calls == ["Entering the dungeon..."]
     assert suppressed == [350]
-    assert handled_keys == [pygame.K_w]
+    assert handled_keys == [UiCommand.DUNGEON_MOVE_FORWARD]
     assert "You enter the dungeon..." in manager.messages
     assert "Facing: north" in manager.messages
 
@@ -2950,13 +2975,14 @@ def test_explore_dungeon_does_not_render_after_keypress_returns_to_town(monkeypa
     game.debug_mode = False
     manager._cached_view = "stale-dungeon-view"
     manager._cached_frame = "stale-dungeon-frame"
-    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
-    manager._handle_keypress = lambda _key: player.to_town()
+    manager._show_dungeon_loading_screen_flow = lambda *_args, **_kwargs: None
+    manager._suppress_navigation_input = lambda **kwargs: None
+    manager.handle_command_flow = lambda _command: player.to_town()
     manager._check_random_cry = lambda: None
     manager._render = lambda: manager.messages.append("render-after-town")
     manager.reset_message_log = lambda: manager.messages.append("reset-log")
     manager.add_message = lambda message: manager.messages.append(message)
-    event_batches = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_w)]])
+    event_batches = iter([[], [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_w)]])
 
     monkeypatch.setattr(
         "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(event_batches, [])
@@ -2972,7 +2998,7 @@ def test_explore_dungeon_does_not_render_after_keypress_returns_to_town(monkeypa
     )
 
     assert manager.explore_dungeon() is True
-    assert "render-after-town" not in manager.messages
+    assert manager.messages.count("render-after-town") == 1  # Initial frame before returning.
     assert "flip" not in manager.messages
     assert "reset-log" in manager.messages
     assert manager._cached_view is None
@@ -2983,7 +3009,7 @@ def test_explore_dungeon_refreshes_damage_flash_without_input(monkeypatch):
     manager, _presenter, player, game = _make_manager(monkeypatch)
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = DummyTile()
     game.debug_mode = False
-    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
+    manager._show_dungeon_loading_screen_flow = lambda *_args, **_kwargs: None
     manager._suppress_navigation_input = lambda *_args, **_kwargs: None
     manager.add_message = lambda _message: None
     manager.reset_message_log = lambda: None
@@ -3084,8 +3110,8 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = current_tile
     manager.running = True
     transition_calls = []
-    manager._show_town_entry_loading_screen = lambda *_args, **_kwargs: transition_calls.append(
-        "town-loading"
+    manager._show_town_entry_loading_screen_flow = (
+        lambda *_args, **_kwargs: transition_calls.append("town-loading")
     )
 
     class FakeConfirmTown:
@@ -3095,6 +3121,9 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
         def show(self, **_kwargs):
             transition_calls.append("popup")
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakeConfirmTown)
     monkeypatch.setattr(dungeon_manager.map_tiles, "update_chalice_location", lambda _game: None)
@@ -3108,16 +3137,16 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
     player.location_z = 1
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = StairsUpTile()
     calls = []
-    manager.use_stairs_up = lambda: calls.append("up")
+    manager.use_stairs_up_flow = lambda: calls.append("up")
     manager._check_tile_effects()
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = StairsDownTile()
-    manager.use_stairs_down = lambda: calls.append("down")
+    manager.use_stairs_down_flow = lambda: calls.append("down")
     manager._check_tile_effects()
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = FinalRoom()
-    manager._interact_final_room = lambda tile: calls.append("final")
+    manager._interact_final_room_flow = lambda tile: calls.append("final")
     manager._check_tile_effects()
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = AntiMagicSwitch()
-    manager._interact_anti_magic_switch = lambda tile: calls.append("switch")
+    manager._interact_anti_magic_switch_flow = lambda tile: calls.append("switch")
     manager._check_tile_effects()
     assert calls == ["up", "down", "final", "switch"]
 
@@ -3126,14 +3155,14 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
         debug_mode=True, running=True, save_game=lambda: manager.messages.append("saved")
     )
     manager.running = True
-    manager._popup_menu = lambda title, options, **_kwargs: 4
+    manager._popup_menu_flow = lambda title, options, **_kwargs: 4
     manager._show_menu()
     assert manager.running is False
     assert manager.player_char.quit is True
 
     manager.running = True
     manager.player_char.quit = False
-    manager._popup_menu = lambda title, options, **_kwargs: 2
+    manager._popup_menu_flow = lambda title, options, **_kwargs: 2
 
     confirm_kwargs = []
 
@@ -3144,6 +3173,9 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
         def show(self, **kwargs):
             confirm_kwargs.append(kwargs)
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakeConfirmSave)
     manager._show_menu()
@@ -3173,9 +3205,11 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
 def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
     notices = []
-    presenter.show_message = lambda message: notices.append(message)
+    presenter.show_message = lambda message, **kwargs: notices.append(message)
     char_choices = iter(["Inventory", "Exit Menu"])
-    manager.character_screen = SimpleNamespace(navigate=lambda _player: next(char_choices))
+    manager.character_screen = SimpleNamespace(
+        configure=lambda _player: CompletedScreen(next(char_choices))
+    )
     manager.game = SimpleNamespace(
         debug_mode=False, running=True, save_game=lambda: notices.append("saved")
     )
@@ -3190,19 +3224,6 @@ def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monk
     assert manager.view_dirty is True
     assert manager.ui_dirty is True
 
-    popup_events = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_ESCAPE)]])
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(popup_events, [])
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface", lambda size, *_args: DummySurface(size)
-    )
-    assert manager._popup_menu("Menu", ["One", "Two"]) is None
-
     false_confirm_kwargs = []
 
     class FalseConfirm:
@@ -3213,9 +3234,12 @@ def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monk
             false_confirm_kwargs.append(kwargs)
             return False
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FalseConfirm)
     manager.game.debug_mode = True
-    manager._popup_menu = lambda title, options, **_kwargs: 2
+    manager._popup_menu_flow = lambda title, options, **_kwargs: 2
     manager._show_menu()
     assert notices == ["This menu is not yet implemented in the dungeon."]
     assert false_confirm_kwargs[-1]["flush_events"] is True
@@ -3239,10 +3263,12 @@ def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monk
 def test_last_dungeon_manager_branches_cover_quit_paths_and_render_bookkeeping(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
     notices = []
-    presenter.show_message = lambda message: notices.append(message)
+    presenter.show_message = lambda message, **kwargs: notices.append(message)
 
     char_choices = iter(["Inventory", "Exit Menu"])
-    manager.character_screen = SimpleNamespace(navigate=lambda _player: next(char_choices))
+    manager.character_screen = SimpleNamespace(
+        configure=lambda _player: CompletedScreen(next(char_choices))
+    )
     manager.game = SimpleNamespace(debug_mode=False, running=True, save_game=lambda: None)
     manager.running = True
     manager._handle_keypress(pygame.K_c)
@@ -3251,46 +3277,12 @@ def test_last_dungeon_manager_branches_cover_quit_paths_and_render_bookkeeping(m
     manager.running = True
     manager.game.running = True
     char_choices = iter(["Inventory", "Exit Menu"])
-    manager.character_screen = SimpleNamespace(navigate=lambda _player: next(char_choices))
-    manager._popup_menu = lambda title, options, **_kwargs: 1
+    manager.character_screen = SimpleNamespace(
+        configure=lambda _player: CompletedScreen(next(char_choices))
+    )
+    manager._popup_menu_flow = lambda title, options, **_kwargs: 1
     manager._show_menu()
     assert notices[-1] == "This menu is not yet implemented in the dungeon."
-
-    popup_events = iter(
-        [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_UP)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
-        ]
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(popup_events, [])
-    )
-    monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.display.flip", lambda: None)
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.draw.rect", lambda *_args, **_kwargs: None
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.Surface", lambda size, *_args: DummySurface(size)
-    )
-    assert manager._popup_menu("Menu", ["One", "Two"]) == 1
-
-    quit_called = {"value": False}
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.quit",
-        lambda: quit_called.__setitem__("value", True),
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.sys.exit", lambda: (_ for _ in ()).throw(SystemExit)
-    )
-    quit_events = iter([[SimpleNamespace(type=pygame.QUIT)]])
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.dungeon_manager.pygame.event.get", lambda: next(quit_events, [])
-    )
-    try:
-        manager._popup_menu("Menu", ["One"])
-    except SystemExit:
-        pass
-    assert quit_called["value"] in {True, False}
 
     manager.renderer = SimpleNamespace(
         render_dungeon_view=lambda *_args, **_kwargs: None,
@@ -3320,7 +3312,7 @@ def test_health_changes_refresh_danger_cue_without_navigation_input(monkeypatch)
     game.debug_mode = False
     player.health.current = 10
     player.health.max = 30
-    manager._show_dungeon_loading_screen = lambda *_args, **_kwargs: None
+    manager._show_dungeon_loading_screen_flow = lambda *_args, **_kwargs: None
     manager._suppress_navigation_input = lambda *_args, **_kwargs: None
     manager.add_message = lambda _message: None
     manager._check_random_cry = lambda: None
@@ -3339,7 +3331,7 @@ def test_health_changes_refresh_danger_cue_without_navigation_input(monkeypatch)
 
     def tick(_fps):
         ticks.append(True)
-        if len(ticks) == 1:
+        if len(ticks) == 2:
             player.health.max = 50  # A level-up crosses the critical ratio at unchanged HP.
         elif len(ticks) == 3:
             player.health.current = 20  # Recovery clears the cue without movement too.
@@ -3399,7 +3391,7 @@ def test_encumbrance_adds_step_cooldown_without_delaying_turns(monkeypatch):
     for y in range(1, 6):
         player.world_dict[(5, y, 1)] = DummyTile()
     manager._get_tile_intro = lambda: []
-    manager._check_tile_effects = lambda: None
+    manager._check_tile_effects_flow = lambda: None
     manager._check_hidden_cache = lambda: None
     assert manager.move_forward() is True
     assert manager.move_forward() is False

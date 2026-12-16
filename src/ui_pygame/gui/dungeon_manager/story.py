@@ -3,6 +3,7 @@
 from src.core import enemies, main_story
 from src.core.classes import class_rings
 
+from ..runtime_state import action_result, run_flow
 from .core import get_special_events
 
 
@@ -25,14 +26,18 @@ class DungeonStoryMixin:
         self._mark_view_dirty()
 
     def _interact_liminal_guide(self, guide_tile):
+        return run_flow(self, self._interact_liminal_guide_flow(guide_tile))
+
+    def _interact_liminal_guide_flow(self, guide_tile):
         """Handle the Hooded Figure's Liminal Gap guide interaction."""
         story_state = self.player_char.ensure_main_story_state()
         if not story_state.get("liminal_gap_guide_revealed"):
-            self._show_special_event_dialogue(
-                "Hooded Figure Liminal Reveal", title="The Hooded Figure"
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    "Hooded Figure Liminal Reveal", title="The Hooded Figure"
+                )
             )
             story_state["liminal_gap_guide_revealed"] = True
-
         options = ["Save Game", "Review Guardian Clues"]
         if main_story.completed_guardian_vignette_count(story_state) > 0:
             options.append("Review Trial Depths")
@@ -45,12 +50,10 @@ class DungeonStoryMixin:
         if main_story.should_show_hooded_witness_farewell(story_state):
             options.append("Ask About the Witness")
         options.append("Leave")
-
-        choice = self._popup_menu(
-            "The Hooded Figure",
-            options,
-            flush_events=True,
-            require_key_release=True,
+        choice = yield from action_result(
+            self._popup_menu_flow(
+                "The Hooded Figure", options, flush_events=True, require_key_release=True
+            )
         )
         selected = (
             options[choice] if isinstance(choice, int) and 0 <= choice < len(options) else "Leave"
@@ -78,8 +81,9 @@ class DungeonStoryMixin:
         if selected != "Save Game":
             self.add_message("The Hooded Figure waits in silence.")
             return
-
-        self._show_special_event_dialogue("Liminal Guide Save", title="The Hooded Figure")
+        yield from action_result(
+            self._show_special_event_dialogue_flow("Liminal Guide Save", title="The Hooded Figure")
+        )
         save_game = getattr(self.game, "save_game", None)
         if callable(save_game):
             previous_save_used = story_state.get("liminal_gap_guide_save_used", False)
@@ -213,106 +217,129 @@ class DungeonStoryMixin:
             self.add_message(summary)
 
     def _interact_liminal_guardian_gate(self, gate_tile):
+        return run_flow(self, self._interact_liminal_guardian_gate_flow(gate_tile))
+
+    def _interact_liminal_guardian_gate_flow(self, gate_tile):
         """Run or report the selected Guardian trial gate."""
         guardian_name = getattr(gate_tile, "guardian_name", "Guardian")
         if guardian_name in main_story.GUARDIAN_TRIALS:
-            self._interact_guardian_trial(gate_tile, guardian_name)
+            yield from action_result(self._interact_guardian_trial_flow(gate_tile, guardian_name))
             return
-
         event_name = getattr(gate_tile, "liminal_gate_event", "Liminal No Exit")
-        self._show_special_event_dialogue(event_name, title=guardian_name)
+        yield from action_result(
+            self._show_special_event_dialogue_flow(event_name, title=guardian_name)
+        )
         gate_tile.read = True
         self.add_message(f"The gate of {guardian_name} remains sealed.")
 
     def _interact_guardian_trial(self, gate_tile, guardian_name):
+        return run_flow(self, self._interact_guardian_trial_flow(gate_tile, guardian_name))
+
+    def _interact_guardian_trial_flow(self, gate_tile, guardian_name):
         """Run a lightweight Guardian trial and record its Voluntas clue."""
         story_state = self.player_char.ensure_main_story_state()
         completed = story_state["guardian_trials_completed"]
         if completed.get(guardian_name):
             if not main_story.guardian_trial_vignette_seen(story_state, guardian_name):
-                choice = self._popup_menu(
-                    guardian_name,
-                    ["Recall Deeper Trial", "Leave"],
-                    flush_events=True,
-                    require_key_release=True,
+                choice = yield from action_result(
+                    self._popup_menu_flow(
+                        guardian_name,
+                        ["Recall Deeper Trial", "Leave"],
+                        flush_events=True,
+                        require_key_release=True,
+                    )
                 )
                 if choice == 0:
                     self._recall_guardian_trial_vignette(gate_tile, story_state, guardian_name)
                 else:
                     self.add_message(f"You step back from the quiet gate of {guardian_name}.")
                 return
-            self._show_special_event_dialogue(
-                f"{guardian_name} Trial Complete", title=guardian_name
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    f"{guardian_name} Trial Complete", title=guardian_name
+                )
             )
             self.add_message(f"The gate of {guardian_name} is quiet. Its trial is complete.")
             gate_tile.read = True
             return
-
         if not story_state.get("liminal_gap_guide_revealed"):
             event_name = getattr(gate_tile, "liminal_gate_event", f"{guardian_name} Gate")
-            self._show_special_event_dialogue(event_name, title=guardian_name)
+            yield from action_result(
+                self._show_special_event_dialogue_flow(event_name, title=guardian_name)
+            )
             self.add_message("The gate waits for the Hooded Figure to name the path.")
             return
-
-        choice = self._popup_menu(
-            guardian_name,
-            ["Begin Trial", "Leave"],
-            flush_events=True,
-            require_key_release=True,
+        choice = yield from action_result(
+            self._popup_menu_flow(
+                guardian_name, ["Begin Trial", "Leave"], flush_events=True, require_key_release=True
+            )
         )
         if choice != 0:
             self.add_message(f"You step back from the gate of {guardian_name}.")
             return
-
         trial_definition = main_story.guardian_trial_definition(guardian_name)
         story_state["guardian_trials_started"][guardian_name] = True
         intro_event = main_story.guardian_trial_event(guardian_name, event="intro_event")
         if intro_event:
-            self._show_special_event_dialogue(intro_event, title=guardian_name)
+            yield from action_result(
+                self._show_special_event_dialogue_flow(intro_event, title=guardian_name)
+            )
         self._show_guardian_trial_v2_threshold(guardian_name)
         memory = main_story.guardian_memory(story_state, guardian_name)
         if memory:
-            self._show_dungeon_dialogue(memory, title=guardian_name)
+            yield from action_result(self._show_dungeon_dialogue_flow(memory, title=guardian_name))
         answer_options = list(main_story.guardian_trial_choices(guardian_name))
-        answer_choice = self._popup_menu(
-            main_story.guardian_trial_question(guardian_name),
-            answer_options,
-            flush_events=True,
-            require_key_release=True,
+        answer_choice = yield from action_result(
+            self._popup_menu_flow(
+                main_story.guardian_trial_question(guardian_name),
+                answer_options,
+                flush_events=True,
+                require_key_release=True,
+            )
         )
         if answer_choice is None:
             self.add_message(f"The gate of {guardian_name} dims, awaiting a clearer answer.")
             return
-
         answer = answer_options[answer_choice]
         if trial_definition.get("kind") == "combat":
-            combat_won = self._run_guardian_trial_echo(gate_tile, guardian_name, answer)
+            combat_won = yield from action_result(
+                self._run_guardian_trial_echo_flow(gate_tile, guardian_name, answer)
+            )
             if not combat_won:
                 defeat_event = main_story.guardian_trial_event(guardian_name, event="defeat_event")
                 if defeat_event:
-                    self._show_special_event_dialogue(defeat_event, title=guardian_name)
+                    yield from action_result(
+                        self._show_special_event_dialogue_flow(defeat_event, title=guardian_name)
+                    )
                 self.add_message(f"The gate of {guardian_name} remains open for another attempt.")
                 return
-
         self._show_guardian_trial_v2_choice(guardian_name, answer)
         main_story.record_guardian_trial_vignette(story_state, guardian_name)
-
         if not main_story.record_guardian_trial_completion(story_state, guardian_name, answer):
             self.add_message(f"The gate of {guardian_name} dims, rejecting an impossible answer.")
             return
         gate_tile.read = True
-
         answer_event = main_story.guardian_trial_event(guardian_name, answer)
         if answer_event:
-            self._show_special_event_dialogue(answer_event, title=guardian_name)
+            yield from action_result(
+                self._show_special_event_dialogue_flow(answer_event, title=guardian_name)
+            )
         for message in self._apply_guardian_trial_consequence(guardian_name, answer):
             self.add_message(message)
         complete_event = main_story.guardian_trial_event(guardian_name, event="complete_event")
         if complete_event:
-            self._show_special_event_dialogue(complete_event, title=guardian_name)
+            yield from action_result(
+                self._show_special_event_dialogue_flow(complete_event, title=guardian_name)
+            )
         self.add_message(f"{guardian_name} answers. A clue of Voluntas awakens.")
-        if main_story.can_reveal_voluntas(story_state) and not story_state.get("voluntas_revealed"):
-            self._show_special_event_dialogue("Voluntas Pattern Complete", title="Voluntas")
+        if main_story.can_reveal_voluntas(story_state) and (
+            not story_state.get("voluntas_revealed")
+        ):
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    "Voluntas Pattern Complete", title="Voluntas"
+                )
+            )
             self.add_message("The six clues form a path toward the empty Seventh Seat.")
 
     def _show_guardian_trial_v2_threshold(self, guardian_name: str):
@@ -342,17 +369,16 @@ class DungeonStoryMixin:
             f"{guardian_name}'s deeper trial memory settles without changing the path already chosen."
         )
 
-    def _run_guardian_trial_echo(self, gate_tile, guardian_name: str, answer: str) -> bool:
+    def _run_guardian_trial_echo(self, gate_tile, guardian_name: str, answer: str):
+        return run_flow(self, self._run_guardian_trial_echo_flow(gate_tile, guardian_name, answer))
+
+    def _run_guardian_trial_echo_flow(self, gate_tile, guardian_name: str, answer: str):
         """Run a combat-heavy Guardian trial and return whether it was won."""
         echo = enemies.GuardianTrialEcho(guardian_name, profile=answer)
         self.player_char.state = "fight"
         self.combat_manager.player_world_dict = self.player_char.world_dict
         self._refresh_cached_frame()
-        combat_won = self.combat_manager.start_combat(
-            self.player_char,
-            echo,
-            gate_tile,
-        )
+        combat_won = yield self.combat_manager.configure(self.player_char, echo, gate_tile)
         self._cached_view = None
         self._cached_frame = None
         self._mark_view_dirty()
@@ -475,23 +501,31 @@ class DungeonStoryMixin:
         self.add_message("The Acolyte remains behind, emptied by the peace they accepted.")
 
     def _interact_liminal_reflection(self, reflection_tile):
+        return run_flow(self, self._interact_liminal_reflection_flow(reflection_tile))
+
+    def _interact_liminal_reflection_flow(self, reflection_tile):
         """Start or report the Reflection/Psychopomp encounter."""
         story_state = self.player_char.ensure_main_story_state()
         if not story_state.get("voluntas_revealed"):
-            self._show_special_event_dialogue("Reflection Locked", title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow("Reflection Locked", title="Reflection")
+            )
             self.add_message("The Reflection will not form until Voluntas is remembered.")
             return
         if not story_state.get("acolyte_liminal_seen"):
-            self._show_special_event_dialogue("Reflection Locked", title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow("Reflection Locked", title="Reflection")
+            )
             self.add_message("The Acolyte's warning must be faced before the Reflection.")
             return
         if story_state.get("reflection_defeated"):
-            self._show_special_event_dialogue("Reflection Victory", title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow("Reflection Victory", title="Reflection")
+            )
             self._show_hooded_angelic_confirmation_if_ready(story_state)
             self.add_message("The Reflection is still. The way back is open.")
             reflection_tile.read = True
             return
-
         prior_attempts = int(story_state.get("reflection_attempts", 0))
         show_class_echo = bool(story_state.get("class_voluntas_affirmed") and prior_attempts == 0)
         story_state["reflection_attempts"] = prior_attempts + 1
@@ -500,35 +534,51 @@ class DungeonStoryMixin:
         if callable(mirror_player):
             mirror_player(self.player_char)
         prelude_event = self._reflection_profile_event(reflection, "Prelude")
-        self._show_special_event_dialogue(prelude_event, title="Reflection")
+        yield from action_result(
+            self._show_special_event_dialogue_flow(prelude_event, title="Reflection")
+        )
         if show_class_echo:
-            self._show_special_event_dialogue("Class Voluntas Reflection Echo", title="Voluntas")
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    "Class Voluntas Reflection Echo", title="Voluntas"
+                )
+            )
         if not story_state.get("reflection_voluntas_answer"):
-            self._ask_reflection_voluntas_answer(story_state)
+            yield from action_result(self._ask_reflection_voluntas_answer_flow(story_state))
         elif prior_attempts > 0:
-            self._show_special_event_dialogue("Reflection Voluntas Retry", title="Voluntas")
+            yield from action_result(
+                self._show_special_event_dialogue_flow(
+                    "Reflection Voluntas Retry", title="Voluntas"
+                )
+            )
         if main_story.should_show_reflection_path_mirror(story_state):
-            self._show_special_event_dialogue("Reflection Path Mirror", title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow("Reflection Path Mirror", title="Reflection")
+            )
             main_story.record_reflection_path_mirror(story_state)
             self._add_voluntas_path_summary_messages(story_state)
         self.player_char.state = "fight"
         self.combat_manager.player_world_dict = self.player_char.world_dict
         self._refresh_cached_frame()
-        combat_won = self.combat_manager.start_combat(
-            self.player_char,
-            reflection,
-            reflection_tile,
+        combat_won = yield self.combat_manager.configure(
+            self.player_char, reflection, reflection_tile
         )
         if combat_won:
             victory_event = self._reflection_profile_event(reflection, "Victory")
-            self._show_special_event_dialogue(victory_event, title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow(victory_event, title="Reflection")
+            )
             if story_state.get("reflection_voluntas_answer"):
-                self._show_special_event_dialogue(
-                    "Reflection Voluntas Victory Echo", title="Voluntas"
+                yield from action_result(
+                    self._show_special_event_dialogue_flow(
+                        "Reflection Voluntas Victory Echo", title="Voluntas"
+                    )
                 )
             if story_state.get("reflection_path_mirror_seen"):
-                self._show_special_event_dialogue(
-                    "Reflection Path Victory Echo", title="Reflection"
+                yield from action_result(
+                    self._show_special_event_dialogue_flow(
+                        "Reflection Path Victory Echo", title="Reflection"
+                    )
                 )
             self._show_hooded_angelic_confirmation_if_ready(story_state)
             reflection_tile.read = True
@@ -536,21 +586,28 @@ class DungeonStoryMixin:
         else:
             story_state["reflection_failures"] = int(story_state.get("reflection_failures", 0)) + 1
             defeat_event = self._reflection_profile_event(reflection, "Defeat")
-            self._show_special_event_dialogue(defeat_event, title="Reflection")
+            yield from action_result(
+                self._show_special_event_dialogue_flow(defeat_event, title="Reflection")
+            )
             self.add_message("The Reflection returns you to the Liminal hub to choose again.")
         self._cached_view = None
         self._cached_frame = None
         self._mark_view_dirty()
 
     def _ask_reflection_voluntas_answer(self, story_state):
+        return run_flow(self, self._ask_reflection_voluntas_answer_flow(story_state))
+
+    def _ask_reflection_voluntas_answer_flow(self, story_state):
         """Ask the optional Reflection Voluntas presentation choice."""
         answer_options = ["Claim This Path", "Carry The Untaken", "Choose Again"]
         answer_values = ["Claim", "Carry", "ChooseAgain"]
-        choice = self._popup_menu(
-            "What does Voluntas ask of the self you chose?",
-            answer_options,
-            flush_events=True,
-            require_key_release=True,
+        choice = yield from action_result(
+            self._popup_menu_flow(
+                "What does Voluntas ask of the self you chose?",
+                answer_options,
+                flush_events=True,
+                require_key_release=True,
+            )
         )
         if not isinstance(choice, int) or choice < 0 or choice >= len(answer_values):
             self.add_message("Voluntas waits for an answer only you can give.")
@@ -559,9 +616,10 @@ class DungeonStoryMixin:
         if not main_story.record_reflection_voluntas_answer(story_state, answer):
             return False
         event_answer = "Choose Again" if answer == "ChooseAgain" else answer
-        self._show_special_event_dialogue(
-            f"Reflection Voluntas Choice {event_answer}",
-            title="Voluntas",
+        yield from action_result(
+            self._show_special_event_dialogue_flow(
+                f"Reflection Voluntas Choice {event_answer}", title="Voluntas"
+            )
         )
         return True
 
@@ -592,19 +650,28 @@ class DungeonStoryMixin:
         self.add_message("The Hooded Figure's hidden light answers Voluntas one last time.")
         return True
 
-    def _show_vesperion_choice_argument_if_ready(self, story_state) -> bool:
+    def _show_vesperion_choice_argument_if_ready(self, story_state):
+        return run_flow(self, self._show_vesperion_choice_argument_if_ready_flow(story_state))
+
+    def _show_vesperion_choice_argument_if_ready_flow(self, story_state):
         """Play the one-time true-final Vesperion choice argument."""
         if not main_story.record_vesperion_choice_argument(story_state):
             return False
-        self._show_special_event_dialogue("Vesperion Choice Argument", title="Vesperion")
-        self._show_special_event_dialogue("Vesperion Tragedy Reframing", title="Vesperion")
+        yield from action_result(
+            self._show_special_event_dialogue_flow("Vesperion Choice Argument", title="Vesperion")
+        )
+        yield from action_result(
+            self._show_special_event_dialogue_flow("Vesperion Tragedy Reframing", title="Vesperion")
+        )
         answer = {
             "burial": "You remember Liora asking where he lay. She wanted to know someone stayed with him. Vesperion remembers the question he asked. You remember hers.",
             "tracks": "You told Liora about the footprints. The first thing she wanted was for Caedmon to find whoever had made it out.",
             "map": "You remember Liora leaning across the counter to see the place for herself. Vesperion talks straight over that part.",
         }.get(story_state.get("liora_reply"))
         if answer:
-            self._show_dungeon_dialogue(answer, title="The Lower Pens")
+            yield from action_result(
+                self._show_dungeon_dialogue_flow(answer, title="The Lower Pens")
+            )
         self._add_voluntas_path_summary_messages(story_state)
         return True
 
@@ -614,38 +681,28 @@ class DungeonStoryMixin:
             self.add_message(summary)
 
     def _interact_incubus_lair(self, incubus_tile):
+        return run_flow(self, self._interact_incubus_lair_flow(incubus_tile))
+
+    def _interact_incubus_lair_flow(self, incubus_tile):
         """Handle Incubus lair interaction - spawn Incubus if quest is active."""
-        # Check if quest is active
         if "Oedipal Complex" not in self.player_char.quest_dict.get("Side", {}):
             self.add_message("The oppressive atmosphere fades as you approach.")
             return
-
         quest_data = self.player_char.quest_dict["Side"]["Oedipal Complex"]
-
-        # If quest already completed, show victory message
         if quest_data["Completed"]:
             self.add_message("Only ash remains of the once mighty Incubus.")
             return
-
-        # If already defeated in this encounter, don't respawn
         if hasattr(incubus_tile, "defeated") and incubus_tile.defeated:
             self.add_message("The Incubus has been vanquished.")
             return
-
-        # Spawn Incubus for battle
         self.add_message("A demonic figure materializes before you!")
         self.add_message("The Incubus: 'You dare challenge ME, the father of Merzhin?'")
-
         incubus_tile.enter_combat(self.player_char)
         enemy = incubus_tile.enemy
-
         self.player_char.state = "fight"
         self._refresh_cached_frame()
-
-        combat_won = self.combat_manager.start_combat(self.player_char, enemy, incubus_tile)
-
+        combat_won = yield self.combat_manager.configure(self.player_char, enemy, incubus_tile)
         if combat_won:
-            # Complete quest
             if incubus_tile.defeat_incubus(self.game):
                 self.add_message("Quest completed: Oedipal Complex")
                 self.add_message("You have proven your worthiness to Nimue!")
@@ -655,34 +712,31 @@ class DungeonStoryMixin:
             self.add_message("You escaped from the Incubus.")
 
     def _interact_golden_chalice_room(self, chalice_tile):
+        return run_flow(self, self._interact_golden_chalice_room_flow(chalice_tile))
+
+    def _interact_golden_chalice_room_flow(self, chalice_tile):
         """Handle Golden Chalice room interaction."""
-        # Check if quest is active
         if "The Holy Grail of Quests" not in self.player_char.quest_dict.get("Side", {}):
             self.add_message("An invisible force prevents you from approaching the chalice.")
             return
-
         quest_data = self.player_char.quest_dict["Side"]["The Holy Grail of Quests"]
-
-        # If quest already completed, show empty pedestal message
         if quest_data["Completed"]:
             self.add_message("An empty pedestal stands where the chalice once rested.")
             return
-
-        # Prompt player to take the chalice
         from ..confirmation_popup import ConfirmationPopup
 
         popup = ConfirmationPopup(
             self.presenter,
-            "A golden chalice rests on the pedestal, radiating holy light.\n\n"
-            "Do you wish to take it?",
+            "A golden chalice rests on the pedestal, radiating holy light.\n\nDo you wish to take it?",
             show_buttons=True,
         )
-
-        if popup.show(
-            background_draw_func=self._dungeon_dialog_background,
-            flush_events=True,
-            require_key_release=True,
-            min_display_ms=300,
+        if (
+            yield popup.configure(
+                background_draw_func=self._dungeon_dialog_background,
+                flush_events=True,
+                require_key_release=True,
+                min_display_ms=300,
+            )
         ):
             if chalice_tile.pickup_chalice_action(self.game):
                 self.add_message("You obtain the Golden Chalice!")

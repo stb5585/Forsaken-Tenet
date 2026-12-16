@@ -16,6 +16,8 @@ from src.ui_pygame.gui.input_guards import (
     update_input_armed_from_event,
 )
 
+from .runtime_helpers import CompletedScreen
+
 
 class RenderedText:
     def __init__(self, text):
@@ -54,6 +56,9 @@ class RecordingScreen:
         self.blit_calls = []
         self.fill_calls = []
 
+    def get_size(self):
+        return getattr(self, "_size", (640, 480))
+
     def blit(self, surface, position):
         self.blit_calls.append((surface, position))
 
@@ -68,6 +73,7 @@ def _make_presenter(*, debug_mode=False, size=(640, 480)):
     metrics = LayoutMetrics(DisplayConfiguration.for_viewport(fullscreen=False, render_size=size))
     return SimpleNamespace(
         screen=RecordingScreen(),
+        handle_display_event=lambda event: False,
         width=size[0],
         height=size[1],
         title_font=RecordingFont(),
@@ -146,7 +152,7 @@ def test_release_guard_allows_input_after_buffered_keys_clear(monkeypatch):
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.event.pump", lambda: None)
     monkeypatch.setattr(
         "src.ui_pygame.gui.input_guards.pygame.key.get_pressed",
-        lambda: next(pressed_states),
+        lambda: next(pressed_states, []),
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.input_guards.pygame.mouse.get_pressed",
@@ -211,7 +217,7 @@ def test_shared_input_guard_prepare_and_event_release(monkeypatch):
     clear_calls = []
     key_is_held = {"value": True}
     monkeypatch.setattr(
-        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.event.pump", lambda: None)
     monkeypatch.setattr(
@@ -278,7 +284,8 @@ def test_confirmation_popup_show_handles_navigation_and_message_only(monkeypatch
         "src.ui_pygame.gui.confirmation_popup.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.time.get_ticks", lambda: 1000)
 
@@ -312,7 +319,8 @@ def test_confirmation_popup_show_respects_require_release_slow_print_and_min_dis
 
     pressed_states = iter([[1], [], []])
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed", lambda: next(pressed_states)
+        "src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed",
+        lambda: next(pressed_states, []),
     )
 
     event_batches = iter(
@@ -366,7 +374,9 @@ def test_choice_popup_draw_and_show_cover_wrap_navigation_and_escape(monkeypatch
 def test_popup_mouse_paths_select_confirm_and_adjust(monkeypatch):
     _patch_visuals(monkeypatch)
     presenter = _make_presenter()
-    monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: None)
+    monkeypatch.setattr(
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda *args: None
+    )
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed", lambda: [])
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.display.flip", lambda: None)
 
@@ -426,7 +436,9 @@ def test_popup_mouse_paths_select_confirm_and_adjust(monkeypatch):
 
 def test_popup_close_x_returns_cancel_or_dismiss(monkeypatch):
     presenter = _make_presenter()
-    monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: None)
+    monkeypatch.setattr(
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda *args: None
+    )
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed", lambda: [])
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.display.flip", lambda: None)
 
@@ -492,6 +504,9 @@ def test_reward_selection_popup_draw_and_show_confirm_branch(monkeypatch):
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(confirmation_popup, "ConfirmationPopup", FakeConfirm)
     event_batches = iter(
         [
@@ -528,6 +543,9 @@ def test_reward_selection_popup_mouse_selects_and_confirms(monkeypatch):
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(confirmation_popup, "ConfirmationPopup", FakeConfirm)
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed", lambda: [])
     click_pos = popup.row_rects()[1].center
@@ -560,6 +578,9 @@ def test_reward_selection_popup_can_flush_and_wait_for_key_release(monkeypatch):
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     clear_calls = []
     pressed_states = iter([[1], []])
     event_batches = iter(
@@ -570,10 +591,12 @@ def test_reward_selection_popup_can_flush_and_wait_for_key_release(monkeypatch):
     )
     monkeypatch.setattr(confirmation_popup, "ConfirmationPopup", FakeConfirm)
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed", lambda: next(pressed_states)
+        "src.ui_pygame.gui.confirmation_popup.pygame.key.get_pressed",
+        lambda: next(pressed_states, []),
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.confirmation_popup.pygame.event.get", lambda: next(event_batches, [])
@@ -674,7 +697,8 @@ def test_quantity_popup_can_flush_and_wait_for_key_release(monkeypatch):
     clear_calls = []
 
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     pressed_states = iter([[1], [], []])
     monkeypatch.setattr(
@@ -736,7 +760,8 @@ def test_code_entry_popup_can_flush_and_wait_for_key_release(monkeypatch):
     clear_calls = []
 
     monkeypatch.setattr(
-        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.confirmation_popup.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     pressed_states = iter([[1], [], []])
     monkeypatch.setattr(
@@ -775,6 +800,9 @@ def test_confirm_yes_no_helper_delegates_to_popup(monkeypatch):
             self.show_kwargs = kwargs
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(confirmation_popup, "ConfirmationPopup", FakeConfirm)
     assert confirmation_popup.confirm_yes_no(presenter, "Continue?") is True
 
@@ -793,6 +821,9 @@ def test_confirm_yes_no_uses_stale_input_guard(monkeypatch):
         def show(self, **kwargs):
             self.show_kwargs = kwargs
             return False
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(confirmation_popup, "ConfirmationPopup", FakeConfirm)
 
@@ -816,7 +847,7 @@ def test_exit_no_blocks_the_underlying_menu_until_return_cooldown_expires(monkey
         pygame.MOUSEBUTTONDOWN, button=1, pos=popup.button_rects()[1].center
     )
     buffered_parent_click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(30, 30))
-    monkeypatch.setattr(confirmation_popup, "get_events", lambda: [no_click])
+    monkeypatch.setattr("src.ui_pygame.screen_runtime._poll_pygame_events", lambda: [no_click])
     assert popup.show() is False
     assert not is_left_click(buffered_parent_click)
     ticks[0] = 1399

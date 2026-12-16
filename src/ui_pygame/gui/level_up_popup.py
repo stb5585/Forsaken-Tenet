@@ -5,9 +5,9 @@ Displays level up bonuses in a popup overlay.
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_common.input import UiCommand
 
-from .input_guards import prepare_guarded_input, release_guard_allows_input
+from .shared_flow import SharedScreen, run_screen
 
 
 class LevelUpPopup:
@@ -107,58 +107,47 @@ class LevelUpPopup:
 
         return lines
 
-    def show(
-        self,
-        background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Display the level up popup and wait for user to continue.
+    def configure(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Build an acknowledgement without repeating level-up calculations."""
+        background = self._get_background_surface() if background_draw_func is None else None
 
-        Args:
-            background_draw_func: Optional function to draw the background
-        """
-        waiting = True
-        input_armed = prepare_guarded_input(
+        def draw():
+            if background_draw_func is not None:
+                background_draw_func()
+            else:
+                self.screen.fill(self.BLACK)
+                self.screen.blit(background, (0, 0))
+            self.draw_popup()
+
+        def layout():
+            self.popup_x = (self.width - self.popup_width) // 2
+            self.popup_y = (self.height - self.popup_height) // 2
+            self.popup_rect = pygame.Rect(
+                self.popup_x, self.popup_y, self.popup_width, self.popup_height
+            )
+
+        state = SharedScreen(
+            self,
+            draw,
+            lambda event: (
+                state.finish()
+                if event.pressed
+                and (
+                    event.source == "keyboard"
+                    or event.button == 1
+                    or event.command in (UiCommand.CONFIRM, UiCommand.CANCEL)
+                )
+                else None
+            ),
+            layout=layout,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        while waiting:
-            # Draw background if provided
-            if background_draw_func:
-                background_draw_func()
-
-            # Draw popup
-            self.draw_popup()
-
-            pygame.display.flip()
-
-            # Handle input
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    waiting = False
-                elif event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    waiting = False
-                elif (
-                    event.type == pygame.MOUSEBUTTONDOWN
-                    and getattr(event, "button", None) == 1
-                    and input_armed
-                ):
-                    waiting = False
-
-            self.presenter.clock.tick(30)
+    def show(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Acknowledge the existing level-up result through the shared runtime."""
+        return run_screen(self.configure(background_draw_func, flush_events, require_key_release))
 
     def _get_background_surface(self):
         if hasattr(self.presenter, "get_background_surface"):

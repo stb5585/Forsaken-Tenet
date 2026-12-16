@@ -6,15 +6,9 @@ from dataclasses import dataclass
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
-
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
-from .mouse_helpers import is_left_click, mouse_position
+from .runtime_state import run_state
 from .town_base import TownScreenBase
+from .town_runtime import TownNavigationState
 
 
 @dataclass(frozen=True)
@@ -351,68 +345,12 @@ class TownNavigationScreen(TownScreenBase):
             lines.append(current)
         return lines
 
-    def navigate(
-        self,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ) -> str | None:
-        """Return an interaction action, or None when the prototype closes."""
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events,
-            require_key_release=require_key_release,
+    def configure(self, flush_events=False, require_key_release=False):
+        """Build spatial town navigation without changing the current node."""
+        return TownNavigationState(
+            self, flush_events=flush_events, require_key_release=require_key_release
         )
 
-        while True:
-            self.draw()
-            pygame.display.flip()
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                pos = mouse_position(event)
-                hovered_direction = None
-                hovered_action = False
-                hovered_exit = False
-                if pos is not None:
-                    hovered_direction = next(
-                        (
-                            direction
-                            for direction, rect in self._direction_rects.items()
-                            if direction in self.current_node.exits and rect.collidepoint(pos)
-                        ),
-                        None,
-                    )
-                    hovered_action = bool(self._action_rect and self._action_rect.collidepoint(pos))
-                    hovered_exit = bool(self._exit_rect and self._exit_rect.collidepoint(pos))
-                if event.type == pygame.MOUSEMOTION:
-                    self.hover_direction = hovered_direction
-                    self.hover_action = hovered_action
-                    continue
-                if is_left_click(event):
-                    if input_armed:
-                        if hovered_direction:
-                            self.move(hovered_direction)
-                        elif hovered_action:
-                            result = self.interact()
-                            if result:
-                                return result
-                        elif hovered_exit:
-                            return None
-                    continue
-                if event.type != pygame.KEYDOWN or not input_armed:
-                    continue
-                if event.key == pygame.K_ESCAPE:
-                    return None
-                if event.key in DIRECTION_KEYS:
-                    self.move(DIRECTION_KEYS[event.key])
-                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    result = self.interact()
-                    if result:
-                        return result
-
-            self.presenter.clock.tick(30)
+    def navigate(self, flush_events=False, require_key_release=False):
+        """Return a location action from the dedicated town state."""
+        return run_state(self.configure(flush_events, require_key_release), frames_per_second=30)

@@ -4,16 +4,9 @@ Character creation screen for race selection.
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
-
 from .creation_theme import draw_creation_background, draw_creation_panel
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
 from .menu_layout import menu_unit, touch_target_height
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .shared_flow import run_screen, selection_screen
 
 
 class RaceSelectionScreen:
@@ -348,7 +341,7 @@ class RaceSelectionScreen:
             text = self.normal_font.render(race_name, True, color)
             self.screen.blit(text, text.get_rect(left=x, centery=y))
 
-    def draw_all(self):
+    def draw_all(self, do_flip=True):
         """Draw all UI elements."""
         draw_creation_background(
             self.screen,
@@ -359,7 +352,8 @@ class RaceSelectionScreen:
         self.draw_header()
         self.draw_race_details()
         self.draw_race_list()
-        pygame.display.flip()
+        if do_flip:
+            pygame.display.flip()
 
     def set_races(self, races_dict):
         """
@@ -439,59 +433,22 @@ class RaceSelectionScreen:
 
             self.race_data[race_name] = race_info
 
-    def navigate(
-        self,
-        races_dict,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Navigate race selection and return selected race name.
-
-        Args:
-            races_dict: Dictionary of race_name -> race_class
-
-        Returns:
-            str: Selected race name, or None if cancelled
-        """
+    def configure(self, races_dict, flush_events=False, require_key_release=False):
+        """Build a native selector for the shared runtime."""
         self.set_races(races_dict)
-
-        if not self.races:
-            return None
-
-        input_armed = prepare_guarded_input(
+        return selection_screen(
+            self,
+            lambda: self.draw_all(do_flip=False),
+            count=lambda: len(self.races),
+            index_name="current_selection",
+            rows=self.option_rects,
+            select=lambda index: self.races[index],
+            layout=self.calculate_window_rects,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
 
-        while True:
-            self.draw_all()
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                hovered = hit_index(self.option_rects(), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_selection = hovered
-                elif hovered is not None and is_left_click(event):
-                    if input_armed:
-                        self.current_selection = hovered
-                        return self.races[self.current_selection]
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(self.races)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(self.races)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.races[self.current_selection]
-                    elif event.key == pygame.K_ESCAPE:
-                        return None
-
-            self.presenter.clock.tick(30)
+    def navigate(self, races_dict, flush_events=False, require_key_release=False):
+        """Run selection from a caller outside the shared stack."""
+        state = self.configure(races_dict, flush_events, require_key_release)
+        return run_screen(state) if self.races else None

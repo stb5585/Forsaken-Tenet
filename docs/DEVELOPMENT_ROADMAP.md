@@ -9,7 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.4**; save schema remains **2**. Campaign checkpoint
+Package baseline: **2.2.5**; save schema remains **2**. Shared and dedicated
+UI runtime changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md#225---2026-12-15).
+Campaign checkpoint
 coverage is recorded in [`CHANGELOG.md`](../CHANGELOG.md#224---2026-12-15).
 Selected combat failure boundaries and the dungeon rendering follow-up are recorded in
 [`CHANGELOG.md`](../CHANGELOG.md#223---2026-12-15). Quest offers use persisted
@@ -52,6 +54,16 @@ Campaign regression follow-up: the fourth ROI target now has a repeatable
 first-relic reporting and follow-up timing, two promotions, repeated giver visits,
 and a boss loss/retry with real managers and full-world disk reloads. This provides
 automated regression evidence; broad campaign playtesting remains the active gate.
+
+UI runtime follow-up: the fifth ROI target and shared-family follow-up migrate
+load/confirmation, choice/reward, popup menus, town/shop/storage selectors, creation
+and promotion selectors, acknowledgements, and numeric/naming forms onto
+`ScreenRuntime`. Child modals share one stack, with guarded cancellation, native
+touch/conventional joystick translation, display replacement, and SDL Unicode/IME
+editing. Story, spatial town, character/progression/shortcut, dungeon, and combat
+flows use dedicated lifecycle states. Application callback migration and manual
+hardware checks are tracked in the [mobile roadmap](MOBILE_PLATFORM_ROADMAP.md#phase-3--screen-runtime-and-modal-migration)
+and [current playtest queue](playtest/CURRENT.md#load-and-confirmation-runtime-follow-up).
 
 ## Planning States
 
@@ -226,9 +238,10 @@ Bounded implementation backlog:
 
 - Triage noncritical broad exception handlers outside saves, progression,
   combat resolution, simulator policy, and migrated runtime observers.
-- Convert the centralized legacy `show()`/`navigate()` loops to native
-  `ScreenRuntime` states, prioritizing save/load, town/dungeon/combat, level-up,
-  story, and ending transitions; then remove `get_events()` compatibility use.
+- Dedicated story, spatial town, character/progression/shortcut, dungeon, and
+  combat controllers now use `ScreenRuntime` with configured children. Continue
+  migrating application-authored story/ending callbacks, settings, shops, and
+  tile-owned UI orchestration before removing synchronous compatibility adapters.
 - Extend runtime annotation resolution and strict mypy coverage beyond the
   current stable contracts, and stage selected Ruff correctness rules after
   triage.

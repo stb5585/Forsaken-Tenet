@@ -162,7 +162,8 @@ def test_shop_selection_navigate_selects_wraps_and_cancels(monkeypatch):
         "src.ui_pygame.gui.shop_selection.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.shop_selection.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.shop_selection.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     assert (
         screen.navigate(

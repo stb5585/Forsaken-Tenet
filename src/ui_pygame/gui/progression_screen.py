@@ -16,7 +16,6 @@ from src.core.progression import (
     progression_class_name,
 )
 from src.ui_pygame.assets.ability_icon_manager import get_ability_icon_manager
-from src.ui_pygame.screen_runtime import get_events
 
 from .character_naming import CompanionNamingScreen
 from .church import PaladinVowSelectionPopup
@@ -27,7 +26,9 @@ from .popup_menus import SelectionPopup
 from .progression_screen_panels import ProgressionPanelMixin
 from .progression_screen_tree import ProgressionTreeMixin
 from .promotion_screen import PromotionScreen
+from .runtime_state import action_result, run_flow, run_state
 from .town_base import TownScreenBase
+from .workspace_runtime import ProgressionWorkspaceState
 
 
 class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenBase):
@@ -157,8 +158,11 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
         return statuses[self.current_node] if statuses else None
 
     def _promotion_choices(self, target_class: str):
+        return run_flow(self, self._promotion_choices_flow(target_class))
+
+    def _promotion_choices_flow(self, target_class: str):
         if target_class == "Paladin":
-            vow = PaladinVowSelectionPopup(self.presenter).show(
+            vow = yield PaladinVowSelectionPopup(self.presenter).configure(
                 flush_events=True,
                 require_key_release=True,
                 background_draw_func=self._popup_background,
@@ -166,14 +170,14 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             if vow is None:
                 return None
             confirm = ConfirmationPopup(
-                self.presenter,
-                f"Swear the Vow of {vow}?",
-                show_buttons=True,
+                self.presenter, f"Swear the Vow of {vow}?", show_buttons=True
             )
-            if not confirm.show(
-                flush_events=True,
-                require_key_release=True,
-                background_draw_func=self._popup_background,
+            if not (
+                yield confirm.configure(
+                    flush_events=True,
+                    require_key_release=True,
+                    background_draw_func=self._popup_background,
+                )
             ):
                 return None
             return {"vow": vow}
@@ -184,14 +188,8 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
                 companions.Mephit,
                 companions.Jinkin,
             ]
-            familiar = FamiliarSelectionPopup(
-                self.presenter,
-                self,
-                familiar_types,
-            ).show(
-                self.player_char,
-                flush_events=True,
-                require_key_release=True,
+            familiar = yield FamiliarSelectionPopup(self.presenter, self, familiar_types).configure(
+                self.player_char, flush_events=True, require_key_release=True
             )
             if familiar is None:
                 return None
@@ -202,13 +200,10 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
                 species=familiar.race,
                 form=familiar.spec,
                 special=", ".join(
-                    [
-                        *familiar.spellbook.get("Skills", {}),
-                        *familiar.spellbook.get("Spells", {}),
-                    ]
+                    [*familiar.spellbook.get("Skills", {}), *familiar.spellbook.get("Spells", {})]
                 ),
             )
-            nickname = naming.navigate(
+            nickname = yield naming.configure(
                 default=familiar.race,
                 flush_events=True,
                 require_key_release=True,
@@ -292,7 +287,10 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
     def _reset_pending(self):
         self._clear_pending()
 
-    def _confirm_staged_promotion(self, node) -> bool:
+    def _confirm_staged_promotion(self, node):
+        return run_flow(self, self._confirm_staged_promotion_flow(node))
+
+    def _confirm_staged_promotion_flow(self, node):
         target_name = node.payload["target_class"]
         target_ctor = node.payload["target_class_ctor"]
         target_tier = max(1, int(target_ctor().pro_level) - 1)
@@ -304,9 +302,12 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             current_class=node.tree_id,
             pro_level=target_tier,
         )
-        return promotion_screen.navigate() == target_name
+        return (yield promotion_screen.configure()) == target_name
 
     def _spend_pending(self):
+        return run_flow(self, self._spend_pending_flow())
+
+    def _spend_pending_flow(self):
         if not self.has_pending_changes():
             return
         promotion_choices_by_node: dict[str, dict] = {}
@@ -316,37 +317,32 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             category = node.payload.get("xenid_category")
             if category:
                 options = list(
-                    node.payload.get(
-                        "xenid_options",
-                        companions.XENID_PAIRS.get(str(category), ()),
-                    )
+                    node.payload.get("xenid_options", companions.XENID_PAIRS.get(str(category), ()))
                 )
-                result = SelectionPopup(
+                result = yield SelectionPopup(
                     self.presenter,
                     self,
                     title=f"Choose {category} Xenid",
-                    header_message=(
-                        "This choice is permanent. Select the Xenid that will answer this Calling."
-                    ),
+                    header_message="This choice is permanent. Select the Xenid that will answer this Calling.",
                     options=options,
-                ).show(self.player_char)
+                ).configure(self.player_char)
                 if not result or result[0] != "selection":
                     return
                 selected = result[1]
-                confirmed = ConfirmationPopup(
+                confirmed = yield ConfirmationPopup(
                     self.presenter,
-                    (f"Permanently bind {selected} to the {category} Calling?"),
+                    f"Permanently bind {selected} to the {category} Calling?",
                     show_buttons=True,
-                ).show(background_draw_func=self._popup_background)
+                ).configure(background_draw_func=self._popup_background)
                 if not confirmed:
                     return
                 node_choices[node_id] = {"xenid": selected}
             if node.kind != NodeKind.PROMOTION:
                 continue
-            if not self._confirm_staged_promotion(node):
+            if not (yield from action_result(self._confirm_staged_promotion_flow(node))):
                 return
-            promotion_choices = self._promotion_choices(
-                node.payload["target_class"],
+            promotion_choices = yield from action_result(
+                self._promotion_choices_flow(node.payload["target_class"])
             )
             if promotion_choices is None:
                 return
@@ -366,13 +362,14 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             if self.background_draw_func is not None:
                 self.background_draw_func()
             return
-        ConfirmationPopup(
-            self.presenter,
-            result.message,
-            show_buttons=False,
-        ).show(background_draw_func=self._popup_background)
+        yield ConfirmationPopup(self.presenter, result.message, show_buttons=False).configure(
+            background_draw_func=self._popup_background
+        )
 
-    def confirm_discard_pending(self) -> bool:
+    def confirm_discard_pending(self):
+        return run_flow(self, self.confirm_discard_pending_flow())
+
+    def confirm_discard_pending_flow(self):
         """Confirm leaving when distributed points have not been committed."""
         if not self.has_pending_changes():
             return True
@@ -381,7 +378,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             "Leave Progression?\n\nDistributed points will not be spent.",
             show_buttons=True,
         )
-        if not popup.show(background_draw_func=self._popup_background):
+        if not (yield popup.configure(background_draw_func=self._popup_background)):
             return False
         self._clear_pending()
         return True
@@ -421,7 +418,10 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             "spend": spend_rect,
         }
 
-    def handle_event(self, event) -> bool:
+    def handle_event(self, event):
+        return run_flow(self, self.handle_event_flow(event))
+
+    def handle_event_flow(self, event):
         """Handle an event while embedded in the Character Menu."""
         if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
             if event.type == pygame.MOUSEBUTTONDOWN and event.button in (4, 5):
@@ -432,14 +432,8 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             if event.type == pygame.MOUSEMOTION:
                 self.hovered_node_index = node_index
             attribute_index = hit_index(self.attribute_rects, mouse_position(event))
-            minus_index = hit_index(
-                self.attribute_minus_rects,
-                mouse_position(event),
-            )
-            plus_index = hit_index(
-                self.attribute_plus_rects,
-                mouse_position(event),
-            )
+            minus_index = hit_index(self.attribute_minus_rects, mouse_position(event))
+            plus_index = hit_index(self.attribute_plus_rects, mouse_position(event))
             if self.reset_button_rect.collidepoint(mouse_position(event)):
                 self.focus = "reset"
                 if is_left_click(event):
@@ -448,7 +442,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             if self.spend_button_rect.collidepoint(mouse_position(event)):
                 self.focus = "spend"
                 if is_left_click(event):
-                    self._spend_pending()
+                    yield from action_result(self._spend_pending_flow())
                 return True
             if node_index is not None:
                 self.focus = "nodes"
@@ -510,7 +504,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             elif self.focus == "reset":
                 self._reset_pending()
             elif self.focus == "spend":
-                self._spend_pending()
+                yield from action_result(self._spend_pending_flow())
             return True
         if event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
             if self.focus == "attributes":
@@ -522,7 +516,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
                 return True
         if event.key == pygame.K_s:
             self.focus = "spend"
-            self._spend_pending()
+            yield from action_result(self._spend_pending_flow())
             return True
         if event.key == pygame.K_r:
             self.focus = "reset"
@@ -530,66 +524,11 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
             return True
         return False
 
+    def configure(self, *, flush_events=False, require_key_release=False):
+        """Build a progression workspace while retaining its uncommitted draft."""
+        return ProgressionWorkspaceState(
+            self, flush_events=flush_events, require_key_release=require_key_release
+        )
+
     def navigate(self):
-        """Run the modal screen until the player returns."""
-        while True:
-            self.draw_all()
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    return
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        if self.confirm_discard_pending():
-                            return
-                    if event.key in (pygame.K_q, pygame.K_e):
-                        direction = -1 if event.key == pygame.K_q else 1
-                        self.tree_index = (self.tree_index + direction) % len(self._tree_ids())
-                        self.current_node = 0
-                    if event.key == pygame.K_TAB:
-                        self.focus = "attributes" if self.focus == "nodes" else "nodes"
-                    elif event.key in (pygame.K_UP, pygame.K_LEFT):
-                        if self.focus == "nodes":
-                            self.current_node = (self.current_node - 1) % len(self._statuses())
-                        else:
-                            self.current_attribute = (self.current_attribute - 1) % len(
-                                PRIMARY_ATTRIBUTES
-                            )
-                    elif event.key in (pygame.K_DOWN, pygame.K_RIGHT):
-                        if self.focus == "nodes":
-                            self.current_node = (self.current_node + 1) % len(self._statuses())
-                        else:
-                            self.current_attribute = (self.current_attribute + 1) % len(
-                                PRIMARY_ATTRIBUTES
-                            )
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        if self.focus == "nodes":
-                            self._toggle_selected_node()
-                        else:
-                            self._adjust_selected_attribute(1)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    node_index = hit_index(self.node_rects, mouse_position(event))
-                    if event.type == pygame.MOUSEMOTION:
-                        self.hovered_node_index = node_index
-                    attribute_index = hit_index(self.attribute_rects, mouse_position(event))
-                    if node_index is not None:
-                        self.focus = "nodes"
-                        self.current_node = node_index
-                        if is_left_click(event):
-                            self._toggle_selected_node()
-                    elif attribute_index is not None:
-                        self.focus = "attributes"
-                        self.current_attribute = attribute_index
-                        if is_left_click(event):
-                            minus_index = hit_index(
-                                self.attribute_minus_rects,
-                                mouse_position(event),
-                            )
-                            plus_index = hit_index(
-                                self.attribute_plus_rects,
-                                mouse_position(event),
-                            )
-                            if minus_index is not None:
-                                self._adjust_selected_attribute(-1)
-                            elif plus_index is not None:
-                                self._adjust_selected_attribute(1)
-            self.presenter.clock.tick(30)
+        return run_state(self.configure())

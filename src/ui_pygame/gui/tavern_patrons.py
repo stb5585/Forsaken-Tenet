@@ -59,7 +59,7 @@ class TavernPatronScreen(LocationMenuScreen):
             rects.append(rect)
         return rects
 
-    def navigate(
+    def configure(
         self,
         options,
         reset_cursor: bool = True,
@@ -71,7 +71,7 @@ class TavernPatronScreen(LocationMenuScreen):
             previous = self.options_list[self.current_option]
             if previous in options:
                 self.current_option = options.index(previous)
-        return super().navigate(
+        return super().configure(
             options,
             reset_cursor=reset_cursor,
             flush_events=flush_events,

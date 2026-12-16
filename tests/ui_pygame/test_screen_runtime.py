@@ -62,7 +62,7 @@ def test_runtime_push_pop_resumes_parent(monkeypatch):
     events = iter(
         [
             [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, unicode="")],
-            [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, unicode="")],
+            [pygame.event.Event(pygame.KEYUP, key=pygame.K_RETURN)],
         ]
     )
     monkeypatch.setattr("src.ui_pygame.screen_runtime._poll_pygame_events", lambda: next(events))

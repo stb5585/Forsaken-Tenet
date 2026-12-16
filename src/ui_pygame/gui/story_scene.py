@@ -7,18 +7,14 @@ from dataclasses import dataclass
 import pygame
 
 from src.core.npc_names import npc_display_name
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
 from src.ui_pygame.assets.player_dialogue_art_manager import PlayerDialogueArtManager
 from src.ui_pygame.assets.scaled_surface_cache import ScaledSurfaceCache
-from src.ui_pygame.screen_runtime import get_events
 
-from .input_guards import (
-    guarded_popup_result,
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .runtime_state import run_state
+from .shared_flow import run_screen, selection_screen
+from .story_runtime import StoryConversationChoiceState, StoryDialogueState
 from .town_base import TownScreenBase, wrap_text_to_pixel_width
 
 PLAYER_PORTRAIT_KEY = "__player_portrait__"
@@ -84,36 +80,7 @@ class StoryChoicePopup:
         self.small_font = presenter.small_font
         self.title_font = presenter.large_font
 
-        margin = max(24, int(self.width * 0.08))
-        popup_width = min(self.width - (margin * 2), max(560, int(self.width * 0.68)))
-        text_width = popup_width - 64
-        self.prompt_lines = wrap_text_to_pixel_width(prompt, self.title_font, text_width)
-        self.option_lines = [
-            wrap_text_to_pixel_width(option, self.normal_font, text_width - 36)
-            for option in self.options
-        ]
-        self.row_gap = 8
-        self.row_padding = 10
-        self.option_heights = [
-            max(38, (len(lines) * self.normal_font.get_height()) + (self.row_padding * 2))
-            for lines in self.option_lines
-        ]
-        prompt_height = len(self.prompt_lines) * (self.title_font.get_height() + 4)
-        popup_height = (
-            48
-            + prompt_height
-            + 20
-            + sum(self.option_heights)
-            + (self.row_gap * max(0, len(self.options) - 1))
-            + 54
-        )
-        popup_height = min(self.height - (margin * 2), popup_height)
-        self.popup_rect = pygame.Rect(
-            (self.width - popup_width) // 2,
-            (self.height - popup_height) // 2,
-            popup_width,
-            popup_height,
-        )
+        self._layout()
 
     def option_rects(self) -> list[pygame.Rect]:
         """Return variable-height hitboxes for each wrapped response."""
@@ -131,7 +98,7 @@ class StoryChoicePopup:
             y += height + self.row_gap
         return rects
 
-    def draw(self) -> None:
+    def draw(self, do_flip=True) -> None:
         """Draw the modal prompt and its wrapped responses over the scene."""
         if self.background_draw_func is not None:
             self.background_draw_func()
@@ -169,39 +136,66 @@ class StoryChoicePopup:
                 centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - 12
             ),
         )
-        pygame.display.flip()
+        if do_flip:
+            pygame.display.flip()
 
-    def show(self, *, flush_events: bool = True, require_key_release: bool = True) -> int | None:
-        """Run guarded popup navigation and return the selected response index."""
+    def configure(self, *, flush_events=True, require_key_release=True):
+        """Build a guarded choice while leaving story sequencing with its owner."""
+        return selection_screen(
+            self,
+            lambda: self.draw(do_flip=False),
+            count=lambda: len(self.options),
+            index_name="current_selection",
+            rows=self.option_rects,
+            select=lambda index: index,
+            layout=self._layout,
+            extra=lambda event: bool(
+                event.pressed and event.command is UiCommand.CANCEL and not self.allow_cancel
+            ),
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+
+    def show(self, *, flush_events=True, require_key_release=True):
+        """Return the chosen response through the shared runtime."""
         if not self.options:
             return None
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events, require_key_release=require_key_release
+        return run_screen(
+            self.configure(flush_events=flush_events, require_key_release=require_key_release)
         )
-        while True:
-            self.draw()
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    raise SystemExit
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                hovered = hit_index(self.option_rects(), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_selection = hovered
-                elif hovered is not None and is_left_click(event) and input_armed:
-                    self.current_selection = hovered
-                    return guarded_popup_result(hovered, event)
-                elif event.type == pygame.KEYDOWN and input_armed:
-                    if event.key in (pygame.K_UP, pygame.K_w):
-                        self.current_selection = (self.current_selection - 1) % len(self.options)
-                    elif event.key in (pygame.K_DOWN, pygame.K_s):
-                        self.current_selection = (self.current_selection + 1) % len(self.options)
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        return guarded_popup_result(self.current_selection, event)
-                    elif event.key == pygame.K_ESCAPE and self.allow_cancel:
-                        return guarded_popup_result(None, event)
-            self.presenter.clock.tick(30)
+
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        margin = max(24, int(self.width * 0.08))
+        popup_width = min(self.width - (margin * 2), max(560, int(self.width * 0.68)))
+        text_width = popup_width - 64
+        self.prompt_lines = wrap_text_to_pixel_width(self.prompt, self.title_font, text_width)
+        self.option_lines = [
+            wrap_text_to_pixel_width(option, self.normal_font, text_width - 36)
+            for option in self.options
+        ]
+        self.row_gap = 8
+        self.row_padding = 10
+        self.option_heights = [
+            max(38, (len(lines) * self.normal_font.get_height()) + (self.row_padding * 2))
+            for lines in self.option_lines
+        ]
+        prompt_height = len(self.prompt_lines) * (self.title_font.get_height() + 4)
+        popup_height = (
+            48
+            + prompt_height
+            + 20
+            + sum(self.option_heights)
+            + (self.row_gap * max(0, len(self.options) - 1))
+            + 54
+        )
+        popup_height = min(self.height - (margin * 2), popup_height)
+        self.popup_rect = pygame.Rect(
+            (self.width - popup_width) // 2,
+            (self.height - popup_height) // 2,
+            popup_width,
+            popup_height,
+        )
 
 
 class StorySceneScreen(TownScreenBase):
@@ -619,160 +613,55 @@ class StorySceneScreen(TownScreenBase):
         if do_flip:
             pygame.display.flip()
 
-    def _fade_in_dialogue(self, beat: StoryBeat, duration_ms: int, hold_ms: int = 0) -> None:
-        """Fade from black to the first empty dialogue frame."""
-        if duration_ms <= 0:
-            return
-        frame_rate = 30
-        frame_count = max(1, round(duration_ms * frame_rate / 1000))
-        veil = pygame.Surface((self.width, self.height))
-        veil.fill((0, 0, 0))
-        hold_frames = max(0, round(hold_ms * frame_rate / 1000))
-        for _frame in range(hold_frames):
-            self.screen.blit(veil, (0, 0))
-            pygame.display.flip()
-            self.presenter.clock.tick(frame_rate)
-        for frame in range(frame_count + 1):
-            self.draw_frame(
-                beat,
-                transcript=self.transcript,
-                visible_characters=0,
-                do_flip=False,
-            )
-            veil.set_alpha(round(255 * (1 - frame / frame_count)))
-            self.screen.blit(veil, (0, 0))
-            pygame.display.flip()
-            self.presenter.clock.tick(frame_rate)
+    def configure_dialogue(self, beats, *, fade_in_ms=0, fade_hold_ms=0):
+        """Build a dedicated story state without appending or replaying beats."""
+        return StoryDialogueState(self, beats, fade_in_ms=fade_in_ms, fade_hold_ms=fade_hold_ms)
 
-    def show_dialogue(
+    def show_dialogue(self, beats, *, fade_in_ms=0, fade_hold_ms=0):
+        """Run authored dialogue from a synchronous application boundary."""
+        return run_state(
+            self.configure_dialogue(beats, fade_in_ms=fade_in_ms, fade_hold_ms=fade_hold_ms),
+            frames_per_second=30,
+        )
+
+    def configure_choice(
         self,
-        beats: list[StoryBeat] | tuple[StoryBeat, ...],
+        prompt,
+        options,
         *,
-        fade_in_ms: int = 0,
-        fade_hold_ms: int = 0,
-    ) -> None:
-        """Slow-print one beat at a time with guarded advance and review controls."""
-        input_armed = prepare_guarded_input(flush_events=True, require_key_release=True)
-        for index, beat in enumerate(beats):
-            self.current_beat = beat
-            self.transcript.append(beat)
-            self._stage_for_beat(beat, beats[index + 1 :])
-            if index == 0 and fade_in_ms > 0:
-                if fade_hold_ms > 0:
-                    self._fade_in_dialogue(beat, fade_in_ms, fade_hold_ms)
-                else:
-                    self._fade_in_dialogue(beat, fade_in_ms)
-                input_armed = prepare_guarded_input(flush_events=True, require_key_release=True)
-            started_ms = pygame.time.get_ticks()
-            force_complete = getattr(self.presenter, "debug_mode", False)
-            display_length = len(self._wrapped_beat_text(beat))
-            while True:
-                characters_per_second = max(
-                    0, int(getattr(self.presenter, "story_dialogue_cps", 35))
-                )
-                if force_complete or characters_per_second == 0:
-                    visible_characters = display_length
-                else:
-                    elapsed_ms = max(0, pygame.time.get_ticks() - started_ms)
-                    visible_characters = min(
-                        display_length, int(elapsed_ms * characters_per_second / 1000)
-                    )
-                reveal_complete = visible_characters >= display_length
-                self.draw_frame(
-                    beat,
-                    transcript=self.transcript,
-                    visible_characters=visible_characters,
-                )
-                input_armed = release_guard_allows_input(True, input_armed)
-                advance = False
-                for event in get_events():
-                    if event.type == pygame.QUIT:
-                        pygame.quit()
-                        raise SystemExit
-                    input_armed = update_input_armed_from_event(event, True, input_armed)
-                    if not input_armed:
-                        continue
-                    if self._history_open:
-                        if event.type == pygame.KEYDOWN:
-                            if event.key in (pygame.K_h, pygame.K_ESCAPE, pygame.K_TAB):
-                                self._history_open = False
-                                self._history_scroll = 0
-                            elif event.key in (pygame.K_UP, pygame.K_PAGEUP):
-                                self._history_scroll = min(
-                                    len(self._history_render_lines(self.transcript, self.width)),
-                                    self._history_scroll + 3,
-                                )
-                            elif event.key in (pygame.K_DOWN, pygame.K_PAGEDOWN):
-                                self._history_scroll = max(0, self._history_scroll - 3)
-                        elif is_left_click(event):
-                            self._history_open = False
-                            self._history_scroll = 0
-                        continue
-                    if event.type == pygame.KEYDOWN and event.key in (
-                        pygame.K_h,
-                        pygame.K_TAB,
-                    ):
-                        self._history_open = True
-                        self._history_scroll = 0
-                        continue
-                    activate = (
-                        event.type == pygame.KEYDOWN
-                        and event.key in (pygame.K_RETURN, pygame.K_SPACE)
-                    ) or is_left_click(event)
-                    if not activate:
-                        continue
-                    if reveal_complete:
-                        advance = True
-                    else:
-                        force_complete = True
-                    # Consume at most one activation per frame so a buffered
-                    # double-click cannot both finish and advance a line.
-                    break
-                if advance:
-                    break
-                self.presenter.clock.tick(30)
+        speaker="You",
+        portrait_name=None,
+        record_selection=None,
+        allow_cancel=True,
+    ):
+        """Build a spoken choice and echo without a nested story loop."""
+        return StoryConversationChoiceState(
+            self,
+            prompt,
+            options,
+            speaker=speaker,
+            portrait_name=portrait_name,
+            record_selection=record_selection,
+            allow_cancel=allow_cancel,
+        )
 
     def choose(
         self,
-        prompt: str,
-        options: list[str],
+        prompt,
+        options,
         *,
-        speaker: str = "You",
-        portrait_name: str | None = None,
-        record_selection: bool | None = None,
-        allow_cancel: bool = True,
-    ) -> int | None:
-        """Choose an action alone or speak a response during a conversation.
-
-        By default, only scenes with participants or prior spoken dialogue echo
-        the selection as player speech. Explicit record_selection overrides this.
-        """
-        if record_selection is None:
-            player_name = str(getattr(self.player_char, "name", "You"))
-            record_selection = bool(self.participants) or any(
-                beat.speaker not in {"Narrator", "You", player_name} and beat.portrait_name != ""
-                for beat in self.transcript
+        speaker="You",
+        portrait_name=None,
+        record_selection=None,
+        allow_cancel=True,
+    ):
+        return run_state(
+            self.configure_choice(
+                prompt,
+                options,
+                speaker=speaker,
+                portrait_name=portrait_name,
+                record_selection=record_selection,
+                allow_cancel=allow_cancel,
             )
-        choice_beat = StoryBeat(speaker, prompt, portrait_name)
-        choice_transcript = [*self.transcript, choice_beat]
-        self.draw_frame(choice_beat, transcript=choice_transcript, do_flip=True)
-        choice = StoryChoicePopup(
-            self.presenter,
-            prompt,
-            options,
-            background_draw_func=lambda: self.draw_frame(
-                choice_beat, transcript=choice_transcript, do_flip=False
-            ),
-            allow_cancel=allow_cancel,
-        ).show(flush_events=True, require_key_release=True)
-        if choice is None or not record_selection:
-            return choice
-
-        player_name = str(getattr(self.player_char, "name", speaker) or speaker)
-        selected_beat = StoryBeat(
-            player_name,
-            options[choice],
-            PLAYER_PORTRAIT_KEY if self.player_char is not None else portrait_name,
         )
-        self.show_dialogue((selected_beat,))
-        return choice
