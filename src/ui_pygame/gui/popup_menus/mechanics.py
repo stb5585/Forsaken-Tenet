@@ -5,6 +5,8 @@ from src.core.classes import bard
 from src.paths import PYGAME_ASSETS_DIR
 
 from ..confirmation_popup import ConfirmationPopup
+from ..information_popup import InformationPopup
+from ..shared_flow import run_action
 from .base import BasePopupMenu
 
 CHALICE_MAP_REVEALED_IMAGE_PATH = str(PYGAME_ASSETS_DIR / "key_items" / "chalice_map.png")
@@ -165,78 +167,63 @@ class SimpleListPopupMenu(BasePopupMenu):
         return y
 
     def on_select(self, player_char, item):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(self, self.on_select_action(player_char, item))
+
+    def on_select_action(self, player_char, item):
         value = item.get("value") if isinstance(item, dict) else item
         if getattr(value, "exploration_cast", False) and callable(getattr(value, "cast_out", None)):
-            menu_background = self._capture_menu_surface(player_char)
             if player_char.mana.current < int(getattr(value, "cost", 0) or 0):
                 notice = ConfirmationPopup(
                     self.presenter,
                     f"{player_char.name} does not have enough mana.",
                     show_buttons=False,
                 )
-                notice.show(
-                    background_draw_func=lambda: self.screen.blit(
-                        menu_background,
-                        (0, 0),
-                    ),
+                yield notice.configure(
+                    background_draw_func=lambda: self._capture_menu_surface(player_char),
                     flush_events=True,
                     require_key_release=True,
                 )
                 return None
-            confirm = ConfirmationPopup(
-                self.presenter,
-                f"Cast {value.name}?",
-                show_buttons=True,
-            )
-            if not confirm.show(
-                background_draw_func=lambda: self.screen.blit(
-                    menu_background,
-                    (0, 0),
-                ),
-                flush_events=True,
-                require_key_release=True,
+            confirm = ConfirmationPopup(self.presenter, f"Cast {value.name}?", show_buttons=True)
+            if not (
+                yield confirm.configure(
+                    background_draw_func=lambda: self._capture_menu_surface(player_char),
+                    flush_events=True,
+                    require_key_release=True,
+                )
             ):
                 return None
             result = value.cast_out(player_char)
-            result_popup = ConfirmationPopup(
-                self.presenter,
-                result,
-                show_buttons=False,
-            )
-            result_popup.show(
-                background_draw_func=lambda: self.screen.blit(
-                    menu_background,
-                    (0, 0),
-                ),
+            result_popup = ConfirmationPopup(self.presenter, result, show_buttons=False)
+            yield result_popup.configure(
+                background_draw_func=lambda: self._capture_menu_surface(player_char),
                 flush_events=True,
                 require_key_release=True,
             )
             return None
         if getattr(value, "name", "") == "Chalice Map":
-            try:
-                map_tiles.reveal_chalice_map_on_inspect(player_char, value)
-                progress = map_tiles.get_chalice_progress(player_char) or {}
-                if progress.get("Revealed"):
-                    self.presenter.show_message(
-                        "Hidden ink blooms across the parchment, revealing the altar location on the sixth floor.",
-                        title="Chalice Map",
-                        image_path=CHALICE_MAP_REVEALED_IMAGE_PATH,
-                        split_layout=True,
-                    )
-                elif progress.get("Adventurer"):
-                    self.presenter.show_message(
-                        "The map's markings are faint. Keep inspecting it to draw out the hidden ink.",
-                        title="Chalice Map",
-                        split_layout=True,
-                    )
-                else:
-                    self.presenter.show_message(
-                        "The map is too faded to read. You need another clue before its markings can be revealed.",
-                        title="Chalice Map",
-                        split_layout=True,
-                    )
-            except Exception:
-                pass
+            map_tiles.reveal_chalice_map_on_inspect(player_char, value)
+            progress = map_tiles.get_chalice_progress(player_char) or {}
+            if progress.get("Revealed"):
+                yield InformationPopup(
+                    self.presenter,
+                    "Hidden ink blooms across the parchment, revealing the altar location on the sixth floor.",
+                    title="Chalice Map",
+                    image_path=CHALICE_MAP_REVEALED_IMAGE_PATH,
+                ).configure(background_draw_func=lambda: self._capture_menu_surface(player_char))
+            elif progress.get("Adventurer"):
+                yield InformationPopup(
+                    self.presenter,
+                    "The map's markings are faint. Keep inspecting it to draw out the hidden ink.",
+                    title="Chalice Map",
+                ).configure(background_draw_func=lambda: self._capture_menu_surface(player_char))
+            else:
+                yield InformationPopup(
+                    self.presenter,
+                    "The map is too faded to read. You need another clue before its markings can be revealed.",
+                    title="Chalice Map",
+                ).configure(background_draw_func=lambda: self._capture_menu_surface(player_char))
             return None
         return ("list_item_selected", item)
 

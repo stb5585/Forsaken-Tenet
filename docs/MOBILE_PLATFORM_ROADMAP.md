@@ -37,7 +37,7 @@ supported frontend is Pygame under `src/ui_pygame/`.
 The frontend is not yet mobile-ready. Dungeon exploration and its shared layout
 metrics render at native resolution, but many remaining screens still use the
 1024x768 reference geometry, keyboard-first flows, and nested screen/modal
-loops that poll Pygame events directly. Mouse support is broad but is not
+loops that use the centralized event compatibility boundary. Mouse support is broad but is not
 equivalent to a complete touch UX. The runtime asset set is also large enough
 that Android package size, load time, and bitmap memory need explicit ownership.
 
@@ -158,9 +158,12 @@ Current implementation:
   flag to report scene, HUD/overlay, and display-present timings plus
   projection-cache hit/miss activity. It is a local measurement aid, not
   telemetry.
-- This overlay is confined to dungeon exploration. Menus, popups, combat, and
-  targeting do not yet support touch playtesting. Controller mappings and the
-  migration of those shared screens remain future Phase 1 slices.
+- This overlay is confined to dungeon exploration. The main-menu runtime,
+  load-game selector and shared selector/modal family also translate native
+  touch and conventional joystick input through `ScreenInput`. Load-game has
+  pointer-accessible Back/Delete/Load and paging controls. Other menus, popup
+  families, combat, and targeting still need deliberate touch UX migration;
+  this does not establish general mobile readiness.
 
 Out of scope:
 
@@ -406,7 +409,7 @@ tradeoff, prototype lazy floor construction before adding eviction:
 
 ## Phase 3 — Screen Runtime And Modal Migration
 
-State: `In Progress — runtime and event-owner foundation complete`
+State: `In Progress — shared families and dedicated gameplay/workspace states migrated`
 
 Purpose: replace nested event loops with an explicit screen stack and a single
 top-level frame/update loop. This reduces input bugs on desktop and makes pause,
@@ -449,6 +452,41 @@ push/replace/pop/quit semantics. Existing blocking flows consume events through
 the centralized compatibility boundary. Their conversion into native stack
 states—and transition tests for the complete representative route—remains the
 Phase 3 exit work.
+
+December 2026 shared-family slice: load-game and Yes/No/information confirmations
+now implement the runtime lifecycle. Deletion, cancellation, invalid-save notices,
+and failed-delete recovery stay on one stack and event pump. Synchronous public
+adapters remain for unmigrated callers. The runtime translates native finger
+coordinates, filters SDL's duplicate touch mouse events, and maps conventional
+joystick buttons/hats; analog axes and configurable layouts remain deferred.
+Transitions discard stale batch input, retain held-control release guards, and
+continue processing quit/display events. Connected controllers are opened and
+closed with runtime sessions; reconnecting held controls cannot activate a modal.
+Display changes update native surfaces, parent backgrounds, popup text layout,
+and hitboxes without flipping from screen draw helpers. The
+[GUI runtime contract](../src/ui_pygame/gui/GUI_README.md#load-and-confirmation-runtime-contract)
+records extension rules and compatibility limits. The dedicated-state follow-up
+below extends this slice; application orchestration and hardware/visual acceptance
+remain Phase 3 work.
+
+Shared-family follow-up: choice/reward and story-choice popups, `BasePopupMenu`
+descendants, town/location/shop/storage selectors, race/class/vow/promotion previews,
+level-up/loot/created-character/companion-detail acknowledgements, quantity/code
+forms, and naming editors now expose configured states. Their child selection and
+confirmation chains use the same stack. Illustrated map notices retain optional
+artwork without a nested presenter loop. Naming separates committed Unicode text
+from IME composition and suspends SDL text input while a confirmation is active.
+Existing synchronous entry points remain boundaries for unmigrated managers.
+
+Dedicated-state follow-up: story sequencing/history/fades, spatial town navigation,
+character/progression/shortcut workspaces, dungeon entry/exploration/map, and combat
+encounter/decision/presentation now have lifecycle controllers. They retain their
+own navigation and phase rules rather than adopting selector policy. Rendering
+components and gameplay services stay separate. Application-authored story/ending,
+settings, shops, and tile callbacks still require orchestration migration. Desktop
+headless coverage is not native hardware acceptance or a complete mobile UX.
+The [shared family contract](../src/ui_pygame/gui/GUI_README.md#shared-selector-and-modal-family)
+records state factories, return values, and editing behavior.
 
 ## Phase 4 — Resource, Save, And Distribution Readiness
 

@@ -30,6 +30,17 @@ from src.ui_pygame.gui.modern_character_screen import (
     ModernCharacterScreen,
 )
 
+from .runtime_helpers import CompletedScreen, drive_child, drive_runtime_flow
+
+
+@pytest.fixture(autouse=True)
+def scripted_domain_continuations(monkeypatch):
+    from src.ui_pygame.gui.modern_character_screen import equipment, layout, mechanics
+
+    for module in (equipment, layout, mechanics):
+        monkeypatch.setattr(module, "run_flow", drive_runtime_flow)
+    monkeypatch.setattr(equipment, "run_state", drive_child)
+
 
 class DummySurface:
     def __init__(self, size=(64, 24), text=None):
@@ -1035,6 +1046,9 @@ def test_modern_character_ranger_companion_tab_releases_active_companion(monkeyp
             popup_messages.append(("shown", kwargs))
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(
         "src.ui_pygame.gui.modern_character_screen.layout.ConfirmationPopup", FakePopup
     )
@@ -1070,6 +1084,9 @@ def test_modern_character_ranger_companion_tab_releases_active_companion(monkeyp
         def show(self, **kwargs):
             popup_messages.append(("shown", kwargs))
             return False
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(
         "src.ui_pygame.gui.modern_character_screen.layout.ConfirmationPopup", CancelPopup
@@ -1493,6 +1510,9 @@ def test_modern_character_weapon_discipline_popup_uses_selected_row(monkeypatch)
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(
         "src.ui_pygame.gui.modern_character_screen.layout.ConfirmationPopup", FakePopup
     )
@@ -1743,6 +1763,9 @@ def test_modern_character_totems_tab_shows_review_and_selector(monkeypatch):
         def show(self, **kwargs):
             opened.append(kwargs["player_char"].cls.name)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
     monkeypatch.setattr(modern_module.mechanics, "TotemAspectsPopupMenu", FakePopup)
@@ -1767,6 +1790,9 @@ def test_modern_character_totems_tab_c_opens_existing_aspect_popup(monkeypatch):
 
         def show(self, **kwargs):
             opened.append(kwargs["player_char"].cls.name)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(modern_module.mechanics, "TotemAspectsPopupMenu", FakePopup)
     monkeypatch.setattr(screen, "draw_all", lambda *_args, **_kwargs: None)
@@ -1937,6 +1963,9 @@ def test_modern_character_crescendo_tab_opens_inherent_composition(monkeypatch):
 
         def show(self, **kwargs):
             opened.append(kwargs["player_char"].cls.name)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
@@ -2209,6 +2238,9 @@ def test_modern_character_class_tab_supports_multiple_summon_tiles_and_popup(mon
         def show(self, **kwargs):
             self.show_kwargs = kwargs
             return None
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
@@ -2641,7 +2673,7 @@ def test_progression_tree_requires_shortcut_before_arrow_navigation(monkeypatch)
     screen.select_tab("progression")
     screen.current_selection = 0
     handled_keys = []
-    original_handle_event = screen.progression_view.handle_event
+    original_handle_event = screen.progression_view.handle_event_flow
 
     def record_progression_event(event):
         handled_keys.append(event.key)
@@ -2649,7 +2681,7 @@ def test_progression_tree_requires_shortcut_before_arrow_navigation(monkeypatch)
 
     monkeypatch.setattr(
         screen.progression_view,
-        "handle_event",
+        "handle_event_flow",
         record_progression_event,
     )
     monkeypatch.setattr(screen, "draw_all", lambda *_args, **_kwargs: None)
@@ -2768,6 +2800,9 @@ def test_modern_character_c_toggles_class_summon_focus_and_opens_popup(monkeypat
 
         def show(self, **_kwargs):
             return None
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
@@ -3029,6 +3064,9 @@ def test_modern_character_menu_opens_bestiary(monkeypatch):
         def show(self, _player, **kwargs):
             opened.append((kwargs.get("flush_events"), kwargs.get("require_key_release")))
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
     monkeypatch.setattr(modern_module.equipment, "BestiaryPopupMenu", FakeBestiaryPopup)
@@ -3049,6 +3087,9 @@ def test_modern_character_menu_opens_quest_popup(monkeypatch):
 
         def show(self, _player, **kwargs):
             opened.append((kwargs.get("flush_events"), kwargs.get("require_key_release")))
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
@@ -3073,6 +3114,9 @@ def test_empty_key_items_popup_redraws_character_menu_background(monkeypatch):
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
             kwargs["background_draw_func"]()
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     import src.ui_pygame.gui.modern_character_screen as modern_module
 
@@ -3100,6 +3144,9 @@ def test_town_character_info_uses_modern_screen_by_default(monkeypatch):
 
         def navigate(self, _player):
             return "Exit Menu"
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()

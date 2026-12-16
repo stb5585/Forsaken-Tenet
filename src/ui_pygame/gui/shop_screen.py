@@ -11,16 +11,16 @@ from textwrap import wrap
 import pygame
 
 from src.core import items as items_module
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
-from src.ui_pygame.screen_runtime import get_events
 
 from .input_guards import (
     prepare_guarded_input,
-    release_guard_allows_input,
     update_input_armed_from_event,
 )
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .mouse_helpers import hit_index
 from .popup_menus.selections import EquipmentSelectionPopup
+from .shared_flow import SharedScreen, run_screen, selection_screen
 from .town_base import TownScreenBase
 
 
@@ -739,139 +739,99 @@ class ShopScreen(TownScreenBase):
             # Store item data (no formatting needed - we render at fixed positions)
             self.item_list.append((name, item, sell_price, owned))
 
+    def configure_options(self, flush_events=True, require_key_release=True):
+        """Build the shop's main option selector."""
+
+        def extra(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish("Leave")
+            return False
+
+        state = selection_screen(
+            self,
+            lambda: self.draw_all(do_flip=False),
+            count=lambda: len(self.options_list),
+            index_name="current_option",
+            rows=self.option_rects,
+            select=lambda index: self.options_list[index],
+            extra=extra,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+        return state
+
     def navigate_options(self, flush_events=True, require_key_release=True):
-        """Navigate the main menu options (Buy, Sell, Quests, Leave)."""
-        input_armed = self._prepare_guarded_input(flush_events, require_key_release)
-        while True:
-            self.draw_all()
+        """Return the chosen shop option through the shared runtime."""
+        return run_screen(self.configure_options(flush_events, require_key_release))
 
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
+    def configure_items(self, flush_events=True, require_key_release=True):
+        """Build the tabbed shop/storage selector without another event pump."""
 
-                    sys.exit()
-                input_armed = self._arm_guarded_input(event, input_armed)
-                hovered = hit_index(self.option_rects(), mouse_position(event))
-                if hovered is not None and event.type == pygame.MOUSEMOTION:
-                    self.current_option = hovered
-                elif hovered is not None and is_left_click(event):
-                    if input_armed:
-                        self.current_option = hovered
-                        return self.options_list[self.current_option]
-                if event.type == pygame.KEYDOWN and not input_armed:
-                    continue
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        return "Leave"
-                    elif event.key == pygame.K_UP:
-                        self.current_option = (self.current_option - 1) % len(self.options_list)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_option = (self.current_option + 1) % len(self.options_list)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return self.options_list[self.current_option]
+        def selected():
+            row = self.item_list[self.current_item]
+            return state.finish(None if row[0] in {"Go Back", "Back"} else row)
 
-            self.presenter.clock.tick(30)
-
-    def navigate_items(self, flush_events=True, require_key_release=True):
-        """Navigate the item list and return selected item."""
-        # Handle empty item list
-        if not self.item_list and not self.tab_labels:
+        def handle(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish()
+            if event.scroll:
+                self.scroll_offset = max(
+                    0, min(self._max_scroll_offset(), self.scroll_offset - event.scroll)
+                )
+            if event.pointer is not None and event.pressed is not False:
+                tab = hit_index(self.item_tab_rects(), event.pointer)
+                if tab is not None:
+                    if event.pressed and event.button == 1:
+                        self.switch_item_tab(tab - self.active_tab_index)
+                    return None
+                hit = self._hit_item_row(event.pointer)
+                if hit is not None:
+                    self.current_item = hit
+                    if event.pressed and event.button == 1:
+                        return selected()
+            if not event.pressed:
+                return None
+            if event.command in (UiCommand.NAVIGATE_LEFT, UiCommand.NAVIGATE_RIGHT):
+                self.switch_item_tab(-1 if event.command is UiCommand.NAVIGATE_LEFT else 1)
+            if not self.item_list:
+                return None
+            if event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                self.current_item = (
+                    self.current_item + (-1 if event.command is UiCommand.NAVIGATE_UP else 1)
+                ) % len(self.item_list)
+            elif event.command in (UiCommand.PAGE_PREVIOUS, UiCommand.PAGE_NEXT):
+                step = -1 if event.command is UiCommand.PAGE_PREVIOUS else 1
+                self.current_item = max(
+                    0,
+                    min(
+                        len(self.item_list) - 1,
+                        self.current_item + step * self._visible_item_count(),
+                    ),
+                )
+            elif event.command is UiCommand.FIRST:
+                self.current_item = 0
+            elif event.command is UiCommand.LAST:
+                self.current_item = len(self.item_list) - 1
+            elif event.command is UiCommand.CONFIRM:
+                return selected()
+            self._keep_current_item_visible()
             return None
 
-        # Calculate max visible items (must match draw_shop_list)
-        max_visible = self._visible_item_count()
-        input_armed = self._prepare_guarded_input(flush_events, require_key_release)
+        state = SharedScreen(
+            self,
+            lambda: self.draw_all(do_flip=False),
+            handle,
+            layout=self.calculate_window_rects,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+        return state
 
-        while True:
-            self.draw_all()
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                input_armed = self._arm_guarded_input(event, input_armed)
-                if event.type == pygame.MOUSEWHEEL:
-                    if not self.item_list:
-                        continue
-                    self.scroll_offset = max(
-                        0,
-                        min(
-                            self._max_scroll_offset(),
-                            self.scroll_offset - getattr(event, "y", 0),
-                        ),
-                    )
-                    continue
-                if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    pos = mouse_position(event)
-                    tab_index = hit_index(self.item_tab_rects(), pos)
-                    if tab_index is not None:
-                        if event.type == pygame.MOUSEMOTION:
-                            pass
-                        elif (
-                            is_left_click(event)
-                            and input_armed
-                            and tab_index != self.active_tab_index
-                        ):
-                            self.active_tab_index = tab_index
-                            active_label = self.tab_labels[self.active_tab_index]
-                            self.item_list = list(
-                                self._build_buy_rows(self._itemdict_source[active_label])
-                            )
-                            self.current_item = 0
-                            self.scroll_offset = 0
-                            self._finalize_item_list(preserve_cursor=False)
-                        continue
-                    hovered_item = self._hit_item_row(pos)
-                    if hovered_item is not None:
-                        self.current_item = hovered_item
-                        self._keep_current_item_visible()
-                        if is_left_click(event) and input_armed:
-                            display_str, item, cost, owned = self.item_list[self.current_item]
-                            if display_str in {"Go Back", "Back"}:
-                                return None
-                            return (display_str, item, cost, owned)
-                        continue
-                if event.type == pygame.KEYDOWN and not input_armed:
-                    continue
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        return None
-                    elif event.key == pygame.K_UP:
-                        self.current_item = (self.current_item - 1) % len(self.item_list)
-                        self._keep_current_item_visible()
-                    elif event.key == pygame.K_DOWN:
-                        self.current_item = (self.current_item + 1) % len(self.item_list)
-                        self._keep_current_item_visible()
-                    elif event.key == pygame.K_PAGEUP:
-                        self.current_item = max(0, self.current_item - max_visible)
-                        self._keep_current_item_visible()
-                    elif event.key == pygame.K_PAGEDOWN:
-                        self.current_item = min(
-                            len(self.item_list) - 1, self.current_item + max_visible
-                        )
-                        self._keep_current_item_visible()
-                    elif event.key == pygame.K_HOME:
-                        self.current_item = 0
-                        self._keep_current_item_visible()
-                    elif event.key == pygame.K_END:
-                        self.current_item = len(self.item_list) - 1
-                        self._keep_current_item_visible()
-                    elif event.key in (pygame.K_LEFT, pygame.K_RIGHT) and self.tab_labels:
-                        self.switch_item_tab(-1 if event.key == pygame.K_LEFT else 1)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        if not self.item_list:
-                            continue
-                        display_str, item, cost, owned = self.item_list[self.current_item]
-                        if display_str in {"Go Back", "Back"}:
-                            return None
-                        return (display_str, item, cost, owned)
-
-            self.presenter.clock.tick(30)
+    def navigate_items(self, flush_events=True, require_key_release=True):
+        """Return the chosen shop/storage item through the shared runtime."""
+        if not self.item_list and not self.tab_labels:
+            return None
+        return run_screen(self.configure_items(flush_events, require_key_release))
 
     def switch_item_tab(self, direction: int) -> None:
         """Switch between buy-list subtype tabs."""

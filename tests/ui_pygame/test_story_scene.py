@@ -3,8 +3,24 @@
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from src.ui_pygame.gui import story_scene
+from src.ui_pygame.screen_runtime import normalize_event
+
+from .runtime_helpers import CompletedScreen, drive_child
+
+
+@pytest.fixture(autouse=True)
+def runtime_environment(monkeypatch):
+    monkeypatch.setattr(pygame.key, "get_pressed", lambda: [])
+    monkeypatch.setattr(pygame.event, "clear", lambda *args: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
+    monkeypatch.setattr(story_scene, "run_state", drive_child)
+
+
+def _input(key):
+    return normalize_event(pygame.event.Event(pygame.KEYDOWN, key=key))
 
 
 def _presenter(width=900, height=700):
@@ -41,28 +57,16 @@ def test_choice_popup_wraps_responses_into_non_overlapping_hitboxes():
 
 
 def test_required_choice_ignores_escape(monkeypatch):
-    monkeypatch.setattr(story_scene, "prepare_guarded_input", lambda **_kwargs: True)
-    monkeypatch.setattr(story_scene, "release_guard_allows_input", lambda _required, armed: armed)
-    monkeypatch.setattr(
-        story_scene,
-        "update_input_armed_from_event",
-        lambda _event, _required, armed: armed,
-    )
     events = iter(
         [
             [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)],
             [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
-    monkeypatch.setattr(story_scene, "get_events", lambda: next(events))
-    monkeypatch.setattr(story_scene.StoryChoicePopup, "draw", lambda _self: None)
+    monkeypatch.setattr(pygame.event, "get", lambda: next(events))
     popup = story_scene.StoryChoicePopup(
-        _presenter(),
-        "Required choice",
-        ["Continue"],
-        allow_cancel=False,
+        _presenter(), "Required choice", ["Continue"], allow_cancel=False
     )
-
     assert popup.show() == 0
 
 
@@ -81,44 +85,17 @@ def test_story_dialogue_wraps_full_words_before_revealing(monkeypatch):
     assert wrapped[:12].splitlines() == ["Alpha beta", "g"]
 
 
-def test_dialogue_fade_flushes_input_before_slow_print(monkeypatch):
-    monkeypatch.setattr(
-        story_scene.StorySceneScreen,
-        "_load_background",
-        lambda self: setattr(self, "background", None),
-    )
-    prepare_calls = []
-    monkeypatch.setattr(
-        story_scene,
-        "prepare_guarded_input",
-        lambda **kwargs: prepare_calls.append(kwargs) or True,
-    )
-    monkeypatch.setattr(story_scene, "release_guard_allows_input", lambda _required, armed: armed)
-    monkeypatch.setattr(
-        story_scene,
-        "update_input_armed_from_event",
-        lambda _event, _required, armed: armed,
-    )
-    monkeypatch.setattr(
-        story_scene,
-        "get_events",
-        lambda: [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)],
-    )
-    presenter = _presenter()
-    presenter.debug_mode = True
-    scene = story_scene.StorySceneScreen(presenter, "Fade")
-    fades = []
-    scene._fade_in_dialogue = lambda beat, duration: fades.append((beat, duration))
-    scene.draw_frame = lambda *_args, **_kwargs: None
+def test_dialogue_fade_blocks_activation_until_reveal(monkeypatch):
+    scene = story_scene.StorySceneScreen(_presenter(), "Fade")
     beat = story_scene.StoryBeat("Narrator", "The room comes into view.")
-
-    scene.show_dialogue((beat,), fade_in_ms=900)
-
-    assert fades == [(beat, 900)]
-    assert prepare_calls == [
-        {"flush_events": True, "require_key_release": True},
-        {"flush_events": True, "require_key_release": True},
-    ]
+    state = scene.configure_dialogue((beat,), fade_in_ms=900)
+    state.enter()
+    assert state.handle_input(_input(pygame.K_RETURN)) is None
+    assert state.index == 0 and state.elapsed_ms == 0
+    state.update(0.9)
+    assert state.fade_in_ms == 0 and state.elapsed_ms == 0
+    state.handle_input(_input(pygame.K_RETURN))
+    assert state.force_complete and scene.transcript == [beat]
 
 
 def test_story_scene_choice_keeps_context_and_uses_popup(monkeypatch):
@@ -132,6 +109,10 @@ def test_story_scene_choice_keeps_context_and_uses_popup(monkeypatch):
     class FakeChoicePopup:
         def __init__(self, presenter, prompt, options, **kwargs):
             calls.append((presenter, prompt, options, kwargs))
+            kwargs["background_draw_func"]()
+
+        def configure(self, **kwargs):
+            return CompletedScreen(self.show(**kwargs))
 
         def show(self, **kwargs):
             calls.append(kwargs)
@@ -154,7 +135,7 @@ def test_story_scene_choice_keeps_context_and_uses_popup(monkeypatch):
     drawn = []
     scene.draw_frame = lambda beat, **kwargs: drawn.append((beat, kwargs))
     selected_dialogue = []
-    scene.show_dialogue = lambda beats: selected_dialogue.extend(beats)
+    scene.configure_dialogue = lambda beats: CompletedScreen(selected_dialogue.extend(beats))
 
     choice = scene.choose("What do you say?", ["First", "Second"], speaker="You")
 
@@ -539,100 +520,59 @@ def test_story_layout_fits_supported_landscape_resolutions(monkeypatch):
         assert dialogue_rect.width >= int(width * 0.9)
 
 
-def test_history_toggle_does_not_advance_dialogue(monkeypatch):
-    monkeypatch.setattr(
-        story_scene.StorySceneScreen,
-        "_load_background",
-        lambda self: setattr(self, "background", None),
-    )
-    monkeypatch.setattr(story_scene, "prepare_guarded_input", lambda **_kwargs: True)
-    monkeypatch.setattr(story_scene, "release_guard_allows_input", lambda _required, armed: armed)
-    monkeypatch.setattr(
-        story_scene,
-        "update_input_armed_from_event",
-        lambda _event, _required, armed: armed,
-    )
-    click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))
-    events = iter(
-        [
-            [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h)],
-            [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h)],
-            [click],
-        ]
-    )
-    monkeypatch.setattr(story_scene, "get_events", lambda: next(events))
-    presenter = _presenter()
-    presenter.story_dialogue_cps = 0
-    scene = story_scene.StorySceneScreen(presenter, "History")
-    history_states = []
-    scene.draw_frame = lambda *_args, **_kwargs: history_states.append(scene._history_open)
-
-    scene.show_dialogue((story_scene.StoryBeat("Oren", "Listen first."),))
-
-    assert history_states == [False, True, False]
+def test_history_toggle_does_not_advance_dialogue():
+    scene = story_scene.StorySceneScreen(_presenter(), "History")
+    beat = story_scene.StoryBeat("Oren", "Listen first.")
+    state = scene.configure_dialogue((beat,))
+    state.enter()
+    history = state.handle_input(_input(pygame.K_h)).screen
+    history.enter()
+    history.update(2)
+    assert scene._history_open and state.elapsed_ms == 0
+    assert scene.transcript == [beat]
+    assert history.handle_input(_input(pygame.K_h)) is not None
+    history.exit()
+    state.resume()
+    assert not scene._history_open and state.index == 0
 
 
-def test_first_click_completes_slow_print_and_second_advances(monkeypatch):
-    monkeypatch.setattr(
-        story_scene.StorySceneScreen,
-        "_load_background",
-        lambda self: setattr(self, "background", None),
-    )
-    monkeypatch.setattr(story_scene, "prepare_guarded_input", lambda **_kwargs: True)
-    monkeypatch.setattr(story_scene, "release_guard_allows_input", lambda _required, armed: armed)
-    monkeypatch.setattr(
-        story_scene,
-        "update_input_armed_from_event",
-        lambda _event, _required, armed: armed,
-    )
-    click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))
-    events = iter([[click, click], [click]])
-    monkeypatch.setattr(story_scene, "get_events", lambda: next(events))
-    monkeypatch.setattr(story_scene.pygame.time, "get_ticks", lambda: 0)
+def test_first_click_completes_slow_print_and_second_advances():
     scene = story_scene.StorySceneScreen(_presenter(), "Protected Dialogue")
-    draws = []
-    scene.draw_frame = lambda _beat, **kwargs: draws.append(
-        {**kwargs, "transcript": list(kwargs["transcript"])}
-    )
     beat = story_scene.StoryBeat("Caedmon", "This line should reveal slowly.")
-
-    scene.show_dialogue((beat,))
-
-    assert [draw["visible_characters"] for draw in draws] == [0, len(beat.text)]
-    assert draws[-1]["transcript"] == [beat]
-
-
-def test_each_speaker_appends_to_the_same_transcript(monkeypatch):
-    monkeypatch.setattr(
-        story_scene.StorySceneScreen,
-        "_load_background",
-        lambda self: setattr(self, "background", None),
+    state = scene.configure_dialogue((beat,))
+    state.enter()
+    click = normalize_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20)))
+    assert state.visible_characters == 0
+    assert state.handle_input(click) is None
+    assert state.force_complete
+    assert state.handle_input(click) is None  # One activation per frame.
+    state.handle_input(
+        normalize_event(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(20, 20)))
     )
-    monkeypatch.setattr(story_scene, "prepare_guarded_input", lambda **_kwargs: True)
-    monkeypatch.setattr(story_scene, "release_guard_allows_input", lambda _required, armed: armed)
-    monkeypatch.setattr(
-        story_scene,
-        "update_input_armed_from_event",
-        lambda _event, _required, armed: armed,
-    )
-    click = pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))
-    monkeypatch.setattr(story_scene, "get_events", lambda: [click])
+    state.update(0)
+    assert state.handle_input(click) is not None
+    assert scene.transcript == [beat]
+
+
+def test_each_speaker_appends_to_the_same_transcript():
     presenter = _presenter()
     presenter.story_dialogue_cps = 0
     scene = story_scene.StorySceneScreen(presenter, "Shared Transcript")
-    draws = []
-    scene.draw_frame = lambda _beat, **kwargs: draws.append(
-        {**kwargs, "transcript": list(kwargs["transcript"])}
-    )
     beats = (
         story_scene.StoryBeat("Edrin", "The route changed."),
         story_scene.StoryBeat("Joffrey", "Then we correct the map."),
     )
-
-    scene.show_dialogue(beats)
-
-    assert [len(draw["transcript"]) for draw in draws] == [1, 2]
-    assert draws[-1]["transcript"] == list(beats)
+    state = scene.configure_dialogue(beats)
+    state.enter()
+    click = normalize_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20)))
+    state.handle_input(click)
+    state.handle_input(
+        normalize_event(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(20, 20)))
+    )
+    state.update(0)
+    assert scene.transcript == list(beats)
+    assert state.handle_input(click) is not None
+    assert scene.transcript == list(beats)
 
 
 def test_solitary_choice_does_not_echo_as_player_dialogue(monkeypatch):
@@ -646,6 +586,9 @@ def test_solitary_choice_does_not_echo_as_player_dialogue(monkeypatch):
         def __init__(self, *_args, **_kwargs):
             pass
 
+        def configure(self, **kwargs):
+            return CompletedScreen(self.show(**kwargs))
+
         def show(self, **_kwargs):
             return 0
 
@@ -654,7 +597,7 @@ def test_solitary_choice_does_not_echo_as_player_dialogue(monkeypatch):
     scene.transcript = [story_scene.StoryBeat("Narrator", "An altar waits.")]
     scene.draw_frame = lambda *_args, **_kwargs: None
     spoken = []
-    scene.show_dialogue = lambda beats: spoken.extend(beats)
+    scene.configure_dialogue = lambda beats: CompletedScreen(spoken.extend(beats))
     assert scene.choose("What remains yours?", ["My name"]) == 0
     assert spoken == []
 

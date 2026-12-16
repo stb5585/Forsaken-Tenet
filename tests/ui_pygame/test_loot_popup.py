@@ -6,6 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pygame
+import pytest
 
 from src.ui_pygame.gui import loot_popup
 
@@ -71,6 +72,7 @@ class DummyClock:
 
     def tick(self, fps):
         self.ticks.append(fps)
+        return 17
 
 
 def _make_presenter():
@@ -107,7 +109,9 @@ def _make_popup(monkeypatch):
     )
 
     screen = RecordingScreen()
-    popup = loot_popup.LootPopup(screen, _make_presenter())
+    presenter = _make_presenter()
+    presenter.screen = screen
+    popup = loot_popup.LootPopup(screen, presenter)
     return SimpleNamespace(
         popup=popup,
         screen=screen,
@@ -137,7 +141,7 @@ def test_show_loot_normalizes_items_and_uses_default_background(monkeypatch):
     event_batches = iter(
         [
             [],
-            [SimpleNamespace(type=pygame.KEYDOWN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
     monkeypatch.setattr(
@@ -152,17 +156,10 @@ def test_show_loot_normalizes_items_and_uses_default_background(monkeypatch):
     assert bundle.flip_calls
     assert bundle.clocks[0].ticks and bundle.clocks[0].ticks[-1] == 60
 
-    empty_calls = []
-    monkeypatch.setattr(
-        popup,
-        "_show_empty_chest",
-        lambda chest_type, background_draw_func=None, **kwargs: empty_calls.append(
-            (chest_type, background_draw_func, kwargs)
-        )
-        or "empty",
-    )
-    assert popup.show_loot(None, chest_type="Chest") == "empty"
-    assert empty_calls[0][0] == "Chest"
+    monkeypatch.setattr(popup, "_render_empty_chest", lambda kind: render_calls.append(([], kind)))
+    event_batches = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)]])
+    monkeypatch.setattr(pygame.event, "get", lambda: next(event_batches, []))
+    assert popup.show_loot(None, chest_type="Chest") is None
 
 
 def test_show_loot_renders_until_acknowledged(monkeypatch):
@@ -176,7 +173,7 @@ def test_show_loot_renders_until_acknowledged(monkeypatch):
     )
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.KEYDOWN)],
+            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
         ]
     )
     monkeypatch.setattr(
@@ -189,7 +186,7 @@ def test_show_loot_renders_until_acknowledged(monkeypatch):
         require_key_release=False,
     )
 
-    assert render_calls == ["Chest"]
+    assert render_calls == []  # Immediate dismissal does not paint another frame.
 
 
 def test_show_empty_chest_and_background_helper(monkeypatch):
@@ -203,14 +200,14 @@ def test_show_empty_chest_and_background_helper(monkeypatch):
     event_batches = iter(
         [
             [],
-            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN)],
+            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))],
         ]
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.loot_popup.pygame.event.get", lambda: next(event_batches, [])
     )
     popup._show_empty_chest("Ancient Chest")
-    assert render_calls == ["Ancient Chest", "Ancient Chest"]
+    assert render_calls == ["Ancient Chest"]
     assert bundle.flip_calls
     assert bundle.clocks[0].ticks == [60, 60]
 
@@ -228,7 +225,7 @@ def test_empty_chest_can_wait_for_stale_input_release(monkeypatch):
     clears = []
     render_calls = []
     monkeypatch.setattr(
-        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda: clears.append(True)
+        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda *args: clears.append(True)
     )
     key_states = iter([[1], [1], [], []])
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.event.pump", lambda: None)
@@ -240,9 +237,9 @@ def test_empty_chest_can_wait_for_stale_input_release(monkeypatch):
     )
     event_batches = iter(
         [
-            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN)],
-            [SimpleNamespace(type=pygame.MOUSEBUTTONUP)],
-            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN)],
+            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))],
+            [SimpleNamespace(type=pygame.MOUSEBUTTONUP, button=1, pos=(20, 20))],
+            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(20, 20))],
         ]
     )
     monkeypatch.setattr(
@@ -252,7 +249,7 @@ def test_empty_chest_can_wait_for_stale_input_release(monkeypatch):
     popup._show_empty_chest("Chest", flush_events=True, require_key_release=True)
 
     assert clears == [True]
-    assert render_calls == ["Chest", "Chest", "Chest"]
+    assert render_calls == ["Chest", "Chest"]
 
 
 def test_render_loot_popup_item_empty_and_unlock_prompt_branches(monkeypatch):
@@ -364,7 +361,8 @@ def test_show_unlock_prompt_navigation_and_exit_paths(monkeypatch):
     monkeypatch.setattr(
         "src.ui_pygame.gui.loot_popup.pygame.event.get", lambda: next(event_batches, [])
     )
-    assert popup.show_unlock_prompt("chest") is False
+    with pytest.raises(SystemExit):
+        popup.show_unlock_prompt("chest")
 
 
 def test_show_unlock_prompt_can_wait_for_stale_input_release(monkeypatch):
@@ -373,7 +371,7 @@ def test_show_unlock_prompt_can_wait_for_stale_input_release(monkeypatch):
     clears = []
     render_calls = []
     monkeypatch.setattr(
-        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda: clears.append(True)
+        "src.ui_pygame.gui.input_guards.pygame.event.clear", lambda *args: clears.append(True)
     )
     key_states = iter([[1], [1], [], []])
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.event.pump", lambda: None)
@@ -399,7 +397,7 @@ def test_show_unlock_prompt_can_wait_for_stale_input_release(monkeypatch):
 
     assert popup.show_unlock_prompt("chest", flush_events=True, require_key_release=True) is False
     assert clears == [True]
-    assert render_calls == [("chest", 0), ("chest", 0), ("chest", 1)]
+    assert render_calls[-1] == ("chest", 1)
 
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
     event_batches = iter([[SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)]])

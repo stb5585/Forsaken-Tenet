@@ -8,8 +8,13 @@ class UiCommand(StrEnum):
 
     NAVIGATE_UP = "navigate_up"
     NAVIGATE_DOWN = "navigate_down"
+    NAVIGATE_LEFT = "navigate_left"
+    NAVIGATE_RIGHT = "navigate_right"
+    DELETE = "delete"
     CONFIRM = "confirm"
     CANCEL = "cancel"
+    FIRST = "first"
+    LAST = "last"
     PAGE_PREVIOUS = "page_previous"
     PAGE_NEXT = "page_next"
     DUNGEON_MOVE_FORWARD = "dungeon_move_forward"

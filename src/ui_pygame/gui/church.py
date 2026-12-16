@@ -8,13 +8,12 @@ from src.core.classes import (
     paladin,
 )
 from src.core.save_system import SaveManager
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_common.input import UiCommand
 
 from .confirmation_popup import ConfirmationPopup
-from .input_guards import prepare_guarded_input, release_guard_allows_input
 from .location_menu import LocationMenuScreen
-from .mouse_helpers import hit_index, is_left_click, mouse_position
 from .quest_manager import QuestManager
+from .shared_flow import run_screen, selection_screen
 from .town_base import TownColors, TownScreenBase, wrap_text_to_pixel_width
 
 
@@ -89,7 +88,7 @@ class PaladinVowSelectionPopup:
             for index, _option in enumerate(self.options)
         ]
 
-    def draw(self, background_draw_func=None):
+    def draw(self, background_draw_func=None, do_flip=True):
         if background_draw_func is not None:
             background_draw_func()
 
@@ -203,65 +202,58 @@ class PaladinVowSelectionPopup:
         )
         self.screen.blit(instruction_surface, self.instruction_rect)
 
-        pygame.display.flip()
+        if do_flip:
+            pygame.display.flip()
 
-    def show(
-        self,
-        *,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-        background_draw_func=None,
-    ) -> str | None:
-        background = None
-        if background_draw_func is None and hasattr(self.screen, "copy"):
-            background = self.screen.copy()
+    def configure(
+        self, *, flush_events=False, require_key_release=False, background_draw_func=None
+    ):
+        """Build the vow selector for the shared screen stack."""
+        background = self.screen.copy() if background_draw_func is None else None
 
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
+        def draw_background():
+            if background_draw_func is not None:
+                background_draw_func()
+            else:
+                self.screen.fill(self.colors.BLACK)
+                self.screen.blit(background, (0, 0))
 
-        elif background_draw_func is None:
+        def draw():
+            self.draw(draw_background, do_flip=False)
 
-            def background_draw_func():
-                return self.screen.fill(self.colors.BLACK)
+        def layout():
+            self.panel_rect = self._panel_rect()
+            # Row rectangles are produced by the existing native renderer.
+            draw()
 
-        input_armed = prepare_guarded_input(
+        def extra(event):
+            if event.pressed and event.command is UiCommand.DELETE:
+                return state.finish()
+            return False
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: len(self.options),
+            index_name="current_selection",
+            rows=lambda: self.option_rects,
+            select=lambda index: self.options[index],
+            extra=extra,
+            layout=layout,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        def finish(result: str | None) -> str | None:
-            if background_draw_func is not None:
-                background_draw_func()
-                pygame.display.flip()
-            return result
-
-        while True:
-            self.draw(background_draw_func)
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    raise SystemExit
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
-                        return finish(None)
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(self.options)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(self.options)
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        return finish(self.options[self.current_selection])
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    if not input_armed:
-                        continue
-                    hovered = hit_index(self.option_rects, mouse_position(event))
-                    if hovered is not None:
-                        self.current_selection = hovered
-                        if is_left_click(event):
-                            return finish(self.options[self.current_selection])
-            self.presenter.clock.tick(30)
+    def show(self, *, flush_events=False, require_key_release=False, background_draw_func=None):
+        """Return the selected vow through the shared runtime."""
+        return run_screen(
+            self.configure(
+                flush_events=flush_events,
+                require_key_release=require_key_release,
+                background_draw_func=background_draw_func,
+            )
+        )
 
 
 class ChurchManager(TownScreenBase):

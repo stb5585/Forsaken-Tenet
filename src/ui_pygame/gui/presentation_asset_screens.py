@@ -9,16 +9,14 @@ from typing import Iterable
 import pygame
 
 from src.paths import PYGAME_ASSETS_DIR
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.portrait_manager import PortraitManager
-from src.ui_pygame.screen_runtime import get_events
 
 from .creation_theme import draw_creation_background
-from .input_guards import (
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
 from .mouse_helpers import is_left_click, mouse_position
+from .runtime_state import run_state
+from .shared_flow import SharedScreen, run_screen
+from .story_runtime import BlackFadeState, StoryCardsState
 from .town_base import TownColors
 
 INTRO_STORY_IMAGE_PATHS = tuple(
@@ -37,29 +35,11 @@ DUNGEON_ENTRY_IMAGE_PATHS = (PYGAME_ASSETS_DIR / "backgrounds" / "intro_06_desce
 
 
 def fade_to_black(presenter, *, duration_ms: int = 650, hold_ms: int = 0) -> None:
-    """Fade the current frame to black and optionally hold the black frame."""
+    """Run an interruptible fade from a synchronous application boundary."""
     if duration_ms < 0 or hold_ms < 0:
         raise ValueError("fade and hold durations cannot be negative")
-    screen = getattr(presenter, "screen", None)
-    clock = getattr(presenter, "clock", None)
-    if screen is None or clock is None or not hasattr(screen, "copy"):
-        return
-
-    source = screen.copy()
-    frame_rate = 30
-    frame_count = max(1, round(duration_ms * frame_rate / 1000))
-    veil = pygame.Surface(source.get_size())
-    veil.fill((0, 0, 0))
-    for frame in range(frame_count + 1):
-        screen.blit(source, (0, 0))
-        veil.set_alpha(round(255 * frame / frame_count))
-        screen.blit(veil, (0, 0))
-        pygame.display.flip()
-        clock.tick(frame_rate)
-    screen.fill((0, 0, 0))
-    pygame.display.flip()
-    for _frame in range(round(hold_ms * frame_rate / 1000)):
-        clock.tick(frame_rate)
+    if getattr(presenter, "screen", None) is not None:
+        run_state(BlackFadeState(presenter, duration_ms, hold_ms), frames_per_second=30)
 
 
 class _PresentationScreenBase:
@@ -329,20 +309,31 @@ class CharacterCreatedScreen(_PresentationScreenBase):
 
         self._draw_continue_button("Begin Adventure")
 
-    def show(self, *, flush_events: bool = False, require_key_release: bool = False) -> bool:
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events, require_key_release=require_key_release
+    def configure(self, *, flush_events=False, require_key_release=False):
+        """Build a created-character acknowledgement on the shared runtime."""
+
+        def handle(event):
+            if event.pressed and event.command in (UiCommand.CONFIRM, UiCommand.CANCEL):
+                return state.finish(True)
+            if event.pressed and event.button == 1 and event.pointer is not None:
+                if self.continue_rect.collidepoint(event.pointer):
+                    return state.finish(True)
+            return None
+
+        state = SharedScreen(
+            self,
+            self.draw,
+            handle,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
         )
-        while True:
-            self.draw()
-            pygame.display.flip()
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                self._handle_quit_event(event)
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if input_armed and self._event_accepts_continue(event):
-                    return True
-            self.presenter.clock.tick(30)
+        return state
+
+    def show(self, *, flush_events=False, require_key_release=False):
+        """Acknowledge the completed character through the shared runtime."""
+        return run_screen(
+            self.configure(flush_events=flush_events, require_key_release=require_key_release)
+        )
 
 
 class StoryCardSequence(_PresentationScreenBase):
@@ -470,86 +461,34 @@ class StoryCardSequence(_PresentationScreenBase):
             self.screen.blit(surface, (rect.left, y))
             y += line_height + 12
 
-    def _fade_in(self, duration_ms: int) -> None:
-        if duration_ms <= 0:
-            return
-        frame_rate = 30
-        frame_count = max(1, round(duration_ms * frame_rate / 1000))
-        veil = pygame.Surface((self.width, self.height))
-        veil.fill((0, 0, 0))
-        for frame in range(frame_count + 1):
-            self.draw(now_ms=0, hide_text=True)
-            veil.set_alpha(round(255 * (1 - frame / frame_count)))
-            self.screen.blit(veil, (0, 0))
-            pygame.display.flip()
-            self.presenter.clock.tick(frame_rate)
-
-    def _fade_out(self, duration_ms: int) -> None:
-        """Fade the fully revealed current card to black."""
-        if duration_ms <= 0:
-            return
-        frame_rate = 30
-        frame_count = max(1, round(duration_ms * frame_rate / 1000))
-        veil = pygame.Surface((self.width, self.height))
-        veil.fill((0, 0, 0))
-        for frame in range(frame_count + 1):
-            self.draw(force_complete=True)
-            veil.set_alpha(round(255 * frame / frame_count))
-            self.screen.blit(veil, (0, 0))
-            pygame.display.flip()
-            self.presenter.clock.tick(frame_rate)
-
     @staticmethod
     def _event_advances(event) -> bool:
         return (
             event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_SPACE)
         ) or is_left_click(event)
 
-    def show(
-        self,
-        *,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-        fade_in_ms: int = 0,
-        fade_out_ms: int | None = None,
-    ) -> bool:
-        if not self.pages:
-            return True
-
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events, require_key_release=require_key_release
+    def configure(
+        self, *, flush_events=False, require_key_release=False, fade_in_ms=0, fade_out_ms=None
+    ):
+        """Build a dedicated, interruptible illustrated sequence."""
+        return StoryCardsState(
+            self,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+            fade_in_ms=fade_in_ms,
+            fade_out_ms=fade_out_ms,
         )
-        card_fade_out_ms = fade_in_ms if fade_out_ms is None else fade_out_ms
-        self._fade_in(fade_in_ms)
-        if fade_in_ms > 0:
-            input_armed = prepare_guarded_input(
-                flush_events=True, require_key_release=require_key_release
-            )
-        self._page_started_ms = pygame.time.get_ticks()
-        while True:
-            now_ms = pygame.time.get_ticks()
-            self.draw(now_ms=now_ms)
-            pygame.display.flip()
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                self._handle_quit_event(event)
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type == pygame.KEYDOWN and input_armed and event.key == pygame.K_ESCAPE:
-                    return False
-                if input_armed and self._event_advances(event):
-                    if not self._reveal_complete(now_ms):
-                        self._page_complete = True
-                        break
-                    self._fade_out(card_fade_out_ms)
-                    if self.page_index >= len(self.pages) - 1:
-                        return True
-                    self.page_index += 1
-                    self._page_complete = False
-                    self._fade_in(fade_in_ms)
-                    if fade_in_ms > 0 or card_fade_out_ms > 0:
-                        input_armed = prepare_guarded_input(
-                            flush_events=True, require_key_release=require_key_release
-                        )
-                    self._page_started_ms = pygame.time.get_ticks()
-                    break
-            self.presenter.clock.tick(30)
+
+    def show(
+        self, *, flush_events=False, require_key_release=False, fade_in_ms=0, fade_out_ms=None
+    ):
+        """Run the sequence from a synchronous application boundary."""
+        return run_state(
+            self.configure(
+                flush_events=flush_events,
+                require_key_release=require_key_release,
+                fade_in_ms=fade_in_ms,
+                fade_out_ms=fade_out_ms,
+            ),
+            frames_per_second=30,
+        )

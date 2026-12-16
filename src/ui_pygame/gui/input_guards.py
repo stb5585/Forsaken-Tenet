@@ -6,7 +6,7 @@ from typing import TypeVar
 
 import pygame
 
-from src.ui_pygame.screen_runtime import protect_modal_return
+from src.ui_pygame.screen_runtime import ScreenInput, protect_modal_return
 
 PopupResult = TypeVar("PopupResult")
 
@@ -75,3 +75,35 @@ def update_input_armed_from_event(event, require_key_release: bool, input_armed:
     if event.type in (pygame.KEYUP, pygame.MOUSEBUTTONUP):
         return True
     return input_armed
+
+
+def prepare_runtime_input(*, flush_events: bool = False, require_key_release: bool = False) -> bool:
+    """Flush activation presses while preserving quit, display, and release events.
+
+    Runtime stack transitions discard the remainder of their input batch. A
+    standalone compatibility adapter also clears older activation presses, but
+    must retain releases so held touch/controller inputs can become armed.
+    """
+    if flush_events:
+        try:
+            pygame.event.clear(
+                (
+                    pygame.KEYDOWN,
+                    pygame.TEXTINPUT,
+                    pygame.TEXTEDITING,
+                    pygame.MOUSEBUTTONDOWN,
+                    pygame.FINGERDOWN,
+                    pygame.JOYBUTTONDOWN,
+                )
+            )
+        except pygame.error:
+            # A headless or temporarily recreated display may have no event queue.
+            pass
+    return prepare_guarded_input(require_key_release=require_key_release)
+
+
+def runtime_input_armed(
+    event: ScreenInput, *, require_key_release: bool, input_armed: bool
+) -> bool:
+    """Treat normalized releases as authoritative when remote device state lags."""
+    return event.pressed is False or release_guard_allows_input(require_key_release, input_armed)

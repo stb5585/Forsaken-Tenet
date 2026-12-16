@@ -195,9 +195,15 @@ def test_story_card_sequence_advances_with_keyboard_mouse_and_can_skip(monkeypat
     event_batches = iter(
         [
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
+            [
+                SimpleNamespace(type=pygame.KEYUP, key=pygame.K_SPACE),
+                SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE),
+            ],
             [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(40, 40))],
-            [SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(450, 620))],
+            [
+                SimpleNamespace(type=pygame.MOUSEBUTTONUP, button=1, pos=(40, 40)),
+                SimpleNamespace(type=pygame.MOUSEBUTTONDOWN, button=1, pos=(450, 620)),
+            ],
         ]
     )
     monkeypatch.setattr(
@@ -258,44 +264,29 @@ def test_story_card_sequence_wraps_complete_words_before_revealing():
     assert wrapped[:12].splitlines() == ["Alpha beta", "g"]
 
 
-def test_story_card_sequence_fades_each_card_in_and_out(monkeypatch):
-    _patch_drawing(monkeypatch)
+def test_story_card_sequence_fades_each_card_in_and_out():
+    from src.ui_pygame.screen_runtime import normalize_event
+
     presenter = _make_presenter()
     sequence = presentation_asset_screens.StoryCardSequence(
-        presenter,
-        ["First page.", "Second page."],
+        presenter, ["First page.", "Second page."]
     )
-    fades = []
-    monkeypatch.setattr(
-        sequence,
-        "_fade_in",
-        lambda duration: fades.append(("in", sequence.page_index, duration)),
-    )
-    monkeypatch.setattr(
-        sequence,
-        "_fade_out",
-        lambda duration: fades.append(("out", sequence.page_index, duration)),
-    )
-    event_batches = iter(
-        [
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
-            [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_SPACE)],
-        ]
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.presentation_asset_screens.pygame.event.get",
-        lambda: next(event_batches, []),
-    )
-
-    assert sequence.show(fade_in_ms=300) is True
-    assert fades == [
-        ("in", 0, 300),
-        ("out", 0, 300),
-        ("in", 1, 300),
-        ("out", 1, 300),
-    ]
+    state = sequence.configure(fade_in_ms=300)
+    state.enter()
+    press = normalize_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE))
+    release = normalize_event(pygame.event.Event(pygame.KEYUP, key=pygame.K_SPACE))
+    for index in range(2):
+        assert state.phase == "fade_in" and sequence.page_index == index
+        state.update(0.3)
+        assert state.phase == "reveal"
+        state.handle_input(press)
+        state.handle_input(release)
+        state.update(0)
+        state.handle_input(press)
+        state.handle_input(release)
+        assert state.phase == "fade_out"
+        transition = state.update(0.3)
+    assert transition.result is True
 
 
 def test_fade_to_black_rejects_negative_durations():

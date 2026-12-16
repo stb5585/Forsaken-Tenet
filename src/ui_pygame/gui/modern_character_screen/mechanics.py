@@ -22,6 +22,7 @@ from src.core.classes import (
 from src.ui_pygame.assets.ability_icon_manager import get_ability_icon_manager
 
 from ..popup_menus.mechanics import CompositionPopupMenu, TotemAspectsPopupMenu
+from ..runtime_state import run_flow
 
 SCHOOL_AFFINITY_ICON_KEYS = {
     "Fire": "spell_fire",
@@ -865,9 +866,12 @@ class CharacterMechanicsMixin:
                 return list(totem_skill.get_unlocked_aspects())
         return []
 
-    def _open_totem_aspects_popup(self, player_char) -> None:
+    def _open_totem_aspects_popup(self, player_char):
+        return run_flow(self, self._open_totem_aspects_popup_flow(player_char))
+
+    def _open_totem_aspects_popup_flow(self, player_char):
         popup = TotemAspectsPopupMenu(self.presenter, self, title="Totem Aspects")
-        popup.show(player_char=player_char, flush_events=True)
+        yield popup.configure(player_char=player_char, flush_events=True)
 
     def _draw_totems_tab(self, player_char, y: int) -> None:
         self.class_companion_selector_active = False
@@ -1115,13 +1119,12 @@ class CharacterMechanicsMixin:
             if list_y > right_rect.bottom - 24:
                 break
 
-    def _open_composition_popup(self, player_char) -> None:
-        popup = CompositionPopupMenu(
-            self.presenter,
-            self,
-            title="Compose Song",
-        )
-        popup.show(player_char=player_char, flush_events=True)
+    def _open_composition_popup(self, player_char):
+        return run_flow(self, self._open_composition_popup_flow(player_char))
+
+    def _open_composition_popup_flow(self, player_char):
+        popup = CompositionPopupMenu(self.presenter, self, title="Compose Song")
+        yield popup.configure(player_char=player_char, flush_events=True)
 
     def _draw_forms_tab(self, player_char, y: int) -> None:
         self.class_companion_selector_active = False

@@ -165,7 +165,8 @@ def test_class_selection_options_expand_to_native_touch_targets():
 def test_class_selection_navigation_and_quit(monkeypatch):
     presenter = _make_presenter()
     screen = class_selection.ClassSelectionScreen(presenter)
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
     race = _make_race()
     classes = {"Warrior": {"class": WarriorClass}, "Mage": {"class": MageClass}}
@@ -208,7 +209,8 @@ def test_class_selection_navigation_and_quit(monkeypatch):
         "src.ui_pygame.gui.class_selection.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.class_selection.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.class_selection.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     assert (
         screen.navigate("Elf", race, classes, flush_events=True, require_key_release=True) == "Mage"

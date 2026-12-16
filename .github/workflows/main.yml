@@ -66,7 +66,10 @@ jobs:
             src/core/data/ability_traits.py \
             src/core/progression/models.py \
             src/core/save_system/manager.py \
+            src/ui_common/input.py \
             src/ui_pygame/screen_runtime.py \
+            src/ui_pygame/gui/shared_flow.py \
+            src/ui_pygame/gui/runtime_state.py \
             src/core/combat/contact.py \
             tools/fit_contact_model.py \
             tools/characterize_foundational_contract.py

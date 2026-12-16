@@ -579,3 +579,14 @@ validation also rejects a stale Web choice without paying MP or consuming an
 opportunity, and the authored Web definition cannot extend an existing Prone.
 Learned progression node borders are bright white; available remains gold and
 unlearned/blocked remains soft gray, including the existing hover-path precedence.
+
+### Dedicated frontend lifecycle follow-up
+
+Combat encounter, decision, and presentation states now run on `ScreenRuntime`.
+`BattleEngine` still owns canonical intents, actor/target IDs, legality, contact,
+and virtual-readiness scheduling. UI holds consume elapsed presentation time only;
+resize/render/resume never resolve another action or award another outcome.
+Synchronous slot callbacks choose the result once, then queue the visual reveal
+after the engine step. No numeric balance, seed-1337 thresholds, save version, or
+ordinary encounter rollout policy changes in this slice. Authored application
+callbacks remain documented compatibility boundaries in the GUI runtime contract.

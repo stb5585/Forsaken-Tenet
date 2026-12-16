@@ -4,10 +4,16 @@ Confirmation popup for character creation decisions.
 
 import pygame
 
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_common.input import UiCommand
+from src.ui_pygame.screen_runtime import ScreenInput, ScreenRuntime, ScreenTransition
 
-from .input_guards import guarded_popup_result, prepare_guarded_input, release_guard_allows_input
+from .input_guards import (
+    prepare_runtime_input,
+    release_guard_allows_input,
+    runtime_input_armed,
+)
 from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .shared_flow import SharedScreen, run_screen, selection_screen
 
 QUANTITY_INSTRUCTIONS = (
     "Type selected digit | BACKSPACE: Clear digit | Arrows / Scroll: Adjust | "
@@ -116,7 +122,7 @@ class ConfirmationPopup:
                 self.popup_x + (self.popup_width // 4) + i * (self.popup_width // 2) - 50,
                 y - 5,
                 100,
-                35,
+                48,
             )
             for i, _option in enumerate(self.options)
         ]
@@ -152,13 +158,25 @@ class ConfirmationPopup:
         # Original compact confirmation layout
         y = self.popup_y + 30
         message_lines = self._get_visible_lines()
-        for line in message_lines:
+        line_height = getattr(self, "_line_height", 30)
+        page = max(1, (self.popup_height - (110 if self.show_buttons else 100)) // line_height)
+        scroll = min(getattr(self, "text_scroll", 0), max(0, len(message_lines) - page))
+        for line in message_lines[scroll : scroll + page]:
             text = self.normal_font.render(line, True, self.WHITE)
             text_rect = text.get_rect(centerx=self.popup_x + self.popup_width // 2)
             text_rect.y = y
             self.screen.blit(text, text_rect)
-            y += 30
+            y += line_height
 
+        if len(self._wrapped_lines) > page:
+            hint = self.small_font.render("Scroll / Page Up / Page Down for more", True, self.GRAY)
+            self.screen.blit(
+                hint,
+                (
+                    self.popup_x + 20,
+                    self.popup_y + self.popup_height - (24 if self.show_buttons else 52),
+                ),
+            )
         if self.show_buttons:
             y = self.popup_y + self.popup_height - 70
             for i, option in enumerate(self.options):
@@ -182,8 +200,6 @@ class ConfirmationPopup:
                 bottom=self.popup_y + self.popup_height - 10,
             )
             self.screen.blit(instr_text, instr_rect)
-
-        pygame.display.flip()
 
     def _wrap_text(self, text, max_width):
         """Wrap text to fit within max_width while preserving explicit line breaks."""
@@ -217,6 +233,150 @@ class ConfirmationPopup:
 
         return lines
 
+    def configure(
+        self,
+        background_draw_func=None,
+        *,
+        flush_events: bool = False,
+        require_key_release: bool = False,
+        min_display_ms: int = 0,
+    ):
+        """Prepare a popup for pushing onto an existing screen runtime."""
+        self._background_draw_func = background_draw_func
+        self._background = None
+        self._flush_events = flush_events or not self.show_buttons
+        self._require_key_release = require_key_release or not self.show_buttons
+        self._min_display_ms = min_display_ms
+        self.result = False
+        self.text_scroll = 0
+        return self
+
+    def _sync_display(self):
+        self.screen = self.presenter.screen
+        self.width, self.height = self.presenter.width, self.presenter.height
+        self.normal_font = self.message_font = self.presenter.normal_font
+        self.small_font = self.instruction_font = self.presenter.small_font
+        layout_key = (self.width, self.height, id(self.normal_font), id(self.small_font))
+        if getattr(self, "_layout_key", None) == layout_key:
+            return
+        self._layout_key = layout_key
+        self._line_height = max(30, self.normal_font.get_height() + 4)
+        self.popup_width = min(500, max(1, self.width - 32))
+        self._wrapped_lines = self._wrap_text(self.message, self.popup_width - 40)
+        self._full_text = "\n".join(self._wrapped_lines)
+        self.popup_height = min(
+            max(1, self.height - 24),
+            max(
+                150 if self.show_buttons else 180,
+                len(self._wrapped_lines) * self._line_height + (110 if self.show_buttons else 100),
+            ),
+        )
+        self.popup_x = (self.width - self.popup_width) // 2
+        self.popup_y = (self.height - self.popup_height) // 2
+        self.popup_rect = pygame.Rect(
+            self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        )
+
+    def enter(self):
+        """Start reveal timing and guard the activation that opened this modal."""
+        if not hasattr(self, "_flush_events"):
+            self.configure()
+        self._sync_display()
+        self._start_ms = pygame.time.get_ticks()
+        self._input_armed = prepare_runtime_input(
+            flush_events=self._flush_events,
+            require_key_release=self._require_key_release,
+        )
+        if self._background_draw_func is None:
+            self._background = self._get_background_surface()
+
+    def _finish(self, result: bool):
+        self.result = result
+        return ScreenTransition.pop(result)
+
+    def handle_input(self, event: ScreenInput):
+        """Handle normalized choices without polling events or starting child loops."""
+        self._sync_display()
+        self._input_armed = runtime_input_armed(
+            event,
+            require_key_release=self._require_key_release,
+            input_armed=self._input_armed,
+        )
+        if not self._input_armed:
+            return None
+        # Cancellation remains available while text reveals or minimum dwell time runs.
+        if event.pressed and event.command is UiCommand.CANCEL:
+            return self._finish(False if self.show_buttons else True)
+        if event.pressed and event.button == 1 and event.pointer is not None:
+            if popup_close_rect(self.popup_rect).collidepoint(event.pointer):
+                return self._finish(False if self.show_buttons else True)
+        if not self._reveal_complete():
+            return None
+        if pygame.time.get_ticks() - self._start_ms < self._min_display_ms:
+            return None
+        page = max(
+            1, (self.popup_height - (110 if self.show_buttons else 100)) // self._line_height
+        )
+        if event.scroll or (
+            event.pressed and event.command in (UiCommand.PAGE_PREVIOUS, UiCommand.PAGE_NEXT)
+        ):
+            delta = (
+                -event.scroll
+                if event.scroll
+                else (page if event.command is UiCommand.PAGE_NEXT else -page)
+            )
+            self.text_scroll = min(
+                max(0, len(self._wrapped_lines) - page), max(0, self.text_scroll + delta)
+            )
+            return None
+        if event.pointer is not None:
+            hovered = hit_index(self.button_rects(), event.pointer) if self.show_buttons else None
+            if hovered is not None:
+                self.current_selection = hovered
+                if event.pressed and event.button == 1:
+                    return self._finish(hovered == 0)
+            elif not self.show_buttons and event.pressed and event.button == 1:
+                return self._finish(True)
+        if event.pressed and event.pointer is None:
+            if not self.show_buttons:
+                return self._finish(True)
+            if event.command in (UiCommand.NAVIGATE_LEFT, UiCommand.NAVIGATE_UP):
+                self.current_selection = 0
+            elif event.command in (UiCommand.NAVIGATE_RIGHT, UiCommand.NAVIGATE_DOWN):
+                self.current_selection = 1
+            elif event.command is UiCommand.CONFIRM:
+                return self._finish(self.current_selection == 0)
+        return None
+
+    def update(self, elapsed_seconds):
+        """Arm once held desktop inputs are released."""
+        self._input_armed = release_guard_allows_input(
+            self._require_key_release,
+            self._input_armed,
+        )
+        return None
+
+    def render(self, surface):
+        """Redraw the parent and modal; the runtime owns display presentation."""
+        self._sync_display()
+        self.screen = surface
+        if self._background_draw_func is not None:
+            self._background_draw_func()
+        elif self._background is not None:
+            self.screen.fill(self.BLACK)
+            self.screen.blit(self._background, (0, 0))
+        self.draw_popup()
+
+    def resume(self, result=None):
+        """Satisfy the runtime lifecycle; confirmations have no children."""
+
+    def exit(self):
+        """Restore the background for synchronous legacy callers."""
+        if self._background_draw_func is not None:
+            self._background_draw_func()
+        elif self._background is not None:
+            self.screen.blit(self._background, (0, 0))
+
     def show(
         self,
         background_draw_func=None,
@@ -224,104 +384,21 @@ class ConfirmationPopup:
         require_key_release: bool = False,
         min_display_ms: int = 0,
     ) -> bool:
-        """
-        Show the popup and wait for user response.
-
-        Args:
-            background_draw_func: Optional function to redraw background screen
-
-        Returns:
-            True if Yes (or any key if no buttons), False if No
-        """
-        # Informational popups must never consume the key/click that opened them.
-        # Choice dialogs keep their caller-controlled input behavior.
-        if not self.show_buttons:
-            flush_events = True
-            require_key_release = True
-
-        background = None
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        start_ms = pygame.time.get_ticks()
-        self._start_ms = start_ms
-        input_armed = prepare_guarded_input(
+        """Run a standalone runtime for callers outside an existing screen stack."""
+        self.configure(
+            background_draw_func,
             flush_events=flush_events,
             require_key_release=require_key_release,
+            min_display_ms=min_display_ms,
         )
-
-        def finish(result: bool) -> bool:
-            if background_draw_func is not None:
-                background_draw_func()
-            elif background is not None:
-                self.screen.blit(background, (0, 0))
-            return result
-
-        while True:
-            # Draw background each frame
-            if background_draw_func:
-                background_draw_func()
-
-            # Draw popup on top
-            self.draw_popup()
-
-            # Arm input once all keys are released (prevents buffered input from skipping popups)
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if self.slow_print and not self._reveal_complete():
-                        continue
-                    if min_display_ms and (pygame.time.get_ticks() - start_ms) < min_display_ms:
-                        continue
-                    if self.show_buttons:
-                        # Yes/No button behavior
-                        if event.key == pygame.K_LEFT:
-                            self.current_selection = 0
-                        elif event.key == pygame.K_RIGHT:
-                            self.current_selection = 1
-                        elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                            return guarded_popup_result(
-                                finish(self.current_selection == 0), event
-                            )  # True for Yes, False for No
-                        elif event.key == pygame.K_ESCAPE:
-                            return guarded_popup_result(finish(False), event)  # ESC = No
-                    else:
-                        # Message only - any key to dismiss
-                        return guarded_popup_result(finish(True), event)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    if not input_armed:
-                        continue
-                    if self.slow_print and not self._reveal_complete():
-                        continue
-                    if min_display_ms and (pygame.time.get_ticks() - start_ms) < min_display_ms:
-                        continue
-                    if popup_close_clicked(event, self.popup_rect):
-                        return guarded_popup_result(
-                            finish(False if self.show_buttons else True), event
-                        )
-                    if self.show_buttons:
-                        hovered = hit_index(self.button_rects(), mouse_position(event))
-                        if hovered is not None:
-                            self.current_selection = hovered
-                            if is_left_click(event):
-                                return guarded_popup_result(
-                                    finish(self.current_selection == 0), event
-                                )
-                    elif event.type == pygame.MOUSEBUTTONDOWN:
-                        return guarded_popup_result(finish(True), event)
-
-            self.presenter.clock.tick(30)
+        runtime = ScreenRuntime(
+            self.presenter.screen, self, frames_per_second=30, presenter=self.presenter
+        )
+        runtime.run()
+        if runtime.quit_requested:
+            pygame.quit()
+            raise SystemExit
+        return self.result
 
     def _get_background_surface(self):
         return _get_safe_background_surface(self.presenter, self.screen)
@@ -359,21 +436,7 @@ class ChoicePopup:
         self.current_selection = 0
 
         # Layout
-        self.popup_width = 520
-        max_content_width = self.popup_width - 60
-        header_lines = (
-            self._wrap_text(self.header_message, max_content_width) if self.header_message else []
-        )
-        self._header_lines = header_lines
-        line_height = 30
-        min_height = 220
-        content_height = (len(header_lines) + len(self.options)) * line_height + 120
-        self.popup_height = max(min_height, content_height)
-        self.popup_x = (self.width - self.popup_width) // 2
-        self.popup_y = (self.height - self.popup_height) // 2
-        self.popup_rect = pygame.Rect(
-            self.popup_x, self.popup_y, self.popup_width, self.popup_height
-        )
+        self._layout()
 
     def option_rects(self) -> list[pygame.Rect]:
         """Return clickable option rectangles."""
@@ -453,41 +516,65 @@ class ChoicePopup:
         if do_flip:
             pygame.display.flip()
 
-    def show(self) -> int | None:
+    def configure(self, flush_events=False, require_key_release=False):
+        """Build a selector that can be pushed onto the active screen stack."""
         background = self._get_background_surface()
-        clock = self.presenter.clock
 
+        def draw():
+            state.sync()
+            self.screen.fill((0, 0, 0))
+            self.draw_popup(background, do_flip=False)
+
+        def select(index):
+            return index
+
+        def extra(event):
+            if (
+                event.pressed
+                and event.button == 1
+                and event.pointer is not None
+                and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
+            ):
+                return state.finish()
+            return False
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: len(self.options),
+            index_name="current_selection",
+            rows=self.option_rects,
+            select=select,
+            layout=self._layout,
+            extra=extra,
+            flush_events=flush_events,
+            require_key_release=require_key_release,
+        )
+        return state
+
+    def show(self, flush_events=False, require_key_release=False):
+        """Run the selector from a caller outside the shared stack."""
         if not self.options:
             return None
+        return run_screen(self.configure(flush_events, require_key_release))
 
-        while True:
-            self.draw_popup(background)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(self.options)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(self.options)
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        return guarded_popup_result(self.current_selection, event)
-                    elif event.key == pygame.K_ESCAPE:
-                        return guarded_popup_result(None, event)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    if popup_close_clicked(event, self.popup_rect):
-                        return guarded_popup_result(None, event)
-                    hovered = hit_index(self.option_rects(), mouse_position(event))
-                    if hovered is not None:
-                        self.current_selection = hovered
-                        if is_left_click(event):
-                            return guarded_popup_result(self.current_selection, event)
-
-            clock.tick(30)
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        self.popup_width = 520
+        max_content_width = self.popup_width - 60
+        header_lines = (
+            self._wrap_text(self.header_message, max_content_width) if self.header_message else []
+        )
+        self._header_lines = header_lines
+        line_height = 30
+        min_height = 220
+        content_height = (len(header_lines) + len(self.options)) * line_height + 120
+        self.popup_height = max(min_height, content_height)
+        self.popup_x = (self.width - self.popup_width) // 2
+        self.popup_y = (self.height - self.popup_height) // 2
+        self.popup_rect = pygame.Rect(
+            self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        )
 
 
 class RewardSelectionPopup:
@@ -520,22 +607,7 @@ class RewardSelectionPopup:
         self.selected_index = 0
 
         # Layout
-        self.popup_rect = pygame.Rect(
-            self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
-        )
-        self.list_rect = pygame.Rect(
-            self.popup_rect.left + 24,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 2 // 5,
-            self.popup_rect.height - 120,
-        )
-        self.details_rect = pygame.Rect(
-            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 3 // 5 - 64,
-            self.popup_rect.height - 160,
-        )
-        self.line_height = 24
+        self._layout()
 
     def row_rects(self) -> list[pygame.Rect]:
         """Return clickable reward-list row rectangles."""
@@ -638,75 +710,77 @@ class RewardSelectionPopup:
         if do_flip:
             pygame.display.flip()
 
-    def show(self, flush_events: bool = False, require_key_release: bool = False) -> int | None:
+    def configure(self, flush_events=False, require_key_release=False):
+        """Build a selector that can be pushed onto the active screen stack."""
         background = self._get_background_surface()
-        clock = self.presenter.clock
-        input_armed = prepare_guarded_input(
+
+        def draw():
+            state.sync()
+            self.screen.fill((0, 0, 0))
+            self.draw_popup(background, do_flip=False)
+
+        def select(index):
+            def action():
+                item = self.items[index]
+                name = getattr(item, "name", str(item))
+                return (
+                    yield ConfirmationPopup(self.presenter, f"Take {name}?").configure(
+                        background_draw_func=draw, require_key_release=True
+                    )
+                )
+
+            return state.start_action(
+                action(), lambda accepted: state.finish(index) if accepted else None
+            )
+
+        def extra(event):
+            if (
+                event.pressed
+                and event.button == 1
+                and event.pointer is not None
+                and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
+            ):
+                return state.finish()
+            return False
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: len(self.items),
+            index_name="selected_index",
+            rows=self.row_rects,
+            select=select,
+            layout=self._layout,
+            extra=extra,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
+    def show(self, flush_events=False, require_key_release=False):
+        """Run the selector from a caller outside the shared stack."""
         if not self.items:
             return None
+        return run_screen(self.configure(flush_events, require_key_release))
 
-        while True:
-            self.draw_popup(background)
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_UP:
-                        self.selected_index = (self.selected_index - 1) % len(self.items)
-                    elif event.key == pygame.K_DOWN:
-                        self.selected_index = (self.selected_index + 1) % len(self.items)
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        current_item = self.items[self.selected_index]
-                        name = getattr(current_item, "name", str(current_item))
-                        confirm_popup = ConfirmationPopup(
-                            self.presenter, f"Take {name}?", show_buttons=True
-                        )
-                        choice = confirm_popup.show(
-                            background_draw_func=lambda: self.draw_popup(background, do_flip=False),
-                            flush_events=True,
-                            require_key_release=True,
-                        )
-                        if choice:
-                            return guarded_popup_result(self.selected_index, event)
-                    elif event.key == pygame.K_ESCAPE:
-                        return guarded_popup_result(None, event)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    if not input_armed:
-                        continue
-                    if popup_close_clicked(event, self.popup_rect):
-                        return guarded_popup_result(None, event)
-                    hovered = hit_index(self.row_rects(), mouse_position(event))
-                    if hovered is not None:
-                        self.selected_index = hovered
-                        if is_left_click(event):
-                            current_item = self.items[self.selected_index]
-                            name = getattr(current_item, "name", str(current_item))
-                            confirm_popup = ConfirmationPopup(
-                                self.presenter, f"Take {name}?", show_buttons=True
-                            )
-                            choice = confirm_popup.show(
-                                background_draw_func=lambda: self.draw_popup(
-                                    background, do_flip=False
-                                ),
-                                flush_events=True,
-                                require_key_release=True,
-                            )
-                            if choice:
-                                return guarded_popup_result(self.selected_index, event)
-
-            clock.tick(30)
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        self.popup_rect = pygame.Rect(
+            self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
+        )
+        self.list_rect = pygame.Rect(
+            self.popup_rect.left + 24,
+            self.popup_rect.top + 72,
+            self.popup_rect.width * 2 // 5,
+            self.popup_rect.height - 120,
+        )
+        self.details_rect = pygame.Rect(
+            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
+            self.popup_rect.top + 72,
+            self.popup_rect.width * 3 // 5 - 64,
+            self.popup_rect.height - 160,
+        )
+        self.line_height = 24
 
 
 def confirm_yes_no(presenter, message) -> bool:
@@ -1025,148 +1099,97 @@ class QuantityPopup:
             text_rect = text.get_rect(center=rect.center)
             self.screen.blit(text, text_rect)
 
-    def show(
-        self,
-        background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Show the quantity popup and return selected quantity or None if cancelled.
+    def configure(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Build a guarded numeric editor on the shared runtime."""
+        background = self._get_background_surface() if background_draw_func is None else None
 
-        Args:
-            background_draw_func: Optional function to draw the background
-
-        Returns:
-            int: Selected quantity, or None if cancelled
-        """
-        background = None
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        def finish(result):
+        def draw_background():
             if background_draw_func is not None:
                 background_draw_func()
-            elif background is not None:
+            else:
+                self.screen.fill((0, 0, 0))
                 self.screen.blit(background, (0, 0))
-            return result
 
-        input_armed = prepare_guarded_input(
+        def draw():
+            self.draw_popup(draw_background)
+
+        def layout():
+            self.metrics = self.presenter.layout_metrics
+            self._layout = self._calculate_layout()
+            self.popup_rect = self._layout["popup_rect"]
+            self.popup_width, self.popup_height = self.popup_rect.size
+            self.popup_x, self.popup_y = self.popup_rect.topleft
+
+        def adjust(delta):
+            if self.focus_control not in {"ones", "tens"}:
+                return
+            old = self.quantity
+            if self.selected_place == 0:
+                self.ones = max(0, min(9, self.ones + delta))
+            else:
+                self.tens = max(0, min(self.max_quantity // 10, self.tens + delta))
+            if self.quantity > self.max_quantity:
+                self.tens, self.ones = divmod(old, 10)
+
+        def handle(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish()
+            if event.pressed and event.command is UiCommand.CONFIRM:
+                return (
+                    state.finish(None if self.focus_control == "cancel" else self.quantity)
+                    if self.focus_control == "cancel" or self.quantity > 0
+                    else None
+                )
+            if event.pressed and event.command in (
+                UiCommand.NAVIGATE_LEFT,
+                UiCommand.NAVIGATE_RIGHT,
+            ):
+                delta = -1 if event.command is UiCommand.NAVIGATE_LEFT else 1
+                self._move_focus(delta)
+            if event.pressed and event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                adjust(1 if event.command is UiCommand.NAVIGATE_UP else -1)
+            if event.scroll:
+                adjust(1 if event.scroll > 0 else -1)
+            if event.pressed and event.command is UiCommand.DELETE:
+                self._backspace_quantity()
+            if (
+                (event.pressed or event.source == "text")
+                and len(event.text) == 1
+                and event.text in "0123456789"
+            ):
+                self._type_quantity(event.text)
+            if event.pointer is not None and event.pressed is not False:
+                if (
+                    event.pressed
+                    and event.button == 1
+                    and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
+                ):
+                    return state.finish()
+                hit = hit_index(self.digit_rects(), event.pointer)
+                if hit is not None:
+                    self._set_focus("tens" if hit == 0 else "ones")
+                for label, rect in self.button_rects().items():
+                    if rect.collidepoint(event.pointer):
+                        self._set_focus(label)
+                        if event.pressed and event.button == 1:
+                            if label == "cancel":
+                                return state.finish()
+                            return state.finish(self.quantity) if self.quantity > 0 else None
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=layout,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        while True:
-            self.draw_popup(background_draw_func)
-            pygame.display.flip()
-
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                elif event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    digit = getattr(event, "unicode", "")
-                    keypad = {
-                        pygame.K_KP0: "0",
-                        pygame.K_KP1: "1",
-                        pygame.K_KP2: "2",
-                        pygame.K_KP3: "3",
-                        pygame.K_KP4: "4",
-                        pygame.K_KP5: "5",
-                        pygame.K_KP6: "6",
-                        pygame.K_KP7: "7",
-                        pygame.K_KP8: "8",
-                        pygame.K_KP9: "9",
-                    }
-                    digit = keypad.get(event.key, digit)
-                    if len(digit) == 1 and digit in "0123456789":
-                        self._type_quantity(digit)
-                    elif event.key == pygame.K_BACKSPACE:
-                        self._backspace_quantity()
-                    elif event.key == pygame.K_DELETE:
-                        self._backspace_quantity()
-                    elif event.key == pygame.K_ESCAPE:
-                        return guarded_popup_result(finish(None), event)
-                    elif event.key == pygame.K_UP:
-                        # Increase current digit (clamp to 0-9)
-                        if self.focus_control not in {"ones", "tens"}:
-                            continue
-                        if self.selected_place == 0:  # Ones
-                            self.ones = min(9, self.ones + 1)
-                        else:  # Tens
-                            self.tens = min(self.max_quantity // 10, self.tens + 1)
-
-                        # Ensure we don't exceed max quantity
-                        if self.quantity > self.max_quantity:
-                            if self.selected_place == 0:
-                                self.ones = max(0, self.ones - 1)
-                            else:
-                                self.tens = max(0, self.tens - 1)
-
-                    elif event.key == pygame.K_DOWN:
-                        # Decrease current digit (clamp to 0-9)
-                        if self.focus_control not in {"ones", "tens"}:
-                            continue
-                        if self.selected_place == 0:  # Ones
-                            self.ones = max(0, self.ones - 1)
-                        else:  # Tens
-                            self.tens = max(0, self.tens - 1)
-
-                    elif event.key == pygame.K_LEFT:
-                        self._move_focus(-1)
-
-                    elif event.key == pygame.K_RIGHT:
-                        self._move_focus(1)
-
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        if self.focus_control == "cancel":
-                            return guarded_popup_result(finish(None), event)
-                        if self.quantity > 0:
-                            return guarded_popup_result(finish(self.quantity), event)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL):
-                    if not input_armed:
-                        continue
-                    if popup_close_clicked(event, self.popup_rect):
-                        return guarded_popup_result(finish(None), event)
-                    if event.type == pygame.MOUSEWHEEL:
-                        delta = 1 if getattr(event, "y", 0) > 0 else -1
-                        if self.selected_place == 0:
-                            self.ones = max(0, min(9, self.ones + delta))
-                        else:
-                            self.tens = max(0, min(self.max_quantity // 10, self.tens + delta))
-                        if self.quantity > self.max_quantity:
-                            if self.selected_place == 0:
-                                self.ones = max(0, self.ones - 1)
-                            else:
-                                self.tens = max(0, self.tens - 1)
-                        continue
-                    digit_hit = hit_index(self.digit_rects(), mouse_position(event))
-                    if digit_hit is not None:
-                        if is_left_click(event):
-                            self._set_focus("tens" if digit_hit == 0 else "ones")
-                        continue
-                    buttons = self.button_rects()
-                    pos = mouse_position(event)
-                    for label, rect in buttons.items():
-                        if rect.collidepoint(pos or (-1, -1)):
-                            self._set_focus(label)
-                            break
-                    if is_left_click(event):
-                        if buttons["confirm"].collidepoint(pos or (-1, -1)) and self.quantity > 0:
-                            return guarded_popup_result(finish(self.quantity), event)
-                        if buttons["cancel"].collidepoint(pos or (-1, -1)):
-                            return guarded_popup_result(finish(None), event)
-
-            self.presenter.clock.tick(30)
+    def show(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Run the editor from a caller outside the shared stack."""
+        return run_screen(self.configure(background_draw_func, flush_events, require_key_release))
 
     def _get_background_surface(self):
         return _get_safe_background_surface(self.presenter, self.screen)
@@ -1196,13 +1219,7 @@ class CodeEntryPopup:
         self.normal_font = presenter.normal_font
         self.small_font = presenter.small_font
 
-        self.popup_width = 560
-        self.popup_height = 260
-        self.popup_x = (self.width - self.popup_width) // 2
-        self.popup_y = (self.height - self.popup_height) // 2
-        self.popup_rect = pygame.Rect(
-            self.popup_x, self.popup_y, self.popup_width, self.popup_height
-        )
+        self._layout()
 
     def digit_rects(self) -> list[pygame.Rect]:
         """Return clickable code digit rectangles."""
@@ -1284,89 +1301,92 @@ class CodeEntryPopup:
             text_rect = text.get_rect(center=rect.center)
             self.screen.blit(text, text_rect)
 
-        pygame.display.flip()
+    def configure(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Build a guarded numeric editor on the shared runtime."""
+        background = self._get_background_surface() if background_draw_func is None else None
 
-    def show(
-        self,
-        background_draw_func=None,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        background = None
-        if background_draw_func is None:
-            background = self._get_background_surface()
-
-            def background_draw_func():
-                return self.screen.blit(background, (0, 0))
-
-        def finish(result):
+        def draw_background():
             if background_draw_func is not None:
                 background_draw_func()
-            elif background is not None:
+            else:
+                self.screen.fill((0, 0, 0))
                 self.screen.blit(background, (0, 0))
-            return result
 
-        input_armed = prepare_guarded_input(
+        def draw():
+            self.draw_popup(draw_background)
+
+        layout = self._layout
+
+        def adjust(delta):
+            self.digits[self.selected_digit] = max(
+                0, min(9, self.digits[self.selected_digit] + delta)
+            )
+
+        def handle(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish()
+            if event.pressed and event.command is UiCommand.CONFIRM:
+                return state.finish("".join(map(str, self.digits)))
+            if event.pressed and event.command in (
+                UiCommand.NAVIGATE_LEFT,
+                UiCommand.NAVIGATE_RIGHT,
+            ):
+                delta = -1 if event.command is UiCommand.NAVIGATE_LEFT else 1
+                self.selected_digit = max(0, min(3, self.selected_digit + delta))
+            if event.pressed and event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                adjust(1 if event.command is UiCommand.NAVIGATE_UP else -1)
+            if event.scroll:
+                adjust(1 if event.scroll > 0 else -1)
+            if event.pressed and event.command is UiCommand.DELETE:
+                self.digits[self.selected_digit] = 0
+            if (
+                (event.pressed or event.source == "text")
+                and len(event.text) == 1
+                and event.text in "0123456789"
+            ):
+                self.digits[self.selected_digit] = int(event.text)
+            if event.pointer is not None and event.pressed is not False:
+                if (
+                    event.pressed
+                    and event.button == 1
+                    and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
+                ):
+                    return state.finish()
+                hit = hit_index(self.digit_rects(), event.pointer)
+                if hit is not None:
+                    self.selected_digit = hit
+                for label, rect in self.button_rects().items():
+                    if rect.collidepoint(event.pointer):
+                        pass
+                        if event.pressed and event.button == 1:
+                            if label == "cancel":
+                                return state.finish()
+                            return state.finish("".join(map(str, self.digits)))
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=layout,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        while True:
-            self.draw_popup(background_draw_func)
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_ESCAPE:
-                        return guarded_popup_result(finish(None), event)
-                    if event.key == pygame.K_LEFT:
-                        self.selected_digit = max(0, self.selected_digit - 1)
-                    elif event.key == pygame.K_RIGHT:
-                        self.selected_digit = min(3, self.selected_digit + 1)
-                    elif event.key == pygame.K_UP:
-                        self.digits[self.selected_digit] = min(
-                            9, self.digits[self.selected_digit] + 1
-                        )
-                    elif event.key == pygame.K_DOWN:
-                        self.digits[self.selected_digit] = max(
-                            0, self.digits[self.selected_digit] - 1
-                        )
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        return guarded_popup_result(
-                            finish("".join(str(digit) for digit in self.digits)), event
-                        )
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL):
-                    if not input_armed:
-                        continue
-                    if popup_close_clicked(event, self.popup_rect):
-                        return guarded_popup_result(finish(None), event)
-                    if event.type == pygame.MOUSEWHEEL:
-                        delta = 1 if getattr(event, "y", 0) > 0 else -1
-                        self.digits[self.selected_digit] = max(
-                            0, min(9, self.digits[self.selected_digit] + delta)
-                        )
-                        continue
-                    digit_hit = hit_index(self.digit_rects(), mouse_position(event))
-                    if digit_hit is not None:
-                        self.selected_digit = digit_hit
-                        continue
-                    if is_left_click(event):
-                        buttons = self.button_rects()
-                        pos = mouse_position(event)
-                        if buttons["confirm"].collidepoint(pos or (-1, -1)):
-                            return guarded_popup_result(
-                                finish("".join(str(digit) for digit in self.digits)), event
-                            )
-                        if buttons["cancel"].collidepoint(pos or (-1, -1)):
-                            return guarded_popup_result(finish(None), event)
-            self.presenter.clock.tick(30)
+    def show(self, background_draw_func=None, flush_events=False, require_key_release=False):
+        """Run the editor from a caller outside the shared stack."""
+        return run_screen(self.configure(background_draw_func, flush_events, require_key_release))
 
     def _get_background_surface(self):
         return _get_safe_background_surface(self.presenter, self.screen)
+
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        self.popup_width = 560
+        self.popup_height = 260
+        self.popup_x = (self.width - self.popup_width) // 2
+        self.popup_y = (self.height - self.popup_height) // 2
+        self.popup_rect = pygame.Rect(
+            self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        )

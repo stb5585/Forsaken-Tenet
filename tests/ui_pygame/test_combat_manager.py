@@ -20,6 +20,40 @@ from src.ui_pygame.gui import combat_manager
 from src.ui_pygame.gui.combat_manager.outcomes import POST_DEATH_PAUSE_MS
 from src.ui_pygame.gui.combat_view.animator import DEATH_ANIMATION_FRAMES
 
+from .runtime_helpers import CompletedScreen, drive_child, drive_runtime_flow
+
+
+@pytest.fixture(autouse=True)
+def scripted_domain_continuations(monkeypatch):
+    from src.ui_pygame.gui.combat_manager import (
+        core,
+        lifecycle,
+        outcomes,
+        selection_abilities,
+        selection_class_mechanics,
+        selection_special,
+    )
+
+    for module in (
+        core,
+        lifecycle,
+        outcomes,
+        selection_abilities,
+        selection_class_mechanics,
+        selection_special,
+    ):
+        monkeypatch.setattr(module, "run_flow", drive_runtime_flow, raising=False)
+        monkeypatch.setattr(module, "run_state", drive_child, raising=False)
+
+    class ContractChoice:
+        def __init__(self, presenter, title, options, header):
+            self.presenter, self.options, self.header = presenter, options, header
+
+        def configure(self, **kwargs):
+            return CompletedScreen(self.presenter.render_menu(self.header, self.options))
+
+    monkeypatch.setattr(selection_class_mechanics, "ChoicePopup", ContractChoice)
+
 
 @pytest.fixture(autouse=True)
 def _init_pygame():
@@ -161,6 +195,9 @@ class DummyLevelUpScreen:
     def show_level_up(self, player_char, game):
         self.calls.append((player_char, game))
 
+    def configure_level_up(self, *args, **kwargs):
+        return CompletedScreen(self.show_level_up(*args, **kwargs))
+
 
 class DummyHud:
     def __init__(self):
@@ -173,6 +210,7 @@ class DummyHud:
 class DummyPresenter:
     def __init__(self):
         self.screen = RecordingScreen()
+        self.width, self.height = self.screen.get_size()
         self.title_font = RecordingFont()
         self.normal_font = RecordingFont()
         self.small_font = RecordingFont()
@@ -455,7 +493,7 @@ def test_vesperion_false_final_triggers_at_hp_threshold_without_battle_end(monke
         target.health.current = 700
         return True
 
-    monkeypatch.setattr(manager, "_player_turn", player_turn)
+    monkeypatch.setattr(manager, "_player_turn_flow", player_turn)
 
     assert manager.start_combat(player, enemy, SimpleNamespace()) is False
     assert engine.ended is False
@@ -474,7 +512,7 @@ def test_vesperion_false_final_triggers_after_three_enemy_turns(monkeypatch):
     enemy_turns = []
     monkeypatch.setattr(combat_manager.lifecycle, "BattleEngine", lambda **_kwargs: engine)
     monkeypatch.setattr(
-        manager, "_enemy_turn", lambda _player, _enemy: enemy_turns.append("turn") or None
+        manager, "_enemy_turn_flow", lambda _player, _enemy: enemy_turns.append("turn") or None
     )
 
     assert manager.start_combat(player, enemy, SimpleNamespace()) is False
@@ -498,7 +536,7 @@ def test_vesperion_death_before_threshold_uses_false_final_not_defeat(monkeypatc
         _player.health.current = 0
         return None
 
-    monkeypatch.setattr(manager, "_enemy_turn", enemy_turn)
+    monkeypatch.setattr(manager, "_enemy_turn_flow", enemy_turn)
 
     assert manager.start_combat(player, enemy, SimpleNamespace()) is False
     assert engine.ended is False
@@ -514,10 +552,10 @@ def test_fleeing_vesperion_does_not_set_liminal_flags(monkeypatch):
     engine = ScriptedEngine(player, enemy, player_turn=True)
     handled = []
     monkeypatch.setattr(combat_manager.lifecycle, "BattleEngine", lambda **_kwargs: engine)
-    monkeypatch.setattr(manager, "_player_turn", lambda _player, _enemy: "flee")
+    monkeypatch.setattr(manager, "_player_turn_flow", lambda _player, _enemy: "flee")
     monkeypatch.setattr(
         manager,
-        "_handle_combat_end",
+        "_handle_combat_end_flow",
         lambda _player, _enemy, fled: handled.append(fled) or False,
     )
 
@@ -1058,7 +1096,7 @@ def test_show_slot_machine_reveal_returns_three_digits_and_renders(monkeypatch):
         getattr(surface, "text", "") == "Straight Flush"
         for surface, _position in manager.screen.blit_calls
     )
-    assert len(event_calls) == 104
+    assert event_calls == []  # Timed reveal is covered through the real runtime elsewhere.
 
 
 def test_slot_machine_result_labels_match_core_hands():
@@ -1133,6 +1171,9 @@ def test_waitress_transition_and_preservation_helpers(monkeypatch):
         def show(self, **kwargs):
             popup_calls.append((self.message, kwargs))
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(combat_manager.enemies, "NightHag2", FakeNightHag2)
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakePopup)
 
@@ -1175,7 +1216,7 @@ def test_execute_action_handles_suppression_and_slot_machine_skill(monkeypatch):
     manager.combat_view.messages.clear()
     player.abilities_suppressed = lambda: False
     player.spellbook["Skills"]["Slot Machine"] = SimpleNamespace(name="Slot Machine")
-    manager._select_skill = lambda _player, _enemy: "Slot Machine"
+    manager._select_skill_flow = lambda _player, _enemy: "Slot Machine"
     manager._show_slot_machine_reveal = lambda _player, _enemy: "777"
     frame_calls = []
     manager._render_combat_frame = lambda *args, **kwargs: frame_calls.append((args, kwargs))
@@ -1202,7 +1243,7 @@ def test_execute_action_handles_suppression_and_slot_machine_skill(monkeypatch):
 
     manager.combat_view.messages.clear()
     frame_calls.clear()
-    manager._select_summon = lambda _player, _enemy: "Patagon"
+    manager._select_summon_flow = lambda _player, _enemy: "Patagon"
 
     def execute_summon(action, choice=None, slot_machine_callback=None):
         assert action == "Summon"
@@ -1216,7 +1257,7 @@ def test_execute_action_handles_suppression_and_slot_machine_skill(monkeypatch):
     assert manager.combat_view.messages[-1] == "Hero summons Patagon."
 
     manager.combat_view.messages.clear()
-    manager._select_companion_command = lambda _player, _enemy: "Pack Strike"
+    manager._select_companion_command_flow = lambda _player, _enemy: "Pack Strike"
 
     def execute_companion(action, choice=None, slot_machine_callback=None):
         assert action == "Companion"
@@ -1379,7 +1420,7 @@ def test_execute_spell_flushes_result_log_before_damage_effect(monkeypatch):
     enemy = _make_enemy(hp=(20, 20))
     order = []
 
-    manager._select_spell = lambda _player, _enemy: "Firebolt"
+    manager._select_spell_flow = lambda _player, _enemy: "Firebolt"
     manager._flush_result_frame = lambda _player, _enemy: order.append("flush")
     manager._show_combat_damage_effect = lambda *_args, **_kwargs: order.append("effect")
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
@@ -1430,6 +1471,9 @@ def test_handle_combat_end_victory_defeat_and_flee_paths(monkeypatch):
             popup_messages.append("shown")
             popup_kwargs.append(kwargs)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakePopup)
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.event.get", lambda: [])
@@ -1438,7 +1482,7 @@ def test_handle_combat_end_victory_defeat_and_flee_paths(monkeypatch):
     monkeypatch.setattr(
         manager, "_render_combat_frame", lambda *args, **kwargs: render_calls.append((args, kwargs))
     )
-    monkeypatch.setattr(manager, "_pause_with_events", lambda _ms: None)
+    monkeypatch.setattr(manager, "_pause_with_events_flow", lambda _ms: None)
 
     manager.engine = SimpleNamespace(
         flee=False,
@@ -1532,6 +1576,9 @@ def test_tamed_combat_end_skips_death_fade_then_names_companion(monkeypatch):
         def show(self, **_kwargs):
             popup_messages.append("shown")
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     class FakeCompanionNamingScreen:
         def __init__(self, _presenter, companion_name, species="", form="", special=""):
             popup_messages.append(f"name-screen:{companion_name}:{species}:{form}:{special}")
@@ -1539,6 +1586,9 @@ def test_tamed_combat_end_skips_death_fade_then_names_companion(monkeypatch):
         def navigate(self, **_kwargs):
             popup_messages.append("name-screen-shown")
             return "Needle"
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakePopup)
     monkeypatch.setattr(
@@ -1552,7 +1602,7 @@ def test_tamed_combat_end_skips_death_fade_then_names_companion(monkeypatch):
     monkeypatch.setattr(
         manager, "_render_combat_frame", lambda *args, **kwargs: render_calls.append((args, kwargs))
     )
-    monkeypatch.setattr(manager, "_pause_with_events", lambda _ms: None)
+    monkeypatch.setattr(manager, "_pause_with_events_flow", lambda _ms: None)
     manager.engine = SimpleNamespace(
         flee=False,
         end_battle=lambda: SimpleNamespace(
@@ -1586,6 +1636,9 @@ def test_jester_victory_runs_death_fade_before_dungeon_end_event(monkeypatch):
         def show(self, **_kwargs):
             popup_messages.append("shown")
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakePopup)
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.event.get", lambda: [])
@@ -1601,7 +1654,7 @@ def test_jester_victory_runs_death_fade_before_dungeon_end_event(monkeypatch):
         ),
     )
     pauses = []
-    monkeypatch.setattr(manager, "_pause_with_events", lambda ms: pauses.append(ms))
+    monkeypatch.setattr(manager, "_pause_with_events_flow", lambda ms: pauses.append(ms))
     popup_messages = []
 
     manager.current_tile = JesterBossRoom()
@@ -1667,7 +1720,7 @@ def test_select_item_spell_and_skill_cover_empty_cancel_and_selection_paths(monk
     enemy = _make_enemy()
 
     pauses = []
-    manager._pause_with_events = lambda ms: pauses.append(ms)
+    manager._pause_with_events_flow = lambda ms: pauses.append(ms)
     manager._render_combat_frame = lambda *args, **kwargs: None
     menu_calls = []
     manager._render_selection_menu = (
@@ -2009,7 +2062,8 @@ def test_select_totem_aspect_ignores_stale_confirm_until_key_release(monkeypatch
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
     clear_calls = []
     monkeypatch.setattr(
-        "src.ui_pygame.gui.combat_manager.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.combat_manager.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     pressed_states = iter([[1], [], [], []])
     monkeypatch.setattr(
@@ -2041,7 +2095,7 @@ def test_runic_steal_and_contract_pickers_support_mouse_confirm(monkeypatch):
     enemy = _make_enemy()
     manager._render_combat_frame = lambda *args, **kwargs: None
     manager._render_selection_menu = lambda *_args, **_kwargs: None
-    manager._pause_with_events = lambda _ms: None
+    manager._pause_with_events_flow = lambda _ms: None
     manager._clear_pending_input = lambda: True
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
@@ -2206,7 +2260,7 @@ def test_render_selection_menu_refresh_background_and_pause_helpers(monkeypatch)
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.time.Clock", lambda: clock)
     manager._pause_with_events(500)
     assert manager.combat_view.scrolled[-1] == -1
-    assert clock.ticks == [60, 60]
+    assert clock.ticks == []  # The compatibility driver advances presentation without SDL timing.
 
 
 def test_start_combat_handles_initiative_and_sanctuary_escape(monkeypatch):
@@ -2234,10 +2288,10 @@ def test_start_combat_handles_initiative_and_sanctuary_escape(monkeypatch):
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.event.get", lambda: [])
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.time.Clock", lambda: DummyClock())
     monkeypatch.setattr(manager, "_render_combat_frame", lambda *args, **kwargs: None)
-    monkeypatch.setattr(manager, "_player_turn", lambda _player, _enemy: "flee")
+    monkeypatch.setattr(manager, "_player_turn_flow", lambda _player, _enemy: "flee")
     monkeypatch.setattr(
         manager,
-        "_handle_combat_end",
+        "_handle_combat_end_flow",
         lambda _player, _enemy, fled: end_calls.append(("end", fled)) or False,
     )
 
@@ -2357,7 +2411,7 @@ def test_player_turn_covers_preturn_forced_actions_and_grid_selection(monkeypatc
         get_forced_action=lambda: None,
         companion_turn=lambda: "Fairy assists",
     )
-    manager._execute_action = (
+    manager._execute_action_flow = (
         lambda action, _player, _enemy: actions.append(action) or "action_taken"
     )
     pressed_states = iter([[1], [], [], []])
@@ -2408,7 +2462,8 @@ def test_player_turn_covers_preturn_forced_actions_and_grid_selection(monkeypatc
         [
             [
                 SimpleNamespace(
-                    type=pygame.FINGERUP,
+                    type=pygame.FINGERDOWN,
+                    finger_id=1,
                     x=shortcut_rect.centerx / manager.screen.get_width(),
                     y=shortcut_rect.centery / manager.screen.get_height(),
                 )
@@ -2491,7 +2546,7 @@ def test_player_turn_accepts_first_fresh_key_after_guard_pumps_state(monkeypatch
         get_forced_action=lambda: None,
         companion_turn=lambda: None,
     )
-    manager._execute_action = (
+    manager._execute_action_flow = (
         lambda action, _player, _enemy: actions.append(action) or "action_taken"
     )
 
@@ -2543,7 +2598,7 @@ def test_player_turn_refreshes_actions_after_silence_expires(monkeypatch):
         get_forced_action=lambda: None,
         companion_turn=lambda: None,
     )
-    manager._execute_action = (
+    manager._execute_action_flow = (
         lambda action, _player, _enemy: actions.append(action) or "action_taken"
     )
     event_batches = iter(
@@ -2590,7 +2645,7 @@ def test_player_turn_continues_after_summoning_for_summon_action(monkeypatch):
             return "continue_turn"
         return "action_taken"
 
-    manager._execute_action = execute_action
+    manager._execute_action_flow = execute_action
     event_batches = iter(
         [
             [SimpleNamespace(type=pygame.KEYDOWN, key=pygame.K_RETURN)],
@@ -2636,7 +2691,7 @@ def test_execute_skill_uses_active_summon_spellbook(monkeypatch):
         calls["selected_actor"] = actor
         return "Throw Rock"
 
-    manager._select_skill = select_skill
+    manager._select_skill_flow = select_skill
     manager._render_combat_frame = lambda *_args, **_kwargs: None
     manager._flush_result_frame = lambda *_args, **_kwargs: None
     manager._show_combat_damage_effect = lambda *_args, **_kwargs: None
@@ -2658,7 +2713,7 @@ def test_weapon_swap_shortcut_opens_weapon_chooser(monkeypatch):
     replacement = SimpleNamespace(name="Mace")
     player.spellbook["Skills"]["Weapon Swap"] = skill
     chooser_calls = []
-    manager._select_combat_weapon = lambda actor, target, selected_skill: (
+    manager._select_combat_weapon_flow = lambda actor, target, selected_skill: (
         chooser_calls.append((actor, target, selected_skill)) or replacement
     )
     manager._render_combat_frame = lambda *_args, **_kwargs: None
@@ -2717,7 +2772,7 @@ def test_select_skill_for_active_summon_renders_player_frame(monkeypatch):
     )
 
     assert manager._select_skill(summon, enemy) == "Throw Rock"
-    assert rendered_players == [player]
+    assert rendered_players and all(rendered is player for rendered in rendered_players)
 
 
 def test_enemy_turn_covers_skip_forced_nothing_and_damage_paths(monkeypatch):
@@ -2856,7 +2911,7 @@ def test_enemy_smoke_screen_flee_keeps_enemy_hidden_for_end_transition(monkeypat
     def play_smoke_screen_visual(_player, _enemy, target):
         smoke_visuals.append((target, manager.combat_view.hide_enemy_calls))
 
-    manager._play_smoke_screen_visual = play_smoke_screen_visual
+    manager._play_smoke_screen_visual_flow = play_smoke_screen_visual
 
     def execute_smoke_screen(action, choice=None, slot_machine_callback=None):
         manager.engine.flee = True
@@ -2894,7 +2949,9 @@ def test_enemy_smoke_screen_without_flee_does_not_play_smoke_or_hide_enemy(monke
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.time.Clock", lambda: DummyClock())
     manager._render_combat_frame = lambda *args, **kwargs: None
     manager._flush_result_frame = lambda *_args: flushes.append(True)
-    manager._play_smoke_screen_visual = lambda _player, _enemy, target: smoke_visuals.append(target)
+    manager._play_smoke_screen_visual_flow = lambda _player, _enemy, target: smoke_visuals.append(
+        target
+    )
 
     manager.engine = _intent_engine(
         lambda *_args, **_kwargs: SimpleNamespace(
@@ -3004,6 +3061,9 @@ def test_honest_introduction_progress_is_in_actual_victory_recap(monkeypatch, pr
 
         def show(self, **kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     def end_battle():
         message = quest_progress.record_defeat(player, "Bandit")

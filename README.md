@@ -6,7 +6,7 @@ earlier Dungeon Crawl working title.
 
 ## Current Status
 
-Current package version: **2.2.4**. See [CHANGELOG.md](CHANGELOG.md) for release
+Current package version: **2.2.5**. See [CHANGELOG.md](CHANGELOG.md) for release
 history. Current saves retain schema version 2.
 
 The current source of truth is
@@ -14,7 +14,10 @@ The current source of truth is
 roadmap pass:
 
 - Core gameplay lives under `src/core/`.
-- The supported visual frontend lives under `src/ui_pygame/`.
+- The supported visual frontend lives under `src/ui_pygame/`. Shared selectors
+  and dedicated story, town, character, dungeon, and combat states now use
+  `ScreenRuntime`; [the GUI contract](src/ui_pygame/gui/GUI_README.md) records
+  input, lifecycle, and remaining application callback boundaries.
 - Terminal development remains available through tests, simulators, reports,
   and diagnostic tools rather than a second playable frontend.
 - The [campaign checkpoint harness](docs/CAMPAIGN_CHECKPOINT_HARNESS.md) connects

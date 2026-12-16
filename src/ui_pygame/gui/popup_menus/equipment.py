@@ -2,6 +2,7 @@
 
 from src.core import items
 
+from ..shared_flow import run_action
 from .base import BasePopupMenu
 from .selections import EquipmentSelectionPopup
 
@@ -87,26 +88,19 @@ class EquipmentPopupMenu(BasePopupMenu):
             self.screen.blit(self.normal_font.render("Empty slot", True, self.GRAY), (x, y))
 
     def on_select(self, player_char, item):
+        """Compatibility entry point for callers outside the active stack."""
+        return run_action(self, self.on_select_action(player_char, item))
+
+    def on_select_action(self, player_char, item):
         slot, obj = item
-
-        # Get items from inventory that can be equipped in this slot
         equippable_items = self._get_equippable_items_for_slot(player_char, slot)
-
-        # Build options list
         options = []
-
-        # Add equippable items from inventory
         for inv_item in equippable_items:
             options.append(getattr(inv_item, "name", str(inv_item)))
-
-        # Add unequip option if something is equipped (not a placeholder)
         is_placeholder = getattr(obj, "unequip", False) if obj else False
-        if obj and not is_placeholder:
+        if obj and (not is_placeholder):
             options.append("Unequip")
-
         options.append("Cancel")
-
-        # Show selection menu
         action_popup = EquipmentSelectionPopup(
             self.presenter,
             self.parent_screen,
@@ -117,39 +111,23 @@ class EquipmentPopupMenu(BasePopupMenu):
             current_item=obj,
             player_char=player_char,
         )
-
-        # Capture current state for background
-        self.parent_screen.draw_all(player_char, do_flip=False)
-        self.draw_background(self.screen.copy())
-        self.draw_popup(player_char)
-        self.draw_list()
-        self.draw_details(player_char)
-        action_bg = self.screen.copy()
-
-        # Temporarily override draw_background for nested popup
-        original_draw_bg = action_popup.draw_background
-        action_popup.draw_background = lambda surf: self.screen.blit(action_bg, (0, 0))
-        try:
-            result = action_popup.show(player_char, flush_events=True, require_key_release=True)
-        finally:
-            action_popup.draw_background = original_draw_bg
-
+        result = yield action_popup.configure(
+            player_char,
+            flush_events=True,
+            require_key_release=True,
+            background_draw_func=lambda: self._capture_menu_surface(player_char),
+        )
         if result and result[0] == "selection":
             selected = result[1]
-
-            # Check if unequip was selected
             if selected == "Unequip":
                 self._unequip_item(player_char, slot, obj)
-            # Check if it's cancel
             elif selected == "Cancel":
-                pass  # Do nothing
+                pass
             else:
-                # Find the selected item in equippable_items
                 for inv_item in equippable_items:
                     if getattr(inv_item, "name", str(inv_item)) == selected:
                         self._equip_from_inventory(player_char, slot, inv_item)
                         break
-
         return None
 
     def _get_equippable_items_for_slot(self, player_char, slot):

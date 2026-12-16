@@ -209,3 +209,65 @@ The comprehensive readiness pass is complete when:
 - Automated fault injection verifies the
   [selected error boundaries](../COMBAT_BALANCE_DESIGN_GATES.md#combat-mechanic-failure-boundaries).
   These are reliability checks, not numeric balance adjustments or manual passes.
+
+## Load And Confirmation Runtime Follow-Up
+
+Automated headless tests cover the selector/modal stack, real-file deletion,
+cancellation, failed deletes and invalid-save notices, held input, native touch
+translation, conventional controller controls, and display replacement. These
+are manual visual/hardware checks still to record:
+
+- Load a valid current save, cancel the selector, decline deletion, confirm a
+  deletion, and dismiss an incompatible/corrupt-save notice. Repeated or held
+  Enter/click/touch/controller presses must not activate the newly exposed screen.
+- Page a long save list with keyboard, wheel, pointer paging controls, and
+  controller bumpers. Use Back/Delete/Load without keyboard input.
+- Change the native window/display size while a confirmation or information
+  dialog is open. Check text scrolling, native hitboxes, parent redraw, and one
+  presentation per frame. Confirm Escape/Back/close works during slow text.
+- On actual touch hardware, verify normalized finger coordinates, ignore the
+  second finger, and confirm that SDL's paired mouse event cannot duplicate a tap.
+- With a conventional controller, check hat navigation, buttons 0/1 for
+  confirm/back, 2 for deletion confirmation, and 4/5 for paging. Unplug/reconnect
+  while holding a button; it must require release before activation.
+- Quit while a child modal opens or closes. A queued quit must survive input
+  flushing and must never confirm deletion.
+
+Shared-family follow-up also requires these visual/hardware checks:
+
+- Inspect inventory/equipment, quest/bestiary and class/familiar menus; cancel each
+  child, decline and accept a drop, use one charged item, and return to its parent.
+  Verify cursor/scroll behavior and that each mutation occurs once.
+- Select/decline a reward and promotion, revisit a location/tavern patron, switch
+  shop tabs (including empty tabs), and browse/transfer storage rows. Check mouse,
+  finger and conventional controller navigation, including spatial patron arrows.
+- Acknowledge level-up, loot/empty-chest and created-character/detail notices;
+  check the loot reveal duration and queued quit behavior.
+- Enter quantity/code digits with keyboard/keypad, wheel and controller arrows;
+  verify limits, focus, leading zeros, cancellation and resized hitboxes.
+- Enter accented/non-Latin names using an actual SDL-supported IME. Check
+  composition, space, Backspace, the 20-code-point limit, declined companion-name
+  confirmation, portrait/sex controls, and resuming text input after a child.
+- Resize while reward, item-action, promotion, naming and illustrated notices are
+  open. Check parent redraw, native hitboxes, optional image quality and text.
+
+Analog sticks, remappable controller layouts, dedicated gameplay/workspace states,
+and full Android lifecycle/visual acceptance remain outside this slice.
+
+## Dedicated Runtime Follow-Up
+
+Automated lifecycle coverage does not close these manual acceptance items:
+
+- Interrupt story-card, dialogue, and ending fades with resize/window close;
+  review history and return without advancing or duplicating the transcript.
+- Navigate the spatial town graph by keyboard, pointer, and controller; resize
+  before selecting a location and verify hitboxes follow the displayed node.
+- Stage progression points, open children and decline discard, then apply once.
+  Drag shortcuts, resize during a drag, cancel, and reopen to check assignments.
+- Enter the dungeon, open/close the enlarged map, return from character menus,
+  and check that a static scene stays idle while flashes and HP cues still update.
+- Exercise combat action cancellation, target/focus selection, X/Y/shoulder inputs,
+  transformation/death holds, Slot Machine, tame naming, rewards and level-up.
+  Close/resize during holds and verify no duplicated action, roll, or reward.
+- Follow authored story/ending, shop, settings, and tile callback boundaries in a
+  real session; these still use synchronous application adapters.

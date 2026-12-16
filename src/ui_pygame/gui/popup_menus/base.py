@@ -1,22 +1,18 @@
 """Shared popup presentation and input behavior."""
 
+from inspect import isgenerator
 from pathlib import Path
 
 import pygame
 
 from src.paths import PYGAME_ASSETS_DIR
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.icon_manager import IconManager
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_pygame.screen_runtime import ScreenInput
 
-from ..confirmation_popup import draw_popup_close_button, popup_close_clicked
-from ..input_guards import (
-    guarded_popup_result,
-    prepare_guarded_input,
-    release_guard_allows_input,
-    update_input_armed_from_event,
-)
-from ..mouse_helpers import is_left_click, mouse_position
+from ..confirmation_popup import draw_popup_close_button, popup_close_rect
+from ..shared_flow import SharedScreen, run_screen, sync_view
 
 ITEM_ART_DIR = PYGAME_ASSETS_DIR / "item_art"
 RELIC_ART_FILES = {
@@ -61,22 +57,7 @@ class BasePopupMenu:
         self._relic_sprite_cache: dict[str, pygame.Surface] = {}
 
         # Layout
-        self.popup_rect = pygame.Rect(
-            self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
-        )
-        self.list_rect = pygame.Rect(
-            self.popup_rect.left + 24,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 2 // 5,
-            self.popup_rect.height - 120,
-        )
-        self.details_rect = pygame.Rect(
-            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 3 // 5 - 64,
-            self.popup_rect.height - 120,
-        )
-
+        self._layout()
         # Data
         self.items = []  # list of displayable items (objects or strings)
         self.selected_index = 0
@@ -616,161 +597,153 @@ class BasePopupMenu:
         """Handle selection. Subclasses should override. Return a result or None."""
         return ("selected", item)
 
+    def _sync_parent(self):
+        """Rebind supported workspace parents without imposing a layout API."""
+        parent = self.parent_screen
+        if parent is None or not hasattr(parent, "presenter") or not sync_view(parent):
+            return
+        layout = getattr(parent, "calculate_rects", None)
+        if layout is None:
+            layout = getattr(parent, "calculate_window_rects", None)
+        if callable(layout):
+            layout()
+
     def _capture_menu_surface(self, player_char):
         """Render the menu without popups and return a surface snapshot."""
-        self.parent_screen.draw_all(player_char, do_flip=False)
+        if sync_view(self):
+            self._layout()
+        self._sync_parent()
+        if self.parent_screen is not None:
+            self.parent_screen.draw_all(player_char, do_flip=False)
         background_surface = self.screen.copy()
         self.draw_background(background_surface)
         self.draw_popup(player_char)
         self.draw_list()
         self.draw_details(player_char)
-        pygame.display.flip()
         return self.screen.copy()
 
-    def show(self, player_char, flush_events: bool = False, require_key_release: bool = False):
-        # Prepare items
+    def configure(
+        self, player_char, flush_events=False, require_key_release=False, background_draw_func=None
+    ):
+        """Build a scrolling popup and compose its action children on one stack."""
         self.build_items(player_char)
-        if not self.items:
-            self.items = []
-            self.selected_index = 0
-            self.scroll_offset = 0
-        # Ensure initial selection is on a selectable item (not a header)
-        while (
-            self.items
-            and isinstance(self.items[self.selected_index], dict)
-            and self.items[self.selected_index].get("is_header")
-        ):
-            if self.selected_index < len(self.items) - 1:
-                self.selected_index += 1
-            else:
-                break
+        self.selected_index = min(self.selected_index, max(0, len(self.items) - 1))
+        if self.items and not self._is_selectable_index(self.selected_index):
+            self._move_selection(1)
+        previous_provider = [None]
+        menu_surface = [None]
+        background = [None]
 
-        running = True
-        result = None
-        clock = self.presenter.clock
-        input_armed = prepare_guarded_input(
+        def layout():
+            self._layout()
+            background[0] = None
+            self._sync_parent()
+
+        def draw():
+            if background_draw_func is not None:
+                background_draw_func()
+            elif background[0] is None:
+                if self.parent_screen is not None:
+                    self.parent_screen.draw_all(player_char, do_flip=False)
+                background[0] = self.screen.copy()
+            self.draw_background(
+                background[0] if background_draw_func is None else self.screen.copy()
+            )
+            self.draw_popup(player_char)
+            self.draw_list()
+            self.draw_details(player_char)
+            menu_surface[0] = self.screen.copy()
+
+        def enter():
+            previous_provider[0] = getattr(self.presenter, "_background_provider", None)
+            if hasattr(self.presenter, "set_background_provider"):
+                self.presenter.set_background_provider(
+                    lambda: menu_surface[0] or self.screen.copy()
+                )
+
+        def exit():
+            if hasattr(self.presenter, "set_background_provider"):
+                self.presenter.set_background_provider(previous_provider[0])
+
+        def complete(result):
+            background[0] = None
+            self.build_items(player_char)
+            self.selected_index = min(self.selected_index, max(0, len(self.items) - 1))
+            self._ensure_visible()
+            return state.finish(result) if result is not None else None
+
+        def activate():
+            if not self.items or not self._is_selectable_index(self.selected_index):
+                return None
+            result = self.on_select_action(player_char, self.items[self.selected_index])
+            return state.start_action(result, complete) if isgenerator(result) else complete(result)
+
+        def handle(event):
+            if event.pressed and event.command is UiCommand.CANCEL:
+                return state.finish()
+            if event.pressed and self.handle_command(player_char, event):
+                return None
+            if event.pointer is not None and event.pressed is not False:
+                if event.pressed and event.button == 1:
+                    if popup_close_rect(self.popup_rect).collidepoint(event.pointer):
+                        return state.finish()
+                    if self._scroll_to_pointer(event.pointer):
+                        return None
+                hit = self._hit_visible_row(event.pointer)
+                if hit is not None and self._is_selectable_index(hit):
+                    self.selected_index = hit
+                    self._ensure_visible()
+                    if event.pressed and event.button == 1:
+                        return activate()
+            if event.scroll:
+                self._scroll_view(-event.scroll)
+            if event.pressed:
+                if event.command is UiCommand.CONFIRM:
+                    return activate()
+                if event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                    self._move_selection(-1 if event.command is UiCommand.NAVIGATE_UP else 1)
+                elif event.command in (UiCommand.PAGE_PREVIOUS, UiCommand.PAGE_NEXT):
+                    self._page_selection(-1 if event.command is UiCommand.PAGE_PREVIOUS else 1)
+            return None
+
+        state = SharedScreen(
+            self,
+            draw,
+            handle,
+            layout=layout,
+            enter=enter,
+            exit=exit,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
+        return state
 
-        # Render and capture background once to prevent flicker
-        self.parent_screen.draw_all(player_char, do_flip=False)
-        background_surface = self.screen.copy()
+    def on_select_action(self, player_char, item):
+        """Return a selection result or yield child screens for a domain action."""
+        return self.on_select(player_char, item)
 
-        prev_provider = getattr(self.presenter, "_background_provider", None)
-        menu_surface_ref = [None]
-        if hasattr(self.presenter, "set_background_provider"):
-            self.presenter.set_background_provider(
-                lambda: menu_surface_ref[0] or self.screen.copy()
-            )
+    def handle_command(self, player_char, event: ScreenInput) -> bool:
+        """Consume a normalized family-specific shortcut."""
+        return False
 
-        try:
+    def show(self, player_char, flush_events=False, require_key_release=False):
+        """Run this popup from a caller outside a screen stack."""
+        return run_screen(self.configure(player_char, flush_events, require_key_release))
 
-            def activate_selected_item():
-                nonlocal running, result, background_surface
-                if not self.items or not self._is_selectable_index(self.selected_index):
-                    return
-                current_item = self.items[self.selected_index]
-                result = self.on_select(player_char, current_item)
-                if result is not None:
-                    running = False
-                else:
-                    self.parent_screen.draw_all(player_char, do_flip=False)
-                    background_surface = self.screen.copy()
-                    menu_surface_ref[0] = None
-
-            while running:
-                self.draw_background(background_surface)
-                self.draw_popup(player_char)
-                self.draw_list()
-                self.draw_details(player_char)
-                pygame.display.flip()
-                menu_surface_ref[0] = self.screen.copy()
-                input_armed = release_guard_allows_input(require_key_release, input_armed)
-
-                for event in get_events():
-                    if not running:
-                        break
-                    if event.type == pygame.QUIT:
-                        pygame.quit()
-                        import sys
-
-                        sys.exit()
-                    input_armed = update_input_armed_from_event(
-                        event, require_key_release, input_armed
-                    )
-                    if popup_close_clicked(event, self.popup_rect):
-                        if not input_armed:
-                            continue
-                        running = False
-                        result = None
-                        continue
-                    if (
-                        event.type == pygame.MOUSEBUTTONDOWN
-                        and getattr(event, "button", None) in (4, 5)
-                        and self.items
-                    ):
-                        self._scroll_view(-1 if event.button == 4 else 1)
-                        self._quick_scroll_frame = 0
-                        continue
-                    if is_left_click(event) and self._scroll_to_pointer(
-                        mouse_position(event) or (-1, -1)
-                    ):
-                        continue
-                    hovered = self._hit_visible_row(mouse_position(event))
-                    if (
-                        hovered is not None
-                        and event.type == pygame.MOUSEMOTION
-                        and self._is_selectable_index(hovered)
-                    ):
-                        self.selected_index = hovered
-                        self._ensure_visible()
-                    elif hovered is not None and is_left_click(event):
-                        if not input_armed:
-                            continue
-                        if self._is_selectable_index(hovered):
-                            self.selected_index = hovered
-                            self._ensure_visible()
-                            activate_selected_item()
-                        continue
-                    elif event.type == pygame.MOUSEWHEEL and self.items:
-                        wheel_y = getattr(event, "y", 0)
-                        if wheel_y:
-                            self._scroll_view(-wheel_y)
-                            self._quick_scroll_frame = 0
-                    if event.type == pygame.KEYUP:
-                        continue
-                    if event.type == pygame.KEYDOWN:
-                        if not input_armed:
-                            continue
-                        if self.handle_key_down(player_char, event):
-                            self.parent_screen.draw_all(player_char, do_flip=False)
-                            background_surface = self.screen.copy()
-                            menu_surface_ref[0] = None
-                            continue
-                        if event.key == pygame.K_ESCAPE:
-                            running = False
-                            result = None
-                        elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                            activate_selected_item()
-                        elif event.key == pygame.K_UP:
-                            self._move_selection(-1)
-                            self._quick_scroll_frame = 0
-                        elif event.key == pygame.K_DOWN:
-                            self._move_selection(1)
-                            self._quick_scroll_frame = 0
-                        elif event.key == pygame.K_PAGEUP:
-                            self._page_selection(-1)
-                            self._quick_scroll_frame = 0
-                        elif event.key == pygame.K_PAGEDOWN:
-                            self._page_selection(1)
-                            self._quick_scroll_frame = 0
-                if not running:
-                    result = guarded_popup_result(result, event)
-                self._handle_held_scroll()
-                clock.tick(30)
-        finally:
-            if hasattr(self.presenter, "set_background_provider"):
-                self.presenter.set_background_provider(prev_provider)
-
-        return result
+    def _layout(self):
+        """Reflow modal geometry on the active display."""
+        self.popup_rect = pygame.Rect(
+            self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
+        )
+        self.list_rect = pygame.Rect(
+            self.popup_rect.left + 24,
+            self.popup_rect.top + 72,
+            self.popup_rect.width * 2 // 5,
+            self.popup_rect.height - 120,
+        )
+        self.details_rect = pygame.Rect(
+            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
+            self.popup_rect.top + 72,
+            self.popup_rect.width * 3 // 5 - 64,
+            self.popup_rect.height - 120,
+        )

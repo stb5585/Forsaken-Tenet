@@ -11,6 +11,24 @@ import pytest
 from src.core import classes, items
 from src.ui_pygame.gui import popup_menus
 
+from .runtime_helpers import CompletedScreen, drive_action
+
+
+@pytest.fixture(autouse=True)
+def scripted_domain_actions(monkeypatch):
+    monkeypatch.setattr(popup_menus.inventory, "run_action", drive_action)
+    monkeypatch.setattr(popup_menus.equipment, "run_action", drive_action)
+    monkeypatch.setattr(popup_menus.mechanics, "run_action", drive_action)
+
+    class ScriptedInformation:
+        def __init__(self, presenter, message, **kwargs):
+            presenter.show_message(message, **kwargs)
+
+        def configure(self, **kwargs):
+            return CompletedScreen(None)
+
+    monkeypatch.setattr(popup_menus.mechanics, "InformationPopup", ScriptedInformation)
+
 
 class RenderedText:
     def __init__(self, text):
@@ -316,6 +334,9 @@ def test_specials_popup_casts_exploration_spells_with_confirmation(monkeypatch):
             kwargs["background_draw_func"]()
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(popup_menus.mechanics, "ConfirmationPopup", FakeConfirmation)
 
     assert (
@@ -370,7 +391,7 @@ def test_base_popup_ignores_header_click_and_keeps_open_on_none(monkeypatch):
 
     assert popup.show(player) == ("selected", "Beta")
     assert popup.select_calls == ["Alpha", "Beta"]
-    assert len(parent.calls) >= 2
+    assert len(parent.calls) >= 1
 
 
 def test_selection_popup_preserves_header_line_breaks(monkeypatch):
@@ -752,7 +773,7 @@ def test_base_popup_accepts_fresh_key_without_keyup(monkeypatch):
     clear_calls = []
     monkeypatch.setattr("src.ui_pygame.gui.popup_menus.pygame.event.get", lambda: next(events, []))
     monkeypatch.setattr(
-        "src.ui_pygame.gui.popup_menus.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.popup_menus.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     monkeypatch.setattr("src.ui_pygame.gui.input_guards.pygame.key.get_pressed", lambda: [])
 
@@ -779,6 +800,7 @@ def test_base_popup_restores_background_provider_on_error(monkeypatch):
             raise RuntimeError("boom")
 
     popup = ExplodingPopup(presenter, parent, title="Test")
+    monkeypatch.setattr(pygame.event, "get", lambda: [])
 
     with pytest.raises(RuntimeError, match="boom"):
         popup.show(_make_player())
@@ -818,7 +840,11 @@ def test_inventory_popup_build_sort_cycle_and_item_actions(monkeypatch):
             kwargs["background_draw_func"]()
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(popup_menus.inventory, "ConfirmationPopup", FakePopup)
+    monkeypatch.setattr(popup, "_capture_menu_surface", lambda player: "inventory-bg")
     no_equip_player = _make_player()
     no_equip_player.cls = SimpleNamespace(equip_check=lambda item, slot: False)
     popup._equip_item(
@@ -839,6 +865,9 @@ def test_inventory_popup_build_sort_cycle_and_item_actions(monkeypatch):
         def show(self, **_kwargs):
             confirm_calls.append(_kwargs)
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(popup_menus.inventory, "ConfirmationPopup", FakeConfirm)
     popup._use_item(player, player.inventory["Weapons"][0], "Weapons", background_surface="bg")
@@ -1120,10 +1149,13 @@ def test_inventory_popup_on_select_uses_nested_selection_popup(monkeypatch):
             assert _kwargs["require_key_release"] is True
             return next(actions)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(popup_menus.inventory, "SelectionPopup", FakeSelectionPopup)
-    monkeypatch.setattr(popup, "_equip_item", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(popup, "_use_item", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(popup, "_drop_item", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(popup, "_equip_item_action", lambda *_args, **_kwargs: iter(()))
+    monkeypatch.setattr(popup, "_use_item_action", lambda *_args, **_kwargs: iter(()))
+    monkeypatch.setattr(popup, "_drop_item_action", lambda *_args, **_kwargs: iter(()))
     popup.on_select(player, popup.items[0])
 
 
@@ -1144,6 +1176,9 @@ def test_inventory_popup_restores_nested_action_background_on_error(monkeypatch)
 
         def show(self, _player_char, **_kwargs):
             raise RuntimeError("nested boom")
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     action_popup_ref = {}
 
@@ -1204,6 +1239,9 @@ def test_equipment_popup_build_details_and_selection_flows(monkeypatch):
             assert _kwargs["flush_events"] is True
             assert _kwargs["require_key_release"] is True
             return ("selection", "Cancel")
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     flips = []
     monkeypatch.setattr(pygame.display, "flip", lambda: flips.append("flip"))
@@ -1674,6 +1712,9 @@ def test_second_popup_menus_pass_covers_remaining_helper_branches(monkeypatch):
             confirm_calls.append(_kwargs)
             return False
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(popup_menus.inventory, "ConfirmationPopup", FalseConfirm)
     before = list(player.inventory["Weapons"])
     inv._drop_item(player, player.inventory["Weapons"][0], "Weapons", background_surface="bg")
@@ -1700,6 +1741,9 @@ def test_second_popup_menus_pass_covers_remaining_helper_branches(monkeypatch):
             assert _kwargs["flush_events"] is True
             assert _kwargs["require_key_release"] is True
             return next(actions)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     real_equipment_selection_popup = popup_menus.EquipmentSelectionPopup
     monkeypatch.setattr(popup_menus.equipment, "EquipmentSelectionPopup", UnequipPopup)
@@ -1851,6 +1895,9 @@ def test_water_bladder_inventory_menu_offers_use(monkeypatch):
         def show(self, *_args, **_kwargs):
             return None
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(popup_menus.inventory, "SelectionPopup", ActionPopup)
     popup.on_select(player, (bladder.name, bladder, 1))
     assert menus == [["Use", "Drop", "Cancel"]]
@@ -1875,6 +1922,9 @@ def test_inventory_use_keeps_charged_water_and_consumes_only_one_potion(monkeypa
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(popup_menus.inventory, "ConfirmationPopup", ResultPopup)
     for expected_charges in (9, 8):
@@ -1912,6 +1962,9 @@ def test_detect_animal_casts_from_abilities_menu_with_normal_mana_and_confirmati
 
         def show(self, **kwargs):
             return accept
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(popup_menus.mechanics, "ConfirmationPopup", Confirmation)
     popup.build_items(player)

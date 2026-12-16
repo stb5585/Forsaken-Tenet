@@ -4,10 +4,9 @@ import pygame
 
 from src.core.classes import promotion_mechanic_details, promotion_mechanic_tab_label
 from src.core.progression import promotion_combat_bonuses
-from src.ui_pygame.screen_runtime import get_events
 
 from .confirmation_popup import ConfirmationPopup
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .shared_flow import run_screen, selection_screen
 from .town_base import TownScreenBase, wrap_text_to_pixel_width
 
 
@@ -333,7 +332,7 @@ class PromotionScreen(TownScreenBase):
         rect = text.get_rect(centerx=self.width // 2, bottom=self.height - 16)
         self.screen.blit(text, rect)
 
-    def draw_all(self):
+    def draw_all(self, do_flip=True):
         self.draw_background()
         self._draw_header()
 
@@ -345,7 +344,8 @@ class PromotionScreen(TownScreenBase):
 
         self._draw_options_panel()
         self._draw_instructions()
-        pygame.display.flip()
+        if do_flip:
+            pygame.display.flip()
 
     def draw_modal_background(self):
         """Redraw the promotion preview behind confirmation popups."""
@@ -366,43 +366,41 @@ class PromotionScreen(TownScreenBase):
         kwargs.setdefault("background_draw_func", self.draw_modal_background)
         return kwargs
 
+    def configure(self):
+        """Build a promotion preview with a same-stack confirmation."""
+
+        def draw():
+            state.sync()
+            self.draw_all(do_flip=False)
+
+        def select(index):
+            name = self.options[index]
+            if name == "Go Back":
+                return state.finish()
+
+            def action():
+                return (
+                    yield ConfirmationPopup(self.presenter, f"Promote to {name}?").configure(
+                        background_draw_func=draw, flush_events=True, require_key_release=True
+                    )
+                )
+
+            return state.start_action(action(), lambda yes: state.finish(name) if yes else None)
+
+        def layout():
+            self.container_rect = self._build_container_rect()
+
+        state = selection_screen(
+            self,
+            draw,
+            count=lambda: len(self.options),
+            index_name="current_selection",
+            rows=self.option_rects,
+            select=select,
+            layout=layout,
+        )
+        return state
+
     def navigate(self):
-        if not self.options:
-            return None
-
-        while True:
-            self.draw_all()
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
-
-                    sys.exit()
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(self.options)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(self.options)
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                        selected_name = self.options[self.current_selection]
-                        if selected_name == "Go Back":
-                            return None
-                        popup = ConfirmationPopup(self.presenter, f"Promote to {selected_name}?")
-                        if popup.show(**self._confirmation_kwargs()):
-                            return selected_name
-                    elif event.key == pygame.K_ESCAPE:
-                        return None
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    hovered = hit_index(self.option_rects(), mouse_position(event))
-                    if hovered is None:
-                        continue
-                    self.current_selection = hovered
-                    if not is_left_click(event):
-                        continue
-                    selected_name = self.options[self.current_selection]
-                    if selected_name == "Go Back":
-                        return None
-                    popup = ConfirmationPopup(self.presenter, f"Promote to {selected_name}?")
-                    if popup.show(**self._confirmation_kwargs()):
-                        return selected_name
-            self.presenter.clock.tick(30)
+        """Return an explicitly confirmed promotion choice."""
+        return run_screen(self.configure()) if self.options else None

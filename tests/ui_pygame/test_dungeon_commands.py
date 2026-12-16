@@ -13,7 +13,7 @@ class StubDungeon(DungeonExplorationMixin):
         self.calls: list[str | int] = []
         self.game = SimpleNamespace(debug_mode=True, debug_level_up=self._record_debug_level_up)
 
-    def move_forward(self) -> None:
+    def move_forward_flow(self) -> None:
         self.calls.append("forward")
 
     def turn_left(self) -> None:
@@ -25,25 +25,25 @@ class StubDungeon(DungeonExplorationMixin):
     def turn_around(self) -> None:
         self.calls.append("around")
 
-    def use_stairs_up(self) -> None:
+    def use_stairs_up_flow(self) -> None:
         self.calls.append("stairs_up")
 
-    def use_stairs_down(self) -> None:
+    def use_stairs_down_flow(self) -> None:
         self.calls.append("stairs_down")
 
-    def interact(self) -> None:
+    def interact_flow(self) -> None:
         self.calls.append("interact")
 
     def scroll_message_log(self, delta: int) -> None:
         self.calls.append(delta)
 
-    def _show_enlarged_minimap(self) -> None:
+    def _show_enlarged_minimap_flow(self) -> None:
         self.calls.append("map")
 
     def _get_character_screen(self) -> SimpleNamespace:
         return SimpleNamespace(navigate=lambda _player: "Exit Menu")
 
-    def _show_menu(self) -> None:
+    def _show_menu_flow(self) -> None:
         self.calls.append("menu")
 
     def _record_debug_level_up(self) -> None:

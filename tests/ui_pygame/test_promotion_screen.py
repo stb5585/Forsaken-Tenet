@@ -10,6 +10,8 @@ import pytest
 
 from src.ui_pygame.gui import promotion_screen
 
+from .runtime_helpers import CompletedScreen
+
 
 class DummySurface:
     def __init__(self, size=(64, 24), text=None):
@@ -707,7 +709,8 @@ def test_promotion_screen_navigation(monkeypatch):
         current_class="Warrior",
         pro_level=2,
     )
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
     class FakePopup:
         responses = [True]
@@ -719,6 +722,9 @@ def test_promotion_screen_navigation(monkeypatch):
         def show(self, **kwargs):
             FakePopup.show_kwargs.append(kwargs)
             return FakePopup.responses.pop(0)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.promotion_screen.ConfirmationPopup", FakePopup)
 
@@ -776,7 +782,8 @@ def test_promotion_screen_mouse_selects_option(monkeypatch):
         current_class="Warrior",
         pro_level=1,
     )
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
     class FakePopup:
         messages = []
@@ -786,6 +793,9 @@ def test_promotion_screen_mouse_selects_option(monkeypatch):
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr("src.ui_pygame.gui.promotion_screen.ConfirmationPopup", FakePopup)
 
@@ -832,7 +842,8 @@ def test_promotion_screen_quit_event_raises(monkeypatch):
         current_class="Warrior",
         pro_level=1,
     )
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
     quit_calls = []
     monkeypatch.setattr(
         "src.ui_pygame.gui.promotion_screen.pygame.quit", lambda: quit_calls.append(True)

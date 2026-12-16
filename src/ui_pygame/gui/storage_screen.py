@@ -1,5 +1,6 @@
 """Shop-style storage browsing without prices or purchase eligibility filters."""
 
+from .shared_flow import run_screen
 from .shop_screen import ShopScreen
 
 
@@ -24,17 +25,22 @@ class StorageScreen(ShopScreen):
         )
         self.collection = collection
 
-    def navigate(self, options, reset_cursor=False, **kwargs):
-        """Present the locker options using the shared shop layout."""
+    def configure(self, options, reset_cursor=False, **kwargs):
+        """Build a storage option selector that returns an option index."""
         self.buy_or_sell = None
         self.set_options(options, reset_cursor=reset_cursor)
-        selection = self.navigate_options(**kwargs)
-        return options.index(selection) if selection in options else None
+        state = self.configure_options(**kwargs)
+        state.result_transform = lambda value: options.index(value) if value in options else None
+        return state
 
-    def navigate_with_content(self, rows, **kwargs):
-        """Return the selected transfer-row index while showing the actual item."""
+    def navigate(self, options, reset_cursor=False, **kwargs):
+        """Present storage options through the shared runtime."""
+        return run_screen(self.configure(options, reset_cursor, **kwargs))
+
+    def configure_content(self, rows, **kwargs):
+        """Build a transfer selector that returns the original row index."""
         source = getattr(self.player_char, self.collection)
-        self.buy_or_sell = "Sell"  # Reuse quantity columns; no costs or shop filtering.
+        self.buy_or_sell = "Sell"
         self.item_list = [
             (name, source[name][0], 0, count) if name in source else ("Back", None, 0, 0)
             for name, count in rows
@@ -42,10 +48,17 @@ class StorageScreen(ShopScreen):
         self.current_item = min(self.current_item, max(0, len(self.item_list) - 1))
         self.cached_item_index = -1
         self._keep_current_item_visible()
-        selection = self.navigate_items(**kwargs)
-        if selection is None:
-            return None
-        return next(index for index, row in enumerate(rows) if row[0] == selection[0])
+        state = self.configure_items(**kwargs)
+        state.result_transform = lambda value: (
+            next(index for index, row in enumerate(rows) if row[0] == value[0])
+            if value is not None
+            else None
+        )
+        return state
+
+    def navigate_with_content(self, rows, **kwargs):
+        """Return a transfer-row index through the shared runtime."""
+        return run_screen(self.configure_content(rows, **kwargs))
 
     def draw_gold(self):
         """Show that storage transfers are free instead of a shop balance."""

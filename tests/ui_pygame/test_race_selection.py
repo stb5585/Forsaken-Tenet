@@ -147,7 +147,8 @@ def test_race_selection_options_expand_to_native_touch_targets():
 def test_race_selection_navigation_and_quit(monkeypatch):
     presenter = _make_presenter()
     screen = race_selection.RaceSelectionScreen(presenter)
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
+    monkeypatch.setattr(pygame.display, "flip", lambda: None)
 
     races = {"Elf": ElfRace, "Human": HumanRace}
 
@@ -189,7 +190,8 @@ def test_race_selection_navigation_and_quit(monkeypatch):
         "src.ui_pygame.gui.race_selection.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.race_selection.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.race_selection.pygame.event.clear",
+        lambda *args: clear_calls.append(True),
     )
     assert screen.navigate(races, flush_events=True, require_key_release=True) == "Human"
     assert clear_calls == [True]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from time import perf_counter
 from typing import Any, Protocol, TypeVar
 
 import pygame
@@ -29,6 +30,10 @@ class ScreenInput:
     text: str = ""
     pressed: bool | None = None
     button: int | None = None
+    scroll: int = 0
+    source: str = "keyboard"
+    control: int | None = None
+    modifiers: int = 0
 
 
 ScreenResult = TypeVar("ScreenResult")
@@ -161,6 +166,10 @@ def protect_modal_return(event: pygame.event.Event) -> None:
 
 
 _KEY_COMMANDS: dict[int, UiCommand] = {
+    pygame.K_LEFT: UiCommand.NAVIGATE_LEFT,
+    pygame.K_RIGHT: UiCommand.NAVIGATE_RIGHT,
+    pygame.K_DELETE: UiCommand.DELETE,
+    pygame.K_BACKSPACE: UiCommand.DELETE,
     pygame.K_UP: UiCommand.NAVIGATE_UP,
     pygame.K_w: UiCommand.NAVIGATE_UP,
     pygame.K_DOWN: UiCommand.NAVIGATE_DOWN,
@@ -169,30 +178,101 @@ _KEY_COMMANDS: dict[int, UiCommand] = {
     pygame.K_KP_ENTER: UiCommand.CONFIRM,
     pygame.K_SPACE: UiCommand.CONFIRM,
     pygame.K_ESCAPE: UiCommand.CANCEL,
+    pygame.K_HOME: UiCommand.FIRST,
+    pygame.K_END: UiCommand.LAST,
     pygame.K_PAGEUP: UiCommand.PAGE_PREVIOUS,
     pygame.K_PAGEDOWN: UiCommand.PAGE_NEXT,
 }
 
 
-def normalize_event(event: pygame.event.Event) -> ScreenInput | None:
-    """Translate a Pygame event into the screen input contract."""
-    if event.type == pygame.KEYDOWN:
+def normalize_event(
+    event: pygame.event.Event, viewport: tuple[int, int] | None = None
+) -> ScreenInput | None:
+    """Translate keyboard, mouse, native touch, and conventional joystick input.
+
+    Touch coordinates use the active render surface. SDL's emulated touch mouse
+    events are ignored to avoid activating a control twice. Joystick buttons use
+    the existing combat convention: 0 confirm, 1 cancel, 2 delete, 4/5 paging.
+    """
+    if event.type in (pygame.KEYDOWN, pygame.KEYUP):
+        if event.type == pygame.KEYDOWN and getattr(event, "repeat", False):
+            return None
         return ScreenInput(
             command=_KEY_COMMANDS.get(event.key),
-            text=getattr(event, "unicode", ""),
-            pressed=True,
+            text=getattr(event, "unicode", "")
+            or {
+                pygame.K_KP0: "0",
+                pygame.K_KP1: "1",
+                pygame.K_KP2: "2",
+                pygame.K_KP3: "3",
+                pygame.K_KP4: "4",
+                pygame.K_KP5: "5",
+                pygame.K_KP6: "6",
+                pygame.K_KP7: "7",
+                pygame.K_KP8: "8",
+                pygame.K_KP9: "9",
+            }.get(event.key, ""),
+            pressed=event.type == pygame.KEYDOWN,
+            control=event.key,
+            modifiers=getattr(event, "mod", 0),
         )
-    if event.type == pygame.KEYUP:
-        return ScreenInput(command=_KEY_COMMANDS.get(event.key), pressed=False)
     if event.type == pygame.TEXTINPUT:
-        return ScreenInput(text=event.text)
+        return ScreenInput(text=event.text, source="text")
+    if event.type == pygame.TEXTEDITING:
+        return ScreenInput(text=event.text, source="composition")
+    if event.type in (pygame.FINGERDOWN, pygame.FINGERUP, pygame.FINGERMOTION):
+        if viewport is None:
+            return None
+        width, height = viewport
+        return ScreenInput(
+            pointer=(
+                min(width - 1, max(0, int(event.x * width))),
+                min(height - 1, max(0, int(event.y * height))),
+            ),
+            pressed=None if event.type == pygame.FINGERMOTION else event.type == pygame.FINGERDOWN,
+            button=1,
+            source="touch",
+            control=event.finger_id,
+        )
+    if event.type in (pygame.JOYBUTTONDOWN, pygame.JOYBUTTONUP):
+        return ScreenInput(
+            command={
+                0: UiCommand.CONFIRM,
+                1: UiCommand.CANCEL,
+                2: UiCommand.DELETE,
+                4: UiCommand.PAGE_PREVIOUS,
+                5: UiCommand.PAGE_NEXT,
+            }.get(event.button),
+            pressed=event.type == pygame.JOYBUTTONDOWN,
+            source=f"controller:{getattr(event, 'instance_id', 0)}",
+            control=event.button,
+        )
+    if event.type == pygame.JOYHATMOTION:
+        command = {
+            (0, 1): UiCommand.NAVIGATE_UP,
+            (0, -1): UiCommand.NAVIGATE_DOWN,
+            (-1, 0): UiCommand.NAVIGATE_LEFT,
+            (1, 0): UiCommand.NAVIGATE_RIGHT,
+        }.get(event.value)
+        return ScreenInput(
+            command=command,
+            pressed=event.value != (0, 0),
+            source=f"controller:{getattr(event, 'instance_id', 0)}",
+            control=1000 + getattr(event, "hat", 0),
+        )
+    if getattr(event, "touch", False):
+        return None
+    if event.type == pygame.MOUSEWHEEL:
+        return ScreenInput(scroll=event.y, source="mouse")
     if event.type == pygame.MOUSEMOTION:
-        return ScreenInput(pointer=tuple(event.pos))
+        return ScreenInput(pointer=tuple(event.pos), source="mouse")
     if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
         return ScreenInput(
             pointer=tuple(event.pos),
             pressed=event.type == pygame.MOUSEBUTTONDOWN,
             button=event.button,
+            source="mouse",
+            control=event.button,
         )
     return None
 
@@ -218,6 +298,15 @@ def get_events(event_types: int | tuple[int, ...] | None = None) -> list[pygame.
     return _poll_pygame_events(event_types)
 
 
+class DisplayPresenter(Protocol):
+    """Display operations needed by migrated runtime screens."""
+
+    screen: pygame.Surface
+
+    def handle_display_event(self, event: pygame.event.Event) -> bool:
+        """Refresh display metrics for a native window notification."""
+
+
 class ScreenRuntime:
     """Own the Pygame event pump, frame clock, and active screen stack."""
 
@@ -228,10 +317,19 @@ class ScreenRuntime:
         *,
         frames_per_second: int = 60,
         clock: pygame.time.Clock | None = None,
+        presenter: DisplayPresenter | None = None,
     ) -> None:
         if frames_per_second <= 0:
             raise ValueError("frames_per_second must be positive")
         self.surface = surface
+        self.presenter = presenter
+        self._held_controls: set[tuple[str, int]] = set()
+        self._blocked_controls: set[tuple[str, int]] = set()
+        self._touches: set[int] = set()
+        self._primary_touch: int | None = None
+        self._text_input_active = False
+        self.quit_requested = False
+        self._controllers: dict[int, pygame.joystick.JoystickType] = {}
         self.frames_per_second = frames_per_second
         self.clock = clock or pygame.time.Clock()
         self._screens: list[Screen] = []
@@ -251,8 +349,10 @@ class ScreenRuntime:
 
     def push(self, screen: Screen) -> None:
         """Place and enter a screen above the current one."""
+        self._blocked_controls.update(self._held_controls)
         self._screens.append(screen)
         screen.enter()
+        self._sync_text_input()
 
     def replace(self, screen: Screen) -> None:
         """Exit the active screen and replace it."""
@@ -266,16 +366,61 @@ class ScreenRuntime:
             self.running = False
             return
         self._screens.pop().exit()
+        self._blocked_controls.update(self._held_controls)
         if self._screens:
             self._screens[-1].resume(result)
         else:
             self.running = False
+            self._close_controllers()
+        self._sync_text_input()
 
     def quit(self) -> None:
         """Exit every screen and stop the runtime."""
         while self._screens:
             self._screens.pop().exit()
         self.running = False
+        self._close_controllers()
+        self._sync_text_input()
+
+    def _sync_text_input(self) -> None:
+        """Enable SDL/IME editing only while the active state accepts text."""
+        active = bool(getattr(self.current, "uses_text_input", False))
+        if active != self._text_input_active:
+            if active:
+                pygame.key.start_text_input()
+            else:
+                pygame.key.stop_text_input()
+            self._text_input_active = active
+
+    def _open_controller(self, index: int) -> None:
+        """Open a connected joystick; unavailable devices leave other input usable."""
+        try:
+            device = pygame.joystick.Joystick(index)
+            device.init()
+            instance = device.get_instance_id()
+            self._controllers[instance] = device
+            # A button held while entering/reconnecting must be released first.
+            source = f"controller:{instance}"
+            held = {
+                (source, button)
+                for button in range(device.get_numbuttons())
+                if device.get_button(button)
+            }
+            held.update(
+                (source, 1000 + hat)
+                for hat in range(device.get_numhats())
+                if device.get_hat(hat) != (0, 0)
+            )
+            self._held_controls.update(held)
+            self._blocked_controls.update(held)
+        except pygame.error:
+            # Hot unplug and unavailable platform drivers are expected here.
+            return
+
+    def _close_controllers(self) -> None:
+        for device in self._controllers.values():
+            device.quit()
+        self._controllers.clear()
 
     def _apply(self, transition: ScreenTransition | None) -> None:
         if transition is None:
@@ -300,26 +445,88 @@ class ScreenRuntime:
             return False
 
         elapsed_seconds = self.clock.tick(self.frames_per_second) / 1000.0
-        for event in _poll_pygame_events():
-            if event.type == pygame.QUIT:
-                self.quit()
-                return False
-            normalized = normalize_event(event)
-            if normalized is not None and self.current is not None:
-                active = self.current
-                transition = active.handle_input(normalized)
-                self._apply(transition)
-                if not self.running:
-                    return False
-                if (
-                    transition is not None
-                    and event.type == pygame.MOUSEBUTTONDOWN
-                    and getattr(event, "button", None) == 1
+        if self.presenter is not None:
+            self.surface = self.presenter.screen
+        events = _poll_pygame_events()
+        # Window close takes precedence over any activation in the same batch,
+        # especially an irreversible confirmation that was buffered before quit.
+        if any(event.type == pygame.QUIT for event in events):
+            self.quit_requested = True
+            for screen in self._screens:
+                closing = getattr(screen, "on_window_close", None)
+                if callable(closing):
+                    closing()
+            self.quit()
+            return False
+        transitioned = False
+        for event in events:
+            if self.presenter is not None:
+                self.presenter.handle_display_event(event)
+                self.surface = self.presenter.screen
+            if event.type == pygame.JOYDEVICEADDED:
+                self._open_controller(event.device_index)
+                continue
+            if event.type == pygame.JOYDEVICEREMOVED:
+                device = self._controllers.pop(event.instance_id, None)
+                if device is not None:
+                    device.quit()
+                source = f"controller:{event.instance_id}"
+                self._held_controls = {key for key in self._held_controls if key[0] != source}
+                self._blocked_controls = {key for key in self._blocked_controls if key[0] != source}
+                continue
+            normalized = normalize_event(
+                event,
+                (
+                    self.surface.get_size()
+                    if event.type in (pygame.FINGERDOWN, pygame.FINGERUP, pygame.FINGERMOTION)
+                    else None
+                ),
+            )
+            if normalized is None:
+                continue
+            if normalized.source == "touch":
+                finger = int(normalized.control or 0)
+                if event.type == pygame.FINGERDOWN:
+                    if not self._touches:
+                        self._primary_touch = finger
+                    self._touches.add(finger)
+                primary = finger == self._primary_touch
+                if event.type == pygame.FINGERUP:
+                    self._touches.discard(finger)
+                    if primary:
+                        self._primary_touch = None
+                if not primary:
+                    continue
+                if event.type == pygame.FINGERDOWN and not _pointer_press_filter.primary_allowed(
+                    now_ms=pygame.time.get_ticks()
                 ):
-                    # Events from this batch were queued before the new screen
-                    # existed. Do not let a rapid second press click through a
-                    # pointer-initiated transition.
-                    break
+                    continue
+            if normalized.control is not None:
+                control = (normalized.source, normalized.control)
+                if normalized.pressed is False:
+                    self._held_controls.discard(control)
+                    self._blocked_controls.discard(control)
+                elif normalized.pressed:
+                    self._held_controls.add(control)
+                if control in self._blocked_controls:
+                    continue
+            # Keep system events and releases, but never dispatch a polled batch
+            # into a screen that did not exist when that batch was collected.
+            if transitioned or self.current is None:
+                continue
+            if getattr(self.current, "uses_text_input", False) and normalized.source == "keyboard":
+                if normalized.control in (pygame.K_w, pygame.K_s, pygame.K_SPACE):
+                    continue
+            transition = self.current.handle_input(normalized)
+            self._apply(transition)
+            if transition is not None:
+                transitioned = True
+                if (
+                    normalized.source in {"mouse", "touch"}
+                    and normalized.pressed
+                    and isinstance(event, pygame.event.EventType)
+                ):
+                    _pointer_press_filter.suppress_primary(now_ms=pygame.time.get_ticks())
 
         active = self.current
         if active is None:
@@ -327,11 +534,29 @@ class ScreenRuntime:
             return False
         self._apply(active.update(elapsed_seconds))
         if self.current is not None and self.running:
+            if self.presenter is not None:
+                self.surface = self.presenter.screen
             self.current.render(self.surface)
-            pygame.display.flip()
+            if getattr(self.current, "present_frame", True):
+                present_started = perf_counter()
+                pygame.display.flip()
+                presented = getattr(self.current, "on_presented", None)
+                if callable(presented):
+                    presented(perf_counter() - present_started)
         return self.running
 
     def run(self) -> None:
         """Run frames until a screen requests quit or the stack empties."""
-        while self.run_frame():
-            pass
+        try:
+            try:
+                pygame.joystick.init()
+                connected = pygame.joystick.get_count()
+            except pygame.error:
+                # A missing platform driver must not disable keyboard/pointer input.
+                connected = 0
+            for index in range(connected):
+                self._open_controller(index)
+            while self.run_frame():
+                pass
+        finally:
+            self._close_controllers()

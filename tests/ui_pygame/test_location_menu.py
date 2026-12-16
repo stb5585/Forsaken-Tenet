@@ -284,7 +284,7 @@ def test_location_menu_draws_static_and_option_portraits(monkeypatch):
 def test_location_menu_navigation_and_item_navigation(monkeypatch):
     presenter = _make_presenter()
     screen = location_menu.LocationMenuScreen(presenter, "Inn")
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
     monkeypatch.setattr(screen, "draw_background", lambda: None)
     monkeypatch.setattr(screen, "draw_top", lambda: None)
     monkeypatch.setattr(screen, "draw_options", lambda: None)
@@ -357,7 +357,7 @@ def test_location_menu_navigation_and_item_navigation(monkeypatch):
         "src.ui_pygame.gui.location_menu.pygame.event.get", lambda: next(event_batches, [])
     )
     monkeypatch.setattr(
-        "src.ui_pygame.gui.location_menu.pygame.event.clear", lambda: clear_calls.append(True)
+        "src.ui_pygame.gui.location_menu.pygame.event.clear", lambda *args: clear_calls.append(True)
     )
     assert screen.navigate(["Rest", "Leave"], flush_events=True, require_key_release=True) == 1
     assert clear_calls == [True]
@@ -486,7 +486,7 @@ def test_location_menu_navigation_and_item_navigation(monkeypatch):
 def test_location_menu_quit_event_raises(monkeypatch):
     presenter = _make_presenter()
     screen = location_menu.LocationMenuScreen(presenter, "Shop")
-    monkeypatch.setattr(screen, "draw_all", lambda: None)
+    monkeypatch.setattr(screen, "draw_all", lambda **kwargs: None)
     quit_calls = []
     monkeypatch.setattr(
         "src.ui_pygame.gui.location_menu.pygame.quit", lambda: quit_calls.append(True)

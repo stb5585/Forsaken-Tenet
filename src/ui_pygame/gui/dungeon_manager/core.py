@@ -2,10 +2,8 @@
 
 import logging
 import random
-import sys
 from math import ceil
 from pathlib import Path
-from time import perf_counter
 
 import pygame
 
@@ -13,13 +11,16 @@ from src.core import map_tiles
 from src.core.data.data_loader import get_special_events
 from src.paths import PYGAME_ASSETS_DIR
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
-from src.ui_pygame.screen_runtime import get_events
 
 from ..combat_manager.manager import GUICombatManager
 from ..dungeon_hud import DungeonHUD
 from ..dungeon_playtest_controls import DungeonPlaytestControls
 from ..dungeon_renderer import DungeonRenderer
+from ..dungeon_runtime import DungeonLoadingState, DungeonMaterializationState
+from ..information_popup import InformationPopup
 from ..loot_popup import LootPopup
+from ..runtime_state import action_result, run_flow, run_state
+from ..story_scene import StoryChoicePopup
 
 logger = logging.getLogger(__name__)
 
@@ -268,79 +269,16 @@ class DungeonCoreMixin:
         self.add_message(cry)
 
     def _animate_nimue_materialization(self):
-        """Animate Nimue's sprite materializing from the spring."""
-        nimue_path = PYGAME_ASSETS_DIR / "sprites" / "npcs" / "nimue.png"
+        return run_flow(self, self._animate_nimue_materialization_flow())
 
-        if not nimue_path.exists():
-            # Sprite not found, skip animation
-            return
-
+    def _animate_nimue_materialization_flow(self):
+        """Materialize optional NPC art while keeping the active runtime responsive."""
+        path = PYGAME_ASSETS_DIR / "sprites" / "npcs" / "nimue.png"
         try:
-            nimue_sprite = pygame.image.load(nimue_path).convert_alpha()
-        except Exception:
-            # Failed to load sprite, skip animation
+            image = pygame.image.load(path).convert_alpha()
+        except (OSError, pygame.error):
             return
-
-        # Scale sprite to reasonable size (512x512)
-        sprite_width = 512
-        sprite_height = 768
-        nimue_sprite = pygame.transform.scale(nimue_sprite, (sprite_width, sprite_height))
-
-        screen = self.presenter.screen
-        clock = pygame.time.Clock()
-
-        # Animation parameters
-        duration_ms = 2000  # 2 seconds for materialization
-        start_time = pygame.time.get_ticks()
-
-        while True:
-            now = pygame.time.get_ticks()
-            elapsed = now - start_time
-            progress = min(1.0, elapsed / duration_ms)
-
-            # Render current dungeon view as background
-            self._render()
-
-            # Draw dimming overlay
-            overlay = pygame.Surface((self.presenter.width, self.presenter.height), pygame.SRCALPHA)
-            overlay.fill((0, 0, 0, int(100 * progress)))  # Slight darkening
-            screen.blit(overlay, (0, 0))
-
-            # Calculate sprite alpha and scale (materialization effect)
-            # Start from 0 alpha and scale from smaller to full size
-            alpha = int(255 * progress)
-            scale_start = 0.5  # Start at 50% size
-            scale = scale_start + (1.0 - scale_start) * progress
-
-            # Create scaled sprite with alpha
-            scaled_sprite = pygame.transform.scale(
-                nimue_sprite, (int(sprite_width * scale), int(sprite_height * scale))
-            )
-            scaled_sprite.set_alpha(alpha)
-
-            # Center sprite on the dungeon view area (not the entire screen)
-            # Center in the responsive native-pixel dungeon viewport.
-            metrics = getattr(self.presenter, "layout_metrics", None)
-            view_fraction = metrics.dungeon_view_fraction if metrics is not None else 0.65
-            view_width = int(self.presenter.width * view_fraction)
-            sprite_rect = scaled_sprite.get_rect(
-                center=(view_width // 2, self.presenter.height // 2)
-            )
-            screen.blit(scaled_sprite, sprite_rect)
-
-            pygame.display.flip()
-
-            # Check for quit events
-            for _ in get_events(pygame.QUIT):
-                pygame.quit()
-                sys.exit()
-
-            if progress >= 1.0:
-                break
-            clock.tick(60)
-
-        # Brief pause to let animation complete
-        pygame.time.wait(500)
+        yield DungeonMaterializationState(self, image)
 
     def _dungeon_dialog_background(self):
         """Draw current dungeon frame as dialogue background."""
@@ -350,49 +288,43 @@ class DungeonCoreMixin:
         """Draw the latest cached dungeon frame for lightweight popups."""
         self.presenter.screen.blit(self._get_popup_background(), (0, 0))
 
-    def _show_dungeon_dialogue(self, message: str, title: str = "", image_path: str = ""):
-        """Show split dialogue panel with optional NPC image on the left."""
+    def _show_dungeon_dialogue(self, message, title="", image_path=""):
+        return run_flow(self, self._show_dungeon_dialogue_flow(message, title, image_path))
+
+    def _show_dungeon_dialogue_flow(self, message, title="", image_path=""):
         image_path = image_path or get_npc_art_manager().get_image_path(title)
-        self.presenter.show_message(
-            message,
-            title=title,
-            image_path=image_path,
-            split_layout=True,
-            background_draw_func=self._dungeon_dialog_background,
+        yield InformationPopup(
+            self.presenter, message, title=title, image_path=image_path
+        ).configure(background_draw_func=self._dungeon_dialog_background)
+
+    def _show_dungeon_choice(self, prompt, options, image_path=""):
+        return run_flow(self, self._show_dungeon_choice_flow(prompt, options, image_path))
+
+    def _show_dungeon_choice_flow(self, prompt, options, image_path=""):
+        return (
+            yield StoryChoicePopup(
+                self.presenter,
+                prompt,
+                options,
+                background_draw_func=self._dungeon_dialog_background,
+            ).configure()
         )
 
-    def _show_dungeon_choice(self, prompt: str, options: list[str], image_path: str = ""):
-        """Show split choice panel with optional NPC image on the left."""
-        return self.presenter.render_menu(
-            prompt,
-            options,
-            image_path=image_path,
-            split_layout=True,
-            background_draw_func=self._dungeon_dialog_background,
-            flush_events=True,
-            require_key_release=True,
-        )
+    def _show_special_event_dialogue(self, event_name, title="", image_path=""):
+        return run_flow(self, self._show_special_event_dialogue_flow(event_name, title, image_path))
 
-    def _show_special_event_dialogue(self, event_name: str, title: str = "", image_path: str = ""):
-        """Show special event text using split dialogue layout."""
-        try:
-            lines = get_special_events().get(event_name, {}).get("Text", [])
-            message = (
-                " ".join(line.strip() for line in lines if line is not None).strip()
-                if lines
-                else event_name
-            )
-        except Exception:
-            message = event_name
+    def _show_special_event_dialogue_flow(self, event_name, title="", image_path=""):
+        """Present loaded event prose as a guarded, illustrated child."""
+        lines = get_special_events().get(event_name, {}).get("Text", [])
+        message = (
+            " ".join(line.strip() for line in lines if line is not None).strip()
+            if lines
+            else event_name
+        )
         image_path = image_path or get_npc_art_manager().get_image_path(title or event_name)
-        self.presenter.show_message(
-            message,
-            title=title or event_name,
-            image_path=image_path,
-            split_layout=True,
-            background_draw_func=self._dungeon_dialog_background,
-            min_display_seconds=2.0,
-        )
+        yield InformationPopup(
+            self.presenter, message, title=title or event_name, image_path=image_path
+        ).configure(background_draw_func=self._dungeon_dialog_background, min_display_ms=2000)
 
     def _npc_image_path(self, filename: str) -> str:
         """Return the stable absolute path for an NPC portrait asset."""
@@ -422,11 +354,14 @@ class DungeonCoreMixin:
         name = str(getattr(enemy, "name", "boss")).lower().replace(" ", "_")
         return self._enemy_combat_sprite_image_path(f"{name}.png")
 
-    def _show_boss_intro_dialogue(self, boss_tile, enemy) -> None:
+    def _show_boss_intro_dialogue(self, boss_tile, enemy):
+        return run_flow(self, self._show_boss_intro_dialogue_flow(boss_tile, enemy))
+
+    def _show_boss_intro_dialogue_flow(self, boss_tile, enemy):
         """Show boss introduction text in the split NPC-style dialogue window."""
         try:
             lines = get_special_events().get(enemy.name, {}).get("Text", [])
-            message = " ".join(line.strip() for line in lines if line is not None).strip()
+            message = " ".join((line.strip() for line in lines if line is not None)).strip()
         except Exception:
             message = ""
         if not message:
@@ -435,10 +370,12 @@ class DungeonCoreMixin:
             except Exception:
                 message = f"{enemy.name} stands before you."
         if message:
-            self._show_dungeon_dialogue(
-                message,
-                title=getattr(enemy, "name", "Boss"),
-                image_path=self._enemy_dialogue_image_path(enemy),
+            yield from action_result(
+                self._show_dungeon_dialogue_flow(
+                    message,
+                    title=getattr(enemy, "name", "Boss"),
+                    image_path=self._enemy_dialogue_image_path(enemy),
+                )
             )
             if hasattr(boss_tile, "read"):
                 boss_tile.read = True
@@ -525,89 +462,20 @@ class DungeonCoreMixin:
                 return candidate
         return None
 
-    def _show_dungeon_loading_screen(
-        self, message: str, duration: float = 1.25, *, preparation=None
-    ):
-        """Show the loading screen and fit preparation steps into its existing duration."""
-        bg = self._load_dungeon_background()
-        screen = self.presenter.screen
-        width, height = screen.get_size()
-        clock = pygame.time.Clock()
+    def _show_dungeon_loading_screen(self, message, duration=1.25, *, preparation=None):
+        return run_state(DungeonLoadingState(self, message, duration, preparation))
 
-        start_ms = pygame.time.get_ticks()
-        end_ms = start_ms + int(duration * 1000)
+    def _show_dungeon_loading_screen_flow(self, message, duration=1.25, *, preparation=None):
+        yield DungeonLoadingState(self, message, duration, preparation)
 
-        while True:
-            now = pygame.time.get_ticks()
-            progress = min(1.0, (now - start_ms) / max(1, end_ms - start_ms))
+    def _show_town_entry_loading_screen(self, message: str = "Returning to town..."):
+        return run_flow(self, self._show_town_entry_loading_screen_flow(message))
 
-            # Draw background + dim overlay
-            if bg:
-                bg_rect = bg.get_rect(center=(width // 2, height // 2))
-                screen.blit(bg, bg_rect)
-            else:
-                screen.fill((0, 0, 0))
-
-            overlay = pygame.Surface((width, height), pygame.SRCALPHA)
-            overlay.fill((0, 0, 0, 170))
-            screen.blit(overlay, (0, 0))
-
-            # Title text
-            text = self.presenter.title_font.render(message, True, (255, 255, 255))
-            text_rect = text.get_rect(center=(width // 2, height // 2 - 40))
-            screen.blit(text, text_rect)
-
-            # Progress bar
-            bar_width = width // 2
-            bar_height = 24
-            bar_x = (width - bar_width) // 2
-            bar_y = height // 2 + 10
-
-            border_rect = pygame.Rect(bar_x, bar_y, bar_width, bar_height)
-            fill_rect = pygame.Rect(
-                bar_x + 3, bar_y + 3, int((bar_width - 6) * progress), bar_height - 6
-            )
-
-            pygame.draw.rect(screen, (220, 220, 220), border_rect, 2)
-            pygame.draw.rect(screen, (218, 165, 32), fill_rect)
-
-            # Percent text
-            percent_text = self.presenter.small_font.render(
-                f"{int(progress * 100)}%", True, (255, 255, 255)
-            )
-            percent_rect = percent_text.get_rect(center=(width // 2, bar_y + bar_height + 16))
-            screen.blit(percent_text, percent_rect)
-
-            pygame.display.flip()
-
-            # Keep window responsive
-            for event in get_events(pygame.QUIT):
-                pygame.quit()
-                sys.exit()
-
-            if progress >= 1.0:
-                break
-
-            if preparation is not None:
-                deadline = perf_counter() + min(0.012, max(0, end_ms - now) / 1000)
-                while perf_counter() < deadline and pygame.time.get_ticks() < end_ms:
-                    try:
-                        next(preparation)
-                    except StopIteration:
-                        preparation = None
-                        break
-                    except (OSError, pygame.error) as exc:
-                        logger.warning("Dungeon entry prewarm stopped: %s", exc)
-                        preparation = None
-                        break
-
-            clock.tick(60)
-
-    def _show_town_entry_loading_screen(self, message: str = "Returning to town...") -> None:
+    def _show_town_entry_loading_screen_flow(self, message: str = "Returning to town..."):
         """Display the shared transition screen before control returns to town."""
         try:
             self._detach_dungeon_background_provider()
-            self._show_dungeon_loading_screen(message)
+            yield from action_result(self._show_dungeon_loading_screen_flow(message))
             self._cached_view = None
             self.view_dirty = False
             self.ui_dirty = False

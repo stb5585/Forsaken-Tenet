@@ -5,17 +5,18 @@ Load Game screen for Pygame GUI - matches the shop layout with character details
 import pygame
 
 from src.core.save_system import SaveManager
+from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.portrait_manager import PortraitManager
-from src.ui_pygame.screen_runtime import get_events
+from src.ui_pygame.screen_runtime import ScreenInput, ScreenRuntime, ScreenTransition
 
 from .confirmation_popup import ConfirmationPopup
 from .input_guards import (
-    prepare_guarded_input,
+    prepare_runtime_input,
     release_guard_allows_input,
-    update_input_armed_from_event,
+    runtime_input_armed,
 )
 from .menu_layout import menu_unit, touch_target_height
-from .mouse_helpers import hit_index, is_left_click, mouse_position
+from .mouse_helpers import hit_index
 
 
 class LoadGameScreen:
@@ -57,6 +58,9 @@ class LoadGameScreen:
 
         # Calculate window positions (left for character info, right for file list)
         self.calculate_window_rects()
+        self._pending_delete = None
+        self._next_transition = None
+        self.selected_file = None
 
     def calculate_window_rects(self):
         """Calculate the rectangles for each UI section."""
@@ -217,7 +221,7 @@ class LoadGameScreen:
         hint = self.small_font.render("DEL/BACKSPACE: Delete selected save", True, self.GRAY)
         hint_rect = hint.get_rect(
             centerx=self.file_list_rect.centerx,
-            bottom=self.file_list_rect.bottom - 12,
+            bottom=self.file_list_rect.bottom - 64,
         )
         self.screen.blit(hint, hint_rect)
 
@@ -257,7 +261,7 @@ class LoadGameScreen:
         """Return the number of save rows rendered in the current panel."""
         row_height = touch_target_height(self.presenter)
         header_height = row_height + menu_unit(self.presenter, 20)
-        footer_height = menu_unit(self.presenter, 48)
+        footer_height = max(96, menu_unit(self.presenter, 96))
         return max(1, (self.file_list_rect.height - header_height - footer_height) // row_height)
 
     def max_scroll_offset(self) -> int:
@@ -284,12 +288,16 @@ class LoadGameScreen:
         self.scroll_offset = max(0, min(self.scroll_offset, self.max_scroll_offset()))
 
     def scroll_file_list(self, delta: int) -> None:
-        """Scroll the visible save list without changing the selection."""
+        """Scroll the save list and keep selection inside the resulting visible page."""
         if not self.save_data:
             self.scroll_offset = 0
             self.current_selection = 0
             return
         self.scroll_offset = max(0, min(self.scroll_offset + int(delta), self.max_scroll_offset()))
+        self.current_selection = min(
+            self.scroll_offset + self.max_visible_saves() - 1,
+            max(self.scroll_offset, self.current_selection),
+        )
 
     def save_row_rects(self) -> list[pygame.Rect]:
         """Return clickable rectangles for visible save rows."""
@@ -307,18 +315,19 @@ class LoadGameScreen:
                     self.file_list_rect.left + 5,
                     y - 2,
                     self.file_list_rect.width - 10,
-                    line_height - menu_unit(self.presenter, 4),
+                    max(48, line_height - menu_unit(self.presenter, 4)),
                 )
             )
         return rects
 
     def draw_all(self):
         """Draw all UI elements."""
+        self._sync_display()
         self.screen.fill(self.BLACK)
         self.draw_header()
         self.draw_char_info()
         self.draw_file_list()
-        pygame.display.flip()
+        self.draw_controls()
 
     def load_save_files(self, save_files):
         """
@@ -472,161 +481,185 @@ class LoadGameScreen:
                     }
                 )
 
-    def show_unloadable_save_notice(self, save_file) -> None:
-        """Warn that the selected save cannot be loaded without leaving this screen."""
-        save_data = next(
-            (entry for entry in self.save_data if entry.get("file") == save_file),
-            {},
+    def control_rects(self):
+        """Return persistent back, delete, load, and paging touch targets."""
+        left = self.file_list_rect.left + 8
+        width = (self.file_list_rect.width - 32) // 3
+        controls = {
+            command: pygame.Rect(left + index * (width + 8), self.height - 56, width, 48)
+            for index, command in enumerate((UiCommand.CANCEL, UiCommand.DELETE, UiCommand.CONFIRM))
+        }
+        controls[UiCommand.PAGE_PREVIOUS] = pygame.Rect(
+            self.width - 112, self.header_rect.bottom + 4, 48, 48
         )
-        reason = save_data.get(
-            "status_message",
-            f"{save_file} cannot be loaded.\n\nUse DEL/BACKSPACE to delete it.",
+        controls[UiCommand.PAGE_NEXT] = pygame.Rect(
+            self.width - 56, self.header_rect.bottom + 4, 48, 48
         )
-        notice = ConfirmationPopup(
-            self.presenter,
-            reason,
-            show_buttons=False,
-        )
-        self.draw_all()
-        notice_background = self.screen.copy()
-        notice.show(
-            background_draw_func=lambda: self.screen.blit(notice_background, (0, 0)),
-            flush_events=True,
-            require_key_release=True,
-        )
+        return controls
 
-    def delete_selected_save(self) -> bool:
-        """Delete the currently selected save file after confirmation."""
-        if not self.save_data or self.current_selection >= len(self.save_data):
-            return False
+    def draw_controls(self):
+        """Keep cancellation and destructive-action confirmation accessible by pointer."""
+        labels = {
+            UiCommand.CANCEL: "Back",
+            UiCommand.DELETE: "Delete",
+            UiCommand.CONFIRM: "Load",
+            UiCommand.PAGE_PREVIOUS: "<",
+            UiCommand.PAGE_NEXT: ">",
+        }
+        for command, rect in self.control_rects().items():
+            pygame.draw.rect(self.screen, self.BORDER_COLOR, rect, 1)
+            label = self.small_font.render(labels[command], True, self.WHITE)
+            self.screen.blit(label, label.get_rect(center=rect.center))
 
-        save_file = self.save_data[self.current_selection]["file"]
-        popup = ConfirmationPopup(
-            self.presenter,
-            f"Delete {save_file}? This cannot be undone.",
-        )
-        self.draw_all()
-        popup_background = self.screen.copy()
-        if not popup.show(
-            background_draw_func=lambda: self.screen.blit(popup_background, (0, 0)),
-            flush_events=True,
-            require_key_release=True,
-        ):
-            return False
-
-        if not SaveManager.delete_save(save_file):
-            notice = ConfirmationPopup(
-                self.presenter,
-                f"Could not delete {save_file}.",
-                show_buttons=False,
-            )
-            self.draw_all()
-            notice_background = self.screen.copy()
-            notice.show(
-                background_draw_func=lambda: self.screen.blit(notice_background, (0, 0)),
-                flush_events=True,
-                require_key_release=True,
-            )
-            return False
-
-        del self.save_data[self.current_selection]
-        if save_file in self.save_files:
-            self.save_files.remove(save_file)
-        if self.current_selection >= len(self.save_data):
-            self.current_selection = max(0, len(self.save_data) - 1)
+    def _sync_display(self):
+        self.screen = self.presenter.screen
+        self.width, self.height = self.presenter.width, self.presenter.height
+        self.title_font = self.presenter.title_font
+        self.large_font = getattr(self.presenter, "large_font", self.presenter.normal_font)
+        self.normal_font, self.small_font = self.presenter.normal_font, self.presenter.small_font
+        self.calculate_window_rects()
         self.ensure_selection_visible()
-        return True
 
-    def navigate(
-        self,
-        save_files,
-        flush_events: bool = False,
-        require_key_release: bool = False,
-    ):
-        """
-        Navigate the load game screen and return selected save file path.
-
-        Args:
-            save_files: List of save file paths
-
-        Returns:
-            str: Path to selected save file, or None if cancelled
-        """
+    def configure(self, save_files, *, flush_events=False, require_key_release=False):
+        """Prepare the load selector for a standalone runtime or an existing stack."""
         self.load_save_files(save_files)
+        self._flush_events = flush_events
+        self._require_key_release = require_key_release
+        self._pending_delete = None
+        self._next_transition = None
+        self.selected_file = None
+        return self
 
+    def enter(self):
+        """Guard the input that opened the selector."""
+        self._sync_display()
+        self._input_armed = prepare_runtime_input(
+            flush_events=self._flush_events,
+            require_key_release=self._require_key_release,
+        )
+
+    def _notice(self, message):
+        return ScreenTransition.push(
+            ConfirmationPopup(
+                self.presenter,
+                message,
+                show_buttons=False,
+            ).configure(
+                background_draw_func=self.draw_all, flush_events=True, require_key_release=True
+            )
+        )
+
+    def handle_input(self, event: ScreenInput):
+        """Navigate saves and push child modals without starting nested event loops."""
+        self._sync_display()
+        self._input_armed = runtime_input_armed(
+            event,
+            require_key_release=self._require_key_release,
+            input_armed=self._input_armed,
+        )
+        if not self._input_armed:
+            return None
+        command = event.command if event.pressed else None
+        if event.scroll:
+            self.scroll_file_list(-event.scroll)
+            return None
+        if event.pointer is not None:
+            hovered = hit_index(self.save_row_rects(), event.pointer)
+            if hovered is not None and event.pressed is not False:
+                self.current_selection = self.scroll_offset + hovered
+                if event.pressed and event.button == 1:
+                    command = UiCommand.CONFIRM
+            if event.pressed and event.button == 1:
+                for control, rect in self.control_rects().items():
+                    if rect.collidepoint(event.pointer):
+                        command = control
+                        break
+        if command is UiCommand.CANCEL:
+            return ScreenTransition.pop(None)
         if not self.save_data:
             return None
+        if command is UiCommand.NAVIGATE_UP:
+            self.current_selection = (self.current_selection - 1) % len(self.save_data)
+        elif command is UiCommand.NAVIGATE_DOWN:
+            self.current_selection = (self.current_selection + 1) % len(self.save_data)
+        elif command is UiCommand.PAGE_PREVIOUS:
+            self.current_selection = max(0, self.current_selection - self.max_visible_saves())
+        elif command is UiCommand.PAGE_NEXT:
+            self.current_selection = min(
+                len(self.save_data) - 1, self.current_selection + self.max_visible_saves()
+            )
+        elif command is UiCommand.CONFIRM:
+            selected = self.save_data[self.current_selection]
+            if selected.get("loadable", True):
+                self.selected_file = selected["file"]
+                return ScreenTransition.pop(self.selected_file)
+            return self._notice(
+                selected.get(
+                    "status_message",
+                    f"{selected['file']} cannot be loaded.\n\nUse DEL/BACKSPACE to delete it.",
+                )
+            )
+        elif command is UiCommand.DELETE:
+            self._pending_delete = self.save_data[self.current_selection]["file"]
+            return ScreenTransition.push(
+                ConfirmationPopup(
+                    self.presenter,
+                    f"Delete {self._pending_delete}? This cannot be undone.",
+                ).configure(
+                    background_draw_func=self.draw_all, flush_events=True, require_key_release=True
+                )
+            )
+        self.ensure_selection_visible()
+        return None
 
-        input_armed = prepare_guarded_input(
-            flush_events=flush_events,
-            require_key_release=require_key_release,
+    def update(self, elapsed_seconds):
+        """Finish deferred modal work and arm after held input is released."""
+        self._input_armed = release_guard_allows_input(
+            self._require_key_release,
+            self._input_armed,
         )
+        if self._next_transition is not None:
+            transition, self._next_transition = self._next_transition, None
+            return transition
+        if not self.save_data:
+            return ScreenTransition.pop(None)
+        return None
 
-        while True:
-            self.draw_all()
+    def render(self, surface):
+        """Draw at the current display size; the runtime presents the frame."""
+        self._sync_display()
+        self.screen = surface
+        self.draw_all()
 
-            input_armed = release_guard_allows_input(require_key_release, input_armed)
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    import sys
+    def resume(self, result=None):
+        """Apply a confirmed deletion once, or preserve the selection on cancellation."""
+        save_file, self._pending_delete = self._pending_delete, None
+        if save_file is not None and result is True:
+            if SaveManager.delete_save(save_file):
+                self.save_data = [entry for entry in self.save_data if entry["file"] != save_file]
+                self.save_files = [name for name in self.save_files if name != save_file]
+            else:
+                self._next_transition = self._notice(f"Could not delete {save_file}.")
+        self._require_key_release = True
+        self._input_armed = prepare_runtime_input(require_key_release=True)
+        self._sync_display()
 
-                    sys.exit()
-                input_armed = update_input_armed_from_event(event, require_key_release, input_armed)
-                if event.type == pygame.KEYDOWN:
-                    if not input_armed:
-                        continue
-                    if event.key == pygame.K_UP:
-                        self.current_selection = (self.current_selection - 1) % len(self.save_data)
-                    elif event.key == pygame.K_DOWN:
-                        self.current_selection = (self.current_selection + 1) % len(self.save_data)
-                    elif event.key == pygame.K_PAGEUP:
-                        self.current_selection = max(
-                            0, self.current_selection - self.max_visible_saves()
-                        )
-                    elif event.key == pygame.K_PAGEDOWN:
-                        self.current_selection = min(
-                            len(self.save_data) - 1,
-                            self.current_selection + self.max_visible_saves(),
-                        )
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
-                        selected_save = self.save_data[self.current_selection]
-                        if selected_save.get("loadable", True):
-                            return selected_save["file"]
-                        self.show_unloadable_save_notice(selected_save["file"])
-                        input_armed = prepare_guarded_input(
-                            flush_events=True,
-                            require_key_release=True,
-                        )
-                    elif event.key in (pygame.K_DELETE, pygame.K_BACKSPACE):
-                        self.delete_selected_save()
-                        if not self.save_data:
-                            return None
-                        input_armed = prepare_guarded_input(
-                            flush_events=True,
-                            require_key_release=True,
-                        )
-                    elif event.key == pygame.K_ESCAPE:
-                        return None
-                    self.ensure_selection_visible()
-                elif event.type == pygame.MOUSEWHEEL:
-                    self.scroll_file_list(-event.y)
-                elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-                    hovered = hit_index(self.save_row_rects(), mouse_position(event))
-                    if hovered is None:
-                        continue
-                    self.current_selection = self.scroll_offset + hovered
-                    if not is_left_click(event):
-                        continue
-                    if not input_armed:
-                        continue
-                    selected_save = self.save_data[self.current_selection]
-                    if selected_save.get("loadable", True):
-                        return selected_save["file"]
-                    self.show_unloadable_save_notice(selected_save["file"])
-                    input_armed = prepare_guarded_input(
-                        flush_events=True,
-                        require_key_release=True,
-                    )
+    def exit(self):
+        """Release selector-local modal state."""
+        self._pending_delete = None
 
-            self.presenter.clock.tick(30)
+    def navigate(self, save_files, flush_events=False, require_key_release=False):
+        """Run a standalone runtime for legacy callers and return a save or cancellation."""
+        self.configure(
+            save_files, flush_events=flush_events, require_key_release=require_key_release
+        )
+        if not self.save_data:
+            return None
+        runtime = ScreenRuntime(
+            self.presenter.screen, self, frames_per_second=30, presenter=self.presenter
+        )
+        runtime.run()
+        if runtime.quit_requested:
+            pygame.quit()
+            raise SystemExit
+        return self.selected_file
