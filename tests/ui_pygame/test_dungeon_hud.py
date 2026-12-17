@@ -1046,3 +1046,27 @@ def test_combat_focus_shows_conjured_helper_health_and_duration_without_xp(monke
     assert any("Allied Giant Centipede" in label for label in labels)
     assert "50 steps remaining" in labels
     assert not any("XP" in label or label.startswith("MP:") for label in labels)
+
+
+def test_additional_helper_remains_visible_with_combat_resource_rows(monkeypatch):
+    bundle = _make_hud(monkeypatch)
+    player = _make_player()
+    first = {"name": "Wolf", "health": 30, "max_health": 30, "steps_remaining": 40}
+    second = {"name": "Goblin", "health": 7, "max_health": 20, "steps_remaining": 30}
+    player.transient_companion = first
+    player.additional_transient_companions = [second]
+    active = SimpleNamespace(conjuration_state=first)
+    monkeypatch.setattr(bundle.hud, "_render_active_summon_focus", lambda _a, _p, y: y)
+    resource = SimpleNamespace(priority=1, label="Mana", state_text="Full", ready=True)
+    bundle.hud._render_combat_features(
+        player,
+        None,
+        100,
+        feature_height=250,
+        active_summon=active,
+        combat_resources=(resource,),
+    )
+    assert "Goblin:" in bundle.small_font.render_calls
+    assert any("7/20" in text and "30 steps" in text for text in bundle.small_font.render_calls)
+    assert "Mana:" in bundle.small_font.render_calls
+    assert "Wolf:" not in bundle.small_font.render_calls

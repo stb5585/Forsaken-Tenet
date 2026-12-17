@@ -185,6 +185,7 @@ from .mage import (
     MiracleShackles,
     Multiplicity,
     Paralyzer,
+    PluralConjuration,
     Polymorph,
     PrismaticCataclysm,
     Refreshment,
@@ -1036,7 +1037,7 @@ skill_dict = {
         "25": [ManaSlice2, ArcaneRiposte, EchoingBlade],
         "30": [QuickRecharge, TruePiercingStrike, TripleStrike],
     },
-    "Conjurer": {},
+    "Conjurer": {"25": [PluralConjuration]},
     "Thaumaturgist": {
         "1": [
             HealSummon,

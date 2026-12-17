@@ -741,6 +741,84 @@ def electrified_retaliation(attacker: Any, defender: Any, damage: int) -> str:
     return f"{defender.name}'s Electrified ward jolts {attacker.name} for {jolt} damage.\n"
 
 
+def transient_companions(character: Any) -> list[dict[str, Any]]:
+    """Return all persisted helpers in oldest-first replacement order."""
+    primary = getattr(character, "transient_companion", None)
+    extras = getattr(character, "additional_transient_companions", ()) or ()
+    return ([primary] if isinstance(primary, dict) else []) + [
+        state for state in extras if isinstance(state, dict)
+    ]
+
+
+def _store_transient_companions(character: Any, states: list[dict[str, Any]]) -> None:
+    character.transient_companion = states[0] if states else None
+    character.additional_transient_companions = states[1:]
+
+
+def remove_transient_companion(character: Any, state: dict[str, Any]) -> None:
+    """Remove exactly one helper without dropping its other active companions."""
+    _store_transient_companions(
+        character, [item for item in transient_companions(character) if item is not state]
+    )
+
+
+def transient_companion_capacity(character: Any) -> int:
+    """Return the learned helper limit; permanent Xenids retain their own slot."""
+    skills = getattr(character, "spellbook", {}).get("Skills", {}).values()
+    return (
+        2
+        if any(getattr(skill, "ability_id", None) == "plural_conjuration" for skill in skills)
+        else 1
+    )
+
+
+def _transient_is_active(state: dict[str, Any]) -> bool:
+    remaining = state.get("turns_remaining", state.get("steps_remaining", 1))
+    return int(state.get("health", 1)) > 0 and int(remaining) > 0
+
+
+def conjuration_unavailable_reason(character: Any, ability: Any, *, engine: Any = None) -> str:
+    """Reject a duplicate active helper before a cast can spend resources."""
+    if not getattr(ability, "conjuration_helper", False):
+        return ""
+    if any(
+        state.get("source") == ability.name and _transient_is_active(state)
+        for state in transient_companions(character)
+    ):
+        return f"{ability.name} is already active."
+    category = getattr(ability, "category", None)
+    if category and getattr(getattr(character, "cls", None), "name", "") == "Thaumaturgist":
+        if engine is not None and getattr(engine, "summon_active", False):
+            from .. import companions
+
+            chosen = companions.chosen_xenid(character, category)
+            if chosen and engine.summon is character.summons.get(chosen):
+                return f"{ability.name} is already active."
+    return ""
+
+
+def conjuration_description(character: Any, ability: Any) -> str:
+    """Describe the current capacity and the helper a new cast would replace."""
+    if not getattr(ability, "conjuration_helper", False):
+        return ""
+    reason = conjuration_unavailable_reason(character, ability)
+    if reason:
+        return reason
+    if (
+        getattr(ability, "category", None)
+        and getattr(getattr(character, "cls", None), "name", "") == "Thaumaturgist"
+    ):
+        return "One permanent Xenid can be called at a time; calling another replaces it."
+    active = [state for state in transient_companions(character) if _transient_is_active(state)]
+    capacity = transient_companion_capacity(character)
+    detail = f"Conjured helpers: {len(active)}/{capacity}."
+    if len(active) >= capacity:
+        detail += f" Casting this replaces {active[0]['name']}, your oldest active conjure."
+    else:
+        detail += " A different conjure replaces the oldest helper when capacity is full."
+    return detail
+
+
 def set_transient_companion(
     character: Any,
     *,
@@ -751,7 +829,7 @@ def set_transient_companion(
     health: int | None = None,
     turns: int | None = None,
 ) -> dict[str, Any]:
-    """Replace the single transient companion and start its step duration."""
+    """Add a helper, replacing the oldest only when learned capacity is full."""
     level = max(1, int(getattr(getattr(character, "level", None), "level", 1)))
     binding = has_talent(character, "mage.binding-circle")
     base_damage = damage if damage is not None else max(2, level + character.stats.intel // 2)
@@ -772,7 +850,11 @@ def set_transient_companion(
     if turns is not None:
         state.pop("steps_remaining")
         state["turns_remaining"] = max(1, int(turns))
-    character.transient_companion = state
+    states = [item for item in transient_companions(character) if _transient_is_active(item)]
+    capacity = transient_companion_capacity(character)
+    _store_transient_companions(
+        character, [*states[-(capacity - 1) :], state] if capacity > 1 else [state]
+    )
     return state
 
 
@@ -819,7 +901,7 @@ def conjure_standard_companion(
     source: str,
     rng: Any = random,
 ) -> dict[str, Any] | None:
-    """Replace the transient companion with a location-aware ordinary enemy."""
+    """Create a location-aware ordinary helper within the learned capacity."""
     enemy = local_enemy_for_calling(character, category, rng=rng)
     if enemy is None:
         return None
@@ -855,13 +937,12 @@ def torchlight_encounter_multiplier(character: Any) -> float:
 def tick_exploration(character: Any, steps: int) -> None:
     """Advance Mage transient summons, Torchlight, and conjuration cooldowns."""
     step_count = max(0, int(steps or 0))
-    companion = getattr(character, "transient_companion", None)
-    if isinstance(companion, dict) and "turns_remaining" not in companion:
-        companion["steps_remaining"] = max(
-            0, int(companion.get("steps_remaining", 0) or 0) - step_count
-        )
+    for companion in transient_companions(character):
+        if "turns_remaining" in companion:
+            continue
+        companion["steps_remaining"] = max(0, int(companion.get("steps_remaining", 0)) - step_count)
         if companion["steps_remaining"] <= 0:
-            character.transient_companion = None
+            remove_transient_companion(character, companion)
     cooldown = max(0, int(getattr(character, "conjure_potion_cooldown", 0) or 0))
     character.conjure_potion_cooldown = max(0, cooldown - step_count)
     elixir_cooldown = max(
@@ -883,14 +964,17 @@ def transient_companion_action(
     rng: Any = random,
     can_act: bool = True,
     actor: Any = None,
+    companion: dict[str, Any] | None = None,
 ) -> str:
     """Resolve the companion's independent random follow-up action."""
-    companion = getattr(character, "transient_companion", None)
+    companion = (
+        companion if companion is not None else getattr(character, "transient_companion", None)
+    )
     living = [enemy for enemy in enemies if getattr(enemy, "is_alive", lambda: False)()]
     if not isinstance(companion, dict) or not living:
         return ""
     if int(companion.get("health", 1)) <= 0:
-        character.transient_companion = None
+        remove_transient_companion(character, companion)
         return ""
     message = ""
     if can_act:
@@ -915,7 +999,7 @@ def transient_companion_action(
     if "turns_remaining" in companion:
         companion["turns_remaining"] = max(0, int(companion["turns_remaining"]) - 1)
         if companion["turns_remaining"] == 0:
-            character.transient_companion = None
+            remove_transient_companion(character, companion)
             message += f"Allied {companion['name']} fades away.\n"
     return message
 

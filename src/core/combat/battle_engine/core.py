@@ -7,7 +7,15 @@ from typing import TYPE_CHECKING
 
 from src.core.randomness import gameplay_random as random
 
-from ...classes import ability_mechanics, astromancer, bard, footpad, paladin, promotion_kits
+from ...classes import (
+    ability_mechanics,
+    astromancer,
+    bard,
+    footpad,
+    mage_mechanics,
+    paladin,
+    promotion_kits,
+)
 from ...contracts import TimelineEntry
 from ...enemies.identity import remember_defeat_identity
 from ...events.event_bus import (
@@ -27,7 +35,7 @@ from ..actor_cycle import (
 from ..battle_logger import BattleLogger
 from ..encounter import CombatEncounter
 from .actions import BattleActionMixin
-from .allies import CONJURED_ALLY_ID, ConjuredAllyMixin
+from .allies import ConjuredAllyMixin
 from .models import ActionResult, ForcedAction
 from .outcomes import BattleOutcomeMixin
 from .turns import BattleTurnMixin
@@ -260,8 +268,12 @@ class BattleEngine(ConjuredAllyMixin, BattleTurnMixin, BattleActionMixin, Battle
         return None
 
     def _actor_id_for(self, character: Character | None) -> str | None:
-        if character is not None and character is getattr(self, "_conjuration_actor", None):
-            return CONJURED_ALLY_ID
+        if character is not None:
+            state = getattr(character, "conjuration_state", None)
+            if state is not None and any(
+                state is helper for helper in mage_mechanics.transient_companions(self.player)
+            ):
+                return state["combatant_id"]
         if character is self.player or character is self.summon:
             return PLAYER_ACTOR_ID
         member = self._member_for_character(character)

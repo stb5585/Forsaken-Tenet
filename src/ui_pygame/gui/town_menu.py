@@ -44,13 +44,6 @@ class TownMenuScreen(TownScreenBase):
         "Warp Point": (
             "Two field scientists watch the brass-ringed platform, hands never far from the lever bank."
         ),
-        "Character Menu": (
-            "Review equipment, inventory, quests, and key items before stepping back into danger."
-        ),
-        "Statistics": (
-            "Review the record of your run: travel, combat, survival, and personal bests."
-        ),
-        "Settings": ("Adjust fullscreen and native render resolution."),
         "Quit to Main Menu": ("Step away from Silvana and return to the main menu."),
     }
 
@@ -127,7 +120,7 @@ class TownMenuScreen(TownScreenBase):
         self.draw_location_detail(options)
 
         # Instructions at bottom
-        instructions = ["UP/DOWN: Navigate", "ENTER: Select", "ESC: Quit"]
+        instructions = ["UP/DOWN: Navigate", "ENTER: Select", "C: Character Menu", "ESC: Menu"]
         if getattr(self.presenter, "debug_mode", False):
             instructions.append("L: Debug Level Up")
         instructions_y = self.height - 120
@@ -187,7 +180,9 @@ class TownMenuScreen(TownScreenBase):
                         now + _TOWN_MENU_POINTER_COOLDOWN_MS
                     )
             if event.pressed and event.command is UiCommand.CANCEL:
-                return state.finish(len(options) - 1 if options else None)
+                return state.finish("menu")
+            if event.pressed and (event.control == pygame.K_c or event.text.lower() == "c"):
+                return state.finish("character")
             if (
                 event.pressed
                 and (event.control == pygame.K_l or event.text == "l")

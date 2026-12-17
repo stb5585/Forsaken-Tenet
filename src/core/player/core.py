@@ -103,6 +103,7 @@ class Player(
         self.kill_dict = {}
         self.last_defeated_enemy = None
         self.transient_companion = None
+        self.additional_transient_companions = []
         self.conjure_potion_cooldown = 0
         self.conjure_elixir_cooldown = 0
         self.torchlight_steps = 0

@@ -1286,6 +1286,19 @@ class SnakeSkin(Misc):
         )
 
 
+class ChestLock(Misc):
+    """A recovered chest mechanism collected for Mara's Loose Ends contract."""
+
+    def __init__(self):
+        super().__init__(
+            name="Chest Lock",
+            description="A worn lock recovered from an opened locked dungeon chest. Mara can trace its maker and route.",
+            value=0,
+            rarity=0,
+            subtyp="Quest",
+        )
+
+
 class ScrapMetal(Misc):
 
     def __init__(self):

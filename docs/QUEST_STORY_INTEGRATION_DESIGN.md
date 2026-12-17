@@ -395,7 +395,7 @@ remain available regardless of later changes.
 | An Honest Introduction | Blacksmith opened (level 5), with Mara only approachable when the Guild opens at level 10. |
 | Cry Havoc! | Barghest unlocking means plus the opening-story requirements above. |
 | Rookie Mistake | First-floor outer encounter paths. |
-| Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather, feather, and ordinary-key sources; feathers and keys already occur near town. |
+| Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
 | Payback, Something to Cry About | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
 | I'm Molting!, Metalingus | Snake-skin/scrap-metal encounter regions, including stronger first-floor paths. |
 | The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
@@ -566,3 +566,26 @@ all use that rule. Already accepted quests remain accessible; already available
 independent offers remain available. Older saves without turn-in timing do not
 receive an invented delay. The Holy Relics is no longer automatically accepted
 when reporting the first relic: return to the Sergeant after the gap to accept.
+
+## Loose Ends: Recovered Chest Locks
+
+Mara asks for five Chest Locks recovered from five opened locked dungeon chests,
+not ordinary keys available from her shop. The quest becomes available after the
+first lock establishes the `material:chest_lock` source milestone. Any supported
+unlocking method works: ordinary Key, Lockpick with a kit, or Master Key. Unlocking
+without opening, unlocked chests, doors, failed mimic encounters, and repeat visits
+to a claimed chest provide no lock. Rewards remain 1,800 gold and 600 experience.
+
+The zero-value quest material is routed to special inventory and consumed on
+turn-in; ordinary keys remain untouched. The core locked-chest tile owns recovery.
+Its optional `lock_recovered` flag is persisted in version-2 tile state. An older
+save with an opened locked chest and no flag can recover its discarded lock once
+on revisiting, keeping the revised objective attainable without resetting chests.
+
+Unturned old Loose Ends records, including those marked complete with shop keys,
+refresh to the lock objective and recompute progress from held locks. Turned-in
+history is preserved. Turn-in revalidates completion after refreshing contracts,
+preventing stale completion from awarding a migrated quest early.
+
+Regression coverage: `tests/core/test_chest_locks.py`, quest-access and quest-manager
+suites, and real locked-chest interaction tests for all three unlocking methods.

@@ -3155,14 +3155,16 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
         debug_mode=True, running=True, save_game=lambda: manager.messages.append("saved")
     )
     manager.running = True
-    manager._popup_menu_flow = lambda title, options, **_kwargs: 4
+    manager._popup_menu_flow = lambda title, options, **_kwargs: options.index(
+        "Quit Game (No Save)"
+    )
     manager._show_menu()
     assert manager.running is False
     assert manager.player_char.quit is True
 
     manager.running = True
     manager.player_char.quit = False
-    manager._popup_menu_flow = lambda title, options, **_kwargs: 2
+    manager._popup_menu_flow = lambda title, options, **_kwargs: options.index("Save Game")
 
     confirm_kwargs = []
 
@@ -3239,7 +3241,7 @@ def test_remaining_menu_and_popup_branches_push_dungeon_manager_over_target(monk
 
     monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FalseConfirm)
     manager.game.debug_mode = True
-    manager._popup_menu_flow = lambda title, options, **_kwargs: 2
+    manager._popup_menu_flow = lambda title, options, **_kwargs: options.index("Save Game")
     manager._show_menu()
     assert notices == ["This menu is not yet implemented in the dungeon."]
     assert false_confirm_kwargs[-1]["flush_events"] is True
@@ -3280,8 +3282,16 @@ def test_last_dungeon_manager_branches_cover_quit_paths_and_render_bookkeeping(m
     manager.character_screen = SimpleNamespace(
         configure=lambda _player: CompletedScreen(next(char_choices))
     )
-    manager._popup_menu_flow = lambda title, options, **_kwargs: 1
-    manager._show_menu()
+
+    class Notice:
+        def __init__(self, presenter, message, **kwargs):
+            self.presenter, self.message = presenter, message
+
+        def configure(self, **kwargs):
+            return CompletedScreen(self.presenter.show_message(self.message))
+
+    monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", Notice)
+    manager._handle_keypress(pygame.K_c)
     assert notices[-1] == "This menu is not yet implemented in the dungeon."
 
     manager.renderer = SimpleNamespace(
@@ -3404,3 +3414,34 @@ def test_encumbrance_adds_step_cooldown_without_delaying_turns(monkeypatch):
     player.encumbered = False
     assert manager.move_forward() is True
     assert player.location_y == 2
+
+
+@pytest.mark.parametrize("unlock", ["key", "lockpick", "master"])
+def test_real_locked_chest_recovers_one_lock_through_each_unlock_method(monkeypatch, unlock):
+    from src.core import abilities, map_tiles
+    from tests.test_framework import TestGameState
+
+    manager, _presenter, _fake_player, _game = _make_manager(monkeypatch)
+    player = TestGameState.create_player(class_name="Mage", level=14)
+    manager.player_char = player
+    player.location_z = 1
+    if unlock == "key":
+        player.modify_inventory(items.Key())
+    elif unlock == "lockpick":
+        player.spellbook["Skills"]["Lockpick"] = abilities.Lockpick()
+        player.modify_inventory(items.LockpickKit())
+    else:
+        player.modify_inventory(items.MasterKey(), rare=True)
+    manager.loot_popup = SimpleNamespace(
+        configure_unlock=lambda *args, **kwargs: CompletedScreen(True),
+        configure_loot=lambda *args, **kwargs: CompletedScreen(None),
+    )
+    manager._refresh_cached_frame = lambda: None
+    manager._mark_view_dirty = lambda: None
+    chest = map_tiles.LockedChestRoom(1, 1, 1)
+    chest.mimic_outcome = False
+    manager._interact_chest(chest, "LockedChestRoom")
+    assert chest.open and chest.lock_recovered
+    assert len(player.special_inventory["Chest Lock"]) == 1
+    manager._interact_chest(chest, "LockedChestRoom")
+    assert len(player.special_inventory["Chest Lock"]) == 1

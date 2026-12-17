@@ -1,5 +1,7 @@
 """Contract coverage for the foundational combat interface projection."""
 
+import subprocess
+import sys
 from types import SimpleNamespace
 
 from src.core.abilities.utility import Rally
@@ -70,8 +72,8 @@ def test_all_actions_keep_unavailable_learned_actions_visible_with_reason():
     assert "requires" in entries[0].display_label
     assert "MP; you have" in entries[0].display_label
     assert entries[1].enabled is True
-    assert entries[0].icon_key == "spell_arcane"
-    assert entries[1].icon_key == "skill_offense"
+    assert entries[0].icon_key == "ability:firebolt"
+    assert entries[1].icon_key == "ability:shield_bash"
 
 
 def test_rally_has_a_stable_reference_and_can_be_assigned_to_a_shortcut():
@@ -195,3 +197,13 @@ def test_shortcut_name_omits_mp_cost_without_hiding_catalog_cost():
     assert action.shortcut_name == "Firebolt"
     assert action.display_name == "Spell: Firebolt (3 MP)"
     assert "3 MP" in action.availability.reason
+
+
+def test_character_can_import_before_ability_presentations():
+    """Standalone tools can initialize Character without an ability import cycle."""
+    subprocess.run(
+        [sys.executable, "-c", "from src.core.character import Character"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )

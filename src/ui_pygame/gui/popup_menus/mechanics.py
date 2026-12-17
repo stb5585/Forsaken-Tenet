@@ -185,6 +185,19 @@ class SimpleListPopupMenu(BasePopupMenu):
                     require_key_release=True,
                 )
                 return None
+            available = getattr(value, "is_available", None)
+            if callable(available) and not available(player_char):
+                notice = ConfirmationPopup(
+                    self.presenter,
+                    getattr(value, "unavailable_reason", "This spell is unavailable."),
+                    show_buttons=False,
+                )
+                yield notice.configure(
+                    background_draw_func=lambda: self._capture_menu_surface(player_char),
+                    flush_events=True,
+                    require_key_release=True,
+                )
+                return None
             confirm = ConfirmationPopup(self.presenter, f"Cast {value.name}?", show_buttons=True)
             if not (
                 yield confirm.configure(

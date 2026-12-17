@@ -166,7 +166,7 @@ def test_complete_ability_taxonomy_has_no_legacy_allowlist():
 
     assert allowlist == frozenset()
     assert report.valid is True
-    assert len(report.definitions) == 197
+    assert len(report.definitions) == 198
     assert report.legacy_ability_ids == ()
     assert {definition.ability_id for definition in report.definitions} == {
         path.stem for path in ABILITY_DIRECTORY.glob("*.yaml")
@@ -181,7 +181,7 @@ def test_complete_taxonomy_matches_reviewed_inventory_and_semantic_exceptions():
         "martial": 56,
         "innate": 34,
         "natural": 30,
-        "arcane": 29,
+        "arcane": 30,
         "divine": 27,
         "extraplanar": 11,
         "spiritual": 6,
@@ -189,7 +189,7 @@ def test_complete_taxonomy_matches_reviewed_inventory_and_semantic_exceptions():
     }
     assert Counter(definition.taxonomy.activation.value for definition in definitions) == {
         "active": 192,
-        "passive": 3,
+        "passive": 4,
         "reaction": 2,
     }
     assert Counter(definition.taxonomy.primary_intent.value for definition in definitions) == {
@@ -200,7 +200,7 @@ def test_complete_taxonomy_matches_reviewed_inventory_and_semantic_exceptions():
         "utility": 9,
         "mobility": 7,
         "information": 2,
-        "summoning": 1,
+        "summoning": 2,
     }
     assert by_id["arcane_blast"].taxonomy.primary_intent is PrimaryIntent.DAMAGE
     assert by_id["great_gospel"].taxonomy.primary_intent is PrimaryIntent.RESTORATION

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from ...classes import (
     lycan,
+    mage_mechanics,
     nature_totems,
     paladin,
     promotion_kits,
@@ -401,9 +402,9 @@ class TurnLifecycleMixin:
         if self._completed_outcome is not None:
             return self._completed_outcome
         self._settle_conjured_ally()
-        helper = getattr(self.player, "transient_companion", None)
-        if isinstance(helper, dict) and "turns_remaining" in helper:
-            self.player.transient_companion = None
+        for helper in mage_mechanics.transient_companions(self.player):
+            if "turns_remaining" in helper:
+                mage_mechanics.remove_transient_companion(self.player, helper)
         self.player.floating_crystal = None
         self.player.barrier_wall_hp = 0
         if len(self.encounter.members) > 1:

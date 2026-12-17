@@ -267,6 +267,7 @@ def test_every_authored_quest_can_be_offered_with_story_access_and_open_services
     giver, name, definition
 ):
     player = _player()
+    player.modify_inventory(items.ChestLock(), rare=True)
     if giver in {"Griswold", "Mara Vale", "Jeweler", "Seraphine Voss"}:
         player.level.level = 10
     player.location_z = 6
@@ -335,6 +336,9 @@ def test_initial_collection_sources_need_no_unrelated_descent():
     assert quest_progress.can_offer_authored_quest(player, "Put A Feather In It")
     assert not quest_progress.can_offer_authored_quest(player, "Loose Ends")
     player.level.level = 10
+    player.modify_inventory(items.Key(), num=5)
+    assert not quest_progress.can_offer_authored_quest(player, "Loose Ends")
+    player.modify_inventory(items.ChestLock(), rare=True)
     assert quest_progress.can_offer_authored_quest(player, "Loose Ends")
 
 

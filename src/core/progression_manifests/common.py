@@ -36,8 +36,8 @@ TREE_SIZE_OVERRIDES = {
     "Demonologist": (24, 24),
     # Five authored Shadowcaster disciplines, including four familiar masteries.
     "Shadowcaster": (21, 21),
-    # Four authored Conjurer disciplines plus the terminal promotion.
-    "Conjurer": (21, 21),
+    # Four authored Conjurer disciplines, including optional Plural Conjuration.
+    "Conjurer": (22, 22),
     # Seven Calling groups, seven choices, seven ultimates, utility, and Miracles.
     "Thaumaturgist": (29, 29),
     # Eight independent discipline-gated weapon arts sit beside the two

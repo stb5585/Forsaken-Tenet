@@ -245,6 +245,9 @@ class PlayerDataSerializer:
             "kill_dict": player.kill_dict,
             "last_defeated_enemy": getattr(player, "last_defeated_enemy", None),
             "transient_companion": getattr(player, "transient_companion", None),
+            "additional_transient_companions": getattr(
+                player, "additional_transient_companions", []
+            ),
             "conjure_potion_cooldown": int(getattr(player, "conjure_potion_cooldown", 0) or 0),
             "conjure_elixir_cooldown": int(getattr(player, "conjure_elixir_cooldown", 0) or 0),
             "torchlight_steps": int(getattr(player, "torchlight_steps", 0) or 0),
@@ -518,6 +521,9 @@ class PlayerDataSerializer:
         player.kill_dict = data.get("kill_dict", {})
         player.last_defeated_enemy = data.get("last_defeated_enemy")
         player.transient_companion = data.get("transient_companion")
+        player.additional_transient_companions = list(
+            data.get("additional_transient_companions", []) or []
+        )
         player.conjure_potion_cooldown = max(0, int(data.get("conjure_potion_cooldown", 0) or 0))
         player.conjure_elixir_cooldown = max(0, int(data.get("conjure_elixir_cooldown", 0) or 0))
         player.torchlight_steps = max(0, int(data.get("torchlight_steps", 0) or 0))

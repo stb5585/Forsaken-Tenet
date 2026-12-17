@@ -6,7 +6,6 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from ..abilities.presentation import ability_icon_key
 from ..contracts import (
     ActionAvailability,
     ActionAvailabilityCode,
@@ -156,6 +155,14 @@ def _ability_availability(
             return ActionAvailability(
                 ActionAvailabilityCode.WRONG_EQUIPMENT, f"{name} requires a usable weapon."
             )
+    # Class modules depend on the item/ability facade during startup.
+    from ..classes import mage_mechanics
+
+    conjuration_reason = mage_mechanics.conjuration_unavailable_reason(
+        player, ability, engine=engine
+    )
+    if conjuration_reason:
+        return ActionAvailability(ActionAvailabilityCode.CLASS_RESTRICTED, conjuration_reason)
     is_available = getattr(ability, "is_available", None)
     if callable(is_available):
         try:
@@ -195,6 +202,10 @@ def learned_action_presentations(
     engine: Any | None = None,
 ) -> tuple[CombatActionPresentation, ...]:
     """List every learned active combat action, including unavailable entries."""
+    # Character imports combat contracts before the ability package is initialized.
+    from ..abilities.descriptions import composed_description
+    from ..abilities.presentation import ability_icon_key
+
     entries: list[CombatActionPresentation] = []
     for engine_action, name, ability in _active_abilities(player):
         reference = action_reference_for_ability(ability)
@@ -218,7 +229,7 @@ def learned_action_presentations(
                     engine_action=engine_action,
                     choice=name,
                 ),
-                description=str(getattr(ability, "description", "") or ""),
+                description=composed_description(player, ability),
                 reference=reference,
                 icon_key=ability_icon_key(book, ability),
             )

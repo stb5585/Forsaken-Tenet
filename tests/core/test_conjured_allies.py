@@ -236,3 +236,195 @@ def test_real_enemy_attack_can_resolve_against_helper():
     assert result.committed
     assert result.combat_results.results[0].target is helper
     assert player.health.current == before_hp
+
+
+def learn_plural(player):
+    ability = abilities.PluralConjuration()
+    player.spellbook["Skills"][ability.name] = ability
+
+
+def test_duplicate_conjure_is_disabled_and_rejected_without_cost_or_opportunity():
+    from src.core.combat.action_interface import learned_action_presentations
+
+    player, enemy, engine = make_engine()
+    spell = abilities.ConjureBlade()
+    player.spellbook["Spells"][spell.name] = spell
+    engine.attacker, engine.defender = player, enemy
+    assert engine.execute_intent(engine.prepare_intent("Cast Spell", spell.name)).committed
+    before = player.mana.current
+    state = player.transient_companion
+    assert not spell.is_available(player)
+    entry = next(
+        item
+        for item in learned_action_presentations(player, engine=engine)
+        if item.choice == spell.name
+    )
+    assert not entry.enabled and "already active" in entry.availability.reason
+    engine._turn_action_committed = False
+    repeated = engine.execute_intent(engine.prepare_intent("Cast Spell", spell.name))
+    assert not repeated.committed and "already active" in repeated.message
+    assert not engine._turn_action_committed
+    assert player.mana.current == before and player.transient_companion is state
+    assert "already active" in spell.cast(player)
+    assert player.mana.current == before
+
+
+@pytest.mark.parametrize(
+    "factory",
+    [
+        abilities.ConjureAnimal,
+        abilities.ConjureHumanoid,
+        abilities.ConjureMonster,
+        abilities.ConjureSpirit,
+        abilities.ConjureFiend,
+        abilities.ConjureCelestial,
+        abilities.ConjureDragon,
+        abilities.EnlivenDead,
+    ],
+)
+def test_each_helper_spell_rejects_direct_duplicate_without_mana_cost(factory):
+    player, enemy, engine = make_engine()
+    spell = factory()
+    mage_mechanics.set_transient_companion(
+        player, name="Existing", kind="animal", source=spell.name
+    )
+    before = player.mana.current
+    assert not spell.is_available(player)
+    result = (
+        spell.cast_out(player) if callable(getattr(spell, "cast_out", None)) else spell.cast(player)
+    )
+    assert "already active" in result and player.mana.current == before
+
+
+def test_plural_helpers_act_age_take_damage_and_expire_independently():
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    blade = mage_mechanics.set_transient_companion(
+        player, name="Blade", kind="blade", source="Conjure Blade", turns=1
+    )
+    wolf = mage_mechanics.set_transient_companion(
+        player, name="Wolf", kind="animal", source="Conjure Animal"
+    )
+    helpers = engine.active_transient_companions()
+    assert len(helpers) == 2 and len(engine.allied_targets()) == 3
+    assert len({engine._actor_id_for(helper) for helper in helpers}) == 2
+    helpers[1].health.current = 7
+    engine._settle_conjured_ally()
+    assert wolf["health"] == 7 and blade["health"] > 7
+    before = enemy.health.current
+    message = engine._conjured_ally_turn()
+    assert message.count("acts independently") == 2 and enemy.health.current < before
+    assert mage_mechanics.transient_companions(player) == [wolf]
+    assert wolf["health"] == 7 and "fades away" in message
+    mage_mechanics.tick_exploration(player, 49)
+    assert wolf["steps_remaining"] == 1
+    mage_mechanics.tick_exploration(player, 1)
+    assert not mage_mechanics.transient_companions(player)
+
+
+def test_at_capacity_only_oldest_helper_is_replaced_and_description_names_it():
+    from src.core.abilities.descriptions import composed_description
+
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    first = mage_mechanics.set_transient_companion(
+        player, name="Blade", kind="blade", source="Conjure Blade", turns=4
+    )
+    second = mage_mechanics.set_transient_companion(
+        player, name="Wolf", kind="animal", source="Conjure Animal"
+    )
+    engine.active_transient_companions()
+    description = composed_description(player, abilities.ConjureHumanoid())
+    assert "2/2" in description and "replaces Blade" in description
+    third = mage_mechanics.set_transient_companion(
+        player, name="Goblin", kind="humanoid", source="Conjure Humanoid"
+    )
+    assert mage_mechanics.transient_companions(player) == [second, third]
+    assert all(
+        helper.conjuration_state is not first for helper in engine.active_transient_companions()
+    )
+    assert third["combatant_id"] != first["combatant_id"]
+
+
+def test_plural_save_reload_retains_both_helpers_and_separate_health_and_ids():
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    for name in ("Blade", "Wolf"):
+        mage_mechanics.set_transient_companion(
+            player, name=name, kind="animal", source=f"Conjure {name}"
+        )
+    helpers = engine.active_transient_companions()
+    helpers[0].health.current = 3
+    helpers[1].health.current = 9
+    engine._settle_conjured_ally()
+    ids = [engine._actor_id_for(helper) for helper in helpers]
+    restored = PlayerDataSerializer.deserialize(
+        PlayerDataSerializer.serialize(player), skip_tiles=True
+    )
+    restored_engine = BattleEngine(restored, enemies.Goblin(), CombatTile())
+    restored_helpers = restored_engine.active_transient_companions()
+    assert [helper.health.current for helper in restored_helpers] == [3, 9]
+    assert [restored_engine._actor_id_for(helper) for helper in restored_helpers] == ids
+    assert mage_mechanics.transient_companion_capacity(restored) == 2
+
+
+def test_multiple_helpers_are_individually_targetable_by_enemy_intents():
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    for name in ("Wolf", "Goblin"):
+        mage_mechanics.set_transient_companion(
+            player, name=name, kind="animal", source=name, health=40
+        )
+    helpers = engine.active_transient_companions()
+    enemy_turn(engine, enemy)
+    for index, helper in enumerate(helpers):
+        other_hp = helpers[1 - index].health.current
+        before = helper.health.current
+        engine._turn_action_committed = True
+        result = engine.execute_intent(
+            ActionIntent("Attack", target_ids=(engine._actor_id_for(helper),))
+        )
+        assert result.committed and helper.name in result.message
+        assert helper.health.current <= before
+        assert helpers[1 - index].health.current == other_hp
+
+
+def test_battle_cleanup_removes_only_turn_limited_helpers():
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    mage_mechanics.set_transient_companion(
+        player, name="Blade", kind="blade", source="Conjure Blade", turns=4
+    )
+    wolf = mage_mechanics.set_transient_companion(
+        player, name="Wolf", kind="animal", source="Conjure Animal"
+    )
+    enemy.health.current = 0
+    engine.end_battle()
+    assert mage_mechanics.transient_companions(player) == [wolf]
+
+
+def test_area_cast_includes_both_helpers_and_defeat_removes_only_one():
+    player, enemy, engine = make_engine()
+    learn_plural(player)
+    for name in ("Wolf", "Goblin"):
+        mage_mechanics.set_transient_companion(
+            player, name=name, kind="animal", source=name, health=500
+        )
+    helpers = engine.active_transient_companions()
+    spell = abilities.Fireball()
+    spell.target_scope = TargetScope.ALL_ENEMIES
+    enemy.spellbook["Spells"][spell.name] = spell
+    enemy.mana.max = enemy.mana.current = 500
+    enemy_turn(engine, enemy)
+    result = engine.execute_intent(engine.prepare_intent("Cast Spell", spell.name))
+    assert result.committed
+    assert set(result.combat_results.target_ids) == {
+        "player",
+        *(engine._actor_id_for(helper) for helper in helpers),
+    }
+    assert len(result.combat_results.results) == 3
+    assert enemy.mana.current == 500 - spell.cost
+    helpers[0].health.current = 0
+    assert "destroyed" in engine._settle_conjured_ally()
+    assert engine.active_transient_companions() == [helpers[1]]
+    assert player.transient_companion is helpers[1].conjuration_state

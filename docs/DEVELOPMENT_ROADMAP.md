@@ -1,6 +1,6 @@
 # The Forsaken Tenet Development Roadmap
 
-*Updated: December 15, 2026*
+*Updated: December 17, 2026*
 
 This roadmap contains the current priority, completed baseline summaries needed
 for sequencing, ordered candidates, and deferred decision gates. Detailed
@@ -9,8 +9,9 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.5**; save schema remains **2**. Shared and dedicated
-UI runtime changes are recorded in [`CHANGELOG.md`](../CHANGELOG.md#225---2026-12-15).
+Package baseline: **2.2.6**; save schema remains **2**. Shared and dedicated
+UI runtime and manual-playtest fixes are recorded in
+[`CHANGELOG.md`](../CHANGELOG.md#226---2026-12-17).
 Campaign checkpoint
 coverage is recorded in [`CHANGELOG.md`](../CHANGELOG.md#224---2026-12-15).
 Selected combat failure boundaries and the dungeon rendering follow-up are recorded in

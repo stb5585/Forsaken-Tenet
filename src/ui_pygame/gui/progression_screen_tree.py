@@ -6,6 +6,7 @@ import math
 
 import pygame
 
+from src.core.abilities.presentation import ability_icon_key
 from src.core.progression import (
     ABILITY_TREES,
     TREE_NODES,
@@ -486,7 +487,16 @@ class ProgressionTreeMixin:
             if icon_manager is None:
                 icon_manager = get_ability_icon_manager()
                 self.icon_manager = icon_manager
-            icon = icon_manager.get_icon(status.node.icon_key).copy()
+            icon_key = status.node.icon_key
+            if status.node.kind == NodeKind.ABILITY:
+                keys = getattr(self, "_ability_artwork_keys", None)
+                if keys is None:
+                    keys = self._ability_artwork_keys = {}
+                if status.node.id not in keys:
+                    ability = status.node.payload["ability_class"]()
+                    keys[status.node.id] = ability_icon_key("", ability)
+                icon_key = keys[status.node.id]
+            icon = icon_manager.get_icon(icon_key).copy()
             if status.state == NodeState.BLOCKED:
                 icon.fill((145, 145, 145, 190), special_flags=pygame.BLEND_RGBA_MULT)
             elif status.state == NodeState.CLOSED:

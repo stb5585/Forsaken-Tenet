@@ -20,7 +20,7 @@ from .constants import (
 )
 from .helpers import _player_facing_victory_line
 
-POST_DEATH_PAUSE_MS = 40
+POST_DEATH_PAUSE_MS = 900
 
 
 class CombatOutcomeMixin:
@@ -60,13 +60,13 @@ class CombatOutcomeMixin:
             player_hp_before = player_char.health.current
             player_stun_before = bool(player_char.status_effects["Stun"].active)
             result = self.engine.execute_intent(intent)
-            self._announce_new_resolutions(result)
             self._record_bestiary_ability_if_visible(
                 player_char, enemy, intent.choice or intent.engine_action
             )
             for line in result.message.strip().split("\n"):
                 if line.strip():
                     self.combat_view.add_combat_message(line)
+            self._announce_new_resolutions(result)
             self._add_new_player_stun_message(player_char, player_stun_before, result.message)
             self._flush_result_frame(player_char, enemy)
             if enemy.name != enemy_name_before:
@@ -111,7 +111,6 @@ class CombatOutcomeMixin:
             result = self.engine.execute_intent(
                 self.engine.prepare_intent(action_name, choice_name), slot_machine_callback=slot_cb
             )
-            self._announce_new_resolutions(result)
             self._record_bestiary_ability_if_visible(player_char, enemy, choice_name or action_name)
             is_smoke_screen = action_name == "Use Skill" and (
                 choice_name == "Smoke Screen" or getattr(skill_obj, "name", "") == "Smoke Screen"
@@ -122,6 +121,7 @@ class CombatOutcomeMixin:
             for line in result.message.strip().split("\n"):
                 if line.strip():
                     self.combat_view.add_combat_message(line)
+            self._announce_new_resolutions(result)
             self._add_new_player_stun_message(player_char, player_stun_before, result.message)
             if is_smoke_screen and action_fled:
                 yield from combat_action_result(

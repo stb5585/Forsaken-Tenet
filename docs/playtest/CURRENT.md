@@ -20,6 +20,39 @@ Record results against this baseline. Do not alter combat numbers merely to
 resolve an observation; promote a reproducible defect to a focused regression
 or a proposed, separately approved tuning slice.
 
+## Manual Playtest Fix Acceptance
+
+Automated regressions cover these fixes; visual and balance acceptance still needs
+interactive play on the supported display/input configurations:
+
+- Cast a helper twice: its action is unavailable and spends no MP or turn. With
+  one occupied slot, check that another spell names the helper it will replace.
+- Buy level-50 Plural Conjuration after Conjure Elixir; summon two different
+  helpers. Check independent attacks, damage, targets, expiry, save/reload, and
+  oldest replacement on a third spell. Verify both helpers appear in the HUD,
+  including beside class resources. Permanent Xenids still have one active slot.
+  Record the extra helper's power in class-kit evidence before tuning numbers.
+- Watch damage, logs, impacts, player flashes, and slot reveals: effects should
+  begin with the result frame, before its hold, including after resizing.
+- Revisit the tavern after Joffrey's first introduction. Confirm occasional patrol
+  replacement by Duty Soldier, shared quest continuity, distinct flavor, and no
+  Liora departure comment while Joffrey is present. Preserve permanent departures.
+- Check Yes/No highlights around centered labels at supported sizes and verify
+  Mara's embedded backroom note has no redundant yellow speaker heading.
+- Open Menu with Esc from town and dungeon: Statistics, Settings, cancel,
+  resize, and quit should work. Town has no separate Character Menu, Settings, or
+  Statistics rows. Character Menu is available through C, absent from Esc. Normal
+  dungeon play has no Save Game option. Town has no Menu location-list entry.
+- From main-menu Settings, change resolution/fullscreen repeatedly, cancel back,
+  and resize the title screen. Verify title art fills the viewport throughout.
+- Compare closely related ability portraits in shortcuts, the ability workspace,
+  and the progression tree at supported sizes. Check distinct painted subjects/secondary motifs
+  and rank marks, disabled tinting, and unrevealed-node masking.
+- Land lethal damage with an ordinary action, a newly summoned helper, and damage
+  over time. Damage text precedes defeat, and the death fade plus result hold lasts
+  about 1.2 seconds before rewards. Player defeat holds for 900 ms before its
+  popup; quit/resize/log scrolling remain responsive.
+
 ## Post-Refactor Smoke Coverage
 
 - Create and advance representative base, first-promotion, and
@@ -271,3 +304,17 @@ Automated lifecycle coverage does not close these manual acceptance items:
   Close/resize during holds and verify no duplicated action, roll, or reward.
 - Follow authored story/ending, shop, settings, and tile callback boundaries in a
   real session; these still use synchronous application adapters.
+
+## Continued Manual Findings
+
+- In town, C opens Character Menu directly and returns to the same town selection;
+  Esc opens Menu. Check held-key guards and quit from the character workspace.
+- Open long-description/multi-reward quests, including Metalingus, at supported
+  resolutions. Page/wheel through the details, reach the last reward, resize, and
+  switch quests. Nothing should draw outside the details border or over the footer.
+- Loose Ends requires five Chest Locks from distinct opened locked chests. Test
+  Key, Lockpick Kit, Master Key, safe chests, and mimic outcomes. Revisit a chest
+  and save/reload: a claimed lock must not repeat. Existing opened chests allow one
+  recovery. Unturned old key progress refreshes; prior turned-in history remains.
+- Compare the painted ability portraits against generic artistic nodes. Confirm
+  painted secondary motifs and rank badges (no name abbreviations) stay readable in small slots.

@@ -15,11 +15,30 @@ from .runtime_state import RuntimeState, action_result, workspace_event
 
 def combat_action_result(manager, value):
     """Finish a domain step and drain its queued synchronous engine visuals."""
-    result = yield from action_result(value)
-    queue = getattr(manager, "_runtime_presentations", [])
-    while queue:
-        yield queue.pop(0)
-    return result
+    flow = action_result(value)
+    result = None
+    try:
+        while True:
+            try:
+                child = flow.send(result)
+            except StopIteration as done:
+                queue = getattr(manager, "_runtime_presentations", [])
+                while queue:
+                    presentation = queue.pop(0)
+                    presentation.queued_combat_presentation = True
+                    yield presentation
+                return done.value
+            # Present effects before the next hold or decision, while their
+            # timestamps still match the HP/log change from the engine step.
+            queue = getattr(manager, "_runtime_presentations", [])
+            if not getattr(child, "queued_combat_presentation", False):
+                while queue:
+                    presentation = queue.pop(0)
+                    presentation.queued_combat_presentation = True
+                    yield presentation
+            result = yield child
+    finally:
+        flow.close()
 
 
 class CombatState(RuntimeState):

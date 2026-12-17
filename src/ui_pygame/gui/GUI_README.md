@@ -160,17 +160,51 @@ is not preemptible. Expected asset errors stop optional warmup with a warning.
 
 Combat delays use elapsed presentation time rather than polling loops. The engine's
 synchronous slot callback rolls once and queues its already chosen visual result;
-that presentation runs after the engine step returns. Intent identity, targeting,
+that presentation runs after the engine step returns, before the next timed hold
+or decision. Queued impacts drain once in FIFO order across nested composers;
+result flushing adds no intermediate frame before the impact. Intent identity, targeting,
 virtual readiness, contact, reward rules, and numeric balance remain in core.
 Combat retains its X/Y and shoulder controller bindings alongside general menu input.
 Player damage flashes use a timed combat state; the view's old flash helper remains
 a compatibility path for callers outside an encounter runtime.
 
+`game_menu.py` owns the shared town/dungeon Menu flow. Statistics, display settings, and save/quit confirmations yield configured children
+on the same runtime; cancellation returns to the caller and display changes rebind
+its background. Save Game appears only in debug mode. The dungeon caller rebuilds
+its renderer/HUD after display changes, including combat-manager references.
+
 HUDs, renderers, asset managers, gameplay services, and embedded progression drawing
 remain components. Public `show()`/`navigate()`/`start_combat()` entry points remain
 synchronous adapters for application callers. Application-authored story callbacks,
-settings, shop services, and tile-owned UI callbacks still cross those compatibility
+shop services and tile-owned UI callbacks still cross those compatibility
 boundaries; this is not a claim that the entire application uses one permanent stack.
 Their orchestration, Android lifecycle, adaptive mobile layout, analog sticks,
 controller keyboards, and remapping remain follow-up work. See the
 [manual acceptance queue](../../../docs/playtest/CURRENT.md#dedicated-runtime-follow-up).
+
+## Ability Portraits And Playtest Presentation
+
+Town Esc opens the shared Menu without a Menu row among the locations.
+`AbilityIconManager` loads the generic 32 px category atlas and dedicated 64 px
+ability portraits lazily, caching native and scaled surfaces. Quick slots and
+ability lists use `ability:<slug>` keys. Progression cards cache dedicated ability
+artwork keys while generic stat/talent/promotion nodes keep category icons and
+unrevealed nodes keep the question mark. See `tools/build_ability_icons.py` for
+retained painted motifs, catalog coverage, and reproducible PNG/SVG/JSON output.
+
+Main-menu Settings supplies a live title-art renderer to its choice children;
+the title view rebinds display metrics/fonts without losing its source artwork.
+Combat displays causal action/post-turn text before defeat announcements and
+holds victory results for 900 ms after the death fade before opening rewards.
+Player defeat uses a 900 ms hold before its popup.
+
+Town C opens Character Menu directly; Esc continues to open Menu. Quest details
+record text/icon draw operations before clipping them to their viewport, avoiding
+an unbounded offscreen bitmap. Page Up/Down, Home/End, a hovered-pane wheel, and
+scrollbar clicks expose long descriptions and every reward without painting over
+the border/footer. A quest change resets the offset and resize clamps it.
+
+Dedicated ability portraits now use the retained painted motif sheet, with metallic
+surfaces and magical glow shared with category, stat, and promotion icons. The builder
+composes painted secondary motifs and rank badges without name abbreviations; source assets
+stay under `tools/artwork/`, outside the runtime asset payload.

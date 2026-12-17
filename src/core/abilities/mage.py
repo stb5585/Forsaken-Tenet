@@ -10,7 +10,7 @@ from src.core.randomness import gameplay_random as random
 
 from ..combat.combat_result import CombatResult, CombatResultGroup
 from ..combat.targeting import TargetScope
-from .base import PowerUp, Spell
+from .base import PowerUp, Spell, _load_yaml_ability
 from .spell_types import _simple_spell_damage
 
 
@@ -648,7 +648,34 @@ class InflateHealth(Spell):
         return f"{user.name} gains {amount} temporary HP for 3 turns.\n"
 
 
-class EnlivenDead(Spell):
+class PluralConjuration:
+    """Construct the canonical passive that raises the transient-helper capacity."""
+
+    def __new__(cls):
+        return _load_yaml_ability("plural_conjuration.yaml", cls_name="PluralConjuration")
+
+
+class _ConjuredHelperSpell(Spell):
+    """Expose the same active-helper prerequisite to every spell caller."""
+
+    conjuration_helper = True
+
+    def is_available(self, user: Any, target: Any | None = None) -> bool:
+        from ..classes import mage_mechanics
+
+        return not mage_mechanics.conjuration_unavailable_reason(user, self)
+
+    @property
+    def unavailable_reason(self) -> str:
+        return f"{self.name} is already active."
+
+    def _duplicate_reason(self, user: Any, *, engine: Any = None) -> str:
+        from ..classes import mage_mechanics
+
+        return mage_mechanics.conjuration_unavailable_reason(user, self, engine=engine)
+
+
+class EnlivenDead(_ConjuredHelperSpell):
     def __init__(self) -> None:
         super().__init__(
             "Enliven Dead",
@@ -661,6 +688,9 @@ class EnlivenDead(Spell):
         self.subtyp = "Shadow"
 
     def cast_out(self, user: Any) -> str:
+        reason = self._duplicate_reason(user)
+        if reason:
+            return reason + "\n"
         snapshot = getattr(user, "last_defeated_enemy", None)
         if not isinstance(snapshot, dict):
             return "No defeated non-boss enemy can answer the rite.\n"
@@ -685,13 +715,13 @@ class EnlivenDead(Spell):
     cast = cast_out
 
 
-class ConjureBlade(Spell):
+class ConjureBlade(_ConjuredHelperSpell):
     """Call a temporary physical blade into the transient allied helper slot."""
 
     def __init__(self) -> None:
         super().__init__(
             "Conjure Blade",
-            "Call a blade for 3–6 player turns, replacing your current conjured helper. "
+            "Call a blade for 3–6 player turns within your conjured-helper capacity. "
             "It strikes independently, including on the casting turn, dealing "
             "Physical damage scaled by level and Intelligence. Enemies can attack it.",
             school="Arcane",
@@ -702,6 +732,9 @@ class ConjureBlade(Spell):
         self.self_target = True
 
     def cast(self, user: Any, target: Any | None = None, **kwargs: Any) -> str:
+        reason = self._duplicate_reason(user)
+        if reason:
+            return reason + "\n"
         from ..classes import mage_mechanics, wizard
 
         del target, kwargs
@@ -725,7 +758,7 @@ class ConjureBlade(Spell):
         return f"{user.name} conjures an allied blade for {duration} player turns.\n"
 
 
-class ConjureAnimal(Spell):
+class ConjureAnimal(_ConjuredHelperSpell):
     category = "Animal"
 
     def __init__(self) -> None:
@@ -740,6 +773,9 @@ class ConjureAnimal(Spell):
         self.subtyp = "Calling"
 
     def cast_out(self, user: Any) -> str:
+        reason = self._duplicate_reason(user)
+        if reason:
+            return reason + "\n"
         from ..classes import mage_mechanics
 
         companion = mage_mechanics.conjure_standard_companion(
@@ -764,6 +800,9 @@ class ConjureAnimal(Spell):
         battle_engine: Any | None = None,
         **kwargs: Any,
     ) -> str:
+        reason = self._duplicate_reason(user, engine=battle_engine)
+        if reason:
+            return reason + "\n"
         del target, kwargs
         class_name = str(getattr(getattr(user, "cls", None), "name", ""))
         if class_name != "Thaumaturgist":
@@ -1251,7 +1290,7 @@ class ManaBarbs(Spell):
         return f"Mana barbs coil around {target.name} for 3 turns.\n"
 
 
-class _CallXenid(Spell):
+class _CallXenid(_ConjuredHelperSpell):
     """Call ordinary transients until Thaumaturgist training unlocks Xenids."""
 
     category = ""
@@ -1276,6 +1315,9 @@ class _CallXenid(Spell):
         battle_engine: Any | None = None,
         **kwargs: Any,
     ) -> str:
+        reason = self._duplicate_reason(user, engine=battle_engine)
+        if reason:
+            return reason + "\n"
         del target, kwargs
         class_name = str(getattr(getattr(user, "cls", None), "name", ""))
         if class_name != "Thaumaturgist":

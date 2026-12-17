@@ -3,8 +3,24 @@
 import pygame
 
 from src.core import enemies, items
+from src.ui_common.input import UiCommand
 
+from ..town_base import wrap_text_to_pixel_width
 from .base import BasePopupMenu
+
+
+class _QuestDetailCanvas:
+    """Collect text/icon blits without allocating an unbounded scroll surface."""
+
+    def __init__(self):
+        self.operations = []
+
+    def blit(self, surface, destination):
+        rect = surface.get_rect(
+            topleft=destination.topleft if isinstance(destination, pygame.Rect) else destination
+        )
+        self.operations.append((surface, rect))
+        return rect
 
 
 class QuestPopupMenu(BasePopupMenu):
@@ -119,7 +135,100 @@ class QuestPopupMenu(BasePopupMenu):
         return str(item)
 
     def draw_details(self, player_char):
-        """Override to show quest details instead of generic item attributes."""
+        """Clip quest details and keep all description/reward rows reachable."""
+        selection = (
+            self.selected_index,
+            (
+                self.items[self.selected_index][2]
+                if self.items and isinstance(self.items[self.selected_index], tuple)
+                else None
+            ),
+        )
+        if selection != getattr(self, "_details_selection", None):
+            self._details_selection = selection
+            self.detail_scroll = 0
+        canvas = _QuestDetailCanvas()
+        screen = self.screen
+        try:
+            self.screen = canvas
+            self._draw_details_content(player_char)
+        finally:
+            self.screen = screen
+        self._detail_viewport = self.details_rect.inflate(-12, -12)
+        bottom = max(
+            (rect.bottom for _, rect in canvas.operations), default=self._detail_viewport.top
+        )
+        self.detail_scroll_max = max(0, bottom + 8 - self._detail_viewport.bottom)
+        self.detail_scroll = min(getattr(self, "detail_scroll", 0), self.detail_scroll_max)
+        old_clip = screen.get_clip()
+        try:
+            screen.set_clip(old_clip.clip(self._detail_viewport))
+            for surface, rect in canvas.operations:
+                screen.blit(surface, rect.move(0, -self.detail_scroll))
+        finally:
+            screen.set_clip(old_clip)
+        if self.detail_scroll_max:
+            track, thumb = self._detail_scrollbar_rects()
+            pygame.draw.rect(screen, self.GRAY, track)
+            pygame.draw.rect(screen, self.GOLD, thumb)
+
+    def _detail_scrollbar_rects(self):
+        viewport = self.details_rect.inflate(-12, -12)
+        track = pygame.Rect(self.details_rect.right - 10, viewport.top, 4, viewport.height)
+        content_height = viewport.height + self.detail_scroll_max
+        height = max(20, track.height * viewport.height // content_height)
+        offset = round((track.height - height) * self.detail_scroll / self.detail_scroll_max)
+        return track, pygame.Rect(track.left, track.top + offset, track.width, height)
+
+    def handle_detail_input(self, event):
+        """Scroll details by pages, pointer wheel, or scrollbar clicks."""
+        if event.pointer is not None:
+            self._quest_pointer = event.pointer
+        amount = 0
+        if event.scroll and not hasattr(self, "_quest_pointer") and pygame.display.get_init():
+            self._quest_pointer = pygame.mouse.get_pos()
+        if event.scroll and self.details_rect.collidepoint(
+            getattr(self, "_quest_pointer", (-1, -1))
+        ):
+            amount = -event.scroll * self.line_height * 3
+        elif event.pressed and event.command in (UiCommand.PAGE_PREVIOUS, UiCommand.PAGE_NEXT):
+            amount = (self.details_rect.height - self.line_height) * (
+                -1 if event.command is UiCommand.PAGE_PREVIOUS else 1
+            )
+        elif event.pressed and event.control in (pygame.K_HOME, pygame.K_END):
+            self.detail_scroll = (
+                0 if event.control == pygame.K_HOME else getattr(self, "detail_scroll_max", 0)
+            )
+            return True
+        elif (
+            event.pressed
+            and event.button == 1
+            and event.pointer is not None
+            and getattr(self, "detail_scroll_max", 0)
+        ):
+            track, _thumb = self._detail_scrollbar_rects()
+            if track.inflate(20, 0).collidepoint(event.pointer):
+                self.detail_scroll = round(
+                    max(0, min(1, (event.pointer[1] - track.top) / track.height))
+                    * self.detail_scroll_max
+                )
+                return True
+        if amount:
+            self.detail_scroll = max(
+                0,
+                min(
+                    getattr(self, "detail_scroll_max", 0),
+                    getattr(self, "detail_scroll", 0) + amount,
+                ),
+            )
+            return True
+        return False
+
+    def help_footer(self):
+        return "Arrows: Quests  PgUp/PgDn: Details  Wheel: Scroll pane  Esc: Close"
+
+    def _draw_details_content(self, player_char):
+        """Draw quest content into the bounded operation recorder."""
         item = self.items[self.selected_index] if self.items else None
         x = self.details_rect.left + 16
         y = self.details_rect.top + 12
@@ -140,9 +249,12 @@ class QuestPopupMenu(BasePopupMenu):
         display_name, quest_type, quest_name, quest_data = item
 
         # Quest name as header
-        name_text = self.large_font.render(quest_name, True, self.GOLD)
-        self.screen.blit(name_text, (x, y))
-        y += name_text.get_height() + 8
+        for line in wrap_text_to_pixel_width(
+            quest_name, self.large_font, self.details_rect.width - 40
+        ):
+            name_text = self.large_font.render(line, True, self.GOLD)
+            self.screen.blit(name_text, (x, y))
+            y += name_text.get_height() + 8
 
         if quest_type == "Bounty":
             self._draw_bounty_details(quest_data, x, y)
@@ -217,7 +329,7 @@ class QuestPopupMenu(BasePopupMenu):
         return ""
 
     def quest_description_width(self) -> int:
-        return max(260, min(self.details_rect.width - 140, self.details_rect.width * 2 // 3))
+        return max(80, self.details_rect.width - 48)
 
     def _draw_quest_details(self, player_char, quest_data, x, y):
         """Draw regular quest details."""
@@ -425,29 +537,17 @@ class QuestPopupMenu(BasePopupMenu):
             )
             self.screen.blit(pygame.transform.smoothscale(icon, icon_rect.size), icon_rect)
             text_x = icon_rect.right + 8
-        rendered = self.normal_font.render(str(text), True, self.WHITE)
-        self.screen.blit(rendered, (text_x, y))
-        return y
+        lines = wrap_text_to_pixel_width(
+            str(text), self.normal_font, max(40, self.details_rect.right - text_x - 24)
+        )
+        for line in lines:
+            rendered = self.normal_font.render(line, True, self.WHITE)
+            self.screen.blit(rendered, (text_x, y))
+            y += self.line_height
+        return y - self.line_height
 
     def _wrap_text(self, text, max_width):
-        """Wrap text to fit within max_width pixels."""
-        words = text.split()
-        lines = []
-        current_line = ""
-
-        for word in words:
-            test_line = f"{current_line} {word}".strip()
-            if self.small_font.size(test_line)[0] <= max_width:
-                current_line = test_line
-            else:
-                if current_line:
-                    lines.append(current_line)
-                current_line = word
-
-        if current_line:
-            lines.append(current_line)
-
-        return lines
+        return wrap_text_to_pixel_width(text, self.normal_font, max_width)
 
     def on_select(self, player_char, item):
         """Quests are view-only for now."""

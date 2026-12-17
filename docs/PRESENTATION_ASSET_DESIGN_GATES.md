@@ -573,3 +573,14 @@ The [December 15 measurements](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.
 record baseline, headless method, limits and reproduction commands. Regression
 coverage checks viewport pixel parity, HUD exclusion, rounded boundaries, clip
 restoration, incremental prewarming, visible-field fallback and manager opt-in.
+
+## Ability Icon Style Consistency
+
+Dedicated ability icons should share the original generic atlas's ornate pixel-art
+materials, magical glow, and isolated silhouettes. Modern outline button frames
+are replaced with retained painted motifs; per-ability painted secondary motifs
+and tier numerals preserve recognition in small quick slots. Generic
+category/stat/promotion artwork uses the same retained painted source. The 724-entry atlas is rebuilt locally from committed
+painted source art and recipes, with frame/pixel uniqueness and coverage checks.
+Inspect closely related spells at 32/44/64 px and in learned, blocked, and disabled
+states during manual acceptance. Keep runtime output inside the existing budget.

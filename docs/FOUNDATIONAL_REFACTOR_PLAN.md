@@ -552,27 +552,43 @@ and Physical damage contract; reflection/status result visuals retain priority.
 
 ### Targetable conjurations and temporary blades
 
-One transient helper shares the owner's side without replacing the player-side
-actor slot or adding a readiness actor. It follows committed player actions,
-including the summoning turn. A later transient conjuration replaces it.
-Conjure Blade now occupies that slot for 3–6 random player-turn opportunities,
+Transient helpers share the owner's side without replacing the player-side
+actor slot or adding readiness actors. Each follows committed player actions,
+including its summoning turn. Capacity defaults to one; the optional level-50
+Conjurer passive `plural_conjuration` raises it to two different helpers. A spell
+whose helper is already active is unavailable, including core intent validation
+and direct cast adapters, before MP, RNG, or an opportunity is spent. At capacity,
+a different conjure replaces the oldest active helper; composed descriptions
+report capacity and name that replacement. Permanent Xenids retain a separate
+one-summon slot; Plural Conjuration does not expand their roster activation.
+
+Conjure Blade occupies one helper slot for 3–6 random player-turn opportunities,
 including its first and last strike. Level/Intelligence and spell potency set
 its damage at creation; each strike uses Physical mitigation. Inactive helpers
 still consume a blade opportunity. Blades clear at battle end, including fleeing.
 Ordinary creature helpers retain their existing exploration-step durations.
 
-A helper has HP, an `Allied` display prefix, and the stable target ID
-`ally:conjuration`. Enemy single-opponent choices can target either living allied
-combatant; typed area casts include both and pay once. Allies are target choices,
+Each helper has independent HP, status, expiry, and an `Allied` display prefix.
+Stable target IDs begin with `ally:conjuration`; subsequent helpers receive
+`:2`, `:3`, etc. without RNG draws or ID reuse within an encounter. Enemy
+single-opponent choices can target any living allied combatant; typed area casts
+include all of them and pay once. Allies are target choices,
 not hostile encounter members. Defeat removes the helper without defeating its
 owner, granting loot, or advancing permanent summon XP/bonds. The owner remains
 available to act. Helper damage/status ticks resolve on owner opportunities.
 
-Persist health and maximum health as primitive fields inside the existing
-version-2 transient-companion dictionary. Runtime Character projections and
-status objects remain encounter-local. Old version-2 helper dictionaries without
-health initialize it from owner level while retaining their remaining steps.
-Combat Focus shows helper identity, HP, and steps/turns rather than XP.
+Persist health, maximum health, and assigned combatant IDs as primitive fields
+inside version-2 helper dictionaries. The oldest remains `transient_companion`;
+optional `additional_transient_companions` stores the others and defaults to an
+empty list in earlier version-2 saves. Runtime Character projections and status
+objects remain encounter-local. Old version-2 dictionaries without health
+initialize it from owner level while retaining remaining steps. Combat Focus
+shows helper identity, HP, and steps/turns rather than XP, including additional
+helpers alongside class resource rows. Blades clear independently at battle end.
+
+The capacity increase is an intentional Conjurer power change requiring manual
+balance evidence. Existing helper damage/duration numbers, seed-1337 acceptance
+thresholds, save schema 2, and singleton ordinary encounter policy are preserved.
 
 Web is skipped by enemy AI when its target is already Prone. Core intent
 validation also rejects a stale Web choice without paying MP or consuming an
@@ -587,6 +603,54 @@ Combat encounter, decision, and presentation states now run on `ScreenRuntime`.
 and virtual-readiness scheduling. UI holds consume elapsed presentation time only;
 resize/render/resume never resolve another action or award another outcome.
 Synchronous slot callbacks choose the result once, then queue the visual reveal
-after the engine step. No numeric balance, seed-1337 thresholds, save version, or
-ordinary encounter rollout policy changes in this slice. Authored application
-callbacks remain documented compatibility boundaries in the GUI runtime contract.
+after the engine step and before its next timed hold or decision. Nested action
+composers drain effects once in FIFO order. Result flushing does not insert an
+extra render-only frame before an impact: HP, logs, and the effect appear together.
+Presentation ordering does not change contact, readiness, or action resolution.
+Authored application callbacks remain documented compatibility boundaries in the
+GUI runtime contract.
+
+### Manual playtest presentation follow-up
+
+Action and post-turn messages precede their matching terminal-member announcements,
+including helpers that deal lethal damage on their summoning turn. Victory keeps
+its 18-frame death fade and then a 900 ms presentation hold before reward handling.
+Player defeat also holds its result for 900 ms before the defeat popup.
+These holds affect presentation time only, with no change to virtual readiness or rules.
+
+Ability artwork keys use `ability:<immutable-slug>` across shortcuts and learned
+ability surfaces. Passive/non-action records without an action slug use a
+name-derived artwork key only; this is not a new action/save identity. The
+committed dedicated atlas covers every concrete exported/YAML ability and every
+ability node in the progression catalog. Generic stat/talent/promotion categories
+and unrevealed icons retain their existing manifest contract. Progression views
+resolve and cache dedicated art separately from authored generic category metadata.
+
+Town Esc opens the shared Menu; there is no Menu row among town locations. Settings
+children can receive a live background renderer, preserving title/town/dungeon
+artwork after native display replacement instead of reusing a stale snapshot.
+
+### Continued manual-playtest UI and quest follow-up
+
+The current typed YAML catalog has 198 definitions after adding Plural Conjuration;
+the original 197-definition migration and historical seed-1337 evidence remain intact.
+
+Town C returns directly to Character Menu, sharing dungeon keyboard behavior;
+Esc opens the shared Menu without a Character Menu entry. Quest journals clip
+description/reward drawing
+inside the details panel and scroll it independently of quest selection. Arrows
+navigate quests, Page Up/Down and Home/End scroll details, wheel targets the hovered
+pane, and the details scrollbar is pointer accessible. Geometry changes clamp the
+offset and selecting a different quest resets it; rendering does not mutate quests.
+
+Dedicated ability portraits now compose retained painted source motifs matching
+the category, stat, and promotion atlas. Per-ability artwork keys and numbered tier
+badges remain; painted secondary motifs distinguish abilities without name
+abbreviations. The builder
+and source sheet ship as developer inputs, while compact PNG/JSON runtime outputs
+remain within the existing asset budget.
+
+Loose Ends requires recovered Chest Locks, with one per opened locked chest and
+an optional version-2 tile recovery flag. No save-schema increase or unmarked-save
+migration is introduced. The quest integration document owns progress refresh,
+legacy opened-chest recovery, and preservation of already-turned-in quest history.

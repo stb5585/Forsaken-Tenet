@@ -93,7 +93,7 @@ def test_town_menu_draw_panel(monkeypatch):
     assert "Town of Silvana" in presenter.title_font.render_calls
     assert "Shops" in presenter.normal_font.render_calls
     assert "Inn" in presenter.normal_font.render_calls
-    assert "ESC: Quit" in presenter.small_font.render_calls
+    assert "ESC: Menu" in presenter.small_font.render_calls
     assert "L: Debug Level Up" in presenter.small_font.render_calls
 
 
@@ -156,7 +156,7 @@ def test_town_menu_navigation_and_debug_level(monkeypatch):
     monkeypatch.setattr(
         "src.ui_pygame.gui.town_menu.pygame.event.get", lambda: next(event_batches, [])
     )
-    assert screen.navigate(["Shops", "Inn", "Quit"]) == 2
+    assert screen.navigate(["Shops", "Inn", "Quit"]) == "menu"
 
     screen.current_selection = 0
     clear_calls = []
@@ -230,7 +230,7 @@ def test_town_location_detail_stays_clear_of_responsive_menu_panel(monkeypatch):
         "src.ui_pygame.gui.town_menu.pygame.draw.rect", lambda *_args, **_kwargs: None
     )
 
-    screen.draw_location_detail(["Statistics"])
+    screen.draw_location_detail(["Shops"])
 
     detail_rect = panel_calls[0][0]
     sidebar_left = 1920 - round(400 * min(1920 / 1024, 1080 / 768))
@@ -286,3 +286,15 @@ def test_town_menu_quit_event_raises(monkeypatch):
     with pytest.raises(SystemExit):
         screen.navigate(["Quit"])
     assert quit_calls
+
+
+def test_town_c_shortcut_opens_character_without_selecting_location(monkeypatch):
+    from src.ui_pygame.screen_runtime import ScreenInput
+
+    presenter = _make_presenter()
+    monkeypatch.setattr(town_menu.TownMenuScreen, "_load_background", lambda self: None)
+    view = town_menu.TownMenuScreen(presenter)
+    state = view.configure(["Shops", "Inn", "Quit"])
+    result = state.handler(ScreenInput(pressed=True, control=pygame.K_c, text="c"))
+    assert result.result == "character"
+    assert view.current_selection == 0

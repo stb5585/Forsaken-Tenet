@@ -17,7 +17,7 @@ def test_automatic_combat_has_readable_holds():
     assert ENEMY_PRE_ACTION_HOLD_FRAMES == 18
     assert ENEMY_RESULT_HOLD_FRAMES == 42
     assert POST_TURN_DELAY_FRAMES == 6
-    assert DEFEAT_PAUSE_MS == 250
+    assert DEFEAT_PAUSE_MS == 900
     assert FLEE_PAUSE_MS == 200
-    assert POST_DEATH_PAUSE_MS == 40
+    assert POST_DEATH_PAUSE_MS == 900
     assert DEATH_ANIMATION_FRAMES == 18

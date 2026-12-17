@@ -8,7 +8,7 @@ import re
 import pygame
 
 from src.core import map_tiles
-from src.core.classes import promotion_kits, wizard
+from src.core.classes import mage_mechanics, promotion_kits, wizard
 from src.core.combat.action_interface import environmental_effect_presentations
 from src.core.player import LIMINAL_GAP_LEVEL, REALM_OF_CAMBION_LEVEL
 
@@ -310,8 +310,9 @@ class DungeonHUD:
     def _render_exploration_helper(self, player_char, y_offset):
         """Name the step-limited helper between battles without duplicating Combat Focus."""
         x_margin = self.hud_x + 20
-        helper = getattr(player_char, "transient_companion", None)
-        if isinstance(helper, dict) and "turns_remaining" not in helper:
+        for helper in mage_mechanics.transient_companions(player_char):
+            if "turns_remaining" in helper:
+                continue
             font = pygame.font.Font(None, 20)
             label = f"Ally: {helper['name']} ({helper.get('steps_remaining', 0)} steps)"
             text = font.render(
@@ -826,6 +827,28 @@ class DungeonHUD:
             return 2
         return 4
 
+    def _additional_helper_lines(self, player_char, active_summon=None):
+        """Show each helper outside the primary summon focus card."""
+        rows = []
+        focused_helper = getattr(active_summon, "conjuration_state", None)
+        for helper in mage_mechanics.transient_companions(player_char):
+            if helper is focused_helper:
+                continue
+            remaining = (
+                f"{helper['turns_remaining']} turns"
+                if "turns_remaining" in helper
+                else f"{helper.get('steps_remaining', 0)} steps"
+            )
+            rows.append(
+                (
+                    helper["name"],
+                    f"HP {helper.get('health', '?')}/{helper.get('max_health', '?')} · {remaining}",
+                    (170, 210, 255),
+                )
+            )
+
+        return rows
+
     def _combat_feature_lines(
         self, player_char, enemy=None, active_summon=None
     ) -> list[tuple[str, str, tuple[int, int, int]]]:
@@ -848,6 +871,8 @@ class DungeonHUD:
                         (248, 226, 142) if mastered else self.text_color,
                     )
                 )
+
+        rich_rows.extend(self._additional_helper_lines(player_char, active_summon))
 
         familiar = getattr(player_char, "familiar", None)
         if familiar and getattr(familiar, "spec", "") != "Tamed":
@@ -1032,6 +1057,7 @@ class DungeonHUD:
                 )
                 for resource in sorted(combat_resources, key=lambda resource: resource.priority)
             ]
+            lines = self._additional_helper_lines(player_char, active_summon) + lines
             max_lines = 3
             if len(lines) > max_lines:
                 lines = [
