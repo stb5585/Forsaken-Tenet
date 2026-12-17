@@ -178,6 +178,12 @@ class DungeonInteractionMixin:
     def _interact_chest_flow(self, chest_tile, tile_type):
         """Handle chest interaction."""
         if hasattr(chest_tile, "open") and chest_tile.open:
+            if isinstance(chest_tile, map_tiles.LockedChestRoom):
+                lock = chest_tile.recover_lock(self.player_char)
+                if lock is not None:
+                    self.add_message(f"Recovered {lock.name} from the opened chest.")
+                    self._mark_view_dirty()
+                    return
             self.add_message("This chest has already been opened.")
             return
         if hasattr(chest_tile, "locked") and chest_tile.locked:
@@ -241,6 +247,10 @@ class DungeonInteractionMixin:
             if not victory or not self.player_char.is_alive():
                 return
         chest_tile.open = True
+        if isinstance(chest_tile, map_tiles.LockedChestRoom):
+            lock = chest_tile.recover_lock(self.player_char)
+            if lock is not None:
+                self.add_message(f"Recovered {lock.name} for Mara's records.")
         self._cached_frame = None
         self._mark_view_dirty()
         self._refresh_cached_frame()

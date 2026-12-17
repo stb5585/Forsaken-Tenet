@@ -1153,3 +1153,26 @@ def test_completed_legacy_ledger_turn_in_keeps_metal_for_guard(monkeypatch):
     manager._turn_in("The Iron Ledger", "Side")
     assert len(player.inventory["Scrap Metal"]) == 10
     assert ledger["Turned In"]
+
+
+def test_loose_ends_migration_prevents_stale_key_turnin_then_consumes_only_locks(monkeypatch):
+    player = TestGameState.create_player(class_name="Mage", level=14)
+    quest = deepcopy(get_quests()["Mara Vale"]["Side"]["14"]["Loose Ends"])
+    quest.update(What="Key", Completed=True, Collected=5)
+    player.quest_dict["Side"]["Loose Ends"] = quest
+    player.modify_inventory(core_items.Key(), num=5)
+    manager = _manager(player, quest_text_renderer=lambda _text: None)
+    before = player.gold
+    assert not manager.turn_in_completed_quest("Loose Ends", "Side", show_end_text=False)
+    assert player.gold == before
+    for index in range(5):
+        from src.core.map_tiles import LockedChestRoom
+
+        chest = LockedChestRoom(index, 1, 1)
+        chest.open = True
+        chest.recover_lock(player)
+    assert manager.turn_in_completed_quest("Loose Ends", "Side", show_end_text=False)
+    assert "Chest Lock" not in player.special_inventory
+    assert len(player.inventory["Key"]) == 5
+    assert player.gold == before + 1800
+    assert not manager.turn_in_completed_quest("Loose Ends", "Side", show_end_text=False)

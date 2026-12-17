@@ -2,6 +2,40 @@
 
 ## [Unreleased]
 
+## [2.2.6] - 2026-12-17
+
+- Prevent casting an already-active conjure before spending MP or a turn. Add the
+  optional level-50 Conjurer passive Plural Conjuration for two different transient
+  helpers, with independent actions, HP, targets, expiry, and saved state. Describe
+  capacity and the oldest helper replaced when all slots are occupied.
+- Start queued combat impacts with the damage frame. Log action/helper damage
+  before defeat announcements, and hold victory results for 900 ms after the death
+  fade. Player defeat also receives a 900 ms result hold.
+- Rotate Joffrey onto occasional patrols after his introduction, replacing him
+  with Duty Soldier while preserving Soldier quests and distinct interactions.
+  Suppress Liora's departure comment while Joffrey is present.
+- Fit confirmation highlights and hitboxes to their centered labels, remove Mara's
+  redundant backroom speaker heading, and preserve title artwork across display
+  changes from main-menu Settings.
+- Share the town/dungeon Esc Menu, including Statistics, display settings, and
+  guarded save/quit confirmations. Remove town's separate Character Menu,
+  Settings, Statistics, and Menu rows. C opens Character Menu directly in both
+  locations; Character Menu is absent from Esc. Save Game remains debug-only.
+- Clip long quest descriptions and multiple rewards inside an independently
+  scrolling details pane with page, wheel, and scrollbar controls.
+- Change Loose Ends to collect five recovered Chest Locks, one per successfully
+  opened locked chest. Persist recovery, support previously opened chests, and
+  refresh unturned old key objectives without credit for shop-bought keys.
+- Add 724 distinct ability portraits for shortcuts, ability lists, and progression
+  nodes, with painted secondary motifs and numbered tiers instead of abbreviated
+  names. Restyle category, stat, and promotion icons from the same painted source.
+  Retain the source art, reproducible builder, SVG layout, and reviewed mappings.
+- Keep standalone characterization tools importable by deferring ability
+  presentation imports until use; cover Character initialization in a fresh process.
+- Bump the package to 2.2.6; save schema remains 2. Optional additional helpers and
+  chest recovery flags default safely when absent. Manual visual acceptance and
+  Plural Conjuration balance evidence remain tracked in the playtest queue.
+
 ## [2.2.5] - 2026-12-15
 
 - Added dedicated runtime states for story sequencing/history/fades, spatial town,

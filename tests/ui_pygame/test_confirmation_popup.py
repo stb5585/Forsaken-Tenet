@@ -927,3 +927,23 @@ def test_quantity_popup_zero_cannot_confirm(monkeypatch):
     )
     monkeypatch.setattr(confirmation_popup.pygame.event, "get", lambda: next(events))
     assert popup.show() is None
+
+
+@pytest.mark.parametrize("size", [(640, 480), (1024, 768), (1366, 768)])
+def test_confirmation_highlight_fits_and_centers_on_each_option(monkeypatch, size):
+    _patch_visuals(monkeypatch)
+    presenter = _make_presenter(size=size)
+    popup = confirmation_popup.ConfirmationPopup(presenter, "Confirm this choice?")
+    popup._sync_display()
+    popup.draw_popup()
+    for option, button in zip(popup.options, popup.button_rects()):
+        label = next(
+            destination
+            for surface, destination in presenter.screen.blit_calls
+            if getattr(surface, "text", None) == option
+        )
+        assert label.center == button.center
+        width, height = presenter.normal_font.size(option)
+        assert width < button.width <= width + 32
+        assert height < button.height <= height + 20
+        assert popup.popup_rect.contains(button)

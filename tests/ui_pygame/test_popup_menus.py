@@ -72,6 +72,12 @@ class RecordingScreen:
         self.fill_calls = []
         self.size = (640, 480)
 
+    def get_clip(self):
+        return getattr(self, "clip", pygame.Rect(0, 0, *self.size))
+
+    def set_clip(self, rect):
+        self.clip = rect
+
     def blit(self, surface, position):
         self.blit_calls.append((surface, position))
 

@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Any
 
 from .. import abilities
-from ..abilities.presentation import ability_icon_key
+from ..abilities.presentation import ability_category_icon_key
 from ..classes import classes_dict
 from ..progression_manifest import (
     ABILITY_BRANCH_OVERRIDES,
@@ -161,7 +161,7 @@ def _ability_entries(class_name: str) -> list[tuple[int, int, str, type, Any]]:
 
 def _ability_icon_key(book: str, ability: Any) -> str:
     """Return the semantic icon shared by abilities of the same type."""
-    return ability_icon_key(book, ability)
+    return ability_category_icon_key(book, ability)
 
 
 def _ability_lane(book: str, ability: Any) -> str:

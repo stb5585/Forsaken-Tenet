@@ -28,6 +28,7 @@ class TileStateSerializer:
             "gathering_available",
             "gathering_harvested",
             "mimic_outcome",
+            "lock_recovered",
         }
     )
 
@@ -74,6 +75,8 @@ class TileStateSerializer:
                 state["gathering_harvested"] = tile.gathering_harvested
             if hasattr(tile, "mimic_outcome"):
                 state["mimic_outcome"] = tile.mimic_outcome
+            if hasattr(tile, "lock_recovered"):
+                state["lock_recovered"] = tile.lock_recovered
 
             if hasattr(tile, "active"):
                 state["active"] = tile.active
@@ -124,6 +127,8 @@ class TileStateSerializer:
                 tile.near = state["near"]
             if "open" in state:
                 tile.open = state["open"]
+            if "lock_recovered" in state and hasattr(tile, "lock_recovered"):
+                tile.lock_recovered = bool(state["lock_recovered"])
             if "read" in state:
                 tile.read = state["read"]
             if "blocked" in state:

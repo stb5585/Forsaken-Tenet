@@ -483,7 +483,9 @@ character/progression/shortcut workspaces, dungeon entry/exploration/map, and co
 encounter/decision/presentation now have lifecycle controllers. They retain their
 own navigation and phase rules rather than adopting selector policy. Rendering
 components and gameplay services stay separate. Application-authored story/ending,
-settings, shops, and tile callbacks still require orchestration migration. Desktop
+shops and tile callbacks still require orchestration migration. Town and dungeon
+now share `GameMenuState`, including Statistics and child display-settings flows
+with cancellation and display reflow on the same runtime stack. Desktop
 headless coverage is not native hardware acceptance or a complete mobile UX.
 The [shared family contract](../src/ui_pygame/gui/GUI_README.md#shared-selector-and-modal-family)
 records state factories, return values, and editing behavior.

@@ -101,9 +101,12 @@ def ability_modifications(character: Any, ability: Any) -> tuple[AbilityModifica
 
 
 def composed_description(character: Any, ability: Any) -> str:
-    """Return an ability's base description without folding modifiers into it."""
-    del character
-    return str(getattr(ability, "description", "") or "")
+    """Return base details plus current conjuration availability and capacity."""
+    from ..classes import mage_mechanics
+
+    description = str(getattr(ability, "description", "") or "")
+    details = mage_mechanics.conjuration_description(character, ability)
+    return f"{description}\n\n{details}" if details else description
 
 
 def described_selection_text(character: Any, ability: Any) -> str:

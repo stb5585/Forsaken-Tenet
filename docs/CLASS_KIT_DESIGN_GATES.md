@@ -741,8 +741,13 @@ Image, Nightmare Fuel, Volitation, Teleport, and Explosive Decoy. Calling contai
 the six creature-category spells. The level-60, three-point Thaumaturgist promotion
 accepts the terminal node of any discipline.
 
-Mage transient companions remain separate: one acts randomly after the
-player, uses a targetable HP pool, and is replaced by a later transient summon.
+Mage transient companions remain separate from permanent summons. Capacity is
+one, or two different helpers with the optional level-50, one-point Plural
+Conjuration passive after Conjure Elixir. It does not gate Barrier Wall or promotion.
+Each acts randomly after the player and has its own targetable HP pool and expiry.
+Duplicate active spells are unavailable; at capacity, a different conjure replaces
+the oldest helper, named in its description. Permanent Xenids retain one active
+slot. The added capacity needs manual power/balance evidence.
 Ordinary creatures last 50 exploration steps; Conjure Blade lasts 3–6 player turns
 and attacks on the casting turn. Each is labeled Allied in the HUD and logs,
 and gains no XP, bond, loot, quest credit, or permanent-roster state.
@@ -899,7 +904,7 @@ promotion node where the tree contains one.
 | Warlock | 31 / 35 | Shadow control, drains, curses, Corruption, and one persistent familiar with five modifiers | Implemented with focused familiar-modifier coverage |
 | Shadowcaster | 21 / 27 | Umbral Debt/backlash, Shade of Ahool, deep Shadow/Veil/Nightmare paths, and familiar masteries | Implemented with focused Shade, backlash, and terminal-path coverage |
 | Demonologist | 24 / 27 | Patron contracts, mood, corruption risk, Hellfire, Soul Gems, and empowered curses | Implemented; contract and representative combat coverage exists |
-| Conjurer | 22 / 24 | Constructs, Binding, Illusion/Movement, and location-aware transient Callings | Implemented with strong focused coverage |
+| Conjurer | 23 / 25 | Constructs, Binding, Illusion/Movement, and location-aware transient Callings | Implemented with strong focused coverage |
 | Thaumaturgist | 29 / 34 | Permanent paired Xenids, conduit growth, reciprocal bonuses, Miracles, support lane, revival, typed invocations, and Conduit Command | Implemented with focused payoff and invocation coverage |
 
 Shipped Wizard closure — `School Streak`:

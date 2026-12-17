@@ -1,0 +1,25 @@
+id: plural_conjuration
+aliases:
+- PluralConjuration
+- Plural Conjuration
+taxonomy:
+  origin: arcane
+  method: manifestation
+  primary_intent: summoning
+  activation: passive
+  form: summon
+  traits: []
+targeting:
+  scope: none
+  loss_policy: locked
+  hostile: false
+name: Plural Conjuration
+type: Skill
+description: >-
+  Sustain two different transient conjured helpers at once instead of one.
+  Each fights, takes damage, and expires independently. A conjure spell cannot
+  be repeated while its helper is active. At capacity, a different conjure
+  replaces the oldest helper. Permanent Xenids retain their separate calling slot.
+cost: 0
+passive: true
+effects: []

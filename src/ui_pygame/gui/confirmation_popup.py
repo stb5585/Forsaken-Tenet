@@ -116,15 +116,18 @@ class ConfirmationPopup:
 
     def button_rects(self) -> list[pygame.Rect]:
         """Return clickable Yes/No button rectangles."""
-        y = self.popup_y + self.popup_height - 70
+        center_y = self.popup_y + self.popup_height - 60
         return [
             pygame.Rect(
-                self.popup_x + (self.popup_width // 4) + i * (self.popup_width // 2) - 50,
-                y - 5,
-                100,
-                48,
+                0, 0, self.normal_font.size(option)[0] + 24, self.normal_font.get_height() + 12
+            ).move(
+                self.popup_x
+                + self.popup_width // 4
+                + i * (self.popup_width // 2)
+                - (self.normal_font.size(option)[0] + 24) // 2,
+                center_y - (self.normal_font.get_height() + 12) // 2,
             )
-            for i, _option in enumerate(self.options)
+            for i, option in enumerate(self.options)
         ]
 
     def _get_visible_lines(self):
@@ -178,10 +181,7 @@ class ConfirmationPopup:
                 ),
             )
         if self.show_buttons:
-            y = self.popup_y + self.popup_height - 70
             for i, option in enumerate(self.options):
-                x = self.popup_x + (self.popup_width // 4) + i * (self.popup_width // 2)
-
                 if i == self.current_selection:
                     option_rect = self.button_rects()[i]
                     pygame.draw.rect(self.screen, self.HIGHLIGHT_BG, option_rect)
@@ -191,7 +191,7 @@ class ConfirmationPopup:
                     color = self.WHITE
 
                 text = self.normal_font.render(option, True, color)
-                text_rect = text.get_rect(centerx=x, centery=y + 10)
+                text_rect = text.get_rect(center=self.button_rects()[i].center)
                 self.screen.blit(text, text_rect)
         else:
             instr_text = self.small_font.render("Press any key to continue...", True, self.GRAY)
@@ -516,14 +516,20 @@ class ChoicePopup:
         if do_flip:
             pygame.display.flip()
 
-    def configure(self, flush_events=False, require_key_release=False):
-        """Build a selector that can be pushed onto the active screen stack."""
-        background = self._get_background_surface()
+    def configure(
+        self, flush_events=False, require_key_release=False, *, background_draw_func=None
+    ):
+        """Build a selector with an optional live background across display changes."""
+        background = self._get_background_surface() if background_draw_func is None else None
 
         def draw():
             state.sync()
             self.screen.fill((0, 0, 0))
-            self.draw_popup(background, do_flip=False)
+            if background_draw_func is not None:
+                background_draw_func()
+                self.draw_popup(self.screen, do_flip=False)
+            else:
+                self.draw_popup(background, do_flip=False)
 
         def select(index):
             return index

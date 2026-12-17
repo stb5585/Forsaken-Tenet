@@ -4,9 +4,11 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.5** (December 15, 2026); saves retain schema 2.
-The release migrates shared selectors/modals and dedicated gameplay/workspace
-controllers to `ScreenRuntime`. The [GUI runtime contract](../src/ui_pygame/gui/GUI_README.md)
+Current package baseline: **2.2.6** (December 17, 2026); saves retain schema 2.
+The current baseline includes `ScreenRuntime` selectors and dedicated controllers,
+conjure capacity/availability rules, combat presentation fixes, shared Esc menus,
+scrollable quest details, recovered Chest Locks, and cohesive painted ability icons.
+The [GUI runtime contract](../src/ui_pygame/gui/GUI_README.md)
 and [mobile roadmap](MOBILE_PLATFORM_ROADMAP.md#phase-3--screen-runtime-and-modal-migration)
 record shipped behavior, compatibility boundaries, and manual acceptance work.
 The [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) retains repeatable

@@ -103,6 +103,7 @@ class MainMenuScreen:
 
     def draw_background(self):
         """Draw the title background, falling back to a flat fill."""
+        self._sync_display()
         if self.background is None:
             self.screen.fill(self.BLACK)
             return
@@ -176,11 +177,20 @@ class MainMenuScreen:
         """Prepare the menu for a new ScreenRuntime session."""
         if not options:
             raise ValueError("main menu requires at least one option")
+        self._sync_display()
         self.options = list(options)
         self.current_option = min(self.current_option, len(self.options) - 1)
         self.selected_option = None
         self._flush_events = flush_events
         self._require_key_release = require_key_release
+
+    def _sync_display(self):
+        """Rebind the current display while retaining the original title artwork."""
+        self.screen = self.presenter.screen
+        self.width, self.height = self.presenter.width, self.presenter.height
+        self.title_font = self.presenter.title_font
+        self.normal_font = self.presenter.normal_font
+        self.small_font = self.presenter.small_font
 
     def enter(self):
         """Arm input after the menu becomes the active runtime screen."""
@@ -191,6 +201,7 @@ class MainMenuScreen:
 
     def handle_input(self, event: ScreenInput):
         """Handle normalized navigation and return a completed menu choice."""
+        self._sync_display()
         self._input_armed = release_guard_allows_input(
             self._require_key_release,
             self._input_armed,

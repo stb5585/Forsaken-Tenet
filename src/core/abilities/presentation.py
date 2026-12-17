@@ -8,7 +8,20 @@ from ..progression_manifest import ABILITY_ICON_OVERRIDES
 
 
 def ability_icon_key(book: str, ability: Any) -> str:
-    """Return the authored semantic icon key for an ability."""
+    """Return one stable artwork key per ability, shared across its UI surfaces."""
+    identity = getattr(ability, "ability_id", None)
+    if not identity:
+        # Passive and non-action presentation records can lack a canonical action
+        # slug. This name-derived key is artwork metadata, never a save/action ID.
+        name = str(getattr(ability, "name", "") or "")
+        identity = "_".join(
+            "".join(char.lower() if char.isalnum() else " " for char in name).split()
+        )
+    return f"ability:{identity}" if identity else ability_category_icon_key(book, ability)
+
+
+def ability_category_icon_key(book: str, ability: Any) -> str:
+    """Retain semantic category metadata for generic nodes and legacy adapters."""
     override = ABILITY_ICON_OVERRIDES.get(getattr(ability, "name", ""))
     if override:
         return override

@@ -409,6 +409,11 @@ def test_conjurer_tree_has_exact_authored_disciplines_and_gates():
             45,
             ("conjurer.rating.magic-1",),
         ),
+        "conjurer.ability.plural-conjuration": (
+            (3, 5),
+            50,
+            ("conjurer.ability.conjure-elixir",),
+        ),
         "conjurer.ability.barrier-wall": (
             (3, 6),
             55,
@@ -994,3 +999,21 @@ def test_conjure_blade_uses_physical_resistance_and_retains_spell_cost(
     assert user.mana.current == before_mp - 5
     assert emitted[0]["damage_type"] == "Physical"
     assert emitted[0]["source"] == "companion"
+
+
+def test_plural_conjuration_can_be_purchased_after_elixir_at_level_fifty():
+    from src.core.classes import mage_mechanics
+
+    player = _player("Conjurer", level=50)
+    for node in (
+        "floating-crystal",
+        "torchlight",
+        "magic-1",
+        "conjure-elixir",
+        "plural-conjuration",
+    ):
+        kind = "rating" if node == "magic-1" else "ability"
+        result = purchase_node(player, f"conjurer.{kind}.{node}")
+        assert result.success, result.message
+    assert mage_mechanics.transient_companion_capacity(player) == 2
+    assert player.spellbook["Skills"]["Plural Conjuration"].ability_id == "plural_conjuration"

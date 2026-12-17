@@ -220,8 +220,28 @@ def record_collection(player, item) -> str:
 
 
 def refresh_collection_contracts(player) -> None:
-    """Migrate the old Iron Ledger scrap objective without discarding earned rewards."""
+    """Refresh changed material contracts while preserving turned-in quest history."""
     from .data.data_loader import get_quests
+
+    loose_ends = ensure_quest_categories(player)["Side"].get("Loose Ends")
+    if (
+        loose_ends
+        and not loose_ends.get("Turned In")
+        and not _collection_target_matches(loose_ends.get("What"), items.ChestLock())
+    ):
+        definition = get_quests()["Mara Vale"]["Side"]["14"]["Loose Ends"]
+        for key in (
+            "What",
+            "Total",
+            "Start Text",
+            "End Text",
+            "Help Text",
+            "Requires Access",
+            "Town Lead",
+        ):
+            loose_ends[key] = deepcopy(definition[key])
+        loose_ends["Collected"] = min(5, _collection_inventory_count(player, "ChestLock"))
+        loose_ends["Completed"] = loose_ends["Collected"] >= 5
 
     quest = ensure_quest_categories(player)["Side"].get("The Iron Ledger")
     if not quest or quest.get("Turned In"):

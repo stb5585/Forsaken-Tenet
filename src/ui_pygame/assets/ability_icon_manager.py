@@ -1,4 +1,4 @@
-"""Cached ability-icon atlas loading for Pygame progression views."""
+"""Cached ability portraits and generic progression icon atlases."""
 
 from __future__ import annotations
 
@@ -16,18 +16,21 @@ logger = logging.getLogger(__name__)
 ABILITY_ICON_ROOT = PYGAME_ASSETS_DIR / "ability_icons"
 ABILITY_ICON_ATLAS = ABILITY_ICON_ROOT / "ability_icons.png"
 ABILITY_ICON_MANIFEST = ABILITY_ICON_ROOT / "ability_icons.json"
+ABILITY_PORTRAIT_ATLAS = ABILITY_ICON_ROOT / "ability_portraits.png"
+ABILITY_PORTRAIT_MANIFEST = ABILITY_ICON_ROOT / "ability_portraits.json"
 
 
 @dataclass(frozen=True)
 class AbilityIconFrame:
-    """Atlas rectangle for one semantic ability category."""
+    """Atlas rectangle for a category or a dedicated ability portrait."""
 
     key: str
     rect: pygame.Rect
+    portrait: bool = False
 
 
 class AbilityIconManager:
-    """Resolve semantic progression icon keys to cached surfaces."""
+    """Resolve dedicated ability and generic category keys to cached surfaces."""
 
     def __init__(
         self,
@@ -38,16 +41,20 @@ class AbilityIconManager:
         self.manifest_path = Path(manifest_path or ABILITY_ICON_MANIFEST)
         self.frames: dict[str, AbilityIconFrame] = {}
         self._atlas: pygame.Surface | None = None
+        self._portrait_atlas: pygame.Surface | None = None
         self._icons: dict[str, pygame.Surface] = {}
         self._scaled_icons: dict[tuple[str, tuple[int, int]], pygame.Surface] = {}
         self._fallback: pygame.Surface | None = None
         self._load_manifest()
+        if atlas_path is None and manifest_path is None:
+            self._load_manifest(ABILITY_PORTRAIT_MANIFEST, portrait=True)
 
-    def _load_manifest(self) -> None:
+    def _load_manifest(self, path: Path | None = None, *, portrait: bool = False) -> None:
+        path = path or self.manifest_path
         try:
-            data = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            logger.warning("Could not load ability icon manifest %s: %s", self.manifest_path, exc)
+            logger.warning("Could not load ability icon manifest %s: %s", path, exc)
             return
         for key, entry in data.items():
             try:
@@ -60,32 +67,37 @@ class AbilityIconManager:
             except (KeyError, TypeError, ValueError) as exc:
                 logger.warning("Skipping invalid ability icon frame %s: %s", key, exc)
                 continue
-            self.frames[str(key)] = AbilityIconFrame(str(key), rect)
+            self.frames[str(key)] = AbilityIconFrame(str(key), rect, portrait)
 
-    def _atlas_surface(self) -> pygame.Surface | None:
-        if self._atlas is not None:
-            return self._atlas
+    def _atlas_surface(self, *, portrait: bool = False) -> pygame.Surface | None:
+        cached = self._portrait_atlas if portrait else self._atlas
+        if cached is not None:
+            return cached
+        path = ABILITY_PORTRAIT_ATLAS if portrait else self.atlas_path
         try:
-            atlas = pygame.image.load(str(self.atlas_path))
+            atlas = pygame.image.load(str(path))
         except (OSError, pygame.error) as exc:
-            logger.warning("Could not load ability icon atlas %s: %s", self.atlas_path, exc)
+            logger.warning("Could not load ability icon atlas %s: %s", path, exc)
             return None
         try:
             atlas = atlas.convert_alpha()
         except pygame.error:
             atlas = atlas.copy()
-        self._atlas = atlas
+        if portrait:
+            self._portrait_atlas = atlas
+        else:
+            self._atlas = atlas
         return atlas
 
     def get_icon(self, icon_key: str) -> pygame.Surface:
-        """Return a native 32×32 icon or a safe fallback surface."""
+        """Return a native portrait/category icon or a safe missing-art marker."""
         if icon_key == "unknown":
             return self.unknown_surface()
         cached = self._icons.get(icon_key)
         if cached is not None:
             return cached
         frame = self.frames.get(icon_key)
-        atlas = self._atlas_surface()
+        atlas = self._atlas_surface(portrait=frame.portrait) if frame is not None else None
         if frame is None or atlas is None:
             logger.warning("Ability icon is unavailable: %s", icon_key)
             return self.fallback_surface()

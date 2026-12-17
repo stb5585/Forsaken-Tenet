@@ -331,6 +331,8 @@ class QuestManager:
     def _turn_in(self, quest_name: str, typ: str, *, show_end_text: bool = True) -> None:
         quest_progress.refresh_collection_contracts(self.player_char)
         qdata = self.player_char.quest_dict[typ][quest_name]
+        if not qdata.get("Completed") or qdata.get("Turned In"):
+            return
         reward = qdata.get("Reward", [])
         reward_num = qdata.get("Reward Number", 1)
         if reward == ["Power Up"] and not has_special_power_reward(self.player_char):

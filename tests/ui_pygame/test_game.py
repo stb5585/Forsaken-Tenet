@@ -11,6 +11,13 @@ from src.core import items, main_story, opening_story
 from src.core.classes import class_rings
 from src.ui_pygame import game as pygame_game
 
+from .runtime_helpers import CompletedScreen, drive_runtime_flow
+
+
+@pytest.fixture(autouse=True)
+def scripted_settings_children(monkeypatch):
+    monkeypatch.setattr(pygame_game, "run_flow", drive_runtime_flow)
+
 
 @pytest.mark.parametrize(
     ("aid", "saved_aid", "observed_reply"),
@@ -303,8 +310,11 @@ def test_display_settings_uses_popup_and_applies_selected_native_mode(monkeypatc
         def __init__(self, _presenter, title, options, header_message):
             popup_calls.append((title, tuple(options), header_message))
 
-        def show(self):
+        def show(self, **_kwargs):
             return next(selections)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ChoicePopup", FakeChoicePopup)
 
@@ -329,8 +339,11 @@ def test_settings_updates_and_persists_story_dialogue_speed(monkeypatch):
         def __init__(self, _presenter, _title, _options, _header_message):
             pass
 
-        def show(self):
+        def show(self, **_kwargs):
             return next(selections)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ChoicePopup", FakeChoicePopup)
     monkeypatch.setattr(pygame_game, "save_dialogue_speed", saved.append)
@@ -789,6 +802,9 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
             return True
 
     class FakeMenu:
+        def draw_background(self):
+            return None
+
         def __init__(self, presenter_obj):
             self.presenter_obj = presenter_obj
 
@@ -804,7 +820,7 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
     monkeypatch.setattr(pygame_game, "MainMenuScreen", FakeMenu)
     game.new_game = lambda: None
     game.load_game = lambda: None
-    game.show_display_settings = lambda: False
+    game.show_display_settings = lambda **_kwargs: False
     game.run = lambda: run_calls.append(True)
     run_calls = []
     game.main_menu()
@@ -1012,6 +1028,9 @@ def test_main_menu_stops_music_after_returning_from_gameplay(monkeypatch):
     monkeypatch.setattr(pygame_game.SaveManager, "list_saves", staticmethod(lambda: []))
 
     class FakeMenu:
+        def draw_background(self):
+            return None
+
         def __init__(self, _presenter):
             pass
 
@@ -1045,6 +1064,9 @@ def test_main_menu_refreshes_save_files_before_rendering_options(monkeypatch):
     monkeypatch.setattr(pygame_game.SaveManager, "list_saves", staticmethod(lambda: ["fresh.save"]))
 
     class FakeMenu:
+        def draw_background(self):
+            return None
+
         def __init__(self, _presenter):
             pass
 
@@ -1153,19 +1175,35 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
             popup_kwargs.append(kwargs)
             self.calls += 1
             if self.calls == 1:
-                return options.index("Statistics")
+                return "character"
+            if self.calls == 2:
+                return "menu"
             return len(options) - 1
 
     stats_calls = []
+    character_calls = []
+    game.show_character_info = lambda: character_calls.append(True)
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     game.show_gameplay_statistics = lambda background_draw_func=None: stats_calls.append(
         background_draw_func
     )
 
+    monkeypatch.setattr(
+        pygame_game,
+        "show_game_menu",
+        lambda view, game, player, **kwargs: game.show_gameplay_statistics(
+            background_draw_func=kwargs["background_draw"]
+        ),
+    )
     assert game.town_menu() == "quit"
-    assert stats_calls
-    assert any("Statistics" in options for options in options_seen)
-    assert any("Settings" in options for options in options_seen)
+    assert stats_calls and character_calls == [True]
+    assert all(
+        "Statistics" not in options
+        and "Settings" not in options
+        and "Character Menu" not in options
+        for options in options_seen
+    )
+    assert all("Menu" not in options for options in options_seen)
     assert all("Progression" not in options for options in options_seen)
     assert all("Explore Town" not in options for options in options_seen)
     assert popup_kwargs[-1]["flush_events"] is True
@@ -1547,7 +1585,7 @@ def test_thieves_guild_backroom_denial_from_shop_uses_shop_note(monkeypatch):
         (
             "Mara Vale keeps the public ledger open and the backroom door shut.\n\n"
             '"The wares are for all but the backroom is for a select few."',
-            "Mara Vale",
+            "",
         )
     ]
     assert shown_messages == []

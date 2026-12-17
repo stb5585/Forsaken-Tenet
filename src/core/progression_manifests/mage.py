@@ -2072,6 +2072,15 @@ KNIGHT_ENCHANTER_TREE_NODE_SPECS = (
 
 CONJURER_TREE_NODE_SPECS = (
     {
+        "id": "plural-conjuration",
+        "kind": "ability",
+        "identifier": "PluralConjuration",
+        "lane": "Constructs",
+        "position": (3, 5),
+        "level": 50,
+        "prerequisites": ("conjure-elixir",),
+    },
+    {
         "id": "floating-crystal",
         "kind": "ability",
         "identifier": "FloatingCrystal",

@@ -7,15 +7,15 @@ from tools.characterize_foundational_contract import (
 )
 
 
-def test_ability_inventory_captures_pre_migration_shape():
+def test_ability_inventory_captures_current_legacy_metadata_shape():
     inventory = ability_inventory()
 
-    assert inventory["ability_count"] == 197
+    assert inventory["ability_count"] == 198
     assert inventory["filename_slugs_unique"] is True
-    assert inventory["legacy_value_counts"]["type"]["Skill"] == 81
+    assert inventory["legacy_value_counts"]["type"]["Skill"] == 82
     assert inventory["legacy_value_counts"]["type"]["Spell"] == 47
-    assert inventory["missing_legacy_fields"]["subtype"] == 11
-    assert inventory["missing_legacy_fields"]["school"] == 158
+    assert inventory["missing_legacy_fields"]["subtype"] == 12
+    assert inventory["missing_legacy_fields"]["school"] == 159
 
 
 def test_contact_matrix_is_seeded_and_records_both_legacy_rolls():

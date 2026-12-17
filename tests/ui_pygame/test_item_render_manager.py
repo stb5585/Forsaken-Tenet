@@ -490,3 +490,9 @@ def test_default_item_render_map_uses_individual_art_for_material_and_key_famili
             missing.append((item.name, render_key))
 
     assert missing == []
+
+
+def test_recovered_chest_lock_has_its_own_material_artwork():
+    manager = ItemRenderManager()
+    assert manager.get_render_key_for_item(items.ChestLock()) == "materials/quest/chest_lock"
+    assert (manager.item_art_root / "materials" / "quest" / "chest_lock.png").is_file()

@@ -681,6 +681,8 @@ class BasePopupMenu:
         def handle(event):
             if event.pressed and event.command is UiCommand.CANCEL:
                 return state.finish()
+            if self.handle_detail_input(event):
+                return None
             if event.pressed and self.handle_command(player_char, event):
                 return None
             if event.pointer is not None and event.pressed is not False:
@@ -721,6 +723,10 @@ class BasePopupMenu:
     def on_select_action(self, player_char, item):
         """Return a selection result or yield child screens for a domain action."""
         return self.on_select(player_char, item)
+
+    def handle_detail_input(self, event: ScreenInput) -> bool:
+        """Allow a journal to scroll its content pane independently of selection."""
+        return False
 
     def handle_command(self, player_char, event: ScreenInput) -> bool:
         """Consume a normalized family-specific shortcut."""

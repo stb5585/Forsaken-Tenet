@@ -66,6 +66,10 @@ def drive_child(child, **kwargs):
         SlotRevealState,
     )
     from src.ui_pygame.gui.dungeon_runtime import DungeonLoadingState
+    from src.ui_pygame.gui.game_menu import GameMenuState
+
+    if isinstance(child, GameMenuState):
+        return drive_runtime_flow(child.view, child._menu_flow())
 
     if isinstance(child, CompletedScreen):
         return child.result

@@ -1,5 +1,33 @@
 # Development Tools
 
+## Ability Portrait Atlas
+
+Regenerate the per-ability SVG source, runtime PNG, and reviewed JSON mapping:
+
+```bash
+./.venv/bin/python -m tools.build_ability_icons
+```
+
+The builder covers concrete exported abilities, including passives/enemy actions,
+and YAML definitions. Painted subjects, distinct secondary motifs (without name abbreviations),
+and rank marks separate related spells while matching the original icon family.
+The retained 6x6 source sheet `tools/artwork/painted_ability_motifs.png` was generated
+with the image-generation skill using the original atlas as its style reference.
+`MOTIFS` records its row-major subject order. The SVG layout references that sheet;
+Pillow packs the runtime atlas and Pygame rasterizes fixed vector badge lettering.
+Rebuilding needs no external fonts, API keys, or image-generation service. Runtime
+PNG/JSON outputs live in `src/ui_pygame/assets/ability_icons/ability_portraits.*`;
+editable SVG is retained in `tools/artwork/ability_portraits.svg`. Pillow exports
+a compact 192-color runtime atlas within the existing asset budget. The generic
+category, stat, and promotion atlas is rebuilt from the same painted source.
+Icon regressions check every progression ability,
+unique frame/pixel data, atlas bounds, caching, and reproducible SVG/JSON output.
+
+The recovered Chest Lock has its own material illustration. Its retained source is
+`tools/artwork/chest_lock_source.png`; the runtime image is a 512 px, 256-color PNG
+at `item_art/materials/quest/chest_lock.png`, mapped explicitly in the item-render
+and icon catalogs. Source art matches the existing quest-material paintings.
+
 ## Campaign Checkpoints
 
 Run repeatable quest, story, promotion, and boss recovery sequences through real

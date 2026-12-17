@@ -21,6 +21,15 @@ Run the full suite:
 ./.venv/bin/python -m pytest tests/ -q
 ```
 
+Manual-playtest regressions include duplicate/capacity conjures, independent allied
+targets and version-2 save state, damage/effect ordering, shared Menu children and
+display changes, tavern presence/flavor, confirmation label geometry, live title backgrounds, town
+Esc access, and readable victory/defeat holds:
+
+```bash
+./.venv/bin/python -m pytest tests/core/test_conjured_allies.py tests/core/test_mage_tree.py tests/ui_pygame/test_manual_playtest_fixes.py tests/ui_pygame/test_confirmation_popup.py tests/ui_pygame/test_inn.py -q
+```
+
 Run a module/domain slice:
 
 ```bash
@@ -177,3 +186,28 @@ actual input, stack, display, quit, and one-time mutation behavior. Run:
 ```bash
 ./.venv/bin/python -m pytest tests/ui_pygame/test_dedicated_screen_runtime.py -q
 ```
+
+Dedicated ability portraits have coverage for every concrete/YAML/progression
+ability, distinct pixels and rectangles, tier badges for identical display names,
+cache behavior, absence of abbreviated nameplates, matching painted category art,
+and reproducible vector sources:
+
+```bash
+./.venv/bin/python -m pytest tests/ui_pygame/test_ability_icon_manager.py tests/ui_pygame/test_combat_pacing.py -q
+```
+
+Continued playtest regressions cover chest-lock collection/recovery/save state,
+legacy quest refresh and turn-in, the town C shortcut, independently scrolling
+quest rewards with clipped rendering, and painterly icon-atlas regeneration:
+
+```bash
+./.venv/bin/python -m pytest tests/core/test_chest_locks.py tests/ui_pygame/test_quest_manager.py tests/ui_pygame/test_manual_playtest_fixes.py tests/ui_pygame/test_town_menu.py tests/ui_pygame/test_ability_icon_manager.py -q
+```
+
+Release 2.2.6 validation: the full 4,042-test run passed 4,040 tests and identified
+two stale 197-ability inventory assertions. The corrected 198-ability YAML module
+passed all 841 tests on rerun; the characterization/action-interface slice passed
+14 tests, including a new fresh-process Character import regression. Source-wide
+Ruff, strict mypy (25 modules), taxonomy completeness, contact-fit verification, and
+the unchanged runtime asset budget passed. Manual visual acceptance and additional
+helper balance evidence remain in `docs/playtest/CURRENT.md`.

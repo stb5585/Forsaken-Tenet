@@ -327,7 +327,7 @@ or stat requirements differ.
   `1/path-only/10/15/20/25`, then Conjurer. Binding Circle grants `+10 Defense`
   and `+10%` health/damage to conjured or summoned allies. Conjure Blade uses
   Intelligence and caster level instead of Strength, lasts 3–6 player turns in
-  the shared transient-helper slot, and strikes on the casting turn. Conjure Animal selects
+  one transient-helper slot, and strikes on the casting turn. Conjure Animal selects
   only implemented `Animal` enemies, preferring those on the current dungeon
   floor before searching the nearest floor. Shackles first contests Dexterity, holds the
   enemy prone for up to three turns, and permits a Strength escape roll each
@@ -490,7 +490,8 @@ or stat requirements differ.
   Foundation; Arcane Tempo no longer exists as a separate meter.
 - Conjurer has four authored disciplines. Constructs are
   `Floating Crystal (30) -> Torchlight (35) -> +20 Magic (path-only) ->
-  Conjure Elixir (45) -> Barrier Wall (55)`; Binding is
+  Conjure Elixir (45) -> Barrier Wall (55)`, with optional Plural Conjuration
+  (50) branching from Conjure Elixir for one point; Binding is
   `Sleep (30) -> Silence (35) -> Banish (40) -> Weaken Mind (45) ->
   Mana Barbs (55)`; Illusion/Movement is
   `Mirror Image (30) -> Nightmare Fuel (35) -> Volitation (45) ->
@@ -509,6 +510,10 @@ or stat requirements differ.
   chooses an implemented enemy of the requested creature category from the
   current floor when possible, then the nearest matching floor; the ally acts
   independently after the player and never gains roster or bond state.
+  Capacity is one, or two different transient helpers with Plural Conjuration.
+  Duplicate active spells are unavailable; at capacity a different spell replaces
+  the oldest helper, named in the current description. The optional passive does
+  not gate Barrier Wall or promotion and does not expand permanent Xenid slots.
   Thaumaturgist adds Conjure Animal and replaces ordinary results with one
   permanently selected Xenid from each corresponding pair: Hodag/Caladrius,
   Patagon/Kobalos, Dilong/Cacus,

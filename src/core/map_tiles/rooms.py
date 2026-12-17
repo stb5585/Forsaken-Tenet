@@ -75,6 +75,16 @@ class LockedChestRoom(ChestRoom):
     def __init__(self, x, y, z):
         super().__init__(x, y, z)
         self.locked = True
+        self.lock_recovered = False
+
+    def recover_lock(self, player):
+        """Recover one quest lock from an opened chest, including older saves."""
+        if not self.open or self.lock_recovered:
+            return None
+        lock = items.ChestLock()
+        player.modify_inventory(lock, rare=True, quest=True)
+        self.lock_recovered = True
+        return lock
 
     def intro_text(self, game):
         intro_str = super().intro_text(game)

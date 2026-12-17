@@ -14,6 +14,7 @@ from ..confirmation_popup import ChoicePopup
 from ..dungeon_hud import DungeonHUD
 from ..dungeon_renderer import DungeonRenderer
 from ..dungeon_runtime import DungeonExplorationState, DungeonMapState
+from ..game_menu import GameMenuState
 from ..runtime_state import action_result, run_flow, run_state
 
 
@@ -508,75 +509,37 @@ class DungeonExplorationMixin:
         return run_flow(self, self._show_menu_flow())
 
     def _show_menu_flow(self):
-        """Show in-dungeon menu."""
-        menu_options = ["Resume Exploration", "Character Menu"]
-        if getattr(self.game, "debug_mode", False):
-            menu_options.append("Save Game")
-        menu_options.append("Settings")
-        menu_options.append("Quit Game (No Save)")
-        choice = yield from action_result(
-            self._popup_menu_flow(
-                "Dungeon Menu", menu_options, flush_events=True, require_key_release=True
-            )
+        """Use the same contextual in-game Menu as town."""
+        menu = GameMenuState(
+            self,
+            self.game,
+            self.player_char,
+            in_town=False,
+            choose=self._popup_menu_flow,
+            background_draw=self._dungeon_dialog_background,
         )
-        if choice is None or choice == 0:
+        result = yield menu
+        self._cached_frame = None
+        self._mark_view_dirty()
+        if menu.display_changed:
+            renderer_kwargs = {}
+            if getattr(self.game, "remote_playtest_performance_diagnostics", False):
+                renderer_kwargs["performance_diagnostics"] = True
+            self.renderer = DungeonRenderer(self.presenter, **renderer_kwargs)
+            self.hud = DungeonHUD(self.presenter)
+            self.combat_manager.dungeon_renderer = self.renderer
+            self.combat_manager.hud = self.hud
+            self._cached_view = None
+        if result == "quit":
+            self.add_message("Exiting game...")
+            self.running = False
+            self.player_char.quit = True
+        elif result == "resume":
             self.add_message("Resuming exploration...")
-            return
-        elif choice == 1:
-            while True:
-                char_choice = yield self._get_character_screen().configure(self.player_char)
-                if char_choice == "Exit Menu" or char_choice is None:
-                    break
-                else:
-                    (
-                        (
-                            yield from action_result(
-                                self._show_dungeon_dialogue_flow(
-                                    "This menu is not yet implemented in the dungeon."
-                                )
-                            )
-                        )
-                    )
-            self._cached_frame = None
-            self._mark_view_dirty()
-        elif menu_options[choice] == "Settings":
-            show_display_settings = getattr(self.game, "show_display_settings", None)
-            if callable(show_display_settings) and show_display_settings():
-                renderer_kwargs = {}
-                if getattr(self.game, "remote_playtest_performance_diagnostics", False):
-                    renderer_kwargs["performance_diagnostics"] = True
-                self.renderer = DungeonRenderer(self.presenter, **renderer_kwargs)
-                self.hud = DungeonHUD(self.presenter)
-                self._cached_view = None
-                self._cached_frame = None
-                self._mark_view_dirty()
-        elif menu_options[choice] == "Save Game":
-            from ..confirmation_popup import ConfirmationPopup
-
-            popup = ConfirmationPopup(self.presenter, "Save your progress?")
-            if (
-                yield popup.configure(
-                    background_draw_func=self._dungeon_dialog_background,
-                    flush_events=True,
-                    require_key_release=True,
-                )
-            ):
-                if self.game.save_game():
-                    self.add_message("Game saved!")
-        elif menu_options[choice] == "Quit Game (No Save)":
-            from ..confirmation_popup import ConfirmationPopup
-
-            popup = ConfirmationPopup(self.presenter, "Quit without saving? Progress will be lost.")
-            if (
-                yield popup.configure(
-                    background_draw_func=self._dungeon_dialog_background,
-                    flush_events=True,
-                    require_key_release=True,
-                )
-            ):
-                self.add_message("Exiting game...")
-                self.running = False
-                self.player_char.quit = True
+        elif result == "saved":
+            self.add_message("Game saved!")
+        elif result == "save_failed":
+            self.add_message("Could not save the game.")
 
     def _popup_menu(self, title, options, flush_events=False, require_key_release=False):
         return run_flow(

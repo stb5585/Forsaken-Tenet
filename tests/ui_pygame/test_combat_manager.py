@@ -3131,3 +3131,61 @@ def test_conjured_blade_uses_weapon_impact_without_reclassifying_spells(monkeypa
         manager._combat_effect_kind("Spells", "Conjure Blade", "The spell reflects for 20 damage.")
         == "reflect"
     )
+
+
+def test_summoned_helper_lethal_damage_is_logged_before_defeat(monkeypatch):
+    from src.core.combat.battle_engine import BattleEngine
+    from tests.core.test_conjured_allies import CombatTile
+    from tests.test_framework import TestGameState
+
+    manager = _make_manager(monkeypatch)
+    player = TestGameState.create_player(class_name="Mage", level=10)
+    player.mana.max = player.mana.current = 500
+    enemy = enemies.GiantRat()
+    enemy.health.current = 1
+    spell = abilities.ConjureBlade()
+    player.spellbook["Spells"][spell.name] = spell
+    manager.engine = BattleEngine(player, enemy, CombatTile())
+    manager.engine.attacker, manager.engine.defender = player, enemy
+    result = manager.engine.execute_intent(manager.engine.prepare_intent("Cast Spell", spell.name))
+    assert result.committed and enemy.is_alive()
+    manager._flush_result_frame = lambda *_args: None
+    manager._post_turn_processing(player, enemy)
+    messages = manager.combat_view.messages
+    damage_index = next(i for i, message in enumerate(messages) if "strikes" in message)
+    defeat_index = next(i for i, message in enumerate(messages) if "defeated" in message)
+    assert damage_index < defeat_index
+    assert not enemy.is_alive()
+
+
+def test_victory_keeps_lethal_result_readable_before_rewards(monkeypatch):
+    from src.ui_pygame.gui.combat_runtime import CombatPauseState
+
+    manager = _make_manager(monkeypatch)
+    player, enemy = _make_player(), _make_enemy(hp=(0, 20))
+    bookkeeping = []
+    manager.engine = SimpleNamespace(flee=False, end_battle=lambda: bookkeeping.append(True))
+    flow = manager._handle_combat_end_flow(player, enemy, fled=False)
+    fade = next(flow)
+    assert isinstance(fade, CombatPauseState)
+    hold = next(flow)
+    assert isinstance(hold, CombatPauseState)
+    assert fade.remaining + hold.remaining >= 1.1
+    assert not bookkeeping
+    flow.close()
+
+
+def test_defeat_holds_the_result_before_opening_its_popup(monkeypatch):
+    from src.ui_pygame.gui.combat_runtime import CombatPauseState
+
+    manager = _make_manager(monkeypatch)
+    player, enemy = _make_player(), _make_enemy()
+    player.health.current = 0
+    manager.engine = SimpleNamespace(
+        flee=False,
+        end_battle=lambda: SimpleNamespace(result="defeat", message="", level_up=False),
+    )
+    flow = manager._handle_combat_end_flow(player, enemy, fled=False)
+    hold = next(flow)
+    assert isinstance(hold, CombatPauseState) and hold.remaining >= 0.9
+    flow.close()

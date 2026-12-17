@@ -288,3 +288,13 @@ must not remove a second item after use; a Water Bladder heals on each use and
 remains until its charges are exhausted. Food and water survival requirements
 remain unimplemented. The Iron Ledger consumes ten Acorns while Metalingus
 consumes eight Scrap Metal; the quest owner document defines old-save handling.
+
+## Recovered Chest Lock Material
+
+`ChestLock` has canonical item ID `chest_lock`, zero value/weight, and quest-item
+routing to special inventory. It is not part of shop stock or ordinary random loot.
+An opened locked chest yields exactly one, through a durable per-tile recovery flag.
+Dedicated material artwork and an explicit quest-item icon mapping distinguish it
+from ordinary usable keys.
+Loose Ends consumes five locks rather than keys; its gold/experience values remain
+unchanged. See the quest integration owner for existing-save and turn-in semantics.

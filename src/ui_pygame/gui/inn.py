@@ -465,6 +465,13 @@ class InnManager(TownScreenBase):
                 combined_pool.append(
                     "Scout Joffrey comes and goes on patrol. Liora saves him a place when he's here."
                 )
+        if patron == "Joffrey":
+            combined_pool.extend(
+                (
+                    "Liora insists I eat before a patrol. She's right; maps are harder to read on an empty stomach.",
+                    "I'm checking the lower junctions next shift. Leave any route corrections with the duty soldier.",
+                )
+            )
         dialogues = PATRON_DIALOGUES.get(patron)
         player_level = self.player_char.player_level()
         if dialogues:
@@ -474,7 +481,10 @@ class InnManager(TownScreenBase):
                 if patron == "Drunkard" and player_level >= 65:
                     eligible_levels = [lvl for lvl in eligible_levels if lvl == 65]
                 chosen_level = random.choice(eligible_levels)
-                combined_pool.extend(dialogues[chosen_level])
+                comments = dialogues[chosen_level]
+                if patron == "Waitress" and "Joffrey" in self._build_patron_list():
+                    comments = [line for line in comments if "husband to be" not in line.lower()]
+                combined_pool.extend(comments)
 
         # Always include general tavern flavor comments in the random pool
         combined_pool.extend(TAVERN_FLAVOR_DIALOGUES)
@@ -514,18 +524,13 @@ class InnManager(TownScreenBase):
             gone = main_story.ensure_state(self.player_char)[
                 "joffrey_departed"
             ] or "A Bad Dream" in self.player_char.quest_dict.get("Main", {})
-            story = main_story.ensure_state(self.player_char)
-            # Mandatory introductions and route scenes play before ordinary patrols.
-            can_patrol = all(
-                story[key]
-                for key in (
-                    "joffrey_tavern_scene_seen",
-                    "joffrey_patrol_briefing_seen",
-                    "joffrey_route_review_seen",
-                )
-            )
+            # Ordinary patrols rotate per tavern visit, independently of the
+            # later authored departure. The occupant stays fixed during a visit.
             if getattr(self, "_joffrey_on_patrol", None) is None:
-                self._joffrey_on_patrol = can_patrol and random.random() < 0.4
+                self._joffrey_on_patrol = (
+                    main_story.ensure_state(self.player_char)["joffrey_tavern_scene_seen"]
+                    and random.random() < 0.4
+                )
             options.append("Duty Soldier" if gone or self._joffrey_on_patrol else "Joffrey")
         if quest_access.has_access(
             self.player_char, "floor_2_route"
@@ -589,7 +594,9 @@ class InnManager(TownScreenBase):
                     comment = (
                         "Several folded slips lie under the wage book."
                         if patron == "Tavin’s notes"
-                        else self._random_patron_comment(patron_role)
+                        else self._random_patron_comment(
+                            patron if patron == "Joffrey" else patron_role
+                        )
                     )
                     if comment:
                         pool.append(comment)

@@ -27,6 +27,7 @@ from .gui.church import ChurchManager
 from .gui.class_selection import ClassSelectionScreen
 from .gui.confirmation_popup import ChoicePopup, ConfirmationPopup, confirm_yes_no
 from .gui.dungeon_manager import DungeonManager
+from .gui.game_menu import show_game_menu
 from .gui.inn import InnManager
 from .gui.load_game import LoadGameScreen
 from .gui.main_menu import MainMenuScreen
@@ -39,6 +40,7 @@ from .gui.presentation_asset_screens import (
     fade_to_black,
 )
 from .gui.race_selection import RaceSelectionScreen
+from .gui.runtime_state import run_flow
 from .gui.shop_screen import ShopScreen
 from .gui.shop_selection import ShopSelectionScreen
 from .gui.shops import ShopManager
@@ -530,12 +532,15 @@ class PygameGame:
                     self.run()
                     self._stop_music(fade_ms=250)
             elif menu_options[choice] == "Settings":
-                if self.show_display_settings():
-                    main_menu = MainMenuScreen(self.presenter)
+                self.show_display_settings(background_draw_func=main_menu.draw_background)
             elif menu_options[choice] == "Exit":
                 self.running = False
 
-    def show_display_settings(self) -> bool:
+    def show_display_settings(self, background_draw_func=None) -> bool:
+        """Run settings at a synchronous application boundary."""
+        return run_flow(self, self._display_settings_flow(background_draw_func))
+
+    def _display_settings_flow(self, background_draw_func=None):
         """Let players adjust display mode and persistent dialogue speed."""
         choices = (
             ("Windowed 1024 x 768", False, (1024, 768)),
@@ -548,12 +553,12 @@ class PygameGame:
             dialogue_cps = int(getattr(self.presenter, "story_dialogue_cps", 35))
             labels = [choice[0] for choice in choices]
             labels.extend([f"Dialogue Speed: {dialogue_speed_label(dialogue_cps)}", "Back"])
-            selection = ChoicePopup(
+            selection = yield ChoicePopup(
                 self.presenter,
                 "Settings",
                 labels,
                 "Choose display behavior or how quickly storyline dialogue appears.",
-            ).show()
+            ).configure(background_draw_func=background_draw_func)
             if selection is None or selection == len(labels) - 1:
                 return changed
             if selection < len(choices):
@@ -564,12 +569,12 @@ class PygameGame:
                 continue
 
             speed_labels = list(DIALOGUE_SPEEDS)
-            speed_selection = ChoicePopup(
+            speed_selection = yield ChoicePopup(
                 self.presenter,
                 "Dialogue Speed",
                 speed_labels + ["Back"],
                 "Click once to complete the current line; click again to continue.",
-            ).show()
+            ).configure(background_draw_func=background_draw_func)
             if speed_selection is None or speed_selection == len(speed_labels):
                 continue
             speed = DIALOGUE_SPEEDS[speed_labels[speed_selection]]
@@ -1180,9 +1185,6 @@ class PygameGame:
         else:
             options.append("Old Warehouse")
 
-        options.append("Character Menu")
-        options.append("Statistics")
-        options.append("Settings")
         options.append("Quit to Main Menu")
 
         # Create and use the new town menu screen
@@ -1215,6 +1217,27 @@ class PygameGame:
                 flush_events=True,
                 require_key_release=True,
             )
+
+            if choice_idx == "character":
+                self.show_character_info()
+                if self.player_char.quit:
+                    return "quit"
+                continue
+
+            if choice_idx == "menu":
+                result = show_game_menu(
+                    town_screen,
+                    self,
+                    self.player_char,
+                    in_town=True,
+                    background_draw=lambda town_screen=town_screen: (
+                        town_screen.draw_background(),
+                        town_screen.draw_menu_panel(options),
+                    ),
+                )
+                if result == "quit":
+                    return "quit"
+                continue
 
             if choice_idx is None or choice_idx == len(options) - 1:  # Quit
                 popup = ConfirmationPopup(self.presenter, "Return to the main menu?")
@@ -1265,26 +1288,6 @@ class PygameGame:
                         town_screen.draw_menu_panel(options),
                     )
                 )
-
-            elif choice_label == "Character Menu":
-                self.show_character_info()
-                # Check if player quit while in character menu
-                if self.player_char.quit:
-                    return "quit"
-
-            elif choice_label == "Statistics":
-                self.show_gameplay_statistics(
-                    background_draw_func=lambda town_screen=town_screen, options=options: (
-                        town_screen.draw_background(),
-                        town_screen.draw_menu_panel(options),
-                    )
-                )
-
-            elif choice_label == "Settings":
-                if self.show_display_settings():
-                    # A display mode change replaces the native Pygame surface.
-                    # Rebuild the town view so it uses the new dimensions.
-                    town_screen = TownMenuScreen(self.presenter)
 
     def _enter_dungeon_from_town(self) -> str:
         """Place the player at the dungeon entrance and enter exploration."""
@@ -1657,7 +1660,7 @@ class PygameGame:
                     shop_screen.display_quest_text(
                         "Mara Vale keeps the public ledger open and the backroom door shut.\n\n"
                         '"The wares are for all but the backroom is for a select few."',
-                        title="Mara Vale",
+                        title="",
                     )
                     shop_screen.draw_all()
                     continue

@@ -787,3 +787,49 @@ def test_tavin_comments_follow_joffrey_story_without_presuming_a_death(monkeypat
     monkeypatch.setattr(inn.random, "choice", lambda pool: pool[0])
     assert expected in manager._random_patron_comment("Busboy")
     assert all("fiance was killed" not in line for line in inn.PATRON_DIALOGUES["Busboy"][1])
+
+
+def test_joffrey_patrol_does_not_wait_for_later_route_review(monkeypatch):
+    player = _make_player()
+    player.main_story["joffrey_tavern_scene_seen"] = True
+    manager = inn.InnManager.__new__(inn.InnManager)
+    manager.player_char = player
+    monkeypatch.setattr(inn.quest_progress, "has_reached_dungeon_floor", lambda *_: True)
+    monkeypatch.setattr(inn.random, "random", lambda: 0)
+    options = manager._build_patron_list()
+    assert "Duty Soldier" in options and "Joffrey" not in options
+    assert inn.InnManager.PATRON_ROLES["Duty Soldier"] == inn.InnManager.PATRON_ROLES["Joffrey"]
+    manager._joffrey_on_patrol = None
+    monkeypatch.setattr(inn.random, "random", lambda: 1)
+    assert "Joffrey" in manager._build_patron_list()
+
+
+@pytest.mark.parametrize("patrolling", [False, True])
+def test_liora_departure_comment_only_enters_pool_when_joffrey_is_absent(monkeypatch, patrolling):
+    player = _make_player()
+    player.player_level = lambda: 20
+    player.main_story["joffrey_tavern_scene_seen"] = True
+    manager = inn.InnManager.__new__(inn.InnManager)
+    manager.player_char = player
+    manager._joffrey_on_patrol = patrolling
+    monkeypatch.setattr(inn.quest_progress, "has_reached_dungeon_floor", lambda *_: True)
+    pools = []
+
+    def choice(values):
+        if isinstance(values[0], int):
+            return 10
+        pools.extend(values)
+        return values[0]
+
+    monkeypatch.setattr(inn.random, "choice", choice)
+    manager._random_patron_comment("Waitress")
+    assert any("husband to be" in value for value in pools) is patrolling
+
+
+def test_joffrey_and_soldier_have_distinct_flavor_pools(monkeypatch):
+    player = _make_player()
+    manager = inn.InnManager.__new__(inn.InnManager)
+    manager.player_char = player
+    monkeypatch.setattr(inn.random, "choice", lambda values: values[0])
+    assert "Liora" in manager._random_patron_comment("Joffrey")
+    assert manager._random_patron_comment("Soldier") != manager._random_patron_comment("Joffrey")

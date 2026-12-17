@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from src.core.randomness import gameplay_random as random
 
+from ...classes import mage_mechanics
 from ...events.event_bus import EventType, create_combat_event
 from ..actor_cycle import PLAYER_ACTOR_ID
 from ..combat_result import CombatResult, CombatResultGroup
@@ -120,6 +121,9 @@ class IntentResolutionMixin:
         if isinstance(targets, ActionResult):
             return targets
         ability = self._ability_for_action(intent.engine_action, intent.choice)
+        reason = mage_mechanics.conjuration_unavailable_reason(self.attacker, ability, engine=self)
+        if reason:
+            return self._reject_intent(ActionValidationCode.UNAVAILABLE_TARGET, reason + "\n")
         status_target = targets[0].enemy if targets else self.defender
         if (
             getattr(ability, "ability_id", None) == "web"

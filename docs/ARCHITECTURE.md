@@ -34,8 +34,12 @@ Dedicated states in `story_runtime.py`, `town_runtime.py`, `workspace_runtime.py
 using selector policy. Existing views render; core managers retain rule ownership.
 Child continuations preserve drafts, encounter identity, and one-time mutations.
 Dungeon presentation remains conditional on dirty state. Authored application,
-shop, settings, and tile callbacks retain synchronous compatibility boundaries;
-full application orchestration remains separate work.
+shop and tile callbacks retain synchronous compatibility boundaries;
+full application orchestration remains separate work. `GameMenuState` composes
+contextual town/dungeon navigation, Statistics, confirmations,
+and display settings on the same stack. Town opens Menu with Esc and Character
+Menu with C; debug saves remain restricted to debug mode. Combat effects drain before the next result hold,
+so impact presentation starts with the damage frame without resolving actions twice.
 
 ## Public Package APIs
 
@@ -111,7 +115,11 @@ uses canonical registries and stores six typed action-bar slots as ability-slug
 or item-ID references. Unknown IDs reject the entire load without rewriting the
 file. Missing item inventory never deletes the assignment. Combat
 timelines, visibility observations, encounters, and mid-combat state remain
-runtime-only.
+runtime-only. Optional `additional_transient_companions` state preserves the
+extra Plural Conjuration helper; older version-2 saves default to an empty list.
+Locked-chest tile state stores `lock_recovered` so quest materials cannot repeat;
+older opened chests without the flag permit one recovery. Unturned Loose Ends
+objectives refresh to Chest Locks, while turned-in history remains unchanged.
 
 `SaveManager` uses typed result codes and atomic replacement so an interrupted
 write does not leave a partially written current save. Any future schema change

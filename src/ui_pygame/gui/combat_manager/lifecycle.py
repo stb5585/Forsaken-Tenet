@@ -344,7 +344,6 @@ class CombatLifecycleMixin:
         """Handle engine post-turn + display any messages."""
         visual_before = (getattr(enemy, "name", None), getattr(enemy, "picture", None))
         post = self.engine.post_turn()
-        self._announce_new_resolutions(post)
         visual_after = (getattr(enemy, "name", None), getattr(enemy, "picture", None))
         added_message = False
         for msg in post.messages:
@@ -353,6 +352,7 @@ class CombatLifecycleMixin:
                     if line.strip():
                         self.combat_view.add_combat_message(line)
                         added_message = True
+        self._announce_new_resolutions(post)
         if added_message:
             self._flush_result_frame(player_char, enemy)
         if visual_after != visual_before:
@@ -385,9 +385,10 @@ class CombatLifecycleMixin:
             self.combat_view.enemy_dies(member.enemy)
 
     def _flush_result_frame(self, player_char, enemy) -> None:
-        """Draw result log text before any impact animation or turn transition starts."""
+        """Publish HP, result text, and impacts together on the next runtime frame."""
         if getattr(self, "_runtime_combat_active", False):
-            self._runtime_presentations.append(CombatPauseState(self, player_char, enemy, 0))
+            # The next presentation draws the new state and its impact together.
+            # Queuing separate result frames delays short-lived screen effects.
             return
         self._render_combat_frame(player_char, enemy, [], -1)
         pygame.display.flip()
@@ -489,10 +490,10 @@ class CombatLifecycleMixin:
                 )
             enemy_hp_before = enemy.health.current
             result = self.engine.execute_intent(intent)
-            self._announce_new_resolutions(result)
             for line in result.message.strip().split("\n"):
                 if line.strip():
                     self.combat_view.add_combat_message(line)
+            self._announce_new_resolutions(result)
             self._flush_result_frame(player_char, enemy)
             damage_to_enemy = max(0, enemy_hp_before - enemy.health.current)
             if damage_to_enemy > 0:
@@ -1014,7 +1015,6 @@ class CombatLifecycleMixin:
             result = self.engine.execute_intent(
                 self.engine.prepare_intent(engine_action, choice), slot_machine_callback=slot_cb
             )
-        self._announce_new_resolutions(result)
         damage_to_enemy = max(0, enemy_hp_before - enemy.health.current)
         favored_msg = ability_mechanics.consume_favored_enemy_bonus_message(player_char)
         if damage_to_enemy > 0:
@@ -1024,6 +1024,7 @@ class CombatLifecycleMixin:
         for line in result.message.strip().split("\n"):
             if line.strip():
                 self.combat_view.add_combat_message(line)
+        self._announce_new_resolutions(result)
         action_fled = result.fled or bool(getattr(self.engine, "flee", False))
         if engine_action == "Use Skill" and choice == "Smoke Screen" and action_fled:
             yield from combat_action_result(

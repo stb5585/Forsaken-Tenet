@@ -44,7 +44,7 @@ the class also gains a broad external repertoire, such as stolen spells.
 | Sorcerer | Finished | 29 | [Reference](mage/first-promotion/sorcerer.md) | [SVG](mage/first-promotion/sorcerer.svg) |
 | Warlock | Finished | 29 | [Reference](mage/first-promotion/warlock.md) | [SVG](mage/first-promotion/warlock.svg) |
 | Spellblade | Finished | 20 | [Reference](mage/first-promotion/spellblade.md) | [SVG](mage/first-promotion/spellblade.svg) |
-| Conjurer | Finished | 21 | [Reference](mage/first-promotion/conjurer.md) | [SVG](mage/first-promotion/conjurer.svg) |
+| Conjurer | Finished | 23 | [Reference](mage/first-promotion/conjurer.md) | [SVG](mage/first-promotion/conjurer.svg) |
 | Wizard | Finished | 28 | [Reference](mage/second-promotion/wizard.md) | [SVG](mage/second-promotion/wizard.svg) |
 | Shadowcaster | Finished | 21 | [Reference](mage/second-promotion/shadowcaster.md) | [SVG](mage/second-promotion/shadowcaster.svg) |
 | Demonologist | Finished | 24 | [Reference](mage/second-promotion/demonologist.md) | [SVG](mage/second-promotion/demonologist.svg) |

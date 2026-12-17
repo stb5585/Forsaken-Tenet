@@ -196,6 +196,7 @@ from .misc import (
     BrassKey,
     CenserOfChokingAsh,
     ChaliceMap,
+    ChestLock,
     ChiryuKoma,
     ChorusTimeSheet,
     CleanseScroll,

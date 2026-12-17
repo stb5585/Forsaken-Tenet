@@ -1008,11 +1008,11 @@
           "Level Gated": false,
           "Who": "Mara Vale",
           "Type": "Collect",
-          "What": "Key",
+          "What": "ChestLock",
           "Total": 5,
-          "Start Text": "Too many keys from the old routes have fallen into untrained hands. Recover five before an amateur opens something they cannot close.",
-          "End Text": "These keys will be catalogued or melted down. Either result is safer than leaving them in the dark.",
-          "Help Text": "Keys can be found in chests and carried by creatures on the early dungeon floors.",
+          "Start Text": "The old chest locks carry maker stamps that never reached my ledger. Open five locked dungeon chests and bring me their locks; I want to know who supplied those routes.",
+          "End Text": "Five locks, five maker stamps. These will tell me which shipments were diverted. Your work is worth the payment.",
+          "Help Text": "Recover a Chest Lock from each locked dungeon chest you open. Keys, lockpicks, or the Master Key all work. Previously opened locked chests may still have an unrecovered lock.",
           "Reward": [
             "Gold"
           ],
@@ -1020,8 +1020,8 @@
           "Experience": 600,
           "Completed": false,
           "Turned In": false,
-          "Requires Access": "material:key",
-          "Town Lead": "Mara Vale is looking for spare keys. Ask which ones she needs before selling them."
+          "Requires Access": "material:chest_lock",
+          "Town Lead": "Mara Vale wants the maker stamps from five locks recovered from locked dungeon chests."
         }
       },
       "22": {

@@ -135,6 +135,7 @@ Old Key,OldKey,Misc,Key,50000,0.5,0,,,,,,0,,,,False,True,False,Unlocks doors tha
 Censer of Choking Ash,CenserOfChokingAsh,Misc,Magic Tool,5000,0.35,0,,,,,,0,,,,False,True,False,A reusable censer that blankets the surrounding area in choking smoke. Required to cast Obscuration.
 Oculus,Oculus,Misc,Magic Tool,35000,0.25,0,,,,,,0,,,,False,True,False,An expensive arcane lens that reveals the telltale shimmer of fake walls.
 Bird Fat,BirdFat,Misc,Quest,0,0.1,0,,,,,,0,,,,False,True,False,"The fat from a bird, used as a fuel for lamps."
+Chest Lock,ChestLock,Misc,Quest,0,0,0,,,,,,0,,,,False,True,False,A worn lock recovered from an opened locked dungeon chest. Mara can trace its maker and route.
 Cursed Hops,CursedHops,Misc,Quest,0,1,0,,,,,,0,,,,False,True,False,"Hops from a cursed tree, these flower are used primarily in the creation of beer and other beverages, as well as herbal medicines."
 Dead Soldier,DeadSoldier,Misc,Quest,0,0,100,,,,,,0,,,,False,True,False,The partially eaten body of a very green soldier. He never stood a chance...
 Elemental Mote,ElementalMote,Misc,Quest,0,1,0,,,,,,0,,,,False,True,False,The elemental core of a Myrmidon.

@@ -6,7 +6,7 @@ earlier Dungeon Crawl working title.
 
 ## Current Status
 
-Current package version: **2.2.5**. See [CHANGELOG.md](CHANGELOG.md) for release
+Current package version: **2.2.6**. See [CHANGELOG.md](CHANGELOG.md) for release
 history. Current saves retain schema version 2.
 
 The current source of truth is
@@ -23,6 +23,10 @@ roadmap pass:
 - The [campaign checkpoint harness](docs/CAMPAIGN_CHECKPOINT_HARNESS.md) connects
   representative quest, promotion, and boss recovery sequences through real
   managers and disk saves, retaining artifacts for regression reproduction.
+- Manual-playtest fixes include guarded conjures and Plural Conjuration, synchronized
+  combat impacts, town/dungeon Esc menus with direct C access, scrollable quest
+  details, recovered Chest Locks, and cohesive painted ability icons. Remaining
+  visual and balance acceptance is tracked in [the playtest queue](docs/playtest/CURRENT.md).
 - All catalog abilities use typed YAML-backed identities under
   `src/core/data/abilities/`; the completeness validator reports no legacy
   abilities.
