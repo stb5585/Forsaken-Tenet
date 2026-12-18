@@ -108,3 +108,7 @@ a separately planned repository-maintenance task. Any adoption must inventory
 the exact file patterns, coordinate with every active clone, preserve recovery
 references, and explicitly approve the history rewrite; it must not occur as
 incidental asset cleanup.
+
+The half-giant dialogue filenames do not all describe their depicted
+appearance. The dialogue art map explicitly pairs them with the matching
+creation portraits; filenames retain their original generation names.

@@ -714,3 +714,7 @@ required local-save reset.
 Learned progression-tree boxes use bright white, available boxes gold, and
 blocked/unlearned boxes soft gray. Pending purchases and hovered prerequisite
 paths retain their existing separate highlights.
+
+Footpads start with a Dirk and Buckler. Footpad-line characters must learn
+Dual Wield before equipping a weapon in the off hand; class and item restrictions
+still apply. Existing equipped weapons in saves are not automatically moved.

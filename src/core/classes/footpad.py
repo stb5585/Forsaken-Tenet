@@ -478,8 +478,7 @@ class Footpad(Job):
             description="Footpads are agile and perceptive, with an natural ability of "
             "deftness. While more than capable of holding their own in hand-"
             "to-hand combat, they truly excel at subterfuge. Footpads are the"
-            " only base class that can dual wield, albeit the offhand weapon "
-            "must be a dagger.",
+            " can learn to dual wield light weapons.",
             str_plus=0,
             int_plus=0,
             wis_plus=0,
@@ -492,12 +491,12 @@ class Footpad(Job):
             magic_def_plus=2,
             equipment={
                 "Weapon": items.Dirk(),
-                "OffHand": items.Dirk(),
+                "OffHand": items.Buckler(),
                 "Armor": items.PaddedArmor(),
             },
             restrictions={
                 "Weapon": ["Fist", "Dagger", "Sword", "Club"],
-                "OffHand": ["Fist", "Dagger"],
+                "OffHand": ["Fist", "Dagger", "Shield"],
                 "Armor": ["Light"],
             },
             pro_level=1,
