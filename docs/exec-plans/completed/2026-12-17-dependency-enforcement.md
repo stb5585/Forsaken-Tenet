@@ -1,6 +1,6 @@
 # Execution plan: runtime dependency enforcement
 
-Status: Review-ready; remote CI and human acceptance pending.
+Status: Completed; [PR #96](https://github.com/stb5585/Forsaken-Tenet/pull/96) merged into master at `9367c8d`.
 
 ## Goal and scope
 
@@ -26,7 +26,7 @@ Acceptance criteria:
 - [x] Inventory internal edges, import scopes and cycles; document layer policy.
 - [x] Repair two stale type imports; enforce boundaries and cycle ratchet.
 - [x] Add focused regression tests, report command, documentation and CI integration.
-- [ ] Confirm remote CI and human acceptance; move this plan to completed.
+- [x] Confirm remote CI and human acceptance; move this plan to completed.
 
 ## Decisions
 
@@ -62,8 +62,7 @@ and [focused tests](../../../tests/tools/test_dependencies.py).
   formatting of the new checker. Formatted using the pinned Black version;
   pinned Black and isort checks for all changed Python files passed locally.
 - `./.venv/bin/python -m pytest tests/tools/test_dependencies.py tests/tools/test_agent_context.py tests/core/test_runtime_type_hints.py -q`:
-  21 passed with pinned pytest, NumPy and PyYAML. Full game tests and artifact
-  smoke require CI.
+  21 passed with pinned pytest, NumPy and PyYAML. Final [Game CI run](https://github.com/stb5585/Forsaken-Tenet/actions/runs/50207359218) completed successfully before merge.
 
 The graph is deliberately explicit AST evidence, not a proof of all runtime
 initialization paths. Do not opportunistically untangle the 189-module core

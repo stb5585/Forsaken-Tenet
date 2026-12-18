@@ -38,6 +38,29 @@ jobs:
           python -m pip install --upgrade --constraint constraints.txt pip
           python -m pip install --constraint constraints.txt --build-constraint constraints.txt -e ".[dev,tools]"
 
+      - name: Replay real game runtime scenarios
+        id: runtime-smoke
+        run: |
+          status=0
+          for scene in title naming town character story dungeon combat; do
+            python -m tools.runtime_session --scenario "$scene" \
+              --output-dir "$RUNNER_TEMP/runtime-sessions/$scene" || status=1
+          done
+          exit "$status"
+
+      - name: Upload runtime inspection evidence
+        if: always() && steps.runtime-smoke.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-session-evidence
+          path: |
+            ${{ runner.temp }}/runtime-sessions/*/*.png
+            ${{ runner.temp }}/runtime-sessions/*/*.json
+            ${{ runner.temp }}/runtime-sessions/*/*.jsonl
+            ${{ runner.temp }}/runtime-sessions/*/worker.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Check formatting
         run: python -m black --check src tests tools game_pygame.py
 

@@ -42,6 +42,9 @@ Development harness follow-up: the [dependency inventory](DEPENDENCY_INVENTORY.m
 records the measured clean eager import graph and two bounded all-scope circular
 components. Architecture CI prevents layer violations and component growth; future
 coupling reduction remains incremental and does not reprioritize gameplay work.
+The [runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) now provides
+bounded scene replay with screenshots and state evidence; periodic context and
+architecture audit automation remains a separate suggested harness slice.
 
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally

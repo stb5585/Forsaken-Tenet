@@ -25,6 +25,7 @@ then load only the owner documents and code relevant to the task.
 | Dungeon, encounters, world | [World gates](docs/DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md), [pair rollout gate](docs/MULTI_ENEMY_FUTURE_GATE.md) |
 | Story, quests, canon | [Narrative foundation](docs/NARRATIVE_FOUNDATION.md), [quest integration](docs/QUEST_STORY_INTEGRATION_DESIGN.md) |
 | Items, equipment, shops | [Economy gates](docs/EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md) |
+| Scripted visual/runtime inspection | [Runtime harness](docs/RUNTIME_INSPECTION_HARNESS.md) |
 | Pygame, input, modal lifecycle, presentation | [GUI contract](src/ui_pygame/gui/GUI_README.md), [presentation gates](docs/PRESENTATION_ASSET_DESIGN_GATES.md) |
 | Assets and generated data | [Asset provenance](docs/ASSET_PROVENANCE.md), [development tools](tools/README.md) |
 | Validation, unresolved evidence | [Tests](tests/README.md), [playtest queue](docs/playtest/CURRENT.md), [quality evidence](docs/QUALITY_SCORE.md) |

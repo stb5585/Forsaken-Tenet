@@ -39,6 +39,19 @@ components); it is informational and does not bypass validation. The baseline is
 never regenerated automatically. See [architecture](../docs/ARCHITECTURE.md) and
 [measured inventory](../docs/DEPENDENCY_INVENTORY.md) for resolution limits and debt.
 
+## Agent Runtime Sessions
+
+```bash
+./.venv/bin/python -m tools.runtime_session --list-scenarios
+./.venv/bin/python -m tools.runtime_session --scenario story --output-dir tmp/runtime-sessions/story-01
+./.venv/bin/python -m pytest tests/tools/test_runtime_session.py -q
+```
+
+Drive actual Pygame screen controllers through the SDL event queue with bounded
+declarative steps, captures, state assertions and isolated per-run user data.
+See the [runtime inspection owner document](../docs/RUNTIME_INSPECTION_HARNESS.md)
+for scenarios, script format, artifacts, exit statuses and limitations.
+
 ## Ability Portrait Atlas
 
 Regenerate the per-ability SVG source, runtime PNG, and reviewed JSON mapping:

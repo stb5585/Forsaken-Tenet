@@ -1,0 +1,119 @@
+"""Contract and real headless execution tests for the agent runtime harness."""
+
+import json
+
+import pytest
+from PIL import Image
+
+from tools.runtime_session import MAX_FRAMES, SCENARIOS, main, validate_script
+
+
+def script(steps, scenario="title"):
+    return {"version": 1, "scenario": scenario, "steps": steps}
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS)
+def test_builtin_scripts_validate(scenario):
+    assert validate_script(script(SCENARIOS[scenario], scenario))["scenario"] == scenario
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        [{"op": "exec", "code": "arbitrary"}],
+        [{"op": "capture", "name": "../escape"}],
+        [{"op": "capture", "name": "REPORT"}],
+        [{"op": "capture", "name": "first"}, {"op": "capture", "name": "First"}],
+        [{"op": "wait", "frames": True}],
+        [{"op": "wait", "frames": MAX_FRAMES}],
+        [{"op": "resize", "width": 5000, "height": 600}],
+        [{"op": "quit"}, {"op": "capture", "name": "after"}],
+        [{"op": "expect", "path": "view.current_option", "equals": float("nan")}],
+    ],
+)
+def test_rejects_invalid_or_unbounded_scripts(steps):
+    with pytest.raises(ValueError):
+        validate_script(script(steps))
+
+
+def test_real_story_session_isolated_from_user_data(tmp_path, monkeypatch):
+    real = tmp_path / "real-data"
+    real.mkdir()
+    sentinel = real / "sentinel"
+    sentinel.write_text("do not touch", encoding="utf-8")
+    monkeypatch.setenv("FORSAKEN_TENET_DATA_DIR", str(real))
+    monkeypatch.setenv("SDL_VIDEODRIVER", "invalid-driver")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "invalid-driver")
+    output = tmp_path / "story"
+    assert main(["--scenario", "story", "--output-dir", str(output)]) == 0
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "passed"
+    assert report["final_state"]["view"]["transcript_count"] == 2
+    with Image.open(output / "history-resized.png") as image:
+        assert image.size == (800, 600)
+        assert len(image.getcolors(maxcolors=1000000)) > 100
+    assert sentinel.read_text(encoding="utf-8") == "do not touch"
+    assert list(real.iterdir()) == [sentinel]
+    assert (output / "user-data").is_dir()
+
+
+def test_failure_artifacts_and_existing_output_protection(tmp_path):
+    source = tmp_path / "source.json"
+    source.write_text(
+        json.dumps(
+            script(
+                [
+                    {"op": "capture", "name": "before"},
+                    {"op": "expect", "path": "view.current_option", "equals": 99},
+                ]
+            )
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "failure"
+    args = ["--script", str(source), "--output-dir", str(output)]
+    assert main(args) == 1
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "failed"
+    assert "expected 99; observed 0" in report["error"]
+    assert (output / "before.png").is_file()
+    assert (output / "failure-diagnostic.png").is_file()
+    trace = [json.loads(line) for line in (output / "trace.jsonl").read_text().splitlines()]
+    assert trace[-1]["event"] == "failed"
+    with pytest.raises(SystemExit) as exc:
+        main(args)
+    assert exc.value.code == 2
+    assert json.loads((output / "report.json").read_text()) == report
+
+
+def test_supervisor_enforces_wall_clock_timeout(tmp_path):
+    source = tmp_path / "source.json"
+    source.write_text(json.dumps(script([{"op": "wait", "frames": 600}])), encoding="utf-8")
+    output = tmp_path / "timeout"
+    assert main(["--script", str(source), "--output-dir", str(output), "--timeout", "1"]) == 1
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "timeout"
+    assert (output / "worker.log").is_file()
+
+
+def test_real_mouse_click_and_quit(tmp_path):
+    source = tmp_path / "source.json"
+    source.write_text(
+        json.dumps(
+            script(
+                [
+                    {"op": "click", "x": 1, "y": 1},
+                    {"op": "capture", "name": "clicked"},
+                    {"op": "quit"},
+                    # quit must be last; validate final state from report, not an additional operation.
+                ]
+            )
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "click-quit"
+    assert main(["--script", str(source), "--output-dir", str(output)]) == 0
+    report = json.loads((output / "report.json").read_text())
+    assert report["final_state"]["quit_requested"] is True
+    assert report["final_state"]["running"] is False
+    assert (output / "clicked.png").is_file()

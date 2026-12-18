@@ -22,6 +22,7 @@ REQUIRED_LINKS = {
         "docs/README.md",
         "docs/ARCHITECTURE.md",
         "docs/DEPENDENCY_INVENTORY.md",
+        "docs/RUNTIME_INSPECTION_HARNESS.md",
         "docs/AGENT_WORKFLOW.md",
         "docs/ENGINEERING_RULES.md",
         "docs/DEVELOPMENT_ROADMAP.md",
@@ -39,6 +40,7 @@ REQUIRED_LINKS = {
     ),
     "docs/README.md": (
         "AGENTS.md",
+        "docs/RUNTIME_INSPECTION_HARNESS.md",
         "docs/ARCHITECTURE.md",
         "docs/AGENT_WORKFLOW.md",
         "docs/ENGINEERING_RULES.md",
@@ -66,6 +68,11 @@ REQUIRED_LINKS = {
         "docs/ARCHITECTURE.md",
         "tools/check_dependencies.py",
         "tools/dependency_baseline.json",
+    ),
+    "docs/RUNTIME_INSPECTION_HARNESS.md": (
+        "docs/CAMPAIGN_CHECKPOINT_HARNESS.md",
+        "src/ui_pygame/gui/GUI_README.md",
+        ".github/workflows/main.yml",
     ),
     "docs/exec-plans/TEMPLATE.md": (),
 }
