@@ -295,8 +295,7 @@ def scan(root: Path) -> Inventory:
 def boundary_errors(inventory: Inventory) -> list[str]:
     """Return forbidden import directions across all scopes, even TYPE_CHECKING."""
     errors = [
-        f"{location}; use an explicit import or an absolute literal "
-        "(docs/ARCHITECTURE.md)."
+        f"{location}; use an explicit import or an absolute literal " "(docs/ARCHITECTURE.md)."
         for location in inventory.unresolved_dynamic
     ]
     for ref in inventory.imports:

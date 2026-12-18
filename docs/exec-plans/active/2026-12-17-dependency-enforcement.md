@@ -57,8 +57,13 @@ and [focused tests](../../../tests/tools/test_dependencies.py).
 - `./.venv/bin/python -m unittest discover -s tests/tools -p test_agent_context.py -v`:
   eight focused tests passed. Syntax compilation passed for all changed Python files.
 - A separate Python 3.12 virtual environment with available NumPy/PyYAML packages
-  executed the new runtime annotation regression successfully. Full dependency-pinned
-  game tests and artifact smoke require CI.
+  executed the new runtime annotation regression successfully.
+- The first remote run passed both architectural gates and stopped on Black
+  formatting of the new checker. Formatted using the pinned Black version;
+  pinned Black and isort checks for all changed Python files passed locally.
+- `./.venv/bin/python -m pytest tests/tools/test_dependencies.py tests/tools/test_agent_context.py tests/core/test_runtime_type_hints.py -q`:
+  21 passed with pinned pytest, NumPy and PyYAML. Full game tests and artifact
+  smoke require CI.
 
 The graph is deliberately explicit AST evidence, not a proof of all runtime
 initialization paths. Do not opportunistically untangle the 189-module core
