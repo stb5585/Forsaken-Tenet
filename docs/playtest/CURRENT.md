@@ -318,3 +318,12 @@ Automated lifecycle coverage does not close these manual acceptance items:
   recovery. Unturned old key progress refreshes; prior turned-in history remains.
 - Compare the painted ability portraits against generic artistic nodes. Confirm
   painted secondary motifs and rank badges (no name abbreviations) stay readable in small slots.
+
+### Character appearance and Footpad follow-up
+
+- Create Footpads, verify the starting Buckler and that off-hand weapons cannot
+  be equipped until Dual Wield is learned; repeat after promotion and reload.
+- Compare all character-creation portraits with dialogue cutouts in game,
+  especially the corrected half-giant mappings. Elf male 5, dwarf male 5 and
+  dwarf female 5 have no obvious corresponding cutout in the current assets;
+  inspect and decide whether replacement art is needed.

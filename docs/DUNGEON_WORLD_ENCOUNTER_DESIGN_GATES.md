@@ -196,3 +196,12 @@ or doorway through a wall does not prove access. See
 [`QUEST_STORY_INTEGRATION_DESIGN.md`](QUEST_STORY_INTEGRATION_DESIGN.md) for the
 per-quest matrix and old-save evidence rules. New leveling zones remain planned,
 not shipped; the roadmap retains the authored expansion gate.
+
+## Future optional areas
+
+Manual playtesting found the early area around town becomes repetitive quickly,
+leaving grinding or risky deeper exploration. Consider additional instance-like
+optional areas distributed throughout the dungeon, including an early option,
+using the Jester's Funhouse and Realm of Cambion as examples. Define their
+entry, difficulty, rewards, story and save-state behavior before implementation;
+this note does not approve a particular map or balance change.

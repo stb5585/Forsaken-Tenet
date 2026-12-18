@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Manual playtest follow-up](2026-12-18-playtest-followup.md) — character, equipment, and dungeon feedback.
+
 - [Operational validation and agent performance measurement](2026-12-18-agent-operational-validation.md)
   — measurement tooling and pilot cases; live model acceptance pending.
 

@@ -63,3 +63,19 @@ def test_committed_dialogue_assets_cover_every_playable_appearance():
         assert surface.get_masks()[3] != 0, appearance_id
         assert surface.get_at((0, 0)).a == 0, appearance_id
         assert surface.get_bounding_rect(min_alpha=1).height > 1000, appearance_id
+
+
+def test_half_giant_cutouts_follow_portrait_identities():
+    manager = PlayerDialogueArtManager()
+    expected = {
+        ("Male", 1): "half_giant_female_3.png",
+        ("Male", 2): "half_giant_male_4.png",
+        ("Male", 3): "half_giant_male_2.png",
+        ("Male", 4): "half_giant_male_3.png",
+        ("Female", 0): "half_giant_male_5.png",
+        ("Female", 2): "half_giant_female_1.png",
+        ("Female", 3): "half_giant_female_5.png",
+        ("Female", 4): "half_giant_female_4.png",
+    }
+    for (gender, variant), filename in expected.items():
+        assert manager.image_path("Half Giant", gender, variant).name == filename

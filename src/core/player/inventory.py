@@ -14,6 +14,26 @@ from .config import BASIC_BESTIARY_ACTIONS, RESISTANCE_DISPLAY_ORDER
 
 
 class PlayerInventoryMixin:
+    def _footpad_offhand_locked(self, item, slot: str) -> bool:
+        """Require the Footpad tree skill for its lineage's off-hand weapons."""
+        return (
+            slot == "OffHand"
+            and getattr(item, "typ", None) == "Weapon"
+            and getattr(self.cls, "name", None)
+            in {
+                "Footpad",
+                "Thief",
+                "Rogue",
+                "Inquisitor",
+                "Seeker",
+                "Assassin",
+                "Ninja",
+                "Spell Stealer",
+                "Arcane Trickster",
+            }
+            and not footpad.has_skill(self, "Dual Wield")
+        )
+
     def loot(self, enemy, tile):
         loot_message = ""
         items = list(chain.from_iterable(enemy.inventory.values()))
@@ -229,6 +249,9 @@ class PlayerInventoryMixin:
                 f"'equip_slot' must be one of {equip_slots}. Got {equip_slot} instead."
             )
 
+        if self._footpad_offhand_locked(item, equip_slot):
+            return False
+
         # Check if the class allows this item type (allow unequip items)
         allowed = self.cls.equip_check(item, equip_slot)
         allowed = allowed or ability_mechanics.can_dual_wield_item(
@@ -327,6 +350,8 @@ class PlayerInventoryMixin:
         for slot in slots:
             if slot not in {"Weapon", "OffHand", "Armor", "Helmet", "Ring", "Pendant"}:
                 continue
+            if self._footpad_offhand_locked(item, slot):
+                continue
             if (
                 getattr(item, "subtyp", None) == "None"
                 or equip_check(item, slot)
@@ -386,6 +411,8 @@ class PlayerInventoryMixin:
             diff_dict = {}
 
             # return empty if item is not equipable by player
+            if self._footpad_offhand_locked(item, equip_slot):
+                return ""
             allowed = self.cls.equip_check(item, equip_slot)
             allowed = allowed or ability_mechanics.can_dual_wield_item(
                 self,

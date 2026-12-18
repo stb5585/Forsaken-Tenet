@@ -427,3 +427,27 @@ def run_tests():
 
 if __name__ == "__main__":
     sys.exit(run_tests())
+
+
+def test_footpad_offhand_weapon_requires_dual_wield():
+    player = TestGameState.create_player(name="TestPlayer", class_name="Footpad", race_name="Human")
+    dagger = items.Dirk()
+    assert player.equipment["OffHand"].name == "Buckler"
+    assert player.can_equip_item(dagger, "OffHand") is False
+    assert player.equip("OffHand", dagger, check=True) is False
+    assert player.equip_diff(dagger, "OffHand") == ""
+    player.spellbook["Skills"]["Dual Wield"] = abilities.DualWield()
+    assert player.can_equip_item(dagger, "OffHand") is True
+    assert player.equip("OffHand", dagger, check=True) is True
+    assert player.can_equip_item(items.Buckler(), "OffHand") is True
+
+
+def test_footpad_promotions_require_dual_wield_for_offhand_weapons():
+    for class_name in ("Thief", "Rogue", "Assassin", "Ninja", "Spell Stealer", "Arcane Trickster"):
+        player = TestGameState.create_player(
+            name="TestPlayer", class_name=class_name, race_name="Human"
+        )
+        dagger = items.Dirk()
+        assert not player.can_equip_item(dagger, "OffHand"), class_name
+        player.spellbook["Skills"]["Dual Wield"] = abilities.DualWield()
+        assert player.can_equip_item(dagger, "OffHand"), class_name
