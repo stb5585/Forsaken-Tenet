@@ -12,8 +12,12 @@ import pytest
 import yaml
 
 from tools import agent_task
-from tools.agent_task_contract import maintenance_evidence, validate_task
+from tools.agent_task_contract import allowed_edit, maintenance_evidence, read_json, validate_task
+from tools.agent_task_metrics import reported_usage
 from tools.agent_task_process import MYPY_TARGETS, agent_command, run_process, verification_commands
+from tools.agent_task_report import collect
+from tools.agent_task_report import main as report_main
+from tools.agent_task_report import make_report
 
 
 def manifest():
@@ -319,3 +323,191 @@ def test_fixed_verification_and_cli_approval_policy(tmp_path):
     assert args[:4] == ["/fake/codex", "-a", "never", "exec"]
     assert "--dangerously-bypass-approvals-and-sandbox" not in args
     assert "sandbox_workspace_write.network_access=false" in args
+
+
+def test_report_cohort_denominators_retry_scope_block_review_and_usage(repository, tmp_path):
+    class UsageWorker(FixtureProcess):
+        def __call__(self, *args, **kwargs):
+            result = super().__call__(*args, **kwargs)
+            log = args[3]
+            if log.name == "agent.log":
+                event = {
+                    "type": "turn.completed",
+                    "usage": {"input_tokens": 20, "cached_input_tokens": 5, "output_tokens": 4},
+                }
+                log.write_text(json.dumps(event) + "\n")
+            return result
+
+    runs = []
+    for name, worker in (
+        ("first", UsageWorker()),
+        ("retry", UsageWorker(retry=True)),
+        ("scope", UsageWorker(out_of_scope=True)),
+        ("blocked", UsageWorker(preflight_failure=True)),
+        ("paused", UsageWorker(agent_failure=True)),
+        ("prepared", None),
+    ):
+        root = tmp_path / name
+        root.mkdir()
+        run, _ = prepare_run(repository, root)
+        runs.append(run)
+        if worker:
+            result = agent_task.execute(
+                repository, run, codex="/fake/codex", model="pilot", process=worker
+            )
+            if name == "first":
+                write_task(
+                    run / "human-review.json",
+                    {
+                        "version": 1,
+                        "task_digest": result["task_digest"],
+                        "branch": result["branch"],
+                        "commit": result["commit"],
+                        "decision": "accept",
+                        "review_seconds": 60,
+                        "correction_seconds": 0,
+                    },
+                )
+
+    report = make_report(runs)
+    assert len(report["cohorts"]) == 2
+    cohort = next(c for c in report["cohorts"] if c["identity"]["evidence_kind"] == "fixture")
+    m = cohort["metrics"]
+    assert m["runs"] == 5 and m["terminal_attempted_runs"] == 3
+    assert cohort["by_task"][0]["metrics"] == m
+    assert m["first_attempt_success"] == {"numerator": 1, "denominator": 3, "rate": 0.3333}
+    assert m["eventual_success"]["numerator"] == 2
+    assert m["retry_recovery"]["rate"] == 1
+    assert m["gate_failure_recovery"]["rate"] == 1
+    assert m["scope_violation"]["numerator"] == 1
+    assert m["preflight_blocked_before_attempt"] == 1
+    assert m["tokens"]["attempts_observed"] == 5
+    assert m["tokens"]["reported_totals"]["input_tokens"] == 100
+    assert m["human_review"]["reviewed"] == 1
+    assert m["human_review"]["review_ready"] == 2
+    assert m["human_review"]["correction_seconds"]["median"] == 0
+    assert (
+        next(c for c in report["cohorts"] if c["identity"]["evidence_kind"] == "not_executed")[
+            "metrics"
+        ]
+        is None
+    )
+    with pytest.raises(ValueError, match="duplicate"):
+        make_report([runs[0], runs[0]])
+
+
+def test_model_change_on_resume_is_not_comparable(repository, tmp_path):
+    run, _ = prepare_run(repository, tmp_path)
+    agent_task.execute(
+        repository,
+        run,
+        codex="/fake/codex",
+        model="one",
+        process=FixtureProcess(agent_failure=True),
+    )
+    agent_task.execute(repository, run, codex="/fake/codex", model="two", process=FixtureProcess())
+    report = make_report([run])
+    assert report["runs"][0]["session_count"] == 2
+    assert report["cohorts"][0]["identity"]["evidence_kind"] == "mixed"
+    assert report["cohorts"][0]["metrics"] is None
+
+
+def test_report_rejects_unbound_review_and_legacy_run(repository, tmp_path):
+    run, _ = prepare_run(repository, tmp_path)
+    result = agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())
+    write_task(
+        run / "human-review.json",
+        {
+            "version": 1,
+            "task_digest": result["task_digest"],
+            "branch": result["branch"],
+            "commit": "a" * 40,
+            "decision": "accept",
+            "review_seconds": 0,
+            "correction_seconds": None,
+        },
+    )
+    with pytest.raises(ValueError, match="verified commit"):
+        collect(run)
+    (run / "human-review.json").unlink()
+    result.pop("measurement")
+    write_task(run / "state.json", result)
+    with pytest.raises(ValueError, match="legacy"):
+        collect(run)
+
+
+def test_environment_block_has_no_model_rate(repository, tmp_path):
+    run, _ = prepare_run(repository, tmp_path)
+    agent_task.execute(
+        repository, run, codex="/fake/codex", process=FixtureProcess(preflight_failure=True)
+    )
+    metrics = make_report([run])["cohorts"][0]["metrics"]
+    assert metrics["attempted_runs"] == 0
+    assert metrics["first_attempt_success"] == {"numerator": 0, "denominator": 0, "rate": None}
+    assert metrics["tokens"]["reported_totals"] is None
+    assert metrics["elapsed_seconds"]["observed"] == 0
+
+
+def test_report_cli_writes_only_to_separate_new_directory(repository, tmp_path):
+    run, _ = prepare_run(repository, tmp_path)
+    assert report_main(["--run-dir", str(run), "--output-dir", str(run / "report")]) == 2
+    output = tmp_path / "report"
+    assert report_main(["--run-dir", str(run), "--output-dir", str(output)]) == 0
+    assert (output / "report.json").is_file()
+    assert (output / "report.md").is_file()
+    assert report_main(["--run-dir", str(run), "--output-dir", str(output)]) == 2
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        None,
+        {"input_tokens": 1, "cached_input_tokens": 2, "output_tokens": 1},
+        {"input_tokens": 1, "cached_input_tokens": 0, "output_tokens": -1},
+        {"input_tokens": True, "cached_input_tokens": 0, "output_tokens": 1},
+    ],
+)
+def test_invalid_token_events_are_unknown(tmp_path, usage):
+    log = tmp_path / "agent.log"
+    log.write_text("diagnostic\n" + json.dumps({"type": "turn.completed", "usage": usage}) + "\n")
+    assert reported_usage(log) is None
+
+
+def test_pilot_manifests_are_valid_and_protected():
+    manifests = sorted((agent_task.ROOT / "docs/agent-pilot").glob("*.json"))
+    assert len(manifests) == 3
+    for path in manifests:
+        task = validate_task(read_json(path, 32768))
+        assert all((agent_task.ROOT / name).is_file() for name in task["context"])
+        assert all((agent_task.ROOT / name).is_file() for name in task["allowed_paths"])
+        with pytest.raises(ValueError, match="Protected"):
+            allowed_edit(path.relative_to(agent_task.ROOT).as_posix())
+    for path in (
+        "tools/agent_task_metrics.py",
+        "tools/agent_task_report.py",
+        "docs/AGENT_OPERATIONAL_VALIDATION.md",
+    ):
+        with pytest.raises(ValueError, match="Protected"):
+            allowed_edit(path)
+
+
+def test_real_subprocess_preflight_block_never_pools_with_fixture(repository, tmp_path):
+    """A real failing non-model process is live supervisor evidence, not model evidence."""
+    live, _ = prepare_run(repository, tmp_path)
+    # Python accepts --version but cannot run a Codex sandbox command. The
+    # actual subprocess supervisor should fail closed with no model invocation.
+    state = agent_task.execute(repository, live, codex=sys.executable, model="pilot")
+    assert state["status"] == "blocked"
+    assert state["measurement"]["reason"] == "sandbox_preflight"
+    assert not state["attempts"]
+    folder = tmp_path / "fixture"
+    folder.mkdir()
+    fixture, _ = prepare_run(repository, folder)
+    agent_task.execute(
+        repository, fixture, codex="/fake/codex", model="pilot", process=FixtureProcess()
+    )
+    cohorts = make_report([live, fixture])["cohorts"]
+    assert {c["identity"]["evidence_kind"] for c in cohorts} == {"live", "fixture"}
+    live_metrics = next(c["metrics"] for c in cohorts if c["identity"]["evidence_kind"] == "live")
+    assert live_metrics["terminal_attempted_runs"] == 0
+    assert live_metrics["preflight_blocked_before_attempt"] == 1

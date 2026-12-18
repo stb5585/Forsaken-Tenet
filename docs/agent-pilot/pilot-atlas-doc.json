@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "pilot-atlas-doc",
+  "title": "Clarify optional dungeon atlas source inputs",
+  "goal": "Investigate the repository-health path advisory for the optional organic atlas directory and clarify the distinction between tracked production art and optional source inputs in the tile-art owner document.",
+  "source": {
+    "kind": "maintenance",
+    "reference": "doc.path_candidate:1b1149b200b822b4"
+  },
+  "acceptance": [
+    "Verify existing builder behavior and state explicitly that a normal checkout need not contain the optional atlas source directory.",
+    "Document that the existing production PNGs are preserved when atlas inputs are absent; keep the valid regeneration instructions.",
+    "Preserve the accurate literal optional path; do not hide or suppress the advisory merely to reduce the finding count."
+  ],
+  "non_goals": [
+    "Do not add or generate assets, change the builder, or change the maintenance scanner.",
+    "Do not change gameplay or art approval policy."
+  ],
+  "context": [
+    "docs/DUNGEON_TILE_ART.md",
+    "tools/build_dungeon_render_assets.py",
+    "docs/ASSET_PROVENANCE.md"
+  ],
+  "allowed_paths": [
+    "docs/DUNGEON_TILE_ART.md"
+  ],
+  "verification": {
+    "profile": "docs",
+    "tests": [],
+    "runtime_scenarios": []
+  },
+  "limits": {
+    "attempts": 2,
+    "agent_seconds": 300,
+    "verification_seconds": 900,
+    "changed_lines": 35
+  }
+}

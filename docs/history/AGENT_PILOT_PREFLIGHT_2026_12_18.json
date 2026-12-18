@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "task_id": "pilot-atlas-doc",
+      "task_digest": "99818cb12dd94bd7b405661df0b9ebd09c3f26e8802c944343e2be0a5b486000",
+      "source_kind": "maintenance",
+      "profile": "docs",
+      "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+      "branch": "agent/pilot-atlas-doc-ca1dac90",
+      "status": "blocked",
+      "reason": "sandbox_preflight",
+      "commit": null,
+      "cohort": {
+        "evidence_kind": "live",
+        "runner_revision": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "runner_dirty": true,
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64",
+          "python": "3.12.16"
+        },
+        "requested_model": null,
+        "cli_version": "codex-cli 0.172.0-alpha.2",
+        "exploratory_run": "agent/pilot-atlas-doc-ca1dac90",
+        "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "profile": "docs"
+      },
+      "session_signatures": [
+        {
+          "evidence_kind": "live",
+          "runner_revision": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+          "runner_dirty": true,
+          "host": {
+            "system": "Linux",
+            "machine": "x86_64",
+            "python": "3.12.16"
+          },
+          "requested_model": null,
+          "cli_version": "codex-cli 0.172.0-alpha.2"
+        }
+      ],
+      "session_count": 1,
+      "preflights": [
+        {
+          "status": "failed",
+          "returncode": 1,
+          "seconds": 0.1
+        }
+      ],
+      "preflight_seconds": 0.1,
+      "attempt_count": 0,
+      "attempts": [],
+      "elapsed_seconds": 0.635,
+      "agent_seconds": null,
+      "gate_seconds": null,
+      "tokens": {
+        "attempts_observed": 0,
+        "attempts_total": 0,
+        "reported_totals": null
+      },
+      "review": null
+    },
+    {
+      "task_id": "pilot-command-contract",
+      "task_digest": "d22709b808395bcebdd2b39e96e8b7b878b4920737d44f252fb500874817da8b",
+      "source_kind": "human",
+      "profile": "code",
+      "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+      "branch": "agent/pilot-command-contract-8c676434",
+      "status": "prepared",
+      "reason": "prepared",
+      "commit": null,
+      "cohort": {
+        "evidence_kind": "not_executed",
+        "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "profile": "code"
+      },
+      "session_signatures": [],
+      "session_count": 0,
+      "preflights": [],
+      "preflight_seconds": null,
+      "attempt_count": 0,
+      "attempts": [],
+      "elapsed_seconds": null,
+      "agent_seconds": null,
+      "gate_seconds": null,
+      "tokens": {
+        "attempts_observed": 0,
+        "attempts_total": 0,
+        "reported_totals": null
+      },
+      "review": null
+    },
+    {
+      "task_id": "pilot-input-adapter",
+      "task_digest": "eeae4497ccca07f26d8ba60b8ab4bb3e0850cb9c09ab0110c7a28488e5af32d2",
+      "source_kind": "human",
+      "profile": "code",
+      "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+      "branch": "agent/pilot-input-adapter-bc1ecb5b",
+      "status": "prepared",
+      "reason": "prepared",
+      "commit": null,
+      "cohort": {
+        "evidence_kind": "not_executed",
+        "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "profile": "code"
+      },
+      "session_signatures": [],
+      "session_count": 0,
+      "preflights": [],
+      "preflight_seconds": null,
+      "attempt_count": 0,
+      "attempts": [],
+      "elapsed_seconds": null,
+      "agent_seconds": null,
+      "gate_seconds": null,
+      "tokens": {
+        "attempts_observed": 0,
+        "attempts_total": 0,
+        "reported_totals": null
+      },
+      "review": null
+    }
+  ],
+  "cohorts": [
+    {
+      "identity": {
+        "evidence_kind": "live",
+        "runner_revision": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "runner_dirty": true,
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64",
+          "python": "3.12.16"
+        },
+        "requested_model": null,
+        "cli_version": "codex-cli 0.172.0-alpha.2",
+        "exploratory_run": "agent/pilot-atlas-doc-ca1dac90",
+        "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "profile": "docs"
+      },
+      "metrics": {
+        "runs": 1,
+        "status_counts": {
+          "blocked": 1
+        },
+        "reason_counts": {
+          "sandbox_preflight": 1
+        },
+        "attempted_runs": 0,
+        "terminal_attempted_runs": 0,
+        "preflight_blocked_before_attempt": 1,
+        "first_attempt_success": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "eventual_success": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "retry_recovery": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "gate_failure_recovery": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "scope_violation": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "attempt_outcomes": {},
+        "preflight_seconds": {
+          "observed": 1,
+          "median": 0.1,
+          "total": 0.1
+        },
+        "elapsed_seconds": {
+          "observed": 0,
+          "median": null,
+          "total": null
+        },
+        "agent_seconds": {
+          "observed": 0,
+          "median": null,
+          "total": null
+        },
+        "gate_seconds": {
+          "observed": 0,
+          "median": null,
+          "total": null
+        },
+        "tokens": {
+          "attempts_observed": 0,
+          "attempts_total": 0,
+          "reported_totals": null
+        },
+        "human_review": {
+          "reviewed": 0,
+          "review_ready": 0,
+          "decisions": {},
+          "accepted": {
+            "numerator": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "review_seconds": {
+            "observed": 0,
+            "median": null,
+            "total": null
+          },
+          "correction_seconds": {
+            "observed": 0,
+            "median": null,
+            "total": null
+          }
+        }
+      },
+      "by_task": [
+        {
+          "task_id": "pilot-atlas-doc",
+          "task_digest": "99818cb12dd94bd7b405661df0b9ebd09c3f26e8802c944343e2be0a5b486000",
+          "metrics": {
+            "runs": 1,
+            "status_counts": {
+              "blocked": 1
+            },
+            "reason_counts": {
+              "sandbox_preflight": 1
+            },
+            "attempted_runs": 0,
+            "terminal_attempted_runs": 0,
+            "preflight_blocked_before_attempt": 1,
+            "first_attempt_success": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            },
+            "eventual_success": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            },
+            "retry_recovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            },
+            "gate_failure_recovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            },
+            "scope_violation": {
+              "numerator": 0,
+              "denominator": 0,
+              "rate": null
+            },
+            "attempt_outcomes": {},
+            "preflight_seconds": {
+              "observed": 1,
+              "median": 0.1,
+              "total": 0.1
+            },
+            "elapsed_seconds": {
+              "observed": 0,
+              "median": null,
+              "total": null
+            },
+            "agent_seconds": {
+              "observed": 0,
+              "median": null,
+              "total": null
+            },
+            "gate_seconds": {
+              "observed": 0,
+              "median": null,
+              "total": null
+            },
+            "tokens": {
+              "attempts_observed": 0,
+              "attempts_total": 0,
+              "reported_totals": null
+            },
+            "human_review": {
+              "reviewed": 0,
+              "review_ready": 0,
+              "decisions": {},
+              "accepted": {
+                "numerator": 0,
+                "denominator": 0,
+                "rate": null
+              },
+              "review_seconds": {
+                "observed": 0,
+                "median": null,
+                "total": null
+              },
+              "correction_seconds": {
+                "observed": 0,
+                "median": null,
+                "total": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identity": {
+        "evidence_kind": "not_executed",
+        "base": "ba86c7c704447fa0258a36e328106f49acfaafc1",
+        "profile": "code"
+      },
+      "metrics": null,
+      "by_task": []
+    }
+  ]
+}

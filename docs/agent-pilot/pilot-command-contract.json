@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "pilot-command-contract",
+  "title": "Expand presentation-command serialization regression coverage",
+  "goal": "Add regression coverage for the existing stable platform-neutral UiCommand values, specifically the complete dungeon navigation group and menu/map/character/debug commands.",
+  "source": {
+    "kind": "human",
+    "reference": "Operational pilot candidate; execute only after explicit owner approval"
+  },
+  "acceptance": [
+    "Assert the current exact serialized string values for dungeon navigation, interaction, open-map, open-character, open-menu and debug-level-up commands.",
+    "Verify round trips from these strings through UiCommand; preserve the existing tests.",
+    "Use expected literal values independent of the implementation mapping."
+  ],
+  "non_goals": [
+    "Do not modify UiCommand values, runtime behavior, dependencies, or other tests."
+  ],
+  "context": [
+    "src/ui_common/input.py",
+    "tests/ui_common/test_input.py",
+    "docs/ARCHITECTURE.md"
+  ],
+  "allowed_paths": [
+    "tests/ui_common/test_input.py"
+  ],
+  "verification": {
+    "profile": "code",
+    "tests": [
+      "tests/ui_common/test_input.py"
+    ],
+    "runtime_scenarios": []
+  },
+  "limits": {
+    "attempts": 2,
+    "agent_seconds": 300,
+    "verification_seconds": 900,
+    "changed_lines": 80
+  }
+}

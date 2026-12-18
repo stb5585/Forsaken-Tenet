@@ -148,6 +148,13 @@ When finished, retain the artifacts as needed and remove the dedicated Git
 worktree using Git after reviewing any uncommitted changes; branch deletion is
 a separate owner decision.
 
+## Operational measurement
+
+For repeated, human-approved pilot tasks and read-only run summaries, use the
+[operational validation contract](AGENT_OPERATIONAL_VALIDATION.md). New runs
+retain supervisor measurement sessions, attempt outcomes and available token
+usage; review decisions must remain human-provided and bound to the verified commit.
+
 ## Evidence limitations
 
 The orchestration regression suite uses real isolated Git repositories and

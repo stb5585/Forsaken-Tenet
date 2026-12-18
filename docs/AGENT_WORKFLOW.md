@@ -40,7 +40,9 @@ owner document, rather than assuming a later agent will have the conversation.
 For repeatable, explicitly approved small tasks, use the [autonomous task runner](AUTONOMOUS_TASK_EXECUTION.md).
 The manifest does not supersede these rules: a roadmap item or maintenance
 finding is evidence for human intake, not approval. Review the resulting patch,
-acceptance evidence and manual checks before merging.
+acceptance evidence and manual checks before merging. Use the [operational pilot](AGENT_OPERATIONAL_VALIDATION.md)
+to compare execution outcomes, recovery and human review effort; do not treat
+fixture or environment-blocked observations as live model success or failure.
 
 ## Development and feedback
 
