@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from src.core.effects import (
     AttackBuffEffect,
     AttackDebuffEffect,
@@ -15,6 +13,7 @@ from src.core.effects import (
     DefenseDebuffEffect,
     DispelEffect,
     DynamicDotEffect,
+    Effect,
     HealEffect,
     LifestealEffect,
     MagicBuffEffect,
@@ -29,9 +28,6 @@ from src.core.effects import (
     StatContestEffect,
     StatusEffect,
 )
-
-if TYPE_CHECKING:
-    from effect_base import Effect
 
 
 class BaseEffectFactoryMixin:

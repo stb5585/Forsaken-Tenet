@@ -6,18 +6,42 @@ decisions; this document owns the shape of the application.
 
 ## Runtime Boundaries
 
-Dependency direction (arrows mean “may depend on”):
+Allowed dependency direction (arrows point from caller to dependency):
 
 ```text
-src/ui_pygame  --->  src/core  --->  src/core/contracts
-     |                                      ^
-     +--------------------------------------+
-     +------------> src/ui_common
+game_pygame.py ---> ui_pygame
+                      |     \
+                      v      v
+                    core    ui_common
+                      |       |
+                      v       v
+                    contracts (no runtime dependencies)
 ```
 
+The table below is the complete internal layer policy, including shared paths.
+Each layer may depend on itself; the desktop composition entry point may
+depend on any runtime layer, but no runtime layer may import it.
+
+| Importing layer | Permitted internal dependencies | Permitted third-party import roots |
+| --- | --- | --- |
+| Foundation (`src`, `src.paths`) | Foundation | None |
+| Contracts (`src.core.contracts`) | Contracts | None |
+| Core (`src.core` excluding contracts) | Foundation, contracts, core | `numpy`, `yaml` |
+| Shared UI (`src.ui_common`) | Foundation, contracts, shared UI | None |
+| Pygame (`src.ui_pygame`) | Foundation, contracts, core, shared UI, Pygame | `PIL`, `numpy`, `pygame` |
+| Desktop entry point (`game_pygame.py`) | All runtime layers, entry point | None |
+
+The standard library is available in every layer, except known display/device
+modules (Pygame, retired curses, tkinter and related roots) are excluded from
+foundation, contracts, core and shared UI. Third-party roots correspond to
+declared runtime dependencies in [pyproject.toml](../pyproject.toml).
+A new dependency or architectural layer requires a reviewed change to this
+policy; do not use unqualified imports or dynamic loading to bypass it.
+
 `src/ui_common/` contains reusable frontend helpers and dungeon view models.
-`src/paths.py` provides shared resource and writable-data paths. This diagram
-shows the intended high-level ownership, not an exhaustive measured import graph.
+`src/paths.py` provides shared resource and writable-data paths. The
+[dependency inventory](DEPENDENCY_INVENTORY.md) records the measured graph,
+existing circular groups and the enforcement baseline.
 
 `src/core/` is the UI-independent game engine. It owns characters, progression,
 combat, encounters, items, quests, maps, persistence, events, and content
@@ -96,9 +120,21 @@ presentation on one vocabulary.
 The contract layer may import only Python standard-library modules and other
 modules within `src.core.contracts`. The [context checker](../tools/check_agent_context.py)
 checks static Python imports in that package, including relative imports;
-CI enforces this existing invariant. Other runtime boundaries remain governed
-by this document and require an actual dependency inventory before broader
-mechanical enforcement.
+CI retains this existing invariant and runs the broader
+[dependency gate](../tools/check_dependencies.py) for all runtime Python modules.
+The gate forbids reverse layer dependencies in every import scope, rejects
+unapproved external imports, and rejects every new eager cycle. All-scope
+cycles that include deferred or type-only imports are tracked by exact strongly
+connected component membership in [the baseline](../tools/dependency_baseline.json).
+Those groups may shrink or split, but may not grow, merge, or be joined by new
+cycles without an explicitly reviewed architecture decision. When debt shrinks,
+remove stale members from the baseline in the same change; do not expand the
+baseline to make CI pass.
+
+Use `./.venv/bin/python tools/check_dependencies.py --report /tmp/dependencies.json`
+to inspect resolved module edges, import scopes, source lines, and cycle groups.
+The checker is static and intentionally does not prove full Python initialization
+order, dynamic dispatch, or transitive third-party dependency behavior.
 
 The YAML taxonomy validator enforces complete closed enum values and registered
 namespaced traits for migrated definitions. Its exact legacy allowlist must

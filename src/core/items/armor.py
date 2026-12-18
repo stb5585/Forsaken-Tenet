@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
+from src.core.combat.combat_result import CombatResultGroup
 from src.core.randomness import gameplay_random as random
 
 from .base import Armor, Helmet
-
-if TYPE_CHECKING:
-    from combat import CombatResultGroup
 
 
 class NoArmor(Armor):

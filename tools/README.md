@@ -22,6 +22,23 @@ semantic freshness. The import check is not an exhaustive runtime dependency
 analysis and does not detect dynamically constructed imports. Extend its scope
 only after verifying existing contracts against a measured baseline.
 
+## Runtime Dependency Gate
+
+```bash
+./.venv/bin/python tools/check_dependencies.py
+./.venv/bin/python tools/check_dependencies.py --report /tmp/dependencies.json
+./.venv/bin/python -m pytest tests/tools/test_dependencies.py -q
+```
+
+The stdlib-only checker parses runtime Python sources without initializing the game.
+It checks direction and approved external import roots in all scopes, prohibits
+explicit eager cycles, and ratchets existing all-scope cyclic groups against
+`tools/dependency_baseline.json`. The optional report is a deterministic JSON
+inventory (modules, source-line import references, scope, layer edges and cyclic
+components); it is informational and does not bypass validation. The baseline is
+never regenerated automatically. See [architecture](../docs/ARCHITECTURE.md) and
+[measured inventory](../docs/DEPENDENCY_INVENTORY.md) for resolution limits and debt.
+
 ## Ability Portrait Atlas
 
 Regenerate the per-ability SVG source, runtime PNG, and reviewed JSON mapping:

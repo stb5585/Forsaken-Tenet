@@ -38,6 +38,11 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   defensive magic, and movement/transformation state. See
   [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md#enemy-ability-prerequisites).
 
+Development harness follow-up: the [dependency inventory](DEPENDENCY_INVENTORY.md)
+records the measured clean eager import graph and two bounded all-scope circular
+components. Architecture CI prevents layer violations and component growth; future
+coupling reduction remains incremental and does not reprioritize gameplay work.
+
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally
 in loading preparation instead of scanning the world each frame. See
