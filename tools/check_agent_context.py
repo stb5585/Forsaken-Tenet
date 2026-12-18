@@ -21,6 +21,7 @@ REQUIRED_LINKS = {
     "AGENTS.md": (
         "docs/README.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEPENDENCY_INVENTORY.md",
         "docs/AGENT_WORKFLOW.md",
         "docs/ENGINEERING_RULES.md",
         "docs/DEVELOPMENT_ROADMAP.md",
@@ -54,7 +55,18 @@ REQUIRED_LINKS = {
     "docs/AGENT_WORKFLOW.md": ("docs/ENGINEERING_RULES.md", "docs/README.md"),
     "docs/ENGINEERING_RULES.md": ("AGENTS.md",),
     "docs/QUALITY_SCORE.md": ("docs/DEVELOPMENT_ROADMAP.md",),
-    "docs/ARCHITECTURE.md": ("docs/README.md", "tools/check_agent_context.py"),
+    "docs/ARCHITECTURE.md": (
+        "docs/README.md",
+        "tools/check_agent_context.py",
+        "docs/DEPENDENCY_INVENTORY.md",
+        "tools/check_dependencies.py",
+        "tools/dependency_baseline.json",
+    ),
+    "docs/DEPENDENCY_INVENTORY.md": (
+        "docs/ARCHITECTURE.md",
+        "tools/check_dependencies.py",
+        "tools/dependency_baseline.json",
+    ),
     "docs/exec-plans/TEMPLATE.md": (),
 }
 

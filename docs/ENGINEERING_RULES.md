@@ -1,8 +1,8 @@
 # Engineering rules
 
 Durable repository-wide requirements, referenced by [AGENTS.md](../AGENTS.md).
-These are the existing requirements relocated from the former agent guide;
-domain-specific decisions live in their owner documents.
+These requirements are maintained as the project evolves; domain-specific
+decisions live in their owner documents.
 
 ## Environment
 
@@ -18,6 +18,10 @@ domain-specific decisions live in their owner documents.
 - If a test cannot be run, say so clearly and explain why.
 
 ## Quality Gates And Reliability
+
+- Enforce the [dependency directions and cyclic-component policy](ARCHITECTURE.md)
+  with `./.venv/bin/python tools/check_dependencies.py`. Do not add unapproved
+  external imports or expand the cycle baseline merely to satisfy CI.
 
 - Keep the Ruff gate source-wide: run `./.venv/bin/python -m ruff check src`.
   Do not suppress a correctness rule globally to absorb existing findings. A

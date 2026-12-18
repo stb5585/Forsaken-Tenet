@@ -1,7 +1,9 @@
 # Completed execution plans
 
-New completed execution plans will be indexed here with their evidence and
-handoff links. Earlier project records remain in [history](../../history/README.md)
+- [Agentic context harness — first slice](2026-12-17-agent-context-harness.md)
+  — [PR #95](https://github.com/stb5585/Forsaken-Tenet/pull/95), merged with passing Game CI.
+
+Completed execution plans are indexed here with their evidence and handoff links. Earlier project records remain in [history](../../history/README.md)
 and [the changelog](../../../CHANGELOG.md); do not duplicate them.
 
 See the [plan lifecycle](../README.md).

@@ -1,6 +1,6 @@
 # Agentic context harness — first slice
 
-Status: Review-ready; remote CI and human acceptance pending.
+Status: Complete — [PR #95](https://github.com/stb5585/Forsaken-Tenet/pull/95) merged.
 
 ## Goal and scope
 
@@ -21,7 +21,7 @@ Acceptance criteria:
 - [x] Audit existing documentation, CI, architecture, and development tooling.
 - [x] Preserve existing rules; introduce the agent workflow, plan lifecycle and quality evidence index.
 - [x] Add context and contract-import checks with focused regression tests.
-- [ ] Confirm remote CI and human acceptance before moving this plan to completed.
+- [x] Confirm remote CI and human acceptance before moving this plan to completed.
 
 ## Decisions
 
@@ -54,3 +54,7 @@ Direct Git transport was unavailable, so this was not a full game checkout.
   eight focused tests passed.
 - Full pytest/coverage, Black, isort, Ruff, mypy and artifact smoke checks remain
   for CI; no gameplay or manual visual checks were performed.
+
+Completion: [Game CI](https://github.com/stb5585/Forsaken-Tenet/actions/runs/50203219111)
+concluded successfully; the human merged PR #95 into master (`91a6a70`).
+The dependency-enforcement phase follows in a separate execution plan.

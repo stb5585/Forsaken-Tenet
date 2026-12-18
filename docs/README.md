@@ -25,6 +25,7 @@ findings remain available in the combat owner document.
   — how to execute and verify work without losing established constraints.
 - [Execution plans](exec-plans/README.md) — versioned task state for substantial work.
 - [Quality evidence](QUALITY_SCORE.md) — current verification surfaces and gaps.
+- [Dependency inventory](DEPENDENCY_INVENTORY.md) — measured runtime import graph and cycle debt.
 
 - [`DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md) — current priorities,
   ordered candidates, and deferred gates.

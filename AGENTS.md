@@ -18,7 +18,7 @@ then load only the owner documents and code relevant to the task.
 
 | Task | Start with |
 | --- | --- |
-| Runtime boundaries, imports, saves, paths | [Architecture](docs/ARCHITECTURE.md) |
+| Runtime boundaries, imports, saves, paths | [Architecture](docs/ARCHITECTURE.md), [dependency inventory](docs/DEPENDENCY_INVENTORY.md) |
 | Any domain or owner document | [Documentation index](docs/README.md) |
 | Abilities, progression, class kits | [Ability tree design](docs/ABILITY_TREE_DESIGN.md), [class kit gates](docs/CLASS_KIT_DESIGN_GATES.md) |
 | Combat, targeting, timing, balance | [Foundation contract](docs/FOUNDATIONAL_REFACTOR_PLAN.md), [combat gates](docs/COMBAT_BALANCE_DESIGN_GATES.md) |
@@ -42,7 +42,8 @@ incidental cleanup. See the owner documents for the exact contracts.
   Ruff check and strict mypy baseline intact. CI is defined in
   [Game CI](.github/workflows/main.yml).
 - Run `./.venv/bin/python tools/check_agent_context.py` when changing
-  architecture or agent context; see [what the checker covers](tools/README.md).
+  agent context, and `./.venv/bin/python tools/check_dependencies.py` when
+  changing imports or architecture; see [the tool guide](tools/README.md).
 - For changes visible in-game, record the specific manual checks still needed;
   automated headless tests are not proof of visual or hardware acceptance.
 - Update the owning contract, plan/evidence and affected navigation in the same
