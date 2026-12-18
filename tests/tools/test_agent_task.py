@@ -148,6 +148,7 @@ class FixtureProcess:
         status = "passed"
         message = "simulated gate passed"
         if log.name == "sandbox-preflight.log":
+            assert any(agent_task._ASYNCIO_WAKEUP_PROBE in part for part in command)
             status = "failed" if self.preflight_failure else "passed"
         elif log.name == "agent.log":
             self.agents += 1
@@ -230,6 +231,35 @@ def test_failed_sandbox_never_launches_agent(repository, tmp_path):
     result = agent_task.execute(repository, run, codex="/fake/codex", process=worker)
     assert result["status"] == "blocked"
     assert worker.agents == 0 and not result["attempts"]
+    assert result["measurement"]["reason"] == "sandbox_preflight"
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_asyncio_wakeup_preflight_detects_missing_cross_thread_wakeup(broken):
+    prefix = "import asyncio.selector_events\n"
+    if broken:
+        prefix += (
+            "asyncio.selector_events.BaseSelectorEventLoop._write_to_self = lambda self: None\n"
+        )
+    else:
+        prefix += (
+            "import os\n"
+            "asyncio.selector_events.BaseSelectorEventLoop._write_to_self = "
+            "lambda self: os.write(self._csock.fileno(), b'\\0')\n"
+        )
+    result = subprocess.run(
+        [sys.executable, "-c", prefix + agent_task._ASYNCIO_WAKEUP_PROBE],
+        capture_output=True,
+        text=True,
+        timeout=8,
+        check=False,
+    )
+    if broken:
+        assert result.returncode != 0
+        assert "asyncio cross-thread wakeup failed or timed out" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert "asyncio cross-thread wakeup passed" in result.stdout
 
 
 def test_paused_attempt_can_resume_only_within_original_budget(repository, tmp_path):

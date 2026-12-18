@@ -19,6 +19,13 @@ restricts writes and network access by model-generated commands, not all
 filesystem reads. Model invocation can consume the owner's Codex allowance.
 Do not bypass a failed sandbox preflight.
 
+The preflight checks both the workspace write boundary and Python asyncio
+cross-thread wakeups before any model attempt. Some Codex Linux sandbox
+versions deny the local socket send used by asyncio, causing Black and other
+tools to hang despite successful sandbox startup. A failed wakeup check is an
+environment block, not a model failure; inspect `sandbox-preflight.log` and
+use a compatible sandbox rather than disabling network restrictions or checks.
+
 ## Approve a task
 
 Save the following example as a JSON file outside the checkout. It is an
