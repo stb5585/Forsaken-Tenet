@@ -64,6 +64,10 @@ licensing questions, and conflict between accepted requirements. If an
 environment prevents meaningful validation, preserve the work and state the
 missing evidence instead of loosening checks.
 
+For UI changes, use the [runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md)
+to capture a bounded replay, PNGs and matching state. Inspect the actual artifacts
+and record the exact script/seed; keep manual acceptance distinct.
+
 For recurring failures, first ask whether the missing constraint belongs in a
 source contract, targeted test, tool or CI rule. Promote repeatable requirements
 to mechanical checks only after observing the current baseline and writing

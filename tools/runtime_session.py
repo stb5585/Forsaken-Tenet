@@ -1,0 +1,284 @@
+"""Replay bounded, isolated Pygame runtime sessions and capture inspection artifacts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# Keep the supervisor free of game/pygame imports: src.paths binds at import time.
+VERSION = 1
+MAX_STEPS = 200
+MAX_FRAMES = 1800
+MAX_BYTES = 65536
+SCENARIOS = {
+    "title": [
+        {"op": "capture", "name": "title"},
+        {"op": "key", "key": "down"},
+        {"op": "expect", "path": "view.current_option", "equals": 1},
+        {"op": "capture", "name": "settings-selected"},
+    ],
+    "naming": [
+        {"op": "text", "text": "Agent Hero"},
+        {"op": "expect", "path": "view.text", "equals": "Agent Hero"},
+        {"op": "capture", "name": "naming"},
+    ],
+    "town": [
+        {"op": "capture", "name": "town-square"},
+        {"op": "key", "key": "right"},
+        {"op": "expect", "path": "view.current_node_key", "equals": "Shops"},
+        {"op": "capture", "name": "shops"},
+    ],
+    "character": [
+        {"op": "expect", "path": "screen", "equals": "CharacterWorkspaceState"},
+        {"op": "capture", "name": "character"},
+        {"op": "key", "key": "tab"},
+        {"op": "expect", "path": "view.active_tab", "equals": "equipment"},
+        {"op": "capture", "name": "equipment"},
+    ],
+    "story": [
+        {"op": "key", "key": "return"},
+        {"op": "capture", "name": "dialogue"},
+        {"op": "key", "key": "h"},
+        {"op": "expect", "path": "screen", "equals": "StoryHistoryState"},
+        {"op": "capture", "name": "history"},
+        {"op": "resize", "width": 800, "height": 600},
+        {"op": "expect", "path": "width", "equals": 800},
+        {"op": "capture", "name": "history-resized"},
+        {"op": "key", "key": "escape"},
+        {"op": "expect", "path": "screen", "equals": "StoryDialogueState"},
+        {"op": "key", "key": "return"},
+        {"op": "expect", "path": "view.speaker", "equals": "Oren"},
+        {"op": "capture", "name": "next-beat"},
+    ],
+    "dungeon": [
+        {"op": "wait_for", "path": "view.ready", "equals": True, "frames": 180},
+        {"op": "wait", "frames": 30},
+        {"op": "capture", "name": "dungeon"},
+        {"op": "key", "key": "right"},
+        {"op": "expect", "path": "player.facing", "equals": "south"},
+        {"op": "capture", "name": "turned"},
+        {"op": "key", "key": "m"},
+        {"op": "expect", "path": "screen", "equals": "DungeonMapState"},
+        {"op": "capture", "name": "map"},
+    ],
+    "combat": [
+        {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 240},
+        {"op": "capture", "name": "combat"},
+        {"op": "key", "key": "return"},
+        {"op": "wait_for", "path": "combat.living_count", "equals": 0, "frames": 180},
+        {"op": "capture", "name": "attack-result"},
+    ],
+}
+
+
+def write_json(path: Path, value) -> None:
+    """Atomically replace a report within the session directory."""
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def validate_script(document) -> dict:
+    """Reject ambiguous or unbounded instructions before launching the game."""
+    if (
+        not isinstance(document, dict)
+        or set(document) != {"version", "scenario", "steps"}
+        or type(document["version"]) is not int
+        or document["version"] != VERSION
+        or not isinstance(document["scenario"], str)
+        or document["scenario"] not in SCENARIOS
+    ):
+        raise ValueError("expected version 1, a known scenario, and steps")
+    steps = document["steps"]
+    if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS:
+        raise ValueError(f"steps must be a list of 1–{MAX_STEPS} instructions")
+    fields = {
+        "key": {"key"},
+        "text": {"text"},
+        "click": {"x", "y"},
+        "resize": {"width", "height"},
+        "wait": {"frames"},
+        "wait_for": {"frames", "path", "equals"},
+        "expect": {"path", "equals"},
+        "capture": {"name"},
+        "quit": set(),
+    }
+    names = set()
+    frame_budget = 1
+    for index, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or not isinstance(step.get("op"), str):
+            raise ValueError(f"step {index}: expected an operation object")
+        op = step["op"]
+        if op not in fields or set(step) != fields[op] | {"op"}:
+            raise ValueError(f"step {index}: unknown operation or incorrect fields")
+
+        def require(condition, *, index=index, op=op):
+            if not condition:
+                raise ValueError(f"step {index}: invalid {op} arguments")
+
+        if op == "capture":
+            name = step["name"]
+            require(
+                isinstance(name, str)
+                and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", name)
+                and name.casefold() not in names
+                and name.casefold() not in {"failure-diagnostic", "report", "script"}
+            )
+            names.add(name.casefold())
+        if op in {"expect", "wait_for"}:
+            require(
+                isinstance(step["path"], str)
+                and re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_.]{0,127}", step["path"])
+            )
+            require(type(step["equals"]) in (str, int, float, bool, type(None)))
+            if type(step["equals"]) is float:
+                require(math.isfinite(step["equals"]))
+        if op in {"wait", "wait_for"}:
+            require(type(step["frames"]) is int and 1 <= step["frames"] <= MAX_FRAMES)
+            frame_budget += step["frames"]
+        if op in {"key", "text"}:
+            value = step[op]
+            require(isinstance(value, str) and 1 <= len(value) <= (50 if op == "key" else 256))
+        if op == "click":
+            require(all(type(step[k]) is int and 0 <= step[k] <= 8192 for k in ("x", "y")))
+        if op == "resize":
+            require(
+                type(step["width"]) is int
+                and 640 <= step["width"] <= 1920
+                and type(step["height"]) is int
+                and 480 <= step["height"] <= 1080
+            )
+        if op in {"key", "click"}:
+            frame_budget += 2
+        if op in {"text", "quit", "resize"}:
+            frame_budget += 1
+        if op == "quit":
+            require(index == len(steps))
+    if frame_budget > MAX_FRAMES:
+        raise ValueError(f"script exceeds {MAX_FRAMES} frames")
+    return document
+
+
+def run_session(document: dict, output: Path, seed: int, timeout: int) -> int:
+    """Supervise a fresh process; never inherit production save or display paths."""
+    document = validate_script(document)
+    output = output.resolve()
+    report = {
+        "version": VERSION,
+        "scenario": document["scenario"],
+        "seed": seed,
+        "status": "running",
+        "timeout_seconds": timeout,
+        "revision": None,
+        "working_tree_dirty": None,
+    }
+    try:
+        report["revision"] = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True, timeout=5
+        ).stdout.strip()
+        report["working_tree_dirty"] = bool(
+            subprocess.run(
+                ["git", "status", "--porcelain"],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=5,
+            ).stdout.strip()
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    output.mkdir(parents=True, exist_ok=False)
+    data = output / "user-data"
+    data.mkdir()
+    write_json(output / "script.json", document)
+    write_json(output / "report.json", report)
+    env = dict(
+        os.environ,
+        SDL_VIDEODRIVER="dummy",
+        SDL_AUDIODRIVER="dummy",
+        FORSAKEN_TENET_DATA_DIR=str(data),
+        PYGAME_HIDE_SUPPORT_PROMPT="1",
+        PYTHONHASHSEED="0",
+        PYTHONUNBUFFERED="1",
+    )
+    try:
+        with (output / "worker.log").open("w", encoding="utf-8") as log:
+            result = subprocess.run(
+                [sys.executable, "-m", "tools.runtime_session", "--worker", str(output)],
+                env=env,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                timeout=timeout,
+                check=False,
+            )
+        current = json.loads((output / "report.json").read_text(encoding="utf-8"))
+        if result.returncode or current["status"] != "passed":
+            if current["status"] != "failed":
+                current.update(
+                    status="failed", error=f"worker exited with code {result.returncode}"
+                )
+            write_json(output / "report.json", current)
+            return 1
+        return 0
+    except subprocess.TimeoutExpired:
+        report.update(
+            status="timeout", error=f"worker exceeded {timeout}s; see trace.jsonl and worker.log"
+        )
+        write_json(output / "report.json", report)
+        return 1
+    except OSError as exc:
+        report.update(status="failed", error=str(exc))
+        write_json(output / "report.json", report)
+        return 1
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    choice = parser.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--scenario", choices=sorted(SCENARIOS))
+    choice.add_argument("--script", type=Path)
+    choice.add_argument("--list-scenarios", action="store_true")
+    choice.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--timeout", type=int, default=90, help="wall-clock seconds (1–180)")
+    args = parser.parse_args(argv)
+    if args.list_scenarios:
+        print("\n".join(sorted(SCENARIOS)))
+        return 0
+    if args.worker:
+        from tools.runtime_session_worker import execute
+
+        return execute(args.worker)
+    if args.output_dir is None:
+        parser.error("--output-dir is required (must not exist)")
+    if not 0 <= args.seed <= 2**32 - 1 or not 1 <= args.timeout <= 180:
+        parser.error("seed must be 0–4294967295 and timeout 1–180 seconds")
+    try:
+        if args.script:
+            with args.script.open("rb") as stream:
+                raw = stream.read(MAX_BYTES + 1)
+            if len(raw) > MAX_BYTES:
+                raise ValueError("script exceeds 64 KiB")
+            document = json.loads(raw)
+        else:
+            document = {
+                "version": VERSION,
+                "scenario": args.scenario,
+                "steps": SCENARIOS[args.scenario],
+            }
+        status = run_session(validate_script(document), args.output_dir, args.seed, args.timeout)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"Runtime session: {args.output_dir.resolve() / 'report.json'}")
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

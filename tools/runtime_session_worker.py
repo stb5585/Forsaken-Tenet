@@ -1,0 +1,308 @@
+"""Internal Pygame worker for runtime_session; launch only through its supervisor."""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+import traceback
+from pathlib import Path
+
+from tools.runtime_session import MAX_FRAMES, validate_script, write_json
+
+
+def create_scene(scenario):
+    """Initialize production controllers at a documented, isolated scenario boundary."""
+    from src.core import enemies
+    from src.ui_pygame.game import PygameGame
+    from src.ui_pygame.gui.character_naming import CharacterNamingScreen
+    from src.ui_pygame.gui.main_menu import MainMenuScreen
+    from src.ui_pygame.gui.modern_character_screen import ModernCharacterScreen
+    from src.ui_pygame.gui.story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StorySceneScreen
+    from src.ui_pygame.gui.town_navigation import TownNavigationScreen
+
+    game = PygameGame()
+    presenter = game.presenter
+    if scenario == "title":
+        screen = MainMenuScreen(presenter)
+        screen.configure(["New Game", "Settings", "Exit"])
+        return game, screen
+
+    if scenario == "naming":
+        return game, CharacterNamingScreen(presenter, "Human", "Warrior").configure()
+
+    player = game.create_default_character(name="Runtime Hero")
+    game.player_char = player
+    if scenario == "town":
+        return game, TownNavigationScreen(presenter).configure()
+    if scenario == "character":
+        return game, ModernCharacterScreen(presenter).configure(
+            player, flush_events=False, require_key_release=False
+        )
+    if scenario == "story":
+        scene = StorySceneScreen(
+            presenter,
+            "Runtime dialogue fixture",
+            participants=("Liora", "Oren", "Pell"),
+            background_image="tavern.jpg",
+            player_char=player,
+        )
+        # Synthetic, non-canon lines exercise art, reveal and history without changing story state.
+        return game, scene.configure_dialogue(
+            (
+                StoryBeat(
+                    player.name, "I have come to ask about the road ahead.", PLAYER_PORTRAIT_KEY
+                ),
+                StoryBeat("Oren", "Take a seat. The road can wait a moment."),
+                StoryBeat("Liora", "There is plenty to tell."),
+            )
+        )
+
+    player.location_x, player.location_y, player.location_z = (5, 10, 1)
+    player.facing = "east"
+    game.initialize_managers()
+    manager = game.dungeon_manager
+    if scenario == "dungeon":
+        # Keep this controlled fixture focused on movement and UI, not ambient encounters.
+        game._random_combat = False
+        return game, manager.configure()
+    # The production dungeon entry sets this flag before calling combat.
+    player.state = "fight"
+    player.location_x = 6  # Adjacent cave path, not the staircase (which has no combat actions).
+    # Actual encounter at an authored floor-one tile, using the same renderer and engine.
+    enemy = enemies.GiantRat()
+    tile = manager.get_current_tile()
+    tile.enemy = enemy
+    manager.combat_manager.player_world_dict = player.world_dict
+    return game, manager.combat_manager.configure(player, enemy, tile)
+
+
+def _scalar(value):
+    """Only expose JSON scalar values; never serialize the arbitrary game object graph."""
+    return value if type(value) in (bool, str, int, float, type(None)) else None
+
+
+def snapshot(game, runtime, frame):
+    """Versioned, read-only observations from the current production screen and player."""
+    current = runtime.current
+    view = getattr(current, "view", current)
+    result = {
+        "frame": frame,
+        "screen": type(current).__name__ if current else None,
+        "depth": runtime.depth,
+        "running": runtime.running,
+        "quit_requested": runtime.quit_requested,
+        "size": list(game.presenter.screen.get_size()),
+        "width": game.presenter.screen.get_width(),
+        "height": game.presenter.screen.get_height(),
+        "view": {},
+        "player": None,
+        "combat": None,
+    }
+    # Explicit read-only fields; scripts can only compare this JSON, never traverse live objects.
+    for name in (
+        "current_option",
+        "selected_option",
+        "current_node_key",
+        "current_selection",
+        "text",
+        "sex",
+        "selected_portrait_variant",
+    ):
+        if hasattr(view, name):
+            result["view"][name] = _scalar(getattr(view, name))
+    for name in ("ready", "index", "phase", "active_tab"):
+        if hasattr(current, name):
+            result["view"][name] = _scalar(getattr(current, name))
+    tab = getattr(view, "active_tab", None)
+    if tab is not None:
+        result["view"]["active_tab"] = _scalar(tab.key)
+    beat = getattr(view, "current_beat", None)
+    if beat is not None:
+        result["view"].update(
+            speaker=beat.speaker, dialogue=beat.text, transcript_count=len(view.transcript)
+        )
+    player = game.player_char
+    if player is not None:
+        result["player"] = {
+            "name": player.name,
+            "level": player.level.level,
+            "gold": player.gold,
+            "x": player.location_x,
+            "y": player.location_y,
+            "z": player.location_z,
+            "facing": player.facing,
+            "health": player.health.current,
+            "health_max": player.health.max,
+            "mana": player.mana.current,
+            "mana_max": player.mana.max,
+        }
+    manager = game.dungeon_manager
+    combat = getattr(manager, "combat_manager", None)
+    engine = getattr(combat, "engine", None)
+    if engine is not None:
+        result["combat"] = {
+            "focus_target_id": _scalar(getattr(engine, "focus_target_id", None)),
+            "living_count": len(engine.encounter.living_members),
+            "actions": [str(action) for action in combat.available_actions],
+            "members": [
+                {
+                    "name": member.enemy.name,
+                    "health": member.enemy.health.current,
+                    "health_max": member.enemy.health.max,
+                }
+                for member in engine.encounter.members
+            ],
+        }
+    return result
+
+
+_MISSING = object()
+
+
+def observed(state, path):
+    value = state
+    for field in path.split("."):
+        if not isinstance(value, dict) or field not in value:
+            return _MISSING
+        value = value[field]
+    return value
+
+
+def matches(state, step):
+    value = observed(state, step["path"])
+    expected = step["equals"]
+    return type(value) is type(expected) and value == expected
+
+
+def execute(output: Path) -> int:
+    """Perform the script against the real SDL queue and render each active frame."""
+    output = output.resolve()
+    data = output / "user-data"
+    if (
+        os.environ.get("FORSAKEN_TENET_DATA_DIR") != str(data)
+        or not data.is_dir()
+        or data.is_symlink()
+        or any(data.iterdir())
+        or os.environ.get("SDL_VIDEODRIVER") != "dummy"
+        or os.environ.get("SDL_AUDIODRIVER") != "dummy"
+    ):
+        raise RuntimeError("worker requires a fresh isolated data directory and dummy SDL drivers")
+    report_path = output / "report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    document = validate_script(json.loads((output / "script.json").read_text(encoding="utf-8")))
+    frame = 0
+    runtime = None
+    game = None
+    import pygame
+
+    from src.core.randomness import using_random_source
+    from src.paths import USER_DATA_DIR
+    from src.ui_pygame.screen_runtime import ScreenRuntime
+
+    def state():
+        return snapshot(game, runtime, frame)
+
+    def tick(event=None):
+        nonlocal frame
+        if not runtime.running:
+            raise RuntimeError("screen session has ended; select a new scenario to continue")
+        if frame >= MAX_FRAMES:
+            raise RuntimeError("frame budget exhausted")
+        if event is not None and not pygame.event.post(event):
+            raise RuntimeError("SDL rejected scripted event")
+        runtime.run_frame()
+        frame += 1
+
+    def capture(name):
+        screen = game.presenter.screen
+        pygame.image.save(screen, str(output / f"{name}.png"))
+        write_json(output / f"{name}.json", state())
+
+    with (output / "trace.jsonl").open("w", encoding="utf-8") as trace:
+
+        def record(**entry):
+            trace.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            trace.flush()
+
+        try:
+            if USER_DATA_DIR != data:
+                raise RuntimeError("game data path was initialized outside the session")
+            seed = report["seed"]
+            random.seed(seed)
+            with using_random_source(random.Random(seed)):
+                record(event="initializing", scenario=document["scenario"])
+                game, root = create_scene(document["scenario"])
+                runtime = ScreenRuntime(game.presenter.screen, root, presenter=game.presenter)
+                tick()
+                for index, step in enumerate(document["steps"], 1):
+                    record(event="step-start", index=index, step=step, frame=frame)
+                    op = step["op"]
+                    if op == "key":
+                        key = pygame.key.key_code(step["key"])
+                        tick(pygame.event.Event(pygame.KEYDOWN, key=key, mod=0, unicode=""))
+                        if runtime.running:
+                            tick(pygame.event.Event(pygame.KEYUP, key=key, mod=0))
+                    elif op == "click":
+                        pos = (step["x"], step["y"])
+                        if not game.presenter.screen.get_rect().collidepoint(pos):
+                            raise ValueError(f"click outside display: {pos}")
+                        tick(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=pos))
+                        if runtime.running:
+                            tick(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=pos))
+                    elif op == "resize":
+                        game.presenter.apply_display_mode(
+                            fullscreen=False, resolution=(step["width"], step["height"])
+                        )
+                        tick(
+                            pygame.event.Event(
+                                pygame.VIDEORESIZE, size=(step["width"], step["height"])
+                            )
+                        )
+                    elif op == "text":
+                        tick(pygame.event.Event(pygame.TEXTINPUT, text=step["text"]))
+                    elif op == "wait":
+                        for _ in range(step["frames"]):
+                            tick()
+                    elif op == "wait_for":
+                        for _ in range(step["frames"]):
+                            if matches(state(), step):
+                                break
+                            tick()
+                        if not matches(state(), step):
+                            raise AssertionError(
+                                f"wait_for exhausted: {step['path']} != {step['equals']!r}"
+                            )
+                    elif op == "expect":
+                        if not matches(state(), step):
+                            value = observed(state(), step["path"])
+                            actual = "<missing>" if value is _MISSING else repr(value)
+                            raise AssertionError(
+                                f"{step['path']}: expected {step['equals']!r}; observed {actual}"
+                            )
+                    elif op == "capture":
+                        if not runtime.running:
+                            raise RuntimeError("cannot capture an ended screen session")
+                        capture(step["name"])
+                    elif op == "quit":
+                        tick(pygame.event.Event(pygame.QUIT))
+                    record(event="step-end", index=index, state=state())
+                report.update(status="passed", frames=frame, final_state=state())
+        except Exception as exc:
+            traceback.print_exc()
+            report.update(status="failed", frames=frame, error=f"{type(exc).__name__}: {exc}")
+            if game is not None and runtime is not None:
+                try:
+                    report["final_state"] = state()
+                    if runtime.running:
+                        capture("failure-diagnostic")
+                except Exception:
+                    traceback.print_exc()
+            record(event="failed", error=report["error"])
+        finally:
+            # Persist evidence before cleanup (also supervised by the wall-clock timeout).
+            write_json(report_path, report)
+            if runtime is not None and runtime.running:
+                runtime.quit()
+            pygame.quit()
+    return 0 if report["status"] == "passed" else 1

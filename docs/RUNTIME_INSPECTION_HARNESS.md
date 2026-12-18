@@ -1,0 +1,135 @@
+# Agent-accessible game runtime inspection
+
+The runtime session tool provides a **bounded, headless, replayable UI session**
+for an agent or developer who cannot operate the desktop game directly. It
+complements the [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
+(domain/save recovery), [GUI runtime contract](../src/ui_pygame/gui/GUI_README.md)
+and existing profiling tools. It is not a new game mode or an alternative engine.
+
+## Run and inspect
+
+From the repository root, after the pinned environment installation:
+
+```bash
+./.venv/bin/python -m tools.runtime_session --list-scenarios
+./.venv/bin/python -m tools.runtime_session --scenario story \
+  --output-dir tmp/runtime-sessions/story-01
+./.venv/bin/python -m tools.runtime_session --scenario dungeon \
+  --seed 42 --output-dir tmp/runtime-sessions/dungeon-01
+```
+
+Each output directory **must be new**. Use a fresh name for a reproduction; the
+tool refuses to overwrite previous evidence. The output contains:
+
+- `script.json`: the exact validated version-1 replay.
+- `report.json`: checkout revision (when Git is available), dirty-worktree
+  flag, scenario, seed, status, timeout, final frame/state and failure message
+  when available.
+- `trace.jsonl`: an incremental initialization record and each operation's
+  start and completion, including the actual state snapshot at completion.
+- Each named capture: a PNG of the actual rendered SDL surface and a matching
+  JSON state snapshot. A failed operation attempts a `failure-diagnostic`
+  capture when the screen still exists.
+- `worker.log`: stdout/stderr and tracebacks; `user-data/`: discarded or
+  retained **isolated** save, config, temporary and debug data.
+
+Read the report first, then the failing step and preceding state in the trace,
+then open the relevant screenshot. Evidence is local until explicitly shared.
+[Game CI](../.github/workflows/main.yml) runs all built-in scenarios and uploads
+the PNGs, JSON reports/traces and worker logs as `runtime-session-evidence`
+(retained seven days). User-data directories are deliberately excluded.
+
+## Starting scenarios
+
+| Scenario | Production entry and built-in verification |
+| --- | --- |
+| `title` | MainMenuScreen, isolated empty save list; select Settings and capture. |
+| `naming` | Human Warrior creation naming screen; type a name with SDL TEXTINPUT. |
+| `town` | Default level-one character and spatial town navigation; move from Town Square to Shops. |
+| `character` | Default character workspace; change from character to equipment tab. |
+| `story` | Three synthetic, non-canon dialogue beats in the real tavern presentation; reveal, history, resize, restore, and advance. |
+| `dungeon` | Authored floor-one entrance (5,10,1), east-facing; wait for preparation, turn south, open map. Ambient random encounters disabled for this fixture. |
+| `combat` | Actual Giant Rat encounter on adjacent authored cave path (6,10,1), using the production battle engine; attack and capture the result. |
+
+All use the production `PygameGame` presenter, production character factory when
+applicable, scene controllers and `ScreenRuntime.run_frame()`. SDL keyboard and
+mouse events go through the normal event pump, not private command dispatch.
+The script's resize operation uses the production display mode API followed by
+a resize notification (the dummy driver has no real OS window).
+
+The scenario starts at the documented screen boundary; completing a root
+selector ends that session rather than automatically continuing the outer
+synchronous game loop. Child screens already owned by the runtime stack are
+driven normally. To inspect another starting scene, launch another session.
+The dialogue fixture is not an authored campaign checkpoint, and the combat
+fixture inserts a real early-game enemy into an otherwise isolated map tile.
+No save import, arbitrary state mutation, gameplay debug commands, or
+remote-control server is provided.
+
+## Script contract (version 1)
+
+Choose a starting scenario, then provide a list of operations. The command
+`--script` replaces that scenario's built-in steps. Example:
+
+```json
+{
+  "version": 1,
+  "scenario": "dungeon",
+  "steps": [
+    {"op": "wait_for", "path": "view.ready", "equals": true, "frames": 180},
+    {"op": "wait", "frames": 30},
+    {"op": "capture", "name": "before"},
+    {"op": "key", "key": "right"},
+    {"op": "expect", "path": "player.facing", "equals": "south"},
+    {"op": "capture", "name": "after"},
+    {"op": "quit"}
+  ]
+}
+```
+
+```bash
+./.venv/bin/python -m tools.runtime_session --script /tmp/replay.json \
+  --output-dir tmp/runtime-sessions/replay-01
+```
+
+| Operation | Fields and semantics |
+| --- | --- |
+| `key` | `key` (Pygame key name such as `return`, `escape`, `m`); posts press and release on successive frames while active. |
+| `text` | `text` (1–256 characters); posts committed SDL text input. |
+| `click` | `x`, `y` (integer display pixels); posts left press/release; rejects clicks outside the current surface. |
+| `resize` | `width` (640–1920), `height` (480–1080); changes real render dimensions. |
+| `wait` | `frames`; advance the real clock and runtime. |
+| `wait_for` | `path`, `equals`, `frames`; check state now and after each frame, fail if the condition is not met within the budget. |
+| `expect` | `path`, `equals`; compare a scalar JSON field immediately, fail explicitly on missing field or unequal value/type. |
+| `capture` | `name`; unique case-insensitive safe basename, not a report or diagnostic name. Capture without advancing a frame. |
+| `quit` | No additional fields; must be last; posts SDL QUIT. |
+
+Use dotted paths through snapshot objects, not attributes on live Python
+objects. Common paths: `screen` (controller class), `depth`, `running`,
+`quit_requested`, `width`, `height`, `player.x/y/z` (separate fields),
+`player.facing`, `player.health`, `player.mana`, `view.current_node_key`,
+`view.active_tab`, `view.speaker`, `view.transcript_count`,
+`combat.living_count`. Other scene-dependent keys are visible in the captures
+and trace; absence is distinct from JSON null. Numeric array indexing, dynamic
+object lookup and expression evaluation are not supported.
+
+Scripts are validated before launching, with a 64 KiB input, 200-step limit,
+1,800-frame upper budget, and 90-second default wall deadline (1–180 seconds,
+configurable with `--timeout`). An isolated subprocess forces dummy video/audio,
+a new absolute `FORSAKEN_TENET_DATA_DIR`, and seeded Python/gameplay RNGs.
+The supervisor kills a timed-out worker and preserves earlier artifacts.
+Exit 0 = passed, 1 = runtime/assertion failure or timeout, 2 = invalid invocation.
+The reserved internal worker entry is not an end-user API.
+
+## Evidence limits and next use
+
+The seed and script make inputs repeatable; real time-based animations,
+native font rendering, machine load, and generated encounter IDs mean that
+captures and frame counts are not bit-identical golden references. Built-in
+assertions are verified at the default seed (42); a different combat seed can
+change the outcome. A passing replay establishes the explicit assertions and
+successful execution/rendering only, not pixel correctness, campaign completeness,
+hardware input/audio fidelity or performance thresholds. Headless screenshots
+are for inspection and should not replace manual display acceptance. Extend the
+scenario catalog or snapshot contract deliberately when a recurrent issue needs
+additional evidence; do not modify gameplay just to make a harness assertion pass.

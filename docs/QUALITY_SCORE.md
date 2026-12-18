@@ -16,7 +16,7 @@ full test run.
 | Runtime dependencies | [Measured dependency inventory](DEPENDENCY_INVENTORY.md), CI directional/third-party/eager-cycle gate and all-scope component baseline | No eager cycles or layer violations after two type-import repairs; 189-module core group and 2-module story group remain bounded debt. Static analysis is not runtime initialization proof. |
 | Combat and ability data | [Combat gates](COMBAT_BALANCE_DESIGN_GATES.md), taxonomy validation, deterministic contact fit, focused regression tests | Further combat failure-boundary audit and balance work need focused evidence; no ordinary pair rollout without approval. |
 | Saves and progression | [Architecture](ARCHITECTURE.md), [checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md), [integration tests](../tests/integration/) | Broader campaign routes and pacing still need manual acceptance. |
-| UI and input | [GUI contract](../src/ui_pygame/gui/GUI_README.md), [UI tests](../tests/ui_pygame/) | Hardware, visual and callback-migration evidence remains open. |
+| UI and input | [GUI contract](../src/ui_pygame/gui/GUI_README.md), [UI tests](../tests/ui_pygame/), [scripted runtime inspection](RUNTIME_INSPECTION_HARNESS.md) with actual SDL events, captures and CI artifacts | Scenario-boundary replay is not full campaign traversal or hardware/visual acceptance; callback migration remains open. |
 | Performance and assets | [Rendering measurements](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md), asset budget and profiling tools | Existing scene timings exclude full frame/input latency; avoid hardware-dependent CI thresholds without a baseline. |
 | Build and typing | [Game CI](../.github/workflows/main.yml), [test guide](../tests/README.md) | Strict typing is incremental; Linux frozen artifact is the verified packaging target, with cross-platform acceptance deferred. |
 
@@ -28,7 +28,7 @@ contracts still match code, whether outstanding decisions have owners, and wheth
 newly repeated failures can become targeted checks. Do not auto-rewrite design
 or record unexecuted checks as passed.
 
-Suggested next harness slices (not approved gameplay work): establish a
-repeatable scripted visual/runtime inspection loop using existing Pygame harnesses;
-then assess whether periodic documentation and architecture audits merit automation.
+The scripted visual/runtime inspection loop is now available. The next suggested
+harness slice (not approved gameplay work) is to assess whether periodic
+documentation and architecture audits merit automation.
 Use focused, separately approved refactors to shrink existing dependency groups.
