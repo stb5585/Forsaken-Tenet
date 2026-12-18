@@ -1,0 +1,72 @@
+# Agent workflow
+
+This document defines how a task moves from intent to evidence. The
+[engineering rules](ENGINEERING_RULES.md) remain binding; the
+[documentation index](README.md) identifies domain ownership.
+
+## Sources of truth
+
+| Question | Authority |
+| --- | --- |
+| What should be worked on? | [Roadmap](DEVELOPMENT_ROADMAP.md) and the current human request |
+| What is the intended behavior? | Approved domain owner documents and explicitly accepted decisions |
+| What is implemented? | Runtime code, data, tests and repeatable evidence on the inspected revision |
+| What shipped? | [Changelog](../CHANGELOG.md) |
+| What remains to be accepted in-game? | [Current playtest queue](playtest/CURRENT.md) |
+| What is being implemented in this task? | Its execution plan, if needed |
+
+When code and the accepted contract disagree, identify the mismatch; don't silently
+pick a new behavior. A historical report may establish a baseline, not authorize
+expansion. Convert durable decisions made in chat or review into the relevant
+owner document, rather than assuming a later agent will have the conversation.
+
+## Task loop
+
+1. **Orient.** Inspect the current branch, worktree, roadmap and execution-plan
+   index. Read the relevant owner docs and tests; trace the actual call path.
+2. **Bound.** State the goal, non-goals, acceptance criteria, affected contracts
+   and expected verification. For substantial work, create a versioned plan
+   using the [template](exec-plans/TEMPLATE.md).
+3. **Implement.** Use the smallest coherent slice, preserve public APIs and
+   data/serialization boundaries, add regression coverage. Prefer existing
+   services, utilities and typed contracts over parallel implementations.
+4. **Verify.** Reproduce the bug where practical, run tests for the changed
+   layer and boundary, then the relevant broader gates. Record the command,
+   status, and limitations; do not claim a check was run if it wasn't.
+5. **Review and hand off.** Inspect the diff against scope, document decisions,
+   update the plan and current manual evidence queue if applicable, and submit
+   a focused PR. Retain human merge authority unless explicitly delegated.
+
+## Development and feedback
+
+- Setup and launch: [project README](../README.md); use the pinned CI
+  dependency install from [Game CI](../.github/workflows/main.yml).
+- Tests and quality commands: [test guide](../tests/README.md).
+- Gameplay evidence: use the [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
+  for quest/promotion/boss recovery, [balance tooling](BALANCE_TOOLING.md) for
+  reproducible combat studies, and [development tools](../tools/README.md)
+  for headless diagnostics and rendering profiles.
+- Isolate writable game state per run with `FORSAKEN_TENET_DATA_DIR` pointing
+  to a disposable directory. Use dummy SDL video/audio for relevant headless
+  checks. Never run destructive experiments against a player's real saves.
+- For interactive presentation, describe the scene, input sequence, expected
+  behavior and observed behavior. Preserve screenshots/logs where available;
+  label automated smoke evidence separately from hands-on playtesting.
+- Store durable findings in the owner document, test, or planned evidence
+  location. Do not commit incidental logs, saves, or oversized artifacts.
+
+## Escalation boundaries
+
+Agents can choose implementation details inside approved contracts. Request a
+decision for new gameplay/design scope, balance changes, save schema or migration
+policy, breaking APIs, new architectural dependencies, asset replacement or
+licensing questions, and conflict between accepted requirements. If an
+environment prevents meaningful validation, preserve the work and state the
+missing evidence instead of loosening checks.
+
+For recurring failures, first ask whether the missing constraint belongs in a
+source contract, targeted test, tool or CI rule. Promote repeatable requirements
+to mechanical checks only after observing the current baseline and writing
+actionable remediation. Periodically audit the [quality evidence](QUALITY_SCORE.md)
+and existing roadmap/deferred gates, remove stale guidance, and submit small
+fix-up PRs. Do not add a second priority backlog or indiscriminate cleanup.

@@ -1,5 +1,27 @@
 # Development Tools
 
+## Agent Context Gate
+
+```bash
+./.venv/bin/python tools/check_agent_context.py
+./.venv/bin/python -m pytest tests/tools/test_agent_context.py -q
+```
+
+A dependency-free, read-only CI check for the agent context entry points:
+
+- required navigation links and relative link targets in the curated guide,
+  documentation index, architecture map, quality register and execution plans
+  (including plan index coverage);
+- a 100-line budget for the root `AGENTS.md` navigation map;
+- static imports in `src/core/contracts/`, limited to the standard library and
+  other contract modules. Diagnostics identify the source line and remediation.
+
+The link check covers ordinary inline Markdown paths outside fenced code, not
+external link availability, heading anchors, arbitrary Markdown syntax, or
+semantic freshness. The import check is not an exhaustive runtime dependency
+analysis and does not detect dynamically constructed imports. Extend its scope
+only after verifying existing contracts against a measured baseline.
+
 ## Ability Portrait Atlas
 
 Regenerate the per-ability SVG source, runtime PNG, and reviewed JSON mapping:

@@ -154,7 +154,9 @@ game_pygame.py   Pygame entry point
 
 ## Documentation
 
-Start with [docs/README.md](docs/README.md). The most useful current docs are:
+Start with [docs/README.md](docs/README.md). Development agents should start
+with [AGENTS.md](AGENTS.md) for task-specific context and the verification workflow.
+The most useful current docs are:
 
 - [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
