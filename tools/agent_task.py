@@ -43,6 +43,27 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE_VERSION = 1
 MAX_FILE_BYTES = 256 * 1024
 MAX_PATCH_BYTES = 256 * 1024
+_ASYNCIO_WAKEUP_PROBE = """
+import asyncio
+import os
+import signal
+import time
+
+def wakeup_timeout(signum, frame):
+    os.write(2, b'asyncio cross-thread wakeup failed or timed out\\n')
+    os._exit(1)
+
+def delayed_result():
+    time.sleep(0.2)
+    return 42
+
+signal.signal(signal.SIGALRM, wakeup_timeout)
+signal.alarm(5)
+if asyncio.run(asyncio.to_thread(delayed_result)) != 42:
+    raise SystemExit('asyncio cross-thread wakeup returned an unexpected result')
+signal.alarm(0)
+print('asyncio cross-thread wakeup passed')
+"""
 
 
 class TaskBlocked(RuntimeError):
@@ -287,7 +308,7 @@ def _sandbox_env(run: Path, workspace: Path, python: Path) -> dict:
 
 
 def _preflight(codex: str, repo: Path, run: Path, workspace: Path, state: dict, process):
-    """Fail closed if the configured non-model sandbox cannot enforce the write boundary."""
+    """Check sandbox write isolation and cross-thread asyncio wakeups before an attempt."""
     sentinel = run / "outside-probe"
     sentinel.write_text("unchanged", encoding="utf-8")
     probe = (
@@ -295,7 +316,7 @@ def _preflight(codex: str, repo: Path, run: Path, workspace: Path, state: dict, 
         "inside=Path('tmp/agent-task/inside-probe'); inside.write_text('ok'); inside.unlink()\n"
         "try:\n Path(sys.argv[1]).write_text('unexpected')\n"
         "except OSError:\n print('outside write denied')\n"
-        "else:\n raise SystemExit('sandbox allowed outside write')\n"
+        "else:\n raise SystemExit('sandbox allowed outside write')\n" + _ASYNCIO_WAKEUP_PROBE
     )
     result = process(
         sandbox_command(codex, workspace, [str(_python(repo)), "-c", probe, str(sentinel)]),
@@ -308,7 +329,8 @@ def _preflight(codex: str, repo: Path, run: Path, workspace: Path, state: dict, 
     _save(run, state)
     if result["status"] != "passed" or sentinel.read_text() != "unchanged":
         raise TaskBlocked(
-            "Codex sandbox preflight failed; no model or unsandboxed verification was started.",
+            "Codex sandbox preflight failed; inspect sandbox-preflight.log for write boundary "
+            "or asyncio wakeup failure. No model or unsandboxed verification was started.",
             "sandbox_preflight",
         )
 
