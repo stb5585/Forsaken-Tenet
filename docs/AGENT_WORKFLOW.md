@@ -37,6 +37,11 @@ owner document, rather than assuming a later agent will have the conversation.
    update the plan and current manual evidence queue if applicable, and submit
    a focused PR. Retain human merge authority unless explicitly delegated.
 
+For repeatable, explicitly approved small tasks, use the [autonomous task runner](AUTONOMOUS_TASK_EXECUTION.md).
+The manifest does not supersede these rules: a roadmap item or maintenance
+finding is evidence for human intake, not approval. Review the resulting patch,
+acceptance evidence and manual checks before merging.
+
 ## Development and feedback
 
 - Setup and launch: [project README](../README.md); use the pinned CI

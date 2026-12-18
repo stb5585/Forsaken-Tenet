@@ -52,6 +52,18 @@ explicit release/save metadata, execution-plan aging, asset budget and source
 review observations. See [maintenance contract](../docs/REPOSITORY_MAINTENANCE.md)
 for severity policy, scheduled workflow, reports, comparison and review boundaries.
 
+## Autonomous Task Execution
+
+```bash
+./.venv/bin/python -m tools.agent_task --help
+./.venv/bin/python -m pytest tests/tools/test_agent_task.py -q
+```
+
+Prepare a human-approved task in a separate Git worktree, run bounded Codex
+attempts, independently verify the exact patch, commit locally and optionally
+open a draft PR. Read the [owner contract](../docs/AUTONOMOUS_TASK_EXECUTION.md)
+for manifest schema, prerequisites, scope policy, resumability and acceptance limits.
+
 ## Agent Runtime Sessions
 
 ```bash

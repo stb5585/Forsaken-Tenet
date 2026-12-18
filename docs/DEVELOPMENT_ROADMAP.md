@@ -46,7 +46,11 @@ The [runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) now provides
 bounded scene replay with screenshots and state evidence. The
 [repository maintenance audit](REPOSITORY_MAINTENANCE.md) now provides
 recurring read-only context, architecture, metadata, plan, source and asset
-review evidence; the roadmap remains the priority authority.
+review evidence; the roadmap remains the priority authority. The
+[autonomous task runner](AUTONOMOUS_TASK_EXECUTION.md) supports one explicitly
+approved, bounded task at a time with independent verification, a local commit
+and optional draft PR. Live sandbox acceptance is still required; no automatic
+task selection or merging is authorized.
 
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally

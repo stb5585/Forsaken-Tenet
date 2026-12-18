@@ -13,6 +13,7 @@ full test run.
 | Surface | Evidence / enforcement | Remaining gap or follow-up |
 | --- | --- | --- |
 | Maintenance feedback | [Repository maintenance audit](REPOSITORY_MAINTENANCE.md), weekly and per-change reports with finding and metric deltas | Advisory candidates require owner review; static evidence cannot establish semantic freshness, unused code or gameplay correctness. |
+| Autonomous execution | [Task runner](AUTONOMOUS_TASK_EXECUTION.md): immutable task scope, separate verification checkout, bounded retries, review commit | Fixture-tested; actual sandbox/model acceptance still required. Human review remains authoritative. |
 | Agent context | [Agent guide](../AGENTS.md), [workflow](AGENT_WORKFLOW.md), context/contract check in [CI](../.github/workflows/main.yml) | Check covers curated entry points and foundational imports; not semantic doc freshness. |
 | Runtime dependencies | [Measured dependency inventory](DEPENDENCY_INVENTORY.md), CI directional/third-party/eager-cycle gate and all-scope component baseline | No eager cycles or layer violations after two type-import repairs; 189-module core group and 2-module story group remain bounded debt. Static analysis is not runtime initialization proof. |
 | Combat and ability data | [Combat gates](COMBAT_BALANCE_DESIGN_GATES.md), taxonomy validation, deterministic contact fit, focused regression tests | Further combat failure-boundary audit and balance work need focused evidence; no ordinary pair rollout without approval. |

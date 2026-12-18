@@ -1,6 +1,6 @@
 # Execution plan: continuous repository maintenance
 
-Status: Review-ready; local audit completed, remote CI and human acceptance pending.
+Status: Completed; [PR #98](https://github.com/stb5585/Forsaken-Tenet/pull/98) merged.
 
 ## Goal and scope
 
@@ -19,7 +19,7 @@ assets, dependency policy, and human review authority.
   preserve the existing Game CI checks.
 - [x] Update context routing, quality evidence, lifecycle indexes and owner documentation.
 - [x] Add focused regression tests.
-- [ ] Confirm remote CI and human acceptance; archive plan.
+- [x] Remote Game CI and Repository Maintenance passed; human acceptance confirmed by merge; archive plan.
 
 ## Decisions and evidence
 
@@ -71,7 +71,7 @@ reviewed under the existing task and approval boundaries.
 - Repository-wide Black, isort, Ruff, strict mypy baseline (25 source files),
   context/dependency gates, asset budget, ability taxonomy, deterministic contact
   fit, syntax compilation, YAML/shell syntax, and diff whitespace checks passed.
-  GitHub execution and packaging remain pending.
+  The PR subsequently passed Game CI and Repository Maintenance on GitHub.
 
 Manual scope: no gameplay or UI changes; no new game-play acceptance required.
-Remote scheduled execution and artifact retrieval must be confirmed on GitHub.
+Per-PR remote execution passed. Weekly scheduled execution remains to be observed under the maintenance contract.
