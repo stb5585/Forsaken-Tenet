@@ -19,9 +19,17 @@ class PlayerInventoryMixin:
         return (
             slot == "OffHand"
             and getattr(item, "typ", None) == "Weapon"
-            and getattr(self.cls, "name", None) in {
-                "Footpad", "Thief", "Rogue", "Inquisitor", "Seeker",
-                "Assassin", "Ninja", "Spell Stealer", "Arcane Trickster",
+            and getattr(self.cls, "name", None)
+            in {
+                "Footpad",
+                "Thief",
+                "Rogue",
+                "Inquisitor",
+                "Seeker",
+                "Assassin",
+                "Ninja",
+                "Spell Stealer",
+                "Arcane Trickster",
             }
             and not footpad.has_skill(self, "Dual Wield")
         )

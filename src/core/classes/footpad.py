@@ -475,10 +475,10 @@ class Footpad(Job):
     def __init__(self):
         super().__init__(
             name="Footpad",
-            description="Footpads are agile and perceptive, with an natural ability of "
+            description="Footpads are agile and perceptive, with a natural ability for "
             "deftness. While more than capable of holding their own in hand-"
-            "to-hand combat, they truly excel at subterfuge. Footpads are the"
-            " can learn to dual wield light weapons.",
+            "to-hand combat, they truly excel at subterfuge. Footpads can learn to "
+            "dual wield light weapons.",
             str_plus=0,
             int_plus=0,
             wis_plus=0,

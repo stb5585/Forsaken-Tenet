@@ -430,9 +430,7 @@ if __name__ == "__main__":
 
 
 def test_footpad_offhand_weapon_requires_dual_wield():
-    player = TestGameState.create_player(
-        name="TestPlayer", class_name="Footpad", race_name="Human"
-    )
+    player = TestGameState.create_player(name="TestPlayer", class_name="Footpad", race_name="Human")
     dagger = items.Dirk()
     assert player.equipment["OffHand"].name == "Buckler"
     assert player.can_equip_item(dagger, "OffHand") is False
