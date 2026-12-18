@@ -1,6 +1,6 @@
 # Execution plan: agent-accessible runtime inspection
 
-Status: Review-ready; remote CI and human acceptance pending.
+Status: Completed; [PR #97](https://github.com/stb5585/Forsaken-Tenet/pull/97) merged into master at `77d0455`.
 
 ## Goal and scope
 
@@ -16,7 +16,7 @@ evidence. Preserve all game rules, dependencies, content and save contracts.
 - [x] Exercise title, naming, town, character, story, dungeon and combat boundaries.
 - [x] Add invalid-input, isolation, timeout and failure-evidence regression tests.
 - [x] Wire CI smoke scenarios, upload artifacts, and route from agent context.
-- [ ] Confirm remote Game CI and human acceptance; archive plan.
+- [x] Confirm remote Game CI and human acceptance; archive plan.
 
 ## Decisions and handoff
 
@@ -44,9 +44,8 @@ are changed. See [runtime inspection contract](../../RUNTIME_INSPECTION_HARNESS.
 - All seven final built-in replays passed, producing 16 PNG/state capture pairs.
 - Repository-wide Black, isort, Ruff, strict mypy baseline (25 source files),
   context/dependency checks, asset budget, taxonomy, deterministic contact fit,
-  syntax compilation and diff whitespace checks passed locally. CI packaging
-  and remote validation remain pending.
+  syntax compilation and diff whitespace checks passed locally. Final
+  [Game CI run](https://github.com/stb5585/Forsaken-Tenet/actions/runs/50210771417) completed successfully before merge.
 
-Remaining work: verify the remote CI run and review the feature. Broader
-scenario coverage (e.g. end-to-end campaign flows and hardware) remains
+Broader scenario coverage (e.g. end-to-end campaign flows and hardware) remains
 outside this initial tooling slice.

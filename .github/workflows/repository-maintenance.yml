@@ -1,0 +1,84 @@
+name: Repository Maintenance
+
+on:
+  schedule:
+    # Monday 13:17 UTC (avoid the commonly congested top of the hour).
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+
+# Read-only even on the default branch. No commits, issues, merges or deployments.
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: repository-maintenance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Retrieve previous master audit when available
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if previous_id="$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow repository-maintenance.yml --branch master \
+            --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')"; then
+            if [[ -n "$previous_id" ]]; then
+              if ! gh run download "$previous_id" --repo "$GITHUB_REPOSITORY" \
+                --name repository-health --dir "$RUNNER_TEMP/repository-health-previous"; then
+                echo "::notice::Previous audit artifact unavailable; reporting current evidence only."
+              fi
+            else
+              echo "::notice::No completed master audit yet; establishing current evidence."
+            fi
+          else
+            echo "::notice::Could not retrieve prior audit metadata; reporting current evidence only."
+          fi
+
+      - name: Run repository health audit
+        shell: bash
+        run: |
+          previous="$RUNNER_TEMP/repository-health-previous/report.json"
+          args=(--output-dir "$RUNNER_TEMP/repository-health")
+          if [[ -f "$previous" ]]; then
+            args+=(--previous "$previous")
+          fi
+          python -m tools.repo_health "${args[@]}"
+
+      - name: Publish audit summary
+        if: always()
+        shell: bash
+        run: |
+          summary="$RUNNER_TEMP/repository-health/summary.md"
+          if [[ -f "$summary" ]]; then
+            cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Repository health evidence was not produced. Inspect the audit job log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-health
+          path: ${{ runner.temp }}/repository-health/
+          if-no-files-found: warn
+          retention-days: 30
