@@ -20,6 +20,12 @@ findings remain available in the combat owner document.
 
 ## Start Here
 
+- [Agent guide](../AGENTS.md) — concise task routing and non-negotiable boundaries.
+- [Agent workflow](AGENT_WORKFLOW.md) and [engineering rules](ENGINEERING_RULES.md)
+  — how to execute and verify work without losing established constraints.
+- [Execution plans](exec-plans/README.md) — versioned task state for substantial work.
+- [Quality evidence](QUALITY_SCORE.md) — current verification surfaces and gaps.
+
 - [`DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md) — current priorities,
   ordered candidates, and deferred gates.
 - [`FOUNDATIONAL_REFACTOR_PLAN.md`](FOUNDATIONAL_REFACTOR_PLAN.md) — completed

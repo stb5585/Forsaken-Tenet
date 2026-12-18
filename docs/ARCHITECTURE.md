@@ -6,6 +6,19 @@ decisions; this document owns the shape of the application.
 
 ## Runtime Boundaries
 
+Dependency direction (arrows mean “may depend on”):
+
+```text
+src/ui_pygame  --->  src/core  --->  src/core/contracts
+     |                                      ^
+     +--------------------------------------+
+     +------------> src/ui_common
+```
+
+`src/ui_common/` contains reusable frontend helpers and dungeon view models.
+`src/paths.py` provides shared resource and writable-data paths. This diagram
+shows the intended high-level ownership, not an exhaustive measured import graph.
+
 `src/core/` is the UI-independent game engine. It owns characters, progression,
 combat, encounters, items, quests, maps, persistence, events, and content
 loading. Core code must not render, poll Pygame input, or require a display.
@@ -41,6 +54,21 @@ and display settings on the same stack. Town opens Menu with Esc and Character
 Menu with C; debug saves remain restricted to debug mode. Combat effects drain before the next result hold,
 so impact presentation starts with the damage frame without resolving actions twice.
 
+## Domain map
+
+Use this table to find the runtime owner and the first relevant verification
+surface; the [documentation index](README.md) points to the design authority
+for each domain.
+
+| Domain | Runtime / data owner | Verification entry point |
+| --- | --- | --- |
+| Ability identity and progression | [contracts](../src/core/contracts/), [abilities](../src/core/abilities/), [YAML](../src/core/data/abilities/), [loader](../src/core/data/ability_loader/), [progression](../src/core/progression/) | [Foundational contracts](../tests/core/test_foundational_contracts.py), [data-driven abilities](../tests/test_data_driven_abilities.py) |
+| Combat, targeting and effects | [combat](../src/core/combat/), [effects](../src/core/effects/), [enemies](../src/core/enemies/) | [Battle engine](../tests/core/test_battle_engine.py), [action interface](../tests/core/test_combat_action_interface.py), [contact](../tests/core/test_contact_resolution.py) |
+| Story, quests and world | [story](../src/core/main_story.py), [quest access](../src/core/quest_access.py), [quest progress](../src/core/quest_progress.py), [content](../src/core/data/content/), [maps](../src/core/data/maps/), [tiles](../src/core/map_tiles/) | [Campaign checkpoints](../tests/integration/test_campaign_checkpoints.py), [quest progress](../tests/core/test_quest_progress.py) |
+| Items and town | [items](../src/core/items/), [town](../src/core/town.py), [town services](../src/core/town_services.py) | [Equipment](../tests/core/test_equipment.py), [town](../tests/core/test_town.py) |
+| Persistence and application paths | [save system](../src/core/save_system/), [paths](../src/paths.py) | [Save manager](../tests/integration/test_save_system_manager.py), [project paths](../tests/test_project_paths.py) |
+| Rendering and input | [screen runtime](../src/ui_pygame/screen_runtime.py), [GUI](../src/ui_pygame/gui/), [shared UI helpers](../src/ui_common/) | [Runtime](../tests/ui_pygame/test_screen_runtime.py), [dedicated states](../tests/ui_pygame/test_dedicated_screen_runtime.py), [render smoke](../tests/ui_pygame/test_dungeon_renderer_smoke.py) |
+
 ## Public Package APIs
 
 Callers should import package-owned types from stable package entry points when
@@ -64,6 +92,13 @@ timeline entries, visibility observations, and combat-resource presentation.
 Core systems and Pygame may depend on these models; the contracts do not depend
 on either runtime. This keeps validation, persistence, simulation, and
 presentation on one vocabulary.
+
+The contract layer may import only Python standard-library modules and other
+modules within `src.core.contracts`. The [context checker](../tools/check_agent_context.py)
+checks static Python imports in that package, including relative imports;
+CI enforces this existing invariant. Other runtime boundaries remain governed
+by this document and require an actual dependency inventory before broader
+mechanical enforcement.
 
 The YAML taxonomy validator enforces complete closed enum values and registered
 namespaced traits for migrated definitions. Its exact legacy allowlist must

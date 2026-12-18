@@ -1,0 +1,33 @@
+# Quality evidence and gaps
+
+This is a qualitative evidence index, not a second roadmap or a numeric score.
+A gate's existence is not proof that the current revision passes it. Record
+measured results (revision, command, outcome, artifact or owner reference)
+in the relevant owner document or execution plan; priority and deferred work
+remain in the [development roadmap](DEVELOPMENT_ROADMAP.md).
+
+Initial inventory from the 2.2.6 baseline (master at `0e44a52`, 2026-12-17).
+Statuses below describe available evidence and known limitations, not a new
+full test run.
+
+| Surface | Evidence / enforcement | Remaining gap or follow-up |
+| --- | --- | --- |
+| Agent context | [Agent guide](../AGENTS.md), [workflow](AGENT_WORKFLOW.md), context/contract check in [CI](../.github/workflows/main.yml) | Check covers curated entry points and foundational imports; not semantic doc freshness. |
+| Combat and ability data | [Combat gates](COMBAT_BALANCE_DESIGN_GATES.md), taxonomy validation, deterministic contact fit, focused regression tests | Further combat failure-boundary audit and balance work need focused evidence; no ordinary pair rollout without approval. |
+| Saves and progression | [Architecture](ARCHITECTURE.md), [checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md), [integration tests](../tests/integration/) | Broader campaign routes and pacing still need manual acceptance. |
+| UI and input | [GUI contract](../src/ui_pygame/gui/GUI_README.md), [UI tests](../tests/ui_pygame/) | Hardware, visual and callback-migration evidence remains open. |
+| Performance and assets | [Rendering measurements](history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md), asset budget and profiling tools | Existing scene timings exclude full frame/input latency; avoid hardware-dependent CI thresholds without a baseline. |
+| Build and typing | [Game CI](../.github/workflows/main.yml), [test guide](../tests/README.md) | Strict typing is incremental; Linux frozen artifact is the verified packaging target, with cross-platform acceptance deferred. |
+
+## Maintenance routine
+
+During planned repo health passes, inspect active plans, the roadmap, owner docs,
+test evidence and the current playtest queue. Check whether links and asserted
+contracts still match code, whether outstanding decisions have owners, and whether
+newly repeated failures can become targeted checks. Do not auto-rewrite design
+or record unexecuted checks as passed.
+
+Suggested next harness slices (not approved gameplay work): inventory actual
+core/frontend import edges before adding new boundary gates; establish a
+repeatable scripted visual/runtime inspection loop using existing Pygame harnesses;
+then assess whether periodic documentation and architecture audits merit automation.
