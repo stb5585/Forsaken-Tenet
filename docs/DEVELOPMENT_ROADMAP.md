@@ -50,7 +50,9 @@ review evidence; the roadmap remains the priority authority. The
 [autonomous task runner](AUTONOMOUS_TASK_EXECUTION.md) supports one explicitly
 approved, bounded task at a time with independent verification, a local commit
 and optional draft PR. Live sandbox acceptance is still required; no automatic
-task selection or merging is authorized.
+task selection or merging is authorized. The [operational pilot](AGENT_OPERATIONAL_VALIDATION.md)
+adds comparable task cases, execution metrics and human review evidence. Do not
+expand autonomy on the basis of simulated outcomes or a blocked preflight.
 
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally

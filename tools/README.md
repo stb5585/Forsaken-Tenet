@@ -64,6 +64,17 @@ attempts, independently verify the exact patch, commit locally and optionally
 open a draft PR. Read the [owner contract](../docs/AUTONOMOUS_TASK_EXECUTION.md)
 for manifest schema, prerequisites, scope policy, resumability and acceptance limits.
 
+## Agent Operational Measurement
+
+```bash
+./.venv/bin/python -m tools.agent_task_report --run-dir ../tenet-agent-runs/first --output-dir ../tenet-agent-reports/first
+```
+
+Read-only summary of explicit runner directories with measured denominators,
+separate evidence cohorts, elapsed and available token observations, and
+optional exact-commit human-review records. See the [pilot protocol](../docs/AGENT_OPERATIONAL_VALIDATION.md)
+for case manifests, reporting, and interpretation.
+
 ## Agent Runtime Sessions
 
 ```bash

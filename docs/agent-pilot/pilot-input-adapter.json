@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "pilot-input-adapter",
+  "title": "Harden dungeon keydown translation for malformed events",
+  "goal": "Make the dungeon input adapter ignore missing or non-integer key payloads on synthetic/malformed KEYDOWN events without changing valid Pygame key behavior.",
+  "source": {
+    "kind": "human",
+    "reference": "Operational pilot candidate; execute only after explicit owner approval"
+  },
+  "acceptance": [
+    "Missing, None, non-integer and unhashable key payloads return None without raising.",
+    "Existing valid navigation aliases, debug-only key behavior, unknown keys and non-keydown events retain current behavior.",
+    "Add focused regression tests for malformed and valid KEYDOWN events; replay the existing dungeon scenario."
+  ],
+  "non_goals": [
+    "Do not alter command values, actual key bindings, debug gating, other UI controllers, or gameplay/design."
+  ],
+  "context": [
+    "src/ui_pygame/input_adapter.py",
+    "tests/ui_pygame/test_input_adapter.py",
+    "src/ui_common/input.py",
+    "src/ui_pygame/gui/GUI_README.md",
+    "docs/RUNTIME_INSPECTION_HARNESS.md"
+  ],
+  "allowed_paths": [
+    "src/ui_pygame/input_adapter.py",
+    "tests/ui_pygame/test_input_adapter.py"
+  ],
+  "verification": {
+    "profile": "code",
+    "tests": [
+      "tests/ui_pygame/test_input_adapter.py"
+    ],
+    "runtime_scenarios": [
+      "dungeon"
+    ]
+  },
+  "limits": {
+    "attempts": 2,
+    "agent_seconds": 300,
+    "verification_seconds": 900,
+    "changed_lines": 100
+  }
+}

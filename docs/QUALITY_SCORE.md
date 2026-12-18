@@ -13,6 +13,7 @@ full test run.
 | Surface | Evidence / enforcement | Remaining gap or follow-up |
 | --- | --- | --- |
 | Maintenance feedback | [Repository maintenance audit](REPOSITORY_MAINTENANCE.md), weekly and per-change reports with finding and metric deltas | Advisory candidates require owner review; static evidence cannot establish semantic freshness, unused code or gameplay correctness. |
+| Agent operational measurement | [Pilot protocol and reporting](AGENT_OPERATIONAL_VALIDATION.md), three scoped cases, evidence-kind and revision cohorts, token/elapsed-time and review observations | Initial real preflight blocked, no model attempts; performance rates unknown until live acceptance. |
 | Autonomous execution | [Task runner](AUTONOMOUS_TASK_EXECUTION.md): immutable task scope, separate verification checkout, bounded retries, review commit | Fixture-tested; actual sandbox/model acceptance still required. Human review remains authoritative. |
 | Agent context | [Agent guide](../AGENTS.md), [workflow](AGENT_WORKFLOW.md), context/contract check in [CI](../.github/workflows/main.yml) | Check covers curated entry points and foundational imports; not semantic doc freshness. |
 | Runtime dependencies | [Measured dependency inventory](DEPENDENCY_INVENTORY.md), CI directional/third-party/eager-cycle gate and all-scope component baseline | No eager cycles or layer violations after two type-import repairs; 189-module core group and 2-module story group remain bounded debt. Static analysis is not runtime initialization proof. |

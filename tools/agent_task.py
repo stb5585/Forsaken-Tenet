@@ -23,6 +23,13 @@ from tools.agent_task_contract import (
     task_digest,
     validate_task,
 )
+from tools.agent_task_metrics import (
+    METRICS_VERSION,
+    cli_version,
+    host_identity,
+    reported_usage,
+    utc_now,
+)
 from tools.agent_task_process import (
     agent_command,
     command_environment,
@@ -40,6 +47,10 @@ MAX_PATCH_BYTES = 256 * 1024
 
 class TaskBlocked(RuntimeError):
     """A safety or verification boundary prevented proceeding."""
+
+    def __init__(self, message: str, reason: str = "supervisor_error"):
+        super().__init__(message)
+        self.reason = reason
 
 
 def git(root: Path, *args: str, timeout: int = 90) -> bytes:
@@ -69,9 +80,9 @@ def _regular_file(root: Path, name: str) -> Path:
         part.is_symlink()
         for part in (path, *[p for p in path.parents if p != root and root in p.parents])
     ):
-        raise TaskBlocked(f"symlink or escaping file: {name}")
+        raise TaskBlocked(f"symlink or escaping file: {name}", "scope_violation")
     if not path.is_file():
-        raise TaskBlocked(f"expected a regular file: {name}")
+        raise TaskBlocked(f"expected a regular file: {name}", "scope_violation")
     return path
 
 
@@ -131,6 +142,12 @@ def prepare(repo: Path, task_path: Path, run: Path, report: Path | None = None) 
         "feedback": "",
         "commit": None,
         "publication": None,
+        "measurement": {
+            "version": METRICS_VERSION,
+            "prepared_at": utc_now(),
+            "sessions": [],
+            "reason": "prepared",
+        },
     }
     _save(run, state)
     try:
@@ -138,6 +155,7 @@ def prepare(repo: Path, task_path: Path, run: Path, report: Path | None = None) 
         state["status"] = "prepared"
     except (TaskBlocked, OSError, subprocess.SubprocessError) as exc:
         state.update(status="blocked", feedback=str(exc))
+        state["measurement"]["reason"] = "preparation_error"
         raise
     finally:
         _save(run, state)
@@ -190,11 +208,13 @@ def _load(repo: Path, run: Path):
 def _snapshot(workspace: Path, task: dict, base: str, branch: str | None) -> dict[str, str]:
     """Inspect the actual diff, reject scope/mode/deletion/staging changes, hash approved edits."""
     if git_text(workspace, "rev-parse", "HEAD") != base:
-        raise TaskBlocked("Agent advanced HEAD; only supervisor commits are allowed.")
+        raise TaskBlocked(
+            "Agent advanced HEAD; only supervisor commits are allowed.", "scope_violation"
+        )
     if branch and git_text(workspace, "branch", "--show-current") != branch:
-        raise TaskBlocked("Agent changed the task branch.")
+        raise TaskBlocked("Agent changed the task branch.", "scope_violation")
     if git(workspace, "diff", "--cached", "--name-only", "-z"):
-        raise TaskBlocked("Agent staged changes; only the supervisor may stage.")
+        raise TaskBlocked("Agent staged changes; only the supervisor may stage.", "scope_violation")
     names = set(
         git(workspace, "diff", "--name-only", "--no-renames", "-z", base).decode().split("\0")
     )
@@ -204,17 +224,19 @@ def _snapshot(workspace: Path, task: dict, base: str, branch: str | None) -> dic
     names.discard("")
     unauthorized = names - set(task["allowed_paths"])
     if unauthorized:
-        raise TaskBlocked("Out-of-scope changes: " + ", ".join(sorted(unauthorized)))
+        raise TaskBlocked(
+            "Out-of-scope changes: " + ", ".join(sorted(unauthorized)), "scope_violation"
+        )
     fingerprints = {}
     lines = patch_bytes = 0
     for name in sorted(names):
         path = _regular_file(workspace, name)
         if path.stat().st_mode & 0o111 or path.stat().st_size > MAX_FILE_BYTES:
-            raise TaskBlocked(f"executable or oversized file: {name}")
+            raise TaskBlocked(f"executable or oversized file: {name}", "scope_violation")
         current = path.read_bytes()
         mode = _base_mode(workspace, base, name)
         if mode not in (None, "100644"):
-            raise TaskBlocked(f"file-mode/type change: {name}")
+            raise TaskBlocked(f"file-mode/type change: {name}", "scope_violation")
         before = git(workspace, "show", f"{base}:{name}") if mode else b""
         try:
             if b"\0" in current or b"\0" in before:
@@ -223,14 +245,17 @@ def _snapshot(workspace: Path, task: dict, base: str, branch: str | None) -> dic
                 "utf-8"
             ).splitlines(keepends=True)
         except (UnicodeError, ValueError) as exc:
-            raise TaskBlocked(f"only UTF-8 text edits are supported: {name}") from exc
+            raise TaskBlocked(
+                f"only UTF-8 text edits are supported: {name}", "scope_violation"
+            ) from exc
         patch = list(difflib.unified_diff(a, b, fromfile=name, tofile=name, n=0))
         lines += sum(line.startswith(("+", "-")) for line in patch[2:])
         patch_bytes += sum(len(line.encode()) for line in patch)
         fingerprints[name] = hashlib.sha256(current).hexdigest()
     if lines > task["limits"]["changed_lines"] or patch_bytes > MAX_PATCH_BYTES:
         raise TaskBlocked(
-            f"Diff exceeds approved budget: {lines} changed lines, {patch_bytes} bytes."
+            f"Diff exceeds approved budget: {lines} changed lines, {patch_bytes} bytes.",
+            "scope_violation",
         )
     return fingerprints
 
@@ -283,7 +308,8 @@ def _preflight(codex: str, repo: Path, run: Path, workspace: Path, state: dict, 
     _save(run, state)
     if result["status"] != "passed" or sentinel.read_text() != "unchanged":
         raise TaskBlocked(
-            "Codex sandbox preflight failed; no model or unsandboxed verification was started."
+            "Codex sandbox preflight failed; no model or unsandboxed verification was started.",
+            "sandbox_preflight",
         )
 
 
@@ -444,31 +470,79 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
         task, state = _load(repo, run)
         if state["status"] not in ("prepared", "paused", "running", "verifying"):
             raise TaskBlocked(f"Cannot execute a run in state {state['status']!r}")
+        measurement = state.setdefault(
+            "measurement",
+            {
+                "version": METRICS_VERSION,
+                "prepared_at": None,
+                "sessions": [],
+                "reason": "legacy_resume",
+                "legacy_attempts": len(state["attempts"]),
+            },
+        )
         if len(state["attempts"]) >= task["limits"]["attempts"]:
             state.update(
                 status="blocked", feedback="Attempt budget exhausted; create a new approved task."
             )
+            measurement["reason"] = "attempt_budget"
             _save(run, state)
             return state
         codex = codex or shutil.which("codex")
         workspace = run / "worktree"
-        if not codex:
-            state.update(status="paused", feedback="Codex CLI not found.")
-            _save(run, state)
-            return state
+        # Capture runner revision separately from candidate base. A dirty runner
+        # or different model/host is not automatically comparable with another run.
+        started = time.monotonic()
+        session = {
+            "number": len(measurement["sessions"]) + 1,
+            "started_at": utc_now(),
+            "elapsed_seconds": None,
+            "runner_revision": git_text(repo, "rev-parse", "HEAD"),
+            "runner_dirty": bool(git(repo, "status", "--porcelain")),
+            "host": host_identity(),
+            "requested_model": model,
+            "cli_version": cli_version(codex) if process is run_process else None,
+            "evidence_kind": "live" if process is run_process else "fixture",
+            "preflight": None,
+            "reason": "running",
+        }
+        measurement["sessions"].append(session)
+        measurement["reason"] = "running"
+        _save(run, state)
 
         def on_spawn(pid):
             state["active_pid"] = pid
             _save(run, state)
 
+        attempt = None
         try:
+            if not codex:
+                state.update(status="paused", feedback="Codex CLI not found.")
+                measurement["reason"] = "codex_unavailable"
+                return state
             _snapshot(workspace, task, state["base"], state["branch"])
-            _preflight(codex, repo, run, workspace, state, process)
+            # Do not attribute an earlier session's preflight to this session.
+            state.pop("sandbox_preflight", None)
+            try:
+                _preflight(codex, repo, run, workspace, state, process)
+            finally:
+                result = state.get("sandbox_preflight")
+                if result is not None:
+                    session["preflight"] = {
+                        key: result.get(key) for key in ("status", "returncode", "seconds")
+                    }
+                _save(run, state)
             while len(state["attempts"]) < task["limits"]["attempts"]:
                 number = len(state["attempts"]) + 1
                 directory = run / f"attempt-{number}"
                 directory.mkdir(exist_ok=False)
-                attempt = {"number": number, "agent": None, "checks": []}
+                attempt = {
+                    "number": number,
+                    "agent": None,
+                    "checks": [],
+                    "session": session["number"],
+                    "outcome": "running",
+                    "usage": None,
+                }
                 state["attempts"].append(attempt)
                 state["status"] = "running"
                 _save(run, state)
@@ -485,9 +559,11 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                     on_spawn=on_spawn,
                 )
                 attempt["agent"] = agent
+                attempt["usage"] = reported_usage(directory / "agent.log")
                 _save(run, state)
                 fingerprints = _snapshot(workspace, task, state["base"], state["branch"])
                 if agent["status"] != "passed":
+                    attempt["outcome"] = measurement["reason"] = "agent_" + agent["status"]
                     state.update(
                         status="paused",
                         feedback=f"Agent stopped ({agent['status']}); inspect its log before resuming.\n{_tail(agent['log'])}",
@@ -495,6 +571,7 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                     _save(run, state)
                     return state
                 if not fingerprints:
+                    attempt["outcome"] = "no_diff"
                     state["feedback"] = (
                         "No tracked or eligible new file changes were produced; either solve within scope or report a blocker."
                     )
@@ -506,6 +583,7 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                 if not _verify(
                     repo, run, task, state, attempt, fingerprints, codex, process, on_spawn
                 ):
+                    attempt["outcome"] = "verification_failed"
                     failed = attempt["checks"][-1]
                     state["feedback"] = (
                         f"Independent {failed['name']} failed ({failed['status']}).\n{_tail(failed.get('log', ''))}"
@@ -514,17 +592,29 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                     continue
                 commit = _commit(run, task, state, fingerprints)
                 state.update(status="review_ready", commit=commit, feedback="")
+                attempt["outcome"] = measurement["reason"] = "verified"
                 (run / "review.md").write_text(_review_body(task, state), encoding="utf-8")
                 _save(run, state)
                 return state
             state.update(
                 status="blocked", feedback="Attempt budget exhausted. " + state["feedback"]
             )
+            measurement["reason"] = "attempt_budget"
         except (TaskBlocked, OSError, subprocess.SubprocessError) as exc:
             state.update(status="blocked", feedback=str(exc))
+            measurement["reason"] = (
+                exc.reason if isinstance(exc, TaskBlocked) else "supervisor_error"
+            )
+            if attempt and attempt["outcome"] == "running":
+                attempt["outcome"] = measurement["reason"]
         except KeyboardInterrupt:
             state.update(status="paused", feedback="Interrupted; completed evidence retained.")
+            measurement["reason"] = "interrupted"
+            if attempt and attempt["outcome"] == "running":
+                attempt["outcome"] = "interrupted"
         finally:
+            session["elapsed_seconds"] = round(time.monotonic() - started, 3)
+            session["reason"] = measurement["reason"]
             _save(run, state)
         return state
 

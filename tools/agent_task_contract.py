@@ -24,6 +24,7 @@ PROTECTED_FILES = {
     "docs/REPOSITORY_MAINTENANCE.md",
     "docs/RUNTIME_INSPECTION_HARNESS.md",
     "docs/AUTONOMOUS_TASK_EXECUTION.md",
+    "docs/AGENT_OPERATIONAL_VALIDATION.md",
     "tools/README.md",
     "tests/README.md",
     "tools/check_agent_context.py",
@@ -42,6 +43,7 @@ PROTECTED_FILES = {
 }
 PROTECTED_PREFIXES = (
     "docs/exec-plans/",
+    "docs/agent-pilot/",
     "docs/history/",
     "docs/playtest/",
     "src/core/contracts/",

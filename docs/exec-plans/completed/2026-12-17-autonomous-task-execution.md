@@ -1,6 +1,6 @@
 # Execution plan: bounded autonomous task execution
 
-Status: Implementation review-ready; remote CI and live sandbox acceptance pending.
+Status: Completed in [PR #99](https://github.com/stb5585/Forsaken-Tenet/pull/99), merged with passing Game CI and Repository Maintenance. Live operational acceptance is tracked in the [pilot contract](../../AGENT_OPERATIONAL_VALIDATION.md).
 
 ## Goal and scope
 
@@ -16,8 +16,8 @@ quality gates, roadmap ownership and human merge authority.
 - [x] Verify the exact change in a separate checkout; retain evidence and commit only on success.
 - [x] Add optional explicit draft PR handoff without force push or merge.
 - [x] Add isolated Git orchestration regression tests and context navigation.
-- [ ] Confirm actual Codex execution and publication on a supported local host.
-- [ ] Confirm remote CI and human review; archive the plan.
+- [x] Confirm remote CI and human review; archive the implementation plan.
+- [ ] Actual Codex execution and publication on a supported local host (carried forward to the operational pilot).
 
 ## Decisions and evidence
 
