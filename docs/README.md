@@ -27,6 +27,7 @@ findings remain available in the combat owner document.
 - [Quality evidence](QUALITY_SCORE.md) — current verification surfaces and gaps.
 - [Dependency inventory](DEPENDENCY_INVENTORY.md) — measured runtime import graph and cycle debt.
 - [Runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) — replay real Pygame scenes with screenshots and state evidence.
+- [Continuous repository maintenance](REPOSITORY_MAINTENANCE.md) — periodic read-only health and drift evidence.
 
 - [`DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md) — current priorities,
   ordered candidates, and deferred gates.

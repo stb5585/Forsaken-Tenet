@@ -72,5 +72,7 @@ For recurring failures, first ask whether the missing constraint belongs in a
 source contract, targeted test, tool or CI rule. Promote repeatable requirements
 to mechanical checks only after observing the current baseline and writing
 actionable remediation. Periodically audit the [quality evidence](QUALITY_SCORE.md)
-and existing roadmap/deferred gates, remove stale guidance, and submit small
-fix-up PRs. Do not add a second priority backlog or indiscriminate cleanup.
+and existing roadmap/deferred gates using the [repository maintenance audit](REPOSITORY_MAINTENANCE.md).
+Investigate new or changed findings, remove proven stale guidance, and submit
+small fix-up PRs; advisory candidates are not authorization for cleanup. Do not
+add a second priority backlog or indiscriminate cleanup.

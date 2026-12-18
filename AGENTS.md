@@ -28,6 +28,7 @@ then load only the owner documents and code relevant to the task.
 | Scripted visual/runtime inspection | [Runtime harness](docs/RUNTIME_INSPECTION_HARNESS.md) |
 | Pygame, input, modal lifecycle, presentation | [GUI contract](src/ui_pygame/gui/GUI_README.md), [presentation gates](docs/PRESENTATION_ASSET_DESIGN_GATES.md) |
 | Assets and generated data | [Asset provenance](docs/ASSET_PROVENANCE.md), [development tools](tools/README.md) |
+| Continuous maintenance, repository health | [Maintenance audit](docs/REPOSITORY_MAINTENANCE.md) |
 | Validation, unresolved evidence | [Tests](tests/README.md), [playtest queue](docs/playtest/CURRENT.md), [quality evidence](docs/QUALITY_SCORE.md) |
 
 Keep `src/core/` UI-independent. `src/core/contracts/` is dependency-free;

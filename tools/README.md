@@ -39,6 +39,19 @@ components); it is informational and does not bypass validation. The baseline is
 never regenerated automatically. See [architecture](../docs/ARCHITECTURE.md) and
 [measured inventory](../docs/DEPENDENCY_INVENTORY.md) for resolution limits and debt.
 
+## Continuous Repository Maintenance
+
+```bash
+./.venv/bin/python -m tools.repo_health --output-dir tmp/repo-health/first
+./.venv/bin/python -m tools.repo_health --previous tmp/repo-health/first/report.json --output-dir tmp/repo-health/next
+./.venv/bin/python -m pytest tests/tools/test_repo_health.py -q
+```
+
+Read-only standard-library/Git audit: context, architecture, documentation,
+explicit release/save metadata, execution-plan aging, asset budget and source
+review observations. See [maintenance contract](../docs/REPOSITORY_MAINTENANCE.md)
+for severity policy, scheduled workflow, reports, comparison and review boundaries.
+
 ## Agent Runtime Sessions
 
 ```bash

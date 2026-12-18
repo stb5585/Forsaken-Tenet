@@ -12,6 +12,7 @@ full test run.
 
 | Surface | Evidence / enforcement | Remaining gap or follow-up |
 | --- | --- | --- |
+| Maintenance feedback | [Repository maintenance audit](REPOSITORY_MAINTENANCE.md), weekly and per-change reports with finding and metric deltas | Advisory candidates require owner review; static evidence cannot establish semantic freshness, unused code or gameplay correctness. |
 | Agent context | [Agent guide](../AGENTS.md), [workflow](AGENT_WORKFLOW.md), context/contract check in [CI](../.github/workflows/main.yml) | Check covers curated entry points and foundational imports; not semantic doc freshness. |
 | Runtime dependencies | [Measured dependency inventory](DEPENDENCY_INVENTORY.md), CI directional/third-party/eager-cycle gate and all-scope component baseline | No eager cycles or layer violations after two type-import repairs; 189-module core group and 2-module story group remain bounded debt. Static analysis is not runtime initialization proof. |
 | Combat and ability data | [Combat gates](COMBAT_BALANCE_DESIGN_GATES.md), taxonomy validation, deterministic contact fit, focused regression tests | Further combat failure-boundary audit and balance work need focused evidence; no ordinary pair rollout without approval. |
@@ -28,7 +29,7 @@ contracts still match code, whether outstanding decisions have owners, and wheth
 newly repeated failures can become targeted checks. Do not auto-rewrite design
 or record unexecuted checks as passed.
 
-The scripted visual/runtime inspection loop is now available. The next suggested
-harness slice (not approved gameplay work) is to assess whether periodic
-documentation and architecture audits merit automation.
+Use the [continuous repository maintenance audit](REPOSITORY_MAINTENANCE.md)
+for recurring static checks and report comparison. Review new and changed
+findings first; submit targeted repair PRs under the existing engineering rules.
 Use focused, separately approved refactors to shrink existing dependency groups.
