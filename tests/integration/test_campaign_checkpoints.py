@@ -21,6 +21,14 @@ def test_campaign_sequence_and_replay_are_deterministic(tmp_path, scenario):
     artifact_dir = tmp_path / "first" / scenario
     assert json.loads((artifact_dir / "report.json").read_text()) == first
     assert len(list(artifact_dir.glob("*.save"))) == len(first["checkpoints"])
+    if scenario in campaign.PROMOTION_ROUTES:
+        _, first_class, final_class = campaign.PROMOTION_ROUTES[scenario]
+        assert [
+            (entry["state"]["class"], entry["state"]["tier"]) for entry in first["checkpoints"]
+        ] == [
+            (first_class, 2),
+            (final_class, 3),
+        ]
     if scenario == "boss-recovery":
         logs = sorted(artifact_dir.glob("*-combat.json"))
         assert len(logs) == 2

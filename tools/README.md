@@ -137,6 +137,20 @@ The recovered Chest Lock has its own material illustration. Its retained source 
 at `item_art/materials/quest/chest_lock.png`, mapped explicitly in the item-render
 and icon catalogs. Source art matches the existing quest-material paintings.
 
+## Standalone Gameplay Verification
+
+Use the pinned environment without Codex or its sandbox:
+
+```bash
+./.venv/bin/python -m tools.gameplay_verification --profile standard --output-dir tmp/gameplay-verification/standard-01
+./.venv/bin/python -m tools.gameplay_verification --profile extended --output-dir tmp/gameplay-verification/extended-01
+```
+
+The matrix runs every built-in runtime script and campaign checkpoint scenario in
+a fresh bounded process; extended repeats campaign cases at a second seed. See
+[the verification guide](../docs/GAMEPLAY_VERIFICATION.md) for evidence, scope,
+and recurring CI.
+
 ## Campaign Checkpoints
 
 Run repeatable quest, story, promotion, and boss recovery sequences through real

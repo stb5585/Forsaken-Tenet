@@ -11,5 +11,7 @@
 
 - [Automated maintenance intake and triage](2026-12-19-automated-maintenance-intake.md) — ranked review snapshots and confirmed documentation-task draft handoff.
 
+- [Standalone gameplay verification](2026-12-19-gameplay-verification.md) — isolated campaign and runtime matrix, recurring evidence.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

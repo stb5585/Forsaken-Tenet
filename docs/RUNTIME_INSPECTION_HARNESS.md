@@ -37,7 +37,9 @@ Read the report first, then the failing step and preceding state in the trace,
 then open the relevant screenshot. Evidence is local until explicitly shared.
 [Game CI](../.github/workflows/main.yml) runs all built-in scenarios and uploads
 the PNGs, JSON reports/traces and worker logs as `runtime-session-evidence`
-(retained seven days). User-data directories are deliberately excluded.
+(retained seven days). User-data directories are deliberately excluded. The separate
+[gameplay verification matrix](GAMEPLAY_VERIFICATION.md) combines these cases
+with campaign checkpoints for recurring, model-free verification.
 
 ## Starting scenarios
 
@@ -50,6 +52,8 @@ the PNGs, JSON reports/traces and worker logs as `runtime-session-evidence`
 | `story` | Three synthetic, non-canon dialogue beats in the real tavern presentation; reveal, history, resize, restore, and advance. |
 | `dungeon` | Authored floor-one entrance (5,10,1), east-facing; wait for preparation, turn south, open map. Ambient random encounters disabled for this fixture. |
 | `combat` | Actual Giant Rat encounter on adjacent authored cave path (6,10,1), using the production battle engine; attack and capture the result. |
+| `keyed-door` | Start west of the authored Barghest door with one Old Key. Movement is blocked before opening; cancel unlock without spending the key, confirm unlock, consume the last key, and move into the door tile. |
+| `paired-combat` | Two actual Giant Rats on (6,10,1), with stable fixture IDs and one HP each. Cycle focus in both directions, attack the right target, verify only that target is defeated and focus returns to the survivor. |
 
 All use the production `PygameGame` presenter, production character factory when
 applicable, scene controllers and `ScreenRuntime.run_frame()`. SDL keyboard and
@@ -62,7 +66,9 @@ selector ends that session rather than automatically continuing the outer
 synchronous game loop. Child screens already owned by the runtime stack are
 driven normally. To inspect another starting scene, launch another session.
 The dialogue fixture is not an authored campaign checkpoint, and the combat
-fixture inserts a real early-game enemy into an otherwise isolated map tile.
+fixtures insert real early-game enemies into an isolated map tile. The paired
+fixture sets current HP to one to isolate focus and resolution rather than
+balance; the keyed-door fixture grants one Old Key and disables ambient encounters.
 No save import, arbitrary state mutation, gameplay debug commands, or
 remote-control server is provided.
 
@@ -109,7 +115,8 @@ objects. Common paths: `screen` (controller class), `depth`, `running`,
 `quit_requested`, `width`, `height`, `player.x/y/z` (separate fields),
 `player.facing`, `player.health`, `player.mana`, `view.current_node_key`,
 `view.active_tab`, `view.speaker`, `view.transcript_count`,
-`combat.living_count`. Other scene-dependent keys are visible in the captures
+`combat.living_count`, `combat.living_slots.slot_0` (and subsequent slots),
+`player.old_keys`, and the explicit Barghest door flags in `dungeon`. Other scene-dependent keys are visible in the captures
 and trace; absence is distinct from JSON null. Numeric array indexing, dynamic
 object lookup and expression evaluation are not supported.
 
