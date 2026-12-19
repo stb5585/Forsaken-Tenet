@@ -256,10 +256,11 @@ def _failure(log: Path, reason: str) -> dict:
 class PodmanIsolation:
     """Independent rootless container execution, deliberately not a live model pairing."""
 
-    def __init__(self, image: str, *, executable: str | None = None):
+    def __init__(self, image: str, *, executable: str | None = None, deadline: float | None = None):
         if not IMAGE_ID.fullmatch(image):
             raise ValueError("An immutable local sha256 image ID is required")
         self.image = image
+        self.deadline = deadline
         self.executable = executable or shutil.which("podman")
         self.identity = BackendIdentity("rootless-podman", image)
         self._checkouts: dict[Path, tuple[Path, tuple[str, dict[str, str]]]] = {}
@@ -340,6 +341,8 @@ class PodmanIsolation:
         try:
             log.write_text("")
             deadline = started + PREPARATION_TIMEOUT
+            if self.deadline is not None:
+                deadline = min(deadline, self.deadline)
             preparation = (
                 ("create", command),
                 ("initialize", [*engine, "--log-level=debug", "init", name]),
@@ -367,14 +370,32 @@ class PodmanIsolation:
                 # OCI init does not start the configured Python command.
                 # Start/attach remains bounded by the original host deadline
                 # and by the container watchdog configured at creation.
-                stage = run_process(
-                    [*engine, "start", "--attach", name],
-                    checkout,
-                    environment,
-                    log,
-                    seconds,
-                    on_spawn=on_spawn,
+                execution_seconds = (
+                    min(seconds, self.deadline - time.monotonic())
+                    if self.deadline is not None
+                    else seconds
                 )
+                if execution_seconds <= 0:
+                    stage = _failure(log, "Session deadline exhausted before start")
+                    stage["status"] = "timeout"
+                else:
+                    stage = run_process(
+                        [*engine, "start", "--attach", name],
+                        checkout,
+                        environment,
+                        log,
+                        execution_seconds,
+                        on_spawn=on_spawn,
+                    )
+                if (
+                    self.deadline is not None
+                    and stage["status"] == "passed"
+                    and time.monotonic() >= self.deadline
+                ):
+                    stage.update(
+                        status="timeout", error="Session deadline exhausted during execution"
+                    )
+                stage["execution_budget_seconds"] = max(0, execution_seconds)
                 stages[phase] = stage
                 result = dict(stage)
                 if stage["status"] != "passed" and not stage.get("error"):

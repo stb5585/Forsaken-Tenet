@@ -148,7 +148,7 @@ backends. Trusted Python callers may substitute a `BackendPair` in the
 supervisor/reviewer for fixture testing; every explicit pair or injected process
 is classified as fixture, never live. Do not use fixture candidates for real
 publication or acceptance. Manifest data and model responses cannot choose
-a backend or elevate authority.
+a backend or elevate authority. [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md) add a separate fixture-only implementation exercise and external review transport; they do not select a new live task backend.
 
 Each new session retains separate model and isolation names/observed versions
 in `backends` alongside existing requested model, CLI version and evidence kind.

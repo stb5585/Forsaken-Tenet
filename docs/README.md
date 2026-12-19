@@ -31,6 +31,7 @@ findings remain available in the combat owner document.
 - [Continuous repository maintenance](REPOSITORY_MAINTENANCE.md) — periodic read-only health, semantic drift and automated review intake.
 - [Autonomous task execution](AUTONOMOUS_TASK_EXECUTION.md) — approved task manifests, bounded Codex runs, independent gates and review handoff.
 - [Independent execution isolation](AGENT_EXECUTION_ISOLATION.md) — rootless Podman qualification and credential-separated fixed gates.
+- [Controlled model adapters](AGENT_MODEL_ADAPTERS.md) — provider transports, bounded tools and external reviewer experiments.
 - [Independent agent review](INDEPENDENT_AGENT_REVIEW.md) — exact-candidate review, structured findings, correction handoff and optional draft-publication guard.
 - [Agent operational validation](AGENT_OPERATIONAL_VALIDATION.md) — pilot cases, run measurement, evidence cohorts and manual acceptance.
 

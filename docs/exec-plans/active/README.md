@@ -17,7 +17,9 @@
 
 - [Backend decoupling](2026-12-19-agent-backend-decoupling.md) — Phase 11 adapter interfaces and Phase 12 isolation prerequisites.
 
-- [Independent execution isolation](2026-12-19-agent-independent-isolation.md) — Phase 12 rootless container qualification passed; startup diagnostics follow-up and live integration pending.
+- [Independent execution isolation](2026-12-19-agent-independent-isolation.md) — Phase 12 rootless container qualification and startup diagnostics passed; live integration pending.
+
+- [Controlled model adapters](2026-12-19-agent-model-adapters.md) — Phase 13 bounded tool loop, OpenAI and Copilot transports, external review.
 
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.
