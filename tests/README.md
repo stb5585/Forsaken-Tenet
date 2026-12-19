@@ -131,7 +131,7 @@ Recent test-debt cleanup completed:
 
 ## Quality Gates
 
-CI reports coverage for `src`, checks formatting and import order, applies the
+CI enforces an 80% source coverage floor for `src`, checks formatting and import order, applies the
 focused Ruff baseline configured in `pyproject.toml`, and runs `compileall` for
 `src`. The incremental strict mypy baseline is:
 

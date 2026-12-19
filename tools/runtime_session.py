@@ -16,6 +16,14 @@ VERSION = 1
 MAX_STEPS = 200
 MAX_FRAMES = 1800
 MAX_BYTES = 65536
+MAX_TEXT_LENGTH = 256
+MIN_WIDTH = 640
+MAX_WIDTH = 1920
+MIN_HEIGHT = 480
+MAX_HEIGHT = 1080
+DEFAULT_TIMEOUT = 90
+MIN_TIMEOUT = 1
+MAX_TIMEOUT = 180
 SCENARIOS = {
     "title": [
         {"op": "capture", "name": "title"},
@@ -94,7 +102,7 @@ def validate_script(document) -> dict:
         or not isinstance(document["scenario"], str)
         or document["scenario"] not in SCENARIOS
     ):
-        raise ValueError("expected version 1, a known scenario, and steps")
+        raise ValueError(f"expected version {VERSION}, a known scenario, and steps")
     steps = document["steps"]
     if not isinstance(steps, list) or not 1 <= len(steps) <= MAX_STEPS:
         raise ValueError(f"steps must be a list of 1–{MAX_STEPS} instructions")
@@ -144,15 +152,18 @@ def validate_script(document) -> dict:
             frame_budget += step["frames"]
         if op in {"key", "text"}:
             value = step[op]
-            require(isinstance(value, str) and 1 <= len(value) <= (50 if op == "key" else 256))
+            require(
+                isinstance(value, str)
+                and 1 <= len(value) <= (50 if op == "key" else MAX_TEXT_LENGTH)
+            )
         if op == "click":
             require(all(type(step[k]) is int and 0 <= step[k] <= 8192 for k in ("x", "y")))
         if op == "resize":
             require(
                 type(step["width"]) is int
-                and 640 <= step["width"] <= 1920
+                and MIN_WIDTH <= step["width"] <= MAX_WIDTH
                 and type(step["height"]) is int
-                and 480 <= step["height"] <= 1080
+                and MIN_HEIGHT <= step["height"] <= MAX_HEIGHT
             )
         if op in {"key", "click"}:
             frame_budget += 2
@@ -247,7 +258,12 @@ def main(argv=None) -> int:
     choice.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--timeout", type=int, default=90, help="wall-clock seconds (1–180)")
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=DEFAULT_TIMEOUT,
+        help=f"wall-clock seconds ({MIN_TIMEOUT}–{MAX_TIMEOUT})",
+    )
     args = parser.parse_args(argv)
     if args.list_scenarios:
         print("\n".join(sorted(SCENARIOS)))
@@ -258,8 +274,8 @@ def main(argv=None) -> int:
         return execute(args.worker)
     if args.output_dir is None:
         parser.error("--output-dir is required (must not exist)")
-    if not 0 <= args.seed <= 2**32 - 1 or not 1 <= args.timeout <= 180:
-        parser.error("seed must be 0–4294967295 and timeout 1–180 seconds")
+    if not 0 <= args.seed <= 2**32 - 1 or not MIN_TIMEOUT <= args.timeout <= MAX_TIMEOUT:
+        parser.error(f"seed must be 0–4294967295 and timeout {MIN_TIMEOUT}–{MAX_TIMEOUT} seconds")
     try:
         if args.script:
             with args.script.open("rb") as stream:

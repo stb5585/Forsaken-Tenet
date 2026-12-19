@@ -55,7 +55,7 @@ descent art appears once when the player deliberately enters the dungeon.
 Story-scene dialogue follows the same complete-passage wrapping rule as cards.
 Story scenes use a dark visual-novel composition rather than a cumulative
 transcript: the background remains visible, one beat occupies a lower dialogue
-box, and no more than three existing portraits are staged at once. Principal
+box, and no more than 3 existing portraits are staged at once. Principal
 participants hold opposite sides, associated third participants use an inward
 position at the same portrait scale, and only the least-relevant slot changes when another speaker
 enters. Narration retains the staged scene without naming or picturing a
@@ -68,7 +68,8 @@ continues to use its existing face crops.
 Runtime dialogue framing crops the lower legs from tall player cutouts to match
 the NPC art's closer head-and-torso composition, preserving aspect ratio and
 reusing the scaled-surface cache. All three stage positions use the same size so
-entering an inward slot does not shrink the player. Original assets stay intact.
+entering an inward slot does not shrink the player. Framing does not modify runtime artwork; source-quality originals are
+recoverable as documented in the [asset provenance inventory](ASSET_PROVENANCE.md).
 The hero consumes one of the three staged-character slots and follows the same
 beat-relevance rotation as NPCs: it enters for authored player beats, can remain
 visible while relevant, and rotates out without special protection. Each mapped
