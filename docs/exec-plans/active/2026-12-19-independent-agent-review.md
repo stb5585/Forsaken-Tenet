@@ -62,5 +62,7 @@ Verification is recorded below on the feature worktree with pinned Python
 ## Handoff
 
 Review and merge the infrastructure PR, then exercise live review on the
-operational pilot cases after sandbox recovery. Compare reviewer findings
+operational pilot cases after a supported pairing passes preflight. The
+[Phase 11 continuation plan](2026-12-19-agent-backend-decoupling.md) defines
+separate adapter interfaces and the next isolation work. Compare reviewer findings
 with human evaluation before broadening autonomy or requiring the review.

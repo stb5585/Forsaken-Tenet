@@ -15,5 +15,7 @@
 
 - [Independent agent review](2026-12-19-independent-agent-review.md) — exact-candidate packet, separate review, bounded findings and guarded handoff.
 
+- [Backend decoupling](2026-12-19-agent-backend-decoupling.md) — Phase 11 adapter interfaces and Phase 12 isolation prerequisites.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

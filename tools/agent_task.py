@@ -16,6 +16,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from tools.agent_task_backends import BackendPair
+from tools.agent_task_codex import check_fixture_pair, codex_backends
 from tools.agent_task_contract import (
     MAX_TASK_BYTES,
     maintenance_evidence,
@@ -25,16 +27,11 @@ from tools.agent_task_contract import (
 )
 from tools.agent_task_metrics import (
     METRICS_VERSION,
-    cli_version,
     host_identity,
-    reported_usage,
     utc_now,
 )
 from tools.agent_task_process import (
-    agent_command,
-    command_environment,
     run_process,
-    sandbox_command,
     verification_commands,
 )
 from tools.runtime_session import write_json
@@ -43,27 +40,6 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE_VERSION = 1
 MAX_FILE_BYTES = 256 * 1024
 MAX_PATCH_BYTES = 256 * 1024
-_ASYNCIO_WAKEUP_PROBE = """
-import asyncio
-import os
-import signal
-import time
-
-def wakeup_timeout(signum, frame):
-    os.write(2, b'asyncio cross-thread wakeup failed or timed out\\n')
-    os._exit(1)
-
-def delayed_result():
-    time.sleep(0.2)
-    return 42
-
-signal.signal(signal.SIGALRM, wakeup_timeout)
-signal.alarm(5)
-if asyncio.run(asyncio.to_thread(delayed_result)) != 42:
-    raise SystemExit('asyncio cross-thread wakeup returned an unexpected result')
-signal.alarm(0)
-print('asyncio cross-thread wakeup passed')
-"""
 
 
 class TaskBlocked(RuntimeError):
@@ -299,37 +275,20 @@ def _prompt(task: dict, state: dict, python: Path) -> str:
     )
 
 
-def _sandbox_env(run: Path, workspace: Path, python: Path) -> dict:
-    environment = command_environment(workspace, python)
-    home = run / "sandbox-config"
-    home.mkdir(exist_ok=True)
-    environment["CODEX_HOME"] = str(home)
-    return environment
-
-
-def _preflight(codex: str, repo: Path, run: Path, workspace: Path, state: dict, process):
-    """Check sandbox write isolation and cross-thread asyncio wakeups before an attempt."""
-    sentinel = run / "outside-probe"
-    sentinel.write_text("unchanged", encoding="utf-8")
-    probe = (
-        "from pathlib import Path; import sys\n"
-        "inside=Path('tmp/agent-task/inside-probe'); inside.write_text('ok'); inside.unlink()\n"
-        "try:\n Path(sys.argv[1]).write_text('unexpected')\n"
-        "except OSError:\n print('outside write denied')\n"
-        "else:\n raise SystemExit('sandbox allowed outside write')\n" + _ASYNCIO_WAKEUP_PROBE
-    )
-    result = process(
-        sandbox_command(codex, workspace, [str(_python(repo)), "-c", probe, str(sentinel)]),
+def _preflight(isolation, repo: Path, run: Path, workspace: Path, state: dict):
+    """Require a successful non-model isolation probe before model invocation."""
+    result = isolation.preflight(
         workspace,
-        _sandbox_env(run, workspace, _python(repo)),
+        _python(repo),
         run / "sandbox-preflight.log",
-        30,
+        run / "outside-probe",
+        run / "sandbox-config",
     )
     state["sandbox_preflight"] = result
     _save(run, state)
-    if result["status"] != "passed" or sentinel.read_text() != "unchanged":
+    if result["status"] != "passed" or result.get("returncode") != 0:
         raise TaskBlocked(
-            "Codex sandbox preflight failed; inspect sandbox-preflight.log for write boundary "
+            "Execution isolation preflight failed; inspect sandbox-preflight.log for write boundary "
             "or asyncio wakeup failure. No model or unsandboxed verification was started.",
             "sandbox_preflight",
         )
@@ -345,7 +304,7 @@ def _tail(path: str) -> str:
         return "(log unavailable)"
 
 
-def _verify(repo, run, task, state, attempt, fingerprints, codex, process, on_spawn):
+def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
     """Copy only approved edits to a fresh base checkout; verify the exact candidate."""
     work = run / "worktree"
     fresh = run / f"verify-{attempt['number']}"
@@ -359,7 +318,6 @@ def _verify(repo, run, task, state, attempt, fingerprints, codex, process, on_sp
             shutil.copyfile(_regular_file(work, name), destination)
         if _snapshot(fresh, task, state["base"], None) != fingerprints:
             raise TaskBlocked("Candidate copy differs from the approved snapshot.")
-        environment = _sandbox_env(run, fresh, _python(repo))
         deadline = time.monotonic() + task["limits"]["verification_seconds"]
         for name, command in verification_commands(task, _python(repo), fresh):
             remaining = deadline - time.monotonic()
@@ -370,17 +328,18 @@ def _verify(repo, run, task, state, attempt, fingerprints, codex, process, on_sp
                 _save(run, state)
                 return False
             # Store simple, fixed verification command separately from sandbox wrapper.
-            result = process(
-                sandbox_command(codex, fresh, command),
+            result = isolation.run(
                 fresh,
-                environment,
+                _python(repo),
+                command,
                 run / f"attempt-{attempt['number']}" / f"check-{name}.log",
                 remaining,
-                on_spawn=on_spawn,
+                run / "sandbox-config",
+                on_spawn,
             )
             attempt["checks"].append({"name": name, "command": command, **result})
             _save(run, state)
-            if result["status"] != "passed":
+            if result["status"] != "passed" or result.get("returncode") != 0:
                 return False
         if _snapshot(fresh, task, state["base"], None) != fingerprints:
             raise TaskBlocked("Verification changed candidate files; evidence no longer matches.")
@@ -485,7 +444,15 @@ def _review_body(task, state):
     return "\n".join(result)
 
 
-def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_process) -> dict:
+def execute(
+    repo: Path,
+    run: Path,
+    *,
+    codex=None,
+    model=None,
+    process=run_process,
+    backends: BackendPair | None = None,
+) -> dict:
     """Run bounded attempts, giving genuine failed verification back to the next agent turn."""
     repo, run = repo.resolve(), run.resolve()
     with _locked(run):
@@ -509,7 +476,13 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
             measurement["reason"] = "attempt_budget"
             _save(run, state)
             return state
-        codex = codex or shutil.which("codex")
+        if backends is not None and (codex is not None or process is not run_process):
+            raise ValueError("Choose backend injection or legacy Codex options, not both")
+        if backends is not None:
+            check_fixture_pair(backends)
+        # Only the built-in paired adapter may produce live evidence in Phase 11.
+        live = backends is None and process is run_process
+        pair = backends if backends is not None else codex_backends(codex, model, process)
         workspace = run / "worktree"
         # Capture runner revision separately from candidate base. A dirty runner
         # or different model/host is not automatically comparable with another run.
@@ -522,8 +495,9 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
             "runner_dirty": bool(git(repo, "status", "--porcelain")),
             "host": host_identity(),
             "requested_model": model,
-            "cli_version": cli_version(codex) if process is run_process else None,
-            "evidence_kind": "live" if process is run_process else "fixture",
+            "cli_version": pair.cli_version if live else None,
+            "backends": pair.provenance(),
+            "evidence_kind": "live" if live else "fixture",
             "preflight": None,
             "reason": "running",
         }
@@ -537,15 +511,17 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
 
         attempt = None
         try:
-            if not codex:
-                state.update(status="paused", feedback="Codex CLI not found.")
-                measurement["reason"] = "codex_unavailable"
+            if pair.unavailable_reason:
+                state.update(
+                    status="paused", feedback=pair.unavailable_message or "Backend unavailable."
+                )
+                measurement["reason"] = pair.unavailable_reason
                 return state
             _snapshot(workspace, task, state["base"], state["branch"])
             # Do not attribute an earlier session's preflight to this session.
             state.pop("sandbox_preflight", None)
             try:
-                _preflight(codex, repo, run, workspace, state, process)
+                _preflight(pair.isolation, repo, run, workspace, state)
             finally:
                 result = state.get("sandbox_preflight")
                 if result is not None:
@@ -570,21 +546,19 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                 _save(run, state)
                 prompt = directory / "prompt.md"
                 prompt.write_text(_prompt(task, state, _python(repo)), encoding="utf-8")
-                environment = command_environment(workspace, _python(repo))
-                agent = process(
-                    agent_command(codex, workspace, environment, model),
+                agent = pair.model.implement(
                     workspace,
-                    {**os.environ, **environment},
+                    _python(repo),
+                    prompt,
                     directory / "agent.log",
                     task["limits"]["agent_seconds"],
-                    stdin=prompt,
-                    on_spawn=on_spawn,
+                    on_spawn,
                 )
                 attempt["agent"] = agent
-                attempt["usage"] = reported_usage(directory / "agent.log")
+                attempt["usage"] = pair.model.usage(directory / "agent.log")
                 _save(run, state)
                 fingerprints = _snapshot(workspace, task, state["base"], state["branch"])
-                if agent["status"] != "passed":
+                if agent["status"] != "passed" or agent.get("returncode") != 0:
                     attempt["outcome"] = measurement["reason"] = "agent_" + agent["status"]
                     state.update(
                         status="paused",
@@ -603,7 +577,7 @@ def execute(repo: Path, run: Path, *, codex=None, model=None, process=run_proces
                 attempt["candidate"] = fingerprints
                 _save(run, state)
                 if not _verify(
-                    repo, run, task, state, attempt, fingerprints, codex, process, on_spawn
+                    repo, run, task, state, attempt, fingerprints, pair.isolation, on_spawn
                 ):
                     attempt["outcome"] = "verification_failed"
                     failed = attempt["checks"][-1]

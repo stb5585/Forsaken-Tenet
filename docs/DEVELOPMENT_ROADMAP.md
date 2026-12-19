@@ -62,6 +62,29 @@ review packets, separate read-only reviewer sessions, bounded structured
 feedback, human-approved correction handoff and an optional live-review
 draft-publication guard. Live review acceptance remains pending.
 
+### Agentic development continuation
+
+The owner approved decoupling model invocation from execution isolation after
+the existing Codex sandbox blocked live pilots on both the development host
+(NETLINK_ROUTE) and the owner's Ubuntu workstation (asyncio wakeup). Preserve
+the existing preflight, approval, verification and review gates. The current
+sequence is:
+
+| Phase | Scope and exit gate | Status |
+| --- | --- | --- |
+| 1–10 | Context, dependency enforcement, runtime inspection, maintenance, autonomous execution, measurement, standalone gameplay verification and independent review foundations | Merged; live operational acceptance pending |
+| 11 | Separate model and isolation adapter contracts; unchanged manifests, fixed gates and human approvals; fixture substitution | Implemented in feature branch, pending review/CI |
+| 12 | Validate independent isolation (rootless container or disposable VM); pinned environment, isolated Git/checkouts, filesystem/network/resource/process restrictions, credentials outside, write and asyncio probes | Next after Phase 11 acceptance |
+| 13 | Python-native model adapter and validated bounded tools (read/search/patch/diff/tests/scenarios/blocker); bounded calls, tokens, time and cost; consider packet reviewer first | Planned; paid live execution requires owner approval |
+| 14 | Independent model selection for implementation/review, exact-commit evidence, provider configurations and provider-independent metrics | Planned |
+| 15 | Equivalent live pilots on the same baseline; compare success/recovery, violations, time, usage/cost, reviewer accuracy and human effort; no authority expansion without evidence | Planned |
+
+See the [Phase 11 execution plan](exec-plans/active/2026-12-19-agent-backend-decoupling.md)
+and [autonomous execution contract](AUTONOMOUS_TASK_EXECUTION.md#backend-boundaries-phase-11).
+Codex remains the only live pairing shipped in Phase 11; no new API services or
+replacement isolation are authorized or validated by this slice.
+
+
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally
 in loading preparation instead of scanning the world each frame. See

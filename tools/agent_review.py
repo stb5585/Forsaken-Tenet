@@ -5,9 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,8 +18,10 @@ from tools.agent_review_contract import (
     validate_response,
     verdict,
 )
-from tools.agent_task_contract import decode_json, read_json
-from tools.agent_task_metrics import cli_version, utc_now
+from tools.agent_task_backends import BackendPair
+from tools.agent_task_codex import check_fixture_pair, codex_backends
+from tools.agent_task_contract import read_json
+from tools.agent_task_metrics import utc_now
 from tools.agent_task_process import MAX_LOG_BYTES, run_process, verification_commands
 from tools.runtime_session import write_json
 
@@ -153,6 +153,11 @@ def _packet(repo, run, task, state):
         "artifacts": artifacts,
         "artifacts_truncated": bool(attempt.get("evidence_truncated")),
     }
+    implementation = next(
+        (s.get("backends") for s in sessions if s["number"] == attempt.get("session")), None
+    )
+    if implementation is not None:
+        packet["implementation_backends"] = implementation
     packet["digest"] = agent_task._digest_json(packet)
     if len((json.dumps(packet, indent=2, ensure_ascii=False) + "\n").encode()) > MAX_PACKET_BYTES:
         raise ValueError("Review packet exceeds total budget; request a narrower review")
@@ -241,6 +246,7 @@ def _verified_report(directory, packet, state):
         or report["base"] != packet["base"]
         or report["implementation_evidence_kind"] != packet["implementation_evidence_kind"]
         or report["reviewer_kind"] != state["attempts"][-1]["kind"]
+        or report.get("reviewer_backends") != state["attempts"][-1].get("backends")
         or report["verdict"] != verdict(report["response"])
         or state["report_digest"] != agent_task._digest_json(report)
     ):
@@ -301,6 +307,8 @@ def _record(directory, packet, state, attempt, response):
         "recorded_at": utc_now(),
         "response": response,
     }
+    if "backends" in attempt:
+        result["reviewer_backends"] = attempt["backends"]
     write_json(directory / "review.json", result)
     lines = [
         "# Independent review",
@@ -365,123 +373,54 @@ def record(repo, run, response_path):
             raise
 
 
-def _review_command(codex, workspace, model):
-    args = [
-        codex,
-        "-a",
-        "never",
-        "exec",
-        "--sandbox",
-        "read-only",
-        "--ignore-user-config",
-        "--ephemeral",
-        "--skip-git-repo-check",
-        "--json",
-        "--color",
-        "never",
-        "-c",
-        'sandbox_mode="read-only"',
-        "-c",
-        'shell_environment_policy.inherit="none"',
-        "-C",
-        str(workspace),
-    ]
-    if model:
-        args.extend(["--model", model])
-    return args + ["-"]
-
-
-def _response_from_log(log):
-    if log.stat().st_size > MAX_LOG_BYTES:
-        raise ValueError("Reviewer event log exceeded budget")
-    messages = []
-    for line in log.read_text(encoding="utf-8").splitlines():
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(event, dict) and event.get("type") == "item.completed":
-            item = event.get("item", {})
-            if isinstance(item, dict) and item.get("type") == "agent_message":
-                messages.append(item.get("text"))
-    if (
-        not messages
-        or not isinstance(messages[-1], str)
-        or len(messages[-1].encode()) > MAX_RESPONSE_BYTES
-    ):
-        raise ValueError("Missing or oversized final reviewer response")
-    return decode_json(messages[-1])
-
-
-def execute(repo, run, *, codex=None, model=None, process=run_process):
-    """Launch a fresh read-only Codex session only after an independent sandbox probe."""
+def execute(
+    repo, run, *, codex=None, model=None, process=run_process, backends: BackendPair | None = None
+):
+    """Launch an independent bounded reviewer after a successful isolation probe."""
+    if backends is not None and (codex is not None or process is not run_process):
+        raise ValueError("Choose backend injection or legacy Codex options, not both")
+    if backends is not None:
+        check_fixture_pair(backends)
+    live = backends is None and process is run_process
     with agent_task._locked(run):
         directory, packet = _current(repo, run)
-        state, attempt = _start(directory, packet, "live" if process is run_process else "fixture")
+        state, attempt = _start(directory, packet, "live" if live else "fixture")
         workspace = directory / "workspace"
         try:
-            codex = codex or shutil.which("codex")
-            if not codex:
-                raise ValueError("Codex CLI unavailable")
+            pair = backends if backends is not None else codex_backends(codex, model, process)
             attempt.update(
-                model=model, cli_version=cli_version(codex) if process is run_process else None
+                model=model,
+                cli_version=pair.cli_version if live else None,
+                backends=pair.provenance(),
             )
+            if pair.unavailable_reason:
+                raise ValueError(pair.unavailable_message or "Backend unavailable")
             number = attempt["number"]
-            probe_home = directory / f"probe-config-{number}"
-            probe_home.mkdir()
-            sentinel = directory / f"outside-probe-{number}"
-            sentinel.write_text("unchanged")
-            probe = (
-                "from pathlib import Path; import sys\n"
-                "for name in ('packet.json', sys.argv[1]):\n"
-                " try:\n  Path(name).write_text('unexpected')\n"
-                " except OSError:\n  pass\n"
-                " else:\n  raise SystemExit('read-only boundary failed')\n"
-                + agent_task._ASYNCIO_WAKEUP_PROBE
-            )
-            environment = {
-                key: os.environ[key]
-                for key in ("HOME", "LANG", "LC_ALL", "TZ", "TERM")
-                if key in os.environ
-            }
-            environment.update(PATH=os.defpath, CODEX_HOME=str(probe_home))
-            attempt["preflight"] = process(
-                [
-                    codex,
-                    "sandbox",
-                    "--permission-profile",
-                    ":read-only",
-                    "-c",
-                    'sandbox_mode="read-only"',
-                    "-C",
-                    str(workspace),
-                    "--",
-                    str(agent_task._python(repo)),
-                    "-c",
-                    probe,
-                    str(sentinel),
-                ],
+            attempt["preflight"] = pair.isolation.preflight(
                 workspace,
-                environment,
+                agent_task._python(repo),
                 directory / f"preflight-{number}.log",
-                30,
+                directory / f"outside-probe-{number}",
+                directory / f"probe-config-{number}",
+                read_only=True,
             )
-            if attempt["preflight"]["status"] != "passed" or sentinel.read_text() != "unchanged":
+            if (
+                attempt["preflight"]["status"] != "passed"
+                or attempt["preflight"].get("returncode") != 0
+            ):
                 raise ValueError("Read-only sandbox preflight failed; no reviewer started")
             _current(repo, run)
             log = directory / f"reviewer-{number}.log"
-            attempt["process"] = process(
-                _review_command(codex, workspace, model),
-                workspace,
-                os.environ.copy(),
-                log,
-                REVIEW_SECONDS,
-                stdin=workspace / "prompt.txt",
+            attempt["process"] = pair.model.review(
+                workspace, workspace / "prompt.txt", log, REVIEW_SECONDS
             )
-            if attempt["process"]["status"] != "passed":
+            if (
+                attempt["process"]["status"] != "passed"
+                or attempt["process"].get("returncode") != 0
+            ):
                 raise ValueError("Reviewer process did not complete successfully")
             _current(repo, run)
-            return _record(directory, packet, state, attempt, _response_from_log(log))
+            return _record(directory, packet, state, attempt, pair.model.review_response(log))
         except (ValueError, OSError, subprocess.SubprocessError, agent_task.TaskBlocked) as exc:
             _failed(directory, state, attempt, exc)
             raise

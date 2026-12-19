@@ -63,7 +63,13 @@ The owner can select a different reviewer model using `--model`. Independence
 means a separate invocation and review context, not necessarily a different
 model family. The reviewer receives the packet, not a transcript of the
 implementation session. Live review shares the existing Codex CLI/sandbox
-prerequisites and has not yet passed operational acceptance. A reviewer is
+prerequisites and has not yet passed operational acceptance. Phase 11 delegates
+model invocation and the read-only probe to separate
+[backend interfaces](../tools/agent_task_backends.py); the Codex pair remains
+the only supported live path. New packet digests include available implementation
+backend provenance, and reviewer attempts/reports include reviewer provenance.
+Existing digest-bound packets without these fields remain valid. Injected
+fixture pairs and external responses remain ineligible for the live guard. A reviewer is
 limited to two attempts of up to 300 seconds each, plus a 30-second preflight
 per attempt; process output is bounded. An interrupted review or exhausted
 attempt budget requires human escalation rather than unattended retries.
@@ -138,8 +144,8 @@ pinned Python environment:
 ```
 
 These use real Git commits and simulated model/process outputs. They establish
-contract and failure behavior, not live agent effectiveness. Once sandbox
-preflight works, exercise the [operational pilots](AGENT_OPERATIONAL_VALIDATION.md)
+contract and failure behavior, not live agent effectiveness. Once a supported isolation and model pairing passes
+preflight, exercise the [operational pilots](AGENT_OPERATIONAL_VALIDATION.md)
 with a separate live reviewer, compare its findings against human review, and
 measure correction quality, reviewer false positives and missed regressions,
 time and cost before deciding whether to require this guard more broadly.

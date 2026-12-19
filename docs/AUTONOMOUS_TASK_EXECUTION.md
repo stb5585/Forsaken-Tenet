@@ -9,7 +9,7 @@ design gates, or merge changes.
 
 ## Prerequisites
 
-Use a sandbox-capable Linux development machine, the repository's pinned
+For the currently supported Codex backend, use a sandbox-capable Linux development machine, the repository's pinned
 virtual environment, Git, and an authenticated Codex CLI supporting
 `codex exec` and `codex sandbox --permission-profile :workspace`. The available
 CLI version used for argument/preflight validation was 0.172.0-alpha.2. Optional remote publication requires an
@@ -98,8 +98,11 @@ noninteractively with the fixed task prompt; optional `--model` selects a CLI
 model. It does not use an arbitrary manifest-provided shell command.
 
 The [runner](../tools/agent_task.py) owns scope validation and the state machine;
-the [process adapter](../tools/agent_task_process.py) owns bounded process
-groups, fixed commands and verification profiles. The agent gets feedback from
+the [process utilities](../tools/agent_task_process.py) own bounded process
+groups, fixed commands and verification profiles. The trusted
+[backend interfaces](../tools/agent_task_backends.py) separate model invocation
+from non-model isolation; the [Codex adapters](../tools/agent_task_codex.py)
+preserve the existing command policy. The agent gets feedback from
 failed gates, with a maximum of 1–3 total attempts, 30–900 seconds per model
 attempt and 30–900 seconds per verification phase. Choose enough verification
 time for the full suite on the host. Patch size is limited to 1–1,000 added
@@ -123,6 +126,45 @@ artifacts do not prove visual, gameplay or semantic acceptance. Check the
 behavior and any modified tests manually. This runner is a guardrail for
 reviewed cooperative tasks, not a security sandbox for hostile code; test
 code can execute Python and the fixed gates are not proof of correctness.
+
+## Backend boundaries (Phase 11)
+
+The supervisor controls the approved manifest, task prompt, attempt limits,
+fresh detached verification checkout, exact fixed command list, scope snapshots,
+candidate hashes and commits. The model adapter invokes a bounded implementation
+or read-only review session, returns a normalized outcome and exposes usage or
+the final review response for supervisor validation. The isolation adapter
+performs the required write/asyncio preflight and runs fixed verification
+commands without invoking a model. Backend results use the existing process
+record (status, returncode, seconds, log, error); success requires passed and
+returncode zero. Unknown usage remains null.
+
+The built-in pairing is Codex model + Codex sandbox. The model CLI still owns
+its internal shell sandbox; its paired isolation adapter uses the separate
+non-model sandbox command with the same restrictions. CLI arguments, approval
+flags, prompt, allowed paths, verification command list and budgets remain
+unchanged. There is no host execution fallback and no CLI switch to arbitrary
+backends. Trusted Python callers may substitute a `BackendPair` in the
+supervisor/reviewer for fixture testing; every explicit pair or injected process
+is classified as fixture, never live. Do not use fixture candidates for real
+publication or acceptance. Manifest data and model responses cannot choose
+a backend or elevate authority.
+
+Each new session retains separate model and isolation names/observed versions
+in `backends` alongside existing requested model, CLI version and evidence kind.
+Existing v1 state and review packets remain readable (missing provenance means
+unknown; do not reconstruct historical facts). The review packet includes the
+implementation pairing when present and binds it in the digest. New reviewer
+attempts record their own pairing; a fixture or external review cannot satisfy
+the live-review guard.
+
+Phase 12 must validate an independent isolation backend before any alternative
+live execution. Investigate rootless Docker/Podman or disposable VMs, pinned
+dependencies, independent Git metadata/checkouts, restricted filesystem
+reads/writes, network, processes and resources, separate credentials and
+preflight enforcement including asyncio. Phase 13 may then add controlled
+model tools and an approved provider. The existing Codex preflight failures
+are unresolved; no new service, dependency or credential is introduced.
 
 ## Durable state and publication
 

@@ -7,6 +7,8 @@ import test_agent_task
 from test_agent_task import FixtureProcess, prepare_run
 
 from tools import agent_review, agent_task
+from tools.agent_task_backends import ASYNCIO_WAKEUP_PROBE
+from tools.agent_task_codex import response_from_log
 from tools.agent_task_contract import allowed_edit
 
 repository = test_agent_task.repository
@@ -165,7 +167,7 @@ def test_read_only_reviewer_adapter(repository, candidate, preflight_ok):
         status = "passed"
         if log.name.startswith("preflight"):
             assert ":read-only" in command
-            assert any(agent_task._ASYNCIO_WAKEUP_PROBE in part for part in command)
+            assert any(ASYNCIO_WAKEUP_PROBE in part for part in command)
             status = "passed" if preflight_ok else "failed"
             log.write_text("probe")
         else:
@@ -257,7 +259,7 @@ def test_duplicate_json_keys_in_live_response_rejected(tmp_path):
         )
     )
     with pytest.raises(ValueError, match="duplicate JSON"):
-        agent_review._response_from_log(log)
+        response_from_log(log)
 
 
 @pytest.mark.parametrize("tamper", ["gate", "fingerprint", "status"])
