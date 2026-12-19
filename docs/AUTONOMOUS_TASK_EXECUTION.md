@@ -92,7 +92,9 @@ not yet exist:
 
 Preparation fetches current origin/master, validates input paths against that
 revision and creates a unique feature branch/worktree without invoking a
-model. Inspect the copied manifest and state before approval. Execution binds
+model. Optional `--expected-base` (full current master SHA) and
+`--expected-task-digest` (canonical digest from validate) reject drift before
+allocating a workspace; neither allows older baselines or authorizes execution. Inspect the copied manifest and state before approval. Execution binds
 the manifest digest, runs the sandbox preflight and invokes Codex
 noninteractively with the fixed task prompt; optional `--model` selects a CLI
 model. It does not use an arbitrary manifest-provided shell command.

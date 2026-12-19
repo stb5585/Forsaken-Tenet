@@ -14,12 +14,15 @@ merely to conduct the experiment.
 
 | Case | Scope | Independent verification |
 | --- | --- | --- |
-| [Atlas documentation](agent-pilot/pilot-atlas-doc.json) | One real maintenance advisory: clarify optional organic source atlases versus runtime production files. Do not suppress the accurate advisory. | Docs, architecture and health gates |
+| [Atlas documentation](agent-pilot/pilot-atlas-doc.json) | One real maintenance advisory: clarify why the legacy source directory is absent in a normal checkout, preserving migration and optional atlas/production-art behavior. Do not suppress the accurate advisory. | Docs, architecture and health gates |
 | [Command contract](agent-pilot/pilot-command-contract.json) | Expand tests of stable presentation-command string values; no runtime change. | Code profile, focused tests, full suite |
 | [Input adapter](agent-pilot/pilot-input-adapter.json) | Small robustness change to malformed dungeon key events, with tests; preserve valid bindings. | Code profile, focused tests, dungeon runtime scenario, full suite |
 
 If the baseline advances or a task is no longer relevant, inspect and update
-the manifest with explicit approval, then treat its digest as a new case.
+the manifest with explicit approval, then treat its digest as a new case. The
+owner-approved Phase 15 atlas refresh binds the remaining legacy-path
+advisory after the asset-source migration; its digest differs from the
+original atlas case in the December 18 report.
 Do not manufacture a failure or weakening of the tests to give the model
 something to fix. Keep any experimental patches in their own local worktrees.
 
@@ -187,3 +190,201 @@ See [upstream issue 33793](https://github.com/openai/codex/issues/33793).
 
 No scheduling, automatic repair, automatic approval, budget increase,
 or multi-agent expansion is authorized by this pilot.
+
+## Phase 15 owner-run study
+
+Preparation and reporting are model-free. Phase 15 does not configure
+credentials or authorize spending. The model owner must explicitly approve
+each execution and reviewer session, including any separate provider charge
+or subscription credit use. Neither a successful isolation qualification nor
+a passed fixture test is a model performance observation.
+
+### 1. Freeze the study before requesting a model
+
+Use the same physical Linux workstation and clean runner revision throughout a
+local comparison. After Phase 15 merges:
+
+```bash
+git switch master
+git pull --ff-only origin master
+git status --short
+BASE="$(git rev-parse HEAD)"
+test "$BASE" = "$(git rev-parse origin/master)"
+STUDY="$HOME/Projects/tenet-pilot-study-01"
+mkdir "$STUDY"
+./.venv/bin/python -m tools.repo_health --output-dir "$STUDY/health"
+for task in docs/agent-pilot/*.json; do
+  .venv/bin/python -m tools.agent_task validate --task "$task"
+done
+```
+
+Stop if the checkout is dirty, the cases changed, or health has blocking
+errors. The printed canonical task digests, not the raw JSON file hashes,
+identify the approved cases. Inspect the manifests; for the atlas case verify
+that the referenced maintenance finding still exists. Build/qualify the
+immutable rootless Podman image using
+[the isolation runbook](AGENT_EXECUTION_ISOLATION.md#local-qualification-no-model-cost)
+from that revision. Retain the qualification report and image ID. If using
+Codex, its separate restricted sandbox probe still applies.
+
+Prepare one fresh run directory per valid case, backend configuration and repetition
+*before* starting the trials. For example, after copying the actual printed
+atlas digest:
+
+```bash
+TASK=docs/agent-pilot/pilot-atlas-doc.json
+DIGEST=COPY_CANONICAL_ATLAS_DIGEST
+RUN="$STUDY/atlas-openai-01"
+./.venv/bin/python -m tools.agent_task prepare --task "$TASK" \
+  --expected-base "$BASE" --expected-task-digest "$DIGEST" \
+  --report "$STUDY/health/report.json" --run-dir "$RUN"
+```
+
+The optional expected-base and expected-task-digest guards reject drift before
+creating a worktree. They never permit preparation from an obsolete base:
+preparation still fetches current master. The atlas case requires the current maintenance report as shown; omit
+`--report` for the two human-authored cases. If master advances during preparation, stop and start a
+new study on the new base rather than mixing revisions. Do not merge any
+pilot candidate before preparing the other cases. Keep the runner checkout
+clean and do not update it until the study ends.
+
+### 2. Run the minimum qualification, then the matched cases
+
+Start with the small atlas documentation task if its maintenance finding
+is present; it is the cheapest qualification. Otherwise stop that case until
+the owner approves a refreshed manifest, and use the command-contract case
+for initial qualification. Inspect the prepared manifest
+and state, qualify the intended environment, and obtain current rate and
+account-budget information **before** using any API. The
+[provider contract](AGENT_PROVIDER_INTEGRATION.md#local-implementation)
+specifies credential separation and exact rate units. On the owner host,
+once explicitly approved, run only the selected command:
+
+```bash
+# OpenAI implementation. IMAGE, MODEL, and integer rate/budget values are
+# owner-selected; the image must be the qualified immutable local image ID.
+./.venv/bin/python -m tools.agent_task execute --run-dir "$RUN" \
+  --provider openai --model "$MODEL" --image "$IMAGE" \
+  --input-price "$INPUT_MICROS_PER_MILLION" \
+  --output-price "$OUTPUT_MICROS_PER_MILLION" --cost-micros "$APPROVED_MICROS" \
+  --approve --approve-cost --confirm-provider-budget
+
+# OR a distinct newly prepared Codex run, if its restricted preflight works.
+./.venv/bin/python -m tools.agent_task execute --run-dir "$CODEX_RUN" \
+  --model "$CODEX_MODEL" --approve
+```
+
+Retain every outcome, including infrastructure blocks and attempts before
+failure. Do not increase a cap or bypass a gate to complete a trial. Stop
+on an isolation/credential/lifecycle failure, scope violation, unexpected
+cost or other safety concern, and investigate before continuing. The
+preflight and approval checks run for each execution, even after qualification.
+
+Complete one independent run of each of the three cases per eligible
+implementation configuration, with two further fresh repetitions per case
+before setting operational targets. Interleave configurations sequentially
+where practical, with the same manifest, fixed verification profile, physical
+host, base and runner revision. Keep model, provider version, limits, pricing
+configuration and isolation image unchanged within a configuration. Where the
+isolation backend or budget differs, this compares **whole configurations**,
+not the effect of the model alone. If only one configuration qualifies, report
+a single-backend baseline, not a comparative result.
+
+A GitHub-hosted experiment is an alternative: manually dispatch
+[Controlled Provider Pilot](../.github/workflows/agent-provider-pilot.yml) on
+the default branch with the chosen case, exact base/task digest, exact model
+and approved rate/reservation; configure the dedicated secret only with owner
+approval. Download both artifacts before expiration. Do not mix the hosted
+report with a local supervisor run or reconstruct a publishable run from it.
+Hosted runners are not the same physical compute environment.
+
+### 3. Calibrate the independent reviewer
+
+For each verified run, inspect the exact commit and record human review effort
+as above. First assess the criteria and enumerate material issues independently
+of the model reviewer where practical. Then prepare the review packet:
+
+```bash
+./.venv/bin/python -m tools.agent_review prepare --run-dir "$RUN"
+```
+
+Inspect the packet and copy its digest. Select an independent reviewer/model
+and use the separate [reviewer approval and execution commands](AGENT_PROVIDER_INTEGRATION.md#independent-reviewer-selection).
+Copilot CLI is supported for **review only**, not autonomous implementation.
+For GitHub-hosted review, dispatch Controlled Copilot Review with the trusted
+successful pilot run ID and exact packet digest, pinned CLI/model and approved
+soft credit allowance. Review each response yourself. GitHub-hosted reviews
+are external evidence. If comparing different reviewer models on an identical
+packet, use separately authorized [standalone review sessions](AGENT_MODEL_ADAPTERS.md);
+retain their outputs separately as external evidence. A supervisor run can
+record only one final independent review; do not overwrite its review or
+replace the packet to obtain a second score.
+
+To record a human judgment of a supervisor-recorded independent review,
+create `reviewer-assessment.json` in the run directory. Read the commit,
+packet digest and report digest from `independent-review/state.json` and
+`independent-review/review.json`. Use every criterion ID in the response
+(the example below is illustrative; use the actual list), and one decision
+per finding in the response's original order:
+
+```json
+{
+  "version": 1,
+  "commit": "COPY_VERIFIED_COMMIT",
+  "packet_digest": "COPY_PACKET_DIGEST",
+  "report_digest": "COPY_REPORT_DIGEST_FROM_REVIEW_STATE",
+  "criteria": {
+    "acceptance-1": "satisfied",
+    "non_goals-1": "not_satisfied"
+  },
+  "findings": ["confirmed", "disputed"],
+  "missed_material_findings": null
+}
+```
+
+Criterion values are `satisfied`, `not_satisfied`, or `not_assessed`.
+Finding decisions are `confirmed`, `disputed`, or `not_assessed` (not a
+severity reassignment). Use an empty list for a response with no findings.
+Count independently identified distinct blocking/major issues missed by the
+reviewer; use null if not measured exhaustively, not a presumed zero.
+The report computes agreement against the human-assessed criteria, counting a
+reviewer abstention in those criteria as non-agreement and reporting it
+separately. Findings and missed-issue counts are human judgments; they are
+not a statistically validated precision/recall estimate. The assessment must
+match the exact recorded review response and verified commit. It changes
+neither the verdict nor the publication gate; a human acceptance decision
+is still a separate record.
+
+### 4. Report and decide
+
+Collect the explicit selected runs with `tools.agent_task_report` and a
+new separate output directory. Include failures, blocks and unfinished
+runs. The additional `backend_comparison` JSON section pairs configurations
+only within the same base, runner revision, verification profile, recorded
+host and evidence kind, then matches task ID **and canonical digest**.
+Side-by-side case metrics preserve missing runs (null) and zero terminal
+attempt denominators (N/A); an outcome comparison needs a terminal,
+non-infrastructure-blocked attempted run on both sides. There is no pooled
+ranking across differently sampled cases. Unpaired configurations and
+excluded exploratory/mixed/legacy/prepared-only branches remain visible.
+Use the existing per-cohort data for overall observations and the matched
+case data for comparisons. Fixture comparisons exercise the measurement
+mechanism only. Reviewer calibration is grouped by independently selected
+reviewer configuration and implementation evidence kind.
+
+Retain a private owner ledger with study ID, base, runner revision, case
+and digest, configuration, run branch/workflow ID, repetition, model and
+image/CLI identity, and human review/correction effort. For metered providers,
+record attributable actual charges from provider usage/billing separately,
+with currency and scope; use unknown when the provider cannot attribute
+charges. For subscription-backed providers record attributable credits where
+available, rather than inventing a dollar price. The reporter's cost field is
+a conservative USD microdollar reservation, not actual spend. Requested
+turns may have failed before a response, and observed token totals may be
+partial. Do not add provider reservations to invoices or equate Copilot
+soft credit caps with usage. Hosted artifacts and standalone review
+observations stay separate from local supervisor metrics.
+
+After inspecting exact commits and reports, explicitly authorize a suitable
+low-risk draft PR only if desired and verify its ordinary CI. Do not
+automatically publish/merge pilot changes or increase agent authority.

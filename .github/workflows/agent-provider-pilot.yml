@@ -133,7 +133,8 @@ jobs:
           GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
             GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
             .venv/bin/python -m tools.agent_task prepare --task "docs/agent-pilot/$TASK.json" \
-              --run-dir "$RUNNER_TEMP/tenet-pilot-run" "${args[@]}"
+              --run-dir "$RUNNER_TEMP/tenet-pilot-run" --expected-base "$BASE" \
+              --expected-task-digest "$DIGEST" "${args[@]}"
           .venv/bin/python - <<'PY'
           import json, os
           from pathlib import Path

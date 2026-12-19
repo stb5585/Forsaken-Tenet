@@ -23,5 +23,7 @@
 
 - [Provider-independent supervisor integration](2026-12-19-agent-provider-integration.md) — Phase 14 bounded implementation, independent reviewer selection and evidence.
 
+- [Phase 15 pilot comparison](2026-12-19-agent-pilot-comparison.md) — frozen baseline, matching, human reviewer calibration, owner-run validation pending.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

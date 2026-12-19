@@ -100,15 +100,27 @@ def _save(run: Path, state: dict):
     write_json(run / "state.json", state)
 
 
-def prepare(repo: Path, task_path: Path, run: Path, report: Path | None = None) -> dict:
+def prepare(
+    repo: Path,
+    task_path: Path,
+    run: Path,
+    report: Path | None = None,
+    *,
+    expected_base: str | None = None,
+    expected_task_digest: str | None = None,
+) -> dict:
     """Fetch master and allocate a unique feature worktree, without calling a model."""
     repo, run = repo.resolve(), run.resolve()
     task = validate_task(read_json(task_path, MAX_TASK_BYTES))
+    if expected_task_digest is not None and expected_task_digest != task_digest(task):
+        raise ValueError("Task digest differs from the approved pilot case")
     if run.is_relative_to(repo) or repo.is_relative_to(run) or run.exists():
         raise ValueError("run directory must be new and outside the repository checkout")
     _python(repo)
     git(repo, "fetch", "origin", "refs/heads/master:refs/remotes/origin/master", timeout=180)
     base = git_text(repo, "rev-parse", "refs/remotes/origin/master")
+    if expected_base is not None and base != expected_base:
+        raise ValueError("Current origin/master differs from the approved pilot base")
     evidence = maintenance_evidence(task, report, base)
     for name in task["context"]:
         if _base_mode(repo, base, name) not in ("100644", "100755"):
@@ -846,6 +858,8 @@ def main(argv=None) -> int:
     init.add_argument("--task", type=Path, required=True)
     init.add_argument("--run-dir", type=Path, required=True)
     init.add_argument("--report", type=Path)
+    init.add_argument("--expected-base", help="Require this exact current origin/master SHA")
+    init.add_argument("--expected-task-digest", help="Require this exact canonical manifest digest")
     recover = sub.add_parser("recover-isolation")
     recover.add_argument("--run-dir", type=Path, required=True)
     recover.add_argument("--image", required=True)
@@ -882,7 +896,14 @@ def main(argv=None) -> int:
             return 0
         run = args.run_dir.resolve()
         if args.action == "prepare":
-            state = prepare(ROOT, args.task, run, args.report)
+            state = prepare(
+                ROOT,
+                args.task,
+                run,
+                args.report,
+                expected_base=args.expected_base,
+                expected_task_digest=args.expected_task_digest,
+            )
         elif args.action == "execute":
             selection = selection_from_args(args, "implementation")
             state = execute(ROOT, run, model=args.model, selection=selection)
