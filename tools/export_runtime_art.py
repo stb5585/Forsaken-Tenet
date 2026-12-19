@@ -11,20 +11,24 @@ RUNTIME_ART_BOUNDS = {
 }
 
 
+def runtime_art_bounds(destination: str, filename: str) -> tuple[int, int] | None:
+    """Resolve the shared export bounds, including nested item categories."""
+    asset_group = Path(destination).name
+    if "item_art" in Path(destination).parts:
+        asset_group = "item_art"
+    if asset_group == "enemy_combat_sprites" and filename == "vesperion.png":
+        return (1024, 1280)
+    return RUNTIME_ART_BOUNDS.get(asset_group)
+
+
 def stage_runtime_art(source: Path, destination: str, stage_root: Path) -> Path:
     """Return the staged PNG when the bundled art exceeds its display bounds."""
     if source.suffix.lower() != ".png":
         return source
 
-    asset_group = Path(destination).name
-    # Item artwork uses nested category directories in the bundle.
-    if "item_art" in Path(destination).parts:
-        asset_group = "item_art"
-    bounds = RUNTIME_ART_BOUNDS.get(asset_group)
+    bounds = runtime_art_bounds(destination, source.name)
     if bounds is None:
         return source
-    if asset_group == "enemy_combat_sprites" and source.name == "vesperion.png":
-        bounds = (1024, 1280)
 
     with Image.open(source) as image:
         if image.width <= bounds[0] and image.height <= bounds[1]:

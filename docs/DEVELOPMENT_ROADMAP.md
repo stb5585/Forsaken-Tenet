@@ -266,8 +266,11 @@ Bounded implementation backlog:
   only behind preserved behavior tests.
 - Migrate remaining non-core/global random sites as they become
   simulation-reachable; the combat simulator and core draws are isolated now.
-- Perceptually review asset recompression before changing any shipped image or
-  audio; the budget gate prevents unreviewed growth but does not optimize.
+- The December 18 runtime PNG export addresses the three oversized art
+  groups without changing filenames, formats, or budgets. Review the
+  [asset export evidence](exec-plans/active/2026-12-18-runtime-art-export.md)
+  and complete native-display acceptance before extending the work to WebP,
+  audio or other artwork; the budget gate alone is not visual evidence.
 
 ## Completed Evidence — Multi-Enemy Pilot 3 Rebenchmark
 

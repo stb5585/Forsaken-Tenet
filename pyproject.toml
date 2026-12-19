@@ -69,6 +69,9 @@ include = ["src*"]
 ]
 "src.ui_pygame.assets" = ["**/*.jpg", "**/*.json", "**/*.png", "**/*.wav", "**/*.ogg"]
 
+[tool.setuptools.exclude-package-data]
+"src.ui_pygame.assets" = ["dungeon_tiles/source/*", "dungeon_tiles/source/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]

@@ -59,10 +59,10 @@ def test_committed_dialogue_assets_cover_every_playable_appearance():
         path = manager.art_root / filename
         assert path.is_file(), appearance_id
         surface = pygame.image.load(path)
-        assert surface.get_size() == (512, 1068), appearance_id
+        assert surface.get_size() == (403, 840), appearance_id
         assert surface.get_masks()[3] != 0, appearance_id
         assert surface.get_at((0, 0)).a == 0, appearance_id
-        assert surface.get_bounding_rect(min_alpha=1).height > 1000, appearance_id
+        assert surface.get_bounding_rect(min_alpha=1).height > 780, appearance_id
 
 
 def test_half_giant_cutouts_follow_portrait_identities():

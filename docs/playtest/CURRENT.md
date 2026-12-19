@@ -20,6 +20,26 @@ Record results against this baseline. Do not alter combat numbers merely to
 resolve an observation; promote a reproducible defect to a focused regression
 or a proposed, separately approved tuning slice.
 
+## Runtime PNG export acceptance
+
+Review the [export evidence](../exec-plans/active/2026-12-18-runtime-art-export.md)
+with source and packaged runs, especially native fullscreen above 1080p.
+Use a disposable save; this change makes no gameplay or save changes.
+
+- Inspect equipment, loot, shop and item detail art at 1024 × 768, 1920 × 1080
+  and the owner's 4K display. Check fine weapon details, transparency and
+  item-art contrast against the existing backdrops.
+- Stage player dialogue portraits from several races/sexes (including the
+  half-giant identity mapping); compare head/torso scale, mirrored poses,
+  listener darkening and overlapping three-person framing.
+- Inspect the nine resized combat sprites, particularly Vesperion, both War
+  Turtle states, and the tiny polymorph bunny; check outline detail, alpha
+  edges, relative stature and the stance transition in combat and dungeon.
+- On an existing development checkout with optional dungeon sources, migrate
+  them as documented in [Dungeon Tile Art](../DUNGEON_TILE_ART.md) before
+  regeneration. Verify the source files stay outside builds and the approved
+  root/fungus variants regenerate or remain intact when sources are absent.
+
 ## Manual Playtest Fix Acceptance
 
 Automated regressions cover these fixes; visual and balance acceptance still needs

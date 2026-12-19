@@ -5,5 +5,7 @@
 - [Operational validation and agent performance measurement](2026-12-18-agent-operational-validation.md)
   — measurement tooling and pilot cases; live model acceptance pending.
 
+- [Runtime PNG asset optimization](2026-12-18-runtime-art-export.md) — full export, source recovery, and visual acceptance.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

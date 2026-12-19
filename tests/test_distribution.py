@@ -18,6 +18,7 @@ def test_runtime_resources_live_in_packaged_trees():
     assert 'collect_data_files("src.core.data"' in spec
     assert 'collect_data_files(\n        "src.ui_pygame.assets"' in spec
     assert "review_sheet.png" in spec
+    assert "dungeon_tiles/source/**" in spec
 
 
 def test_headless_startup_from_clean_working_directory(tmp_path):
