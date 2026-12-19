@@ -61,6 +61,18 @@ python -m tools.check_doc_drift
 
 It checks explicit current claims, not general prose or historical evidence.
 
+Build a ranked intake snapshot without changing the checkout or tracker:
+
+```bash
+./.venv/bin/python -m tools.maintenance_intake triage --report tmp/repo-health/next/report.json --previous tmp/repo-health/first/report.json --output-dir tmp/maintenance-intake/next
+./.venv/bin/python -m pytest tests/tools/test_maintenance_intake.py -q
+```
+
+CI produces the same JSON/Markdown artifacts after the audit. Use the
+[maintenance intake contract](../docs/REPOSITORY_MAINTENANCE.md#automated-maintenance-intake-and-triage)
+to interpret review order or explicitly draft a confirmed documentation
+finding. Drafting does not approve, prepare, execute or publish a task.
+
 ## Autonomous Task Execution
 
 ```bash

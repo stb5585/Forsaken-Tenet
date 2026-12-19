@@ -23,6 +23,16 @@ from tools.repo_health_checks import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
+CHECK_NAMES = (
+    "context",
+    "architecture",
+    "documentation",
+    "release_metadata",
+    "semantic_documentation",
+    "execution_plans",
+    "assets",
+    "source_review",
+)
 PLAN_REVIEW_DAYS = 30
 ASSET_HEADROOM_BYTES = 1024 * 1024
 # Numeric counters whose differences have a useful meaning across reports.
@@ -225,14 +235,22 @@ def audit(root: Path, as_of: date) -> tuple[dict, dict | None]:
             raise ValueError("dependency inventory unavailable")
         return source_review(root, files, inventory)
 
-    run("context", context)
-    run("architecture", architecture)
-    run("documentation", lambda: documentation(root, files))
-    run("release_metadata", lambda: release_metadata(root))
-    run("semantic_documentation", lambda: check_doc_drift.collect(root))
-    run("execution_plans", lambda: execution_plans(root, files, as_of, PLAN_REVIEW_DAYS))
-    run("assets", lambda: _assets(root))
-    run("source_review", source)
+    collectors = {
+        "context": context,
+        "architecture": architecture,
+        "documentation": lambda: documentation(root, files),
+        "release_metadata": lambda: release_metadata(root),
+        "semantic_documentation": lambda: check_doc_drift.collect(root),
+        "execution_plans": lambda: execution_plans(root, files, as_of, PLAN_REVIEW_DAYS),
+        "assets": lambda: _assets(root),
+        "source_review": source,
+    }
+    if set(collectors) != set(CHECK_NAMES):
+        raise ValueError(
+            "maintenance collector inventory differs from the declared check inventory"
+        )
+    for name in CHECK_NAMES:
+        run(name, collectors[name])
     # A syntactically incomplete inventory cannot prove a finding disappeared.
     if inventory is not None and inventory.errors:
         checks["architecture"] = "incomplete"

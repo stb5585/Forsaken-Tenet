@@ -129,7 +129,8 @@ and disabled checkout credential persistence. It does not write issues, push
 commits, approve or merge PRs, or change a game version.
 
 Every run appends the Markdown summary to the job summary and uploads its
-available evidence as the `repository-health` artifact (30-day retention),
+available evidence, including the intake snapshot described below, as the
+`repository-health` artifact (30-day retention),
 including on audit failures. It attempts to retrieve the artifact from the
 most recent completed maintenance run on master. The first run, an expired or
 unavailable artifact, invalid prior schema, a different check inventory, or an incomplete audit yields
@@ -143,9 +144,104 @@ movement alone does not generate a new ID for a stable observation. An altered
 subject can appear as resolved/new; that is not proof the underlying issue was
 fixed.
 
+## Automated maintenance intake and triage
+
+The [intake tool](../tools/maintenance_intake.py) converts current audit
+observations into a ranked, deduplicated **review snapshot**, not a priority
+backlog. It runs on every maintenance workflow invocation after the audit
+(including mechanical failures); the existing job still fails if the audit
+fails. If no report is produced, there is no intake and no inferred state.
+The workflow uses only its existing read permissions: no GitHub issues, labels,
+comments, commits, approved tasks or PRs are created by intake.
+
+For a local snapshot, use complete reports from each revision where possible:
+
+```bash
+./.venv/bin/python -m tools.maintenance_intake triage \
+  --report tmp/repo-health/followup/report.json \
+  --previous tmp/repo-health/first/report.json \
+  --output-dir tmp/maintenance-intake/followup
+```
+
+The command validates bounded audit JSON, schema, revision, check outcomes,
+finding identities and counts. It recomputes comparison from the two inputs
+rather than accepting embedded comparison claims. Each stable finding ID
+appears once, even when evidence lines move; duplicate IDs within a report
+are invalid, not silently merged. New, persistent, escalated and deescalated
+findings are distinguished when both snapshots have complete, clean evidence
+and the same current check inventory. Missing, invalid, dirty, incomplete,
+incompatible or future-dated prior evidence yields **uncompared** observations,
+not invented new or resolved work. Incomplete current evidence remains visible,
+but cannot support draft tasks. IDs absent from the current snapshot are recorded
+only for compatible comparisons; absence does not prove a fix or close work.
+
+Review order is mechanical, not roadmap priority:
+
+| Review group | Interpretation |
+| --- | --- |
+| Blocking | Every mechanical error, including persistent errors and incomplete checks. |
+| Review | Advisory findings that are new, escalated/deescalated or uncompared. |
+| Watch | Persistent advisory findings; remain visible for owner review, not dismissed. |
+
+Within a group, escalation and novelty precede persistent evidence; stable
+IDs break ties. Routes distinguish evidence repair, documentation, path
+investigation, contract reconciliation, plan review, source investigation,
+asset, release, architecture, context and general owner review. These routes
+suggest the next investigation, not a fix. Unknown codes require owner review;
+TODOs, absent consumers, old plans and optional paths never authorize
+implementation, deletion or closure. Other blocking findings prevent a
+one-document task draft from being presented as eligible, because the runner
+must pass the complete existing maintenance gate.
+
+Outputs are `intake.json` (versioned snapshot, canonical evidence digests,
+comparison, counts, candidate IDs and full observations) and `triage.md`
+(bounded human-readable review order). CI appends the latter to the job
+summary and retains both in the `repository-health/intake/` artifact
+subdirectory. Each run creates a fresh snapshot; there is no persistent
+issue database or historical acknowledgement tracking. Recurring observations
+keep their IDs. The workflow labels master events as `master`, PR/non-master
+events as `review`, and local runs default to `local`. Review evidence can
+identify regressions relative to master but is not a master task queue.
+A scope label is descriptive, not proof of revision provenance.
+
+Intake exit 0 means the snapshot was produced (even with blockers); exit 2
+means invalid input or output failure. An unavailable previous report does
+not suppress current evidence. Output directories must be new.
+
+### From intake to a human-approved task
+
+For the initial tier, only a verified `doc.link` or `doc.path_candidate`
+in an unprotected, ordinary owner Markdown document can produce a task
+draft. Manually confirm the reference is actually broken or stale first.
+An optional source path or intentional historical reference may require no
+change. Review the original audit and associated owner document, then select
+one exact ID:
+
+```bash
+# On a refreshed clean current master checkout, with its matching complete audit:
+./.venv/bin/python -m tools.maintenance_intake draft \
+  --report tmp/repo-health/followup/report.json \
+  --finding "$CONFIRMED_FINDING_ID" --confirm-doc-drift \
+  --output ../maintenance-task-draft.json
+```
+
+The draft command checks the local `origin/master` ref and reruns the audit
+on the selected report's date to verify current revision, checkout cleanliness,
+check outcomes and exact findings. It rejects stale or tampered observations,
+protected paths and other blocking findings. Local refs can be stale; the
+existing runner's preparation fetches current remote master and refuses a
+mismatched report. The draft is written to a new external file, validates
+against the existing task contract, and contains only the exact observed
+Markdown path, docs verification, bounded default limits and the stable
+maintenance source reference. No task is approved, prepared or executed by
+this command. Inspect and adjust the scope and acceptance criteria, then use
+the existing [autonomous task execution](AUTONOMOUS_TASK_EXECUTION.md) process
+with the original report if the owner explicitly approves. Other routes need
+manual scoping and a human decision; do not weaken any gate to force a task.
+
 ## Maintenance review loop
 
-1. Review mechanical errors first; investigate **new and severity-changed**
+1. Review the ranked intake snapshot and mechanical errors first; investigate **new and severity-changed**
    findings before persistent advisories. Inspect the exact location and the
    previous evidence for a real regression.
 2. Separate intentional local/historical paths, test/tool consumers and

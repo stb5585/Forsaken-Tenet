@@ -47,7 +47,10 @@ bounded scene replay with screenshots and state evidence. The
 [repository maintenance audit](REPOSITORY_MAINTENANCE.md) now provides
 recurring read-only context, architecture, metadata, plan, source and asset
 review evidence, including blocking semantic drift checks for explicitly registered
-current runtime and quality claims; the roadmap remains the priority authority. The
+current runtime and quality claims. Automated maintenance intake ranks stable
+findings, distinguishes persistent from changed evidence, and supports an
+explicitly selected documentation-task draft; the roadmap remains the priority
+authority and no work is automatically approved. The
 [autonomous task runner](AUTONOMOUS_TASK_EXECUTION.md) supports one explicitly
 approved, bounded task at a time with independent verification, a local commit
 and optional draft PR. Live sandbox acceptance is still required; no automatic
