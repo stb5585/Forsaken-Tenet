@@ -103,6 +103,14 @@ music, ambience, and multi-second effects where package size matters.
   utilities belonged to the retired curses frontend and were deleted. They
   remain recoverable from the `curses-ui-final` Git tag and repository history.
 
+The owner approved moving optional organic dungeon atlas inputs and
+source-quality artwork outside the shipped runtime tree as a future asset
+maintenance task. Retain the current optional atlas path and regeneration
+contract in [Dungeon Tile Art](DUNGEON_TILE_ART.md) until that move is completed.
+The [December 18 encoding study](history/ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md)
+provides measured sample savings; it does not authorize replacement of original
+art without recoverable sources, a complete inventory and visual/build review.
+
 If binary history makes clone size a maintenance problem, evaluate Git LFS in
 a separately planned repository-maintenance task. Any adoption must inventory
 the exact file patterns, coordinate with every active clone, preserve recovery

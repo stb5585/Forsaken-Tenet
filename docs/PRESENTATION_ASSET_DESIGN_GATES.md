@@ -291,10 +291,9 @@ Soldier, Waitress, and Warp Point Scientist. New shop/story portraits include
 Seraphine Voss, Mara Vale, and The Gray Broker. Busboy, Drunkard, Griswold, Old
 Warehouse Guard, and Sergeant keep their prior approved portraits for now.
 
-The reviewed candidate batch and replaced originals are archived under
-`src/ui_pygame/assets/npc_art/old_files/`. Archive files must remain unavailable
-to `NpcArtManager`; only root-level files mapped by `npc_art_map.json` are live
-runtime portraits. This pass must not change quests, dialogue availability,
+Rejected candidates and replaced originals are local source material and must
+remain unavailable to `NpcArtManager`; only root-level files mapped by
+`npc_art_map.json` are live runtime portraits. This pass must not change quests, dialogue availability,
 save data, shop behavior, combat, rewards, or town routing.
 
 ### Story Scene Targets

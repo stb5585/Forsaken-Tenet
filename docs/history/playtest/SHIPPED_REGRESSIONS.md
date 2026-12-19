@@ -1201,7 +1201,7 @@ absent from player-facing explanations.
 - [ ] Review `docs/assets/review-sheets/npc-art.png` after the V3 diversity replacements.
   - Expected: Alchemist, Barkeep, Jeweler, Priest, Soldier, Waitress, and Warp Point Scientist use the approved replacement portraits.
   - Expected: Busboy, Drunkard, Griswold, Old Warehouse Guard, and Sergeant retain their prior approved portraits.
-  - Expected: Archived originals and rejected candidates under `npc_art/old_files/` do not appear in live dialogue, shops, town menus, combat, bounty boards, or hover panels.
+  - Expected: Archived originals and rejected candidates do not appear in live dialogue, shops, town menus, combat, bounty boards, or hover panels.
 - [ ] Trigger Acolyte Liminal Waiting/Mirror dialogue.
   - Expected: The Acolyte portrait appears only on named Acolyte dialogue surfaces and does not alter Liminal route state.
 - [ ] Trigger Reflection locked/prelude/victory/defeat dialogue.

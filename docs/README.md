@@ -136,6 +136,5 @@ findings remain available in the combat owner document.
 
 [`history/`](history/README.md) contains tracked, browsable records whose
 original evidence remains useful but is not current implementation authority.
-Local recovery copies under `docs/archive/` are ignored and must not be treated
-as current direction. Deleted stale material remains recoverable through Git
-history.
+Deleted stale tracked material remains recoverable through Git history.
+Local recovery copies are not current implementation authority.
