@@ -51,6 +51,11 @@ CLI tokens, not billing or compute utilization; human review remains
 separately recorded. Dirty/unknown-model live runs are isolated; fixture
 results and mixed resume identities do not enter live performance rates.
 
+The continuation program now separates model execution from isolation; see
+[Phase 11](2026-12-19-agent-backend-decoupling.md) and the roadmap phases 12–15.
+The Ubuntu restricted asyncio probe also failed (see operational contract).
+Pilot acceptance is deferred until a supported pairing passes its probes.
+
 ## Verification
 
 - Original runner suite plus reporting tests covering real Git fixtures and

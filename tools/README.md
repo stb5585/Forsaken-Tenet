@@ -77,13 +77,16 @@ finding. Drafting does not approve, prepare, execute or publish a task.
 
 ```bash
 ./.venv/bin/python -m tools.agent_task --help
-./.venv/bin/python -m pytest tests/tools/test_agent_task.py -q
+./.venv/bin/python -m pytest tests/tools/test_agent_task.py tests/tools/test_agent_task_backends.py -q
 ```
 
 Prepare a human-approved task in a separate Git worktree, run bounded Codex
 attempts, independently verify the exact patch, commit locally and optionally
 open a draft PR. Read the [owner contract](../docs/AUTONOMOUS_TASK_EXECUTION.md)
 for manifest schema, prerequisites, scope policy, resumability and acceptance limits.
+The [backend interfaces](agent_task_backends.py) separate model invocation and
+isolation; [Codex adapters](agent_task_codex.py) remain the only live pairing.
+Fixture substitution requires trusted Python wiring, not manifest fields.
 
 ## Independent Agent Review
 

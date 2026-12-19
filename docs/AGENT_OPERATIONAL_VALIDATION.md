@@ -25,6 +25,11 @@ something to fix. Keep any experimental patches in their own local worktrees.
 
 ## Execute on a supported host
 
+Phase 11 separates adapter contracts without enabling alternative live execution.
+Resume the pilot only once an approved pairing passes isolation preflight; see
+[the continuation roadmap](DEVELOPMENT_ROADMAP.md#agentic-development-continuation).
+Existing commands below remain the Codex live path, not evidence of acceptance.
+
 Use the repository's pinned virtual environment and authenticated Codex CLI
 on a sandbox-capable Linux machine. The [execution contract](AUTONOMOUS_TASK_EXECUTION.md)
 defines the required CLI and restrictions. Prepare a clean current master
@@ -130,13 +135,16 @@ attempts reporting all three token fields. No dollar cost, CPU utilization
 or memory consumption is inferred. A zero denominator means N/A, not 0%.
 A hard interruption may leave timing or usage incomplete.
 
-Compare only identical base, runner revision, model, CLI version, verification
+Compare only identical base, runner revision, model, model and isolation backend
+identities/versions (where recorded), CLI version, verification
 profile and host characteristics. The JSON contains per-case digest breakdowns
 within each cohort. Use the same physical host and explicit model for
 repeatability; the host fields alone cannot guarantee equivalent compute or
 service load. Dirty runner, unspecified model or unavailable CLI-version live
 observations are isolated as exploratory; do not use them as benchmarks.
-Model changes during a resumed run make it mixed. Retain old reports and
+Model or backend identity changes during a resumed run make it mixed.
+Legacy sessions without backend identities are kept separate from explicit
+backend provenance; fixture substitution cannot enter live performance rates. Retain old reports and
 compare counts, denominators and per-case medians; do not infer trends from
 one observation. Raw logs may contain sensitive information and stay local.
 

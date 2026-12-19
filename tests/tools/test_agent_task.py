@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from tools import agent_task
+from tools.agent_task_backends import ASYNCIO_WAKEUP_PROBE
 from tools.agent_task_contract import allowed_edit, maintenance_evidence, read_json, validate_task
 from tools.agent_task_metrics import reported_usage
 from tools.agent_task_process import MYPY_TARGETS, agent_command, run_process, verification_commands
@@ -148,7 +149,7 @@ class FixtureProcess:
         status = "passed"
         message = "simulated gate passed"
         if log.name == "sandbox-preflight.log":
-            assert any(agent_task._ASYNCIO_WAKEUP_PROBE in part for part in command)
+            assert any(ASYNCIO_WAKEUP_PROBE in part for part in command)
             status = "failed" if self.preflight_failure else "passed"
         elif log.name == "agent.log":
             self.agents += 1
@@ -248,7 +249,7 @@ def test_asyncio_wakeup_preflight_detects_missing_cross_thread_wakeup(broken):
             "lambda self: os.write(self._csock.fileno(), b'\\0')\n"
         )
     result = subprocess.run(
-        [sys.executable, "-c", prefix + agent_task._ASYNCIO_WAKEUP_PROBE],
+        [sys.executable, "-c", prefix + ASYNCIO_WAKEUP_PROBE],
         capture_output=True,
         text=True,
         timeout=8,

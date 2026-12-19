@@ -139,6 +139,8 @@ def collect(run: Path) -> dict:
                 "cli_version",
             )
         }
+        if "backends" in session:
+            signature["backends"] = session["backends"]
         if signature not in signatures:
             signatures.append(signature)
 
