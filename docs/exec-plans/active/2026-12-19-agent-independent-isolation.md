@@ -1,6 +1,6 @@
 # Execution plan: Phase 12 independent execution isolation
 
-Status: Implementation ready; real rootless runtime qualification pending.
+Status: Merged (PR #110); hosted and owner smoke qualification passed. Startup diagnostic refinement awaiting CI.
 
 ## Goal and scope
 
@@ -21,7 +21,9 @@ See the [owner contract](../../AGENT_EXECUTION_ISOLATION.md),
 - [x] Inspect merged adapter interfaces and feasibility of rootless container/VM.
 - [x] Implement pinned rootless Podman adapter, snapshot and preflight.
 - [x] Add model-free qualification and focused regression fixtures.
-- [ ] Observe actual rootless candidate/gate execution on a supported host.
+- [x] Observe actual rootless candidate/gate execution on a supported host.
+- [x] Separate bounded OCI preparation from probe/verification timing and retain stage diagnostics.
+- [ ] Requalify the staged lifecycle in hosted CI and on the intended workstation.
 - [ ] Review evidence, host-specific requirements and risks before live integration.
 
 ## Decisions and blockers
@@ -45,12 +47,25 @@ evidence only. No model authority, credential or costs are introduced.
   repository health, assets, taxonomy, contact, compilation and diff checks passed.
 - Real local absent-engine CLI qualification emitted a failed preflight and
   zero checks; no container execution claimed.
-- Actual rootless execution remains a separate required acceptance gate.
+- PR #110: hosted Game CI, Repository Maintenance and Independent Agent
+  Isolation all passed. The owner confirmed a local Ubuntu Podman 4.9.3 smoke
+  qualification (run-04, baseline e7f7fad), after using a systemd delegated
+  user scope. Run-03 timed out at 60 seconds with an empty preflight log;
+  a cold-start delay is a hypothesis, not a measured root cause.
+- Follow-up: retain per-stage logs and timings for create, init, start/attach
+  and cleanup. Preparation has a shared 300-second bound; execution deadlines
+  and all isolation flags are unchanged. Use CI and owner requalification to
+  validate the new lifecycle; the development host still lacks Podman.
+- Follow-up: 144 focused agent/context/documentation regressions passed (28
+  isolation cases). Formatting, imports, source and focused Ruff, context,
+  dependencies, strict mypy baseline and diff checks passed; repository health
+  has 0 errors and 3 unchanged advisories. Absent-engine preflight still blocks
+  before candidate execution.
 
 ## Handoff
 
-Inspect hosted qualification results or run the documented qualification
-on the intended rootless Linux host. If blocked, diagnose infrastructure
+Inspect hosted qualification results and re-run the documented qualification
+on the intended rootless Linux host after the lifecycle refinement. If blocked, diagnose infrastructure
 or evaluate a disposable VM; do not bypass the isolation boundary.
 Once qualification passes, investigate the Phase 13 controlled model adapter.
 Copilot cloud agent is an external experiment, not current supervisor wiring.

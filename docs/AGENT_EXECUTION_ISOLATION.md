@@ -21,11 +21,13 @@ The development workspace has neither Docker nor Podman, no exposed engine
 socket or KVM device, and its existing Bubblewrap loopback probe failed.
 The adapter cannot be qualified locally in that environment.
 The [dedicated CI workflow](../.github/workflows/agent-isolation.yml) provisions
-a standard disposable Ubuntu runner and attempts real rootless qualification;
-it uses no model, account token or agent secret in candidate execution.
-A successful job is host/image-specific qualification, not a guarantee
-for the owner's Ubuntu machine. Run preflight on the intended host.
-A failed or unavailable engine is an explicit infrastructure block.
+a standard disposable Ubuntu runner; it uses no model, account token or agent
+secret in candidate execution. PR #110 passed the hosted qualification.
+The owner also reported a successful smoke qualification (run-04) on Ubuntu
+with Podman 4.9.3, after addressing session delegation and retrying a cold
+container startup timeout. These are host/image/revision-specific results;
+run preflight on the intended host for every new session. A failed or
+unavailable engine is an explicit infrastructure block.
 
 ## Boundary and policy
 
@@ -73,6 +75,28 @@ nonzero exit or unconfirmed cleanup blocks all candidate commands.
 Preflight is required for every new session; no previous report authorizes
 current execution.
 
+### Preparation and execution timing
+
+The supervisor creates and initializes an OCI container without starting the
+configured Python process, then attaches to its start using the same immutable
+image and isolation flags. Creation and initialization share a fixed 300-second
+host preparation budget (including cold image UID/GID remapping); neither
+stage invokes the candidate command. The existing 60-second probe deadline,
+3-second synthetic timeout test and per-command verification deadlines still
+apply to start/attach, with the same container-side watchdog. Start/attach
+includes launch and output-attachment overhead, not merely Python execution.
+There is no fallback or automatic retry on a failed stage. Forced removal and
+absence verification are required even when preparation fails.
+
+Each invocation retains bounded `<name>.create.log` and
+`<name>.initialize.log` Podman diagnostics and the existing `<name>.log`
+probe or command output. The report retains the failed phase, per-stage
+status/duration/log paths, preparation and execution budgets, total lifecycle
+duration (including cleanup), and an explicit `probe_started` marker for
+preflight. An initialization failure is infrastructure-blocked rather than
+a candidate verification failure. Live integration must charge preparation,
+execution and cleanup to its overall human-approved budget.
+
 ### Limits and future integration
 
 This is a guardrail for reviewed cooperative repository work, not a formally
@@ -91,8 +115,16 @@ controls and prohibit unauthorized model execution.
 
 On Linux, install and configure rootless Podman using the distribution's
 supported packages and subordinate UID/GID configuration. Do not run the
-engine or qualification as root. From a trusted clean checkout with the
-pinned virtual environment:
+engine or qualification as root. If Podman reports cgroup v2 but lacks CPU
+delegation in the terminal session, inspect the current controllers with
+`podman info --format '{{.Host.CgroupControllers}}'`. Where systemd user
+delegation is configured but the session lacks CPU, open a delegated scope with
+`systemd-run --user --scope -p Delegate=yes bash` and recheck the controllers
+inside it. Run qualification inside that scope. Do not disable the resource
+checks or switch to rootful Podman. See [Podman's documented session-level
+delegation issue](https://github.com/containers/podman/issues/14856).
+
+From a trusted clean checkout with the pinned virtual environment:
 
 ```bash
 podman info
