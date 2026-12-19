@@ -13,7 +13,8 @@ from tools.runtime_session import MAX_FRAMES, validate_script, write_json
 
 def create_scene(scenario):
     """Initialize production controllers at a documented, isolated scenario boundary."""
-    from src.core import enemies
+    from src.core import enemies, items
+    from src.core.combat.encounter import CombatEncounter
     from src.ui_pygame.game import PygameGame
     from src.ui_pygame.gui.character_naming import CharacterNamingScreen
     from src.ui_pygame.gui.main_menu import MainMenuScreen
@@ -60,9 +61,12 @@ def create_scene(scenario):
 
     player.location_x, player.location_y, player.location_z = (5, 10, 1)
     player.facing = "east"
+    if scenario == "keyed-door":
+        player.location_x, player.location_y, player.location_z = (10, 18, 1)
+        player.modify_inventory(items.OldKey())
     game.initialize_managers()
     manager = game.dungeon_manager
-    if scenario == "dungeon":
+    if scenario in ("dungeon", "keyed-door"):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
@@ -74,6 +78,14 @@ def create_scene(scenario):
     tile = manager.get_current_tile()
     tile.enemy = enemy
     manager.combat_manager.player_world_dict = player.world_dict
+    if scenario == "paired-combat":
+        other = enemies.GiantRat()
+        # One-HP targets isolate target selection and resolution from balancing.
+        enemy.health.current = other.health.current = 1
+        encounter = CombatEncounter.from_enemies(
+            [enemy, other], encounter_id="runtime-pair", combatant_ids=["left", "right"]
+        )
+        return game, manager.combat_manager.configure(player, tile=tile, encounter=encounter)
     return game, manager.combat_manager.configure(player, enemy, tile)
 
 
@@ -122,6 +134,8 @@ def snapshot(game, runtime, frame):
         result["view"].update(
             speaker=beat.speaker, dialogue=beat.text, transcript_count=len(view.transcript)
         )
+    from src.core.quest_access import BARGHEST_DOOR
+
     player = game.player_char
     if player is not None:
         result["player"] = {
@@ -136,7 +150,14 @@ def snapshot(game, runtime, frame):
             "health_max": player.health.max,
             "mana": player.mana.current,
             "mana_max": player.mana.max,
+            "old_keys": len(player.inventory.get("Old Key", [])),
         }
+        door = player.world_dict.get(BARGHEST_DOOR)
+        if door is not None:
+            result["dungeon"] = {
+                "barghest_door_open": _scalar(getattr(door, "open", None)),
+                "barghest_door_locked": _scalar(getattr(door, "locked", None)),
+            }
     manager = game.dungeon_manager
     combat = getattr(manager, "combat_manager", None)
     engine = getattr(combat, "engine", None)
@@ -145,6 +166,10 @@ def snapshot(game, runtime, frame):
             "focus_target_id": _scalar(getattr(engine, "focus_target_id", None)),
             "living_count": len(engine.encounter.living_members),
             "actions": [str(action) for action in combat.available_actions],
+            "living_slots": {
+                f"slot_{member.slot}": member.is_living_hostile
+                for member in engine.encounter.members
+            },
             "members": [
                 {
                     "name": member.enemy.name,

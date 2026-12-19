@@ -26,6 +26,7 @@ findings remain available in the combat owner document.
 - [Execution plans](exec-plans/README.md) — versioned task state for substantial work.
 - [Quality evidence](QUALITY_SCORE.md) — current verification surfaces and gaps.
 - [Dependency inventory](DEPENDENCY_INVENTORY.md) — measured runtime import graph and cycle debt.
+- [Standalone gameplay verification](GAMEPLAY_VERIFICATION.md) — local and recurring campaign/runtime evidence without the agent sandbox.
 - [Runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) — replay real Pygame scenes with screenshots and state evidence.
 - [Continuous repository maintenance](REPOSITORY_MAINTENANCE.md) — periodic read-only health, semantic drift and automated review intake.
 - [Autonomous task execution](AUTONOMOUS_TASK_EXECUTION.md) — approved task manifests, bounded Codex runs, independent gates and review handoff.

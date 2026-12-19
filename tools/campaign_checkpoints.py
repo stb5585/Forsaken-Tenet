@@ -18,7 +18,7 @@ from tempfile import mkdtemp
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.core import items, quest_progress
+from src.core import classes, items, quest_progress, races
 from src.core.combat.battle_engine import BattleEngine
 from src.core.events import event_bus
 from src.core.map_tiles.bosses import MinotaurBossRoom
@@ -38,7 +38,23 @@ from src.core.save_system.item_serialization import AbilitySerializer
 from src.ui_pygame.gui import quest_manager
 from tests.test_framework import TestGameState
 
-SCENARIOS = ("collection", "first-report", "promotions", "boss-recovery")
+SCENARIOS = (
+    "collection",
+    "first-report",
+    "promotions",
+    "boss-recovery",
+    "mage-promotions",
+    "footpad-promotions",
+    "healer-promotions",
+    "pathfinder-promotions",
+)
+PROMOTION_ROUTES = {
+    "promotions": ("Warrior", "Weapon Master", "Grandmaster of Arms"),
+    "mage-promotions": ("Mage", "Spellblade", "Knight Enchanter"),
+    "footpad-promotions": ("Footpad", "Thief", "Rogue"),
+    "healer-promotions": ("Healer", "Priest", "Archbishop"),
+    "pathfinder-promotions": ("Pathfinder", "Ranger", "Beast Master"),
+}
 
 
 class CheckpointFailure(AssertionError):
@@ -135,14 +151,35 @@ class CampaignHarness:
 
     def setup(self) -> None:
         """Build a fixture only after RNG and application globals are isolated."""
+        base = PROMOTION_ROUTES.get(self.scenario, ("Warrior",))[0]
+        race_name = "Human"
+        stats = {"strength": 12, "intel": 10, "wisdom": 10, "con": 12, "charisma": 10, "dex": 11}
+        if base != "Warrior":
+            # Use authored race and class starting attributes for the new routes.
+            race = {
+                "Mage": races.HalfOrc,
+                "Healer": races.Gnome,
+                "Footpad": races.Elf,
+                "Pathfinder": races.HalfOrc,
+            }[base]()
+            job = getattr(classes, base)()
+            race_name = race.name
+            stats = {
+                name: getattr(race, name) + getattr(job, bonus)
+                for name, bonus in zip(
+                    ("strength", "intel", "wisdom", "con", "charisma", "dex"),
+                    ("str_plus", "int_plus", "wis_plus", "con_plus", "cha_plus", "dex_plus"),
+                )
+            }
         self.player = TestGameState.create_player(
             name="CampaignCheckpoint",
-            class_name="Warrior",
+            class_name=base,
+            race_name=race_name,
             level=1,
             gold=1000,
             health=(100, 100),
             mana=(50, 50),
-            stats={"strength": 12, "intel": 10, "wisdom": 10, "con": 12, "charisma": 10, "dex": 11},
+            stats=stats,
         )
         initialize_progression(self.player)
         self.player.dungeon_trap_seed = self.seed
@@ -337,13 +374,14 @@ class CampaignHarness:
 
     def promotions(self) -> None:
         """Connect both promotions through growth, purchases, and serialization."""
+        _, first, second = PROMOTION_ROUTES[self.scenario]
         self.step = "first-promotion"
-        self.promote("Weapon Master", 30)
+        self.promote(first, 30)
         self.check(self.player.level.pro_level == 2, "first tier missing")
         self.reload()
         self.step = "second-promotion"
         learned = set(self.player.progression.purchased_node_ids)
-        self.promote("Grandmaster of Arms", 60)
+        self.promote(second, 60)
         self.check(self.player.level.pro_level == 3, "second tier missing")
         self.check(
             learned <= self.player.progression.purchased_node_ids,
@@ -494,7 +532,10 @@ class CampaignHarness:
                         )
                     )
                 self.setup()
-                getattr(self, self.scenario.replace("-", "_"))()
+                if self.scenario in PROMOTION_ROUTES:
+                    self.promotions()
+                else:
+                    getattr(self, self.scenario.replace("-", "_"))()
                 status = "passed"
         finally:
             random.setstate(rng_state)

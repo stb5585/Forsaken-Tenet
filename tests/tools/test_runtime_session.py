@@ -117,3 +117,21 @@ def test_real_mouse_click_and_quit(tmp_path):
     assert report["final_state"]["quit_requested"] is True
     assert report["final_state"]["running"] is False
     assert (output / "clicked.png").is_file()
+
+
+@pytest.mark.parametrize("scenario", ("keyed-door", "paired-combat"))
+def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
+    output = tmp_path / scenario
+    assert main(["--scenario", scenario, "--output-dir", str(output)]) == 0
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "passed"
+    state = report["final_state"]
+    if scenario == "keyed-door":
+        assert state["player"]["old_keys"] == 0
+        assert (state["player"]["x"], state["player"]["y"]) == (11, 18)
+        assert state["dungeon"] == {"barghest_door_locked": False, "barghest_door_open": True}
+        assert (output / "unlock-prompt.png").is_file()
+    else:
+        assert state["combat"]["focus_target_id"] == "left"
+        assert state["combat"]["living_slots"] == {"slot_0": True, "slot_1": False}
+        assert (output / "right-defeated.png").is_file()

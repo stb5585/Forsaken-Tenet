@@ -72,9 +72,14 @@ scope and remaining audit boundary are recorded in
 
 Campaign regression follow-up: the fourth ROI target now has a repeatable
 [checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) covering early collection,
-first-relic reporting and follow-up timing, two promotions, repeated giver visits,
+first-relic reporting and follow-up timing, two promotions along one route for each
+of the five base class lineages, repeated giver visits,
 and a boss loss/retry with real managers and full-world disk reloads. This provides
 automated regression evidence; broad campaign playtesting remains the active gate.
+The [standalone gameplay verification matrix](GAMEPLAY_VERIFICATION.md) combines
+the checkpoint and SDL replay cases in fresh processes with bounded deadlines,
+including last-key interaction and paired-combat targeting, independent of the
+Codex sandbox.
 
 UI runtime follow-up: the fifth ROI target and shared-family follow-up migrate
 load/confirmation, choice/reward, popup menus, town/shop/storage selectors, creation

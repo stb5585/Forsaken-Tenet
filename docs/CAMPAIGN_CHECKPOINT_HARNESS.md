@@ -42,6 +42,10 @@ existing save tools. No normal user save directory is used.
 | `first-report` | Sergeant accepts Uncertain Reports → collect Triangulus through the shared acquisition rule → report with the authored scene → repeat visits without premature follow-up → 20 recorded exploration steps → explicitly accept The Holy Relics | 6 |
 | `promotions` | Earn XP to global level 30 → purchase Warrior prerequisites and Weapon Master promotion → save/load → earn XP to 60 → purchase a legal style route and Grandmaster of Arms promotion → save/load | 2 |
 | `boss-recovery` | Lose to the authored Minotaur → return to town → save/load → retry and win → save/load → accept the already-completed Butcher contract → save/load → claim two keys and 200 XP → save/load → repeat visits | 5 |
+| `mage-promotions` | Half Orc Mage → Spellblade at 30 → save/load → Knight Enchanter at 60 → save/load | 2 |
+| `footpad-promotions` | Elf Footpad → Thief at 30 → save/load → Rogue at 60 → save/load | 2 |
+| `healer-promotions` | Gnome Healer → Priest at 30 → save/load → Archbishop at 60 → save/load | 2 |
+| `pathfinder-promotions` | Half Orc Pathfinder → Ranger at 30 → save/load → Beast Master at 60 → save/load | 2 |
 
 Assertions cover exact quest rewards, consumption of quest items, repeat-safe
 turn-ins, delayed follow-up eligibility, global level and tier retention, earlier
@@ -61,7 +65,9 @@ success and failure. Run the harness serially: its scoped presentation and path
 adapters modify process globals.
 
 Fixtures skip travel and most campaign encounters. The starting character uses
-explicit Human Warrior stats, 100 HP, 50 MP, and 1,000 gold. Promotions award XP
+explicit Human Warrior stats for the original cases, or authored race-plus-class
+starting attributes for the four new promotion routes. All use 100 HP, 50 MP,
+and 1,000 gold. Promotions award XP
 through the real growth service and spend earned points; they do not grant free
 prerequisites or bypass promotion rules. Alternative prerequisites select an owned
 option first, otherwise the first authored option, giving one repeatable route.
@@ -70,7 +76,7 @@ The boss loss begins at one HP. The retry deliberately supplies 5,000 HP, Streng
 The exploration delay uses the real step counter without walking a route.
 
 This is not evidence that the campaign is balanced or manually playtested. The
-melee/caster/companion routes, floor-long resource pacing, other class promotions,
+melee/caster/companion routes, floor-long resource pacing, alternative class promotion branches (including affinity and familiar gates),
 quest branches, endgame continuity, and graphical/input checks remain in
 [`playtest/CURRENT.md`](playtest/CURRENT.md). No numeric gameplay rules or save
 schema changed for this harness.
@@ -84,8 +90,12 @@ progression run passed 231 tests:
 ./.venv/bin/python -m pytest tests/integration tests/ui_pygame/test_quest_manager.py tests/core/test_flat_progression.py -q
 ```
 
+The [standalone gameplay verification matrix](GAMEPLAY_VERIFICATION.md) runs all
+checkpoints independently of the Codex sandbox; the extended profile uses two seeds.
+
 To add a scenario, register its CLI name in `SCENARIOS`, implement the matching
-method on `CampaignHarness`, and set `self.step` before each action. Use production
+method on `CampaignHarness` (or add an explicit `PROMOTION_ROUTES` entry),
+update the standalone matrix catalog, and set `self.step` before each action. Use production
 entry points, explicit invariants, and `reload()` at meaningful boundaries. Keep
 fixtures documented and presentation adapters narrow. The parametrized integration
 test automatically exercises each registered scenario twice and compares reports;

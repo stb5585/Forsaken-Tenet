@@ -51,7 +51,9 @@ fixture or environment-blocked observations as live model success or failure.
 - Setup and launch: [project README](../README.md); use the pinned CI
   dependency install from [Game CI](../.github/workflows/main.yml).
 - Tests and quality commands: [test guide](../tests/README.md).
-- Gameplay evidence: use the [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
+- Gameplay evidence: run the [standalone gameplay verification matrix](GAMEPLAY_VERIFICATION.md)
+  directly in the pinned Python environment even when the Codex sandbox is blocked.
+  Use the [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md)
   for quest/promotion/boss recovery, [balance tooling](BALANCE_TOOLING.md) for
   reproducible combat studies, and [development tools](../tools/README.md)
   for headless diagnostics and rendering profiles.

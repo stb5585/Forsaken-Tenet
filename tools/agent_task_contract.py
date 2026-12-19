@@ -23,6 +23,8 @@ PROTECTED_FILES = {
     "docs/DEPENDENCY_INVENTORY.md",
     "docs/REPOSITORY_MAINTENANCE.md",
     "docs/RUNTIME_INSPECTION_HARNESS.md",
+    "docs/CAMPAIGN_CHECKPOINT_HARNESS.md",
+    "docs/GAMEPLAY_VERIFICATION.md",
     "docs/AUTONOMOUS_TASK_EXECUTION.md",
     "docs/AGENT_OPERATIONAL_VALIDATION.md",
     "tools/README.md",
@@ -39,6 +41,8 @@ PROTECTED_FILES = {
     "tools/maintenance_intake.py",
     "tools/runtime_session.py",
     "tools/runtime_session_worker.py",
+    "tools/campaign_checkpoints.py",
+    "tools/gameplay_verification.py",
     "tools/build_distribution.py",
     "src/paths.py",
 }

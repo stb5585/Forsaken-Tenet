@@ -115,6 +115,10 @@ interactive play on the supported display/input configurations:
 The [automated checkpoint harness](../CAMPAIGN_CHECKPOINT_HARNESS.md) covers bounded
 quest, promotion, and boss loss/retry sequences with disk reloads. Its synthetic
 fixtures do not close any manual playtest item or establish balance and pacing.
+The [standalone verification matrix](../GAMEPLAY_VERIFICATION.md) also exercises
+last-key cancellation/confirmation and paired-target selection through SDL;
+reload after spending the last key, full battle settlement, alternative promotion
+branches, and hardware acceptance still require their own evidence.
 
 - Verify the staged relic route from `Uncertain Reports` through Triangulus
   report-back, 20 exploration steps, and explicit acceptance of `The Holy Relics`.
