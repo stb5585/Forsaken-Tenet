@@ -139,7 +139,7 @@ commands without invoking a model. Backend results use the existing process
 record (status, returncode, seconds, log, error); success requires passed and
 returncode zero. Unknown usage remains null.
 
-The built-in pairing is Codex model + Codex sandbox. The model CLI still owns
+The legacy built-in pairing is Codex model + Codex sandbox. The model CLI still owns
 its internal shell sandbox; its paired isolation adapter uses the separate
 non-model sandbox command with the same restrictions. CLI arguments, approval
 flags, prompt, allowed paths, verification command list and budgets remain
@@ -148,7 +148,7 @@ backends. Trusted Python callers may substitute a `BackendPair` in the
 supervisor/reviewer for fixture testing; every explicit pair or injected process
 is classified as fixture, never live. Do not use fixture candidates for real
 publication or acceptance. Manifest data and model responses cannot choose
-a backend or elevate authority. [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md) add a separate fixture-only implementation exercise and external review transport; they do not select a new live task backend.
+a backend or elevate authority. [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md) add fixture and external-review transports; [Phase 14 provider integration](AGENT_PROVIDER_INTEGRATION.md) enables the independent OpenAI/Podman implementation pairing and independent review selection with explicit budget approval.
 
 Each new session retains separate model and isolation names/observed versions
 in `backends` alongside existing requested model, CLI version and evidence kind.
@@ -158,8 +158,7 @@ implementation pairing when present and binds it in the digest. New reviewer
 attempts record their own pairing; a fixture or external review cannot satisfy
 the live-review guard.
 
-Phase 12 adds a [model-free rootless Podman adapter and qualification](AGENT_EXECUTION_ISOLATION.md) without enabling a new live pairing. The independent isolation backend must pass real host qualification before any alternative
-live execution. Investigate rootless Docker/Podman or disposable VMs, pinned
+Phase 12 adds a [model-free rootless Podman adapter and qualification](AGENT_EXECUTION_ISOLATION.md). The independent isolation backend must pass real host qualification and per-run preflight before alternative live execution. Investigate rootless Docker/Podman or disposable VMs, pinned
 dependencies, independent Git metadata/checkouts, restricted filesystem
 reads/writes, network, processes and resources, separate credentials and
 preflight enforcement including asyncio. Phase 13 may then add controlled
@@ -192,8 +191,7 @@ that handoff upfront. Publication checks the unchanged verified branch,
 origin and upstream base, pushes without force, and opens a draft against
 master. If remote master advanced, prepare another task on the new base.
 Inspect the draft and remote CI, then decide whether to accept, request
-changes or close. No auto-merge, approval bypass, automatic task selection or execution of
-findings, background execution scheduler, or model-based reviewer is configured.
+changes or close. No auto-merge, approval bypass, automatic task selection or execution of findings, or background paid execution scheduler is configured. An optional independent model reviewer requires separate human approval.
 Scheduled maintenance intake generates review evidence only.
 
 When finished, retain the artifacts as needed and remove the dedicated Git

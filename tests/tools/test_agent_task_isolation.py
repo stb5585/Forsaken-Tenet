@@ -229,6 +229,56 @@ def test_preflight_requires_probe_marker_and_cleanup(
     assert observation["stages"]["cleanup"]["status"] == ("passed" if cleanup_ok else "failed")
 
 
+def test_unconfirmed_cleanup_persists_lease_and_recovery_is_exact(source, tmp_path, monkeypatch):
+    lease = tmp_path / "isolation-lease.json"
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman", lease=lease)
+    monkeypatch.setattr(adapter, "_inspect", lambda: None)
+    observed = []
+
+    def fake_run(command, cwd, env, log, seconds, **kwargs):
+        marker = json.loads(lease.read_text())
+        assert marker["container"].startswith("tenet-isolation-")
+        observed.append(marker["container"])
+        log.write_text("isolation probe started\nasyncio cross-thread wakeup passed")
+        return {"status": "passed", "returncode": 0, "log": str(log)}
+
+    monkeypatch.setattr(isolation, "run_process", fake_run)
+    monkeypatch.setattr(
+        adapter, "_engine", lambda *args: subprocess.CompletedProcess(args, 0, "", "")
+    )
+    result = adapter.preflight(
+        source,
+        Path("/host/python"),
+        tmp_path / "probe.log",
+        tmp_path / "sentinel",
+        tmp_path / "scratch",
+    )
+    assert result["phase"] == "cleanup" and result["status"] == "failed" and lease.exists()
+    recovered = isolation.PodmanIsolation(IMAGE, executable="/fake/podman", lease=lease)
+    monkeypatch.setattr(recovered, "_inspect", lambda: None)
+    assert (
+        recovered.preflight(
+            source,
+            Path("/host/python"),
+            tmp_path / "probe2.log",
+            tmp_path / "sentinel",
+            tmp_path / "scratch",
+        )["status"]
+        == "failed"
+    )
+    assert len(observed) == 3
+    operations = []
+
+    def engine(*args):
+        operations.append(args)
+        return subprocess.CompletedProcess(args, 1 if args[0] == "container" else 0, "", "")
+
+    monkeypatch.setattr(recovered, "_engine", engine)
+    recovered.recover()
+    assert not lease.exists()
+    assert all(args[-1] == observed[0] for args in operations)
+
+
 @pytest.mark.parametrize("blocked_phase", ["create", "initialize", "execute", None])
 def test_isolation_lifecycle_has_separate_bounded_stages(
     source, tmp_path, monkeypatch, blocked_phase

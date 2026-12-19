@@ -1,0 +1,196 @@
+name: Controlled Provider Pilot
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Explicitly approved pilot manifest
+        required: true
+        type: choice
+        options: [pilot-atlas-doc, pilot-command-contract, pilot-input-adapter]
+      base:
+        description: Exact approved current master commit SHA
+        required: true
+        type: string
+      task_digest:
+        description: Exact approved canonical manifest SHA-256 (agent_task validate)
+        required: true
+        type: string
+      model:
+        description: Exact priced OpenAI model snapshot
+        required: true
+        type: string
+      input_price:
+        description: Approved input price in USD microdollars per million tokens
+        required: true
+        type: string
+      output_price:
+        description: Approved output price in USD microdollars per million tokens
+        required: true
+        type: string
+      cost_micros:
+        description: Run-wide maximum API reservation in USD microdollars
+        required: true
+        type: string
+      authorize:
+        description: Approve this task, sending its scoped context, paid API use and artifact retention
+        type: boolean
+        default: false
+      provider_budget_confirmed:
+        description: Confirm separately configured provider billing budget
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: controlled-provider-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: inputs.authorize && inputs.provider_budget_confirmed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out approved default-branch revision without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python supervisor
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate approved base, manifest and limits
+        env:
+          TASK: ${{ inputs.task }}
+          BASE: ${{ inputs.base }}
+          DIGEST: ${{ inputs.task_digest }}
+          MODEL: ${{ inputs.model }}
+          INPUT_PRICE: ${{ inputs.input_price }}
+          OUTPUT_PRICE: ${{ inputs.output_price }}
+          COST: ${{ inputs.cost_micros }}
+        run: |
+          [[ "$TASK" =~ ^pilot-(atlas-doc|command-contract|input-adapter)$ ]]
+          [[ "$BASE" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD)" == "$BASE" ]]
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9_.:-]{0,100}$ ]]
+          [[ "$INPUT_PRICE" =~ ^[1-9][0-9]{0,9}$ && "$OUTPUT_PRICE" =~ ^[1-9][0-9]{0,9}$ && "$COST" =~ ^[1-9][0-9]{0,8}$ ]]
+          python -m venv .venv
+          .venv/bin/python - <<'PY'
+          import os
+          from pathlib import Path
+          from tools.agent_task_contract import read_json, task_digest, validate_task
+          from tools.agent_task_controlled import Limits
+          from tools.agent_task_model import model_name
+          task = validate_task(read_json(Path('docs/agent-pilot') / (os.environ['TASK'] + '.json'), 32768))
+          assert task_digest(task) == os.environ['DIGEST'], 'Task digest mismatch'
+          model_name(os.environ['MODEL'])
+          Limits(input_price=int(os.environ['INPUT_PRICE']), output_price=int(os.environ['OUTPUT_PRICE']), cost_micros=int(os.environ['COST']))
+          PY
+      - name: Provision rootless Podman on disposable runner
+        run: |
+          if ! command -v podman >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y podman uidmap
+          fi
+          test "$(id -u)" != 0
+          sudo loginctl enable-linger "$(id -un)"
+          runtime="/run/user/$(id -u)"
+          for _ in {1..20}; do
+            [[ -S "$runtime/bus" ]] && break
+            sleep 1
+          done
+          test -S "$runtime/bus"
+          echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus" >> "$GITHUB_ENV"
+      - name: Build pinned isolation image
+        run: |
+          context="$(mktemp -d)"
+          cp packaging/agent-isolation/Containerfile "$context/Containerfile"
+          cp constraints.txt "$context/constraints.txt"
+          printf '{}\n' > "$RUNNER_TEMP/pilot-auth.json"
+          podman --remote=false build --authfile "$RUNNER_TEMP/pilot-auth.json" \
+            --pull=always --format=oci --iidfile "$RUNNER_TEMP/pilot-image-id" \
+            --file "$context/Containerfile" "$context"
+          rm -rf "$context"
+      - name: Prepare exact approved task without invoking a model
+        env:
+          TASK: ${{ inputs.task }}
+          BASE: ${{ inputs.base }}
+          DIGEST: ${{ inputs.task_digest }}
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'Tenet controlled pilot'
+          git config user.email 'tenet-pilot@users.noreply.github.com'
+          args=()
+          if [[ "$TASK" == pilot-atlas-doc ]]; then
+            .venv/bin/python -m tools.repo_health --output-dir "$RUNNER_TEMP/pilot-health"
+            args+=(--report "$RUNNER_TEMP/pilot-health/report.json")
+          fi
+          # Temporary read-only fetch authorization; never persisted in Git config.
+          auth="$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            .venv/bin/python -m tools.agent_task prepare --task "docs/agent-pilot/$TASK.json" \
+              --run-dir "$RUNNER_TEMP/tenet-pilot-run" "${args[@]}"
+          .venv/bin/python - <<'PY'
+          import json, os
+          from pathlib import Path
+          state = json.loads((Path(os.environ['RUNNER_TEMP']) / 'tenet-pilot-run/state.json').read_text())
+          assert state['base'] == os.environ['BASE'] and state['task_digest'] == os.environ['DIGEST'], 'Prepared base/task changed'
+          PY
+      - name: Execute bounded OpenAI implementation and independent fixed gates
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BASE: ${{ inputs.base }}
+          DIGEST: ${{ inputs.task_digest }}
+          MODEL: ${{ inputs.model }}
+          INPUT_PRICE: ${{ inputs.input_price }}
+          OUTPUT_PRICE: ${{ inputs.output_price }}
+          COST: ${{ inputs.cost_micros }}
+        run: |
+          .venv/bin/python - <<'PY'
+          import json, os
+          from pathlib import Path
+          state = json.loads((Path(os.environ['RUNNER_TEMP']) / 'tenet-pilot-run/state.json').read_text())
+          assert state['base'] == os.environ['BASE'] and state['task_digest'] == os.environ['DIGEST']
+          PY
+          image="$(cat "$RUNNER_TEMP/pilot-image-id")"
+          [[ "$image" == sha256:* ]] || image="sha256:$image"
+          systemd-run --user --scope -p Delegate=yes \
+            "$GITHUB_WORKSPACE/.venv/bin/python" -m tools.agent_task execute \
+            --run-dir "$RUNNER_TEMP/tenet-pilot-run" --provider openai --model "$MODEL" --image "$image" \
+            --input-price "$INPUT_PRICE" --output-price "$OUTPUT_PRICE" --cost-micros "$COST" \
+            --approve --approve-cost --confirm-provider-budget
+      - name: Generate provider-independent report and exact verified review packet
+        if: always()
+        run: |
+          run="$RUNNER_TEMP/tenet-pilot-run"
+          if [[ ! -f "$run/state.json" ]]; then exit 0; fi
+          .venv/bin/python -m tools.agent_task_report --run-dir "$run" --output-dir "$RUNNER_TEMP/pilot-report"
+          if .venv/bin/python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["status"] != "review_ready")' "$run/state.json"; then
+            .venv/bin/python -m tools.agent_review prepare --run-dir "$run"
+          fi
+      - name: Retain verified packet for separately approved Copilot or external review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-packet
+          path: ${{ runner.temp }}/tenet-pilot-run/independent-review/workspace/packet.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Retain pilot evidence (never a publishable trusted local run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-pilot-evidence
+          path: |
+            ${{ runner.temp }}/pilot-report/report.json
+            ${{ runner.temp }}/pilot-report/report.md
+            ${{ runner.temp }}/tenet-pilot-run/task.json
+            ${{ runner.temp }}/tenet-pilot-run/review.patch
+            ${{ runner.temp }}/tenet-pilot-run/sandbox-preflight*.log
+            ${{ runner.temp }}/pilot-image-id
+          if-no-files-found: warn
+          retention-days: 7

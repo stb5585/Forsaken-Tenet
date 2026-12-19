@@ -6,12 +6,12 @@ external reviewer proof of concept. See [autonomous task execution](AUTONOMOUS_T
 [independent isolation](AGENT_EXECUTION_ISOLATION.md), and
 [independent review](INDEPENDENT_AGENT_REVIEW.md).
 
-**The live task supervisor and its publication guard are unchanged.**
-Codex remains the only built-in live pairing. Phase 14 will wire independently
-selected implementation/review providers into that state machine. A fixture
-candidate is not a verified task result; a provider-generated response must
-still be explicitly imported as external review evidence. Neither can satisfy
-the live publication gate. No model runs in CI on push or pull request.
+**The standalone experiment remains fixture or external evidence.** [Phase 14
+provider integration](AGENT_PROVIDER_INTEGRATION.md) wires built-in provider
+selection into the task and independent review supervisors, without treating
+standalone output as live attestation. A fixture candidate is not a verified
+live task result; a standalone provider-generated response must be explicitly
+imported as external evidence. No model runs in CI on push or pull request.
 
 ## Model transports
 
@@ -42,7 +42,7 @@ the live publication gate. No model runs in CI on push or pull request.
   The CLI is a trusted credential-bearing transport, not the candidate
   execution sandbox. The CLI's soft credit cap is not a hard spending or
   token ceiling; recorded token counts and monetary charges remain unknown
-  rather than zero. Only one explicitly approved external review turn is
+  rather than zero. Only one explicitly approved independent review turn is
   enabled for Copilot until provider-metered implementation control is
   established. No unrestricted CLI agent or shell mode is authorized.
 - Scripted fixture: finite deterministic JSON responses; no network or
@@ -93,8 +93,7 @@ provider calls are subprocess-bounded; qualification preparation and start are
 clamped to the remaining session time. As with the isolation contract, host
 Git/snapshot and forced cleanup have separate bounded operations that can
 outlast the model deadline; no further model/verification command is started
-after exhaustion. A crash-recoverable global supervisor lease is still a
-Phase 14 prerequisite.
+after exhaustion. Phase 14 adds a durable host/account and container cleanup lease for live controlled sessions; see the integration contract.
 
 After preparation, create an external scripted fixture JSON array, for example
 (with a path and text that match an approved task):
@@ -150,7 +149,7 @@ command using shell variables set by the owner:
   --input-price "$INPUT_MICROS_PER_MILLION" \
   --output-price "$OUTPUT_MICROS_PER_MILLION" --cost-micros "$APPROVED_MICROS" \
   --output-dir ../tenet-model-evidence/api-review-01 \
-  --approve --approve-cost
+  --approve --approve-cost --confirm-provider-budget
 ```
 
 ### Copilot CLI (local or GitHub Actions)
@@ -185,8 +184,7 @@ permission; it cannot create issues, PRs, approvals or merge commits. It
 builds and probes the pinned isolation environment independently, downloads
 only the approved packet, and retains external response/diagnostics for seven
 days. Artifact access follows repository policy; do not use it to disclose
-sensitive packet material. Automated generation/transfer of an attested
-review packet and full pilot selection remain Phase 14 work. The manual
+sensitive packet material. Phase 14 supplies a manual trusted pilot workflow that generates the review packet from a mechanically verified candidate. The hosted response remains external, not a local live attestation. The manual
 dispatch pathway has not been invoked; use only after approving credit
 consumption and confirming that your subscription or organization policy
 supports the chosen authentication method.

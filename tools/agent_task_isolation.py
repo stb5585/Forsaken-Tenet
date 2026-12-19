@@ -256,11 +256,19 @@ def _failure(log: Path, reason: str) -> dict:
 class PodmanIsolation:
     """Independent rootless container execution, deliberately not a live model pairing."""
 
-    def __init__(self, image: str, *, executable: str | None = None, deadline: float | None = None):
+    def __init__(
+        self,
+        image: str,
+        *,
+        executable: str | None = None,
+        deadline: float | None = None,
+        lease: Path | None = None,
+    ):
         if not IMAGE_ID.fullmatch(image):
             raise ValueError("An immutable local sha256 image ID is required")
         self.image = image
         self.deadline = deadline
+        self.lease = lease
         self.executable = executable or shutil.which("podman")
         self.identity = BackendIdentity("rootless-podman", image)
         self._checkouts: dict[Path, tuple[Path, tuple[str, dict[str, str]]]] = {}
@@ -338,6 +346,15 @@ class PodmanIsolation:
         stages = {}
         phase = "create"
         result = None
+        # The host lock serializes the run, but does not survive a killed
+        # supervisor. Persist container identity before creating anything.
+        if self.lease is not None:
+            with os.fdopen(
+                os.open(self.lease, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
+            ) as stream:
+                json.dump({"version": 1, "container": name, "image": self.image}, stream)
+                stream.flush()
+                os.fsync(stream.fileno())
         try:
             log.write_text("")
             deadline = started + PREPARATION_TIMEOUT
@@ -422,6 +439,8 @@ class PodmanIsolation:
                 else:
                     raise
             else:
+                if self.lease is not None:
+                    self.lease.unlink()
                 stages["cleanup"] = {
                     "status": "passed",
                     "seconds": round(time.monotonic() - cleanup_started, 2),
@@ -440,7 +459,7 @@ class PodmanIsolation:
         """Validate actual enforced isolation before any candidate execution."""
 
         self._qualified = False
-        if self._poisoned:
+        if self._poisoned or (self.lease is not None and self.lease.exists()):
             return _failure(log, "Previous container cleanup was not confirmed")
         try:
             self._inspect()
@@ -483,7 +502,11 @@ class PodmanIsolation:
     def run(self, workspace, python, command, log, seconds, scratch, on_spawn):
         """Execute a fixed verification command, never host code or a model."""
 
-        if not self._qualified or self._poisoned:
+        if (
+            not self._qualified
+            or self._poisoned
+            or (self.lease is not None and self.lease.exists())
+        ):
             return _failure(log, "Independent isolation preflight has not passed")
         try:
             checkout = self._checkout(workspace, scratch)
@@ -491,6 +514,29 @@ class PodmanIsolation:
             return self._invoke(checkout, _evidence_dir(workspace), args, log, seconds, on_spawn)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             return _failure(log, f"Isolation execution blocked: {exc}")
+
+    def recover(self):
+        """Remove only the exact persisted interrupted container; never start it."""
+        if self.lease is None or self.lease.is_symlink() or not self.lease.is_file():
+            raise ValueError("No regular isolation cleanup lease found")
+        if self.lease.stat().st_size > 4096:
+            raise ValueError("Invalid cleanup lease size")
+        marker = json.loads(self.lease.read_text())
+        if (
+            set(marker) != {"version", "container", "image"}
+            or marker["version"] != 1
+            or marker["image"] != self.image
+            or not isinstance(marker["container"], str)
+            or not re.fullmatch(r"tenet-isolation-[a-f0-9]{32}", marker["container"])
+        ):
+            raise ValueError("Invalid cleanup lease; inspect manually")
+        self._inspect()
+        name = marker["container"]
+        removed = self._engine("rm", "--force", "--ignore", "--time=0", name)
+        exists = self._engine("container", "exists", name)
+        if removed.returncode != 0 or exists.returncode != 1:
+            raise ValueError("Recovery could not confirm cleanup; lease retained")
+        self.lease.unlink()
 
 
 def _retain_artifacts(workspace: Path, output: Path) -> int:

@@ -75,13 +75,13 @@ sequence is:
 | 1–10 | Context, dependency enforcement, runtime inspection, maintenance, autonomous execution, measurement, standalone gameplay verification and independent review foundations | Merged; live operational acceptance pending |
 | 11 | Separate model and isolation adapter contracts; unchanged manifests, fixed gates and human approvals; fixture substitution | Merged (PR #109) |
 | 12 | Validate independent isolation (rootless container or disposable VM); pinned environment, isolated Git/checkouts, filesystem/network/resource/process restrictions, credentials outside, write and asyncio probes | Merged (PRs #110–111); hosted and owner smoke qualification passed, including revised lifecycle |
-| 13 | Python-native model adapter and validated bounded tools (read/search/patch/diff/tests/scenarios/blocker); bounded calls, tokens, time and cost; consider packet reviewer first | Implemented in Phase 13; fixture validation and human-authorized external review; live task integration pending |
-| 14 | Independent model selection for implementation/review, exact-commit evidence, provider configurations and provider-independent metrics | Planned |
+| 13 | Python-native model adapter and validated bounded tools (read/search/patch/diff/tests/scenarios/blocker); bounded calls, tokens, time and cost; consider packet reviewer first | Merged (PR #112); fixture validation and standalone external review |
+| 14 | Independent model selection for implementation/review, exact-commit evidence, provider configurations and provider-independent metrics | Implemented; live qualification and human review pending |
 | 15 | Equivalent live pilots on the same baseline; compare success/recovery, violations, time, usage/cost, reviewer accuracy and human effort; no authority expansion without evidence | Planned |
 
 See the [Phase 11 execution plan](exec-plans/active/2026-12-19-agent-backend-decoupling.md)
 and [autonomous execution contract](AUTONOMOUS_TASK_EXECUTION.md#backend-boundaries-phase-11).
-Codex remains the only live model pairing. See [Phase 12 independent isolation](AGENT_EXECUTION_ISOLATION.md) for rootless Podman qualification; the qualified isolation adapter is not yet wired into an alternative live provider. See [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md) for fixture and external-review usage, including Copilot CLI in GitHub Actions.
+See [Phase 12 independent isolation](AGENT_EXECUTION_ISOLATION.md), [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md), and [Phase 14 provider integration](AGENT_PROVIDER_INTEGRATION.md). OpenAI implementation and OpenAI/Copilot independent review are wired into the existing supervisor; actual model and hosted pilot qualification remains pending. Copilot is review-only because its credit ceiling is soft.
 
 
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
