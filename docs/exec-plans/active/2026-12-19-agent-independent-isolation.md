@@ -1,6 +1,6 @@
 # Execution plan: Phase 12 independent execution isolation
 
-Status: Merged (PR #110); hosted and owner smoke qualification passed. Startup diagnostic refinement awaiting CI.
+Status: Merged (PRs #110–111); hosted and owner smoke qualification passed, including revised lifecycle.
 
 ## Goal and scope
 
@@ -23,7 +23,7 @@ See the [owner contract](../../AGENT_EXECUTION_ISOLATION.md),
 - [x] Add model-free qualification and focused regression fixtures.
 - [x] Observe actual rootless candidate/gate execution on a supported host.
 - [x] Separate bounded OCI preparation from probe/verification timing and retain stage diagnostics.
-- [ ] Requalify the staged lifecycle in hosted CI and on the intended workstation.
+- [x] Owner confirmed post-PR #111 workstation requalification passed; hosted workflow subject to normal PR CI.
 - [ ] Review evidence, host-specific requirements and risks before live integration.
 
 ## Decisions and blockers

@@ -337,3 +337,10 @@ HUD work. They are evidence tools, not hardware-dependent CI performance gates.
 
 See the [rendering evidence](../docs/history/DUNGEON_RENDERING_PERFORMANCE_2026_12_15.md)
 for the baseline commit, retained data, limits and validation commands.
+
+### Phase 13 model transports and controlled tools
+
+See [the controlled model adapter contract](../docs/AGENT_MODEL_ADAPTERS.md)
+for fixture-only implementation exercises and approval-gated external review
+using the OpenAI API or GitHub Copilot CLI. No automatic live task provider or
+publication gate is enabled.

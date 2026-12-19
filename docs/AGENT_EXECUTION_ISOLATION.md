@@ -23,7 +23,7 @@ The adapter cannot be qualified locally in that environment.
 The [dedicated CI workflow](../.github/workflows/agent-isolation.yml) provisions
 a standard disposable Ubuntu runner; it uses no model, account token or agent
 secret in candidate execution. PR #110 passed the hosted qualification.
-The owner also reported a successful smoke qualification (run-04) on Ubuntu
+The owner also reported successful smoke qualifications (run-04 and the post-PR #111 retry) on Ubuntu
 with Podman 4.9.3, after addressing session delegation and retrying a cold
 container startup timeout. These are host/image/revision-specific results;
 run preflight on the intended host for every new session. A failed or

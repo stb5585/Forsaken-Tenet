@@ -409,3 +409,33 @@ def test_qualification_rejects_dirty_owner_checkout(source, tmp_path, monkeypatc
     assert report["status"] == "infrastructure_blocked"
     assert "clean trusted checkout" in report["error"]
     assert not report["checks"]
+
+
+def test_session_deadline_clamps_preparation_and_execution(source, tmp_path, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(isolation.time, "monotonic", lambda: clock[0])
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman", deadline=125.0)
+    monkeypatch.setattr(adapter, "_inspect", lambda: None)
+    budgets = []
+
+    def process(command, cwd, env, log, seconds, **kwargs):
+        budgets.append(seconds)
+        clock[0] += 10.0
+        log.write_text("isolation probe started\nasyncio cross-thread wakeup passed")
+        return {"status": "passed", "returncode": 0, "log": str(log)}
+
+    monkeypatch.setattr(isolation, "run_process", process)
+    monkeypatch.setattr(
+        adapter,
+        "_engine",
+        lambda *args: subprocess.CompletedProcess(args, 1 if args[0] == "container" else 0),
+    )
+    result = adapter.preflight(
+        source,
+        Path("/host/python"),
+        tmp_path / "probe.log",
+        tmp_path / "sentinel",
+        tmp_path / "scratch",
+    )
+    assert budgets == [25.0, 15.0, 5.0]
+    assert result["status"] == "timeout" and not adapter._qualified

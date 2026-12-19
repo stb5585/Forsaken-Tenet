@@ -83,6 +83,8 @@ without altering the packet, then import explicitly:
   --response /path/to/reviewer-response.json --approve
 ```
 
+For a provider-assisted external response, see the [Phase 13 controlled model adapters](AGENT_MODEL_ADAPTERS.md) proof of concept. It generates a digest-bound response using a read-only independent preflight and explicit cost approval; import still requires the command above and remains external evidence.
+
 The report must include a unique assessment for every acceptance criterion
 and non-goal (IDs `acceptance-1`, `non_goals-1`, etc.), rationale,
 a summary, and zero or more findings. Findings reference a supplied
