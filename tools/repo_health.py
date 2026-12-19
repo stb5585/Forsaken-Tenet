@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from tokenize import TokenError
 
-from tools import check_agent_context, check_asset_budget, check_dependencies
+from tools import check_agent_context, check_asset_budget, check_dependencies, check_doc_drift
 from tools.repo_health_checks import (
     Finding,
     documentation,
@@ -29,6 +29,8 @@ ASSET_HEADROOM_BYTES = 1024 * 1024
 TREND_METRICS = (
     "markdown_documents",
     "local_markdown_links",
+    "semantic_claims_checked",
+    "semantic_claims_passed",
     "active_plans",
     "completed_plans",
     "runtime_modules",
@@ -227,6 +229,7 @@ def audit(root: Path, as_of: date) -> tuple[dict, dict | None]:
     run("architecture", architecture)
     run("documentation", lambda: documentation(root, files))
     run("release_metadata", lambda: release_metadata(root))
+    run("semantic_documentation", lambda: check_doc_drift.collect(root))
     run("execution_plans", lambda: execution_plans(root, files, as_of, PLAN_REVIEW_DAYS))
     run("assets", lambda: _assets(root))
     run("source_review", source)
@@ -237,6 +240,8 @@ def audit(root: Path, as_of: date) -> tuple[dict, dict | None]:
         checks["source_review"] = "incomplete"
     if any(f.code == "doc.unreadable" for f in findings):
         checks["documentation"] = "incomplete"
+    if any(f.code == "doc.semantic_authority" for f in findings):
+        checks["semantic_documentation"] = "incomplete"
     # De-duplicate gate diagnostics with the same stable identity, preserving all source lines.
     records = {}
     for finding in findings:

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
+VESPERION_ART_BOUNDS = (1024, 1280)
 RUNTIME_ART_BOUNDS = {
     "item_art": (640, 512),
     "enemy_combat_sprites": (768, 900),
@@ -17,7 +18,7 @@ def runtime_art_bounds(destination: str, filename: str) -> tuple[int, int] | Non
     if "item_art" in Path(destination).parts:
         asset_group = "item_art"
     if asset_group == "enemy_combat_sprites" and filename == "vesperion.png":
-        return (1024, 1280)
+        return VESPERION_ART_BOUNDS
     return RUNTIME_ART_BOUNDS.get(asset_group)
 
 

@@ -10,6 +10,8 @@ legality, actor-relative target scopes, symmetric area resolution, and the
 two-hostile cap. Ordinary random generation remains singleton: no pair has
 qualified for rollout, and the rollout switch has no catalog entry.
 
+Qualified ordinary pair keys: none.
+
 The engine and Pygame support explicit development encounters and overrides.
 A proposal to add ordinary pairs, floor-5 content, or larger rosters must meet
 the promotion requirements in

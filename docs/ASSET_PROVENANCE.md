@@ -140,8 +140,8 @@ editing or re-exporting. Use the source archive rather than upscaling the
 runtime derivatives. Keep separately generated source art outside the runtime
 tree, and retain a recoverable version before replacing production PNGs.
 
-The packaging bounds remain 640 × 512 (item art), 768 × 900 (enemy combat)
-with Vesperion's 1024 × 1280 exception, and 512 × 840 (player dialogue).
+The current packaging bounds, including Vesperion's exception, are listed in
+the [mobile platform roadmap](MOBILE_PLATFORM_ROADMAP.md).
 Source and packaged launches now use the same derivatives; resizing is
 not lossless relative to source art. Lossless WebP, Git LFS and budget changes
 are not part of this export.

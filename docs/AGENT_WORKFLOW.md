@@ -80,6 +80,8 @@ source contract, targeted test, tool or CI rule. Promote repeatable requirements
 to mechanical checks only after observing the current baseline and writing
 actionable remediation. Periodically audit the [quality evidence](QUALITY_SCORE.md)
 and existing roadmap/deferred gates using the [repository maintenance audit](REPOSITORY_MAINTENANCE.md).
+Reconcile changed source-backed claims with their current owner documents in
+the same PR; do not rewrite historical evidence or relax a gate to achieve a pass.
 Investigate new or changed findings, remove proven stale guidance, and submit
 small fix-up PRs; advisory candidates are not authorization for cleanup. Do not
 add a second priority backlog or indiscriminate cleanup.

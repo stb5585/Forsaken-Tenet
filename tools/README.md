@@ -48,9 +48,18 @@ never regenerated automatically. See [architecture](../docs/ARCHITECTURE.md) and
 ```
 
 Read-only standard-library/Git audit: context, architecture, documentation,
-explicit release/save metadata, execution-plan aging, asset budget and source
+explicit release/save metadata, source-backed semantic claims, execution-plan aging, asset budget and source
 review observations. See [maintenance contract](../docs/REPOSITORY_MAINTENANCE.md)
 for severity policy, scheduled workflow, reports, comparison and review boundaries.
+
+Run the focused semantic contract check without game dependencies:
+
+```bash
+python -m tools.check_doc_drift
+./.venv/bin/python -m pytest tests/tools/test_doc_drift.py -q
+```
+
+It checks explicit current claims, not general prose or historical evidence.
 
 ## Autonomous Task Execution
 
