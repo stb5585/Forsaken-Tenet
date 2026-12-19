@@ -43,7 +43,10 @@ finding is evidence for human intake, not approval. The
 [automated intake snapshot](REPOSITORY_MAINTENANCE.md#automated-maintenance-intake-and-triage)
 ranks observations for review, but does not select tasks. Review the resulting patch,
 acceptance evidence and manual checks before merging. Use the [operational pilot](AGENT_OPERATIONAL_VALIDATION.md)
-to compare execution outcomes, recovery and human review effort; do not treat
+to compare execution outcomes, recovery and human review effort. Use the
+[independent agent review](INDEPENDENT_AGENT_REVIEW.md) to assess the exact
+verified candidate in a separate session, record corrections and optionally
+require a live review before draft publication; do not treat
 fixture or environment-blocked observations as live model success or failure.
 
 ## Development and feedback

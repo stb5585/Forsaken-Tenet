@@ -173,3 +173,10 @@ handoff. The development container could not initialize the Codex Linux
 sandbox. Live model execution and authenticated runner publication therefore
 remain to be confirmed on a sandbox-capable host. The preflight prevents
 proceeding in an unsupported environment.
+
+## Independent review
+
+After mechanical verification, use the [independent review contract](INDEPENDENT_AGENT_REVIEW.md)
+to prepare a commit-bound packet, obtain a separate reviewer assessment and
+retain correction proposals. For an opt-in live-review publication gate, use
+`publish --require-independent-review --approve`; human approval and CI remain required.

@@ -47,6 +47,7 @@ REQUIRED_LINKS = {
         "docs/REPOSITORY_MAINTENANCE.md",
         "docs/AUTONOMOUS_TASK_EXECUTION.md",
         "docs/AGENT_OPERATIONAL_VALIDATION.md",
+        "docs/INDEPENDENT_AGENT_REVIEW.md",
         "docs/ARCHITECTURE.md",
         "docs/AGENT_WORKFLOW.md",
         "docs/ENGINEERING_RULES.md",
@@ -95,6 +96,14 @@ REQUIRED_LINKS = {
         "tools/agent_task.py",
         "tools/agent_task_contract.py",
         "tools/agent_task_process.py",
+        "docs/INDEPENDENT_AGENT_REVIEW.md",
+    ),
+    "docs/INDEPENDENT_AGENT_REVIEW.md": (
+        "docs/AUTONOMOUS_TASK_EXECUTION.md",
+        "docs/AGENT_WORKFLOW.md",
+        "docs/AGENT_OPERATIONAL_VALIDATION.md",
+        "tools/agent_review_contract.py",
+        "tests/tools/test_agent_review.py",
     ),
     "docs/AGENT_OPERATIONAL_VALIDATION.md": (
         "docs/AUTONOMOUS_TASK_EXECUTION.md",

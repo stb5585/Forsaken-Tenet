@@ -27,6 +27,7 @@ PROTECTED_FILES = {
     "docs/GAMEPLAY_VERIFICATION.md",
     "docs/AUTONOMOUS_TASK_EXECUTION.md",
     "docs/AGENT_OPERATIONAL_VALIDATION.md",
+    "docs/INDEPENDENT_AGENT_REVIEW.md",
     "tools/README.md",
     "tests/README.md",
     "tools/check_agent_context.py",
@@ -57,6 +58,7 @@ PROTECTED_PREFIXES = (
     "src/ui_pygame/assets/",
     "tests/tools/",
     "tools/agent_task",
+    "tools/agent_review",
     "tools/check_",
     "tools/artwork/",
 )
@@ -205,8 +207,8 @@ def validate_task(task: dict) -> dict:
     return task
 
 
-def read_json(path: Path, max_bytes: int) -> dict:
-    """Read bounded JSON, rejecting duplicate fields."""
+def decode_json(raw: str | bytes):
+    """Decode JSON without silently accepting duplicate fields."""
 
     def unique(pairs):
         result = {}
@@ -216,11 +218,16 @@ def read_json(path: Path, max_bytes: int) -> dict:
             result[key] = value
         return result
 
+    return json.loads(raw, object_pairs_hook=unique)
+
+
+def read_json(path: Path, max_bytes: int) -> dict:
+    """Read bounded JSON, rejecting duplicate fields."""
     with path.open("rb") as stream:
         raw = stream.read(max_bytes + 1)
     if len(raw) > max_bytes:
         raise ValueError(f"JSON exceeds {max_bytes} bytes: {path.name}")
-    return json.loads(raw, object_pairs_hook=unique)
+    return decode_json(raw)
 
 
 def task_digest(task: dict) -> str:
