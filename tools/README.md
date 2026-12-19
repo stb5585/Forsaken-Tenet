@@ -344,3 +344,10 @@ See [the controlled model adapter contract](../docs/AGENT_MODEL_ADAPTERS.md)
 for fixture-only implementation exercises and approval-gated external review
 using the OpenAI API or GitHub Copilot CLI. No automatic live task provider or
 publication gate is enabled.
+
+### Integrated provider supervision
+
+See [Phase 14 provider integration](../docs/AGENT_PROVIDER_INTEGRATION.md) for
+`agent_task execute --provider openai`, independent `agent_review execute
+--provider copilot`, cumulative budgets, recovery and the manual hosted pilot.
+The standalone fixture and external-review commands remain separate evidence.

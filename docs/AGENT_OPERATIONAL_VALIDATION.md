@@ -28,7 +28,7 @@ something to fix. Keep any experimental patches in their own local worktrees.
 Phase 11 separates adapter contracts; Phase 12 adds [independent isolation qualification](AGENT_EXECUTION_ISOLATION.md) without enabling alternative live execution. Qualification reports infrastructure evidence only, not agent performance.
 Resume the pilot only once an approved pairing passes isolation preflight; see
 [the continuation roadmap](DEVELOPMENT_ROADMAP.md#agentic-development-continuation).
-Existing commands below remain the Codex live path, not evidence of acceptance.
+Existing commands below remain the Codex live path, not evidence of acceptance. Phase 14 adds [provider-independent implementation and review](AGENT_PROVIDER_INTEGRATION.md), including manual GitHub pilot/packet handoff and cumulative reservation/tool metrics.
 
 Use the repository's pinned virtual environment and authenticated Codex CLI
 on a sandbox-capable Linux machine. The [execution contract](AUTONOMOUS_TASK_EXECUTION.md)
@@ -127,12 +127,10 @@ it does not export prompts, raw logs, credentials, local paths or screenshots.
 | Human effort | Decision counts and observed review/correction seconds, with sample sizes and missing data |
 
 A terminal run is blocked, review-ready or published; paused/in-progress
-runs do not enter success-rate denominators until terminal. Preflight blocks
-before any attempt are reported separately. The first attempt is a supervisor
+runs do not enter success-rate denominators until terminal. Infrastructure-blocked runs (including failed provider transport or container lifecycle and preflight) are reported separately, not counted as model-success/failure observations. The first attempt is a supervisor
 agent invocation, not proof that a model call occurred. An incomplete or
 unavailable token observation is unknown, not zero; totals cover only the
-attempts reporting all three token fields. No dollar cost, CPU utilization
-or memory consumption is inferred. A zero denominator means N/A, not 0%.
+attempts reporting all three token fields. Phase 14 reports conservative approved API cost reservations, requested turns, tool calls/rejections, observed partial token use and usage completeness independently of legacy CLI tokens. It does not infer billed cost, CPU utilization or memory consumption. A zero denominator means N/A, not 0%.
 A hard interruption may leave timing or usage incomplete.
 
 Compare only identical base, runner revision, model, model and isolation backend
@@ -140,7 +138,7 @@ identities/versions (where recorded), CLI version, verification
 profile and host characteristics. The JSON contains per-case digest breakdowns
 within each cohort. Use the same physical host and explicit model for
 repeatability; the host fields alone cannot guarantee equivalent compute or
-service load. Dirty runner, unspecified model or unavailable CLI-version live
+service load. Dirty runner, unspecified model or unavailable backend/CLI-version live
 observations are isolated as exploratory; do not use them as benchmarks.
 Model or backend identity changes during a resumed run make it mixed.
 Legacy sessions without backend identities are kept separate from explicit

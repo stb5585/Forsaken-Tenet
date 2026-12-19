@@ -26,6 +26,10 @@ class ModelBlocked(ValueError):
     """A model transport, budget or response boundary was not satisfied."""
 
 
+class InfrastructureBlocked(ModelBlocked):
+    """Provider setup, transport or execution isolation could not be established."""
+
+
 @dataclass(frozen=True)
 class ModelReply:
     text: str
@@ -117,7 +121,7 @@ def _exchange(command, cwd, env, payload, seconds, *, process=run_process, secre
     outcome = process(command, cwd, env, log, seconds, stdin=payload_file)
     if outcome["status"] != "passed" or outcome.get("returncode") != 0:
         # Do not propagate arbitrary CLI/HTTP errors that might expose credentials.
-        raise ModelBlocked(f"Model transport {outcome['status']}; inspect provider setup")
+        raise InfrastructureBlocked(f"Model transport {outcome['status']}; inspect provider setup")
     if log.stat().st_size > MAX_RESPONSE_BYTES:
         raise ModelBlocked("Model transport output exceeds byte cap")
     raw = log.read_text(encoding="utf-8")
@@ -142,7 +146,7 @@ class OpenAIProvider:
         _bounded_text(prompt, MAX_PROMPT_BYTES, "Model prompt")
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
-            raise ModelBlocked("OPENAI_API_KEY is not configured")
+            raise InfrastructureBlocked("OPENAI_API_KEY is not configured")
         request = {
             "model": self.model,
             "messages": [
@@ -234,7 +238,7 @@ class CopilotCLIProvider:
             raise ModelBlocked("Pin an exact Copilot CLI version")
         installed = executable or shutil.which("copilot")
         if not installed:
-            raise ModelBlocked("Copilot CLI is not installed")
+            raise InfrastructureBlocked("Copilot CLI is not installed")
         self.executable = Path(installed).absolute()
         self.model = model_name(model)
         self.credits = credits
@@ -249,7 +253,7 @@ class CopilotCLIProvider:
         )
         token = os.environ.get(token_name)
         if not token:
-            raise ModelBlocked("Explicit Copilot or Actions token is not configured")
+            raise InfrastructureBlocked("Explicit Copilot or Actions token is not configured")
         with tempfile.TemporaryDirectory(prefix="tenet-copilot-") as temp:
             cwd = Path(temp)
             env = _provider_environment(cwd, self.executable)
@@ -265,7 +269,7 @@ class CopilotCLIProvider:
                 process=self.process,
             )
             if self.version not in re.findall(r"\d+\.\d+\.\d+(?:[-.][A-Za-z0-9.]+)?", observed):
-                raise ModelBlocked("Installed Copilot CLI version does not match pin")
+                raise InfrastructureBlocked("Installed Copilot CLI version does not match pin")
             env[token_name] = token
             # Prevent CLI @file expansion in untrusted packet text. Entire data
             # payload is JSON encoded, with literal at signs escaped.

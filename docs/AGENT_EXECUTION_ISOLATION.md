@@ -2,9 +2,7 @@
 
 This is the model-independent complement to the [autonomous execution contract](AUTONOMOUS_TASK_EXECUTION.md).
 It does not call, authenticate, or select a model. It does not run a pilot,
-commit an implementation, publish a candidate, or grant approval. The existing
-Codex model/sandbox pairing remains the only live task-supervisor wiring until
-later provider integration is approved. Isolation qualification is
+commit an implementation, publish a candidate, or grant approval. [Phase 14 provider integration](AGENT_PROVIDER_INTEGRATION.md) uses this adapter for independent implementation and review. Isolation qualification is
 infrastructure evidence, not a model success or failure.
 
 ## Engine choice and acceptance
@@ -160,11 +158,7 @@ retry/evidence state or publication gate. Do not count it as a live pilot or
 automatically merge. Review its patch and CI separately. A pinned dependency
 setup helps ordinary tests, but does not establish our isolation requirement.
 
-Copilot CLI supports automated authenticated execution, but the current
-supervisor only has a Codex live model adapter. A Copilot model adapter or
-bounded integration with controlled tools belongs in Phases 13–14, including
-credential separation, explicit authorization for usage/cost, comparable
-metrics and the same independent verification. Do not launch Copilot inside
+Copilot CLI supports automated authenticated execution. Phase 14 supports it as a restricted independent reviewer with explicit credit approval; its soft credit ceiling does not support the controlled live implementation budget. The OpenAI/Podman pairing supplies the initial controlled implementation path. See the provider integration contract for credential separation, metrics and the manual hosted packet handoff. Do not launch Copilot inside
 the candidate container or expose the engine socket. GitHub's agent firewall
 does not replace the offline candidate boundary. See
 [Copilot CLI authentication](https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli)

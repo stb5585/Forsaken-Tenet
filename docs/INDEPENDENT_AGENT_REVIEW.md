@@ -62,11 +62,9 @@ RUN=../tenet-agent-runs/clarify-doc
 The owner can select a different reviewer model using `--model`. Independence
 means a separate invocation and review context, not necessarily a different
 model family. The reviewer receives the packet, not a transcript of the
-implementation session. Live review shares the existing Codex CLI/sandbox
-prerequisites and has not yet passed operational acceptance. Phase 11 delegates
+implementation session. The Codex review option shares the existing CLI/sandbox prerequisites; operational acceptance of live provider review is pending. Phase 11 delegates
 model invocation and the read-only probe to separate
-[backend interfaces](../tools/agent_task_backends.py); the Codex pair remains
-the only supported live path. New packet digests include available implementation
+[backend interfaces](../tools/agent_task_backends.py); Phase 14 additionally supports [independently selected OpenAI and Copilot reviewers](AGENT_PROVIDER_INTEGRATION.md) with their own read-only Podman preflight, exact digest and explicit provider budget approval. New packet digests include available implementation
 backend provenance, and reviewer attempts/reports include reviewer provenance.
 Existing digest-bound packets without these fields remain valid. Injected
 fixture pairs and external responses remain ineligible for the live guard. A reviewer is
@@ -133,8 +131,7 @@ The guard rejects missing, stale, malformed, externally imported, fixture,
 or nonpassing reviews before remote operations. It does not itself grant
 publication approval, and it cannot confer merge authority. Do not use
 `execute --publish` for the review-required workflow. The guard is opt-in
-while the live sandbox pilots remain blocked. No new hosted credentials,
-workflow, or required GitHub check is needed for this phase.
+while the live sandbox pilots remain blocked. Phase 14 provides optional manual hosted evidence workflows, not a required GitHub check; no new credential is configured.
 
 ## Validation and next gate
 

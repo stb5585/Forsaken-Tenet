@@ -21,5 +21,7 @@
 
 - [Controlled model adapters](2026-12-19-agent-model-adapters.md) — Phase 13 bounded tool loop, OpenAI and Copilot transports, external review.
 
+- [Provider-independent supervisor integration](2026-12-19-agent-provider-integration.md) — Phase 14 bounded implementation, independent reviewer selection and evidence.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

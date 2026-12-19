@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 
 from tools import agent_task
@@ -21,7 +22,9 @@ from tools.agent_review_contract import (
 from tools.agent_task_backends import BackendPair
 from tools.agent_task_codex import check_fixture_pair, codex_backends
 from tools.agent_task_contract import read_json
-from tools.agent_task_metrics import utc_now
+from tools.agent_task_lease import host_lease
+from tools.agent_task_metrics import host_identity, utc_now
+from tools.agent_task_model import InfrastructureBlocked
 from tools.agent_task_process import MAX_LOG_BYTES, run_process, verification_commands
 from tools.runtime_session import write_json
 
@@ -158,6 +161,18 @@ def _packet(repo, run, task, state):
     )
     if implementation is not None:
         packet["implementation_backends"] = implementation
+    configuration = next(
+        (
+            s.get("provider_configuration")
+            for s in sessions
+            if s["number"] == attempt.get("session")
+        ),
+        None,
+    )
+    if configuration is not None:
+        packet["implementation_configuration"] = configuration
+    if "provider_metrics" in attempt:
+        packet["implementation_provider_metrics"] = attempt["provider_metrics"]
     packet["digest"] = agent_task._digest_json(packet)
     if len((json.dumps(packet, indent=2, ensure_ascii=False) + "\n").encode()) > MAX_PACKET_BYTES:
         raise ValueError("Review packet exceeds total budget; request a narrower review")
@@ -247,6 +262,10 @@ def _verified_report(directory, packet, state):
         or report["implementation_evidence_kind"] != packet["implementation_evidence_kind"]
         or report["reviewer_kind"] != state["attempts"][-1]["kind"]
         or report.get("reviewer_backends") != state["attempts"][-1].get("backends")
+        or report.get("reviewer_configuration")
+        != state["attempts"][-1].get("provider_configuration")
+        or report.get("reviewer_metrics") != state["attempts"][-1].get("provider_metrics")
+        or report.get("reviewer_execution") != state["attempts"][-1].get("execution")
         or report["verdict"] != verdict(report["response"])
         or state["report_digest"] != agent_task._digest_json(report)
     ):
@@ -309,6 +328,12 @@ def _record(directory, packet, state, attempt, response):
     }
     if "backends" in attempt:
         result["reviewer_backends"] = attempt["backends"]
+    if "provider_configuration" in attempt:
+        result["reviewer_configuration"] = attempt["provider_configuration"]
+    if "provider_metrics" in attempt:
+        result["reviewer_metrics"] = attempt["provider_metrics"]
+    if "execution" in attempt:
+        result["reviewer_execution"] = attempt["execution"]
     write_json(directory / "review.json", result)
     lines = [
         "# Independent review",
@@ -374,26 +399,67 @@ def record(repo, run, response_path):
 
 
 def execute(
-    repo, run, *, codex=None, model=None, process=run_process, backends: BackendPair | None = None
+    repo,
+    run,
+    *,
+    codex=None,
+    model=None,
+    process=run_process,
+    backends: BackendPair | None = None,
+    selection=None,
+    packet_digest=None,
 ):
     """Launch an independent bounded reviewer after a successful isolation probe."""
+    from tools.agent_task_integration import (
+        ControlledModel,
+        check_controlled_fixture,
+        configured_pair,
+        provider_metrics,
+    )
+
+    if selection is not None and (
+        backends is not None or codex is not None or process is not run_process
+    ):
+        raise ValueError("Choose trusted provider selection or fixture/legacy options, not both")
     if backends is not None and (codex is not None or process is not run_process):
         raise ValueError("Choose backend injection or legacy Codex options, not both")
     if backends is not None:
         check_fixture_pair(backends)
+        check_controlled_fixture(backends)
     live = backends is None and process is run_process
-    with agent_task._locked(run):
+    with agent_task._locked(run), host_lease(run, "review", enabled=selection is not None) as lease:
         directory, packet = _current(repo, run)
+        if selection is not None:
+            selection.validate("review")
+            if packet_digest != packet["digest"]:
+                raise ValueError("Explicit approval of the exact review packet digest is required")
         state, attempt = _start(directory, packet, "live" if live else "fixture")
         workspace = directory / "workspace"
         try:
-            pair = backends if backends is not None else codex_backends(codex, model, process)
+            pair = (
+                configured_pair(selection, "review", run)
+                if selection is not None
+                else backends if backends is not None else codex_backends(codex, model, process)
+            )
+            controlled = isinstance(pair.model, ControlledModel)
+            if controlled:
+                model = pair.model.provider.model
+                attempt["provider_configuration"] = pair.model.configuration
             attempt.update(
                 model=model,
                 cli_version=pair.cli_version if live else None,
                 backends=pair.provenance(),
+                execution={
+                    "requested_model": model,
+                    "runner_revision": agent_task.git_text(repo, "rev-parse", "HEAD"),
+                    "runner_dirty": bool(agent_task.git(repo, "status", "--porcelain")),
+                    "host": host_identity(),
+                    "cli_version": pair.cli_version if live else None,
+                },
             )
+            write_json(directory / "state.json", state)
             if pair.unavailable_reason:
+                attempt["failure_kind"] = "infrastructure_blocked"
                 raise ValueError(pair.unavailable_message or "Backend unavailable")
             number = attempt["number"]
             attempt["preflight"] = pair.isolation.preflight(
@@ -408,12 +474,21 @@ def execute(
                 attempt["preflight"]["status"] != "passed"
                 or attempt["preflight"].get("returncode") != 0
             ):
+                attempt["failure_kind"] = "infrastructure_blocked"
                 raise ValueError("Read-only sandbox preflight failed; no reviewer started")
+            write_json(directory / "state.json", state)
             _current(repo, run)
             log = directory / f"reviewer-{number}.log"
+            if lease is not None:
+                pair.model.provider.process = partial(run_process, on_spawn=lease.on_spawn)
             attempt["process"] = pair.model.review(
                 workspace, workspace / "prompt.txt", log, REVIEW_SECONDS
             )
+            if controlled and pair.model.report is not None:
+                attempt["provider_metrics"] = provider_metrics(pair.model.report)
+            if attempt["process"].get("failure_kind"):
+                attempt["failure_kind"] = attempt["process"]["failure_kind"]
+            write_json(directory / "state.json", state)
             if (
                 attempt["process"]["status"] != "passed"
                 or attempt["process"].get("returncode") != 0
@@ -422,11 +497,15 @@ def execute(
             _current(repo, run)
             return _record(directory, packet, state, attempt, pair.model.review_response(log))
         except (ValueError, OSError, subprocess.SubprocessError, agent_task.TaskBlocked) as exc:
+            if isinstance(exc, (InfrastructureBlocked, OSError, subprocess.SubprocessError)):
+                attempt["failure_kind"] = "infrastructure_blocked"
             _failed(directory, state, attempt, exc)
             raise
 
 
 def main(argv=None):
+    from tools.agent_task_integration import add_selection_arguments, selection_from_args
+
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     for action in ("prepare", "execute", "record", "status"):
@@ -436,6 +515,7 @@ def main(argv=None):
             command.add_argument("--approve", action="store_true", required=True)
         if action == "execute":
             command.add_argument("--model")
+            add_selection_arguments(command, review=True)
         if action == "record":
             command.add_argument("--response", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -449,7 +529,13 @@ def main(argv=None):
                 "directory": str(run / DIRECTORY),
             }
         elif args.action == "execute":
-            result = execute(ROOT, run, model=args.model)
+            result = execute(
+                ROOT,
+                run,
+                model=args.model,
+                selection=selection_from_args(args, "review"),
+                packet_digest=args.packet_digest,
+            )
         elif args.action == "record":
             result = record(ROOT, run, args.response)
         else:

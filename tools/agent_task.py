@@ -25,6 +25,7 @@ from tools.agent_task_contract import (
     task_digest,
     validate_task,
 )
+from tools.agent_task_lease import host_lease
 from tools.agent_task_metrics import (
     METRICS_VERSION,
     host_identity,
@@ -175,7 +176,7 @@ def _locked(run: Path):
         yield
 
 
-def _load(repo: Path, run: Path):
+def _load(repo: Path, run: Path, *, allow_pending_cleanup=False):
     task = validate_task(read_json(run / "task.json", MAX_TASK_BYTES))
     state = read_json(run / "state.json", 2 * 1024 * 1024)
     if (
@@ -199,6 +200,12 @@ def _load(repo: Path, run: Path):
             raise TaskBlocked(
                 f"A previous child process may still be active (PID {pid}); do not resume yet."
             )
+    lease = run / "isolation-lease.json"
+    if (lease.exists() or lease.is_symlink()) and not allow_pending_cleanup:
+        raise TaskBlocked(
+            "Previous isolation cleanup is unconfirmed; recover the recorded lease first.",
+            "infrastructure_blocked",
+        )
     return task, state
 
 
@@ -306,9 +313,13 @@ def _tail(path: str) -> str:
 
 def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
     """Copy only approved edits to a fresh base checkout; verify the exact candidate."""
+    from tools.agent_task_isolation import PodmanIsolation
+
     work = run / "worktree"
     fresh = run / f"verify-{attempt['number']}"
     git(repo, "worktree", "add", "--detach", str(fresh), state["base"], timeout=300)
+    independent = isinstance(isolation, PodmanIsolation)
+    previous_deadline = isolation.deadline if independent else None
     try:
         for name in fingerprints:
             destination = fresh / name
@@ -319,6 +330,10 @@ def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
         if _snapshot(fresh, task, state["base"], None) != fingerprints:
             raise TaskBlocked("Candidate copy differs from the approved snapshot.")
         deadline = time.monotonic() + task["limits"]["verification_seconds"]
+        if independent:
+            isolation.deadline = (
+                min(deadline, previous_deadline) if previous_deadline is not None else deadline
+            )
         for name, command in verification_commands(task, _python(repo), fresh):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -345,6 +360,8 @@ def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
             raise TaskBlocked("Verification changed candidate files; evidence no longer matches.")
         return True
     finally:
+        if independent:
+            isolation.deadline = previous_deadline
         # Preserve observations even for a failing gate; never copy isolated saves or arbitrary logs.
         source = fresh / "tmp/agent-task/evidence"
         if (
@@ -452,10 +469,11 @@ def execute(
     model=None,
     process=run_process,
     backends: BackendPair | None = None,
+    selection=None,
 ) -> dict:
     """Run bounded attempts, giving genuine failed verification back to the next agent turn."""
     repo, run = repo.resolve(), run.resolve()
-    with _locked(run):
+    with _locked(run), host_lease(run, "implementation", enabled=selection is not None) as lease:
         task, state = _load(repo, run)
         if state["status"] not in ("prepared", "paused", "running", "verifying"):
             raise TaskBlocked(f"Cannot execute a run in state {state['status']!r}")
@@ -476,13 +494,50 @@ def execute(
             measurement["reason"] = "attempt_budget"
             _save(run, state)
             return state
+        from tools.agent_task_integration import (
+            ControlledModel,
+            check_controlled_fixture,
+            configured_pair,
+        )
+
+        if selection is not None and (
+            backends is not None or codex is not None or process is not run_process
+        ):
+            raise ValueError(
+                "Choose trusted provider selection or fixture/legacy options, not both"
+            )
         if backends is not None and (codex is not None or process is not run_process):
             raise ValueError("Choose backend injection or legacy Codex options, not both")
         if backends is not None:
             check_fixture_pair(backends)
-        # Only the built-in paired adapter may produce live evidence in Phase 11.
+            check_controlled_fixture(backends)
+        # Only built-in trusted pairings may produce live evidence.
         live = backends is None and process is run_process
-        pair = backends if backends is not None else codex_backends(codex, model, process)
+        pair = (
+            configured_pair(selection, "implementation", run)
+            if selection is not None
+            else backends if backends is not None else codex_backends(codex, model, process)
+        )
+        controlled = isinstance(pair.model, ControlledModel)
+        if state.get("provider_policy") and not controlled:
+            raise TaskBlocked(
+                "A controlled run cannot switch to another provider; prepare a new task."
+            )
+        if controlled:
+            if state["status"] in ("running", "verifying"):
+                raise TaskBlocked(
+                    "Interrupted controlled run: inspect reserved budget and evidence; prepare a new task.",
+                    "infrastructure_blocked",
+                )
+            if any(
+                s["evidence_kind"] != ("live" if live else "fixture")
+                for s in measurement["sessions"]
+            ):
+                raise TaskBlocked(
+                    "Do not mix live and fixture controlled sessions; prepare a new task."
+                )
+            pair.model.bind(task, state, run, _save)
+            model = pair.model.provider.model
         workspace = run / "worktree"
         # Capture runner revision separately from candidate base. A dirty runner
         # or different model/host is not automatically comparable with another run.
@@ -502,12 +557,16 @@ def execute(
             "reason": "running",
         }
         measurement["sessions"].append(session)
+        if controlled:
+            session["provider_configuration"] = pair.model.configuration
         measurement["reason"] = "running"
         _save(run, state)
 
         def on_spawn(pid):
             state["active_pid"] = pid
             _save(run, state)
+            if lease is not None:
+                lease.on_spawn(pid)
 
         attempt = None
         try:
@@ -559,9 +618,16 @@ def execute(
                 _save(run, state)
                 fingerprints = _snapshot(workspace, task, state["base"], state["branch"])
                 if agent["status"] != "passed" or agent.get("returncode") != 0:
-                    attempt["outcome"] = measurement["reason"] = "agent_" + agent["status"]
+                    failure = agent.get("failure_kind")
+                    attempt["outcome"] = measurement["reason"] = (
+                        failure or "agent_" + agent["status"]
+                    )
                     state.update(
-                        status="paused",
+                        status=(
+                            "blocked"
+                            if failure in ("infrastructure_blocked", "scope_violation")
+                            else "paused"
+                        ),
                         feedback=f"Agent stopped ({agent['status']}); inspect its log before resuming.\n{_tail(agent['log'])}",
                     )
                     _save(run, state)
@@ -579,8 +645,16 @@ def execute(
                 if not _verify(
                     repo, run, task, state, attempt, fingerprints, pair.isolation, on_spawn
                 ):
-                    attempt["outcome"] = "verification_failed"
                     failed = attempt["checks"][-1]
+                    if controlled and (
+                        failed.get("phase") in ("create", "initialize", "cleanup")
+                        or (failed.get("returncode") is None and failed.get("status") != "timeout")
+                    ):
+                        raise TaskBlocked(
+                            "Independent verification infrastructure failed; inspect isolation diagnostics.",
+                            "infrastructure_blocked",
+                        )
+                    attempt["outcome"] = "verification_failed"
                     state["feedback"] = (
                         f"Independent {failed['name']} failed ({failed['status']}).\n{_tail(failed.get('log', ''))}"
                     )
@@ -644,6 +718,10 @@ def publish(repo: Path, run: Path, *, require_independent_review: bool = False) 
             return state
         if state["status"] != "review_ready":
             raise TaskBlocked("Only a review-ready verified run can be published.")
+        if state.get("provider_policy") and any(
+            s["evidence_kind"] != "live" for s in state["measurement"]["sessions"]
+        ):
+            raise TaskBlocked("Controlled fixture candidates cannot be published.")
         workspace = run / "worktree"
         commit, branch = state["commit"], state["branch"]
         if (
@@ -757,6 +835,9 @@ def publish(repo: Path, run: Path, *, require_independent_review: bool = False) 
 
 def main(argv=None) -> int:
     """Expose explicit intake, execution/resume, status, and opt-in publication."""
+    from tools.agent_task_integration import add_selection_arguments, selection_from_args
+    from tools.agent_task_isolation import PodmanIsolation
+
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     validate = sub.add_parser("validate")
@@ -765,6 +846,10 @@ def main(argv=None) -> int:
     init.add_argument("--task", type=Path, required=True)
     init.add_argument("--run-dir", type=Path, required=True)
     init.add_argument("--report", type=Path)
+    recover = sub.add_parser("recover-isolation")
+    recover.add_argument("--run-dir", type=Path, required=True)
+    recover.add_argument("--image", required=True)
+    recover.add_argument("--approve", action="store_true", required=True)
     for action in ("execute", "status", "publish"):
         command = sub.add_parser(action)
         command.add_argument("--run-dir", type=Path, required=True)
@@ -776,6 +861,7 @@ def main(argv=None) -> int:
                 help="Authorize bounded model use for this prepared task",
             )
             command.add_argument("--model")
+            add_selection_arguments(command)
             command.add_argument(
                 "--publish", action="store_true", help="Authorize draft PR only after verification"
             )
@@ -798,11 +884,27 @@ def main(argv=None) -> int:
         if args.action == "prepare":
             state = prepare(ROOT, args.task, run, args.report)
         elif args.action == "execute":
-            state = execute(ROOT, run, model=args.model)
+            selection = selection_from_args(args, "implementation")
+            state = execute(ROOT, run, model=args.model, selection=selection)
             if args.publish and state["status"] == "review_ready":
                 state = publish(ROOT, run)
         elif args.action == "publish":
             state = publish(ROOT, run, require_independent_review=args.require_independent_review)
+        elif args.action == "recover-isolation":
+            with _locked(run), host_lease(run, "recovery", recover=True):
+                _, state = _load(ROOT, run, allow_pending_cleanup=True)
+                if (run / "isolation-lease.json").exists():
+                    PodmanIsolation(args.image, lease=run / "isolation-lease.json").recover()
+                # Recovery is cleanup, not new verification or execution authorization.
+                if state["status"] not in ("review_ready", "published"):
+                    state.update(
+                        status="blocked",
+                        feedback="Recovered interrupted isolation; prepare a new approved run.",
+                    )
+                    state["measurement"]["reason"] = "infrastructure_blocked"
+                _save(run, state)
+            print("Isolation cleanup confirmed; no model invoked.")
+            return 0
         else:
             state = read_json(run / "state.json", 2 * 1024 * 1024)
         print(f"Agent task: {state['status']} — {run / 'state.json'}")
@@ -815,4 +917,7 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    # Controlled adapters import the supervisor; retain one exception/type
+    # identity when invoked as a module instead of as a library.
+    sys.modules["tools.agent_task"] = sys.modules[__name__]
     raise SystemExit(main())

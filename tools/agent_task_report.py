@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -10,6 +11,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from tools.agent_review_contract import validate_response, verdict
 from tools.agent_task_contract import MAX_TASK_BYTES, read_json, task_digest, validate_task
 from tools.agent_task_metrics import METRICS_VERSION, TOKEN_FIELDS, duration
 
@@ -94,6 +96,106 @@ def _usage(value):
     return None
 
 
+def _digest(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def _provider(value, path=None):
+    if value is None:
+        return None
+    fields = (
+        "model_calls",
+        "tool_calls",
+        "rejected_tool_calls",
+        "reserved_input_tokens",
+        "reserved_output_tokens",
+    )
+    optional = (
+        "reserved_cost_micros",
+        "observed_input_tokens",
+        "observed_output_tokens",
+        "soft_ai_credits",
+    )
+    if (
+        not isinstance(value, dict)
+        or set(value) != set((*fields, *optional, "usage_complete", "session_digest"))
+        or any(type(value[k]) is not int or value[k] < 0 for k in fields)
+        or any(
+            value[k] is not None and (type(value[k]) is not int or value[k] < 0) for k in optional
+        )
+        or value["rejected_tool_calls"] > value["tool_calls"]
+        or type(value["usage_complete"]) is not bool
+        or not re.fullmatch(r"[a-f0-9]{64}", value["session_digest"])
+    ):
+        raise ValueError("Invalid provider metrics")
+    if path is not None:
+        from tools.agent_task_integration import provider_metrics
+
+        if path.is_symlink() or provider_metrics(read_json(path, 8 * 1024 * 1024)) != value:
+            raise ValueError("Retained provider session differs from recorded metrics")
+    return value
+
+
+def _independent_review(run, state):
+    directory = run / "independent-review"
+    if not (directory / "state.json").is_file():
+        return None
+    record = read_json(directory / "state.json", 128 * 1024)
+    packet = read_json(directory / "workspace/packet.json", 2 * 1024 * 1024)
+    digest = packet["digest"]
+    if (
+        state["status"] not in READY
+        or packet["commit"] != state["commit"]
+        or packet["base"] != state["base"]
+        or packet["task_digest"] != state["task_digest"]
+        or record["packet_digest"] != digest
+        or _digest({k: v for k, v in packet.items() if k != "digest"}) != digest
+    ):
+        raise ValueError("Independent review evidence does not match verified commit")
+    attempts = [
+        {
+            "kind": a["kind"],
+            "status": a["status"],
+            "failure_kind": a.get("failure_kind"),
+            "backends": a.get("backends"),
+            "configuration": a.get("provider_configuration"),
+            "execution": a.get("execution"),
+            "provider_metrics": _provider(
+                a.get("provider_metrics"),
+                directory / f"reviewer-{index}-evidence/model-session.json",
+            ),
+            "seconds": duration((a.get("process") or {}).get("seconds")),
+        }
+        for index, a in enumerate(record["attempts"], 1)
+    ]
+    result = {
+        "status": record["status"],
+        "packet_digest": digest,
+        "attempts": attempts,
+        "verdict": None,
+    }
+    if record["status"] == "recorded":
+        report = read_json(directory / "review.json", 2 * 1024 * 1024)
+        validate_response(report["response"], packet)
+        if (
+            not attempts
+            or report["reviewer_kind"] != attempts[-1]["kind"]
+            or report["commit"] != state["commit"]
+            or report["packet_digest"] != digest
+            or report["verdict"] != verdict(report["response"])
+            or report.get("reviewer_backends") != attempts[-1]["backends"]
+            or report.get("reviewer_configuration") != attempts[-1]["configuration"]
+            or report.get("reviewer_metrics") != attempts[-1]["provider_metrics"]
+            or report.get("reviewer_execution") != attempts[-1]["execution"]
+            or _digest(report) != record["report_digest"]
+        ):
+            raise ValueError("Independent reviewer report is inconsistent")
+        result.update(verdict=report["verdict"], reviewer_kind=report["reviewer_kind"])
+    return result
+
+
 def collect(run: Path) -> dict:
     """Bind a run's supervisor evidence to its manifest and summarize observed outcomes."""
     task = validate_task(read_json(run / "task.json", MAX_TASK_BYTES))
@@ -141,6 +243,8 @@ def collect(run: Path) -> dict:
         }
         if "backends" in session:
             signature["backends"] = session["backends"]
+        if "provider_configuration" in session:
+            signature["provider_configuration"] = session["provider_configuration"]
         if signature not in signatures:
             signatures.append(signature)
 
@@ -158,6 +262,9 @@ def collect(run: Path) -> dict:
                 "agent_status": agent.get("status"),
                 "agent_seconds": duration(agent.get("seconds")),
                 "usage": _usage(attempt.get("usage")),
+                "provider_metrics": _provider(
+                    attempt.get("provider_metrics"), run / f"attempt-{i}/model-session.json"
+                ),
                 "checks": [
                     {
                         "name": c["name"],
@@ -183,7 +290,15 @@ def collect(run: Path) -> dict:
     else:
         cohort = dict(signatures[0])
         if cohort["evidence_kind"] == "live" and (
-            cohort["runner_dirty"] or not cohort["requested_model"] or not cohort["cli_version"]
+            cohort["runner_dirty"]
+            or not cohort["requested_model"]
+            or not (
+                cohort["cli_version"]
+                or (
+                    cohort.get("provider_configuration")
+                    and cohort.get("backends", {}).get("model", {}).get("version")
+                )
+            )
         ):
             # Exploratory observations are useful, but do not combine dirty or
             # unresolved-model runs into a seemingly comparable population.
@@ -199,6 +314,13 @@ def collect(run: Path) -> dict:
         "branch": state["branch"],
         "status": state["status"],
         "reason": measurement["reason"],
+        "infrastructure_blocked": measurement["reason"]
+        in {
+            "sandbox_preflight",
+            "codex_unavailable",
+            "backend_unavailable",
+            "infrastructure_blocked",
+        },
         "commit": state.get("commit") if successful else None,
         "cohort": {**cohort, "base": state["base"], "profile": task["verification"]["profile"]},
         "session_signatures": signatures,
@@ -228,12 +350,17 @@ def collect(run: Path) -> dict:
             ),
         },
         "review": _review(run, state),
+        "independent_review": _independent_review(run, state),
     }
 
 
 def summarize(rows: list[dict]) -> dict:
     """Compute explicit denominators, never treating no attempts as model failures."""
-    terminal = [r for r in rows if r["status"] in TERMINAL and r["attempt_count"]]
+    terminal = [
+        r
+        for r in rows
+        if r["status"] in TERMINAL and r["attempt_count"] and not r.get("infrastructure_blocked")
+    ]
     ready = [r for r in terminal if r["status"] in READY]
     retry = [r for r in terminal if r["attempt_count"] > 1]
     failed_gate = [
@@ -243,12 +370,27 @@ def summarize(rows: list[dict]) -> dict:
     token_rows = [
         r["tokens"]["reported_totals"] for r in rows if r["tokens"]["reported_totals"] is not None
     ]
+    provider_rows = [
+        a["provider_metrics"]
+        for r in rows
+        for a in r["attempts"]
+        if a.get("provider_metrics") is not None
+    ]
+    reviewer_rows = [
+        a for r in rows if r.get("independent_review") for a in r["independent_review"]["attempts"]
+    ]
+
+    def totals(key):
+        values = [p[key] for p in provider_rows if p[key] is not None]
+        return {"observed": len(values), "total": sum(values) if values else None}
+
     return {
         "runs": len(rows),
         "status_counts": dict(sorted(Counter(r["status"] for r in rows).items())),
         "reason_counts": dict(sorted(Counter(r["reason"] for r in rows).items())),
         "attempted_runs": sum(r["attempt_count"] > 0 for r in rows),
         "terminal_attempted_runs": len(terminal),
+        "infrastructure_blocked_runs": sum(bool(r.get("infrastructure_blocked")) for r in rows),
         "preflight_blocked_before_attempt": sum(
             r["reason"] == "sandbox_preflight" and not r["attempt_count"] for r in rows
         ),
@@ -275,6 +417,38 @@ def summarize(rows: list[dict]) -> dict:
                 {k: sum(t[k] for t in token_rows) for k in TOKEN_FIELDS} if token_rows else None
             ),
         },
+        "controlled_provider": {
+            "attempts_observed": len(provider_rows),
+            "usage_complete_attempts": sum(p["usage_complete"] for p in provider_rows),
+            **{
+                key: totals(key)
+                for key in (
+                    "model_calls",
+                    "tool_calls",
+                    "rejected_tool_calls",
+                    "reserved_cost_micros",
+                    "observed_input_tokens",
+                    "observed_output_tokens",
+                )
+            },
+        },
+        "independent_review": {
+            "attempts_by_kind": dict(sorted(Counter(a["kind"] for a in reviewer_rows).items())),
+            "infrastructure_blocked": sum(
+                a["failure_kind"] == "infrastructure_blocked" for a in reviewer_rows
+            ),
+            "verdicts": dict(
+                sorted(
+                    Counter(
+                        r["independent_review"]["verdict"]
+                        for r in rows
+                        if r.get("independent_review")
+                        and r["independent_review"]["verdict"] is not None
+                    ).items()
+                )
+            ),
+            "by_provider": _reviewer_cohorts(rows),
+        },
         "human_review": {
             "reviewed": len(reviews),
             "review_ready": len(ready),
@@ -284,6 +458,59 @@ def summarize(rows: list[dict]) -> dict:
             "correction_seconds": _sample(r["correction_seconds"] for r in reviews),
         },
     }
+
+
+def _reviewer_cohorts(rows):
+    """Do not pool an external or fixture assessment with a live reviewer."""
+    groups = defaultdict(list)
+    for row in rows:
+        review = row.get("independent_review")
+        if not review:
+            continue
+        for index, attempt in enumerate(review["attempts"], 1):
+            identity = {
+                key: attempt[key] for key in ("kind", "backends", "configuration", "execution")
+            }
+            execution = attempt["execution"] or {}
+            if attempt["kind"] == "live" and (
+                not execution.get("requested_model") or execution.get("runner_dirty") is not False
+            ):
+                identity["exploratory_run"] = row["branch"]
+            identity.update(base=row["base"], profile=row["profile"])
+            result = (
+                review["verdict"]
+                if index == len(review["attempts"]) and attempt["status"] == "recorded"
+                else None
+            )
+            groups[json.dumps(identity, sort_keys=True)].append((attempt, result))
+    output = []
+    for key, observations in sorted(groups.items()):
+        measured = [
+            a["provider_metrics"] for a, _ in observations if a["provider_metrics"] is not None
+        ]
+        totals = {}
+        for field in (
+            "model_calls",
+            "observed_input_tokens",
+            "observed_output_tokens",
+            "reserved_cost_micros",
+            "soft_ai_credits",
+        ):
+            values = [p[field] for p in measured if p[field] is not None]
+            totals[field] = {"observed": len(values), "total": sum(values) if values else None}
+        output.append(
+            {
+                "identity": json.loads(key),
+                "attempts": len(observations),
+                "statuses": dict(sorted(Counter(a["status"] for a, _ in observations).items())),
+                "verdicts": dict(
+                    sorted(Counter(v for _, v in observations if v is not None).items())
+                ),
+                "seconds": _sample(a["seconds"] for a, _ in observations),
+                "provider_metrics": totals,
+            }
+        )
+    return output
 
 
 def _cohort_result(group):
@@ -370,6 +597,22 @@ def _render(report):
         lines.append(
             f"- Reported token observations: {tokens['attempts_observed']}/{tokens['attempts_total']} attempts; see JSON for totals."
         )
+        controlled = metrics["controlled_provider"]
+        lines.append(
+            f"- Infrastructure-blocked runs excluded from outcome denominators: {metrics['infrastructure_blocked_runs']}."
+        )
+        if controlled["attempts_observed"]:
+            lines.append(
+                f"- Controlled requested turns: {controlled['model_calls']['total']}; tools: {controlled['tool_calls']['total']}; rejected: {controlled['rejected_tool_calls']['total']}; complete usage: {controlled['usage_complete_attempts']}/{controlled['attempts_observed']} attempts."
+            )
+            lines.append(
+                f"- Reserved cost (USD microdollars, not billing): {controlled['reserved_cost_micros']['total']}; see JSON for partial observed token totals."
+            )
+        independent = metrics["independent_review"]
+        if independent["attempts_by_kind"]:
+            lines.append(
+                f"- Independent reviewer attempts: {independent['attempts_by_kind']}; verdicts: {independent['verdicts'] or 'N/A'}; separate reviewer cohorts in JSON."
+            )
         review = metrics["human_review"]
         lines.append(
             f"- Human review: {review['reviewed']}/{review['review_ready']} verified runs; decisions: {review['decisions'] or 'N/A'}."
