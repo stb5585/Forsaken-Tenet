@@ -66,7 +66,9 @@ and 1–20 exact editable file paths (no globs). Sources are:
   `source.reference`. Supply its complete, clean report matching the current
   master revision to preparation with `--report`. The finding is included as
   evidence, not an instruction. Generate the report using the maintenance
-  tool on the clean current master revision.
+  tool on the clean current master revision. The [intake and triage tool](REPOSITORY_MAINTENANCE.md#automated-maintenance-intake-and-triage)
+  can draft a single human-confirmed documentation link/path defect; examine
+  the draft and approve separately. Other findings require manual scope.
 
 The first tier allows ordinary Python and Markdown only under source, tests,
 tools and docs. Governance, CI, dependency policy, save/data boundaries,
@@ -148,8 +150,9 @@ that handoff upfront. Publication checks the unchanged verified branch,
 origin and upstream base, pushes without force, and opens a draft against
 master. If remote master advanced, prepare another task on the new base.
 Inspect the draft and remote CI, then decide whether to accept, request
-changes or close. No auto-merge, approval bypass, automatic discovery/execution
-of findings, background scheduler, or model-based reviewer is configured.
+changes or close. No auto-merge, approval bypass, automatic task selection or execution of
+findings, background execution scheduler, or model-based reviewer is configured.
+Scheduled maintenance intake generates review evidence only.
 
 When finished, retain the artifacts as needed and remove the dedicated Git
 worktree using Git after reviewing any uncommitted changes; branch deletion is

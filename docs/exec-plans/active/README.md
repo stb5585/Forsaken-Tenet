@@ -9,5 +9,7 @@
 
 - [Semantic documentation drift protection](2026-12-19-semantic-documentation-drift.md) — deterministic current owner claims and CI enforcement.
 
+- [Automated maintenance intake and triage](2026-12-19-automated-maintenance-intake.md) — ranked review snapshots and confirmed documentation-task draft handoff.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -12,7 +12,7 @@ full test run.
 
 | Surface | Evidence / enforcement | Remaining gap or follow-up |
 | --- | --- | --- |
-| Maintenance feedback | [Repository maintenance audit](REPOSITORY_MAINTENANCE.md), weekly and per-change reports with finding and metric deltas | Advisory candidates require owner review; explicit source-backed claims are gated; unregistered prose, unused code and gameplay correctness still require review. |
+| Maintenance feedback | [Repository maintenance audit](REPOSITORY_MAINTENANCE.md), weekly and per-change reports with finding/metric deltas and ranked intake snapshots | Intake never selects work; advisory candidates require owner review; explicit source-backed claims are gated; unregistered prose, unused code and gameplay correctness still require review. |
 | Agent operational measurement | [Pilot protocol and reporting](AGENT_OPERATIONAL_VALIDATION.md), three scoped cases, evidence-kind and revision cohorts, token/elapsed-time and review observations | Initial real preflight blocked, no model attempts; performance rates unknown until live acceptance. |
 | Autonomous execution | [Task runner](AUTONOMOUS_TASK_EXECUTION.md): immutable task scope, separate verification checkout, bounded retries, review commit | Fixture-tested; actual sandbox/model acceptance still required. Human review remains authoritative. |
 | Agent context | [Agent guide](../AGENTS.md), [workflow](AGENT_WORKFLOW.md), context/contract check in [CI](../.github/workflows/main.yml) | Check covers curated entry points and foundational imports; semantic claims are separately handled by the maintenance gate. |

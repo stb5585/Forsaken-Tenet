@@ -36,6 +36,7 @@ PROTECTED_FILES = {
     "tools/fit_contact_model.py",
     "tools/repo_health.py",
     "tools/repo_health_checks.py",
+    "tools/maintenance_intake.py",
     "tools/runtime_session.py",
     "tools/runtime_session_worker.py",
     "tools/build_distribution.py",

@@ -63,6 +63,26 @@ jobs:
           fi
           python -m tools.repo_health "${args[@]}"
 
+      - name: Triage maintenance findings
+        if: always()
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/repository-health/report.json"
+          if [[ ! -f "$report" ]]; then
+            echo "::notice::No audit report available; intake cannot infer findings."
+            exit 0
+          fi
+          scope=review
+          if [[ "$GITHUB_EVENT_NAME" != pull_request && "$GITHUB_REF" == refs/heads/master ]]; then
+            scope=master
+          fi
+          args=(triage --report "$report" --scope "$scope" --output-dir "$RUNNER_TEMP/repository-health/intake")
+          previous="$RUNNER_TEMP/repository-health-previous/report.json"
+          if [[ -f "$previous" ]]; then
+            args+=(--previous "$previous")
+          fi
+          python -m tools.maintenance_intake "${args[@]}"
+
       - name: Publish audit summary
         if: always()
         shell: bash
@@ -72,6 +92,13 @@ jobs:
             cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Repository health evidence was not produced. Inspect the audit job log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          intake="$RUNNER_TEMP/repository-health/intake/triage.md"
+          if [[ -f "$intake" ]]; then
+            printf '\n---\n\n' >> "$GITHUB_STEP_SUMMARY"
+            cat "$intake" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Maintenance intake evidence unavailable. Inspect the intake step." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload audit evidence
