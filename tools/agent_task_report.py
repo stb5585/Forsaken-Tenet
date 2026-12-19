@@ -9,9 +9,10 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
-from tools.agent_review_contract import validate_response, verdict
+from tools.agent_review_contract import ASSESSMENTS, validate_response, verdict
 from tools.agent_task_contract import MAX_TASK_BYTES, read_json, task_digest, validate_task
 from tools.agent_task_metrics import METRICS_VERSION, TOKEN_FIELDS, duration
 
@@ -138,9 +139,61 @@ def _provider(value, path=None):
     return value
 
 
+def _reviewer_assessment(run, report, report_digest):
+    """Human calibration is bound to the exact immutable reviewer response, not a verdict."""
+    path = run / "reviewer-assessment.json"
+    if not path.exists():
+        return None
+    record = read_json(path, 32 * 1024)
+    fields = {
+        "version",
+        "commit",
+        "packet_digest",
+        "report_digest",
+        "criteria",
+        "findings",
+        "missed_material_findings",
+    }
+    criteria = report["response"]["criteria"]
+    findings = report["response"]["findings"]
+    missed = record.get("missed_material_findings") if isinstance(record, dict) else None
+    if (
+        not isinstance(record, dict)
+        or set(record) != fields
+        or type(record["version"]) is not int
+        or record["version"] != 1
+        or record["commit"] != report["commit"]
+        or record["packet_digest"] != report["packet_digest"]
+        or record["report_digest"] != report_digest
+        or not isinstance(record["criteria"], dict)
+        or set(record["criteria"]) != {c["id"] for c in criteria}
+        or any(v not in ASSESSMENTS for v in record["criteria"].values())
+        or not isinstance(record["findings"], list)
+        or len(record["findings"]) != len(findings)
+        or any(v not in ("confirmed", "disputed", "not_assessed") for v in record["findings"])
+        or (missed is not None and (type(missed) is not int or missed < 0))
+    ):
+        raise ValueError("reviewer-assessment.json must match the recorded review and exact commit")
+    comparable = [
+        (c["assessment"], record["criteria"][c["id"]])
+        for c in criteria
+        if record["criteria"][c["id"]] != "not_assessed"
+    ]
+    return {
+        "report_digest": report_digest,
+        "criterion_agreement": _rate(sum(a == b for a, b in comparable), len(comparable)),
+        "reviewer_abstentions": sum(a == "not_assessed" for a, _ in comparable),
+        "human_unassessed_criteria": len(criteria) - len(comparable),
+        "finding_assessments": dict(sorted(Counter(record["findings"]).items())),
+        "missed_material_findings": missed,
+    }
+
+
 def _independent_review(run, state):
     directory = run / "independent-review"
     if not (directory / "state.json").is_file():
+        if (run / "reviewer-assessment.json").exists():
+            raise ValueError("Reviewer assessment requires a recorded independent review")
         return None
     record = read_json(directory / "state.json", 128 * 1024)
     packet = read_json(directory / "workspace/packet.json", 2 * 1024 * 1024)
@@ -192,7 +245,13 @@ def _independent_review(run, state):
             or _digest(report) != record["report_digest"]
         ):
             raise ValueError("Independent reviewer report is inconsistent")
-        result.update(verdict=report["verdict"], reviewer_kind=report["reviewer_kind"])
+        result.update(
+            verdict=report["verdict"],
+            reviewer_kind=report["reviewer_kind"],
+            human_assessment=_reviewer_assessment(run, report, record["report_digest"]),
+        )
+    elif (run / "reviewer-assessment.json").exists():
+        raise ValueError("Reviewer assessment requires a recorded independent review")
     return result
 
 
@@ -476,17 +535,22 @@ def _reviewer_cohorts(rows):
                 not execution.get("requested_model") or execution.get("runner_dirty") is not False
             ):
                 identity["exploratory_run"] = row["branch"]
-            identity.update(base=row["base"], profile=row["profile"])
+            identity.update(
+                base=row["base"],
+                profile=row["profile"],
+                implementation_evidence_kind=row["cohort"]["evidence_kind"],
+            )
             result = (
                 review["verdict"]
                 if index == len(review["attempts"]) and attempt["status"] == "recorded"
                 else None
             )
-            groups[json.dumps(identity, sort_keys=True)].append((attempt, result))
+            assessment = review.get("human_assessment") if result is not None else None
+            groups[json.dumps(identity, sort_keys=True)].append((attempt, result, assessment))
     output = []
     for key, observations in sorted(groups.items()):
         measured = [
-            a["provider_metrics"] for a, _ in observations if a["provider_metrics"] is not None
+            a["provider_metrics"] for a, _, _ in observations if a["provider_metrics"] is not None
         ]
         totals = {}
         for field in (
@@ -498,15 +562,40 @@ def _reviewer_cohorts(rows):
         ):
             values = [p[field] for p in measured if p[field] is not None]
             totals[field] = {"observed": len(values), "total": sum(values) if values else None}
+        assessed = [a for _, _, a in observations if a is not None]
+        findings = Counter()
+        for a in assessed:
+            findings.update(a["finding_assessments"])
+        missed = [
+            a["missed_material_findings"]
+            for a in assessed
+            if a["missed_material_findings"] is not None
+        ]
         output.append(
             {
+                "human_calibration": {
+                    "review_reports_assessed": len(assessed),
+                    "criterion_agreement": _rate(
+                        sum(a["criterion_agreement"]["numerator"] for a in assessed),
+                        sum(a["criterion_agreement"]["denominator"] for a in assessed),
+                    ),
+                    "reviewer_abstentions": sum(a["reviewer_abstentions"] for a in assessed),
+                    "human_unassessed_criteria": sum(
+                        a["human_unassessed_criteria"] for a in assessed
+                    ),
+                    "finding_assessments": dict(sorted(findings.items())),
+                    "missed_material_findings": {
+                        "reports_observed": len(missed),
+                        "total": sum(missed) if missed else None,
+                    },
+                },
                 "identity": json.loads(key),
                 "attempts": len(observations),
-                "statuses": dict(sorted(Counter(a["status"] for a, _ in observations).items())),
+                "statuses": dict(sorted(Counter(a["status"] for a, _, _ in observations).items())),
                 "verdicts": dict(
-                    sorted(Counter(v for _, v in observations if v is not None).items())
+                    sorted(Counter(v for _, v, _ in observations if v is not None).items())
                 ),
-                "seconds": _sample(a["seconds"] for a, _ in observations),
+                "seconds": _sample(a["seconds"] for a, _, _ in observations),
                 "provider_metrics": totals,
             }
         )
@@ -529,6 +618,81 @@ def _cohort_result(group):
     return {"identity": identity, "metrics": metrics, "by_task": by_task}
 
 
+def compare_backends(rows):
+    """Pair exact cases on the same recorded environment; never impute missing trials."""
+    environments = defaultdict(lambda: defaultdict(list))
+    excluded = []
+    for row in rows:
+        identity = row["cohort"]
+        if (
+            identity["evidence_kind"] not in ("live", "fixture")
+            or identity.get("runner_dirty")
+            or identity.get("exploratory_run")
+            or not identity.get("requested_model")
+            or not identity.get("backends")
+            or (
+                identity["evidence_kind"] == "live"
+                and any(
+                    not identity["backends"].get(role, {}).get("version")
+                    for role in ("model", "isolation")
+                )
+            )
+        ):
+            excluded.append(row["branch"])
+            continue
+        shared = {
+            k: identity[k] for k in ("evidence_kind", "base", "profile", "host", "runner_revision")
+        }
+        backend = {k: v for k, v in identity.items() if k not in shared and k != "runner_dirty"}
+        environments[json.dumps(shared, sort_keys=True)][
+            json.dumps(backend, sort_keys=True)
+        ].append(row)
+
+    comparisons = []
+    unmatched = []
+    for shared, configs in sorted(environments.items()):
+        environment = json.loads(shared)
+        if len(configs) == 1:
+            unmatched.append(
+                {
+                    "environment": environment,
+                    "configuration": json.loads(next(iter(configs))),
+                    "branches": [r["branch"] for r in next(iter(configs.values()))],
+                }
+            )
+        for left, right in combinations(sorted(configs), 2):
+            by_case = defaultdict(lambda: [[], []])
+            for index, key in enumerate((left, right)):
+                for row in configs[key]:
+                    by_case[(row["task_id"], row["task_digest"])][index].append(row)
+            cases = []
+            for (task_id, digest), (a, b) in sorted(by_case.items()):
+                metrics = [summarize(group) if group else None for group in (a, b)]
+                cases.append(
+                    {
+                        "task_id": task_id,
+                        "task_digest": digest,
+                        "matched": bool(a and b),
+                        "outcome_comparable": all(
+                            m and m["terminal_attempted_runs"] for m in metrics
+                        ),
+                        "metrics": metrics,
+                    }
+                )
+            comparisons.append(
+                {
+                    "environment": environment,
+                    "configurations": [json.loads(left), json.loads(right)],
+                    "cases": cases,
+                }
+            )
+    return {
+        "excluded_branches": excluded,
+        "unpaired_configurations": unmatched,
+        "pairs": comparisons,
+    }
+
+
 def make_report(runs: list[Path]) -> dict:
     rows = sorted((collect(run) for run in runs), key=lambda r: r["branch"])
     if not rows or len({r["branch"] for r in rows}) != len(rows):
@@ -540,6 +704,7 @@ def make_report(runs: list[Path]) -> dict:
         "schema_version": 1,
         "runs": rows,
         "cohorts": [_cohort_result(group) for _, group in sorted(groups.items())],
+        "backend_comparison": compare_backends(rows),
     }
 
 
@@ -613,11 +778,65 @@ def _render(report):
             lines.append(
                 f"- Independent reviewer attempts: {independent['attempts_by_kind']}; verdicts: {independent['verdicts'] or 'N/A'}; separate reviewer cohorts in JSON."
             )
+        for reviewer in independent["by_provider"]:
+            calibration = reviewer["human_calibration"]
+            if not calibration["review_reports_assessed"]:
+                continue
+            agreement = calibration["criterion_agreement"]
+            lines.append(
+                f"- Human reviewer calibration ({reviewer['identity']['kind']}, "
+                f"{calibration['review_reports_assessed']} reports): "
+                f"{agreement['numerator']}/{agreement['denominator']} agreeing criteria; "
+                f"{calibration['reviewer_abstentions']} reviewer abstentions; "
+                f"findings: {calibration['finding_assessments'] or 'none'}; "
+                f"missed material findings: {calibration['missed_material_findings']['total']} "
+                f"(n={calibration['missed_material_findings']['reports_observed']})."
+            )
         review = metrics["human_review"]
         lines.append(
             f"- Human review: {review['reviewed']}/{review['review_ready']} verified runs; decisions: {review['decisions'] or 'N/A'}."
         )
         lines.append("")
+    comparison = report["backend_comparison"]
+    lines += [
+        "## Matched backend cases",
+        "",
+        "Only exact case digests on the same base, runner revision, recorded host, profile and evidence kind are paired. Infrastructure blocks and incomplete trials do not supply outcome denominators.",
+        "",
+    ]
+    for pair in comparison["pairs"]:
+        lines.append(
+            f"### {pair['environment']['evidence_kind']} / {pair['environment']['base'][:12]}"
+        )
+        for label, config in zip(("A", "B"), pair["configurations"]):
+            lines.append(
+                f"- {label}: {config['requested_model']} / {config['backends']['model']['name']} / {config['backends']['isolation']['name']} (full versions and settings in JSON)."
+            )
+        lines += [
+            "",
+            "| Case (digest) | A first / eventual | B first / eventual | Outcome comparable |",
+            "| --- | --- | --- | --- |",
+        ]
+        for case in pair["cases"]:
+
+            def outcomes(metrics):
+                if metrics is None:
+                    return "missing"
+                return " / ".join(
+                    f"{r['numerator']}/{r['denominator']}" if r["denominator"] else "N/A"
+                    for r in (metrics["first_attempt_success"], metrics["eventual_success"])
+                )
+
+            a, b = (outcomes(m) for m in case["metrics"])
+            lines.append(
+                f"| {case['task_id']} ({case['task_digest'][:8]}) | {a} | {b} | {'yes' if case['outcome_comparable'] else 'no'} |"
+            )
+        lines.append("")
+    if not comparison["pairs"]:
+        lines += ["No eligible pair of distinct backend configurations in selected runs.", ""]
+    lines.append(
+        f"Unpaired configurations: {len(comparison['unpaired_configurations'])}; excluded branches: {len(comparison['excluded_branches'])}. See JSON for case-level metrics and human reviewer calibration."
+    )
     return "\n".join(lines) + "\n"
 
 

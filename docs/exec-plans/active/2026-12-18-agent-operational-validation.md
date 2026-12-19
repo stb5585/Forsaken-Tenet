@@ -1,6 +1,6 @@
 # Execution plan: agent operational validation and performance measurement
 
-Status: Instrumentation and pilot preparation complete; live model trial pending.
+Status: Instrumentation and pilot preparation complete; [Phase 15 study](2026-12-19-agent-pilot-comparison.md) ready for owner-run trials. Live model evidence remains pending.
 
 ## Goal and scope
 

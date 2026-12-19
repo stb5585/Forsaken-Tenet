@@ -1,16 +1,16 @@
 {
   "version": 1,
   "id": "pilot-atlas-doc",
-  "title": "Clarify optional dungeon atlas source inputs",
-  "goal": "Investigate the repository-health path advisory for the optional organic atlas directory and clarify the distinction between tracked production art and optional source inputs in the tile-art owner document.",
+  "title": "Clarify the legacy dungeon atlas source migration boundary",
+  "goal": "Investigate the current repository-health advisory for the legacy dungeon source directory and clarify why its absence is expected in a normal checkout while local legacy copies require migration before regeneration.",
   "source": {
     "kind": "maintenance",
-    "reference": "doc.path_candidate:1b1149b200b822b4"
+    "reference": "doc.path_candidate:46566957d9d53dfb"
   },
   "acceptance": [
-    "Verify existing builder behavior and state explicitly that a normal checkout need not contain the optional atlas source directory.",
-    "Document that the existing production PNGs are preserved when atlas inputs are absent; keep the valid regeneration instructions.",
-    "Preserve the accurate literal optional path; do not hide or suppress the advisory merely to reduce the finding count."
+    "Verify the builder's legacy-source check and state explicitly that the old source directory is expected to be absent in a normal checkout, not recreated or populated.",
+    "Preserve the instructions to compare duplicates and migrate local legacy files to the current optional non-runtime source layout before regeneration; document that the builder refuses regeneration while legacy files remain.",
+    "Preserve the documented existing production-PNG behavior when optional organic atlas inputs are absent and retain the accurate literal legacy path rather than suppressing the maintenance advisory."
   ],
   "non_goals": [
     "Do not add or generate assets, change the builder, or change the maintenance scanner.",

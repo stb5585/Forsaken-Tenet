@@ -119,7 +119,9 @@ provenance, limits and the opt-in live-review publication guard.
 
 Read-only summary of explicit runner directories with measured denominators,
 separate evidence cohorts, elapsed and available token observations, and
-optional exact-commit human-review records. See the [pilot protocol](../docs/AGENT_OPERATIONAL_VALIDATION.md)
+optional exact-commit human-review records. Phase 15 adds per-case matching
+across configurations and exact-review-bound human reviewer calibration;
+missing trials and infrastructure blocks never become model failures. See the [pilot protocol](../docs/AGENT_OPERATIONAL_VALIDATION.md)
 for case manifests, reporting, and interpretation.
 
 ## Agent Runtime Sessions
