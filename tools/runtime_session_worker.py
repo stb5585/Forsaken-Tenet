@@ -96,6 +96,8 @@ def _scalar(value):
 
 def snapshot(game, runtime, frame):
     """Versioned, read-only observations from the current production screen and player."""
+    from src.ui_pygame.gui.dungeon_runtime import DungeonExplorationState
+
     current = runtime.current
     view = getattr(current, "view", current)
     result = {
@@ -126,6 +128,14 @@ def snapshot(game, runtime, frame):
     for name in ("ready", "index", "phase", "active_tab"):
         if hasattr(current, name):
             result["view"][name] = _scalar(getattr(current, name))
+    if isinstance(current, DungeonExplorationState):
+        # Loading completion precedes the navigation cooldown; modal returns
+        # also have a release guard. Observe both without dispatching input.
+        result["view"]["navigation_ready"] = (
+            current.ready
+            and current._armed
+            and not any(view._navigation_input_suppressed(key) for key in view._navigation_keys())
+        )
     tab = getattr(view, "active_tab", None)
     if tab is not None:
         result["view"]["active_tab"] = _scalar(tab.key)

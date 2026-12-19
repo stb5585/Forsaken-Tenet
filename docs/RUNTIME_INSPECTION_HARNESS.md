@@ -83,7 +83,7 @@ Choose a starting scenario, then provide a list of operations. The command
   "scenario": "dungeon",
   "steps": [
     {"op": "wait_for", "path": "view.ready", "equals": true, "frames": 180},
-    {"op": "wait", "frames": 30},
+    {"op": "wait_for", "path": "view.navigation_ready", "equals": true, "frames": 60},
     {"op": "capture", "name": "before"},
     {"op": "key", "key": "right"},
     {"op": "expect", "path": "player.facing", "equals": "south"},
@@ -119,6 +119,15 @@ objects. Common paths: `screen` (controller class), `depth`, `running`,
 `player.old_keys`, and the explicit Barghest door flags in `dungeon`. Other scene-dependent keys are visible in the captures
 and trace; absence is distinct from JSON null. Numeric array indexing, dynamic
 object lookup and expression evaluation are not supported.
+
+In `DungeonExplorationState`, `view.ready` indicates loading completion, not
+necessarily acceptance of movement commands. `view.navigation_ready` observes
+the runtime input release guard and the production dungeon navigation cooldown
+and held-key guards. Wait for this boolean before sending movement or turn keys;
+the `dungeon` and `keyed-door` scenarios do so, including after the unlock modal.
+This prevents a suppressed key from being mistaken for a locked-door collision.
+The observation does not bypass input guards, retry a key, or guarantee a legal
+move through a tile.
 
 Scripts are validated before launching, with a 64 KiB input, 200-step limit,
 1,800-frame upper budget, and 90-second default wall deadline (1–180 seconds,

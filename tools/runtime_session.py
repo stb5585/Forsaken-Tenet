@@ -66,7 +66,7 @@ SCENARIOS = {
     ],
     "dungeon": [
         {"op": "wait_for", "path": "view.ready", "equals": True, "frames": 180},
-        {"op": "wait", "frames": 30},
+        {"op": "wait_for", "path": "view.navigation_ready", "equals": True, "frames": 60},
         {"op": "capture", "name": "dungeon"},
         {"op": "key", "key": "right"},
         {"op": "expect", "path": "player.facing", "equals": "south"},
@@ -84,6 +84,7 @@ SCENARIOS = {
     ],
     "keyed-door": [
         {"op": "wait_for", "path": "view.ready", "equals": True, "frames": 180},
+        {"op": "wait_for", "path": "view.navigation_ready", "equals": True, "frames": 60},
         {"op": "expect", "path": "dungeon.barghest_door_locked", "equals": True},
         {"op": "expect", "path": "player.old_keys", "equals": 1},
         {"op": "key", "key": "up"},
@@ -103,6 +104,7 @@ SCENARIOS = {
         {"op": "expect", "path": "player.old_keys", "equals": 0},
         {"op": "expect", "path": "dungeon.barghest_door_locked", "equals": False},
         {"op": "expect", "path": "dungeon.barghest_door_open", "equals": True},
+        {"op": "wait_for", "path": "view.navigation_ready", "equals": True, "frames": 60},
         {"op": "capture", "name": "unlocked"},
         {"op": "key", "key": "up"},
         {"op": "expect", "path": "player.x", "equals": 11},
