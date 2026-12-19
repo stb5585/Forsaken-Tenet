@@ -25,7 +25,7 @@ something to fix. Keep any experimental patches in their own local worktrees.
 
 ## Execute on a supported host
 
-Phase 11 separates adapter contracts without enabling alternative live execution.
+Phase 11 separates adapter contracts; Phase 12 adds [independent isolation qualification](AGENT_EXECUTION_ISOLATION.md) without enabling alternative live execution. Qualification reports infrastructure evidence only, not agent performance.
 Resume the pilot only once an approved pairing passes isolation preflight; see
 [the continuation roadmap](DEVELOPMENT_ROADMAP.md#agentic-development-continuation).
 Existing commands below remain the Codex live path, not evidence of acceptance.

@@ -158,7 +158,7 @@ implementation pairing when present and binds it in the digest. New reviewer
 attempts record their own pairing; a fixture or external review cannot satisfy
 the live-review guard.
 
-Phase 12 must validate an independent isolation backend before any alternative
+Phase 12 adds a [model-free rootless Podman adapter and qualification](AGENT_EXECUTION_ISOLATION.md) without enabling a new live pairing. The independent isolation backend must pass real host qualification before any alternative
 live execution. Investigate rootless Docker/Podman or disposable VMs, pinned
 dependencies, independent Git metadata/checkouts, restricted filesystem
 reads/writes, network, processes and resources, separate credentials and

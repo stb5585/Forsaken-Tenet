@@ -1,0 +1,9 @@
+# Immutable upstream multi-platform base image; Python and all project/tool
+# dependencies are pinned. Build only from a context containing this file
+# and the trusted constraints.txt, never from an agent candidate checkout.
+FROM docker.io/library/python:3.12.12-bookworm@sha256:c0abd0758831ad99b7a29e0c1a875da9c4abb9a2e3f21e2eeb585dbcadfb6cd0
+COPY constraints.txt /opt/tenet-constraints.txt
+RUN python -m venv /opt/tenet-venv \
+    && /opt/tenet-venv/bin/python -m pip install --no-cache-dir --constraint /opt/tenet-constraints.txt pip \
+    && /opt/tenet-venv/bin/python -m pip install --no-cache-dir --requirement /opt/tenet-constraints.txt \
+    && /opt/tenet-venv/bin/python -m pip check
