@@ -42,3 +42,14 @@ No model provider configured or invoked in development.
   dependency architecture and diff whitespace checks passed.
 - Repository health: zero errors, three advisories. Hosted CI and live
   Podman/Copilot qualification remain outstanding; no paid requests made.
+
+PR #112 CI follow-up: the first Game CI run passed 4,353 tests but failed
+the external-review success fixture because hosted Game CI uses setup-python
+instead of a repository-local `.venv`. Reproduced with a synthetic root
+without `.venv`; the supervisor correctly blocked before preflight. The test
+now uses the existing disposable repository fixture with its own interpreter
+reference and asserts that preflight actually ran in both cases. A separate
+test verifies that the missing-environment guard still blocks. All three
+cases pass with a synthetic no-venv root, and all 177 focused regressions
+pass. Production preflight, authorization and isolation are unchanged.
+Game CI must pass on the updated commit before integration.

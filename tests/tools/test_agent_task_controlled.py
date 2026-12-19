@@ -312,7 +312,10 @@ def packet_for(task):
 
 
 @pytest.mark.parametrize("preflight_ok", [True, False])
-def test_review_preflight_digest_and_external_response(tmp_path, task, preflight_ok):
+def test_review_preflight_digest_and_external_response(
+    tmp_path, task, preflight_ok, repository, monkeypatch
+):
+    monkeypatch.setattr(controlled, "ROOT", repository)
     packet = packet_for(task)
     response = {
         "version": 1,
@@ -328,6 +331,7 @@ def test_review_preflight_digest_and_external_response(tmp_path, task, preflight
     class Isolation:
         def preflight(self, workspace, python, log, sentinel, scratch, *, read_only):
             assert read_only and (workspace / "packet.json").exists()
+            assert python == repository / ".venv/bin/python"
             return {
                 "status": "passed" if preflight_ok else "failed",
                 "returncode": 0 if preflight_ok else 1,
@@ -335,9 +339,30 @@ def test_review_preflight_digest_and_external_response(tmp_path, task, preflight
 
     s = session(tmp_path, [response], controlled.Limits(calls=1, tool_calls=0))
     report = controlled.review_packet(s, packet, isolation=Isolation(), evidence=s.evidence)
-    assert report["status"] == ("response_ready" if preflight_ok else "blocked")
+    assert report["status"] == ("response_ready" if preflight_ok else "blocked"), report
+    assert report["preflight"]["status"] == ("passed" if preflight_ok else "failed")
+    if not preflight_ok:
+        assert report["reason"] == "Read-only preflight failed; no model invoked"
     assert len(report["turns"]) == int(preflight_ok)
     assert (s.evidence / "response.json").exists() is preflight_ok
+
+
+def test_review_missing_venv_blocks_before_preflight(tmp_path, task, monkeypatch):
+    monkeypatch.setattr(controlled, "ROOT", tmp_path)
+
+    class Isolation:
+        def preflight(self, *args, **kwargs):
+            pytest.fail("Preflight must not run without the required environment")
+
+    s = session(tmp_path, [], controlled.Limits(calls=1, tool_calls=0))
+    report = controlled.review_packet(
+        s, packet_for(task), isolation=Isolation(), evidence=s.evidence
+    )
+    assert report["status"] == "blocked"
+    assert report["reason"] == "Create the repository's pinned .venv before execution."
+    assert "preflight" not in report
+    assert not report["turns"]
+    assert not (s.evidence / "response.json").exists()
 
 
 def test_packet_digest_rejected_before_provider(tmp_path, task):
