@@ -194,7 +194,11 @@ def test_preflight_requires_probe_marker_and_cleanup(
 
     def fake_run(command, cwd, env, log, seconds, **kwargs):
         calls.append(command)
-        log.write_text("asyncio cross-thread wakeup passed" if marker else "unexpected")
+        log.write_text(
+            "isolation probe started\nasyncio cross-thread wakeup passed"
+            if marker
+            else "unexpected"
+        )
         return {"status": "passed", "returncode": 0, "log": str(log)}
 
     def fake_engine(*args):
@@ -214,8 +218,111 @@ def test_preflight_requires_probe_marker_and_cleanup(
     )
     assert adapter._qualified is (cleanup_ok and marker)
     assert observation["status"] == ("passed" if cleanup_ok and marker else "failed")
-    assert calls[1][0] == "rm"
-    assert calls[2][:2] == ("container", "exists")
+    assert calls[0][3] == "create"
+    assert calls[1][3] == "init"
+    assert calls[2][2:4] == ["start", "--attach"]
+    assert calls[3][0] == "rm"
+    assert calls[4][:2] == ("container", "exists")
+    assert set(observation["stages"]) == {"create", "initialize", "execute", "cleanup"}
+    assert observation["execution_timeout"] == isolation.PROBE_TIMEOUT
+    assert observation["phase"] == ("execute" if cleanup_ok else "cleanup")
+    assert observation["stages"]["cleanup"]["status"] == ("passed" if cleanup_ok else "failed")
+
+
+@pytest.mark.parametrize("blocked_phase", ["create", "initialize", "execute", None])
+def test_isolation_lifecycle_has_separate_bounded_stages(
+    source, tmp_path, monkeypatch, blocked_phase
+):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    monkeypatch.setattr(adapter, "_inspect", lambda: None)
+    clock = [100.0]
+    monkeypatch.setattr(isolation.time, "monotonic", lambda: clock[0])
+    calls = []
+
+    def fake_run(command, cwd, env, log, seconds, **kwargs):
+        phase = (
+            "create" if "create" in command else "initialize" if "init" in command else "execute"
+        )
+        calls.append((phase, command, seconds, log.name))
+        log.write_text(
+            "isolation probe started\nasyncio cross-thread wakeup passed"
+            if phase == "execute"
+            else phase
+        )
+        status = "timeout" if phase == blocked_phase else "passed"
+        clock[0] += 75.0 if phase == "create" else 10.0
+        return {
+            "status": status,
+            "returncode": -9 if status == "timeout" else 0,
+            "seconds": 75.0 if phase == "create" else 10.0,
+            "log": str(log),
+        }
+
+    cleanup_calls = []
+
+    def engine(*args):
+        cleanup_calls.append(args)
+        return subprocess.CompletedProcess(args, 1 if args[0] == "container" else 0, "", "")
+
+    monkeypatch.setattr(isolation, "run_process", fake_run)
+    monkeypatch.setattr(adapter, "_engine", engine)
+    result = adapter.preflight(
+        source,
+        Path("/host/python"),
+        tmp_path / "preflight.log",
+        tmp_path / "sentinel",
+        tmp_path / "scratch",
+    )
+    assert result["phase"] == (blocked_phase or "execute")
+    assert result["status"] == ("timeout" if blocked_phase else "passed")
+    assert adapter._qualified is (blocked_phase is None)
+    assert result["probe_started"] is (blocked_phase not in ("create", "initialize"))
+    assert calls[0][2] == isolation.PREPARATION_TIMEOUT
+    assert calls[0][3] == "preflight.create.log"
+    assert "--timeout=60" in calls[0][1]
+    assert "--network=none" in calls[0][1]
+    if blocked_phase != "create":
+        assert calls[1][2] == isolation.PREPARATION_TIMEOUT - 75
+        assert calls[1][3] == "preflight.initialize.log"
+    if blocked_phase not in ("create", "initialize"):
+        assert calls[2][2] == isolation.PROBE_TIMEOUT
+        assert calls[2][3] == "preflight.log"
+    else:
+        assert not any(call[0] == "execute" for call in calls)
+        assert blocked_phase in (tmp_path / "preflight.log").read_text()
+    assert [args[0] for args in cleanup_calls] == ["rm", "container"]
+    assert result["stages"]["cleanup"]["status"] == "passed"
+
+
+def test_preparation_budget_exhaustion_cannot_start_candidate(source, tmp_path, monkeypatch):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    monkeypatch.setattr(adapter, "_inspect", lambda: None)
+    clock = [100.0]
+    monkeypatch.setattr(isolation.time, "monotonic", lambda: clock[0])
+
+    def fake_run(command, cwd, env, log, seconds, **kwargs):
+        assert "create" in command
+        clock[0] += isolation.PREPARATION_TIMEOUT
+        log.write_text("created after deadline")
+        return {"status": "passed", "returncode": 0, "log": str(log)}
+
+    monkeypatch.setattr(isolation, "run_process", fake_run)
+    monkeypatch.setattr(
+        adapter,
+        "_engine",
+        lambda *args: subprocess.CompletedProcess(args, 1 if args[0] == "container" else 0),
+    )
+    result = adapter.preflight(
+        source,
+        Path("/host/python"),
+        tmp_path / "preflight.log",
+        tmp_path / "sentinel",
+        tmp_path / "scratch",
+    )
+    assert result["phase"] == "create"
+    assert result["status"] == "timeout"
+    assert result["stages"]["create"]["status"] == "timeout"
+    assert "execute" not in result["stages"] and not adapter._qualified
 
 
 def test_cached_snapshot_rejects_mutated_candidate(source, tmp_path):
@@ -249,8 +356,12 @@ def test_isolation_boundary_protected(path):
         allowed_edit(path)
 
 
-@pytest.mark.parametrize("timeout_ok", [True, False])
-def test_model_free_smoke_orchestration(source, tmp_path, monkeypatch, timeout_ok):
+@pytest.mark.parametrize(
+    "timeout_ok, gate_preparation_failure", [(True, False), (False, False), (True, True)]
+)
+def test_model_free_smoke_orchestration(
+    source, tmp_path, monkeypatch, timeout_ok, gate_preparation_failure
+):
     tests = source / "tests"
     tests.mkdir()
     (tests / "test_baseline.py").write_text("def test_example(): pass\n")
@@ -270,6 +381,8 @@ def test_model_free_smoke_orchestration(source, tmp_path, monkeypatch, timeout_o
             log.write_text("timeout probe started" if timeout_ok else "startup failed")
             return {"status": "timeout" if timeout_ok else "failed", "returncode": 137}
         log.write_text("fixture gate")
+        if gate_preparation_failure:
+            return {"status": "timeout", "returncode": -9, "phase": "initialize"}
         return {"status": "passed", "returncode": 0}
 
     monkeypatch.setattr(isolation.PodmanIsolation, "_inspect", lambda self: None)
@@ -279,11 +392,12 @@ def test_model_free_smoke_orchestration(source, tmp_path, monkeypatch, timeout_o
     report = isolation.qualify(source, output, IMAGE)
     assert report["evidence_kind"] == "infrastructure"
     assert calls[:2] == [("preflight", False), ("preflight", True)]
-    assert report["status"] == ("passed" if timeout_ok else "infrastructure_blocked")
+    accepted = timeout_ok and not gate_preparation_failure
+    assert report["status"] == ("passed" if accepted else "infrastructure_blocked")
     assert [x["name"] for x in report["checks"]] == (
         ["context", "dependencies", "maintenance", "focused_tests", "runtime_keyed-door"]
-        if timeout_ok
-        else []
+        if accepted
+        else ["context"] if gate_preparation_failure else []
     )
     assert not (tests / "test_agent_isolation_canary.py").exists()
 

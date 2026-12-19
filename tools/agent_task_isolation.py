@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -32,10 +33,12 @@ CPU_LIMIT = 2
 PIDS_LIMIT = 512
 IMAGE_ID = re.compile(r"sha256:[a-f0-9]{64}")
 PROBE_TIMEOUT = 60
+PREPARATION_TIMEOUT = 300
 
 # Execute with Python isolated mode and no candidate imports. Only test-owned
 # sentinel values, never actual credentials, are used in the leakage check.
 ISOLATION_PROBE = r"""
+print("isolation probe started", flush=True)
 import hashlib
 import importlib.metadata
 import os
@@ -155,6 +158,7 @@ def _container_args(
     *,
     uid: int,
     gid: int,
+    create_only: bool = False,
 ) -> list[str]:
     """Construct policy-owned OCI arguments; no manifest flags or host shell."""
 
@@ -163,7 +167,7 @@ def _container_args(
     command = [
         executable,
         "--remote=false",
-        "run",
+        "create" if create_only else "run",
         "--pull=never",
         "--rm",
         f"--name={name}",
@@ -310,6 +314,8 @@ class PodmanIsolation:
         return checkout
 
     def _invoke(self, checkout, evidence, args, log, seconds, on_spawn=None):
+        """Prepare without starting code; keep the original execution watchdog."""
+
         name = "tenet-isolation-" + uuid.uuid4().hex
         command = _container_args(
             self.executable,
@@ -321,15 +327,62 @@ class PodmanIsolation:
             args,
             uid=os.getuid(),
             gid=os.getgid(),
+            create_only=True,
         )
+        # Debug only the trusted preparation commands, not candidate output.
+        command.insert(2, "--log-level=debug")
+        engine = [self.executable, "--remote=false"]
+        environment = _engine_environment()
+        started = time.monotonic()
+        stages = {}
+        phase = "create"
         result = None
         try:
-            result = run_process(
-                command, checkout, _engine_environment(), log, seconds, on_spawn=on_spawn
+            log.write_text("")
+            deadline = started + PREPARATION_TIMEOUT
+            preparation = (
+                ("create", command),
+                ("initialize", [*engine, "--log-level=debug", "init", name]),
             )
+            for phase, step in preparation:
+                stage_log = log.with_name(f"{log.stem}.{phase}.log")
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    stage = _failure(stage_log, "Container preparation deadline exhausted")
+                    stage["status"] = "timeout"
+                else:
+                    stage = run_process(
+                        step, checkout, environment, stage_log, remaining, on_spawn=on_spawn
+                    )
+                if stage["status"] == "passed" and time.monotonic() >= deadline:
+                    stage.update(status="timeout", error="Container preparation deadline exhausted")
+                stages[phase] = stage
+                if stage["status"] != "passed" or stage.get("returncode") != 0:
+                    reason = f"Container {phase} {stage['status']}; see {stage_log.name}"
+                    log.write_text(reason + "\n", encoding="utf-8")
+                    result = {**stage, "log": str(log), "error": stage.get("error") or reason}
+                    break
+            else:
+                phase = "execute"
+                # OCI init does not start the configured Python command.
+                # Start/attach remains bounded by the original host deadline
+                # and by the container watchdog configured at creation.
+                stage = run_process(
+                    [*engine, "start", "--attach", name],
+                    checkout,
+                    environment,
+                    log,
+                    seconds,
+                    on_spawn=on_spawn,
+                )
+                stages[phase] = stage
+                result = dict(stage)
+                if stage["status"] != "passed" and not stage.get("error"):
+                    result["error"] = f"Container start/execute {stage['status']}"
         finally:
-            # Killing the attached client alone may not kill conmon/container.
-            # Always remove by the unique name, and explicitly verify absence.
+            # Creation or initialization may have partially succeeded, so
+            # cleanup is mandatory even if the command was never started.
+            cleanup_started = time.monotonic()
             try:
                 removed = self._engine("rm", "--force", "--ignore", "--time=0", name)
                 exists = self._engine("container", "exists", name)
@@ -337,10 +390,29 @@ class PodmanIsolation:
                     raise ValueError("Container cleanup could not be confirmed")
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 self._poisoned = True
+                stages["cleanup"] = {
+                    "status": "failed",
+                    "seconds": round(time.monotonic() - cleanup_started, 2),
+                    "error": str(exc),
+                }
                 if result is not None:
+                    phase = "cleanup"
                     result.update(status="failed", error=str(exc))
                 else:
                     raise
+            else:
+                stages["cleanup"] = {
+                    "status": "passed",
+                    "seconds": round(time.monotonic() - cleanup_started, 2),
+                    "error": None,
+                }
+        result.update(
+            phase=phase,
+            stages=stages,
+            preparation_timeout=PREPARATION_TIMEOUT,
+            execution_timeout=seconds,
+            seconds=round(time.monotonic() - started, 2),
+        )
         return result
 
     def preflight(self, workspace, python, log, sentinel, scratch, *, read_only=False):
@@ -372,10 +444,11 @@ class PodmanIsolation:
             )
             if sentinel.read_text() != "unchanged":
                 result.update(status="failed", error="Host sentinel changed")
-            if result[
-                "status"
-            ] == "passed" and "asyncio cross-thread wakeup passed" not in log.read_text(
-                errors="replace"
+            probe_output = log.read_text(errors="replace")
+            result["probe_started"] = "isolation probe started" in probe_output
+            if result["status"] == "passed" and (
+                not result["probe_started"]
+                or "asyncio cross-thread wakeup passed" not in probe_output
             ):
                 result.update(
                     status="failed", error="Missing completion marker from isolation probe"
@@ -550,7 +623,11 @@ def qualify(repo: Path, output: Path, image: str, *, full: bool = False) -> dict
                 )
                 report["checks"].append({"name": name, **result})
                 if result["status"] != "passed" or result.get("returncode") != 0:
-                    report["status"] = "verification_failed"
+                    report["status"] = (
+                        "infrastructure_blocked"
+                        if result.get("phase") in {"create", "initialize", "cleanup"}
+                        else "verification_failed"
+                    )
                     if not adapter._poisoned:
                         report["artifacts_retained"] = _retain_artifacts(candidate, output)
                     return report
