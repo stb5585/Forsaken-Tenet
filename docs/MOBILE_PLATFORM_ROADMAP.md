@@ -348,7 +348,9 @@ fitting, and portrait decoding account for much of the work.
 
 PyInstaller stages display-sized PNGs for oversized individual item art,
 enemy combat sprites, and full-body player dialogue cutouts. The build uses
-the same resource names and mapping files. Checkout runs use the source art.
+the same resource names and mapping files. As of the December 18 runtime PNG
+export, checkout runs use the same display-sized artwork; original source
+art is recoverable via the [asset provenance inventory](ASSET_PROVENANCE.md#runtime-png-export).
 The exporter preserves the full canvas, aspect ratio, and alpha channel.
 
 | Art | Maximum bundled dimensions |

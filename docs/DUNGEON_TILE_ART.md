@@ -9,7 +9,7 @@ Prefer adding new renderer assets to that manifest instead of hard-coding new pa
 - Complete projected ceiling textures live under `src/ui_pygame/assets/dungeon_tiles/ceilings/`.
 - Wall textures live under `src/ui_pygame/assets/dungeon_tiles/walls/`.
 - Transparent floor and wall decorations live under `src/ui_pygame/assets/dungeon_tiles/special_tiles/`.
-- Optional organic source atlases can be placed under `src/ui_pygame/assets/dungeon_tiles/source/ai/` when the approved root/fungus variants need to be regenerated from atlas sources.
+- Optional organic source atlases can be placed under the ignored, non-runtime `unused_assets/dungeon_tiles/source/ai/` when the approved root/fungus variants need to be regenerated. The optional `dungeon_asset_board.png` belongs in `unused_assets/dungeon_tiles/source/`.
 
 The organic root/fungus production assets are `256x256` RGBA PNGs. They are intentionally smaller than the older projected-plane assets; the texture library scales them for projected dungeon surfaces.
 
@@ -62,7 +62,14 @@ Rebuild dungeon render assets with:
 ./.venv/bin/python tools/build_dungeon_render_assets.py
 ```
 
-When `source/ai/roots_fungus_floor_atlas.png` and `source/ai/roots_fungus_overlay_chromakey_atlas.png` are present, the builder regenerates the approved organic `256x256` variants and aliases them to the existing in-game keys. When those source atlases are absent, the builder preserves the checked-in production root/fungus PNGs instead of overwriting them with procedural fallback art.
+When `unused_assets/dungeon_tiles/source/ai/roots_fungus_floor_atlas.png` and `unused_assets/dungeon_tiles/source/ai/roots_fungus_overlay_chromakey_atlas.png` are present, the builder regenerates the approved organic `256x256` variants and aliases them to the existing in-game keys. When those source atlases are absent, the builder preserves the checked-in production root/fungus PNGs instead of overwriting them with procedural fallback art.
+
+Existing local copies under `src/ui_pygame/assets/dungeon_tiles/source/`
+must be moved to the matching paths in `unused_assets/dungeon_tiles/source/`
+before regeneration. Compare any duplicate files before moving them; the
+builder refuses to run while legacy source files remain so they cannot be
+silently ignored or replaced. No approved runtime tiles have been regenerated
+in this migration.
 
 Rebuild the Tiled tileset after adding or changing authoring icons:
 

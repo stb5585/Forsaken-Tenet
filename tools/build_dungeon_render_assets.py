@@ -12,9 +12,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DUNGEON_ROOT = PROJECT_ROOT / "src" / "ui_pygame" / "assets" / "dungeon_tiles"
 MAP_TILESET_ROOT = PROJECT_ROOT / "src" / "core" / "data" / "maps" / "tileset"
-SOURCE_BOARD = DUNGEON_ROOT / "source" / "dungeon_asset_board.png"
-ORGANIC_FLOOR_ATLAS = DUNGEON_ROOT / "source" / "ai" / "roots_fungus_floor_atlas.png"
-ORGANIC_OVERLAY_ATLAS = DUNGEON_ROOT / "source" / "ai" / "roots_fungus_overlay_chromakey_atlas.png"
+SOURCE_ROOT = PROJECT_ROOT / "unused_assets" / "dungeon_tiles" / "source"
+SOURCE_BOARD = SOURCE_ROOT / "dungeon_asset_board.png"
+ORGANIC_FLOOR_ATLAS = SOURCE_ROOT / "ai" / "roots_fungus_floor_atlas.png"
+ORGANIC_OVERLAY_ATLAS = SOURCE_ROOT / "ai" / "roots_fungus_overlay_chromakey_atlas.png"
 SIZE = 512
 
 TEXTURES = {
@@ -129,7 +130,7 @@ def ensure_dirs() -> None:
     for rel_path in list(TEXTURES.values()) + list(SPECIAL_TEXTURES.values()):
         (DUNGEON_ROOT / rel_path).parent.mkdir(parents=True, exist_ok=True)
     MAP_TILESET_ROOT.mkdir(parents=True, exist_ok=True)
-    (DUNGEON_ROOT / "source").mkdir(parents=True, exist_ok=True)
+    SOURCE_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 def _board_cell(board: Image.Image, col: int, row: int) -> Image.Image:
@@ -1788,7 +1789,18 @@ def write_map_icons() -> None:
         image.save(MAP_TILESET_ROOT / f"{name}.png")
 
 
+def check_legacy_sources() -> None:
+    """Stop before regeneration if a local checkout still has legacy source art."""
+    legacy = DUNGEON_ROOT / "source"
+    if legacy.exists() and any(path.is_file() for path in legacy.rglob("*")):
+        raise ValueError(
+            f"Move source artwork from {legacy} to {SOURCE_ROOT} "
+            "before rebuilding dungeon assets; preserve any existing copies."
+        )
+
+
 def main() -> int:
+    check_legacy_sources()
     ensure_dirs()
     if not _write_board_assets():
         write_textures()

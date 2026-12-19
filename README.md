@@ -95,11 +95,14 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
   ./dist/forsaken-tenet/forsaken-tenet --smoke-test
 ```
 
-The desktop build stages runtime copies of oversized item art, enemy combat
-sprites, and full-body player dialogue portraits. The staging step preserves
-aspect ratio, transparency, and resource paths. The checkout retains the
-original art for editing and source runs. Runtime bounds and the first-use
-sample are recorded in the [mobile roadmap](docs/MOBILE_PLATFORM_ROADMAP.md#runtime-art-in-the-desktop-build).
+Source runs and the desktop build share display-sized PNGs for item artwork,
+enemy combat sprites and player dialogue cutouts. The packaging exporter keeps
+the same aspect-fit bounds as a defensive fallback. Source-quality originals
+are recoverable from the immutable revision and hashes in the
+[asset provenance inventory](docs/ASSET_PROVENANCE.md#runtime-png-export).
+Optional dungeon atlas inputs live in the ignored `unused_assets/` workspace
+outside the shipped resources. Runtime bounds and first-use measurements are
+recorded in the [mobile roadmap](docs/MOBILE_PLATFORM_ROADMAP.md#runtime-art-in-the-desktop-build).
 
 Manual dispatches and published GitHub releases build and upload the Linux
 artifact. Pull requests that touch packaging or game resources also build and

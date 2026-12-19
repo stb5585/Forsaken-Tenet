@@ -16,7 +16,7 @@ data_files.extend(
     collect_data_files(
         "src.ui_pygame.assets",
         include_py_files=False,
-        excludes=["**/*review_sheet.png", "**/__pycache__/**"],
+        excludes=["**/*review_sheet.png", "**/__pycache__/**", "dungeon_tiles/source/**"],
     )
 )
 

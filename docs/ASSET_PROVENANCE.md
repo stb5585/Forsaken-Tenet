@@ -103,13 +103,48 @@ music, ambience, and multi-second effects where package size matters.
   utilities belonged to the retired curses frontend and were deleted. They
   remain recoverable from the `curses-ui-final` Git tag and repository history.
 
-The owner approved moving optional organic dungeon atlas inputs and
-source-quality artwork outside the shipped runtime tree as a future asset
-maintenance task. Retain the current optional atlas path and regeneration
-contract in [Dungeon Tile Art](DUNGEON_TILE_ART.md) until that move is completed.
-The [December 18 encoding study](history/ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md)
-provides measured sample savings; it does not authorize replacement of original
-art without recoverable sources, a complete inventory and visual/build review.
+The optional dungeon source board and organic atlas inputs now belong under
+`unused_assets/dungeon_tiles/source/`; [Dungeon Tile Art](DUNGEON_TILE_ART.md)
+documents their migration and regeneration contract. No such inputs were
+tracked in the runtime tree on the source revision. The frozen and installed
+package configurations exclude the old local source subtree defensively.
+
+## Runtime PNG export
+
+The December 18 [encoding study](history/ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md)
+led to an aspect-fit PNG export of the three existing packaging groups. The
+[complete export manifest](assets/runtime-art-export-2026-12-18.json) records
+every targeted file's source and runtime dimensions, byte counts, SHA-256
+digests and original Git blob ID. All 334 changed originals were copied to
+an ignored external-to-runtime source directory and verified before export.
+The durable recovery reference is the unmodified master revision
+`ffacd01982930ee29c6bc2a10cd744279aa77154` (the PR #103 merge), which
+remains in repository history. No Git history or current asset keys were
+rewritten. This avoids adding a second 150 MiB of source artwork to every
+checkout and does not depend on retaining a temporary agent workspace.
+
+To materialize the original source artwork in a normal clone (fetch history
+first if the clone is shallow):
+
+```bash
+archive=unused_assets/runtime-art-sources/2026-12-18
+mkdir -p unused_assets/runtime-art-sources
+mkdir "$archive" && git archive ffacd01982930ee29c6bc2a10cd744279aa77154 \
+  src/ui_pygame/assets/item_art src/ui_pygame/assets/enemy_combat_sprites \
+  src/ui_pygame/assets/player_dialogue | tar -x -C "$archive" --strip-components=3
+```
+
+Use a fresh archive directory or compare existing contents before extraction.
+Verify source files against the manifest's `original_sha256` values before
+editing or re-exporting. Use the source archive rather than upscaling the
+runtime derivatives. Keep separately generated source art outside the runtime
+tree, and retain a recoverable version before replacing production PNGs.
+
+The packaging bounds remain 640 × 512 (item art), 768 × 900 (enemy combat)
+with Vesperion's 1024 × 1280 exception, and 512 × 840 (player dialogue).
+Source and packaged launches now use the same derivatives; resizing is
+not lossless relative to source art. Lossless WebP, Git LFS and budget changes
+are not part of this export.
 
 If binary history makes clone size a maintenance problem, evaluate Git LFS in
 a separately planned repository-maintenance task. Any adoption must inventory

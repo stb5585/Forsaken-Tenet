@@ -309,6 +309,7 @@ def test_default_vesperion_combat_sprite_uses_separate_full_body_asset():
     assert sprite_path.read_bytes() != portrait_path.read_bytes()
 
     with Image.open(sprite_path) as image:
+        assert image.size == (853, 1280)
         assert image.mode == "RGBA"
         assert image.getchannel("A").getbbox() is not None
 

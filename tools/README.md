@@ -131,6 +131,24 @@ default also retains artifacts under `/tmp`. See
 [the harness guide](../docs/CAMPAIGN_CHECKPOINT_HARNESS.md) for coverage, fixtures,
 failure reproduction, and extension instructions.
 
+## Runtime PNG export inventory
+
+Use the existing packaging bounds to stage only oversized PNGs without
+modifying the runtime tree:
+
+```bash
+./.venv/bin/python -m tools.measure_runtime_art --output-dir tmp/art-review
+```
+
+The output directory must be new and outside the asset tree. The JSON manifest
+contains every targeted PNG, original and runtime dimensions, exact byte counts
+and SHA-256 hashes. Only resized candidates appear under `candidates/`. Each
+candidate is decoded and compared against the expected RGBA pixels after
+aspect-fitting; this is not proof of visual acceptance. Preserve recoverable
+source art, inspect the rendered candidates and verify the package and budget
+before adopting them. The immutable source revision and original hashes for the
+December 18 export are documented in [asset provenance](../docs/ASSET_PROVENANCE.md#runtime-png-export).
+
 ## Asset Budget
 
 Validate the committed aggregate and per-file asset limits used by CI:
