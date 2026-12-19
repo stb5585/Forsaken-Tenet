@@ -1,7 +1,9 @@
 """Contract and real headless execution tests for the agent runtime harness."""
 
 import json
+from types import SimpleNamespace
 
+import pygame
 import pytest
 from PIL import Image
 
@@ -119,6 +121,43 @@ def test_real_mouse_click_and_quit(tmp_path):
     assert (output / "clicked.png").is_file()
 
 
+def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
+    from src.ui_pygame.gui.dungeon_manager.navigation import DungeonNavigationMixin
+    from src.ui_pygame.gui.dungeon_runtime import DungeonExplorationState
+    from tools.runtime_session_worker import snapshot
+
+    now = 1000
+    monkeypatch.setattr(pygame.time, "get_ticks", lambda: now)
+    presenter = SimpleNamespace(screen=pygame.Surface((640, 480)), width=640, height=480)
+    manager = DungeonNavigationMixin()
+    manager.presenter = presenter
+    manager._navigation_input_suppressed_until = 1350
+    manager._navigation_keys_awaiting_release = {pygame.K_UP}
+    current = DungeonExplorationState(manager)
+    runtime = SimpleNamespace(current=current, depth=1, running=True, quit_requested=False)
+    game = SimpleNamespace(presenter=presenter, player_char=None, dungeon_manager=manager)
+
+    def ready():
+        return snapshot(game, runtime, 0)["view"]["navigation_ready"]
+
+    assert ready() is False
+    current.ready = True
+    current._armed = True
+    manager._release_navigation_input(pygame.K_UP)
+    assert ready() is False  # Release alone does not expire the entry cooldown.
+    now = 1349
+    assert ready() is False
+    now = 1350
+    assert ready() is True
+    manager._navigation_keys_awaiting_release.add(pygame.K_UP)
+    assert ready() is False  # Cooldown alone does not release a held key.
+    manager._release_navigation_input(pygame.K_UP)
+    current._armed = False
+    assert ready() is False  # A modal return must also re-arm runtime input.
+    current._armed = True
+    assert ready() is True
+
+
 @pytest.mark.parametrize("scenario", ("keyed-door", "paired-combat"))
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     output = tmp_path / scenario
@@ -131,6 +170,20 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert (state["player"]["x"], state["player"]["y"]) == (11, 18)
         assert state["dungeon"] == {"barghest_door_locked": False, "barghest_door_open": True}
         assert (output / "unlock-prompt.png").is_file()
+        script_steps = json.loads((output / "script.json").read_text())["steps"]
+        trace = [json.loads(line) for line in (output / "trace.jsonl").read_text().splitlines()]
+        completed = {
+            entry["index"]: entry["state"] for entry in trace if entry["event"] == "step-end"
+        }
+        moves = [
+            index
+            for index, step in enumerate(script_steps, 1)
+            if step == {"op": "key", "key": "up"}
+        ]
+        assert len(moves) == 2
+        for index in moves:
+            assert completed[index - 1]["view"]["navigation_ready"] is True
+        assert completed[moves[0]]["player"]["x"] == 10
     else:
         assert state["combat"]["focus_target_id"] == "left"
         assert state["combat"]["living_slots"] == {"slot_0": True, "slot_1": False}

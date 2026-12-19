@@ -85,6 +85,18 @@ attempts, independently verify the exact patch, commit locally and optionally
 open a draft PR. Read the [owner contract](../docs/AUTONOMOUS_TASK_EXECUTION.md)
 for manifest schema, prerequisites, scope policy, resumability and acceptance limits.
 
+## Independent Agent Review
+
+```bash
+./.venv/bin/python -m tools.agent_review --help
+./.venv/bin/python -m pytest tests/tools/test_agent_review.py -q
+```
+
+Prepare a bounded exact-commit review packet, collect a separate read-only
+review or explicitly import external findings, and retain proposed corrections.
+See the [review contract](../docs/INDEPENDENT_AGENT_REVIEW.md) for commands,
+provenance, limits and the opt-in live-review publication guard.
+
 ## Agent Operational Measurement
 
 ```bash

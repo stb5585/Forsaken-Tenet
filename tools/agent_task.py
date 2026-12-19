@@ -654,12 +654,19 @@ def _github_repository(repo: Path) -> str:
     return f"{match[1]}/{match[2]}"
 
 
-def publish(repo: Path, run: Path) -> dict:
+def publish(repo: Path, run: Path, *, require_independent_review: bool = False) -> dict:
     """Explicitly push only the independently verified commit and open a draft PR."""
     repo, run = repo.resolve(), run.resolve()
     with _locked(run):
         task, state = _load(repo, run)
+        independent = None
+        if require_independent_review:
+            from tools.agent_review import require_live_review
+
+            independent = require_live_review(repo, run)
         if state["status"] == "published":
+            if independent and state["publication"].get("independent_review") != independent:
+                raise TaskBlocked("Already published without this independent review guard.")
             return state
         if state["status"] != "review_ready":
             raise TaskBlocked("Only a review-ready verified run can be published.")
@@ -722,7 +729,14 @@ def publish(repo: Path, run: Path) -> dict:
         else:
             body = run / "review.md"
             # Recreate from durable verified state, rather than trusting a manually edited body.
-            body.write_text(_review_body(task, state), encoding="utf-8")
+            review_body = _review_body(task, state)
+            if independent:
+                review_body += (
+                    "## Independent agent review\n\n"
+                    f"No blocking findings (live review packet: `{independent['packet_digest']}`). "
+                    "Human review remains required.\n"
+                )
+            body.write_text(review_body, encoding="utf-8")
             response = subprocess.run(
                 [
                     gh,
@@ -759,7 +773,10 @@ def publish(repo: Path, run: Path) -> dict:
             raise TaskBlocked(
                 "GitHub CLI did not return a recognized PR URL; inspect before retrying."
             )
-        state.update(status="published", publication={"pushed_commit": commit, "pr_url": url})
+        publication = {"pushed_commit": commit, "pr_url": url}
+        if independent:
+            publication["independent_review"] = independent
+        state.update(status="published", publication=publication)
         _save(run, state)
         return state
 
@@ -790,6 +807,11 @@ def main(argv=None) -> int:
             )
         if action == "publish":
             command.add_argument(
+                "--require-independent-review",
+                action="store_true",
+                help="Require a current successful live independent review before draft publication",
+            )
+            command.add_argument(
                 "--approve", action="store_true", required=True, help="Authorize push and draft PR"
             )
     args = parser.parse_args(argv)
@@ -806,7 +828,7 @@ def main(argv=None) -> int:
             if args.publish and state["status"] == "review_ready":
                 state = publish(ROOT, run)
         elif args.action == "publish":
-            state = publish(ROOT, run)
+            state = publish(ROOT, run, require_independent_review=args.require_independent_review)
         else:
             state = read_json(run / "state.json", 2 * 1024 * 1024)
         print(f"Agent task: {state['status']} — {run / 'state.json'}")

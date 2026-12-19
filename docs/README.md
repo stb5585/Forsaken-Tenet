@@ -30,6 +30,7 @@ findings remain available in the combat owner document.
 - [Runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) — replay real Pygame scenes with screenshots and state evidence.
 - [Continuous repository maintenance](REPOSITORY_MAINTENANCE.md) — periodic read-only health, semantic drift and automated review intake.
 - [Autonomous task execution](AUTONOMOUS_TASK_EXECUTION.md) — approved task manifests, bounded Codex runs, independent gates and review handoff.
+- [Independent agent review](INDEPENDENT_AGENT_REVIEW.md) — exact-candidate review, structured findings, correction handoff and optional draft-publication guard.
 - [Agent operational validation](AGENT_OPERATIONAL_VALIDATION.md) — pilot cases, run measurement, evidence cohorts and manual acceptance.
 
 - [`DEVELOPMENT_ROADMAP.md`](DEVELOPMENT_ROADMAP.md) — current priorities,

@@ -57,6 +57,10 @@ and optional draft PR. Live sandbox acceptance is still required; no automatic
 task selection or merging is authorized. The [operational pilot](AGENT_OPERATIONAL_VALIDATION.md)
 adds comparable task cases, execution metrics and human review evidence. Do not
 expand autonomy on the basis of simulated outcomes or a blocked preflight.
+The [independent agent review](INDEPENDENT_AGENT_REVIEW.md) adds exact-commit
+review packets, separate read-only reviewer sessions, bounded structured
+feedback, human-approved correction handoff and an optional live-review
+draft-publication guard. Live review acceptance remains pending.
 
 Dungeon rendering follow-up: exploration redraws and combat backgrounds now
 exclude pixels hidden by the HUD, and force-field prewarming runs incrementally
