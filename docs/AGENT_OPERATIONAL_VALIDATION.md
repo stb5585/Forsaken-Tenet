@@ -152,6 +152,19 @@ no pilot branch was pushed. The existing repo-health audit had 0 errors and
 requiring attempted model work remain unknown. Fixture tests exercise the
 measurement paths; their results are not evidence of live model quality.
 
+## Owner-reported local diagnostic follow-up — December 18, 2026
+
+On Ubuntu 24.04.5 LTS (kernel 6.17.0-35-generic), with standalone Codex
+0.155.1 and Python 3.12.3, the owner ran the same restricted-workspace
+sandbox configuration directly from a normal terminal. Git access, CLI login,
+and Bubblewrap startup succeeded; the minimal asyncio cross-thread wakeup
+probe timed out (exit 124). This isolates that host's observed blocker to
+the restricted-sandbox wakeup test rather than initial sandbox startup.
+It is not a completed runner preflight or a model attempt. Preserve the
+network/write restrictions, try an updated compatible CLI, and repeat the
+probe before preparing fresh approved tasks; no model metrics change.
+See [upstream issue 33793](https://github.com/openai/codex/issues/33793).
+
 ## Criteria before expanding autonomy
 
 1. Complete at least one live run of each case on the same base with the

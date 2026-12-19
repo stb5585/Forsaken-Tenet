@@ -15,6 +15,7 @@ new implementation; current contracts and gates remain under `docs/`.
   records dungeon/combat scenery profiling, before/after measurements and
   reproduction commands; the adjacent JSON retains sample summaries.
 
-`docs/archive/` is intentionally ignored by Git and is reserved for local
-recovery copies that are not useful to ordinary repository users. Git history
-remains the recovery path for deleted stale material.
+- [`ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md`](ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md)
+  records sampled encoding savings and the limits of the estimates.
+
+Git history remains the recovery path for deleted stale tracked material.

@@ -818,6 +818,15 @@ sacrifice with `+30% Xenids` ring scaling.
   - `Invoke Kobalos`: Physical/Poison hit with brief dodge support.
   - `Invoke Tiamat`: Water hit with defensive pressure.
   - `Invoke Zahhak`: non-elemental arcane hit with small Magic Defense up.
+- **Owner-approved follow-up (not implemented):** Kobalos's Kobold Daggers
+  should deliver a bounded random trickster effect on an eligible critical hit.
+  The proposed effect pool includes short Blind, Poison, Speed pressure, small
+  gold theft, or personal evasion support. Cap triggering at once per Kobalos
+  turn across both weapons. Exact chances, durations, values, eligible attack
+  types, and interaction with existing theft/status and ultimate mechanics need
+  a scoped balance/test pass. Preserve current weapon stats and behavior until
+  that change is implemented; the empty special-effect hook is not proof of
+  implementation.
 - `Conduit Command`: Thaumaturgist active skill that requires an active, living
   summon. It costs MP and empowers that summon's next non-Recall action by +25%
   damage or healing.
@@ -2100,6 +2109,19 @@ naturally.
   composition economy. Advanced exploration songs can become repertoire, but
   route codas must stay conservative because they affect dungeon economy and
   encounter shaping.
+
+**Owner-approved follow-up (not implemented):** Keep the Grand Piano as a
+stationary world interaction in the Cambion Realm for now; the final location
+may change as the narrative develops. Interacting with it should teach the
+Bard-family Chorus Time ability (owner refers to it as Chorus of Time), which
+should thereafter be performable with any musical instrument. Preserve the
+existing song ID and save/repertoire compatibility pending implementation.
+Different instrument-specific results are a possible follow-up, not required
+for the initial acquisition change. Class eligibility, the learned ability's
+relationship to existing sheet composition/mastery, persistence and numerical
+modifiers require a focused design/verification slice. Do not make the piano
+portable or remove the existing item/sheet contract before replacing its
+composition pathway.
 
 ### Druid/Lycan
 
