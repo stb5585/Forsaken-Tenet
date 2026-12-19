@@ -1,0 +1,85 @@
+name: Independent Agent Isolation
+on:
+  pull_request:
+    paths:
+      - .github/workflows/agent-isolation.yml
+      - packaging/agent-isolation/**
+      - tools/agent_task_isolation*.py
+      - tools/agent_task_backends.py
+      - tools/agent_task_process.py
+      - tools/agent_task_contract.py
+      - tests/tools/test_agent_task_isolation.py
+      - constraints.txt
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run the full fixed code verification profile (no model)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: isolation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out exact revision without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up trusted Python supervisor
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Provision rootless Podman on disposable runner
+        run: |
+          if ! command -v podman >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y podman uidmap
+          fi
+          test "$(id -u)" != 0
+          sudo loginctl enable-linger "$(id -un)"
+          runtime="/run/user/$(id -u)"
+          for _ in {1..20}; do
+            [[ -S "$runtime/bus" ]] && break
+            sleep 1
+          done
+          test -S "$runtime/bus"
+          echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus" >> "$GITHUB_ENV"
+          python -m venv .venv
+      - name: Build pinned image from trusted inputs
+        run: |
+          context="$(mktemp -d)"
+          cp packaging/agent-isolation/Containerfile "$context/Containerfile"
+          cp constraints.txt "$context/constraints.txt"
+          printf '{}\n' > "$RUNNER_TEMP/isolation-auth.json"
+          podman --remote=false info --format json > "$RUNNER_TEMP/isolation-engine.json"
+          podman --remote=false build --authfile "$RUNNER_TEMP/isolation-auth.json" \
+            --pull=always --format=oci --iidfile "$RUNNER_TEMP/isolation-image-id" \
+            --file "$context/Containerfile" "$context"
+          rm -rf "$context"
+      - name: Qualify independent isolation and fixed verification
+        env:
+          FULL: ${{ inputs.full }}
+        run: |
+          image="$(cat "$RUNNER_TEMP/isolation-image-id")"
+          [[ "$image" == sha256:* ]] || image="sha256:$image"
+          args=()
+          [[ "$FULL" != true ]] || args+=(--full)
+          ./.venv/bin/python -m tools.agent_task_isolation \
+            --image "$image" --output-dir "$RUNNER_TEMP/isolation-evidence" "${args[@]}"
+      - name: Retain model-free qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-isolation-evidence
+          path: |
+            ${{ runner.temp }}/isolation-evidence/
+            ${{ runner.temp }}/isolation-image-id
+            ${{ runner.temp }}/isolation-engine.json
+          if-no-files-found: warn
+          retention-days: 7

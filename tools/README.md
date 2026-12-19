@@ -88,6 +88,17 @@ The [backend interfaces](agent_task_backends.py) separate model invocation and
 isolation; [Codex adapters](agent_task_codex.py) remain the only live pairing.
 Fixture substitution requires trusted Python wiring, not manifest fields.
 
+## Independent Execution Isolation
+
+```bash
+./.venv/bin/python -m tools.agent_task_isolation --help
+./.venv/bin/python -m pytest tests/tools/test_agent_task_isolation.py -q
+```
+
+The [isolation contract](../docs/AGENT_EXECUTION_ISOLATION.md) describes
+building the pinned image, rootless configuration, standalone qualification,
+fixed gates, evidence limits and the remaining live-integration boundary.
+
 ## Independent Agent Review
 
 ```bash

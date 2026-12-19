@@ -17,5 +17,7 @@
 
 - [Backend decoupling](2026-12-19-agent-backend-decoupling.md) — Phase 11 adapter interfaces and Phase 12 isolation prerequisites.
 
+- [Independent execution isolation](2026-12-19-agent-independent-isolation.md) — Phase 12 rootless container qualification; live acceptance pending.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -1,6 +1,6 @@
 # Execution plan: Phase 11 backend decoupling
 
-Status: Review-ready implementation; live isolation acceptance pending.
+Status: Merged (PR #109); live isolation acceptance remains a Phase 12 gate.
 
 ## Goal and scope
 
@@ -25,7 +25,7 @@ See [execution contract](../../AUTONOMOUS_TASK_EXECUTION.md#backend-boundaries-p
   evidence while preserving v1 historical records.
 - [x] Exercise substitution, retry, scope guard, preflight denial, evidence
   classification, exact commit review and infrastructure path protections.
-- [ ] Complete CI and human review before moving to Phase 12.
+- [x] Human reviewed and merged PR #109 before moving to Phase 12.
 
 ## Decisions and blockers
 

@@ -1,0 +1,297 @@
+"""Rootless OCI policy, exact candidate snapshots and fail-closed adapter fixtures."""
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools import agent_task_isolation as isolation
+from tools.agent_task_contract import allowed_edit
+from tools.agent_task_isolation_checkout import candidate_signature, snapshot_checkout
+
+IMAGE = "sha256:" + "1" * 64
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+
+@pytest.fixture
+def source(tmp_path):
+    root = tmp_path / "source"
+    root.mkdir()
+    git(root, "init", "-q")
+    git(root, "config", "user.name", "Fixture")
+    git(root, "config", "user.email", "fixture@example.invalid")
+    (root / ".gitignore").write_text("tmp/\nsecret.txt\n")
+    (root / "docs").mkdir()
+    (root / "docs/owner.md").write_text("Original\n")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "baseline")
+    git(root, "remote", "add", "origin", "https://example.invalid/repo.git")
+    return root
+
+
+def test_snapshot_linked_worktree_candidate(source, tmp_path):
+    linked = tmp_path / "linked"
+    git(source, "worktree", "add", "--detach", str(linked), "HEAD")
+    (linked / "docs/owner.md").write_text("Changed candidate\n")
+    (linked / "docs/new.md").write_text("New candidate\n")
+    (linked / "secret.txt").write_text("fixture secret, do not copy")
+    dest = tmp_path / "standalone"
+    base = snapshot_checkout(linked, dest)
+    assert candidate_signature(linked) == candidate_signature(dest)
+    assert base == git(source, "rev-parse", "HEAD")
+    assert (dest / ".git").is_dir()
+    assert not (dest / ".git/objects/info/alternates").exists()
+    assert git(dest, "remote") == ""
+    assert git(dest, "config", "core.hooksPath") == "/dev/null"
+    assert not (dest / "secret.txt").exists()
+    assert (dest / "docs/new.md").read_text() == "New candidate\n"
+    assert (source / "docs/owner.md").read_text() == "Original\n"
+
+
+@pytest.mark.parametrize("kind", ["staged", "symlink", "deleted", "executable"])
+def test_snapshot_rejects_unsupported_candidate(source, tmp_path, kind):
+    path = source / "docs/owner.md"
+    if kind == "staged":
+        path.write_text("Staged")
+        git(source, "add", "docs/owner.md")
+    elif kind == "symlink":
+        path.unlink()
+        path.symlink_to(tmp_path / "outside")
+    elif kind == "executable":
+        path.chmod(0o755)
+    else:
+        path.unlink()
+    with pytest.raises((ValueError, OSError)):
+        snapshot_checkout(source, tmp_path / "standalone")
+
+
+def test_rootless_container_policy(source, tmp_path, monkeypatch):
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    monkeypatch.setenv("OPENAI_API_KEY", "fake-credential")
+    monkeypatch.setenv("GH_TOKEN", "fake-git-token")
+    args = isolation._container_args(
+        "/usr/bin/podman",
+        IMAGE,
+        source,
+        evidence,
+        "fixture",
+        12.1,
+        ["-m", "pytest"],
+        uid=1000,
+        gid=1000,
+    )
+    assert "--pull=never" in args and "--network=none" in args and "--rm" in args
+    assert "--timeout=13" in args
+    assert "--read-only" in args and "--read-only-tmpfs=false" in args
+    assert "--cap-drop=ALL" in args and "--security-opt=no-new-privileges" in args
+    assert "--userns=keep-id" in args and "--user=1000:1000" in args
+    assert "--cgroupns=private" in args and "--pid=private" in args
+    assert "--memory=4294967296" in args and "--pids-limit=512" in args and "--cpus=2" in args
+    assert "--http-proxy=false" in args
+    assert [a for a in args if a.startswith("--volume=")] == [
+        f"--volume={source}:/workspace:ro",
+        f"--volume={evidence}:/workspace/tmp/agent-task/evidence:rw",
+    ]
+    assert args[-3:] == [IMAGE, "-m", "pytest"]
+    assert all("fake-credential" not in arg and "fake-git-token" not in arg for arg in args)
+    env = isolation._engine_environment()
+    assert "OPENAI_API_KEY" not in env and "GH_TOKEN" not in env
+    with pytest.raises(ValueError):
+        isolation._container_args(
+            "podman", "latest", source, None, "fixture", 10, [], uid=1000, gid=1000
+        )
+    with pytest.raises(ValueError):
+        isolation._container_args("podman", IMAGE, source, None, "fixture", 10, [], uid=0, gid=0)
+
+
+@pytest.mark.parametrize(
+    "rootless, version, controllers",
+    [
+        (False, "v2", ["cpu", "memory", "pids"]),
+        (True, "v1", ["cpu", "memory", "pids"]),
+        (True, "v2", ["cpu", "pids"]),
+    ],
+)
+def test_engine_rejects_unenforceable_limits(rootless, version, controllers):
+    with pytest.raises(ValueError, match="rootless"):
+        isolation._checked_engine_info(
+            {
+                "host": {
+                    "security": {"rootless": rootless},
+                    "cgroupVersion": version,
+                    "cgroupControllers": controllers,
+                }
+            }
+        )
+
+
+def test_translate_only_fixed_python_command(source):
+    python = Path("/host/venv/bin/python")
+    assert (
+        isolation._command_args(
+            [
+                str(python),
+                "-m",
+                "tools.runtime_session",
+                "--output-dir",
+                str(source / "tmp/evidence"),
+            ],
+            python,
+            source,
+        )[-1]
+        == "/workspace/tmp/evidence"
+    )
+    with pytest.raises(ValueError, match="escapes"):
+        isolation._command_args([str(python), "/outside"], python, source)
+    with pytest.raises(ValueError, match="fixed"):
+        isolation._command_args(["bash", "-c", "true"], python, source)
+
+
+def test_no_execution_without_actual_preflight(source, tmp_path, monkeypatch):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    monkeypatch.setattr(adapter, "_inspect", lambda: (_ for _ in ()).throw(ValueError("blocked")))
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("No candidate process may run without successful preflight")
+
+    monkeypatch.setattr(isolation, "run_process", unexpected)
+    assert (
+        adapter.preflight(
+            source,
+            Path("/host/python"),
+            tmp_path / "preflight.log",
+            tmp_path / "sentinel",
+            tmp_path / "scratch",
+        )["status"]
+        == "failed"
+    )
+    assert (
+        adapter.run(
+            source,
+            Path("/host/python"),
+            ["/host/python", "-m", "pytest"],
+            tmp_path / "gate.log",
+            10,
+            tmp_path / "scratch",
+            None,
+        )["status"]
+        == "failed"
+    )
+
+
+@pytest.mark.parametrize("cleanup_ok, marker", [(True, True), (False, True), (True, False)])
+def test_preflight_requires_probe_marker_and_cleanup(
+    source, tmp_path, monkeypatch, cleanup_ok, marker
+):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    monkeypatch.setattr(adapter, "_inspect", lambda: None)
+    calls = []
+
+    def fake_run(command, cwd, env, log, seconds, **kwargs):
+        calls.append(command)
+        log.write_text("asyncio cross-thread wakeup passed" if marker else "unexpected")
+        return {"status": "passed", "returncode": 0, "log": str(log)}
+
+    def fake_engine(*args):
+        calls.append(args)
+        return subprocess.CompletedProcess(
+            args, 1 if args[:2] == ("container", "exists") and cleanup_ok else 0, "", ""
+        )
+
+    monkeypatch.setattr(isolation, "run_process", fake_run)
+    monkeypatch.setattr(adapter, "_engine", fake_engine)
+    observation = adapter.preflight(
+        source,
+        Path("/host/python"),
+        tmp_path / "preflight.log",
+        tmp_path / "sentinel",
+        tmp_path / "scratch",
+    )
+    assert adapter._qualified is (cleanup_ok and marker)
+    assert observation["status"] == ("passed" if cleanup_ok and marker else "failed")
+    assert calls[1][0] == "rm"
+    assert calls[2][:2] == ("container", "exists")
+
+
+def test_cached_snapshot_rejects_mutated_candidate(source, tmp_path):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    adapter._checkout(source, tmp_path / "scratch")
+    (source / "docs/owner.md").write_text("New content")
+    with pytest.raises(ValueError, match="changed"):
+        adapter._checkout(source, tmp_path / "scratch")
+
+
+def test_qualification_missing_engine_is_infrastructure_block(source, tmp_path, monkeypatch):
+    monkeypatch.setattr(isolation.shutil, "which", lambda name: None)
+    out = tmp_path / "output"
+    report = isolation.qualify(source, out, IMAGE)
+    assert report["status"] == "infrastructure_blocked"
+    assert report["evidence_kind"] == "infrastructure"
+    assert not report["checks"]
+    assert json.loads((out / "report.json").read_text()) == report
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "tools/agent_task_isolation.py",
+        "tools/agent_task_isolation_checkout.py",
+        "docs/AGENT_EXECUTION_ISOLATION.md",
+    ],
+)
+def test_isolation_boundary_protected(path):
+    with pytest.raises(ValueError, match="Protected"):
+        allowed_edit(path)
+
+
+@pytest.mark.parametrize("timeout_ok", [True, False])
+def test_model_free_smoke_orchestration(source, tmp_path, monkeypatch, timeout_ok):
+    tests = source / "tests"
+    tests.mkdir()
+    (tests / "test_baseline.py").write_text("def test_example(): pass\n")
+    git(source, "add", ".")
+    git(source, "commit", "-qm", "trusted fixture test")
+    calls = []
+
+    def probe(self, workspace, python, log, sentinel, scratch, *, read_only=False):
+        calls.append(("preflight", read_only))
+        log.write_text("fixture probe")
+        return {"status": "passed", "returncode": 0}
+
+    def run(self, workspace, python, command, log, seconds, scratch, on_spawn):
+        assert (workspace / "tests/test_agent_isolation_canary.py").is_file()
+        calls.append(command)
+        if command[1] == "-c":
+            log.write_text("timeout probe started" if timeout_ok else "startup failed")
+            return {"status": "timeout" if timeout_ok else "failed", "returncode": 137}
+        log.write_text("fixture gate")
+        return {"status": "passed", "returncode": 0}
+
+    monkeypatch.setattr(isolation.PodmanIsolation, "_inspect", lambda self: None)
+    monkeypatch.setattr(isolation.PodmanIsolation, "preflight", probe)
+    monkeypatch.setattr(isolation.PodmanIsolation, "run", run)
+    output = tmp_path / "qualification"
+    report = isolation.qualify(source, output, IMAGE)
+    assert report["evidence_kind"] == "infrastructure"
+    assert calls[:2] == [("preflight", False), ("preflight", True)]
+    assert report["status"] == ("passed" if timeout_ok else "infrastructure_blocked")
+    assert [x["name"] for x in report["checks"]] == (
+        ["context", "dependencies", "maintenance", "focused_tests", "runtime_keyed-door"]
+        if timeout_ok
+        else []
+    )
+    assert not (tests / "test_agent_isolation_canary.py").exists()
+
+
+def test_qualification_rejects_dirty_owner_checkout(source, tmp_path, monkeypatch):
+    monkeypatch.setattr(isolation.PodmanIsolation, "_inspect", lambda self: None)
+    (source / "docs/owner.md").write_text("unapproved local change")
+    report = isolation.qualify(source, tmp_path / "qualification", IMAGE)
+    assert report["status"] == "infrastructure_blocked"
+    assert "clean trusted checkout" in report["error"]
+    assert not report["checks"]
