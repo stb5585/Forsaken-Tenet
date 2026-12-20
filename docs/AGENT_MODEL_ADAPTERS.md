@@ -59,7 +59,15 @@ availability requires an owner-authorized live experiment.
 ## Controlled implementation tools
 
 The [dispatcher](../tools/agent_task_tools.py) accepts one typed JSON action
-at a time, never arbitrary shell or provider tool calls. The read scope is
+at a time, never arbitrary shell or provider-native tool calls. The OpenAI
+system message distinguishes disabled provider-native tools from these
+supervisor-managed JSON requests. The dispatcher validates requests and
+returns each result in the next model prompt's history. The inventory
+contains paths, not contents; use the approved read/search operations before
+editing or declaring completion. A genuine blocker uses `report_blocker`;
+a finish response with no candidate changes remains blocked, with the model's
+explanation retained for diagnosis. It does not confer verification success.
+The read scope is
 limited to manifest context, exact editable files, approved test paths and
 the three repository guide documents. Search is literal and bounded.
 

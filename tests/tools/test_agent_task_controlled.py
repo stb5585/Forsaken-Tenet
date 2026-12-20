@@ -244,6 +244,104 @@ def test_openai_credential_and_json_contract(monkeypatch):
         OpenAIProvider("example", approved=False)
 
 
+def test_openai_json_tool_roundtrip_not_native_tools(monkeypatch, tmp_path, tools):
+    """Exercise the actual provider request and scoped dispatcher together, offline."""
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-api-secret")
+    responses = [
+        action("list_files"),
+        action("read_file", path="docs/owner.md", start=1, count=1),
+        action("apply_patch", path="docs/owner.md", old="Old", new="New"),
+        {"action": "finish", "summary": "Edited approved documentation"},
+    ]
+    observed = []
+
+    def process(command, cwd, env, log, seconds, *, stdin):
+        request = json.loads(stdin.read_text())
+        assert "tools" not in request and "tool_choice" not in request
+        system, user = request["messages"]
+        assert system["role"] == "system"
+        assert "Do not invoke provider-native tools." in system["content"]
+        assert "request its listed operations using that JSON schema" in system["content"]
+        data = json.loads(user["content"])
+        assert "read_file" in data["tools"]
+        assert "Inventory lists paths, not their contents" in data["instructions"]
+        assert "the next prompt" in data["instructions"]
+        assert "use report_blocker" in data["instructions"]
+        index = len(observed)
+        assert len(data["history"]) == index
+        if index == 1:
+            assert "docs/owner.md" in {f["path"] for f in data["history"][-1]["result"]["files"]}
+        if index == 2:
+            assert data["history"][-1]["result"]["text"] == "Old text\n"
+        if index == 3:
+            assert data["history"][-1]["result"]["changed_paths"] == ["docs/owner.md"]
+        observed.append(request)
+        return fake_response(
+            log,
+            {
+                "model": "example",
+                "choices": [
+                    {"finish_reason": "stop", "message": {"content": json.dumps(responses[index])}}
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    evidence = tmp_path / "api-evidence"
+    evidence.mkdir()
+    provider = OpenAIProvider("example", approved=True, process=process)
+    s = controlled.Session(
+        provider,
+        controlled.Limits(
+            calls=4, tool_calls=3, input_price=1_000, output_price=1_000, cost_micros=100_000
+        ),
+        evidence,
+    )
+    report = controlled.controlled_loop(s, tools)
+    assert len(observed) == 4
+    assert report["status"] == "candidate_ready_unverified"
+    assert [e["status"] for e in report["tools"]] == ["passed"] * 3
+    assert (tools.workspace / "docs/owner.md").read_text() == "New text\n"
+
+
+def test_finish_without_changes_retains_explanation_but_blocks(tmp_path, tools):
+    explanation = "Inventory alone does not establish task acceptance"
+    s = session(
+        tmp_path,
+        [action("list_files"), {"action": "finish", "summary": explanation}],
+    )
+    report = controlled.controlled_loop(s, tools)
+    assert report["status"] == "blocked"
+    assert report["reason"] == "No candidate edits to assess"
+    assert report["failure_kind"] == "model_blocked"
+    assert report["summary"] == explanation
+    assert tools._snapshot() == {}
+    assert len(report["turns"]) == 2
+
+
+def test_openai_still_rejects_native_tool_calls(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-api-secret")
+
+    def process(command, cwd, env, log, seconds, *, stdin):
+        return fake_response(
+            log,
+            {
+                "model": "example",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": "{}", "tool_calls": [{"type": "function"}]},
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    provider = OpenAIProvider("example", approved=True, process=process)
+    with pytest.raises(ModelBlocked, match="native tool"):
+        provider.complete("Produce JSON", 20, 5)
+
+
 def test_openai_budget_blocks_before_transport(tmp_path):
     def no_call(*args, **kwargs):
         pytest.fail("Cost exceeded; provider must not run")
