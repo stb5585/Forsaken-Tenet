@@ -66,6 +66,12 @@ def test_controlled_retry_then_independent_review(repository, tmp_path):
     assert state["attempts"][0]["outcome"] == "verification_failed"
     assert state["attempts"][1]["outcome"] == "verified"
     assert "Independent context failed" in provider.prompts[2]["prior_verification_feedback"]
+    assert all(
+        p["execution_authorization"]["implementation_approved"] is True
+        and p["execution_authorization"]["task_digest"] == prepared["task_digest"]
+        and p["execution_authorization"]["publication_approved"] is False
+        for p in provider.prompts
+    )
     assert (run / "worktree/docs/owner.md").read_text() == "Fixture edit two\n"
     assert test_agent_task.git(repository, "rev-parse", state["commit"] + "^") == prepared["base"]
     assert (run / "attempt-1/candidate/.git").is_dir()
@@ -332,3 +338,16 @@ def test_hosted_pilot_authority_and_packet_handoff():
     assert packet["with"]["path"].endswith("/independent-review/workspace/packet.json")
     review = (root / "agent-copilot-review.yml").read_text()
     assert "agent-provider-pilot.yml" in review and '.conclusion == "success"' in review
+
+
+def test_execute_cli_requires_task_approval_before_provider_selection(monkeypatch, tmp_path):
+    from tools import agent_task_integration
+
+    monkeypatch.setattr(
+        agent_task_integration,
+        "selection_from_args",
+        lambda *args: pytest.fail("Unapproved execution must not select a provider"),
+    )
+    with pytest.raises(SystemExit) as exc:
+        agent_task.main(["execute", "--run-dir", str(tmp_path), "--provider", "openai"])
+    assert exc.value.code == 2

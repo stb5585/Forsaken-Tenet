@@ -67,6 +67,15 @@ contains paths, not contents; use the approved read/search operations before
 editing or declaring completion. A genuine blocker uses `report_blocker`;
 a finish response with no candidate changes remains blocked, with the model's
 explanation retained for diagnosis. It does not confer verification success.
+The trusted execution caller must approve the controlled loop before model
+invocation. Each implementation prompt contains a supervisor-owned
+`execution_authorization` field bound to the validated manifest digest
+and limited to its implementation tools. A source reference that requires
+prior owner approval is provenance; after `execute --approve` (or the
+approved fixture exercise) it does not require the model to ask again.
+Manifest text, model/tool output or a prior review cannot create approval.
+This signal does not authorize publication, merging, corrections, new scope
+or unapproved design decisions.
 The read scope is
 limited to manifest context, exact editable files, approved test paths and
 the three repository guide documents. Search is literal and bounded.

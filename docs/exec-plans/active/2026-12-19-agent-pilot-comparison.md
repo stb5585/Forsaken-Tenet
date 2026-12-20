@@ -135,3 +135,46 @@ owner-run evidence, including costs and the earlier infrastructure block;
 begin a fresh study on the merged runner/base before comparing corrected
 adapter outcomes. Do not attribute the affected exploratory attempt solely
 to the model's capability.
+
+
+## Owner-run atlas implemented; command-contract approval context
+
+The owner's retained atlas-06 state on clean merged runner/base
+`16ff97bcb8f61eee6cd725619c26909e3c5f0a8e` (PR #115) recorded
+`review_ready`, verified commit `da41ac7a0c6e2a2d561cbe6872ea4746ff8349d7`,
+one verified attempt, and successful rootless Podman preflight and context,
+dependency and maintenance gates. With owner-selected gpt-6.2-sol it recorded
+eight requested model turns, seven tool requests (one rejected), 32,550
+observed input and 554 observed output tokens (complete usage), 119,719
+reserved input and 24,000 reserved output tokens, 479,438 USD microdollars
+reserved (not billing), 36.437 agent seconds and 94.086 total execution-session
+seconds. These are owner-reported live supervisor measurements, not locally
+rerun in development. Semantic human acceptance and independent review are
+still separate. Preserve the original candidate and records.
+
+The commands-01 human-source pilot then paused when the model reported a
+missing owner approval, even though the submitted execution command included
+`--approve` and both cost/budget confirmations. The manifest's source reference
+explicitly requires approval before execution. The legacy fixed prompt
+already declares the bounded task approved, but the controlled implementation
+adapter did not use that prompt or expose equivalent trusted authorization
+metadata. This omission plausibly explains the redundant blocker.
+
+Add a separate trusted, exact-digest implementation-only authorization field
+and instructions to distinguish already satisfied execution approval from
+new scope/design/publication decisions. The loop requires explicit trusted
+caller approval before any model turn; the existing CLI gates, provider
+approval checks and fixture separation remain unchanged. No scope or
+publication authority is expanded. Retain commands-01 as diagnostic
+evidence and prepare fresh commands on the merged revision; do not pool
+cross-revision measurements as matched trials. A fresh authorized live
+trial is required to confirm resolution; no paid execution was performed
+by this development change.
+
+Verification: 159 focused supervisor, adapter, isolation, provider
+integration, reviewer and pilot tests passed, including a no-approval/no-turn
+test with misleading source text, execution CLI approval gate, and
+exact-digest authorization in each transport and retry prompt. Full-tree
+Black/isort, source/changed-tool Ruff, strict mypy baseline (25 targets),
+context, dependency architecture, diff check and health audit (0 errors,
+3 advisories) passed. Full Game CI and a live owner retry are pending.

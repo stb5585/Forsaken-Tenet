@@ -293,9 +293,11 @@ class ControlledModel:
             python=python,
             on_spawn=on_spawn,
         )
+        # Only the trusted execution supervisor binds this exact task after approval.
         self.report = controlled_loop(
             session,
             dispatcher,
+            approved=True,
             feedback=state["feedback"],
             observation=state["maintenance_evidence"],
         )
