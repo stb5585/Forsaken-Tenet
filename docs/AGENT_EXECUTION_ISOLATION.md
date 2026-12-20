@@ -139,12 +139,20 @@ rm -rf "$context"
 ```
 
 Use a new output directory each time. Smoke qualification performs both probes
-and actual fixed context, architecture, maintenance, focused test and keyed-door
-runtime checks. An intentionally synthetic test is added only to a disposable
-checkout and executes exclusively inside the container. Add `--full` for the
-complete fixed code-profile gates (including source coverage), subject to the
-resource limits. Inspect the report, gate logs and bounded diagnostics before
-proceeding. Never treat infrastructure qualification as live pilot evidence.
+and all fixed code-profile gates except the full test suite: context,
+architecture, maintenance, formatting, import order, uncached source-wide
+Ruff, strict typing, asset budget, taxonomy, contact-fit, focused tests and
+keyed-door runtime checks. Ruff caching is disabled in the fixed command so
+it never requires a writable candidate checkout; other tool caches and
+coverage state use disposable container storage. An intentionally synthetic
+test is added only to a disposable checkout and executes exclusively inside
+the container. Add `--full` for the complete fixed code-profile gates
+(including source coverage), subject to the resource limits. Qualify the full
+profile on the intended host/image/revision before a paid code-profile pilot.
+The path-filtered isolation PR workflow runs the full profile without model
+credentials; manual workflow dispatch can select smoke or full. This adds
+test runtime to relevant PRs, not model requests. Inspect the report, gate
+logs and bounded diagnostics before proceeding. Never treat infrastructure qualification as live pilot evidence.
 If cgroups or user namespaces are unavailable, configure a supported host or VM,
 not weaker flags. No model credentials are needed.
 

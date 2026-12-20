@@ -178,3 +178,50 @@ exact-digest authorization in each transport and retry prompt. Full-tree
 Black/isort, source/changed-tool Ruff, strict mypy baseline (25 targets),
 context, dependency architecture, diff check and health audit (0 errors,
 3 advisories) passed. Full Game CI and a live owner retry are pending.
+
+
+## Commands candidate prepared; read-only Ruff cache verification blocker
+
+The owner reported commands-02 after PR #116: both model attempt reports
+reached `candidate_ready_unverified`, not an approval or model execution
+block. The first attempt reported 6,939 observed input tokens and 629 output
+tokens, 29,381 reserved input and 15,000 reserved output tokens, and 208,762
+USD microdollars reserved (not billed); neither token nor cost exhaustion.
+In the second attempt the model read the relevant files, inspected the
+existing diff, ran the focused-test tool and finished without another edit.
+Its summary claimed serialized-value/round-trip coverage of 11 commands and
+passing focused tests; these are model-reported claims pending independent
+verification and human inspection.
+
+Both independent attempts failed at the Ruff gate: Ruff 0.16.6 attempted
+to create a cache/temporary file under the read-only workspace, then exited
+before lint checking could complete. The manifest's two-attempt limit was
+correctly enforced. The supervisor recorded exhausted verification attempts;
+preserve that original evidence. The diagnosed cache failure is a
+verification-environment defect, not evidence of a bad patch, model failure
+or verified success. Do not alter the old state or retry beyond its budget.
+
+Reproduced the same cache-initialization/temporary-file failure (exit 2)
+with the pinned Ruff executable on a permission-read-only disposable host
+fixture. The uncached command passed clean source (exit 0) and rejected
+an unused import (F401, exit 1) without creating the cache. Add
+`ruff check --no-cache src` to the fixed code profile without altering
+the lint scope, rules, source coverage gate or read-only mount. Expand smoke
+qualification to every fixed code gate except the full test suite. Run
+the full isolated, model-free profile for isolation-related PRs and before
+another paid code-profile pilot on the owner's host, to detect downstream
+verification failures before invoking a model. The image recipe and
+dependency lock are unchanged. Podman is not installed on the development
+host, so real isolated qualification remains for CI and the owner; host
+permission reproduction and fixtures are not equivalent isolation evidence.
+
+Verification: 33 focused isolation tests passed, including real subprocess lint
+checks against a permission-read-only directory for clean and invalid source,
+and full/smoke profile selection. 162 focused supervisor, adapter, integration,
+isolation, reviewer and pilot regressions passed. Full-tree Black/isort,
+uncached source-wide and changed-tool Ruff, strict mypy baseline (25 targets),
+context, dependency architecture, asset budget, taxonomy, deterministic
+contact fit, diff check and repository health (0 errors, 3 advisories) passed.
+Isolation workflow YAML parsed with full profile enabled for pull requests.
+Actual full isolated qualification, Game CI and owner-host rerun are pending.
+No live model calls or paid API usage performed during this correction.
