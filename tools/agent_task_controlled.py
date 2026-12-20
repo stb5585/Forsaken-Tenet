@@ -204,22 +204,39 @@ class Session:
             self.save()
 
 
-def controlled_loop(session: Session, tools: ControlledTools, *, feedback="", observation=None):
-    """Validate one action per response and feed bounded tool results back to the model."""
+def controlled_loop(
+    session: Session, tools: ControlledTools, *, approved=False, feedback="", observation=None
+):
+    """Validate one action per response after trusted caller approval."""
 
+    if approved is not True:
+        raise ModelBlocked("Explicit task execution approval is required")
     if not session.provider.metered:
         raise ModelBlocked("Unmetered provider cannot enter the controlled implementation loop")
     history = []
     prior_feedback = feedback[-4000:]
+    authorization = {
+        "implementation_approved": True,
+        "task_digest": task_digest(tools.task),
+        "scope": "This exact task manifest and its bounded implementation tools only",
+        "publication_approved": False,
+    }
     try:
         while True:
             data = {
                 "task": tools.task,
+                "execution_authorization": authorization,
                 "tools": TOOL_CONTRACT,
                 "history": history,
                 "prior_verification_feedback": prior_feedback,
                 "maintenance_observation": observation,
                 "instructions": (
+                    "The trusted supervisor has already checked the owner's explicit approval "
+                    "to execute this exact task within its manifest and tool limits. The "
+                    "execution_authorization field records this approval. A provenance reference "
+                    "asking for owner approval before execution is satisfied; do not request it "
+                    "again. Separate approval remains required for new scope, unapproved design decisions, "
+                    "publication, corrections or merging. "
                     "The listed tools are supervisor-managed JSON requests, not provider-native "
                     "tools. Request one operation per turn; its result will appear in history in "
                     "the next prompt. Inventory lists paths, not their contents. Use read_file or "
@@ -548,7 +565,7 @@ def main(argv=None):
                 tools = ControlledTools(candidate, task, state["base"])
                 if args.image:
                     tools.run_gate = isolated_feedback(session, tools, args.image, evidence)
-                report = controlled_loop(session, tools)
+                report = controlled_loop(session, tools, approved=args.approve)
                 write_json(
                     evidence / "candidate.json",
                     {
