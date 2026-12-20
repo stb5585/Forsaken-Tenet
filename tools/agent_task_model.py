@@ -150,7 +150,16 @@ class OpenAIProvider:
         request = {
             "model": self.model,
             "messages": [
-                {"role": "system", "content": "Return only the requested JSON object. No tools."},
+                {
+                    "role": "system",
+                    "content": (
+                        "Return only the requested JSON object. Do not invoke provider-native "
+                        "tools. When the task supplies a supervisor-managed JSON action contract, "
+                        "request its listed operations using that JSON schema; the supervisor "
+                        "will validate and execute the request and return its result in the next "
+                        "prompt. Otherwise return only the requested output schema."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
             "response_format": {"type": "json_object"},

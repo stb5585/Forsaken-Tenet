@@ -102,3 +102,36 @@ contact fit and diff checks passed. Health comparison: 0 errors, 3 persistent
 advisories, no new/resolved findings. Real prepared-only report correctly
 records three not-executed cases and no comparable outcomes. Full Game CI
 remains required on this PR; no gameplay source changed.
+
+
+## First owner-run controlled pilot: prompt clarification
+
+The owner reported an OpenAI-backed atlas attempt after qualifying independent
+isolation. Its retained model session showed two successful response turns:
+`list_files` (passed), followed by `finish` claiming that repository tools
+were unavailable. No read or patch was requested; the controlled loop
+blocked the empty candidate (no independent verification). This is owner-
+reported session evidence, not a complete local run attestable by this
+development host. Source inspection identified a contradictory system
+instruction ("No tools.") shared by implementation and review, despite the
+implementation prompt defining supervisor-managed action requests. That
+contradiction could account for the observed premature finish; a live retry
+is required to establish whether clarifying it resolves the behavior.
+
+Clarify the distinction between provider-native calls (still disabled and
+rejected) and the validated JSON action protocol, explain delivery of history
+and inventory/read semantics, and retain a blocked finish's own explanation
+without treating it as success. No new authority, native API tools, shell,
+credential access, cost limits or automatic retries are added. Regression
+tests use the actual request-building transport with a stubbed subprocess and
+real scoped dispatcher, plus a no-diff finish and prohibited native-tool
+response. Focused controlled-adapter tests: 35 passed; full focused supervisor,
+backend, isolation, provider integration, reviewer and pilot suites: 157 passed.
+Black/isort, source and changed-tool Ruff, strict mypy baseline, context links,
+dependency architecture, diff check and repository health (0 errors, 3 advisories)
+passed. Full Game CI remains required. No paid requests were made in
+development. Preserve the original
+owner-run evidence, including costs and the earlier infrastructure block;
+begin a fresh study on the merged runner/base before comparing corrected
+adapter outcomes. Do not attribute the affected exploratory attempt solely
+to the model's capability.
