@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,36 @@ def test_rootless_container_policy(source, tmp_path, monkeypatch):
         )
     with pytest.raises(ValueError):
         isolation._container_args("podman", IMAGE, source, None, "fixture", 10, [], uid=0, gid=0)
+
+
+@pytest.mark.parametrize("content, expected", [("value = 1\n", 0), ("import os\n", 1)])
+def test_fixed_ruff_checks_unwritable_checkout_without_cache(
+    tmp_path, monkeypatch, content, expected
+):
+    checkout = tmp_path / "checkout"
+    src = checkout / "src"
+    src.mkdir(parents=True)
+    code = src / "example.py"
+    code.write_text(content)
+    task = {"verification": {"profile": "code", "tests": [], "runtime_scenarios": []}}
+    command = dict(isolation.verification_commands(task, Path(sys.executable), checkout))["ruff"]
+    assert command[1:] == ["-m", "ruff", "check", "--no-cache", "src"]
+    # A cache directory within the checkout must not be needed even if configured.
+    monkeypatch.setenv("RUFF_CACHE_DIR", str(checkout / ".ruff_cache"))
+    code.chmod(0o444)
+    src.chmod(0o555)
+    checkout.chmod(0o555)
+    try:
+        result = subprocess.run(command, cwd=checkout, capture_output=True, text=True, timeout=20)
+        assert result.returncode == expected, result.stdout + result.stderr
+        assert not (checkout / ".ruff_cache").exists()
+        if expected:
+            assert "F401" in result.stdout
+        assert code.read_text() == content
+    finally:
+        checkout.chmod(0o755)
+        src.chmod(0o755)
+        code.chmod(0o644)
 
 
 @pytest.mark.parametrize(
@@ -407,10 +438,11 @@ def test_isolation_boundary_protected(path):
 
 
 @pytest.mark.parametrize(
-    "timeout_ok, gate_preparation_failure", [(True, False), (False, False), (True, True)]
+    "timeout_ok, gate_preparation_failure, full",
+    [(True, False, False), (True, False, True), (False, False, False), (True, True, False)],
 )
-def test_model_free_smoke_orchestration(
-    source, tmp_path, monkeypatch, timeout_ok, gate_preparation_failure
+def test_model_free_qualification_orchestration(
+    source, tmp_path, monkeypatch, timeout_ok, gate_preparation_failure, full
 ):
     tests = source / "tests"
     tests.mkdir()
@@ -439,15 +471,30 @@ def test_model_free_smoke_orchestration(
     monkeypatch.setattr(isolation.PodmanIsolation, "preflight", probe)
     monkeypatch.setattr(isolation.PodmanIsolation, "run", run)
     output = tmp_path / "qualification"
-    report = isolation.qualify(source, output, IMAGE)
+    report = isolation.qualify(source, output, IMAGE, full=full)
     assert report["evidence_kind"] == "infrastructure"
+    assert report["profile"] == ("full" if full else "smoke")
     assert calls[:2] == [("preflight", False), ("preflight", True)]
     accepted = timeout_ok and not gate_preparation_failure
     assert report["status"] == ("passed" if accepted else "infrastructure_blocked")
+    expected = [
+        "context",
+        "dependencies",
+        "maintenance",
+        "black",
+        "isort",
+        "ruff",
+        "mypy",
+        "asset_budget",
+        "ability_taxonomy",
+        "contact_fit",
+        "focused_tests",
+        "runtime_keyed-door",
+    ]
+    if full:
+        expected.append("full_tests")
     assert [x["name"] for x in report["checks"]] == (
-        ["context", "dependencies", "maintenance", "focused_tests", "runtime_keyed-door"]
-        if accepted
-        else ["context"] if gate_preparation_failure else []
+        expected if accepted else ["context"] if gate_preparation_failure else []
     )
     assert not (tests / "test_agent_isolation_canary.py").exists()
 

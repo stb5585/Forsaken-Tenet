@@ -224,8 +224,12 @@ identify the approved cases. Inspect the manifests; for the atlas case verify
 that the referenced maintenance finding still exists. Build/qualify the
 immutable rootless Podman image using
 [the isolation runbook](AGENT_EXECUTION_ISOLATION.md#local-qualification-no-model-cost)
-from that revision. Retain the qualification report and image ID. If using
-Codex, its separate restricted sandbox probe still applies.
+from that revision. Retain the qualification report and image ID. Before
+spending on a code-profile task, run the model-free qualification with
+`--full` against the same clean revision and immutable image; a previous
+smoke result did not exercise the complete code gates. If it fails, investigate
+the verification environment before invoking a model. If using Codex, its
+separate restricted sandbox probe still applies.
 
 Prepare one fresh run directory per valid case, backend configuration and repetition
 *before* starting the trials. For example, after copying the actual printed

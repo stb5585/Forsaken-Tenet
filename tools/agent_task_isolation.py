@@ -675,15 +675,10 @@ def qualify(repo: Path, output: Path, image: str, *, full: bool = False) -> dict
                 }
             }
             commands = verification_commands(task, python, candidate)
-            smoke = {
-                "context",
-                "dependencies",
-                "maintenance",
-                "focused_tests",
-                "runtime_keyed-door",
-            }
+            # Exercise every inexpensive code gate, including cache-sensitive lint/type
+            # checks, before a metered implementation. Only the full suite is opt-in.
             for name, command in commands:
-                if not full and name not in smoke:
+                if not full and name == "full_tests":
                     continue
                 result = adapter.run(
                     candidate, python, command, output / f"{name}.log", 900, scratch, None

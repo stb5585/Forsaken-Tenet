@@ -201,7 +201,8 @@ def verification_commands(task: dict, python: Path, workspace: Path) -> list[tup
             "isort",
             [executable, "-m", "isort", "--check-only", "src", "tests", "tools", "game_pygame.py"],
         ),
-        ("ruff", [executable, "-m", "ruff", "check", "src"]),
+        # The isolated checkout is read-only; never create a repository-local Ruff cache.
+        ("ruff", [executable, "-m", "ruff", "check", "--no-cache", "src"]),
         ("mypy", [executable, "-m", "mypy", "--strict", "--follow-imports=skip", *MYPY_TARGETS]),
         ("asset_budget", [executable, "tools/check_asset_budget.py"]),
         (

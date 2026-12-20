@@ -64,7 +64,7 @@ jobs:
           rm -rf "$context"
       - name: Qualify independent isolation and fixed verification
         env:
-          FULL: ${{ inputs.full }}
+          FULL: ${{ github.event_name == 'pull_request' || inputs.full }}
         run: |
           image="$(cat "$RUNNER_TEMP/isolation-image-id")"
           [[ "$image" == sha256:* ]] || image="sha256:$image"
