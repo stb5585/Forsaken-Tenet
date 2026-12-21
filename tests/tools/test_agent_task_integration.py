@@ -330,12 +330,15 @@ def test_hosted_pilot_authority_and_packet_handoff():
         for flag in ("inputs.authorize", "inputs.provider_budget_confirmed", "default_branch")
     )
     secret_steps = [step for step in job["steps"] if "OPENAI_API_KEY" in step.get("env", {})]
-    assert len(secret_steps) == 1 and "--approve-cost" in secret_steps[0]["run"]
+    assert len(secret_steps) == 2 and "--approve-cost" in secret_steps[0]["run"]
+    assert "tools.agent_task_security" in secret_steps[1]["run"]
+    assert "github.event.repository.private == true" in job["if"]
     assert "--publish" not in secret_steps[0]["run"]
     packet = next(
         step for step in job["steps"] if step.get("with", {}).get("name") == "review-packet"
     )
-    assert packet["with"]["path"].endswith("/independent-review/workspace/packet.json")
+    assert packet["with"]["path"].endswith("/pilot-export/packet.json")
+    assert packet["with"]["retention-days"] == "1" and "if" not in packet
     review = (root / "agent-copilot-review.yml").read_text()
     assert "agent-provider-pilot.yml" in review and '.conclusion == "success"' in review
 

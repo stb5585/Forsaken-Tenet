@@ -556,6 +556,7 @@ def test_git_and_publication_environment_allowlists(tmp_path, monkeypatch):
         '[ -z "${OPENAI_API_KEY+x}" ] || exit 81\n'
         '[ -z "${UNRELATED_SECRET+x}" ] || exit 82\n'
         '[ -z "${GIT_CONFIG_COUNT+x}" ] || exit 83\n'
+        'case " $* " in *" config "*) [ -z "${GH_TOKEN+x}" ] || exit 84; exit 1;; esac\n'
         'printf "%s" "${GH_TOKEN-unset}"\n'
     )
     fake_git.chmod(0o755)
@@ -593,3 +594,34 @@ def test_index_staging_uses_verified_bytes_not_clean_filter(repository, tmp_path
     result = agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())
     assert result["status"] == "review_ready", result
     assert git(repository, "show", f"{result['commit']}:docs/owner.md") == "Updated attempt 1"
+
+
+def test_checkout_and_inspection_do_not_invoke_external_filters(repository, tmp_path):
+    """Configured filters cannot execute during supervisor checkout or diff."""
+    marker = tmp_path / "filter-invoked"
+    (repository / ".git/info/attributes").write_text("docs/owner.md filter=canary\n")
+    for operation in ("clean", "smudge"):
+        git(repository, "config", f"filter.canary.{operation}", f"touch {marker}; cat")
+    git(repository, "config", "filter.canary.required", "true")
+    run, _ = prepare_run(repository, tmp_path)
+    (run / "worktree/docs/owner.md").write_text("Updated\n")
+    assert agent_task._snapshot(
+        run / "worktree",
+        manifest(),
+        agent_task.git_text(run / "worktree", "rev-parse", "HEAD"),
+        None,
+    )
+    assert not marker.exists()
+
+
+def test_historical_candidate_credential_blocks_publication(repository, tmp_path, monkeypatch):
+    from tools.agent_task_security import CredentialBlocked
+
+    run, state = prepare_run(repository, tmp_path)
+    ready = agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())
+    assert ready["status"] == "review_ready"
+    # A secret may be recognized only at a later stage of an older run.
+    monkeypatch.setenv("SYNTHETIC_API_KEY", "Updated attempt 1")
+    with pytest.raises(CredentialBlocked):
+        agent_task.publish(repository, run)
+    assert not git(repository, "ls-remote", "origin", f"refs/heads/{state['branch']}")

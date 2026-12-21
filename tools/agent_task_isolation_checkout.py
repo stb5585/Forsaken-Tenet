@@ -10,19 +10,21 @@ import subprocess
 from pathlib import Path
 
 from tools.agent_task_contract import safe_path
+from tools.agent_task_security import git_guarded_args
 
 
 def _git(root: Path, *args: str) -> bytes:
     """Use the host's local Git only; never inherit Git auth/configuration."""
+    env = {
+        "PATH": os.defpath,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_OPTIONAL_LOCKS": "0",
+    }
     return subprocess.run(
-        ["git", "-C", str(root), *args],
-        env={
-            "PATH": os.defpath,
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_TERMINAL_PROMPT": "0",
-            "GIT_OPTIONAL_LOCKS": "0",
-        },
+        git_guarded_args(root, args, env),
+        env=env,
         check=True,
         capture_output=True,
         timeout=180,

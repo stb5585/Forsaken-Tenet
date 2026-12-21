@@ -192,15 +192,15 @@ configured by this change. Neither credential is passed to Podman.
 If the CLI cannot enforce the required tool exclusions, or an approved
 separate account budget cannot be established, do not run it. The workflow
 [Controlled Copilot Review](../.github/workflows/agent-copilot-review.yml) is
-manual dispatch on the default branch only. It requires an exact digest and
+manual dispatch on a private repository default branch only (public jobs are skipped). It requires an exact digest and
 a prior trusted same-repository workflow artifact named `review-packet`
 containing `packet.json`. Supply its run ID, model, exact CLI version, soft
 credit limit, and explicitly confirm both authorization inputs. The workflow
 uses read-only contents and Actions permissions, plus Copilot request
 permission; it cannot create issues, PRs, approvals or merge commits. It
 builds and probes the pinned isolation environment independently, downloads
-only the approved packet, and retains external response/diagnostics for seven
-days. Artifact access follows repository policy; do not use it to disclose
+only the approved packet, and retains only the screened exact external response
+for one day; model sessions and logs are never uploaded by the paid workflow. Artifact access follows repository policy; do not use it to disclose
 sensitive packet material. Phase 14 supplies a manual trusted pilot workflow that generates the review packet from a mechanically verified candidate. The hosted response remains external, not a local live attestation. The manual
 dispatch pathway has not been invoked; use only after approving credit
 consumption and confirming that your subscription or organization policy

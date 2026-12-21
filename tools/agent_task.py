@@ -37,6 +37,13 @@ from tools.agent_task_process import (
     run_process,
     verification_commands,
 )
+from tools.agent_task_security import (
+    CredentialBlocked,
+    diagnostic,
+    git_guarded_args,
+    require_private,
+    require_safe,
+)
 from tools.runtime_session import write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,27 +110,19 @@ def _git_environment(*, remote: bool = False) -> dict[str, str]:
 
 def git(root: Path, *args: str, timeout: int = 90) -> bytes:
     """Run explicitly selected Git operations without an interactive credential prompt."""
+    env = _git_environment(remote=args[0] in ("fetch", "ls-remote", "push"))
     result = subprocess.run(
-        [
-            "git",
-            "-c",
-            "core.hooksPath=/dev/null",
-            "-c",
-            "core.fsmonitor=false",
-            "-C",
-            str(root),
-            *args,
-        ],
+        git_guarded_args(root, args, env),
         capture_output=True,
         check=False,
         timeout=timeout,
-        env=_git_environment(remote=args[0] in ("fetch", "ls-remote", "push")),
+        env=env,
     )
     if result.returncode:
-        detail = result.stderr.decode(errors="replace")[-1800:]
+        detail = diagnostic(result.stderr.decode(errors="replace"))[-1800:]
         # Never echo credentials embedded in a remote URL.
         detail = re.sub(r"(https?://)[^/@\s]+@", r"\1[redacted]@", detail)
-        raise TaskBlocked(f"git {args[0]} failed: {detail.strip()}")
+        raise TaskBlocked(f"git {args[0]} failed: {diagnostic(detail.strip())}")
     return result.stdout
 
 
@@ -171,6 +170,7 @@ def prepare(
     """Fetch master and allocate a unique feature worktree, without calling a model."""
     repo, run = repo.resolve(), run.resolve()
     task = validate_task(read_json(task_path, MAX_TASK_BYTES))
+    require_safe(task, "task manifest")
     if expected_task_digest is not None and expected_task_digest != task_digest(task):
         raise ValueError("Task digest differs from the approved pilot case")
     if run.is_relative_to(repo) or repo.is_relative_to(run) or run.exists():
@@ -224,8 +224,8 @@ def prepare(
     try:
         git(repo, "worktree", "add", "-b", branch, str(run / "worktree"), base, timeout=300)
         state["status"] = "prepared"
-    except (TaskBlocked, OSError, subprocess.SubprocessError) as exc:
-        state.update(status="blocked", feedback=str(exc))
+    except (TaskBlocked, ValueError, OSError, subprocess.SubprocessError) as exc:
+        state.update(status="blocked", feedback=diagnostic(str(exc)))
         state["measurement"]["reason"] = "preparation_error"
         raise
     finally:
@@ -325,6 +325,10 @@ def _snapshot(workspace: Path, task: dict, base: str, branch: str | None) -> dic
             raise TaskBlocked(
                 f"only UTF-8 text edits are supported: {name}", "scope_violation"
             ) from exc
+        try:
+            require_safe([name, current.decode("utf-8"), before.decode("utf-8")], "candidate diff")
+        except CredentialBlocked as exc:
+            raise TaskBlocked(str(exc), "credential_blocked") from exc
         patch = list(difflib.unified_diff(a, b, fromfile=name, tofile=name, n=0))
         lines += sum(line.startswith(("+", "-")) for line in patch[2:])
         patch_bytes += sum(len(line.encode()) for line in patch)
@@ -377,9 +381,11 @@ def _preflight(isolation, repo: Path, run: Path, workspace: Path, state: dict):
 def _tail(path: str) -> str:
     try:
         with Path(path).open("rb") as stream:
-            stream.seek(0, os.SEEK_END)
-            stream.seek(max(0, stream.tell() - 3500))
-            return stream.read().decode(errors="replace")
+            raw = stream.read(MAX_LOG_BYTES + 1)
+            if len(raw) > MAX_LOG_BYTES:
+                return "(oversized log withheld)"
+            screened = diagnostic(raw.decode(errors="replace"))
+            return screened[-3500:]
     except OSError:
         return "(log unavailable)"
 
@@ -647,6 +653,8 @@ def execute(
 ) -> dict:
     """Run bounded attempts, giving genuine failed verification back to the next agent turn."""
     repo, run = repo.resolve(), run.resolve()
+    if backends is None and process is run_process:
+        require_private(run)
     with _locked(run), host_lease(run, "implementation", enabled=selection is not None) as lease:
         task, state = _load(repo, run)
         if state["status"] not in ("prepared", "paused", "running", "verifying"):
@@ -778,7 +786,9 @@ def execute(
                 state["status"] = "running"
                 _save(run, state)
                 prompt = directory / "prompt.md"
-                prompt.write_text(_prompt(task, state, _python(repo)), encoding="utf-8")
+                prompt_text = _prompt(task, state, _python(repo))
+                require_safe(prompt_text, "implementation prompt")
+                prompt.write_text(prompt_text, encoding="utf-8")
                 agent = pair.model.implement(
                     workspace,
                     _python(repo),
@@ -799,7 +809,8 @@ def execute(
                     state.update(
                         status=(
                             "blocked"
-                            if failure in ("infrastructure_blocked", "scope_violation")
+                            if failure
+                            in ("infrastructure_blocked", "scope_violation", "credential_blocked")
                             else "paused"
                         ),
                         feedback=f"Agent stopped ({agent['status']}); inspect its log before resuming.\n{_tail(agent['log'])}",
@@ -845,10 +856,16 @@ def execute(
                 status="blocked", feedback="Attempt budget exhausted. " + state["feedback"]
             )
             measurement["reason"] = "attempt_budget"
-        except (TaskBlocked, OSError, subprocess.SubprocessError) as exc:
-            state.update(status="blocked", feedback=str(exc))
+        except (TaskBlocked, ValueError, OSError, subprocess.SubprocessError) as exc:
+            state.update(status="blocked", feedback=diagnostic(str(exc)))
             measurement["reason"] = (
-                exc.reason if isinstance(exc, TaskBlocked) else "supervisor_error"
+                exc.reason
+                if isinstance(exc, TaskBlocked)
+                else (
+                    "credential_blocked"
+                    if isinstance(exc, CredentialBlocked)
+                    else "supervisor_error"
+                )
             )
             if attempt and attempt["outcome"] == "running":
                 attempt["outcome"] = measurement["reason"]
@@ -907,6 +924,20 @@ def publish(repo: Path, run: Path, *, require_independent_review: bool = False) 
             != state["origin_digest"]
         ):
             raise TaskBlocked("Verified branch or origin changed; do not publish.")
+        # Re-screen the exact Git objects before any remote write, including old runs.
+        require_safe(task, "publication manifest")
+        require_safe(
+            git(repo, "diff", "--no-ext-diff", "--no-textconv", state["base"], commit).decode(
+                "utf-8"
+            ),
+            "publication patch",
+        )
+        for name, digest in state["verified_files"].items():
+            data = git(repo, "show", f"{commit}:{name}")
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise TaskBlocked("Verified file changed; do not publish.")
+            require_safe(data.decode("utf-8"), "publication file")
+        require_safe(_review_body(task, state), "publication body")
         master = git_text(repo, "ls-remote", "origin", "refs/heads/master").split()
         if not master or master[0] != state["base"]:
             raise TaskBlocked("Remote master advanced; prepare a new task on the current base.")

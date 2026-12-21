@@ -338,3 +338,43 @@ integration regressions passed. Changed-file Black/isort, source and changed-
 file Ruff, strict mypy (25 targets), context/dependency checks and diff check
 passed. Real Podman is unavailable on the development host; the new full
 qualification CI result is necessary to confirm the timer correction.
+
+
+### Follow-up security audit hardening (after PR #119)
+
+- F-01 follow-up: suppress external clean/smudge/process filters in both
+  supervisor and snapshot Git checkout/inspection; no external diff or
+  textconv. Host configuration and approved remote credential helpers
+  remain trusted; no new model/candidate permissions.
+- F-02: conservative known-signature and loaded-secret screening of scoped
+  source, prompts, decoded responses, feedback, candidate edits and
+  publication, review packet and import, and exact JSON exports. Never
+  rewrite digest-bound evidence. Withhold recognized sensitive diagnostic
+  text; private raw logs remain potentially sensitive. This is not a
+  guarantee against arbitrary credential formats or opaque Codex data.
+- F-03/F-07: owner-only new review, isolation and report evidence roots;
+  live access checks for legacy directories; document owner-controlled
+  30-day post-disposition cleanup and prior artifacts without automatic
+  deletion. Existing dotenv ignores remain intact.
+- F-04: deny paid hosted jobs on public repositories. Private hosted
+  workflow artifacts are successful, screened JSON copies only, retained
+  one day; no raw model session, patch or logs. The private variant remains
+  unqualified and requires explicit owner authorization.
+- F-06: retain validated optional OpenAI request IDs from successful or HTTP
+  error transports when available; do not persist raw headers.
+- F-05: the separate reusable agentic-driver repository is outside this
+  Tenet change; its Git environment handling needs separate remediation.
+
+The new security policy and limitations are documented in the
+[provider integration contract](../../AGENT_PROVIDER_INTEGRATION.md#credential-screening-and-evidence-lifecycle).
+No paid execution, provider configuration, authorization expansion or
+matched study was conducted; freeze the baseline only after security
+validation and owner-approved pilot refresh.
+
+Verification: focused security/supervisor/reviewer/adapter/isolation/pilot
+suite passed (198 tests); final targeted credential, publication and Git
+filter recheck passed (16 tests, overlapping). Full-tree Black/isort,
+source and changed-file Ruff, strict mypy baseline (25 files), context,
+dependency, asset budget, taxonomy, contact-fit and diff gates passed.
+Real Podman and paid provider execution were not attempted on this host;
+require the full model-free isolation and Game CI results before merging.

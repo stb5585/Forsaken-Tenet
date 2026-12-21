@@ -26,6 +26,7 @@ from tools.agent_task_lease import host_lease
 from tools.agent_task_metrics import host_identity, utc_now
 from tools.agent_task_model import InfrastructureBlocked
 from tools.agent_task_process import MAX_LOG_BYTES, run_process, verification_commands
+from tools.agent_task_security import diagnostic, require_private, require_safe
 from tools.runtime_session import write_json
 
 ROOT = agent_task.ROOT
@@ -102,6 +103,7 @@ def _packet(repo, run, task, state):
         if log.stat().st_size > MAX_LOG_BYTES:
             raise ValueError(f"Oversized gate log: {relative}")
         data = log.read_bytes()
+        require_safe(data.decode("utf-8", errors="replace"), "verification log")
         evidence.append(
             {
                 "name": check["name"],
@@ -129,6 +131,7 @@ def _packet(repo, run, task, state):
             data = path.read_bytes()
             artifact = {"path": name, "bytes": size, "sha256": _hash(data)}
             if path.name == "report.json":
+                require_safe(data.decode("utf-8", errors="replace"), "verification report")
                 artifact["excerpt"] = data[:4000].decode("utf-8", errors="replace")
                 artifact["truncated"] = len(data) > 4000
             artifacts.append(artifact)
@@ -176,6 +179,7 @@ def _packet(repo, run, task, state):
         packet["implementation_configuration"] = configuration
     if "provider_metrics" in attempt:
         packet["implementation_provider_metrics"] = attempt["provider_metrics"]
+    require_safe(packet, "review packet")
     packet["digest"] = agent_task._digest_json(packet)
     if len((json.dumps(packet, indent=2, ensure_ascii=False) + "\n").encode()) > MAX_PACKET_BYTES:
         raise ValueError("Review packet exceeds total budget; request a narrower review")
@@ -238,7 +242,7 @@ def prepare(repo, run):
         task, state = agent_task._load(repo, run)
         packet = _packet(repo, run, task, state)
         directory = _directory(run)
-        directory.mkdir(exist_ok=False)
+        directory.mkdir(exist_ok=False, mode=0o700)
         workspace = directory / "workspace"
         workspace.mkdir()
         write_json(workspace / "packet.json", packet)
@@ -327,6 +331,7 @@ def _start(directory, packet, kind):
 
 
 def _record(directory, packet, state, attempt, response):
+    require_safe(response, "review response")
     validate_response(response, packet)
     result = {
         "version": VERSION,
@@ -392,7 +397,7 @@ def _record(directory, packet, state, attempt, response):
 
 
 def _failed(directory, state, attempt, exc):
-    attempt.update(status="failed", error=str(exc)[:1000])
+    attempt.update(status="failed", error=diagnostic(str(exc))[:1000])
     state["status"] = "blocked" if len(state["attempts"]) >= MAX_ATTEMPTS else "retryable"
     write_json(directory / "state.json", state)
 
@@ -442,6 +447,9 @@ def execute(
     live = backends is None and process is run_process
     with agent_task._locked(run), host_lease(run, "review", enabled=selection is not None) as lease:
         directory, packet = _current(repo, run)
+        if live:
+            require_private(run)
+            require_private(directory)
         if selection is not None:
             selection.validate("review")
             if packet_digest != packet["digest"]:

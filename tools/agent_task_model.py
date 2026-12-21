@@ -16,6 +16,7 @@ from typing import Protocol
 from tools.agent_task_backends import BackendIdentity
 from tools.agent_task_contract import decode_json
 from tools.agent_task_process import run_process
+from tools.agent_task_security import CredentialBlocked, require_safe
 
 MAX_PROMPT_BYTES = 192 * 1024
 MAX_RESPONSE_BYTES = 128 * 1024
@@ -24,6 +25,8 @@ MODEL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,100}")
 
 class ModelBlocked(ValueError):
     """A model transport, budget or response boundary was not satisfied."""
+
+    request_id: str | None = None
 
 
 class InfrastructureBlocked(ModelBlocked):
@@ -36,6 +39,7 @@ class ModelReply:
     input_tokens: int | None = None
     output_tokens: int | None = None
     observed_model: str | None = None
+    request_id: str | None = None
 
 
 class TurnProvider(Protocol):
@@ -51,6 +55,7 @@ class TurnProvider(Protocol):
 def model_name(value: str) -> str:
     if not isinstance(value, str) or not MODEL_NAME.fullmatch(value):
         raise ModelBlocked("Select an exact model identifier")
+    require_safe(value, "model identifier")
     return value
 
 
@@ -109,6 +114,15 @@ def _provider_environment(home: Path, executable: Path) -> dict:
     }
 
 
+def _request_id(cwd):
+    id_file = cwd / "request-id"
+    if id_file.is_file() and id_file.stat().st_size <= 132:
+        value = id_file.read_text(encoding="ascii")
+        if re.fullmatch(r"req_[A-Za-z0-9_-]{1,128}", value):
+            return value
+    return None
+
+
 def _exchange(command, cwd, env, payload, seconds, *, process=run_process, secret=None):
     """Enforce a subprocess wall-clock/log bound; do not retain raw secret-bearing logs."""
 
@@ -121,12 +135,15 @@ def _exchange(command, cwd, env, payload, seconds, *, process=run_process, secre
     outcome = process(command, cwd, env, log, seconds, stdin=payload_file)
     if outcome["status"] != "passed" or outcome.get("returncode") != 0:
         # Do not propagate arbitrary CLI/HTTP errors that might expose credentials.
-        raise InfrastructureBlocked(f"Model transport {outcome['status']}; inspect provider setup")
+        exc = InfrastructureBlocked(f"Model transport {outcome['status']}; inspect provider setup")
+        exc.request_id = _request_id(cwd)
+        raise exc
     if log.stat().st_size > MAX_RESPONSE_BYTES:
         raise ModelBlocked("Model transport output exceeds byte cap")
     raw = log.read_text(encoding="utf-8")
     if secret and secret in raw:
-        raise ModelBlocked("Provider output contained the supplied credential")
+        raise CredentialBlocked("Provider output contained the supplied credential")
+    require_safe(raw, "provider transport response")
     return raw
 
 
@@ -144,6 +161,7 @@ class OpenAIProvider:
 
     def complete(self, prompt, output_tokens, seconds):
         _bounded_text(prompt, MAX_PROMPT_BYTES, "Model prompt")
+        require_safe(prompt, "provider prompt")
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise InfrastructureBlocked("OPENAI_API_KEY is not configured")
@@ -182,7 +200,9 @@ class OpenAIProvider:
                 process=self.process,
                 secret=key,
             )
+            request_id = _request_id(cwd)
         response = _response(raw)
+        require_safe(response, "decoded provider response")
         choices = response.get("choices")
         if not isinstance(choices, list) or len(choices) != 1:
             raise ModelBlocked("Expected exactly one provider choice")
@@ -201,6 +221,7 @@ class OpenAIProvider:
             _token_count(usage.get("prompt_tokens")),
             _token_count(usage.get("completion_tokens")),
             observed,
+            request_id,
         )
 
 
@@ -257,6 +278,7 @@ class CopilotCLIProvider:
 
     def complete(self, prompt, output_tokens, seconds):
         _bounded_text(prompt, MAX_PROMPT_BYTES, "Model prompt")
+        require_safe(prompt, "provider prompt")
         token_name = (
             "COPILOT_GITHUB_TOKEN" if os.environ.get("COPILOT_GITHUB_TOKEN") else "GITHUB_TOKEN"
         )
