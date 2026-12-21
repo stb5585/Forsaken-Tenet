@@ -392,3 +392,23 @@ observations stay separate from local supervisor metrics.
 After inspecting exact commits and reports, explicitly authorize a suitable
 low-risk draft PR only if desired and verify its ordinary CI. Do not
 automatically publish/merge pilot changes or increase agent authority.
+
+
+## First owner-run operational results — December 20, 2026
+
+The owner reported full (13/13 gates) isolated qualification, successful
+atlas, command-contract and input-adapter cases, three human acceptances,
+three separately invoked OpenAI reviews, and guarded draft publication of
+the command candidate ([PR #118](https://github.com/stb5585/Forsaken-Tenet/pull/118)).
+Game CI and Repository Maintenance passed; the owner merged the PR. Retain
+the original reports and review packets; the atlas and input publications
+were blocked by the advanced base and the input review also abstained on
+replay traceability. No original state or verdict was rewritten.
+
+The selected report contains three first-attempt verified runs, zero scope
+violations, one rejected tool call and 240 seconds human review with zero
+reported correction seconds. All used gpt-6.2-sol and the same rootless
+Podman image. Atlas was on runner/base 16ff97b; command and input on
+9c5783b. This is exploratory, selected evidence, not an estimate of all-run
+success or a matched backend comparison. See the active pilot plan for
+measurements, security triage and the outstanding study requirements.

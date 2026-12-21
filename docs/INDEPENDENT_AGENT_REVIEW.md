@@ -113,6 +113,22 @@ Artifacts are retained locally under `$RUN/independent-review/`:
   original task scope, blocking/major findings and unsatisfied criteria for
   the next human-approved task. Do not treat it as an executable manifest.
 
+For newly verified runtime cases, the trusted supervisor captures the exact
+successful replay report and gate log hashes at gate completion, with the base
+and SHA-256 of canonical JSON containing the base and candidate file
+fingerprints. It checks the changed files before and after the replay and
+revalidates the retained report/log before committing and at packet preparation
+and publication. The digest-bound packet's `runtime_evidence` records the gate,
+report/log paths and hashes, and candidate digest. A replay intentionally
+runs on the base plus uncommitted candidate edits, so a dirty base revision
+in its report is expected; the binding associates those edits with the later
+verified commit. Missing, wrong-base or modified replay evidence blocks new
+verification or handoff. This is supervisor-recorded evidence, not a signed
+attestation or a proof that candidate code cannot fabricate output; visual
+and semantic correctness still require separate review. Older packets lacking
+this binding and their prompts remain unchanged; never retrofit historical
+attestations or overwrite completed reviews.
+
 The supervisor reconstructs the current packet before reading a recorded
 review and rejects stale or altered evidence. Gate log tails and artifact
 excerpts may be truncated; the original evidence stays in the task run.

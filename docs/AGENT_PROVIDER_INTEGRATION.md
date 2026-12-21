@@ -11,7 +11,7 @@ or charged by installation, CI, preparation or reporting.
 | Implementation | Independent reviewer | Isolation | Status |
 | --- | --- | --- | --- |
 | Codex CLI | Codex CLI, OpenAI API, or Copilot CLI | Codex sandbox for Codex; immutable rootless Podman image for the other reviewer transports | Legacy pairing; subject to its own preflight |
-| OpenAI API | Codex CLI, OpenAI API, or Copilot CLI | Immutable rootless Podman image for OpenAI/Copilot; Codex sandbox for Codex | New controlled wiring; live provider qualification pending |
+| OpenAI API | Codex CLI, OpenAI API, or Copilot CLI | Immutable rootless Podman image for OpenAI/Copilot; Codex sandbox for Codex | Owner-qualified local OpenAI implementation and OpenAI review; Copilot live review pending |
 | Offline fixture adapter | Offline fixture or explicitly imported external response | Simulated probes/gates or the standalone fixture exercise | Fixture evidence only, not publication |
 
 Copilot CLI is **review-only**: its soft AI-credit ceiling and unavailable
@@ -163,8 +163,11 @@ The hosted pilot cannot push, create a PR or merge. Its detached runner
 expires; artifact packets/patches are evidence, not a portable publishable
 Git run. If a durable candidate is needed for publication, execute and review
 on an owner-controlled supported host. Do not reconstruct a trusted run from
-an artifact. Artifact access follows repository permissions; inspect retained
-packet and report contents before authorizing a hosted experiment. No push,
+an artifact. Artifact access follows repository permissions; in particular artifacts of
+public repositories can be accessible outside the owner account. **Defer
+paid hosted pilot/reviewer experiments until the evidence egress audit and
+sanitization controls are addressed.** Inspect retained packet and report
+contents before authorizing any external sharing; a digest is not redaction. No push,
 PR, schedule or ordinary CI automatically invokes a paid model.
 
 ## Evidence and comparison
