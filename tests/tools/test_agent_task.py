@@ -302,9 +302,13 @@ def test_changed_lines_deletion_and_staged_fail(repository, tmp_path):
 def test_publish_verified_branch_to_fixture_remote(repository, tmp_path, monkeypatch):
     run, state = prepare_run(repository, tmp_path)
     ready = agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-provider-canary")
+    monkeypatch.setenv("GH_TOKEN", "synthetic-github-auth")
     fake = tmp_path / "gh"
     fake.write_text(
-        '#!/bin/sh\nif [ "$2" = view ]; then exit 1; fi\n'
+        '#!/bin/sh\n[ -z "${OPENAI_API_KEY+x}" ] || exit 81\n'
+        '[ "$GH_TOKEN" = synthetic-github-auth ] || exit 82\n'
+        'if [ "$2" = view ]; then exit 1; fi\n'
         'printf "%s\\n" "https://github.com/example/example/pull/7"\n'
     )
     fake.chmod(0o755)
@@ -542,3 +546,50 @@ def test_real_subprocess_preflight_block_never_pools_with_fixture(repository, tm
     live_metrics = next(c["metrics"] for c in cohorts if c["identity"]["evidence_kind"] == "live")
     assert live_metrics["terminal_attempted_runs"] == 0
     assert live_metrics["preflight_blocked_before_attempt"] == 1
+
+
+def test_git_and_publication_environment_allowlists(tmp_path, monkeypatch):
+    """Probe a real subprocess with synthetic secrets only, without any network."""
+    fake_git = tmp_path / "git"
+    fake_git.write_text(
+        "#!/bin/sh\n"
+        '[ -z "${OPENAI_API_KEY+x}" ] || exit 81\n'
+        '[ -z "${UNRELATED_SECRET+x}" ] || exit 82\n'
+        '[ -z "${GIT_CONFIG_COUNT+x}" ] || exit 83\n'
+        'printf "%s" "${GH_TOKEN-unset}"\n'
+    )
+    fake_git.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-provider-canary")
+    monkeypatch.setenv("UNRELATED_SECRET", "synthetic-unrelated-canary")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "9")
+    monkeypatch.setenv("GH_TOKEN", "synthetic-github-auth")
+    assert agent_task.git(tmp_path, "status") == b"unset"
+    assert agent_task.git(tmp_path, "fetch") == b"synthetic-github-auth"
+    assert "OPENAI_API_KEY" not in agent_task._git_environment(remote=True)
+    assert "UNRELATED_SECRET" not in agent_task._git_environment(remote=True)
+
+
+def test_supervisor_disables_git_hooks_and_new_runs_are_private(repository, tmp_path):
+    marker = tmp_path / "hook-ran"
+    for name in ("post-checkout", "post-commit"):
+        hook = repository / ".git/hooks" / name
+        hook.write_text(f'#!/bin/sh\ntouch "{marker}"\n')
+        hook.chmod(0o755)
+    run, _ = prepare_run(repository, tmp_path)
+    assert run.stat().st_mode & 0o077 == 0
+    assert (
+        agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())["status"]
+        == "review_ready"
+    )
+    assert not marker.exists()
+
+
+def test_index_staging_uses_verified_bytes_not_clean_filter(repository, tmp_path):
+    """A configured clean filter cannot rewrite the bytes committed by the supervisor."""
+    run, _ = prepare_run(repository, tmp_path)
+    (repository / ".git/info/attributes").write_text("docs/owner.md filter=fixture\n")
+    git(repository, "config", "filter.fixture.clean", "sed s/Updated/Filtered/g")
+    result = agent_task.execute(repository, run, codex="/fake/codex", process=FixtureProcess())
+    assert result["status"] == "review_ready", result
+    assert git(repository, "show", f"{result['commit']}:docs/owner.md") == "Updated attempt 1"

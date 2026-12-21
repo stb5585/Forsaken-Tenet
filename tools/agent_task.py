@@ -20,6 +20,7 @@ from tools.agent_task_backends import BackendPair
 from tools.agent_task_codex import check_fixture_pair, codex_backends
 from tools.agent_task_contract import (
     MAX_TASK_BYTES,
+    decode_json,
     maintenance_evidence,
     read_json,
     task_digest,
@@ -32,6 +33,7 @@ from tools.agent_task_metrics import (
     utc_now,
 )
 from tools.agent_task_process import (
+    MAX_LOG_BYTES,
     run_process,
     verification_commands,
 )
@@ -51,14 +53,71 @@ class TaskBlocked(RuntimeError):
         self.reason = reason
 
 
+def _git_environment(*, remote: bool = False) -> dict[str, str]:
+    """Forward only host setup and, for authorized remote operations, Git auth."""
+    keys = {
+        "PATH",
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "LANG",
+        "LC_ALL",
+        "LC_CTYPE",
+        "TZ",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_CACHE_HOME",
+        "GIT_AUTHOR_NAME",
+        "GIT_AUTHOR_EMAIL",
+        "GIT_COMMITTER_NAME",
+        "GIT_COMMITTER_EMAIL",
+    }
+    if remote:
+        keys.update(
+            {
+                "SSH_AUTH_SOCK",
+                "GIT_SSH",
+                "GIT_SSH_COMMAND",
+                "GH_TOKEN",
+                "GITHUB_TOKEN",
+                "GH_CONFIG_DIR",
+                "GIT_SSL_CAINFO",
+                "SSL_CERT_FILE",
+                "SSL_CERT_DIR",
+                "HTTPS_PROXY",
+                "HTTP_PROXY",
+                "ALL_PROXY",
+                "NO_PROXY",
+                "https_proxy",
+                "http_proxy",
+                "all_proxy",
+                "no_proxy",
+            }
+        )
+    return {
+        **{key: os.environ[key] for key in keys if key in os.environ},
+        "GIT_TERMINAL_PROMPT": "0",
+        "GH_PROMPT_DISABLED": "1",
+    }
+
+
 def git(root: Path, *args: str, timeout: int = 90) -> bytes:
     """Run explicitly selected Git operations without an interactive credential prompt."""
     result = subprocess.run(
-        ["git", "-C", str(root), *args],
+        [
+            "git",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-c",
+            "core.fsmonitor=false",
+            "-C",
+            str(root),
+            *args,
+        ],
         capture_output=True,
         check=False,
         timeout=timeout,
-        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        env=_git_environment(remote=args[0] in ("fetch", "ls-remote", "push")),
     )
     if result.returncode:
         detail = result.stderr.decode(errors="replace")[-1800:]
@@ -135,7 +194,7 @@ def prepare(
             )
     branch = f"agent/{task['id']}-{os.urandom(4).hex()}"
     remote_digest = hashlib.sha256(git(repo, "remote", "get-url", "origin")).hexdigest()
-    run.mkdir(parents=True, exist_ok=False)
+    run.mkdir(parents=True, exist_ok=False, mode=0o700)
     write_json(run / "task.json", task)
     state = {
         "version": STATE_VERSION,
@@ -159,6 +218,8 @@ def prepare(
             "reason": "prepared",
         },
     }
+    if task["verification"]["runtime_scenarios"]:
+        state["runtime_evidence_version"] = 1
     _save(run, state)
     try:
         git(repo, "worktree", "add", "-b", branch, str(run / "worktree"), base, timeout=300)
@@ -323,6 +384,68 @@ def _tail(path: str) -> str:
         return "(log unavailable)"
 
 
+def _runtime_binding(root, report_path, log_root, log_path, scene, base, fingerprints):
+    """Hash the actual successful report and gate log against the verified snapshot."""
+    try:
+        report_file = _regular_file(root, report_path)
+        log_file = _regular_file(log_root, log_path)
+    except TaskBlocked as exc:
+        raise TaskBlocked(
+            "Missing or unsafe runtime replay evidence.", "infrastructure_blocked"
+        ) from exc
+    if any(path.stat().st_size > MAX_LOG_BYTES for path in (report_file, log_file)):
+        raise TaskBlocked(
+            "Runtime evidence exceeds the retained evidence budget.", "infrastructure_blocked"
+        )
+    data = report_file.read_bytes()
+    try:
+        report = decode_json(data)
+        if (
+            report["scenario"] != scene
+            or report["status"] != "passed"
+            or report["revision"] != base
+            or report["working_tree_dirty"] is not True
+        ):
+            raise ValueError("Unexpected replay identity or status")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise TaskBlocked(
+            "Runtime report does not identify a successful replay on the candidate base.",
+            "infrastructure_blocked",
+        ) from exc
+    return {
+        "gate": f"runtime_{scene}",
+        "base": base,
+        "candidate_digest": _digest_json({"base": base, "fingerprints": fingerprints}),
+        "report_sha256": hashlib.sha256(data).hexdigest(),
+        "log_sha256": hashlib.sha256(log_file.read_bytes()).hexdigest(),
+    }
+
+
+def checked_runtime_evidence(run, task, state, attempt, fingerprints):
+    """Verify captured gate bindings against the retained bytes; never retrofit legacy runs."""
+    if "runtime_evidence" not in attempt:
+        if state.get("runtime_evidence_version") is not None:
+            raise TaskBlocked("Missing runtime verification binding.", "infrastructure_blocked")
+        return None
+    expected = []
+    prefix = f"attempt-{attempt['number']}"
+    for scene in task["verification"]["runtime_scenarios"]:
+        gate = f"runtime_{scene}"
+        report_path = f"{prefix}/evidence/runtime-{scene}/report.json"
+        log_path = f"{prefix}/check-{gate}.log"
+        binding = _runtime_binding(
+            run, report_path, run, log_path, scene, state["base"], fingerprints
+        )
+        binding.update(report_path=report_path, log_path=log_path)
+        expected.append(binding)
+    if attempt["runtime_evidence"] != expected:
+        raise TaskBlocked(
+            "Runtime replay evidence differs from the captured verification binding.",
+            "infrastructure_blocked",
+        )
+    return expected
+
+
 def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
     """Copy only approved edits to a fresh base checkout; verify the exact candidate."""
     from tools.agent_task_isolation import PodmanIsolation
@@ -332,6 +455,9 @@ def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
     git(repo, "worktree", "add", "--detach", str(fresh), state["base"], timeout=300)
     independent = isinstance(isolation, PodmanIsolation)
     previous_deadline = isolation.deadline if independent else None
+    if task["verification"]["runtime_scenarios"]:
+        state["runtime_evidence_version"] = 1
+        attempt["runtime_evidence"] = []
     try:
         for name in fingerprints:
             destination = fresh / name
@@ -354,6 +480,16 @@ def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
                 )
                 _save(run, state)
                 return False
+            scene = name.removeprefix("runtime_") if name.startswith("runtime_") else None
+            if scene:
+                replay_dir = fresh / f"tmp/agent-task/evidence/runtime-{scene}"
+                if replay_dir.exists() or replay_dir.is_symlink():
+                    raise TaskBlocked(
+                        "Runtime evidence directory existed before its gate.",
+                        "infrastructure_blocked",
+                    )
+                if _snapshot(fresh, task, state["base"], None) != fingerprints:
+                    raise TaskBlocked("Candidate changed before runtime verification.")
             # Store simple, fixed verification command separately from sandbox wrapper.
             result = isolation.run(
                 fresh,
@@ -368,6 +504,27 @@ def _verify(repo, run, task, state, attempt, fingerprints, isolation, on_spawn):
             _save(run, state)
             if result["status"] != "passed" or result.get("returncode") != 0:
                 return False
+            if scene:
+                if _snapshot(fresh, task, state["base"], None) != fingerprints:
+                    raise TaskBlocked("Candidate changed during runtime verification.")
+                prefix = f"attempt-{attempt['number']}"
+                report_path = f"tmp/agent-task/evidence/runtime-{scene}/report.json"
+                log_path = f"{prefix}/check-{name}.log"
+                binding = _runtime_binding(
+                    fresh,
+                    report_path,
+                    run,
+                    log_path,
+                    scene,
+                    state["base"],
+                    fingerprints,
+                )
+                binding.update(
+                    report_path=f"{prefix}/evidence/runtime-{scene}/report.json",
+                    log_path=log_path,
+                )
+                attempt["runtime_evidence"].append(binding)
+                _save(run, state)
         if _snapshot(fresh, task, state["base"], None) != fingerprints:
             raise TaskBlocked("Verification changed candidate files; evidence no longer matches.")
         return True
@@ -411,7 +568,10 @@ def _commit(run: Path, task: dict, state: dict, fingerprints: dict) -> str:
     workspace = run / "worktree"
     if _snapshot(workspace, task, state["base"], state["branch"]) != fingerprints:
         raise TaskBlocked("Worktree changed after verification.")
-    git(workspace, "add", "--", *fingerprints)
+    # Stage the exact verified bytes, not output from a configured clean filter.
+    for name in fingerprints:
+        blob = git_text(workspace, "hash-object", "-w", "--no-filters", "--", name)
+        git(workspace, "update-index", "--add", "--cacheinfo", f"100644,{blob},{name}")
     staged = set(git(workspace, "diff", "--cached", "--name-only", "-z").decode().split("\0")) - {
         ""
     }
@@ -435,7 +595,9 @@ def _commit(run: Path, task: dict, state: dict, fingerprints: dict) -> str:
         for name, digest in fingerprints.items()
     ):
         raise TaskBlocked("Committed tree differs from verified evidence; do not publish.")
-    (run / "review.patch").write_bytes(git(workspace, "diff", "--binary", state["base"], commit))
+    (run / "review.patch").write_bytes(
+        git(workspace, "diff", "--no-ext-diff", "--no-textconv", "--binary", state["base"], commit)
+    )
     state["verified_files"] = fingerprints
     return commit
 
@@ -672,6 +834,7 @@ def execute(
                     )
                     _save(run, state)
                     continue
+                checked_runtime_evidence(run, task, state, attempt, fingerprints)
                 commit = _commit(run, task, state, fingerprints)
                 state.update(status="review_ready", commit=commit, feedback="")
                 attempt["outcome"] = measurement["reason"] = "verified"
@@ -734,6 +897,7 @@ def publish(repo: Path, run: Path, *, require_independent_review: bool = False) 
             s["evidence_kind"] != "live" for s in state["measurement"]["sessions"]
         ):
             raise TaskBlocked("Controlled fixture candidates cannot be published.")
+        checked_runtime_evidence(run, task, state, state["attempts"][-1], state["verified_files"])
         workspace = run / "worktree"
         commit, branch = state["commit"], state["branch"]
         if (
@@ -761,7 +925,7 @@ def publish(repo: Path, run: Path, *, require_independent_review: bool = False) 
         state["publication"] = {"pushed_commit": commit, "pr_url": None}
         _save(run, state)
         # Query an existing PR first so retry after a successful create is safe.
-        env = {**os.environ, "GH_PROMPT_DISABLED": "1", "GIT_TERMINAL_PROMPT": "0"}
+        env = _git_environment(remote=True)
         query = subprocess.run(
             [
                 gh,

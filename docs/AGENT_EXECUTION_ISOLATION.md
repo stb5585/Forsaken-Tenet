@@ -81,7 +81,14 @@ image and isolation flags. Creation and initialization share a fixed 300-second
 host preparation budget (including cold image UID/GID remapping); neither
 stage invokes the candidate command. The existing 60-second probe deadline,
 3-second synthetic timeout test and per-command verification deadlines still
-apply to start/attach, with the same container-side watchdog. Start/attach
+apply to start/attach. Real commands and both preflight probes keep the same
+container-side watchdog as before. Only the fixed synthetic sleeper uses a
+10-second backup container watchdog and a 3-second host deadline, so the
+host timer and forced removal can be tested independently rather than racing
+Podman at the same boundary. Qualification requires the execution-start
+marker, an actual host timeout with a nonzero return code, and confirmed
+container absence; an arbitrary engine exit (including 255 or 137), an
+initialization timeout, or uncertain cleanup cannot qualify. Start/attach
 includes launch and output-attachment overhead, not merely Python execution.
 There is no fallback or automatic retry on a failed stage. Forced removal and
 absence verification are required even when preparation fails.
@@ -89,7 +96,8 @@ absence verification are required even when preparation fails.
 Each invocation retains bounded `<name>.create.log` and
 `<name>.initialize.log` Podman diagnostics and the existing `<name>.log`
 probe or command output. The report retains the failed phase, per-stage
-status/duration/log paths, preparation and execution budgets, total lifecycle
+status/duration/log paths, preparation and execution budgets, container
+watchdog seconds, total lifecycle
 duration (including cleanup), and an explicit `probe_started` marker for
 preflight. An initialization failure is infrastructure-blocked rather than
 a candidate verification failure. Live integration must charge preparation,

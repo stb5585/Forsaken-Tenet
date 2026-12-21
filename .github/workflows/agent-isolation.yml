@@ -4,10 +4,14 @@ on:
     paths:
       - .github/workflows/agent-isolation.yml
       - packaging/agent-isolation/**
+      - tools/agent_task.py
+      - tools/agent_review.py
       - tools/agent_task_isolation*.py
       - tools/agent_task_backends.py
       - tools/agent_task_process.py
       - tools/agent_task_contract.py
+      - tests/tools/test_agent_task.py
+      - tests/tools/test_agent_review.py
       - tests/tools/test_agent_task_isolation.py
       - constraints.txt
   workflow_dispatch:

@@ -79,3 +79,9 @@ tmp_files/
 
 # Old code archive (marked for deletion)
 _old_code_archive/
+
+# Local credentials (templates may be tracked; never store actual secrets in them)
+.env
+.env.*
+!.env.example
+!.env.sample

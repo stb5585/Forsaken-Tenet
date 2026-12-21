@@ -169,6 +169,22 @@ are unresolved; no new service, dependency or credential is introduced.
 
 ## Durable state and publication
 
+Git and GitHub CLI subprocesses launched by the supervisor receive an
+explicit host-variable allowlist, not the model-provider environment. GitHub
+authentication and SSH/proxy settings are forwarded only to selected remote
+operations; provider credentials are never forwarded by this policy. Disable
+Git hooks and filesystem-monitor commands for supervisor Git operations and
+stage exact candidate bytes with index plumbing and no clean filters. Local
+Git configuration and the owner's home remain trusted host prerequisites:
+checkout, diff and other Git operations may still use configured filters;
+this is not a general hostile-Git execution sandbox. Do not configure
+untrusted Git helpers/filters or rely on environment filtering to protect
+secrets readable from disk. Use normal Git credential storage/authentication
+rather than an arbitrary inherited environment. New run directories are
+created with owner-only permissions (0700); inspect existing directories,
+artifacts and backups separately. No automated secret/egress scanner or
+retention policy is implied by these controls.
+
 The run directory contains the copied task, state JSON, attempt prompts and
 logs, verification diagnostics, and (on success) a review patch and review
 summary. Do not commit these artifacts or share logs without inspecting for
