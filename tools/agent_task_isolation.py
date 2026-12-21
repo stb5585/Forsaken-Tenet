@@ -34,6 +34,9 @@ PIDS_LIMIT = 512
 IMAGE_ID = re.compile(r"sha256:[a-f0-9]{64}")
 PROBE_TIMEOUT = 60
 PREPARATION_TIMEOUT = 300
+TIMEOUT_PROBE_SECONDS = 3
+TIMEOUT_PROBE_WATCHDOG_SECONDS = 10
+TIMEOUT_PROBE = "import time; print('timeout probe started', flush=True); time.sleep(60)"
 
 # Execute with Python isolated mode and no candidate imports. Only test-owned
 # sentinel values, never actual credentials, are used in the leakage check.
@@ -322,8 +325,18 @@ class PodmanIsolation:
         self._checkouts[workspace] = checkout, signature
         return checkout
 
-    def _invoke(self, checkout, evidence, args, log, seconds, on_spawn=None):
+    def _invoke(
+        self, checkout, evidence, args, log, seconds, on_spawn=None, *, cleanup_probe=False
+    ):
         """Prepare without starting code; keep the original execution watchdog."""
+        # Only the fixed model-free cleanup probe exercises the host timer
+        # independently of Podman's backup watchdog. All real gates retain
+        # their original equal host/container limits.
+        if cleanup_probe and (
+            args != ["-I", "-c", TIMEOUT_PROBE] or seconds != TIMEOUT_PROBE_SECONDS
+        ):
+            raise ValueError("Only the fixed synthetic cleanup probe may separate the timers")
+        watchdog_seconds = TIMEOUT_PROBE_WATCHDOG_SECONDS if cleanup_probe else seconds
 
         name = "tenet-isolation-" + uuid.uuid4().hex
         command = _container_args(
@@ -332,7 +345,7 @@ class PodmanIsolation:
             checkout,
             evidence,
             name,
-            seconds,
+            watchdog_seconds,
             args,
             uid=os.getuid(),
             gid=os.getgid(),
@@ -451,6 +464,7 @@ class PodmanIsolation:
             stages=stages,
             preparation_timeout=PREPARATION_TIMEOUT,
             execution_timeout=seconds,
+            container_watchdog_seconds=max(1, math.ceil(watchdog_seconds)),
             seconds=round(time.monotonic() - started, 2),
         )
         return result
@@ -514,6 +528,27 @@ class PodmanIsolation:
             return self._invoke(checkout, _evidence_dir(workspace), args, log, seconds, on_spawn)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             return _failure(log, f"Isolation execution blocked: {exc}")
+
+    def _timeout_cleanup_probe(self, workspace, log, scratch):
+        """Exercise the host watchdog using only the trusted synthetic sleeper."""
+        if (
+            not self._qualified
+            or self._poisoned
+            or (self.lease is not None and self.lease.exists())
+        ):
+            return _failure(log, "Independent isolation preflight has not passed")
+        try:
+            checkout = self._checkout(workspace, scratch)
+            return self._invoke(
+                checkout,
+                _evidence_dir(workspace),
+                ["-I", "-c", TIMEOUT_PROBE],
+                log,
+                TIMEOUT_PROBE_SECONDS,
+                cleanup_probe=True,
+            )
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            return _failure(log, f"Synthetic timeout probe blocked: {exc}")
 
     def recover(self):
         """Remove only the exact persisted interrupted container; never start it."""
@@ -638,31 +673,25 @@ def qualify(repo: Path, output: Path, image: str, *, full: bool = False) -> dict
             report["review_preflight"] = review_probe
             if review_probe["status"] != "passed" or review_probe.get("returncode") != 0:
                 return report
-            # Exercise actual cleanup of a bounded synthetic process. A
-            # successful exit would mean the timeout did not enforce the bound.
-            timeout_probe = adapter.run(
-                candidate,
-                python,
-                [
-                    str(python),
-                    "-c",
-                    "import time; print('timeout probe started', flush=True); time.sleep(60)",
-                ],
-                output / "timeout-cleanup.log",
-                3,
-                scratch,
-                None,
+            # Deliberately test the host timeout, not a race with a Podman
+            # watchdog expiring at the same instant (which can return 255).
+            timeout_probe = adapter._timeout_cleanup_probe(
+                candidate, output / "timeout-cleanup.log", scratch
             )
             report["timeout_cleanup"] = timeout_probe
             if (
                 adapter._poisoned
                 or "timeout probe started"
                 not in (output / "timeout-cleanup.log").read_text(errors="replace")
-                or not (
-                    timeout_probe["status"] == "timeout"
-                    or timeout_probe.get("returncode") in (137, 143)
-                )
+                or timeout_probe.get("phase") != "execute"
+                or timeout_probe["status"] != "timeout"
+                or type(timeout_probe.get("returncode")) is not int
+                or timeout_probe["returncode"] == 0
+                or timeout_probe.get("stages", {}).get("cleanup", {}).get("status") != "passed"
             ):
+                report["error"] = (
+                    "Synthetic host timeout and confirmed cleanup were not established"
+                )
                 return report
             task = {
                 "verification": {
@@ -716,6 +745,19 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     report = qualify(ROOT, args.output_dir, args.image, full=args.full)
     print(f"Independent isolation: {report['status']}; evidence: {args.output_dir / 'report.json'}")
+    if report["status"] != "passed":
+        # Print structured stage diagnostics, not raw potentially sensitive logs.
+        stages = [
+            (name, report[name])
+            for name in ("preflight", "review_preflight", "timeout_cleanup")
+            if name in report
+        ] + [(check["name"], check) for check in report["checks"]]
+        if stages:
+            name, last = stages[-1]
+            print(
+                f"Last stage: {name}; phase={last.get('phase', 'unknown')}; "
+                f"status={last['status']}; returncode={last.get('returncode')}"
+            )
     return 0 if report["status"] == "passed" else 1
 
 

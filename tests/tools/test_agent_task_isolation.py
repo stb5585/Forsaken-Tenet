@@ -438,11 +438,21 @@ def test_isolation_boundary_protected(path):
 
 
 @pytest.mark.parametrize(
-    "timeout_ok, gate_preparation_failure, full",
-    [(True, False, False), (True, False, True), (False, False, False), (True, True, False)],
+    "timeout_mode, gate_preparation_failure, full",
+    [
+        ("valid", False, False),
+        ("valid", False, True),
+        ("missing_marker", False, False),
+        ("valid", True, False),
+        ("exit255", False, False),
+        ("signal_exit", False, False),
+        ("cleanup_failed", False, False),
+        ("early_success", False, False),
+        ("preparation_timeout", False, False),
+    ],
 )
 def test_model_free_qualification_orchestration(
-    source, tmp_path, monkeypatch, timeout_ok, gate_preparation_failure, full
+    source, tmp_path, monkeypatch, timeout_mode, gate_preparation_failure, full
 ):
     tests = source / "tests"
     tests.mkdir()
@@ -459,23 +469,46 @@ def test_model_free_qualification_orchestration(
     def run(self, workspace, python, command, log, seconds, scratch, on_spawn):
         assert (workspace / "tests/test_agent_isolation_canary.py").is_file()
         calls.append(command)
-        if command[1] == "-c":
-            log.write_text("timeout probe started" if timeout_ok else "startup failed")
-            return {"status": "timeout" if timeout_ok else "failed", "returncode": 137}
         log.write_text("fixture gate")
         if gate_preparation_failure:
             return {"status": "timeout", "returncode": -9, "phase": "initialize"}
         return {"status": "passed", "returncode": 0}
 
+    def timeout_probe(self, workspace, log, scratch):
+        calls.append(("timeout-probe",))
+        log.write_text(
+            "startup failed" if timeout_mode == "missing_marker" else "timeout probe started"
+        )
+        return {
+            "status": (
+                "failed"
+                if timeout_mode in ("exit255", "signal_exit", "cleanup_failed")
+                else "passed" if timeout_mode == "early_success" else "timeout"
+            ),
+            "returncode": {"exit255": 255, "signal_exit": 137, "early_success": 0}.get(
+                timeout_mode, -9
+            ),
+            "phase": (
+                "initialize"
+                if timeout_mode == "preparation_timeout"
+                else "cleanup" if timeout_mode == "cleanup_failed" else "execute"
+            ),
+            "stages": {
+                "cleanup": {"status": "failed" if timeout_mode == "cleanup_failed" else "passed"}
+            },
+        }
+
     monkeypatch.setattr(isolation.PodmanIsolation, "_inspect", lambda self: None)
     monkeypatch.setattr(isolation.PodmanIsolation, "preflight", probe)
+    monkeypatch.setattr(isolation.PodmanIsolation, "_timeout_cleanup_probe", timeout_probe)
     monkeypatch.setattr(isolation.PodmanIsolation, "run", run)
     output = tmp_path / "qualification"
     report = isolation.qualify(source, output, IMAGE, full=full)
     assert report["evidence_kind"] == "infrastructure"
     assert report["profile"] == ("full" if full else "smoke")
     assert calls[:2] == [("preflight", False), ("preflight", True)]
-    accepted = timeout_ok and not gate_preparation_failure
+    assert calls[2] == ("timeout-probe",)
+    accepted = timeout_mode == "valid" and not gate_preparation_failure
     assert report["status"] == ("passed" if accepted else "infrastructure_blocked")
     expected = [
         "context",
@@ -536,3 +569,75 @@ def test_session_deadline_clamps_preparation_and_execution(source, tmp_path, mon
     )
     assert budgets == [25.0, 15.0, 5.0]
     assert result["status"] == "timeout" and not adapter._qualified
+
+
+def test_timeout_probe_separates_only_synthetic_watchdogs(source, tmp_path, monkeypatch):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    adapter._qualified = True
+    calls = []
+
+    def process(command, cwd, env, log, seconds, **kwargs):
+        calls.append((command, seconds))
+        log.write_text("timeout probe started")
+        return {
+            "status": "timeout" if "start" in command else "passed",
+            "returncode": -9 if "start" in command else 0,
+            "log": str(log),
+        }
+
+    monkeypatch.setattr(isolation, "run_process", process)
+    monkeypatch.setattr(
+        adapter,
+        "_engine",
+        lambda *args: subprocess.CompletedProcess(args, 1 if args[0] == "container" else 0),
+    )
+    log = tmp_path / "timeout.log"
+    scratch = tmp_path / "scratch"
+    probe = adapter._timeout_cleanup_probe(source, log, scratch)
+    assert "--timeout=10" in calls[0][0]
+    assert calls[2][1] == 3
+    assert probe["execution_timeout"] == 3 and probe["container_watchdog_seconds"] == 10
+    assert probe["stages"]["cleanup"]["status"] == "passed"
+    calls.clear()
+    normal = adapter.run(
+        source,
+        Path("/host/python"),
+        ["/host/python", "-m", "pytest"],
+        tmp_path / "gate.log",
+        3,
+        scratch,
+        None,
+    )
+    assert "--timeout=3" in calls[0][0] and calls[2][1] == 3
+    assert normal["container_watchdog_seconds"] == normal["execution_timeout"] == 3
+    with pytest.raises(ValueError, match="fixed synthetic cleanup probe"):
+        adapter._invoke(source, None, ["-m", "pytest"], log, 3, cleanup_probe=True)
+
+
+def test_timeout_probe_cannot_run_before_preflight(source, tmp_path):
+    adapter = isolation.PodmanIsolation(IMAGE, executable="/fake/podman")
+    result = adapter._timeout_cleanup_probe(source, tmp_path / "probe.log", tmp_path / "scratch")
+    assert result["status"] == "failed"
+    assert not (tmp_path / "scratch").exists()
+
+
+def test_qualification_cli_reports_failed_stage_without_printing_logs(
+    tmp_path, monkeypatch, capsys
+):
+    report = {
+        "status": "infrastructure_blocked",
+        "checks": [],
+        "preflight": {"status": "passed", "returncode": 0},
+        "review_preflight": {"status": "passed", "returncode": 0},
+        "timeout_cleanup": {
+            "status": "failed",
+            "phase": "execute",
+            "returncode": 255,
+            "error": "synthetic-sensitive-log-content",
+        },
+    }
+    monkeypatch.setattr(isolation, "qualify", lambda *args, **kwargs: report)
+    assert isolation.main(["--image", IMAGE, "--output-dir", str(tmp_path / "out")]) == 1
+    stdout = capsys.readouterr().out
+    assert "Last stage: timeout_cleanup; phase=execute; status=failed; returncode=255" in stdout
+    assert "synthetic-sensitive-log-content" not in stdout

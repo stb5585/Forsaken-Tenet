@@ -314,3 +314,27 @@ contact fit and diff checks passed; repository health reported 0 errors and
 filter to supervisor/review changes. Podman is not installed on the
 development host; full isolated CI and live owner repeatability remain
 unverified for this revision. No live model or API call was initiated.
+
+### PR #119 hosted timeout-probe correction
+
+Hosted full isolation run 50704704158 (artifact 17398410042) built the image
+and passed implementation and read-only review preflights, including
+confirmed cleanup. The intentional three-second timeout probe started
+successfully but Podman 4.9.3 returned 255 after 2.8 seconds of start/attach;
+cleanup was confirmed. No fixed verification gates ran. The simultaneous
+three-second host/engine deadlines plausibly raced; exit 255 alone is not
+evidence of successful enforcement. Separate the timers only for the
+trusted synthetic sleeper (host 3 seconds, container backup 10 seconds).
+Require execution timeout, nonzero return code, start marker, and confirmed
+absence. Reject early success, arbitrary engine exits, preparation timeouts
+and failed cleanup. Keep live command and preflight deadlines and all
+isolation settings unchanged. Output the last structured phase/status/exit
+code in the qualification CLI for easier CI diagnosis, without printing raw
+logs. No model or paid call was started. Hosted full qualification remains
+required on the updated PR.
+
+Correction validation: 41 isolation tests and 60 backend/controlled-adapter/
+integration regressions passed. Changed-file Black/isort, source and changed-
+file Ruff, strict mypy (25 targets), context/dependency checks and diff check
+passed. Real Podman is unavailable on the development host; the new full
+qualification CI result is necessary to confirm the timer correction.
