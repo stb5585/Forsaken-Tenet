@@ -608,7 +608,7 @@ def qualify(repo: Path, output: Path, image: str, *, full: bool = False) -> dict
     output = output.resolve()
     if output.is_relative_to(repo.resolve()) or output.exists():
         raise ValueError("Qualification output must be a new directory outside the repository")
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, mode=0o700)
     adapter = PodmanIsolation(image)
     report = {
         "version": 1,

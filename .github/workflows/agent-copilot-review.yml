@@ -34,7 +34,7 @@ on:
 permissions: {}
 jobs:
   review:
-    if: inputs.authorize && inputs.provider_budget_confirmed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event.repository.private == true && inputs.authorize && inputs.provider_budget_confirmed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -131,14 +131,18 @@ jobs:
             --copilot-version "$VERSION" --copilot-credits "$CREDITS" \
             --image "$image" --output-dir "$RUNNER_TEMP/copilot-review-evidence" \
             --approve --approve-cost --confirm-provider-budget
-      - name: Retain external response and bounded supervisor evidence
-        if: always()
+      - name: Screen and stage only the exact external response
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python -m tools.agent_task_security \
+            --source "$RUNNER_TEMP/copilot-review-evidence/response.json" \
+            --destination "$RUNNER_TEMP/copilot-export/response.json"
+      - name: Retain screened external response only
         uses: actions/upload-artifact@v4
         with:
           name: external-copilot-review
-          path: |
-            ${{ runner.temp }}/copilot-review-evidence/response.json
-            ${{ runner.temp }}/copilot-review-evidence/model-session.json
-            ${{ runner.temp }}/copilot-review-evidence/preflight*.log
-          if-no-files-found: warn
-          retention-days: 7
+          path: ${{ runner.temp }}/copilot-export/response.json
+          if-no-files-found: error
+          retention-days: 1

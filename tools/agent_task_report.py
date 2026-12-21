@@ -848,10 +848,12 @@ def main(argv=None):
     try:
         runs = [run.resolve() for run in args.run_dir]
         output = args.output_dir.resolve()
+        if output.is_relative_to(Path(__file__).resolve().parents[1]):
+            raise ValueError("report output must be outside the repository")
         if any(output.is_relative_to(run) or run.is_relative_to(output) for run in runs):
             raise ValueError("output directory must be separate from run directories")
         report = make_report(runs)
-        output.mkdir(parents=True, exist_ok=False)
+        output.mkdir(parents=True, exist_ok=False, mode=0o700)
         (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         (output / "report.md").write_text(_render(report), encoding="utf-8")
         print(f"Measured {len(report['runs'])} run(s); report: {output / 'report.md'}")

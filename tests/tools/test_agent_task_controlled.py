@@ -236,6 +236,7 @@ def test_openai_credential_and_json_contract(monkeypatch):
         request = json.loads(stdin.read_text())
         assert request["max_completion_tokens"] == 20
         assert request["store"] is False and "tools" not in request
+        (cwd / "request-id").write_text("req_fixture123")
         return fake_response(
             log,
             {
@@ -248,6 +249,7 @@ def test_openai_credential_and_json_contract(monkeypatch):
     provider = OpenAIProvider("example-2026-01-01", approved=True, process=process)
     reply = provider.complete("Produce JSON", 20, 5)
     assert reply.input_tokens == 10 and reply.output_tokens == 5
+    assert reply.request_id == "req_fixture123"
     assert json.loads(reply.text) == {"ok": True}
     with pytest.raises(ModelBlocked, match="approval"):
         OpenAIProvider("example", approved=False)
@@ -537,6 +539,7 @@ def test_manual_copilot_workflow_authority():
         flag in job["if"]
         for flag in ("inputs.authorize", "inputs.provider_budget_confirmed", "default_branch")
     )
+    assert "github.event.repository.private == true" in job["if"]
     assert job["permissions"] == {
         "actions": "read",
         "contents": "read",
@@ -545,3 +548,27 @@ def test_manual_copilot_workflow_authority():
     commands = "\n".join(step.get("run", "") for step in job["steps"])
     assert "tools.agent_task_controlled review" in commands and "--approve-cost" in commands
     assert "git push" not in commands and "agent_task publish" not in commands
+
+
+def test_credential_in_source_is_blocked_before_partial_read(workspace, tools, monkeypatch):
+    from tools.agent_task_security import CredentialBlocked
+
+    secret = "local canary 123"
+    monkeypatch.setenv("SYNTHETIC_API_KEY", secret)
+    (workspace / "docs/context.md").write_text("Safe first line\n" + secret)
+    # Context must be a baseline file, not an out-of-scope edit.
+    git(workspace, "add", "docs/context.md")
+    git(workspace, "commit", "-qm", "fixture secret")
+    tools.base = git(workspace, "rev-parse", "HEAD")
+    with pytest.raises(CredentialBlocked):
+        tools.call("read_file", {"path": "docs/context.md", "start": 1, "count": 1})
+
+
+def test_credential_patch_never_writes(workspace, tools, monkeypatch):
+    from tools.agent_task_security import CredentialBlocked
+
+    secret = "local canary 123"
+    monkeypatch.setenv("SYNTHETIC_API_KEY", secret)
+    with pytest.raises(CredentialBlocked):
+        tools.call("apply_patch", {"path": "docs/owner.md", "old": "Old", "new": secret})
+    assert (workspace / "docs/owner.md").read_text() == "Old text\n"

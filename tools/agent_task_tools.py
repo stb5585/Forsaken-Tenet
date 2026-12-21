@@ -12,6 +12,7 @@ from typing import Callable
 
 from tools import agent_task
 from tools.agent_task_contract import allowed_edit, safe_path, validate_task
+from tools.agent_task_security import require_safe
 
 READ_LIMIT = 24 * 1024
 TOOL_RESULT_LIMIT = 32 * 1024
@@ -92,7 +93,9 @@ class ControlledTools:
         if len(raw) > agent_task.MAX_FILE_BYTES or b"\0" in raw:
             raise ToolRejected("Binary or oversized file")
         try:
-            return raw.decode("utf-8")
+            text = raw.decode("utf-8")
+            require_safe(text, "approved source file")
+            return text
         except UnicodeError as exc:
             raise ToolRejected("Only UTF-8 source is readable") from exc
 
@@ -120,6 +123,7 @@ class ControlledTools:
             after = new
         if not after or len(after.encode()) > agent_task.MAX_FILE_BYTES:
             raise ToolRejected("Empty/deleted or oversized files are not permitted")
+        require_safe(after, "candidate replacement")
         if after == before:
             raise ToolRejected("Patch would not change the file")
         # Only the host writes approved paths; rollback on any failed scope/diff check.

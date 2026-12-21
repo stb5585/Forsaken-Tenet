@@ -45,7 +45,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pilot:
-    if: inputs.authorize && inputs.provider_budget_confirmed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event.repository.private == true && inputs.authorize && inputs.provider_budget_confirmed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -118,7 +118,7 @@ jobs:
           TASK: ${{ inputs.task }}
           BASE: ${{ inputs.base }}
           DIGEST: ${{ inputs.task_digest }}
-          READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'Tenet controlled pilot'
           git config user.email 'tenet-pilot@users.noreply.github.com'
@@ -127,12 +127,11 @@ jobs:
             .venv/bin/python -m tools.repo_health --output-dir "$RUNNER_TEMP/pilot-health"
             args+=(--report "$RUNNER_TEMP/pilot-health/report.json")
           fi
-          # Temporary read-only fetch authorization; never persisted in Git config.
-          auth="$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 -w0)"
-          echo "::add-mask::$auth"
-          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
-            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
-            .venv/bin/python -m tools.agent_task prepare --task "docs/agent-pilot/$TASK.json" \
+          # Ephemeral runner Git credential helper reads the read-only token from
+          # the remote-operation environment; no literal credential in Git config.
+          git config --local credential.https://github.com.helper '!gh auth git-credential'
+          trap 'git config --local --unset-all credential.https://github.com.helper || true' EXIT
+          .venv/bin/python -m tools.agent_task prepare --task "docs/agent-pilot/$TASK.json" \
               --run-dir "$RUNNER_TEMP/tenet-pilot-run" --expected-base "$BASE" \
               --expected-task-digest "$DIGEST" "${args[@]}"
           .venv/bin/python - <<'PY'
@@ -173,25 +172,28 @@ jobs:
           if .venv/bin/python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["status"] != "review_ready")' "$run/state.json"; then
             .venv/bin/python -m tools.agent_review prepare --run-dir "$run"
           fi
-      - name: Retain verified packet for separately approved Copilot or external review
-        if: always()
+      - name: Screen and stage only approved JSON exports
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          run="$RUNNER_TEMP/tenet-pilot-run"
+          .venv/bin/python -m tools.agent_task_security \
+            --source "$run/independent-review/workspace/packet.json" \
+            --destination "$RUNNER_TEMP/pilot-export/packet.json"
+          .venv/bin/python -m tools.agent_task_security \
+            --source "$RUNNER_TEMP/pilot-report/report.json" \
+            --destination "$RUNNER_TEMP/report-export/report.json"
+      - name: Retain screened exact packet for separately approved review
         uses: actions/upload-artifact@v4
         with:
           name: review-packet
-          path: ${{ runner.temp }}/tenet-pilot-run/independent-review/workspace/packet.json
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Retain pilot evidence (never a publishable trusted local run)
-        if: always()
+          path: ${{ runner.temp }}/pilot-export/packet.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain screened summary only
         uses: actions/upload-artifact@v4
         with:
           name: provider-pilot-evidence
-          path: |
-            ${{ runner.temp }}/pilot-report/report.json
-            ${{ runner.temp }}/pilot-report/report.md
-            ${{ runner.temp }}/tenet-pilot-run/task.json
-            ${{ runner.temp }}/tenet-pilot-run/review.patch
-            ${{ runner.temp }}/tenet-pilot-run/sandbox-preflight*.log
-            ${{ runner.temp }}/pilot-image-id
-          if-no-files-found: warn
-          retention-days: 7
+          path: ${{ runner.temp }}/report-export/report.json
+          if-no-files-found: error
+          retention-days: 1

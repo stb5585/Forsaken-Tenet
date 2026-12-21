@@ -30,6 +30,7 @@ from tools.agent_task_model import (
     _response,
 )
 from tools.agent_task_process import run_process, verification_commands
+from tools.agent_task_security import CredentialBlocked, diagnostic, require_safe
 from tools.agent_task_tools import TOOL_CONTRACT, TOOL_RESULT_LIMIT, ControlledTools, ToolRejected
 from tools.runtime_session import write_json
 
@@ -129,6 +130,7 @@ class Session:
         return remaining
 
     def ask(self, prompt):
+        require_safe(prompt, "model prompt")
         raw = prompt.encode()
         if len(raw) > MAX_PROMPT_BYTES:
             raise ModelBlocked("Prompt exceeds byte budget; no implicit truncation")
@@ -169,6 +171,11 @@ class Session:
         started = time.monotonic()
         try:
             reply = self.provider.complete(prompt, output_reserve, seconds)
+            if reply.request_id is not None and re.fullmatch(
+                r"req_[A-Za-z0-9_-]{1,128}", reply.request_id
+            ):
+                require_safe(reply.request_id, "provider request ID")
+                entry["request_id"] = reply.request_id
             self.remaining()
             if self.provider.metered:
                 if (
@@ -193,11 +200,16 @@ class Session:
                 raise ModelBlocked(
                     "Provider returned a different model; use an exact priced model ID"
                 )
+            require_safe(reply.text, "model response")
             obj = _response(reply.text)
+            require_safe(obj, "decoded model response")
             entry.update(status="received", response=obj)
             return obj
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            entry.update(status="failed", error=str(exc)[:500])
+            entry.update(status="failed", error=diagnostic(str(exc))[:500])
+            if isinstance(exc, ModelBlocked) and exc.request_id is not None:
+                require_safe(exc.request_id, "provider request ID")
+                entry["request_id"] = exc.request_id
             raise
         finally:
             entry["seconds"] = round(time.monotonic() - started, 3)
@@ -252,6 +264,7 @@ def controlled_loop(
                     "or acceptance claims."
                 ),
             }
+            require_safe(data, "controlled prompt")
             reply = session.ask(json.dumps(data, ensure_ascii=False))
             if reply.get("action") == "finish":
                 if (
@@ -277,9 +290,10 @@ def controlled_loop(
                 feedback = tools.call(reply["name"], reply["args"])
                 if len(json.dumps(feedback).encode()) > TOOL_RESULT_LIMIT:
                     raise ToolRejected("Tool result exceeds feedback byte cap")
+                require_safe(feedback, "tool feedback")
                 event.update(status="passed", result=feedback)
             except ToolRejected as exc:
-                feedback = {"error": str(exc)}
+                feedback = {"error": diagnostic(str(exc))}
                 event.update(status="rejected", result=feedback)
             session.save()
             session.remaining()
@@ -292,12 +306,18 @@ def controlled_loop(
             exc.reason
             if isinstance(exc, agent_task.TaskBlocked)
             else (
-                "infrastructure_blocked"
-                if isinstance(exc, (InfrastructureBlocked, OSError, subprocess.SubprocessError))
-                else "model_blocked"
+                "credential_blocked"
+                if isinstance(exc, CredentialBlocked)
+                else (
+                    "infrastructure_blocked"
+                    if isinstance(exc, (InfrastructureBlocked, OSError, subprocess.SubprocessError))
+                    else "model_blocked"
+                )
             )
         )
-        session.report.update(status="blocked", reason=str(exc)[:500], failure_kind=kind)
+        session.report.update(
+            status="blocked", reason=diagnostic(str(exc))[:500], failure_kind=kind
+        )
     finally:
         session.save()
     return session.report
@@ -327,6 +347,7 @@ def checked_packet(path: Path, expected: str) -> dict:
         for path, content in packet["files"].items()
     ):
         raise ModelBlocked("Invalid packet file context")
+    require_safe(packet, "review packet")
     return packet
 
 
@@ -334,9 +355,10 @@ def review_packet(session: Session, packet: dict, *, isolation, evidence: Path):
     """One independent bounded review, with mandatory read-only preflight."""
 
     workspace = evidence / "review-workspace"
-    workspace.mkdir()
-    write_json(workspace / "packet.json", packet)
     try:
+        require_safe(packet, "review packet")
+        workspace.mkdir(mode=0o700)
+        write_json(workspace / "packet.json", packet)
         if checked_packet(workspace / "packet.json", packet["digest"]) != packet:
             raise ModelBlocked("Review packet changed")
         result = isolation.preflight(
@@ -373,11 +395,11 @@ def review_packet(session: Session, packet: dict, *, isolation, evidence: Path):
     ) as exc:
         session.report.update(
             status="blocked",
-            reason=str(exc)[:500],
+            reason=diagnostic(str(exc))[:500],
             failure_kind=(
                 "infrastructure_blocked"
                 if isinstance(exc, (InfrastructureBlocked, OSError, subprocess.SubprocessError))
-                else "model_blocked"
+                else "credential_blocked" if isinstance(exc, CredentialBlocked) else "model_blocked"
             ),
         )
     finally:

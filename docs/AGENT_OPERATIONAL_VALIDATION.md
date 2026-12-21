@@ -294,11 +294,12 @@ isolation backend or budget differs, this compares **whole configurations**,
 not the effect of the model alone. If only one configuration qualifies, report
 a single-backend baseline, not a comparative result.
 
-A GitHub-hosted experiment is an alternative: manually dispatch
+A private GitHub-hosted experiment is an alternative only after qualification
+(public Tenet jobs are disabled): manually dispatch
 [Controlled Provider Pilot](../.github/workflows/agent-provider-pilot.yml) on
 the default branch with the chosen case, exact base/task digest, exact model
 and approved rate/reservation; configure the dedicated secret only with owner
-approval. Download both artifacts before expiration. Do not mix the hosted
+approval. Download both screened JSON artifacts before their one-day expiration. Do not mix the hosted
 report with a local supervisor run or reconstruct a publishable run from it.
 Hosted runners are not the same physical compute environment.
 

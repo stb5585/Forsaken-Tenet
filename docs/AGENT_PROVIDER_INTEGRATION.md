@@ -136,19 +136,25 @@ human-controlled and, where desired, explicitly require the existing guard:
 ## GitHub Actions pilot and Copilot handoff
 
 The [Controlled Provider Pilot](../.github/workflows/agent-provider-pilot.yml)
-workflow is manual-only on the repository default branch, with read-only repo
-permissions. An owner selects one of the three existing pilot manifests, exact
+workflow is manual-only on a **private** repository default branch, with read-only repo
+permissions. Both paid hosted jobs are skipped on public repositories, including
+Tenet. Use the local supervised workflow instead; do not change visibility merely
+to run a pilot. An owner selects one of the three existing pilot manifests, exact
 current default-branch SHA, canonical task digest (printed by `agent_task
 validate`), exact OpenAI model, rates and reservation, and explicitly confirms
 both authorization inputs. Configure an eligible dedicated `OPENAI_API_KEY`
 Actions secret only after deciding to enable paid execution. No secret is
 created as part of Phase 14. Preparation verifies the manifest and base again
 before model invocation; the trusted runner builds the pinned image and the
-supervisor requires fresh isolation preflight. The secret is available only
-during execution, not preparation, upload or candidate verification.
+supervisor requires fresh isolation preflight. The secret is available only in the model execution and exact-value export
+screening steps, not preparation, upload or candidate verification.
 
-A verified run automatically produces `review-packet` (`packet.json`) and
-`provider-pilot-evidence` artifacts, retained seven days. Inspect the packet,
+A successful private hosted run stages only the exact screened review packet
+and machine-readable summary in fresh private export directories. The
+`review-packet` (`packet.json`) and `provider-pilot-evidence` (`report.json`)
+artifacts are retained for one day. Any screening or staging failure prevents
+all uploads. No raw patch, preflight log, model session or other artifact
+is uploaded by these paid workflows. Inspect the packet,
 its digest, exact base/commit and authorized workflow run. Next manually
 trigger [Controlled Copilot Review](../.github/workflows/agent-copilot-review.yml)
 with that successful trusted pilot run ID, the exact approved packet digest,
@@ -160,14 +166,14 @@ The separate GitHub workflow response is external evidence; it is not an
 attested local review and cannot satisfy `--require-independent-review`.
 
 The hosted pilot cannot push, create a PR or merge. Its detached runner
-expires; artifact packets/patches are evidence, not a portable publishable
+expires; artifact packets are evidence, not a portable publishable
 Git run. If a durable candidate is needed for publication, execute and review
 on an owner-controlled supported host. Do not reconstruct a trusted run from
-an artifact. Artifact access follows repository permissions; in particular artifacts of
-public repositories can be accessible outside the owner account. **Defer
-paid hosted pilot/reviewer experiments until the evidence egress audit and
-sanitization controls are addressed.** Inspect retained packet and report
-contents before authorizing any external sharing; a digest is not redaction. No push,
+an artifact. Artifact access follows repository permissions, not owner-only permissions.
+Private access alone is insufficient; authorize only a repository whose
+collaborators may access the packet and summary. Private hosted execution
+remains unqualified; no paid trial was run. Inspect local retained packet and
+report contents before authorizing any external sharing; a digest is not redaction. No push,
 PR, schedule or ordinary CI automatically invokes a paid model.
 
 ## Evidence and comparison
@@ -188,3 +194,61 @@ configuration, isolation image, host and verification profile. Do not count
 a fixture, external report, or provider failure as live model success. Real
 reviewer accuracy, token/spending measurements, workflow permissions and
 provider availability still require Phase 15 live trials.
+
+
+## Credential screening and evidence lifecycle
+
+The supervisor screens known OpenAI/GitHub/AWS/Slack/Google token signatures,
+private-key markers, credential-bearing service URLs and long authorization
+header values, as well as exact values of environment variables whose names
+indicate secrets (eight or more characters). It checks approved task/controlled
+source text before slicing, candidate edits before transfer and commit,
+model prompts and decoded responses, tool feedback before retaining it,
+review packet content (including full gate logs before selecting excerpts),
+imported review responses, and the publication patch, full changed blobs
+and PR body before pushing. A detection stops the affected operation; it
+does not silently rewrite source, packet digests or verification evidence.
+Recognized credential-bearing diagnostic text is replaced with a generic
+withheld message before copying to state or model feedback. Raw local logs
+can still contain secrets and are not safe to share. No detector can prove
+absence of credentials: unknown formats, obfuscation, short/fragmented values,
+credentials not in the current environment and data in opaque legacy Codex
+sessions may evade detection. Keep the repository, approved context, owner
+documents and local run environment free of credentials. Do not use an
+agent task to handle or remove a suspected real secret; revoke it and
+remediate the exposure separately.
+
+New task, standalone reviewer, isolation qualification and operational
+report roots use owner-only directory permissions (0700); nested local
+evidence is protected by its root. Live implementation and review refuse
+insecure or non-owned historical run/review roots. Before resuming a
+historical run, inspect its contents and, if appropriate, explicitly set
+`chmod 700 -- "$RUN"` and `chmod 700 -- "$RUN/independent-review"` (when
+present). This does not retroactively revoke copies, restrict the owner or
+privileged processes, or remove credentials from previous evidence.
+
+Retention policy: keep raw local evidence in owner-controlled storage
+outside the repository while review/correction/publication or measurement
+is pending. Within 30 days after final disposition, inspect and remove
+unneeded raw logs, model sessions, temporary checkouts and packets using the
+owner's approved cleanup process; retain only reviewed, screened summaries
+and necessary digest-bound verification records for agreed research or audit
+needs. Do not delete evidence required by an unresolved review or incident.
+No automated deletion or retroactive permission modification is performed.
+For prior hosted runs, inspect artifact access and remove unnecessary
+historical artifacts as the owner; deletion of an artifact cannot undo
+previous access.
+
+Git local inspection/checkout disables external configured clean, smudge
+and process filters, filesystem-monitor commands, hooks, external diff and
+textconv. Filter-dependent checkouts (such as required Git LFS materialization)
+are not qualified by this change. Host Git binary/configuration, credential
+helpers for approved remote operations, on-disk credential stores and
+repository ownership remain trusted host prerequisites; this is not
+process-level host sandboxing. No model or verification isolation policy is
+relaxed.
+
+OpenAI worker captures only a validated `x-request-id` when returned, as
+`turns[].request_id` in private model-session evidence; it is optional and
+absent when unavailable. No authorization or arbitrary response headers are
+retained. Copilot CLI exposes no equivalent validated request ID here.
