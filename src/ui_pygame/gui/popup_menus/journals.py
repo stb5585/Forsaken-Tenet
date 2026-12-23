@@ -2,7 +2,7 @@
 
 import pygame
 
-from src.core import enemies, items
+from src.core import enemies, items, quest_progress
 from src.ui_common.input import UiCommand
 
 from ..town_base import wrap_text_to_pixel_width
@@ -59,9 +59,6 @@ class QuestPopupMenu(BasePopupMenu):
         turned_in_items = []
         quest_dict = getattr(player_char, "quest_dict", {})
 
-        if not quest_dict:
-            return
-
         # Store quest data as tuples: (display_name, quest_type, quest_name, quest_data)
         for quest_type, quests_by_type in quest_dict.items():
             if quest_type == "Bounty":
@@ -112,7 +109,14 @@ class QuestPopupMenu(BasePopupMenu):
                                 else:
                                     active_items.append(entry)
 
-        self.items = active_items
+        self.items = [
+            (
+                "Campaign Objective",
+                "Campaign",
+                "Campaign Objective",
+                {"Description": quest_progress.campaign_objective(player_char)},
+            )
+        ] + active_items
         if completed_items:
             self.items.append({"is_header": True, "text": "Completed Quests"})
             self.items.extend(completed_items)
@@ -256,7 +260,11 @@ class QuestPopupMenu(BasePopupMenu):
             self.screen.blit(name_text, (x, y))
             y += name_text.get_height() + 8
 
-        if quest_type == "Bounty":
+        if quest_type == "Campaign":
+            self._render_wrapped_attribute(
+                "Next step", quest_data["Description"], x, y, self.quest_description_width()
+            )
+        elif quest_type == "Bounty":
             self._draw_bounty_details(quest_data, x, y)
         else:
             self._draw_quest_details(player_char, quest_data, x, y)

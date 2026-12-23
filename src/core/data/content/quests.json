@@ -78,7 +78,7 @@
           "What": "Joffrey",
           "Total": 1,
           "Start Text": "Sergeant Varr has the slip. Joffrey took chalk and enough oil for one lamp. If you cross his trail, will you see whether he reached the patrol?",
-          "End Text": "My pendant...Elysia take me...he left me these keys last I saw of him...please avenge my love...(the waitress runs out sobbing...)",
+          "End Text": "Liora takes Joffrey's locket and gives you the three old keys he left with her.",
           "Help Text": "He said to look low on the wall. Start on the fourth floor, where the survey route turns toward the pens.",
           "Reward": [
             "OldKey"
@@ -117,29 +117,7 @@
     }
   },
   "Soldier": {
-    "Main": {
-      "65": {
-        "No Laughing Matter": {
-          "Level Gated": false,
-          "Who": "Soldier",
-          "Type": "Defeat",
-          "What": "Jester",
-          "Total": 1,
-          "Start Text": "During my first week of training, a senior officer told us a story about a former recruit who went mad. He was a bit of an outcast and many of the other soldiers bullied him for his weirdness, as it was told. He had a fondness for card tricks and claimed he was an 'Agent of Chaos', whatever that means...anyway, he finally cracked one day and disappeared, never to be heard from again...that is until we started receiving the body parts...the freak has been sending back parts of adventurers with notes talking about revenge and signed by the Jester. Someone needs to take this sick bastard out before anyone else gets hurt. Be careful, you never truly know what you may get with this guy.",
-          "End Text": "Excellent work! Hopefully the souls of those tortured by the Jester will be able to rest now. This magical ring was shipped back with one of the body parts, it increases your chance to evade attacks in combat. I'm sure the Jester thought he was being clever, since it took so long for someone to finally catch him. It's fitting that you would wear it now.",
-          "Help Text": "The Jester has a bag full of tricks. Word is he even has the ability to change his resistances each round to keep you on your toes.",
-          "Reward": [
-            "EvasionRing"
-          ],
-          "Reward Number": 1,
-          "Experience": 15000,
-          "Completed": false,
-          "Turned In": false,
-          "Requires Access": "funhouse_route",
-          "Town Lead": "Ask the duty soldier at the Thirsty Dog about the Jester. Those passages hold more than locked doors."
-        }
-      }
-    },
+    "Main": {},
     "Side": {
       "25": {
         "Metalingus": {
@@ -166,32 +144,32 @@
           "Requires Access": "material:scrap_metal",
           "Town Lead": "The duty soldier at the Thirsty Dog needs metal for the guard. Ask what scraps can still be used."
         }
+      },
+      "65": {
+        "No Laughing Matter": {
+          "Level Gated": false,
+          "Who": "Soldier",
+          "Type": "Defeat",
+          "What": "Jester",
+          "Total": 1,
+          "Start Text": "There was a recruit who used card tricks to make the others laugh. They mocked him instead. He vanished from the barracks, and now parcels arrive bearing the belongings of missing adventurers, each signed by the Jester. We believe he has a hidden playhouse below the fourth floor. Find him before another patrol follows his false directions.",
+          "End Text": "The missing will not come back, but at least no one else will follow those painted signs. He sent this ring with the parcels. Wear it; it may help you avoid a blow.",
+          "Help Text": "The Jester has a bag full of tricks. Word is he even has the ability to change his resistances each round to keep you on your toes.",
+          "Reward": [
+            "EvasionRing"
+          ],
+          "Reward Number": 1,
+          "Experience": 15000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "funhouse_route",
+          "Town Lead": "Ask the duty soldier at the Thirsty Dog about the Jester. Those passages hold more than locked doors."
+        }
       }
     }
   },
   "Drunkard": {
     "Main": {
-      "35": {
-        "Lapidation": {
-          "Level Gated": false,
-          "Who": "Drunkard",
-          "Type": "Defeat",
-          "What": "Cockatrice",
-          "Total": 1,
-          "Start Text": "Rutger shoved this necklace over my head so hard the clasp cut me. I turned round to give it back. He was still reaching for me, and his fingers were stone. If you find that bird on the third floor, kill it.",
-          "End Text": "Pell gives you the necklace Rutger put around his neck.",
-          "Help Text": "Rutger and I were on the 3rd floor of the dungeon when we encountered the Cockatrice. Make sure you prepare for the powerful enemies on your way.",
-          "Reward": [
-            "GorgonPendant"
-          ],
-          "Reward Number": 1,
-          "Experience": 3000,
-          "Completed": false,
-          "Turned In": false,
-          "Requires Access": "floor_3_route",
-          "Town Lead": "Pell has a story about a bird on the third floor. Ask him what happened to his companion."
-        }
-      },
       "65": {
         "Hotter Than Hades": {
           "Level Gated": false,
@@ -257,32 +235,32 @@
           "Requires Access": "material:snake_skin",
           "Town Lead": "Pell has a use for snake skins. Ask him at the Thirsty Dog before throwing yours away."
         }
+      },
+      "35": {
+        "Lapidation": {
+          "Level Gated": false,
+          "Who": "Drunkard",
+          "Type": "Defeat",
+          "What": "Cockatrice",
+          "Total": 1,
+          "Start Text": "Rutger shoved this necklace over my head so hard the clasp cut me. I turned round to give it back. He was still reaching for me, and his fingers were stone. If you find that bird on the third floor, kill it.",
+          "End Text": "Pell gives you the necklace Rutger put around his neck.",
+          "Help Text": "Rutger and I were on the 3rd floor of the dungeon when we encountered the Cockatrice. Make sure you prepare for the powerful enemies on your way.",
+          "Reward": [
+            "GorgonPendant"
+          ],
+          "Reward Number": 1,
+          "Experience": 3000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Pell has a story about a bird on the third floor. Ask him what happened to his companion."
+        }
       }
     }
   },
   "Hooded Figure": {
     "Main": {
-      "30": {
-        "Payback": {
-          "Level Gated": false,
-          "Who": "Hooded Figure",
-          "Type": "Defeat",
-          "What": "Pseudodragon",
-          "Total": 1,
-          "Start Text": "A wizard has been asking about the Pseudodragon. She wants a familiar. I've seen what becomes of the ones she takes. If you mean to face the creature, reach it before she does.",
-          "End Text": "You won't have to meet that creature at the end of her leash. Here is what I promised.",
-          "Help Text": "Do not mistake the Pseudodragon's miniature size, for its power is very potent. Beware of the deadly Fireball spell, as it can be devastating.",
-          "Reward": [
-            "Elixir"
-          ],
-          "Reward Number": 1,
-          "Experience": 2000,
-          "Completed": false,
-          "Turned In": false,
-          "Requires Access": "floor_2_route",
-          "Town Lead": "The Hooded Figure at the Thirsty Dog has been asking for someone who can reach the second floor."
-        }
-      },
       "60": {
         "Dracarys": {
           "Level Gated": false,
@@ -326,6 +304,27 @@
           "Turned In": false,
           "Requires Access": "material:phylactery",
           "Town Lead": "The Hooded Figure at the Thirsty Dog has questions about a Lich's phylactery. Ask what he wants with it."
+        }
+      },
+      "30": {
+        "Payback": {
+          "Level Gated": false,
+          "Who": "Hooded Figure",
+          "Type": "Defeat",
+          "What": "Pseudodragon",
+          "Total": 1,
+          "Start Text": "A wizard has been asking about the Pseudodragon. She wants a familiar. I've seen what becomes of the ones she takes. If you mean to face the creature, reach it before she does.",
+          "End Text": "You won't have to meet that creature at the end of her leash. Here is what I promised.",
+          "Help Text": "Do not mistake the Pseudodragon's miniature size, for its power is very potent. Beware of the deadly Fireball spell, as it can be devastating.",
+          "Reward": [
+            "Elixir"
+          ],
+          "Reward Number": 1,
+          "Experience": 2000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Town Lead": "The Hooded Figure at the Thirsty Dog has been asking for someone who can reach the second floor."
         }
       }
     }
@@ -632,32 +631,6 @@
           "Town Lead": "Sergeant Varr has a report about a nightmare haunting the second floor. Ask him about it at the barracks."
         }
       },
-      "50": {
-        "Immovable Object": {
-          "Level Gated": false,
-          "Who": "Sergeant",
-          "Type": "Defeat",
-          "What": "Iron Golem",
-          "Total": 1,
-          "Start Text": "Only a powerful wizard is capable of creating a golem and a truly powerful wizard must have created the Iron Golem. While we do not know who created this monstrosity, the fact is you will not be able to get to the 5th floor without taking it out.",
-          "End Text": "I shouldn't be surprised at this point but again you've done what was thought impossible. Choose your reward and good luck going forward, although it doesn't seem that you need much luck...",
-          "Help Text": "Do not let the Iron Golem get its hands on you, as it will literally crush you to oblivion.",
-          "Reward": [
-            "FireAmulet",
-            "IceAmulet",
-            "ElectricAmulet",
-            "WaterAmulet",
-            "EarthAmulet",
-            "WindAmulet"
-          ],
-          "Reward Number": 1,
-          "Experience": 20000,
-          "Completed": false,
-          "Turned In": false,
-          "Requires Access": "floor_4_route",
-          "Town Lead": "Sergeant Varr has reports of an iron guardian near the fourth-floor descent. Speak to him before going farther."
-        }
-      },
       "60": {
         "In the Day of Our Lord": {
           "Level Gated": false,
@@ -723,21 +696,48 @@
           "Town Lead": "A recruit has not returned from the outer paths. Ask Sergeant Varr at the barracks about the search."
         }
       }
+    },
+    "Progression": {
+      "50": {
+        "Immovable Object": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Defeat",
+          "What": "Iron Golem",
+          "Total": 1,
+          "Start Text": "Only a powerful wizard is capable of creating a golem and a truly powerful wizard must have created the Iron Golem. While we do not know who created this monstrosity, the fact is you will not be able to get to the 5th floor without taking it out.",
+          "End Text": "I shouldn't be surprised at this point but again you've done what was thought impossible. Choose your reward and good luck going forward, although it doesn't seem that you need much luck...",
+          "Help Text": "Do not let the Iron Golem get its hands on you, as it will literally crush you to oblivion.",
+          "Reward": [
+            "FireAmulet",
+            "IceAmulet",
+            "ElectricAmulet",
+            "WaterAmulet",
+            "EarthAmulet",
+            "WindAmulet"
+          ],
+          "Reward Number": 1,
+          "Experience": 20000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_4_route",
+          "Town Lead": "Sergeant Varr has reports of an iron guardian near the fourth-floor descent. Speak to him before going farther."
+        }
+      }
     }
   },
   "Busboy": {
-    "Main": {},
-    "Side": {
+    "Main": {
       "1": {
         "Something to Cry About": {
           "Level Gated": false,
           "Who": "Busboy",
-          "Type": "Locate",
-          "What": "Expedition Survivor",
+          "Type": "Defeat",
+          "What": "Mad Waitress",
           "Total": 1,
-          "Start Text": "The woman from that lost expedition came in for a blanket. Said her friend was cold. Oren says they only brought one of them back alive. Would you look in on her? Second floor.",
-          "End Text": "I kept a place by the fire in case either of them came up. I'll put the blanket away.",
-          "Help Text": "Listen near the old expedition camp on the second floor.",
+          "Start Text": "Liora ran from the tavern with the locket. She asked about the pens before she left. Find her, please. She took the brass key from behind the counter; I need it back here. Whatever happens, promise you will bring it to me.",
+          "End Text": "No. This isn't my key. It won't open the storeroom. Keep it, if you want. I only asked you to bring it back.",
+          "Help Text": "Return to the fourth-floor pens. Listen for Liora's crying; it grows stronger near Joffrey's cairn. Bring the key back to Tavin.",
           "Reward": [
             "HPPotion",
             "MPPotion"
@@ -746,32 +746,13 @@
           "Experience": 5000,
           "Completed": false,
           "Turned In": false,
-          "Requires Access": "floor_2_route",
-          "Town Lead": "Tavin at the Thirsty Dog is waiting for news of the lost expedition. Ask him whose trail to follow."
-        }
-      },
-      "5": {
-        "Where's the Beef?": {
-          "Level Gated": false,
-          "Who": "Busboy",
-          "Type": "Collect",
-          "What": "MysteryMeat",
-          "Total": 12,
-          "Start Text": "My wedding day is fast approaching and we are trying to save a few gold, so I am cooking the meal for the guests. If you could bring me back 12 pieces of mystery meat, I can reward you with this potion I received as a tip once.",
-          "End Text": "Thank you, thank you, thank you! You have made my special day that much easier. Please take this as a token of my appreciation.",
-          "Help Text": "The wedding guests aren't picky when it comes to the food, so any animal meat will do.",
-          "Reward": [
-            "GreatHealthPotion"
-          ],
-          "Reward Number": 1,
-          "Experience": 150,
-          "Completed": false,
-          "Turned In": false,
           "Requires Access": "town",
-          "Continuation Only": true
+          "Town Lead": "Tavin is tending the Thirsty Dog alone. Ask him where Liora went.",
+          "Requires Story Flag": "liora_reply"
         }
       }
-    }
+    },
+    "Side": {}
   },
   "Nimue": {
     "Main": {},

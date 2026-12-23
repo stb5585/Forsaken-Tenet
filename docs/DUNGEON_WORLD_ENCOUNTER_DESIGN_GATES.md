@@ -21,6 +21,16 @@ require new maps, generated art, or broad content rewrites:
 Heavier dungeon interaction systems and deeper Realm of Cambion content remain
 deferred until their content beats are chosen.
 
+## Instance-like locations (planned)
+
+Expand the six-floor dungeon with discrete optional locations in the style of
+the Jester Funhouse and Realm of Cambion. Give each a distinct environment,
+local rules or encounter identity, discoverable entry, story/world-building
+purpose, and a reliable return path. Use them to reveal the dungeon's layered
+history and provide variety without making every detour mandatory to finish
+the base campaign. New maps, rewards and access gates require a separate
+design slice; no instances are added by the campaign closure work.
+
 ## Dungeon Interaction V1
 
 Decorative dungeon tiles remain traversable visual and message hooks by

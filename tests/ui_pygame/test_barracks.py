@@ -114,6 +114,7 @@ def test_visit_barracks_routes_and_special_event(monkeypatch):
     FakePopup.calls = []
     player = _make_player()
     player.special_inventory = {"Brass Key": [SimpleNamespace(name="Brass Key")]}
+    player.quest_dict = {"Main": {"Something to Cry About": {"Completed": True, "Turned In": True}}}
     presenter = _make_presenter()
     monkeypatch.setattr(
         barracks.BarracksManager, "_load_background", lambda self: setattr(self, "background", None)

@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from src.core import map_tiles
+from src.core import map_tiles, quest_progress
 from src.core.classes import class_rings, promotion_kits
 from src.core.player import DIRECTIONS
 
@@ -72,12 +72,17 @@ class DungeonNavigationMixin:
             elif hasattr(tile_ahead, "open") and (not tile_ahead.open):
                 self.add_message("A closed door blocks your path. (Press O to open)")
                 return False
-        if "FinalBlocker" in tile_type and (not self.player_char.has_relics()):
-            blocked_dir = getattr(tile_ahead, "blocked", None)
-            if blocked_dir and blocked_dir.lower() == self.player_char.facing:
-                self.add_message("An invisible force prevents you from moving forward!")
-                return False
         current_tile = self.get_current_tile()
+        final_threshold = (
+            current_tile if type(current_tile).__name__ == "FinalBlocker" else tile_ahead
+        )
+        if type(final_threshold).__name__ == "FinalBlocker":
+            blocked_dir = getattr(final_threshold, "blocked", None)
+            if blocked_dir and blocked_dir.lower() == self.player_char.facing:
+                blocker = quest_progress.final_approach_blocker(self.player_char)
+                if blocker:
+                    self.add_message(f"An invisible force blocks your path. {blocker}")
+                    return False
         if (
             current_tile
             and map_tiles.jester_force_field_blocks(

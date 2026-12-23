@@ -1,6 +1,6 @@
 # Campaign Checkpoint Harness
 
-Shipped with package 2.2.4; save schema remains 2.
+Introduced in package 2.2.4; the current campaign uses save schema 3.
 
 The fourth ROI implementation target connects representative campaign sequences
 through production quest, progression, combat, and persistence code. The runner is
@@ -25,7 +25,7 @@ The runner prints its artifact location, defaults to a retained directory under
 location for each run. These are development tools that require the checkout,
 including its test helpers; they are not a packaged game command.
 
-Every successful checkpoint writes a normal version-2 save, reloads the complete
+Every successful checkpoint writes a normal version-3 save, reloads the complete
 authored world, and compares campaign state. Reports include named checkpoints,
 state snapshots, UI transcripts, seed, status, and the active checkpoint on failure.
 Boss attempts also export production battle logs. A failed invariant exits with
@@ -40,6 +40,7 @@ existing save tools. No normal user save directory is used.
 | --- | --- | --- |
 | `collection` | Six Rat Tails before acceptance → save/load → Barkeep accepts Rat Trap → save/load → automatic completion and turn-in → save/load → three further visits | 4 |
 | `first-report` | Sergeant accepts Uncertain Reports → collect Triangulus through the shared acquisition rule → report with the authored scene → repeat visits without premature follow-up → 20 recorded exploration steps → explicitly accept The Holy Relics | 6 |
+| `campaign-continuity` | Opening ledger, first relic report, tavern/barracks continuity, Joffrey, Liora’s rescue, key rejection and recovery, all six relics, reward settlement, Closing Circle → final gate | 11 |
 | `promotions` | Earn XP to global level 30 → purchase Warrior prerequisites and Weapon Master promotion → save/load → earn XP to 60 → purchase a legal style route and Grandmaster of Arms promotion → save/load | 2 |
 | `boss-recovery` | Lose to the authored Minotaur → return to town → save/load → retry and win → save/load → accept the already-completed Butcher contract → save/load → claim two keys and 200 XP → save/load → repeat visits | 5 |
 | `mage-promotions` | Half Orc Mage → Spellblade at 30 → save/load → Knight Enchanter at 60 → save/load | 2 |
@@ -53,6 +54,17 @@ purchases, boss reset after a loss, boss settlement after victory, and kill cred
 Save comparisons include quest stages and follow-up thresholds, inventories,
 gold, XP and progression budgets, learned ability slugs, attributes, resources,
 location, story state, gameplay counters, and the Minotaur's defeated flag.
+
+### Campaign continuity
+
+The `campaign-continuity` case adds eleven checkpoints from opening to the final
+threshold: first relic report and follow-up, second relic report before
+Joffrey's departure, recovery and Liora's reply, her rescue, key rejection, locker and recovery, late reports, all six relics
+before reward claim, settlement before the Closing Circle, and reopened
+threshold after the tavern visit. Uses real inn/barracks scene owners and
+quest reward settlement with deterministic presentation choices, real
+save/reload at each checkpoint, and fixtures for travel/combat and the
+courtyard return. It does not claim an end-to-end difficulty playthrough.
 
 ## Boundaries And Extension
 

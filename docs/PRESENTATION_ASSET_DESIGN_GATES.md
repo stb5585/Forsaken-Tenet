@@ -306,8 +306,6 @@ text unless that future pass explicitly adds a matching runtime surface.
 
 - `joffrey_body`: Joffrey discovery/dead-body story art.
 - `waitress_grief`: Waitress locket/Joffrey grief scene or variant.
-- `waitress_mad`: optional hostile grief-transformed variant, separate from
-  the existing Mad Waitress enemy sprite.
 - `vesperion_true_final_victory`: optional final-room story card art, distinct
   from the full-body combat sprite and dialogue portrait.
 - `voluntas_ending`: optional abstract ending-card art; `Voluntas` must remain
@@ -391,8 +389,7 @@ combat mechanics.
   logic, saves, tests, and compatibility.
 
 V1 implements this in pygame presentation only. Invisible target notes appear
-inside the combat target panel, Mad Waitress uses a visible form-change note,
-and construct enemies can show `Oil Leak` wording/icons while core effect maps
+inside the combat target panel, and construct enemies can show `Oil Leak` wording/icons while core effect maps
 and simulator metrics continue to use `Bleed`.
 
 ## Website

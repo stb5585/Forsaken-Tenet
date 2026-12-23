@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pygame
 
-from src.core import map_tiles
+from src.core import map_tiles, quest_progress
 from src.core.data.data_loader import get_special_events
 from src.paths import PYGAME_ASSETS_DIR
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
@@ -222,50 +222,26 @@ class DungeonCoreMixin:
         )
 
     def _check_random_cry(self):
-        """
-        Check if player should hear random cries on floor 2 during "Something to Cry About" quest.
-        Cries get louder as player gets closer to the dead body location.
-        """
-        # Only trigger on floor 2 (location_z == 2)
-        if self.player_char.location_z != 2:
+        """Guide the player toward Liora with increasingly frequent and intense cries."""
+        target_x, target_y, target_z = quest_progress.JOFFREY_BODY_POSITION
+        if self.player_char.location_z != target_z or not quest_progress.liora_encounter_pending(
+            self.player_char
+        ):
             return
-
-        # Check if quest "Something to Cry About" is active and not completed
-        if "Something to Cry About" not in self.player_char.quest_dict.get("Side", {}):
+        distance = (
+            (self.player_char.location_x - target_x) ** 2
+            + (self.player_char.location_y - target_y) ** 2
+        ) ** 0.5
+        if distance > 30 or random.random() > max(0.1, (30 - distance) / 50):
             return
-
-        if self.player_char.quest_dict["Side"]["Something to Cry About"].get("Completed"):
-            return
-
-        dead_body_x, dead_body_y = 11, 9
-        player_x = self.player_char.location_x
-        player_y = self.player_char.location_y
-
-        # Calculate distance to dead body
-        distance = ((player_x - dead_body_x) ** 2 + (player_y - dead_body_y) ** 2) ** 0.5
-
-        # Only trigger if within 30 tiles of dead body
-        if distance > 30:
-            return
-
-        # Random chance increases as player gets closer
-        # At 5 tiles: 60% chance, at 10 tiles: 40% chance, at 20 tiles: 20% chance
-        base_chance = max(0.1, (30 - distance) / 50)  # Scales from 10% to 60%
-
-        if random.random() > base_chance:
-            return
-
-        # Generate cry message based on distance
-        cries = [
-            "*Heart-wrenching sobs echo through the dungeon...*",
-            "*A mournful wail reverberates in the distance...*",
-            "*The anguished cry of a broken soul pierces the air...*",
-            "*You hear desperate weeping somewhere nearby...*",
-            "*A wail of grief and despair fills the dungeon...*",
-            "*Anguished sobbing echoes through the corridors...*",
-        ]
-
-        cry = random.choice(cries)
+        if distance <= 3:
+            cry = "*A piercing wail shakes the stones around you.*"
+        elif distance <= 10:
+            cry = "*Liora's anguished cries echo loudly nearby.*"
+        elif distance <= 20:
+            cry = "*A mournful wail reverberates through the passage.*"
+        else:
+            cry = "*Faint, heart-wrenching sobs echo in the distance.*"
         self.add_message(cry)
 
     def _animate_nimue_materialization(self):

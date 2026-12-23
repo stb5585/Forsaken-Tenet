@@ -9,7 +9,7 @@ contracts belong in their owner documents.
 
 ## Current Baseline
 
-Package baseline: **2.2.6**; save schema remains **2**. Shared and dedicated
+Package baseline: **2.2.6**; save schema remains **3**. Shared and dedicated
 UI runtime and manual-playtest fixes are recorded in
 [`CHANGELOG.md`](../CHANGELOG.md#226---2026-12-17).
 Campaign checkpoint
@@ -143,24 +143,27 @@ names, internal factions, and minor-tear mechanics remain intentionally
 deferred and do not block the opening slice.
 
 The campaign-board audit is complete. Of the fourteen entries currently
-authored as Main, nine remain Main; `The Butcher` and `Immovable Object` become
+authored as Main, nine remain Main (plus the owner-approved promotion of Something to Cry About); `The Butcher` and `Immovable Object` become
 Progression quests; and `Payback`, `Lapidation`, and `No Laughing Matter` move
 to Side with chapter-role metadata. The full authored
 Side-quest audit is also complete: twenty-nine existing Side entries plus those
 three reclassifications now have accepted preserve-or-revise dispositions.
-The approved Progression category is now implemented across runtime, journal,
-quest completion, and save paths. `The Butcher` is the first migrated quest;
-later reclassifications remain owned by their narrative slices.
+All approved Main/Progression/Side reclassifications now ship in the canonical
+catalog and journal. Campaign continuity closes the final approach behind
+mandatory reports, the Holy Relics reward claim and Closing Circle, with a
+persistent-in-effect derived Campaign Objective. The obsolete floor-two
+Joffrey search route and legacy opening/relic save migration are removed;
+schema 3 requires a fresh game. Remaining work is playthrough validation,
+progression and economy pacing, narrative/world expansion and presentation
+polish—not additional technical debt restructuring.
 
-The audit's most consequential implementation contract separates two bodies:
-the existing level-2 corpse remains the anchor for a revised
-`Something to Cry About` tied to the failed `Rookie Mistake` expedition,
-while Joffrey receives a distinct story-gated body on level 4 near Domingo.
-Liora survives, keeps `Where's the Beef?`, and after Joffrey's death
-repurposes the wedding-feast provisions as a church donation. The Chapter 5
-packet must migrate coordinate-keyed save state, relocate Joffrey's quest
-interaction, replace the violent Liora aftermath, and preserve item and reward
-continuity.
+The level-two corpse is an ambient expedition memorial and Joffrey has a
+distinct story-gated body on level four. The owner restored Liora's Mad
+Waitress confrontation as a mandatory chapter at that cairn: proximity
+wails, Widow's Wail, a nonfatal resolution, Tavin's false Brass Key request,
+then locker discovery and Liora's recovery. Where's the Beef? retains its
+sole Liora ownership and repurposes collected provisions for the church.
+No earlier save or alternate route is migrated.
 
 The ordered narrative work is:
 

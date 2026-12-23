@@ -288,12 +288,10 @@ def test_every_authored_quest_can_be_offered_with_story_access_and_open_services
     assert definition["Level Gated"] is False
     assert "Requires Dungeon Floor" not in definition
     assert definition["Requires Access"]
-    if definition.get("Continuation Only"):
-        assert not definition.get("Town Lead")
-        assert not quest_progress.can_offer_authored_quest(player, name, definition)
-        player.quest_dict["Side"][name] = {"Who": "Busboy", "Turned In": False}
-    else:
-        assert definition["Town Lead"]
+    assert definition["Town Lead"]
+    if name == quest_progress.LIORA_QUEST:
+        player.main_story["liora_reply"] = "map"
+        player.quest_dict["Main"]["A Bad Dream"]["Turned In"] = True
     if giver == "Waitress" and name == "Where's the Beef?":
         player.main_story["joffrey_found"] = False
     assert quest_progress.can_offer_authored_quest(player, name, definition), (giver, name)
@@ -482,20 +480,12 @@ def test_remaining_shop_openings_block_offers_even_with_a_cached_lead(
         )
 
 
-@pytest.mark.parametrize("found", [False, True])
-def test_tavin_food_entry_is_never_a_fresh_quest_or_referral(found):
-    player = _player()
-    player.main_story["joffrey_found"] = found
-    definition = get_quests()["Busboy"]["Side"]["5"]["Where's the Beef?"]
-    assert definition["Continuation Only"]
-    assert not definition.get("Town Lead")
-    assert not quest_progress.can_offer_authored_quest(player, "Where's the Beef?", definition)
-    player.quest_dict["Side"]["Where's the Beef?"] = {"Who": "Waitress", "Turned In": False}
-    assert not quest_progress.can_offer_authored_quest(player, "Where's the Beef?", definition)
-    player.quest_dict["Side"]["Where's the Beef?"]["Who"] = "Busboy"
-    assert quest_progress.can_offer_authored_quest(player, "Where's the Beef?", definition)
-    player.quest_dict["Side"]["Where's the Beef?"]["Turned In"] = True
-    assert not quest_progress.can_offer_authored_quest(player, "Where's the Beef?", definition)
+def test_tavin_has_no_wedding_provisions_contract():
+    assert all(
+        "Where's the Beef?" not in quests
+        for levels in get_quests()["Busboy"].values()
+        for quests in levels.values()
+    )
 
 
 @pytest.mark.parametrize("milestone", ["joffrey_found", "liora_reply", "search_turned_in"])

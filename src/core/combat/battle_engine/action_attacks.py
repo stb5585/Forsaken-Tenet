@@ -35,14 +35,7 @@ class AttackActionMixin:
 
     def show_enemy_details(self, enemy=None) -> bool:
         """Return whether details for one enemy should be visible."""
-        enemy = enemy or self._focused_enemy()
-        return all(
-            [
-                self.player_has_sight(),
-                not self.boss,
-                enemy.name != "Waitress",
-            ]
-        )
+        return self.player_has_sight() and not self.boss
 
     # ── Private action helpers ───────────────────────────────────────
 

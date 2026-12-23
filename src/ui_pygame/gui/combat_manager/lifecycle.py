@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from src.core import enemies
 from src.core.character import Character
 from src.core.classes import ability_mechanics, promotion_kits
 from src.core.combat import ActionIntent, CombatEncounter, TargetScope
@@ -152,6 +151,8 @@ class CombatLifecycleMixin:
                 elif not action_result:
                     fled = True
                     break
+                if singleton and self._resolve_liora_combat_threshold(primary_enemy):
+                    break
                 if singleton and (not primary_enemy.is_alive()):
                     if vesperion_false_final:
                         return self._handle_vesperion_false_final(player_char, primary_enemy)
@@ -162,12 +163,6 @@ class CombatLifecycleMixin:
                     primary_enemy
                 ):
                     return self._handle_vesperion_false_final(player_char, primary_enemy)
-                if singleton:
-                    (
-                        yield from combat_action_result(
-                            self, self._check_enemy_form_change_flow(player_char, primary_enemy)
-                        )
-                    )
             else:
                 current_enemy = self._current_enemy_actor(primary_enemy)
                 if not current_enemy.is_alive():
@@ -189,13 +184,8 @@ class CombatLifecycleMixin:
                         return self._handle_vesperion_false_final(player_char, primary_enemy)
                 if not player_char.is_alive():
                     break
-                if singleton:
-                    self._preserve_waitress_for_transition(primary_enemy)
-                    (
-                        yield from combat_action_result(
-                            self, self._check_enemy_form_change_flow(player_char, primary_enemy)
-                        )
-                    )
+                if singleton and self._resolve_liora_combat_threshold(primary_enemy):
+                    break
                 if singleton and (not primary_enemy.is_alive()):
                     if vesperion_false_final:
                         return self._handle_vesperion_false_final(player_char, primary_enemy)
@@ -213,6 +203,12 @@ class CombatLifecycleMixin:
                 or self._vesperion_false_final_hp_threshold_met(primary_enemy)
             ):
                 return self._handle_vesperion_false_final(player_char, primary_enemy)
+            if (
+                singleton
+                and player_char.is_alive()
+                and self._resolve_liora_combat_threshold(primary_enemy)
+            ):
+                break
             self.engine.swap_turns()
             self._refresh_combat_background(player_char, self._focused_combat_enemy(primary_enemy))
             self.available_actions = self._build_display_actions()
@@ -222,6 +218,19 @@ class CombatLifecycleMixin:
                 self, self._handle_combat_end_flow(player_char, primary_enemy, fled)
             )
         )
+
+    def _resolve_liora_combat_threshold(self, enemy):
+        """Below ten percent health, grief's form breaks and Liora collapses alive."""
+        if (
+            getattr(enemy, "name", None) != "Mad Waitress"
+            or enemy.health.current >= enemy.health.max * 0.1
+        ):
+            return False
+        enemy.health.current = 0
+        self.combat_view.add_combat_message(
+            "The monstrous form falls away. Liora collapses, still breathing."
+        )
+        return True
 
     def _prepare_enemy_combat_assets(self, enemy: Character) -> None:
         """Warm the current enemy's combat sprites before the first combat frame."""
@@ -382,7 +391,8 @@ class CombatLifecycleMixin:
                 continue
             resolution = labels.get(record.resolution.value, record.resolution.value)
             self.combat_view.add_combat_message(f"{member.display_label} {resolution}.")
-            self.combat_view.enemy_dies(member.enemy)
+            if getattr(member.enemy, "name", None) != "Mad Waitress":
+                self.combat_view.enemy_dies(member.enemy)
 
     def _flush_result_frame(self, player_char, enemy) -> None:
         """Publish HP, result text, and impacts together on the next runtime frame."""
@@ -489,7 +499,6 @@ class CombatLifecycleMixin:
                     "enemy", intent.engine_action, intent.choice, result.message, floating_damage
                 )
                 self._flush_result_frame(player_char, enemy)
-            self._preserve_waitress_for_transition(enemy)
             if result.fled:
                 return "flee"
             return True
@@ -640,56 +649,6 @@ class CombatLifecycleMixin:
                 if line.strip():
                     self.combat_view.add_combat_message(line)
         return True
-
-    def _check_enemy_form_change(self, player_char, enemy):
-        return run_flow(self, self._check_enemy_form_change_flow(player_char, enemy))
-
-    def _check_enemy_form_change_flow(self, player_char, enemy):
-        """
-        Check if Mad Waitress should change form/state when health drops below 10%.
-        When the transition happens, she becomes sane, changes sprite back to waitress.png,
-        and attacks herself once before dying.
-        """
-        if not isinstance(enemy, enemies.NightHag2):
-            return
-        if getattr(enemy, "_form_changed", False):
-            return
-        health_pct = enemy.health.current / enemy.health.max
-        if health_pct >= 0.1:
-            return
-        enemy._form_changed = True
-        transition_messages = [
-            "The Mad Waitress momentarily comes to her senses...",
-            "This visible form change reveals the waitress beneath the hag's shape.",
-            "Her eyes clear. She sees what she has become.",
-            "",
-            "Recognizing the horror of her actions,",
-            "she takes her own life, finally finding peace with Joffrey...",
-        ]
-        enemy.name = "Waitress"
-        self.combat_view.reload_enemy_sprite(enemy)
-        damage = enemy.health.current
-        enemy.health.current = 0
-        from ..confirmation_popup import ConfirmationPopup
-
-        popup_text = "\n".join(transition_messages)
-        popup = ConfirmationPopup(self.presenter, popup_text, show_buttons=False)
-        yield popup.configure(flush_events=True, require_key_release=True)
-        self.combat_view.add_combat_message(
-            "The Mad Waitress visibly changes form without changing her true identity."
-        )
-        self.combat_view.add_combat_message(f"{enemy.name} turns her weapon on herself in despair!")
-        self.combat_view.add_combat_message(f"{enemy.name} takes {damage} damage from the attack!")
-        self.combat_view.enemy_dies(enemy)
-
-    def _preserve_waitress_for_transition(self, enemy) -> None:
-        """Prevent killing the Mad Waitress before her transition triggers."""
-        if not isinstance(enemy, enemies.NightHag2):
-            return
-        if getattr(enemy, "_form_changed", False):
-            return
-        if enemy.health.current <= 0:
-            enemy.health.current = 1
 
     def _select_all_action(self, player_char, enemy):
         return run_flow(self, self._select_all_action_flow(player_char, enemy))
@@ -1065,7 +1024,6 @@ class CombatLifecycleMixin:
             self._flush_result_frame(player_char, enemy)
         if enemy.name != enemy_name_before:
             self.combat_view.reload_enemy_sprite(enemy)
-        self._preserve_waitress_for_transition(enemy)
         if action_fled:
             return "flee"
         if getattr(result, "summon_started", False):

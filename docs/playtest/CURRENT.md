@@ -3,7 +3,7 @@
 Status: `Ready — Foundational Baseline Established`
 
 The foundational gameplay refactor is complete. Broad evidence collection now
-uses the committed baseline: typed ability slugs and version-2 saves,
+uses the committed baseline: typed ability slugs and version-3 saves,
 one-roll fitted contact, virtual-readiness timing, core concealment/targeting,
 the shortcut and All Actions interface, and a singleton ordinary encounter
 catalog. The post-refactor seed-1337 reports are committed at:
@@ -19,6 +19,27 @@ catalog is currently empty and normal generation is singleton.
 Record results against this baseline. Do not alter combat numbers merely to
 resolve an observation; promote a reproducible defect to a focused regression
 or a proposed, separately approved tuning slice.
+
+## Campaign continuity acceptance
+
+Start a new character (schema-2 saves are intentionally incompatible). Follow
+the Campaign Objective in the quest journal throughout the six-relic route.
+Review the ledgers and courtyard scene; accept and turn in Uncertain Reports,
+wait for the 20-step follow-up, accept The Holy Relics and visit the tavern.
+Return for the key and relic reports. Confirm the floor-two memorial cannot
+trigger Liora or yield Joffrey's locket. Obtain the floor-four locket exactly
+once and return it to Liora. Accept Tavin’s required quest, follow the
+increasing wails to the cairn, test Widow’s Wail in combat, and verify that
+Liora survives. Return the key to Tavin first, then unlock Joffrey’s locker
+once and visit the recovering Liora before continuing with the remaining
+relics. At the sixth-floor threshold,
+verify missing scene/reward guidance and the ability to retreat. Claim the
+500,000 XP reward, watch the final tavern gathering, descend again and verify
+the gate opens. Save/reload between visits and test the journal after resize.
+Finish the Liminal Gap, true final and epilogue. Record any mandatory objective
+that cannot be followed or any optional detour that appears required.
+The synthetic checkpoint harness covers transitions, not a complete
+manual travel/combat playthrough.
 
 ## Runtime PNG export acceptance
 

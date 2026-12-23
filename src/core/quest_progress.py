@@ -99,6 +99,56 @@ JOFFREY_CHALK_POSITION = (15, 13, 4)
 JOFFREY_BODY_POSITION = (15, 15, 4)
 
 
+LIORA_QUEST = "Something to Cry About"
+
+
+def liora_encounter_pending(player) -> bool:
+    """Only Tavin's accepted search after the locket scene can trigger the encounter."""
+    story = getattr(player, "main_story", {})
+    quest = getattr(player, "quest_dict", {}).get("Main", {}).get(LIORA_QUEST, {})
+    return bool(
+        story.get("joffrey_found")
+        and story.get("liora_reply")
+        and quest
+        and not quest.get("Completed")
+        and not quest.get("Turned In")
+    )
+
+
+def rescue_liora(player) -> bool:
+    """Resolve the confrontation once and award the guaranteed narrative key."""
+    if not liora_encounter_pending(player):
+        return False
+    player.modify_inventory(items.BrassKey(), rare=True, quest=True)
+    player.quest_dict["Main"][LIORA_QUEST]["Completed"] = True
+    return True
+
+
+def liora_key_returned(player) -> bool:
+    return bool(
+        getattr(player, "quest_dict", {}).get("Main", {}).get(LIORA_QUEST, {}).get("Turned In")
+    )
+
+
+def joffrey_locker_ready(player) -> bool:
+    inventory = getattr(player, "special_inventory", {})
+    return (
+        liora_key_returned(player)
+        and "Brass Key" in inventory
+        and "Joffrey's Letter" not in inventory
+    )
+
+
+def open_joffrey_locker(player) -> bool:
+    """The wrong tavern key is the right locker key; reward it exactly once."""
+    if not joffrey_locker_ready(player):
+        return False
+    player.modify_inventory(items.BrassKey(), subtract=True, rare=True)
+    player.modify_inventory(items.JoffreysLetter(), rare=True)
+    player.modify_inventory(items.GreatHealthPotion(), num=5)
+    return True
+
+
 def joffrey_site(player, tile):
     """Return the visible fourth-floor site at this tile, including after burial."""
     position = tuple(getattr(tile, axis, None) for axis in ("x", "y", "z"))
@@ -375,6 +425,19 @@ def has_reached_dungeon_floor(player, floor: int) -> bool:
     )
 
 
+def story_boss_ready(player, quest_name: str) -> bool:
+    """Physical story prerequisites, independent of accepted quests or offer caches."""
+    story = getattr(player, "main_story", {}) or {}
+    if quest_name == "In the Day of Our Lord":
+        dream = getattr(player, "quest_dict", {}).get("Main", {}).get("A Bad Dream", {})
+        return bool(
+            story.get("joffrey_departed") and story.get("joffrey_found") and dream.get("Completed")
+        )
+    if quest_name == "Dracarys":
+        return "Polaris" in getattr(player, "special_inventory", {})
+    return True
+
+
 def can_offer_authored_quest(
     player, quest_name: str, definition: dict[str, Any] | None = None
 ) -> bool:
@@ -392,13 +455,15 @@ def can_offer_authored_quest(
             ),
             {},
         )
-    if definition.get("Continuation Only"):
-        existing = getattr(player, "quest_dict", {}).get("Side", {}).get(quest_name, {})
-        return bool(
-            existing
-            and existing.get("Who") == definition.get("Who")
-            and not existing.get("Turned In")
-        )
+    if quest_name == LIORA_QUEST:
+        # Liora is in immediate danger; the normal twenty-step quest follow-up
+        # delay would wrongly strand the player in town.
+        story = getattr(player, "main_story", {})
+        dream = getattr(player, "quest_dict", {}).get("Main", {}).get("A Bad Dream", {})
+        if not (story.get("joffrey_found") and story.get("liora_reply") and dream.get("Turned In")):
+            return False
+    if not story_boss_ready(player, quest_name):
+        return False
     if any(
         quest_name in getattr(player, "quest_dict", {}).get(category, {})
         for category in AUTHORED_QUEST_CATEGORIES
@@ -486,13 +551,6 @@ def _meets_authored_quest_requirements(player, quest_name: str, definition: dict
             return False
     if quest_name == "A Bad Dream":
         return bool(main_story.ensure_state(player)["joffrey_departed"])
-    if quest_name == "In the Day of Our Lord":
-        return bool(player.quest_dict.get("Main", {}).get("A Bad Dream", {}).get("Completed"))
-    if quest_name == "Dracarys":
-        holy = player.quest_dict.get("Main", {}).get(HOLY_RELICS, {})
-        return bool(
-            holy.get("Polaris Recovered") or "Polaris" in getattr(player, "special_inventory", {})
-        )
     if quest_name != "Cry Havoc!":
         return True
     uncertain = ensure_quest_categories(player)["Main"].get(UNCERTAIN_REPORTS)
@@ -691,30 +749,110 @@ def handle_quest_turn_in(player, quest_name: str) -> None:
     # after the gap. Previously accepted contracts remain accepted.
 
 
-def migrate_relic_story_quests(player) -> None:
-    """Replace old immediate Holy Relics quest state with the staged chain."""
-    refresh_collection_contracts(player)
-    quest_dict = ensure_quest_categories(player)
-    main_quests = quest_dict["Main"]
-    progression_quests = quest_dict["Progression"]
-    legacy_butcher = main_quests.pop("The Butcher", None)
-    if isinstance(legacy_butcher, dict) and "The Butcher" not in progression_quests:
-        progression_quests["The Butcher"] = legacy_butcher
-    holy = main_quests.get(HOLY_RELICS)
-    if isinstance(holy, dict) and "Stage" not in holy:
-        old_turned_in = bool(holy.get("Turned In"))
-        old_completed = bool(holy.get("Completed"))
-        main_quests.pop(HOLY_RELICS, None)
-        count = relic_count(player)
-        if old_turned_in:
-            ensure_holy_relics_quest(player, completed=True, turned_in=True)
-        elif count <= 0:
-            uncertain = _copy_template_or_minimal(UNCERTAIN_REPORTS)
-            uncertain["Completed"] = old_completed
-            main_quests[UNCERTAIN_REPORTS] = uncertain
-            sync_relic_story_progress(player)
-        else:
-            ensure_holy_relics_quest(player, completed=count == len(RELIC_NAMES))
-        return
+def pre_final_objective(player, *, require_closing: bool = True) -> str:
+    """Return the earliest unresolved campaign milestone before the final threshold.
 
-    sync_relic_story_progress(player)
+    Derive guidance without modifying the player's state or advancing any scene.
+    """
+    story = getattr(player, "main_story", {}) or {}
+    main = getattr(player, "quest_dict", {}).get("Main", {})
+    inventory = getattr(player, "special_inventory", {}) or {}
+    uncertain = main.get(UNCERTAIN_REPORTS, {})
+    holy = main.get(HOLY_RELICS, {})
+    dream = main.get("A Bad Dream", {})
+
+    if not uncertain:
+        return "Visit Sergeant Varr at the barracks and accept Uncertain Reports."
+    if not story.get("opening_ledger_seen"):
+        return "Review the patrol ledgers at the barracks."
+    if not story.get("first_descent_story_seen"):
+        return "Explore the first floor and reach the northern descent beyond the Minotaur."
+    if not story.get("joffrey_route_review_seen"):
+        return "Return to Silvana to discuss the patrol's route in the courtyard."
+    if "Triangulus" not in inventory:
+        return "Investigate the first-floor threshold and recover the relic."
+    if not uncertain.get("Turned In"):
+        return "Report Triangulus to Sergeant Varr and claim your Uncertain Reports reward."
+    if not holy:
+        if not follow_up_is_ready(player, {"Requires": UNCERTAIN_REPORTS}):
+            return "Continue exploring the dungeon, then return to Sergeant Varr for his next assignment."
+        return "Return to Sergeant Varr and accept The Holy Relics."
+    if not story.get("hooded_figure_triangulus_response_seen"):
+        return "Visit the Thirsty Dog and leave after hearing the townspeople discuss Triangulus."
+    if not story.get("route_order"):
+        return "Return to the barracks to discuss the south gate key."
+    if "Quadrata" not in inventory:
+        return "Recover Quadrata from the second floor."
+    if not story.get("quadrata_report_seen"):
+        return "Return to the barracks for the report on Quadrata."
+    if "Hexagonum" not in inventory:
+        return "Recover Hexagonum from the third floor."
+    if not story.get("hexagonum_report_seen"):
+        return "Return to the barracks for the report on Hexagonum."
+    if not story.get("joffrey_departed"):
+        return "Visit the Thirsty Dog for news of the missing patrol."
+    if not dream:
+        return "Speak to Liora at the Thirsty Dog and accept A Bad Dream."
+    if not story.get("joffrey_found"):
+        return "Follow Joffrey's chalk marks to the outer pens on the fourth floor."
+    if not dream.get("Turned In") or not story.get("liora_reply"):
+        return "Bring the locket back to Liora at the Thirsty Dog."
+    search = main.get(LIORA_QUEST, {})
+    if not search:
+        return "Speak to Tavin at the Thirsty Dog about Liora's disappearance."
+    if not search.get("Completed"):
+        return "Follow Liora's wails to Joffrey's cairn on the fourth floor."
+    if not search.get("Turned In"):
+        return "Take the brass key back to Tavin at the Thirsty Dog."
+    if not story.get("liora_letter_read"):
+        if "Joffrey's Letter" not in inventory:
+            return "Take the rejected brass key to Sergeant Varr at the barracks."
+        return "Return to the Thirsty Dog to check on Liora and show her Joffrey's letter."
+    if "Luna" not in inventory:
+        return "Recover Luna from the fourth floor."
+    if not story.get("luna_report_seen"):
+        return "Return to the barracks for the report on Luna."
+    if "Polaris" not in inventory:
+        return "Recover Polaris from the four guardians on the fifth floor."
+    if not story.get("polaris_advice"):
+        return "Visit the Thirsty Dog to hear the Hooded Figure's advice about Polaris."
+    if "Infinitas" not in inventory:
+        return "Recover Infinitas from the sixth floor."
+    if not holy.get("Turned In"):
+        return "Report all six relics to Sergeant Varr and claim The Holy Relics reward."
+    if not story.get("infinitas_return"):
+        return "Return to the Thirsty Dog after recovering Infinitas."
+    if require_closing and not story.get("closing_tavern_seen"):
+        return "Return to the Thirsty Dog for the closing gathering before your final descent."
+    return ""
+
+
+def final_approach_blocker(player) -> str:
+    """The final threshold cannot bypass unfinished campaign milestones."""
+    return pre_final_objective(player)
+
+
+def campaign_objective(player) -> str:
+    """Report the current mandatory objective, including the endgame after the threshold."""
+    story = getattr(player, "main_story", {}) or {}
+    if story.get("main_story_complete"):
+        return "The campaign is complete. Silvana remembers your choice."
+    if story.get("vesperion_false_final_triggered"):
+        if not story.get("liminal_gap_entered"):
+            return "Follow the opened passage beyond the fallen threshold."
+        if not story.get("liminal_gap_guide_revealed"):
+            return "Speak to the Hooded Figure in the sanctuary."
+        if not main_story.all_guardian_trials_completed(story):
+            completed = story.get("guardian_trials_completed", {})
+            remaining = sum(not completed.get(guardian) for guardian in main_story.GUARDIAN_TRIALS)
+            return f"Complete the remaining Guardian trials ({remaining} left)."
+        if not story.get("voluntas_revealed"):
+            return "Examine the Seventh Seat."
+        if not story.get("acolyte_liminal_seen"):
+            return "Speak with the Acolyte."
+        if not story.get("reflection_defeated"):
+            return "Face the Reflection at the mirror-dark threshold."
+        if not story.get("returned_from_liminal_gap"):
+            return "Return to the living world through the opened threshold."
+        return "Return to the final chamber and confront Vesperion."
+    return pre_final_objective(player) or "Descend to the final chamber on the sixth floor."

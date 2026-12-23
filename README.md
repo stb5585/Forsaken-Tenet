@@ -7,7 +7,7 @@ earlier Dungeon Crawl working title.
 ## Current Status
 
 Current package version: **2.2.6**. See [CHANGELOG.md](CHANGELOG.md) for release
-history. Current saves retain schema version 2.
+history. Current saves use schema version 3. Earlier saves must start a new game.
 
 The current source of truth is
 [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md). As of the latest

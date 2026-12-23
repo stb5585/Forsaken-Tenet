@@ -479,6 +479,17 @@ class ScriptedEngine:
         raise AssertionError("false-final branch must not call normal battle end")
 
 
+def test_liora_form_breaks_at_original_ten_percent_threshold(monkeypatch):
+    manager = _make_manager(monkeypatch)
+    enemy = enemies.MadWaitress()
+    enemy.health.current = int(enemy.health.max * 0.1)
+    assert not manager._resolve_liora_combat_threshold(enemy)
+    enemy.health.current -= 1
+    assert manager._resolve_liora_combat_threshold(enemy)
+    assert enemy.health.current == 0
+    assert enemy.name == "Mad Waitress"  # Preserve identity for settlement.
+
+
 def test_vesperion_false_final_triggers_at_hp_threshold_without_battle_end(monkeypatch):
     manager = _make_manager(monkeypatch)
     _patch_fast_start_combat(monkeypatch, manager)
@@ -1154,53 +1165,6 @@ def test_slot_machine_symbol_atlas_slices_full_deck(monkeypatch):
 
     assert len(symbols) == 52
     assert symbols[0].get_size() == (42, 52)
-
-
-def test_waitress_transition_and_preservation_helpers(monkeypatch):
-    manager = _make_manager(monkeypatch)
-    popup_calls = []
-
-    class FakeNightHag2:
-        pass
-
-    class FakePopup:
-        def __init__(self, presenter, message, show_buttons=False):
-            self.message = message
-            self.show_buttons = show_buttons
-
-        def show(self, **kwargs):
-            popup_calls.append((self.message, kwargs))
-
-        def configure(self, *args, **kwargs):
-            return CompletedScreen(self.show(*args, **kwargs))
-
-    monkeypatch.setattr(combat_manager.enemies, "NightHag2", FakeNightHag2)
-    monkeypatch.setattr("src.ui_pygame.gui.confirmation_popup.ConfirmationPopup", FakePopup)
-
-    enemy = FakeNightHag2()
-    enemy.name = "Mad Waitress"
-    enemy.health = SimpleNamespace(current=5, max=100)
-    enemy.is_alive = lambda: enemy.health.current > 0
-
-    manager._check_enemy_form_change(_make_player(), enemy)
-
-    assert enemy._form_changed is True
-    assert enemy.name == "Waitress"
-    assert enemy.health.current == 0
-    assert manager.combat_view.reload_calls == [enemy]
-    assert manager.combat_view.enemy_deaths == [enemy]
-    assert any("visibly changes form" in message for message in manager.combat_view.messages)
-    assert any("turns her weapon on herself" in message for message in manager.combat_view.messages)
-    assert popup_calls
-    assert "visible form change" in popup_calls[0][0]
-    assert popup_calls[0][1].get("flush_events") is True
-    assert popup_calls[0][1].get("require_key_release") is True
-
-    enemy2 = FakeNightHag2()
-    enemy2._form_changed = False
-    enemy2.health = SimpleNamespace(current=0, max=100)
-    manager._preserve_waitress_for_transition(enemy2)
-    assert enemy2.health.current == 1
 
 
 def test_execute_action_handles_suppression_and_slot_machine_skill(monkeypatch):
@@ -2696,7 +2660,6 @@ def test_execute_skill_uses_active_summon_spellbook(monkeypatch):
     manager._flush_result_frame = lambda *_args, **_kwargs: None
     manager._show_combat_damage_effect = lambda *_args, **_kwargs: None
     manager._show_combat_heal_text = lambda *_args, **_kwargs: None
-    manager._preserve_waitress_for_transition = lambda _enemy: None
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
 
     assert manager._execute_action("Skills", player, enemy) == "action_taken"
@@ -2720,7 +2683,6 @@ def test_weapon_swap_shortcut_opens_weapon_chooser(monkeypatch):
     manager._flush_result_frame = lambda *_args, **_kwargs: None
     manager._show_combat_damage_effect = lambda *_args, **_kwargs: None
     manager._show_combat_heal_text = lambda *_args, **_kwargs: None
-    manager._preserve_waitress_for_transition = lambda _enemy: None
     monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
 
     calls = {}

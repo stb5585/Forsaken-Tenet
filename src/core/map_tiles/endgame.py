@@ -1,6 +1,6 @@
 """Liminal, endgame, shop, warp, and funhouse tiles."""
 
-from .. import items, town
+from .. import items, quest_progress, town
 from .paths import MapTile, SpecialTile
 from .rooms import ChestRoom
 from .rules import jester_defeated
@@ -14,19 +14,18 @@ class FinalBlocker(SpecialTile):
 
     def intro_text(self, game):
         intro_str = super().intro_text(game)
-        if not game.player_char.has_relics():
-            intro_str += "An invisible force blocks your path.\n"
+        blocker = quest_progress.final_approach_blocker(game.player_char)
+        if blocker:
+            intro_str += f"An invisible force blocks your path. {blocker}\n"
         else:
             intro_str += "The way has opened. Destiny awaits!\n"
         return intro_str
 
     def available_actions(self, player_char):
-        if not player_char.has_relics():
-            return []
         return []
 
     def special_text(self, game):
-        if game.player_char.has_relics() and not self.read:
+        if not quest_progress.final_approach_blocker(game.player_char) and not self.read:
             game.special_event("Final Blocker")
             self.read = True
 
@@ -166,6 +165,8 @@ class FinalRoom(SpecialTile):
         return action_list
 
     def special_text(self, game):
+        if quest_progress.final_approach_blocker(game.player_char):
+            return
         fight = game.special_event("Final Boss")
         if fight:
             game.player_char.move_north()

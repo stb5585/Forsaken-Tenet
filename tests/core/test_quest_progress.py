@@ -20,17 +20,21 @@ def _player():
     )
 
 
-def test_progression_category_migrates_the_butcher_atomically():
-    player = _player()
-    player.quest_dict["Main"]["The Butcher"] = {"Completed": True, "Turned In": False}
-
-    quest_progress.migrate_relic_story_quests(player)
-
-    assert "The Butcher" not in player.quest_dict["Main"]
-    assert player.quest_dict["Progression"]["The Butcher"] == {
-        "Completed": True,
-        "Turned In": False,
-    }
+def test_authored_quest_classification_has_one_owner_per_name():
+    actual = {}
+    for giver, categories in get_quests().items():
+        for category, levels in categories.items():
+            for quests in levels.values():
+                for name in quests:
+                    assert name not in actual
+                    actual[name] = (giver, category)
+    assert actual["The Butcher"] == ("Barkeep", "Progression")
+    assert actual["Immovable Object"] == ("Sergeant", "Progression")
+    assert actual["Payback"] == ("Hooded Figure", "Side")
+    assert actual["Lapidation"] == ("Drunkard", "Side")
+    assert actual["No Laughing Matter"] == ("Soldier", "Side")
+    assert actual["Where's the Beef?"] == ("Waitress", "Side")
+    assert actual[quest_progress.LIORA_QUEST] == ("Busboy", "Main")
 
 
 def test_cry_havoc_requires_reviewed_ledger_and_remains_available_after_report():
@@ -292,7 +296,13 @@ def test_late_act_two_boss_rooms_follow_their_quest_milestones():
     dragon = map_tiles.RedDragonBossRoom(0, 0, 5)
     assert domingo.story_blocker(player)
     assert dragon.story_blocker(player)
+    player.quest_dict["Main"]["In the Day of Our Lord"] = {"Completed": False}
+    player.quest_dict["Main"]["Dracarys"] = {"Completed": False}
+    assert domingo.story_blocker(player)
+    assert dragon.story_blocker(player)
     player.quest_dict["Main"]["A Bad Dream"] = {"Completed": True}
+    assert domingo.story_blocker(player)
+    player.main_story.update(joffrey_departed=True, joffrey_found=True)
     assert not domingo.story_blocker(player)
     quest_progress.ensure_holy_relics_quest(player)
     quest_progress.collect_relic(player, 5)
@@ -428,3 +438,107 @@ def test_completed_legacy_iron_ledger_keeps_earned_credit_and_guard_materials():
     assert ledger["Completed"]
     assert ledger["Consume Items"] is False
     assert ledger["What"] == "ScrapMetal"
+
+
+@pytest.mark.parametrize(
+    ("field", "objective"),
+    [
+        ("opening_ledger_seen", "patrol ledgers"),
+        ("joffrey_route_review_seen", "courtyard"),
+        ("hooded_figure_triangulus_response_seen", "Thirsty Dog"),
+        ("quadrata_report_seen", "Quadrata"),
+        ("hexagonum_report_seen", "Hexagonum"),
+        ("joffrey_departed", "missing patrol"),
+        ("joffrey_found", "outer pens"),
+        ("liora_reply", "locket"),
+        ("luna_report_seen", "Luna"),
+        ("polaris_advice", "Polaris"),
+        ("infinitas_return", "Infinitas"),
+        ("closing_tavern_seen", "closing gathering"),
+    ],
+)
+def test_final_gate_and_journal_share_earliest_missing_milestone(field, objective):
+    from tests.campaign_helpers import reach_final_threshold
+
+    player = TestGameState.create_player()
+    reach_final_threshold(player)
+    assert not quest_progress.final_approach_blocker(player)
+    player.main_story[field] = False
+    state = deepcopy(player.main_story)
+    quests = deepcopy(player.quest_dict)
+    blocker = quest_progress.final_approach_blocker(player)
+    assert objective in blocker
+    assert quest_progress.campaign_objective(player) == blocker
+    assert player.main_story == state and player.quest_dict == quests
+
+
+def test_six_relics_without_claiming_reward_never_open_threshold():
+    from tests.campaign_helpers import reach_final_threshold
+
+    player = TestGameState.create_player()
+    reach_final_threshold(player)
+    player.quest_dict["Main"][quest_progress.HOLY_RELICS]["Turned In"] = False
+    assert "claim The Holy Relics reward" in quest_progress.final_approach_blocker(player)
+
+
+def test_campaign_objective_tracks_finale_without_disclosing_unreached_twists():
+    player = TestGameState.create_player()
+    assert "Uncertain Reports" in quest_progress.campaign_objective(player)
+    assert "Voluntas" not in quest_progress.campaign_objective(player)
+    player.main_story.update(vesperion_false_final_triggered=True, liminal_gap_entered=True)
+    assert "Hooded Figure" in quest_progress.campaign_objective(player)
+    player.main_story["liminal_gap_guide_revealed"] = True
+    assert "6 left" in quest_progress.campaign_objective(player)
+    player.main_story["main_story_complete"] = True
+    assert "campaign is complete" in quest_progress.campaign_objective(player)
+
+
+def test_core_movement_cannot_bypass_closed_final_threshold():
+    from src.core import map_tiles
+    from tests.campaign_helpers import reach_final_threshold
+
+    player = TestGameState.create_player()
+    player.location_x, player.location_y, player.location_z = 15, 13, 6
+    player.world_dict = {
+        (15, 13, 6): map_tiles.FinalBlocker(15, 13, 6),
+        (15, 12, 6): map_tiles.FinalRoom(15, 12, 6),
+        (15, 14, 6): map_tiles.EmptyCavePath(15, 14, 6),
+    }
+    assert not player.move(0, -1)
+    assert player.move(0, 1)
+    reach_final_threshold(player)
+    assert player.move(0, -1)
+    assert player.move(0, -1)
+
+
+def test_liora_search_and_key_are_required_and_never_duplication_prone():
+    from src.core import enemies
+    from tests.campaign_helpers import reach_final_threshold
+
+    player = TestGameState.create_player()
+    reach_final_threshold(player)
+    for floor, name in enumerate(quest_progress.RELIC_NAMES, 1):
+        player.special_inventory[name] = [quest_progress.relic_for_floor(floor)]
+    search = player.quest_dict["Main"].pop(quest_progress.LIORA_QUEST)
+    player.main_story["liora_letter_read"] = False
+    assert "Speak to Tavin" in quest_progress.final_approach_blocker(player)
+    player.quest_dict["Main"]["A Bad Dream"]["Follow-up Available After Steps"] = 100
+    assert quest_progress.can_offer_authored_quest(player, quest_progress.LIORA_QUEST)
+    assert not quest_progress.liora_encounter_pending(player)
+    search.update(Completed=False, **{"Turned In": False})
+    player.quest_dict["Main"][quest_progress.LIORA_QUEST] = search
+    assert "wails" in quest_progress.final_approach_blocker(player)
+    assert "Widow's Wail" in enemies.MadWaitress().spellbook["Skills"]
+    assert quest_progress.rescue_liora(player)
+    assert not quest_progress.rescue_liora(player)
+    assert len(player.special_inventory["Brass Key"]) == 1
+    assert "back to Tavin" in quest_progress.final_approach_blocker(player)
+    assert not quest_progress.open_joffrey_locker(player)
+    search["Turned In"] = True
+    assert "rejected brass key" in quest_progress.final_approach_blocker(player)
+    assert quest_progress.open_joffrey_locker(player)
+    assert not quest_progress.open_joffrey_locker(player)
+    assert "Joffrey's Letter" in player.special_inventory
+    assert "show her Joffrey's letter" in quest_progress.final_approach_blocker(player)
+    player.main_story["liora_letter_read"] = True
+    assert not quest_progress.final_approach_blocker(player)

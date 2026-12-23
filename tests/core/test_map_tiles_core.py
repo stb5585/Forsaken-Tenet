@@ -471,7 +471,7 @@ class TestBasicTiles:
             "Summon",
         ]
 
-    def test_dead_body_lists_one_weapon_recovery_action_when_disarmed(self):
+    def test_ambient_expedition_corpse_has_no_combat_actions(self):
         player = _make_player()
         player.state = "fight"
         player.usable_abilities = lambda _typ: False
@@ -479,8 +479,7 @@ class TestBasicTiles:
 
         actions = map_tiles.DeadBody(0, 0, 0).available_actions(player)
 
-        assert actions.count("Defend") == 1
-        assert actions.count("Pickup Weapon") == 1
+        assert actions == []
 
     def test_funhouse_wall_and_fire_paths_cover_behavioral_branches(self, monkeypatch):
         player = _make_player(class_name="Thaumaturgist")
@@ -559,7 +558,12 @@ class TestBasicTiles:
         assert blocked_actions == []
         assert "blocks your path" in blocker.intro_text(game).lower()
 
+        from tests.campaign_helpers import reach_final_threshold
+
         player.has_relics = lambda: True
+        blocker.special_text(game)
+        assert not game.events
+        reach_final_threshold(player)
         open_actions = blocker.available_actions(player)
         blocker.special_text(game)
         assert open_actions == []
@@ -815,7 +819,7 @@ class TestSpecialTiles:
 
     def test_dead_body_incubus_lair_and_shop_tiles_cover_story_branches(self, monkeypatch):
         player = _make_player(class_name="Thaumaturgist")
-        player.quest_dict["Side"]["Something to Cry About"] = {"Completed": False}
+        player.quest_dict["Main"]["Something to Cry About"] = {"Completed": False}
         player.quest_dict["Side"]["Oedipal Complex"] = {"Completed": False}
         player.quest_dict["Main"]["A Bad Dream"] = {"Completed": False}
         calls = []
@@ -828,10 +832,12 @@ class TestSpecialTiles:
 
         body = map_tiles.DeadBody(0, 0, 0)
         body.modify_player(game)
-        assert player.state == "fight"
+        assert player.state != "fight"
         body.special_text(game)
-        assert player.quest_dict["Main"]["A Bad Dream"]["Completed"] is True
-        assert any(name == "Lucky Locket" for name, *_rest in calls)
+        assert body.enemy is None
+        assert game.events == []
+        assert player.quest_dict["Main"]["A Bad Dream"]["Completed"] is False
+        assert not any(name == "Lucky Locket" for name, *_rest in calls)
 
         player.state = "normal"
         lair = map_tiles.IncubusLair(1, 1, 0)

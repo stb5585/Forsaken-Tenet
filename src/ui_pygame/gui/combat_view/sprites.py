@@ -38,7 +38,7 @@ class CombatSpriteMixin:
         """Return whether sight-based enemy details should be displayed."""
         if show_enemy_details is not None:
             return bool(show_enemy_details)
-        if self._is_boss_enemy(enemy) or getattr(enemy, "name", "") == "Waitress":
+        if self._is_boss_enemy(enemy):
             return False
         return self._has_sight(player_char)
 

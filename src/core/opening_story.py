@@ -13,7 +13,6 @@ TRIANGULUS_ANSWER_TEXT = {
     "NextChoice": "My next choice.",
 }
 TRIANGULUS_IDENTITY_ANSWERS = tuple(TRIANGULUS_ANSWER_TEXT)
-MIGRATED_CHOICE = "Unrecorded"
 
 OPENING_STATE_DEFAULTS: dict[str, object] = {
     "arrival_scene_seen": False,
@@ -72,7 +71,7 @@ def normalize_opening_fields(state: dict[str, object]) -> None:
 
 
 def _choice_or_none(value: object, allowed: tuple[str, ...]) -> str | None:
-    if value in (*allowed, MIGRATED_CHOICE):
+    if value in allowed:
         return str(value)
     return None
 
@@ -135,47 +134,6 @@ def record_triangulus_answer(state: dict[str, object], answer: str) -> bool:
         return False
     state["triangulus_identity_answer"] = answer
     return True
-
-
-def migrate_loaded_state(
-    state: dict[str, object], raw_state: object, *, quest_dict: object, special_inventory: object
-) -> None:
-    """Backfill opening state for saves created before this slice existed."""
-    saved = raw_state if isinstance(raw_state, dict) else {}
-    if any(key in saved for key in OPENING_STATE_DEFAULTS):
-        if "dungeon_entry_story_seen" not in saved:
-            state["dungeon_entry_story_seen"] = True
-        return
-
-    state.update(
-        {
-            "arrival_scene_seen": True,
-            "arrival_motive": MIGRATED_CHOICE,
-            "arrival_aid": MIGRATED_CHOICE,
-            "hooded_figure_observed": True,
-            "joffrey_tavern_scene_seen": True,
-            "dungeon_entry_story_seen": True,
-        }
-    )
-    quests = quest_dict if isinstance(quest_dict, dict) else {}
-    main_quests = quests.get("Main", {}) if isinstance(quests.get("Main", {}), dict) else {}
-    uncertain = main_quests.get("Uncertain Reports")
-    holy = main_quests.get("The Holy Relics")
-    inventory = special_inventory if isinstance(special_inventory, dict) else {}
-
-    if isinstance(uncertain, dict) or isinstance(holy, dict):
-        record_ledger_review(state)
-        state["joffrey_route_review_seen"] = True
-    if isinstance(uncertain, dict) and uncertain.get("Stage") == "report_first_relic":
-        record_triangulus_threshold(state)
-        state["triangulus_identity_answer"] = MIGRATED_CHOICE
-    if "Triangulus" in inventory:
-        record_triangulus_threshold(state)
-        state["triangulus_identity_answer"] = MIGRATED_CHOICE
-    if isinstance(holy, dict):
-        state["joffrey_patrol_briefing_seen"] = True
-        state["joffrey_route_review_seen"] = True
-        state["first_relic_tavern_aftermath_seen"] = True
 
 
 def copied_defaults() -> dict[str, object]:

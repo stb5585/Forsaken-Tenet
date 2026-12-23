@@ -25,7 +25,10 @@ mandatory title cards.
 
 - The player-created hero remains compatible with every legal race, sex, class,
   promotion, and Class Ring path.
-- The six relics remain required for the final threshold.
+- The six relics, their reward claim, the intervening mandatory town scenes and
+  the Closing Circle gathering are required for the final threshold. Current
+  runtime prerequisites are specified in
+  [quest story integration](QUEST_STORY_INTEGRATION_DESIGN.md#critical-path-closure).
 - Vesperion remains the fallen Guardian of Voluntas and the Busboy in disguise.
 - The Hooded Figure remains a Witness of Voluntas rather than the villain.
 - Joffrey's death and the Waitress's grief remain real.
@@ -561,7 +564,7 @@ correct the route. Vesperion distorts the evidence and apparent urgency so
 immediate action seems necessary, but does not compel him. The false route
 leads Joffrey into Domingo's path, and Domingo kills him while he is attempting
 to reach the missing patrol. Joffrey's physical body is discovered on level 4
-near the Domingo route, not at the existing level-2 corpse tile. On floor 4, the low chalk at (15, 13) points south to the pens. The body at (15, 15) appears after his departure and becomes a cairn after the hero recovers the locket. Earlier saves already pursuing the original search retain their floor-2 route.
+near the Domingo route, not at the existing level-2 corpse tile. On floor 4, the low chalk at (15, 13) points south to the pens. The body at (15, 15) appears after his departure and becomes a cairn after the hero recovers the locket. Earlier saves are incompatible; no former floor-two search is retained.
 
 ### Fixed Tragic Outcome
 
@@ -579,8 +582,7 @@ The hero may vary:
 - whether they answer the Waitress with comfort, honesty, anger, or silence;
 - which interpretation the town carries afterward.
 
-The first pass need not make survival variable. Liora survives the chapter and
-remains part of the later town and epilogue arcs. If `Where's the Beef?` is
+Liora is overcome by grief after the locket return. Tavin encourages her to seek the cairn and plants a brass key. The mandatory Something to Cry About encounter follows escalating cries to the fourth-floor cairn; the player faces her Mad Waitress form and Widow’s Wail. Liora survives, is brought home by the patrol, and recovers before her later scenes. Tavin demands the key, rejects it as the wrong one, and it opens Joffrey’s locker instead. His identity reveal reframes this calculated manipulation. If `Where's the Beef?` is
 unfinished after Joffrey's death, she retains the quest but repurposes the
 provisions originally intended for their wedding feast as a church donation
 for people in need.
@@ -732,9 +734,9 @@ the freedom to stop is only captivity stretched across time.
 
 | Chapter | Path to exercise | Expected result |
 | --- | --- | --- |
-| 5 | Bring the locket to Liora with a partially filled wedding order. | Choose what to tell her. She stays at the inn, keeps the collected provisions for the church, and gives you the locker key. |
-| 5 | Open Joffrey's locker at the barracks, then revisit the inn. | The key yields his letter and five potions once. Liora reads the letter. With Luna recovered, she follows up on your account at the barracks. |
-| 5 | Take Tavin's search to the floor-two expedition camp. | Follow the crying to (11, 9). The expedition survivor uses Anguished Scream. This encounter is separate from Joffrey's cairn and locker rewards. |
+| 5 | Bring the locket to Liora with a partially filled wedding order. | Choose what to tell her. She keeps the collected provisions for the church, gives the old keys, and leaves for the pens after Tavin presses a brass key into her hand. |
+| 5 | Accept Tavin’s search and follow the fourth-floor cries to Joffrey’s cairn. | Mad Waitress uses Widow’s Wail; Liora survives and gives up the Brass Key. Tavin insists on its return, then rejects it as the wrong key. |
+| 5 | Open Joffrey’s locker at the barracks, then revisit the inn. | The key yields his letter and five potions once. The recovered Liora reads the letter; with Luna recovered, she follows up at the barracks. |
 | 6 | Approach the dragon before and after recovering Polaris. Visit the inn and speak to the Figure. | Polaris marks the aggregate relic quest and opens the dragon route. The player can check the Figure's map claim or take the map back. The dragon contract awards the Class Ring. |
 | 7 | Get past Cerberus, recover Infinitas and return to the inn. | Pell hands back a half-finished beer. Choosing a bed, help with the pack, or supper before leaving gives a distinct reply and records the choice. |
 
@@ -931,8 +933,8 @@ by itself. The accepted quest roles are:
   without a minimum character level. The runtime eligibility table lives in
   `QUEST_STORY_INTEGRATION_DESIGN.md`.
 - **Progression:** owns a mechanically required gate without claiming narrative
-  causality. This is an approved third authored category, but its runtime,
-  presentation, save, and test migration remains implementation work.
+  causality. This is the implemented third authored category, with runtime,
+  presentation, save, and test coverage.
 - **Side:** optional content. A Side quest may carry chapter-role metadata when
   it reinforces a principle, character, or conflict without advancing the
   critical path.
@@ -969,11 +971,7 @@ completed. Domingo may be foreshadowed before then, but the formal contract and
 encounter cannot resolve out of sequence.
 
 The full authored Side-quest audit is owned by
-`QUEST_STORY_INTEGRATION_DESIGN.md`. Its central Chapter 5 consequence is that
-the level-2 corpse and crying encounter belong to a failed expedition connected
-to `Rookie Mistake`, while Joffrey receives a separate level-4 body and state.
-`Something to Cry About` preserves its crying trail and anguished-scream battle
-with a bereaved expedition survivor rather than Liora.
+`QUEST_STORY_INTEGRATION_DESIGN.md`. Its central Chapter 5 consequence is that the level-two corpse remains an ambient expedition memorial, while Joffrey's level-four cairn anchors Liora's required Mad Waitress encounter, escalating wails, and Tavin's misleading Brass Key request. Liora recovers and returns to the tavern.
 
 ## Per-Chapter Production Packet
 

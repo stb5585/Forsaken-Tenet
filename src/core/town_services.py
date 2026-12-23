@@ -37,11 +37,6 @@ def quest_giver_is_available(player, giver: str) -> bool:
         return magic_shop_is_open(player)
     if giver == "Jeweler":
         return jeweler_is_open(player)
-    if giver == "Waitress":
-        dream = getattr(player, "quest_dict", {}).get("Main", {}).get("A Bad Dream", {})
-        return not dream.get("Turned In") or bool(
-            getattr(player, "main_story", {}).get("joffrey_found")
-        )
     if giver == "Griswold":
         return blacksmith_is_open(player)
     if giver == "Mara Vale":

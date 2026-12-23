@@ -16,8 +16,7 @@ from .models import (
 from .player import PlayerDataSerializer
 
 PRE_FOUNDATION_SAVE_MESSAGE = (
-    "This save predates save schema version 2 and is incompatible with the "
-    "strict identity update. Start a new game."
+    "This unversioned save is incompatible with the current campaign. Start a new game."
 )
 
 
@@ -81,7 +80,7 @@ class SaveManager:
                 SaveCompatibilityStatus.UNSUPPORTED_VERSION,
                 raw_version,
                 f"Save schema version {raw_version} is unsupported; this build requires "
-                f"version {SAVE_SCHEMA_VERSION}.",
+                f"version {SAVE_SCHEMA_VERSION}. Start a new game.",
             )
         return SaveCompatibilityStatus.COMPATIBLE, raw_version, "Ready to load."
 

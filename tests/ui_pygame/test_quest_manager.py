@@ -507,10 +507,10 @@ def test_power_core_turn_in_waits_for_second_promotion():
     assert any("second promotion" in message for message in rendered)
 
 
-def test_turn_in_handles_reward_selection_and_bad_dream_event(monkeypatch):
+def test_turn_in_handles_reward_selection(monkeypatch):
     player = _make_player()
-    player.quest_dict["Side"]["A Bad Dream"] = {
-        "End Text": "Nightmare solved.",
+    player.quest_dict["Side"]["Test quest"] = {
+        "End Text": "Solved.",
         "Experience": 0,
         "Reward": [DummyItem, ShieldReward],
         "Reward Number": 1,
@@ -518,32 +518,17 @@ def test_turn_in_handles_reward_selection_and_bad_dream_event(monkeypatch):
         "Completed": True,
         "Turned In": False,
     }
-    player.quest_dict["Side"]["Where's the Beef?"] = {"Turned In": False}
-    player.special_inventory["Lucky Locket"] = [DummyItem("Lucky Locket", typ="Misc", subtyp="Key")]
-
     FakeRewardSelectionPopup.responses = [None, 1]
     FakeRewardSelectionPopup.show_kwargs = []
     monkeypatch.setattr(quest_manager, "RewardSelectionPopup", FakeRewardSelectionPopup)
     monkeypatch.setattr(quest_manager, "LevelUpScreen", FakeLevelUpScreen)
-    monkeypatch.setattr(
-        "src.core.data.data_loader.get_special_events",
-        lambda: {"Busboy": {"Text": ["Busboy event line 1", "Busboy event line 2"]}},
-    )
-    rendered = []
-    manager = _manager(player, quest_text_renderer=lambda text: rendered.append(text))
-
-    manager._turn_in("A Bad Dream", "Side")
-
+    manager = _manager(player, quest_text_renderer=lambda text: None)
+    manager._turn_in("Test quest", "Side")
     assert any(call[0] == "Shield Reward" for call in player.inventory_calls)
-    assert ("Lucky Locket", 1, True, True) in player.inventory_calls
-    assert all(kwargs["flush_events"] is True for kwargs in FakeRewardSelectionPopup.show_kwargs)
     assert all(
-        kwargs["require_key_release"] is True for kwargs in FakeRewardSelectionPopup.show_kwargs
+        kwargs["flush_events"] and kwargs["require_key_release"]
+        for kwargs in FakeRewardSelectionPopup.show_kwargs
     )
-    beef = player.quest_dict["Side"]["Where's the Beef?"]
-    assert beef["Who"] == "Busboy"
-    assert "help feed a lot of people" in beef["End Text"]
-    assert any("Busboy event line 1" in text for text in rendered)
 
 
 def test_content_old_key_rewards_turn_in_through_pygame_manager(monkeypatch):
@@ -878,26 +863,6 @@ def test_offer_without_renderer_and_check_and_offer_side_branches(monkeypatch):
     assert (acted, showed) == (False, False)
 
 
-def test_handle_quest_events_popup_fallback(monkeypatch):
-    player = _make_player()
-    player.quest_dict["Side"]["Where's the Beef?"] = {"Turned In": False}
-    FakePopup.messages = []
-    FakePopup.show_kwargs = []
-    monkeypatch.setattr(quest_manager, "ConfirmationPopup", FakePopup)
-    monkeypatch.setattr(
-        "src.core.data.data_loader.get_special_events",
-        lambda: {"Busboy": {"Text": ["Busboy popup line"]}},
-    )
-
-    manager = _manager(player)
-    manager._handle_quest_events("A Bad Dream")
-
-    assert any("Busboy popup line" in message for message, _buttons in FakePopup.messages)
-    assert all(kwargs["flush_events"] is True for kwargs in FakePopup.show_kwargs)
-    assert all(kwargs["require_key_release"] is True for kwargs in FakePopup.show_kwargs)
-    assert player.quest_dict["Side"]["Where's the Beef?"]["Who"] == "Busboy"
-
-
 def test_wizards_folly_turn_in_shows_nimue_followup_with_renderer(monkeypatch):
     player = _make_player()
     rendered = []
@@ -916,7 +881,7 @@ def test_wizards_folly_turn_in_shows_nimue_followup_with_renderer(monkeypatch):
     assert "Nimue remembers." in rendered[-1]
 
 
-def test_locket_return_keeps_liora_and_provisions_and_grants_one_locker_key(monkeypatch):
+def test_locket_return_preserves_provisions_but_does_not_award_brass_key(monkeypatch):
     player = _make_player(level=65)
     player.main_story = {"joffrey_found": True, "joffrey_departed": True}
     quest = _content_quest("Waitress", "Main", "A Bad Dream")
@@ -931,7 +896,7 @@ def test_locket_return_keeps_liora_and_provisions_and_grants_one_locker_key(monk
     assert not manager.turn_in_completed_quest("A Bad Dream", "Main")
     assert player.main_story["liora_reply"] == "tracks"
     assert beef["Who"] == "Waitress" and beef["Collected"] == 7
-    assert [call[0] for call in player.inventory_calls].count("Brass Key") == 1
+    assert [call[0] for call in player.inventory_calls].count("Brass Key") == 0
     assert all("Where's the Beef?" not in group for group in manager._eligible_quests("Busboy")[1])
 
 
@@ -1020,6 +985,7 @@ def test_later_story_offers_follow_events_without_a_level_floor(giver, name):
     if name == "A Bad Dream":
         player.main_story = {"joffrey_departed": True}
     elif name == "In the Day of Our Lord":
+        player.main_story = {"joffrey_departed": True, "joffrey_found": True}
         player.quest_dict["Main"]["A Bad Dream"] = {"Completed": True}
     else:
         player.special_inventory["Polaris"] = [core_items.Relic5()]
@@ -1040,12 +1006,12 @@ def test_early_pseudodragon_kill_can_be_claimed_without_level_30(monkeypatch):
     manager.quest_text_renderer = lambda *_args: None
     definition = next(
         group["Payback"]
-        for group in manager._eligible_quests("Hooded Figure")[0]
+        for group in manager._eligible_quests("Hooded Figure")[1]
         if "Payback" in group
     )
-    assert manager._can_offer_quest("Payback", definition, "Main")
-    assert manager._offer("Hooded Figure", "Payback", definition, "Main")
-    assert player.quest_dict["Main"]["Payback"]["Completed"] is True
+    assert manager._can_offer_quest("Payback", definition, "Side")
+    assert manager._offer("Hooded Figure", "Payback", definition, "Side")
+    assert player.quest_dict["Side"]["Payback"]["Completed"] is True
 
 
 def test_quests_do_not_show_general_conversation_leads(monkeypatch):
@@ -1092,25 +1058,6 @@ def test_quests_do_not_show_general_reactive_hints(monkeypatch):
     assert manager.check_and_offer("Sergeant", suppress_no_quests_message=True) == (False, False)
     assert rendered == []
     assert not getattr(manager.player_char, "main_story", {}).get("quest_leads_heard")
-
-
-def test_transferred_food_quest_keeps_progress_and_can_only_turn_in_with_tavin(monkeypatch):
-    player = _make_player(level=10)
-    beef = deepcopy(get_quests()["Waitress"]["Side"]["5"]["Where's the Beef?"])
-    beef.update(Who="Busboy", Collected=12, Completed=True, **{"Turned In": False})
-    player.quest_dict["Side"]["Where's the Beef?"] = beef
-    manager = _manager(player)
-    assert any("Where's the Beef?" in group for group in manager._eligible_quests("Busboy")[1])
-    assert all(
-        "Where's the Beef?" not in group for group in manager._eligible_quests("Waitress")[1]
-    )
-    turnins = []
-    monkeypatch.setattr(
-        manager, "_turn_in", lambda name, category: turnins.append((name, category))
-    )
-    assert manager.check_and_offer("Busboy", show_help=False) == (True, True)
-    assert turnins == [("Where's the Beef?", "Side")]
-    assert beef["Collected"] == 12
 
 
 def test_tavin_menu_never_offers_a_new_food_continuation():

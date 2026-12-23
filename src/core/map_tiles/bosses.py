@@ -18,10 +18,7 @@ class BossRoom(SpecialTile):
     def story_blocker(self, player):
         if self.defeated or not self.story_quest:
             return ""
-        # Previously accepted contracts remain playable on older saves.
-        if self.story_quest in player.quest_dict.get("Main", {}):
-            return ""
-        if not quest_progress.can_offer_authored_quest(player, self.story_quest):
+        if not quest_progress.story_boss_ready(player, self.story_quest):
             return self.blocked_message
         return ""
 
@@ -320,6 +317,9 @@ class CerberusBossRoom(BossRoom):
 
 
 class FinalBossRoom(BossRoom):
+    def story_blocker(self, player):
+        return quest_progress.final_approach_blocker(player)
+
     def __init__(self, x, y, z):
         super().__init__(x, y, z)
         self.enemy = enemies.Vesperion

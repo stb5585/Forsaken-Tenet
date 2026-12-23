@@ -3,7 +3,15 @@ Barracks system for GUI - handles quests and storage.
 Implements the core barracks logic from town.py adapted for Pygame presenter.
 """
 
-from src.core import enemies, items, main_story, map_tiles, opening_story, quest_access
+from src.core import (
+    enemies,
+    items,
+    main_story,
+    map_tiles,
+    opening_story,
+    quest_access,
+    quest_progress,
+)
 from src.core.classes import class_rings, grandmaster
 from src.core.data.data_loader import get_special_events
 from src.core.town import get_reactive_town_hints
@@ -160,7 +168,7 @@ class BarracksManager(TownScreenBase):
         self._grant_milestone_storage_rewards(draw_barracks_background)
 
         # If the player has the Brass Key, resolve Joffrey's Key handoff.
-        if "Brass Key" in self.player_char.special_inventory:
+        if quest_progress.joffrey_locker_ready(self.player_char):
             # Show special event text over barracks background.
             try:
                 lines = get_special_events().get("Joffrey's Key", {}).get("Text", [])
@@ -180,9 +188,7 @@ class BarracksManager(TownScreenBase):
                 min_display_ms=300,
             )
 
-            self.player_char.modify_inventory(items.BrassKey(), subtract=True, rare=True)
-            self.player_char.modify_inventory(items.JoffreysLetter(), rare=True)
-            self.player_char.modify_inventory(items.GreatHealthPotion(), num=5)
+            quest_progress.open_joffrey_locker(self.player_char)
 
             reward_popup = ConfirmationPopup(
                 self.presenter,
@@ -391,7 +397,7 @@ class BarracksManager(TownScreenBase):
                 )
             )
             story["hexagonum_report_seen"] = True
-        elif "Luna" in reports and story.get("liora_reply") and not story["luna_report_seen"]:
+        elif "Luna" in reports and story.get("liora_letter_read") and not story["luna_report_seen"]:
             scene = StorySceneScreen(
                 self.presenter,
                 "Barracks — The Pen Register",
