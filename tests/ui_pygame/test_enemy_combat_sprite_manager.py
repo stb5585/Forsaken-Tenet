@@ -382,3 +382,21 @@ def test_war_turtle_sprite_tracks_shell_stance_and_recovers_original_art():
     attacker._emit_damage_event(turtle, damage, damage_type="Holy")
     assert turtle.turtle is False
     assert manager.get_sprite(turtle) is original
+
+
+def test_base_sprite_eviction_preserves_pixels_and_independent_scaled_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(EnemyCombatSpriteManager, "BASE_CACHE_BYTES", 32 * 48 * 4)
+    _write_sprite(tmp_path / "goblin.png", (220, 30, 20, 255))
+    _write_sprite(tmp_path / "boss.png", (20, 220, 30, 255))
+    manager = EnemyCombatSpriteManager(sprite_root=tmp_path)
+    original = manager.get_sprite_by_key("goblin")
+    scaled = manager.get_scaled_sprite_by_key("goblin", (20, 20))
+    manager.get_sprite_by_key("boss")
+    assert manager._sprite_cache.stats()["evictions"] == 1
+    assert manager.get_scaled_sprite_by_key("goblin", (20, 20)) is scaled
+    reloaded = manager.get_sprite_by_key("goblin")
+    assert reloaded is not original
+    assert pygame.image.tostring(reloaded, "RGBA") == pygame.image.tostring(original, "RGBA")
+    manager.clear_cache()
+    assert manager._sprite_cache.stats()["bytes"] == 0
+    assert manager._scaled_cache.stats()["bytes"] == 0

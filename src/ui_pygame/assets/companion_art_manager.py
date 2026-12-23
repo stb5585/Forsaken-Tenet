@@ -12,6 +12,7 @@ import pygame
 from src.paths import PYGAME_ASSETS_DIR
 
 from .enemy_combat_sprite_manager import get_enemy_combat_sprite_manager
+from .scaled_surface_cache import ScaledSurfaceCache
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,8 @@ _SHARED_COMPANION_ART_MANAGER: CompanionArtManager | None = None
 
 class CompanionArtManager:
     """Resolve familiars, tamed companions, and summons to display artwork."""
+
+    SCALED_CACHE_BYTES = 16 * 1024**2
 
     def __init__(
         self,
@@ -35,7 +38,9 @@ class CompanionArtManager:
         self.available_keys = {path.stem for path in self.art_root.glob("*.png") if path.is_file()}
         self.art_map: dict[str, str] = {}
         self._sprite_cache: dict[str, pygame.Surface] = {}
-        self._scaled_cache: dict[tuple[str, tuple[int, int]], pygame.Surface] = {}
+        self._scaled_cache = ScaledSurfaceCache[tuple[str, tuple[int, int]]](
+            self.SCALED_CACHE_BYTES
+        )
         self._fallback_surface: pygame.Surface | None = None
         self.load_map()
 

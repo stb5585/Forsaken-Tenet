@@ -11,6 +11,8 @@ import pygame
 
 from src.paths import PYGAME_ASSETS_DIR
 
+from .scaled_surface_cache import ScaledSurfaceCache
+
 logger = logging.getLogger(__name__)
 
 ABILITY_ICON_ROOT = PYGAME_ASSETS_DIR / "ability_icons"
@@ -32,6 +34,8 @@ class AbilityIconFrame:
 class AbilityIconManager:
     """Resolve dedicated ability and generic category keys to cached surfaces."""
 
+    SCALED_CACHE_BYTES = 16 * 1024**2
+
     def __init__(
         self,
         atlas_path: Path | None = None,
@@ -43,7 +47,9 @@ class AbilityIconManager:
         self._atlas: pygame.Surface | None = None
         self._portrait_atlas: pygame.Surface | None = None
         self._icons: dict[str, pygame.Surface] = {}
-        self._scaled_icons: dict[tuple[str, tuple[int, int]], pygame.Surface] = {}
+        self._scaled_icons = ScaledSurfaceCache[tuple[str, tuple[int, int]]](
+            self.SCALED_CACHE_BYTES
+        )
         self._fallback: pygame.Surface | None = None
         self._load_manifest()
         if atlas_path is None and manifest_path is None:

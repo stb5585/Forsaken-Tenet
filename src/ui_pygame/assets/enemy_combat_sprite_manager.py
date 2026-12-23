@@ -100,6 +100,8 @@ class EnemyCombatSpriteManager:
         ("dark knight", "dark_knight"),
     )
 
+    BASE_CACHE_BYTES = 48 * 1024**2
+
     def __init__(
         self,
         *,
@@ -126,7 +128,7 @@ class EnemyCombatSpriteManager:
         self.sprite_map: dict[str, str] = {}
         self.combat_scale_map: dict[str, float] = {}
         self.dungeon_scale_map: dict[str, float] = {}
-        self._sprite_cache: dict[str, pygame.Surface] = {}
+        self._sprite_cache = ScaledSurfaceCache[str](self.BASE_CACHE_BYTES)
         self._scaled_cache = ScaledSurfaceCache[tuple[str, tuple[int, int]]](24 * 1024**2)
         self._fallback_surface: pygame.Surface | None = None
         self.load_map()

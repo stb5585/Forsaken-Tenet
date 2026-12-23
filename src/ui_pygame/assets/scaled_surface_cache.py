@@ -1,4 +1,4 @@
-"""Byte-bounded storage for transformed Pygame surfaces."""
+"""Byte-bounded storage for owned decoded or transformed Pygame surfaces."""
 
 from collections import OrderedDict
 from collections.abc import Hashable

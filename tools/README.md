@@ -366,3 +366,10 @@ The standalone fixture and external-review commands remain separate evidence.
   combat presenter with mock characters.
 
 These utilities are not part of the shipped runtime.
+
+
+`profile_asset_caches` exercises title and vignette resize histories and
+real asset manager catalog samples. Use the reproducible command and
+interpretation limits in the [phase 10 evidence](../docs/history/ASSET_CACHE_AUDIT_2026_12_23.md).
+Its JSON includes pixel-buffer retention, timing samples and activity counters
+where supported; it is not an RSS or hardware frame-rate measurement.

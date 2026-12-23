@@ -259,3 +259,29 @@ def test_portrait_cache_distinguishes_promotion_and_effects(tmp_path):
     assert promoted is not base
     assert affected is not base
     assert variant is not base
+
+
+def test_portrait_eviction_preserves_variant_and_overlay_pixels(tmp_path, monkeypatch):
+    mapping = _write_sheet_mapping(tmp_path)
+    monkeypatch.setattr(PortraitManager, "BASE_CACHE_BYTES", 10 * 10 * 4)
+    monkeypatch.setattr(PortraitManager, "COMPOSED_CACHE_BYTES", 10 * 10 * 4)
+    sheet = _surface((20, 20), (150, 50, 30, 255))
+    sheet.fill((20, 50, 150, 255), pygame.Rect(10, 0, 10, 10))
+    manager = PortraitManager(portrait_root=tmp_path, atlas_json=mapping)
+    manager.load_image = lambda _path: sheet
+    overlay = _surface((10, 10), (0, 0, 0, 0))
+    overlay.set_at((0, 0), (50, 150, 200, 255))
+    manager.load_overlay = lambda _path: overlay
+
+    first = manager.get_portrait("Human", "Male", class_name="Warrior", variant=0)
+    second = manager.get_portrait("Human", "Male", class_name="Warrior", variant=1)
+    assert first.get_at((1, 1)) != second.get_at((1, 1))
+    assert manager._base_cache.stats()["evictions"] == 1
+    assert manager._portrait_cache.stats()["evictions"] == 1
+    regenerated = manager.get_portrait("Human", "Male", class_name="Warrior", variant=0)
+    assert regenerated is not first
+    assert pygame.image.tostring(regenerated, "RGBA") == pygame.image.tostring(first, "RGBA")
+    assert regenerated.get_at((0, 0)) == pygame.Color(50, 150, 200, 255)
+    manager.clear_cache()
+    assert manager._base_cache.stats()["bytes"] == 0
+    assert manager._portrait_cache.stats()["bytes"] == 0

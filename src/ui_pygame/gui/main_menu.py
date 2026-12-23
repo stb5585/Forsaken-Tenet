@@ -111,6 +111,8 @@ class MainMenuScreen:
         cache_key = (self.width, self.height)
         cached = self._background_cache.get(cache_key)
         if cached is None:
+            # Keep only the active viewport; interactive resizing can generate many sizes.
+            self._background_cache.clear()
             cached = self._scale_background(self.background)
             self._background_cache[cache_key] = cached
         scaled, offset = cached

@@ -104,3 +104,14 @@ def test_ability_portraits_have_no_abbreviated_nameplates():
     _, manifest = render_all()
     assert all("monogram" not in entry for entry in manifest.values())
     assert all(entry["accent"] for entry in manifest.values())
+
+
+def test_scaled_icon_eviction_rebuilds_identical_display_art(monkeypatch):
+    monkeypatch.setattr(AbilityIconManager, "SCALED_CACHE_BYTES", 32 * 32 * 4)
+    manager = AbilityIconManager()
+    first = manager.get_scaled_icon("skill_offense", (32, 32))
+    manager.get_scaled_icon("skill_offense", (24, 24))
+    assert manager._scaled_icons.stats()["evictions"] == 1
+    regenerated = manager.get_scaled_icon("skill_offense", (32, 32))
+    assert regenerated is not first
+    assert pygame.image.tobytes(regenerated, "RGBA") == pygame.image.tobytes(first, "RGBA")

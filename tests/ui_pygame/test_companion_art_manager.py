@@ -195,3 +195,17 @@ def test_default_companion_art_assets_cover_summons():
         assert manager.get_art_key_for_companion(companion) == art_key
         assert sprite.get_size() == (512, 512)
         assert sprite.get_flags() & pygame.SRCALPHA
+
+
+def test_scaled_companion_eviction_preserves_alpha_and_aspect(tmp_path, monkeypatch):
+    monkeypatch.setattr(CompanionArtManager, "SCALED_CACHE_BYTES", 40 * 40 * 4)
+    _write_sprite(tmp_path / "fairy.png", (20, 220, 90, 255), size=(20, 40))
+    manager = CompanionArtManager(art_root=tmp_path)
+    first = manager.get_scaled_sprite("fairy", (40, 40))
+    manager.get_scaled_sprite("fairy", (32, 32))
+    assert manager._scaled_cache.stats()["evictions"] == 1
+    regenerated = manager.get_scaled_sprite("fairy", (40, 40))
+    assert regenerated is not first
+    assert pygame.image.tostring(regenerated, "RGBA") == pygame.image.tostring(first, "RGBA")
+    assert regenerated.get_at((0, 20)).a == 0
+    assert regenerated.get_at((20, 20)).a > 0

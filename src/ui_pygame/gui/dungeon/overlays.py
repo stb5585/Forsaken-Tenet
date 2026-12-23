@@ -71,6 +71,8 @@ class OverlayRenderer:
             self.screen.blit(vignette, (0, 0))
             return
 
+        # A viewport change invalidates the previous pair of size-specific surfaces.
+        self._vignette_cache.clear()
         vignette = pygame.Surface((width, height), pygame.SRCALPHA)
         color = (8, 8, 12)
         min_dim = min(width, height)

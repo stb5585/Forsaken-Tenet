@@ -496,3 +496,20 @@ def test_recovered_chest_lock_has_its_own_material_artwork():
     manager = ItemRenderManager()
     assert manager.get_render_key_for_item(items.ChestLock()) == "materials/quest/chest_lock"
     assert (manager.item_art_root / "materials" / "quest" / "chest_lock.png").is_file()
+
+
+def test_base_render_eviction_preserves_contrast_and_scaled_image(tmp_path, monkeypatch):
+    _write_render_fixture(tmp_path)
+    monkeypatch.setattr(ItemRenderManager, "BASE_CACHE_BYTES", 80 * 140 * 4)
+    manager = ItemRenderManager(render_root=tmp_path, icon_map_path=tmp_path / "item_icon_map.json")
+    original = manager.get_render_by_key("longsword")
+    scaled = manager.get_scaled_render_by_key("longsword", (40, 40))
+    manager.get_render_by_key("greatsword")
+    assert manager._render_cache.stats()["evictions"] == 1
+    assert manager.get_scaled_render_by_key("longsword", (40, 40)) is scaled
+    reloaded = manager.get_render_by_key("longsword")
+    assert reloaded is not original
+    assert pygame.image.tostring(reloaded, "RGBA") == pygame.image.tostring(original, "RGBA")
+    manager.clear_cache()
+    assert manager._render_cache.stats()["bytes"] == 0
+    assert manager._scaled_cache.stats()["bytes"] == 0

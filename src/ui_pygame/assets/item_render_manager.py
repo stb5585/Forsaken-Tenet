@@ -62,6 +62,8 @@ class ItemRenderManager:
         "Pendant": "pendant",
     }
 
+    BASE_CACHE_BYTES = 32 * 1024**2
+
     def __init__(
         self,
         render_root: Path | None = None,
@@ -85,7 +87,7 @@ class ItemRenderManager:
         self.icon_map: dict[str, str] = {}
         self.missing_mappings: set[str] = set()
         self._atlas_surface: pygame.Surface | None = None
-        self._render_cache: dict[str, pygame.Surface] = {}
+        self._render_cache = ScaledSurfaceCache[str](self.BASE_CACHE_BYTES)
         self._scaled_cache = ScaledSurfaceCache[tuple[str, tuple[int, int]]](24 * 1024**2)
         self._fallback_surface: pygame.Surface | None = None
         self._icon_manager = IconManager()
