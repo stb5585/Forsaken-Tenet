@@ -11,11 +11,25 @@ and gates future combat or balance changes behind explicit one-page specs.
 - the `src/core/combat/battle_engine/` package owns UI-agnostic combat flow:
   initiative setup, pre-turn checks, forced actions, action execution,
   companion/Totem/post-turn handling, turn swapping, and battle-end rewards.
-- `src/core/character/status.py` owns status and effect ticking through
-  `Character.effects()`.
-  - Status ticks happen at the active actor's start of turn.
-  - Poison, DOT, Bleed, Doom, Ice Block, Prone, Silence, Stun, Sleep, Defend,
-    Reflect, Totem, and related effects are resolved there.
+- `Character.effects()` in `src/core/character/status.py` remains the public
+  status-lifecycle entry point. `status_turn.py` owns the ordered owner-turn
+  tick sequence; the adjacent `status_tick_start.py`, `status_tick_damage.py`,
+  `status_tick_expiry.py` and `status_tick_recovery.py` own its focused phases.
+  - Status ticks happen at the active actor's start of turn. Stasis pauses
+    subsequent ticks; Doom, delayed bolts, lethal toxins and a continuing Ice
+    Block can stop the remaining sequence.
+  - Prone recovery precedes Poison, DOT, persistent afflictions, fractures,
+    Hallowed Ground and Bleed. Control expiry, wards/stat effects and transient
+    timers follow, then invigoration, Regen and Power Up. Preserve this order,
+    including the existing distinction between early-stop hazards and later
+    periodic damage that continues through subsequent recovery ticks.
+  - `status_lifecycle.py` owns shared effect removal, end-of-combat cleanup
+    and class integration hooks; `status_tick_contract.py` defines the
+    dependency-inverted hook boundary. Tick phases cannot import class
+    implementations directly.
+  - Application and stacking rules remain with their existing producers. The
+    refactor preserves duration sentinels, post-stun immunity, resource
+    arithmetic, event timing, random draws, effect maps and save contracts.
   - A status tick can defeat the active actor before they act.
 - Enemies use `action_stack` priority rules in the `src/core/enemies/` package when
   configured, falling back to legacy random action selection otherwise.

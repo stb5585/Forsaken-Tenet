@@ -147,3 +147,38 @@ def record_magical_invigoration_tick(character: Any) -> str:
     from ..classes import promotion_kits
 
     return cast(str, promotion_kits.record_magical_invigoration_tick(character))
+
+
+def tick_technique_stacks(character: Any) -> list[str]:
+    """Advance Grandmaster technique stacks."""
+    from ..classes import grandmaster
+
+    return cast(list[str], grandmaster.tick_technique_stacks(character))
+
+
+def tick_delayed_bolts(character: Any) -> str:
+    """Resolve delayed Crossbow bolts before subsequent status damage."""
+    from ..classes import crossbow
+
+    return cast(str, crossbow.tick_delayed_bolts(character))
+
+
+def spread_corruption(character: Any) -> str:
+    """Run Warlock corruption propagation after the magic damage tick."""
+    from ..classes import warlock
+
+    return cast(str, warlock.spread_corruption(character))
+
+
+def pain_tolerance_bleed_multiplier(character: Any) -> float:
+    """Read the ability-mechanics modifier for bleed ticks."""
+    from ..classes import ability_mechanics
+
+    return cast(float, ability_mechanics.pain_tolerance_bleed_multiplier(character))
+
+
+def has_skill(character: Any, name: str) -> bool:
+    """Read the existing ability-mechanics skill predicate."""
+    from ..classes import ability_mechanics
+
+    return cast(bool, ability_mechanics.has_skill(character, name))

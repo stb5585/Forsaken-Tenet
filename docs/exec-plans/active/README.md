@@ -30,5 +30,7 @@
 
 - [Combat simulator decomposition](2026-12-23-combat-simulator-decomposition.md) — separate scenario, policy, metrics, runner and reporting ownership.
 
+- [Status-effect lifecycle decomposition](2026-12-23-status-effect-lifecycle-decomposition.md) — ordered tick phases and dependency-inverted class integration.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.
