@@ -207,7 +207,6 @@ class TurnPreparationMixin:
         return f"{self.attacker.name} detects {found} concealed {opponent_label}.\n"
 
     @staticmethod
-    @staticmethod
     def _inactive_reason_after_effects(reason: str, effects_text: str) -> str:
         """Suppress stale incapacity text when the logged status tick already explains recovery."""
         recovery_terms = (

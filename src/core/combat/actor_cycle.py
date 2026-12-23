@@ -63,21 +63,6 @@ def _player_has_surprise(player: Character, encounter: CombatEncounter) -> bool:
     )
 
 
-def build_actor_order(
-    player: Character,
-    encounter: CombatEncounter,
-    *,
-    rng: Any = random,
-) -> tuple[str, ...]:
-    """Return stable actor IDs for compatibility with legacy callers.
-
-    Scheduling is now owned by :func:`build_readiness_cycle`; this function
-    retains the old public import while no longer rolls a fixed turn order.
-    """
-    del player, rng
-    return (PLAYER_ACTOR_ID, *(member.combatant_id for member in encounter.living_members))
-
-
 def build_readiness_cycle(
     player: Character,
     encounter: CombatEncounter,

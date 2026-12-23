@@ -466,15 +466,6 @@ class ControlZ(Spell):
         return message
 
 
-def _hostile_targets(user: Any, battle_engine: Any | None) -> list[Any]:
-    """Return the living hostile side for a player-facing area spell."""
-    if battle_engine is None:
-        return []
-    if user is getattr(battle_engine, "player", None):
-        return [member.enemy for member in battle_engine.encounter.living_members]
-    return [getattr(battle_engine, "player", None)]
-
-
 class NoxiousMist(Spell):
     """Blanket the hostile side in damaging, lingering poison."""
 

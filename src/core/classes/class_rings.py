@@ -677,16 +677,6 @@ def record_damage_dealt(character: Any, amount: int, damage_type: str = "Physica
         record_shadow_damage(character, amount)
 
 
-def build_guard_meter(character: Any, amount: int) -> int:
-    if not is_awakened(character, "Stalwart Defender"):
-        return 0
-    state = ensure_state(character)
-    data = state["data"]["Stalwart Defender"]
-    gained = max(1, int(amount // 5)) if amount > 0 else 0
-    data["guard_meter"] = min(100, int(data.get("guard_meter", 0) or 0) + gained)
-    return data["guard_meter"]
-
-
 def reduce_major_hit(character: Any, amount: int) -> int:
     if not (is_awakened(character, "Stalwart Defender") and has_equipped_class_ring(character)):
         return amount
@@ -962,11 +952,6 @@ def apply_aerial_supremacy_shield(character: Any, jump_damage: int) -> int:
     )
     data["meteor_guard_turns"] = 2
     return int(data["meteor_guard_shield"])
-
-
-def apply_meteor_guard(character: Any, jump_damage: int) -> int:
-    """Compatibility alias for the renamed Aerial Supremacy shield."""
-    return apply_aerial_supremacy_shield(character, jump_damage)
 
 
 def absorb_aerial_supremacy_shield(character: Any, amount: int) -> tuple[int, str]:

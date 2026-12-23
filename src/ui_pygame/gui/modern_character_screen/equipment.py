@@ -383,9 +383,6 @@ class CharacterEquipmentMixin:
                 popup.on_select(player_char, entry)
                 return
 
-    def _confirm_progression_departure(self, target_key: str | None = None):
-        return run_flow(self, self._confirm_progression_departure_flow(target_key))
-
     def _confirm_progression_departure_flow(self, target_key: str | None = None):
         """Guard tab/menu exits while a point distribution is uncommitted."""
         if self.active_tab.key != "progression":
@@ -646,9 +643,6 @@ class CharacterEquipmentMixin:
             drag_icon.set_alpha(210)
             self.screen.blit(drag_icon, drag_icon.get_rect(center=state.dragged_position))
 
-    def _handle_action_workspace_event(self, state, event, player_char):
-        return run_flow(self, self._handle_action_workspace_event_flow(state, event, player_char))
-
     def _handle_action_workspace_event_flow(self, state, event, player_char):
         if is_left_click(event) and popup_close_clicked(event, state.panel):
             return True
@@ -726,11 +720,6 @@ class CharacterEquipmentMixin:
             elif slot_index is not None:
                 state.selected_slot = slot_index
         yield from ()
-
-    def _handle_character_workspace_event(self, state, event, player_char):
-        return run_flow(
-            self, self._handle_character_workspace_event_flow(state, event, player_char)
-        )
 
     def _handle_character_workspace_event_flow(self, state, event, player_char):
         if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):

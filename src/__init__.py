@@ -1,1 +1,1 @@
-"""The Forsaken Tenet - A terminal and GUI-based RPG"""
+"""The Forsaken Tenet - A Pygame dungeon-crawling RPG"""

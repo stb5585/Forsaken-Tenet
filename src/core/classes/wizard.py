@@ -198,7 +198,7 @@ def process_cast(character: Any, spell: Any, target: Any | None = None) -> str:
     mastery_threshold = cap_for(character)
     if previous < mastery_threshold <= affinity[school]:
         message += f"{character.name} has mastered {school} affinity!\n"
-    message += _upgrade_spellbook(character, school)
+    # Higher-tier spells are purchased from affinity-gated trees.
     message += _apply_mastery_proc(character, school, target)
     return message
 
@@ -211,43 +211,6 @@ def _wizard_ring_accelerates(character: Any) -> bool:
     return class_rings.is_awakened(character, "Wizard") and class_rings.has_equipped_class_ring(
         character
     )
-
-
-def _spell_class_by_name(spell_name: str):
-    from .. import abilities
-
-    class_names = {
-        "Ice Lance": "IceLance",
-        "Ball Lightning": "BallLightning",
-        "Water Jet": "WaterJet",
-        "Molten Rock": "MoltenRock",
-        "Firebolt": "Firebolt",
-        "Fireball": "Fireball",
-        "Firestorm": "Firestorm",
-        "Icicle": "Icicle",
-        "Blizzard": "IceBlizzard",
-        "Shock": "Shock",
-        "Lightning": "Lightning",
-        "Electrocution": "Electrocution",
-        "Aqualung": "Aqualung",
-        "Tsunami": "Tsunami",
-        "Tremor": "Tremor",
-        "Mudslide": "Mudslide",
-        "Earthquake": "Earthquake",
-        "Gust": "Gust",
-        "Hurricane": "Hurricane",
-        "Tornado": "Tornado",
-        "Magic Missile": "MagicMissile",
-        "Magic Missile II": "MagicMissile2",
-        "Magic Missile III": "MagicMissile3",
-    }
-    return getattr(abilities, class_names.get(spell_name, spell_name.replace(" ", "")), None)
-
-
-def _upgrade_spellbook(character: Any, school: str) -> str:
-    """Tier-two and tier-three spells are purchased from affinity-gated trees."""
-    del character, school
-    return ""
 
 
 def observe_photon_sphere(observer: Any, caster: Any) -> str:

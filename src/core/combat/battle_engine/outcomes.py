@@ -209,7 +209,6 @@ class BattleOutcomeMixin:
         return self._grandmaster_victory_xp_text_for(self.encounter.primary_enemy)
 
     @staticmethod
-    @staticmethod
     def _summon_experience_text(summon: Character, exp_gain: int) -> str:
         level = getattr(summon, "level", None)
         if getattr(level, "level", 1) >= 10:

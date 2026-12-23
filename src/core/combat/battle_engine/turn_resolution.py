@@ -57,7 +57,6 @@ class TurnResolutionMixin:
         return action in {"Attack", "Cast Spell", "Use Skill"}
 
     @staticmethod
-    @staticmethod
     def _debuff_state_snapshot(actor, ability_name: str | None, target) -> dict | None:
         rules = getattr(actor, "_DEBUFF_REAPPLY_RULES", None)
         if not ability_name or not isinstance(rules, dict) or target is None:
@@ -86,7 +85,6 @@ class TurnResolutionMixin:
             }
         return snapshot
 
-    @staticmethod
     @staticmethod
     def _debuff_snapshot_gained_effect(snapshot: dict | None, target) -> bool:
         if not snapshot or target is None:

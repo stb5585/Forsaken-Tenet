@@ -371,7 +371,6 @@ class SpellActionMixin:
         return message
 
     @staticmethod
-    @staticmethod
     def _skill_uses_resolve(skill: object) -> bool:
         if getattr(skill, "resource_type", None) == "Resolve":
             return True
