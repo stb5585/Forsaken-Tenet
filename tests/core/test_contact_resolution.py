@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
+from random import Random
 
 import pytest
 
+from src.core import abilities, items
 from src.core.combat.contact import (
     CONTACT_MODIFIER_REGISTRY,
     ArmorGroup,
@@ -17,6 +20,8 @@ from src.core.combat.contact import (
     contact_chance,
     resolve_contact,
 )
+from src.core.randomness import using_random_source
+from tests.test_framework import TestGameState
 
 
 class CountingRandom:
@@ -103,6 +108,58 @@ def test_contact_applies_the_committed_modifier_order():
 
     expected = ((contact_chance(baseline) * 0.8) + 0.1) * 0.75
     assert contact_chance(modified) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("typ", ["weapon", "magic"])
+@pytest.mark.parametrize(
+    ("ring", "skill", "bonus"),
+    [
+        (False, False, 0.0),
+        (True, False, 0.10),
+        (False, True, 0.10),
+        (True, True, 0.20),
+    ],
+    ids=["neither", "ring-only", "skill-only", "both"],
+)
+def test_evasion_ring_and_skill_contribute_independent_dodge_points(typ, ring, skill, bonus):
+    attacker = TestGameState.create_player(class_name="Warrior", race_name="Human")
+    defender = TestGameState.create_player(class_name="Master Monk", race_name="Human")
+    defender.equipment["Ring"] = items.NoRing()
+    defender.spellbook["Skills"].pop("Evasion", None)
+
+    with using_random_source(Random(1337)):
+        baseline = attacker.contact_inputs(defender, typ=typ)
+    with using_random_source(Random(1337)):
+        legacy_baseline = defender.dodge_chance(attacker, spell=typ == "magic")
+
+    if ring:
+        defender.equipment["Ring"] = items.EvasionRing()
+    if skill:
+        defender.spellbook["Skills"]["Evasion"] = abilities.Evasion()
+
+    with using_random_source(Random(1337)):
+        inputs = attacker.contact_inputs(defender, typ=typ)
+    with using_random_source(Random(1337)):
+        legacy = defender.dodge_chance(attacker, spell=typ == "magic")
+
+    assert inputs.dodge_points == pytest.approx(baseline.dodge_points + bonus)
+    assert legacy == pytest.approx(legacy_baseline + bonus)
+
+    # The fitted resolver must actually apply the added points, not merely
+    # expose them as unused input. A roll between the two chances hits without
+    # the modifier and fails contact with it.
+    expected_chance = contact_chance(replace(baseline, dodge_points=baseline.dodge_points + bonus))
+    roll = (contact_chance(baseline) + expected_chance) / 2 if bonus else 0.0
+    rng = CountingRandom(roll)
+    with using_random_source(Random(1337)):
+        result = attacker.resolve_contact(defender, typ=typ, rng=rng)
+    assert result.chance == pytest.approx(expected_chance)
+    assert rng.calls == 1
+    if bonus:
+        assert resolve_contact(baseline, rng=CountingRandom(roll)).hit
+        assert not result.hit
+    else:
+        assert result.hit
 
 
 def test_registry_covers_every_approved_modifier_category():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -47,6 +48,11 @@ _BLADE_PARRY_WEAPON_TYPES = frozenset({"Battle Axe", "Dagger", "Longsword", "Pol
 
 
 _WeaponStrike = tuple[str | None, int, int, int, float]
+
+
+def _evasion_dodge_bonus(ring_mod: str, skills: Mapping[str, object]) -> float:
+    """Return independent, additive dodge points from equipment and Evasion."""
+    return (0.10 if "Dodge" in ring_mod else 0.0) + (0.10 if "Evasion" in skills else 0.0)
 
 
 class CharacterOffenseMixin:
@@ -121,10 +127,8 @@ class CharacterOffenseMixin:
             if getattr(getattr(self, "race", None), "name", None) == "Gnome":
                 multiplier *= GNOME_ENCUMBERED_HIT_MULTIPLIER
 
-        dodge_points += 0.1 * (
-            "Dodge"
-            in defender.equipment["Ring"].mod + "Evasion"
-            in defender.spellbook.get("Skills", {})
+        dodge_points += _evasion_dodge_bonus(
+            defender.equipment["Ring"].mod, defender.spellbook.get("Skills", {})
         )
         dodge_points += footpad.concealment_dodge_bonus(defender)
         third_eye = ability_mechanics.third_eye_intelligence(defender)
@@ -351,9 +355,7 @@ class CharacterOffenseMixin:
             return 0.0
         af = armor_factor.get(getattr(self.equipment.get("Armor"), "subtyp", "None"), 1)
         chance = max(0, (d_chance - a_chance) / denom / af)
-        chance += 0.1 * (
-            "Dodge" in self.equipment["Ring"].mod + "Evasion" in self.spellbook["Skills"]
-        )
+        chance += _evasion_dodge_bonus(self.equipment["Ring"].mod, self.spellbook["Skills"])
         chance += footpad.concealment_dodge_bonus(self)
         if spell:
             pendant_mod = getattr(self.equipment.get("Pendant"), "mod", "")

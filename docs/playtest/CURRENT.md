@@ -45,6 +45,12 @@ Use a disposable save; this change makes no gameplay or save changes.
 Automated regressions cover these fixes; visual and balance acceptance still needs
 interactive play on the supported display/input configurations:
 
+- With otherwise unchanged equipment and stats, compare weapon and spell
+  contact against a Master Monk with neither Evasion bonus, the Evasion Ring
+  alone, learned Evasion alone and both. Confirm the ring can be equipped and
+  removed normally and the learned skill remains passive. Use repeated attacks
+  rather than judging the bonus from one roll; record any balance concern
+  without changing the restored modifier coefficients.
 - Cast a helper twice: its action is unavailable and spends no MP or turn. With
   one occupied slot, check that another spell names the helper it will replace.
 - Buy level-50 Plural Conjuration after Conjure Elixir; summon two different
