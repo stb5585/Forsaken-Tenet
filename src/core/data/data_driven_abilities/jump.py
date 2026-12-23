@@ -339,10 +339,7 @@ class DataDrivenJumpSkill(Skill):
         result.extra["retribution_damage"] = self.retribution_damage
 
         for effect in self._effects:
-            try:
-                effect.apply(user, target, result)
-            except Exception:
-                continue
+            effect.apply(user, target, result)
 
         msg = ""
         for emsg in result.extra.get("messages", []):

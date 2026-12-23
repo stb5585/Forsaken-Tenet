@@ -95,56 +95,49 @@ class DataDrivenSkill(Skill):
         from src.core.classes import promotion_kits
 
         result = self._reset_result(actor=user, target=target)
-        try:
-            from src.core.classes import promotion_kits
 
-            if self.name in promotion_kits.DEATH_MARK_SETUP_ABILITIES:
-                user._death_mark_toxin_status = False
-        except Exception:
-            pass
+        if self.name in promotion_kits.DEATH_MARK_SETUP_ABILITIES:
+            user._death_mark_toxin_status = False
         if (
             self.name == "Health/Mana Drain"
             and target is not None
             and "Top Off" in getattr(user, "spellbook", {}).get("Skills", {})
         ):
-            try:
-                from src.core.classes import class_rings
+            from src.core.classes import class_rings
 
-                debt_data = class_rings.ensure_state(user)["data"]["Shadowcaster"]
-                debt = max(0, int(debt_data.get("debt", 0) or 0))
-                if debt > 0:
-                    debt_data["debt"] = 0
-                    if "Death" in getattr(target, "status_immunity", ()):
-                        health_drain = min(
-                            target.health.current,
-                            max(1, int(target.health.max * 0.27)),
-                        )
-                        mana_drain = min(
-                            target.mana.current,
-                            max(1, int(target.mana.max * 0.27)),
-                        )
-                    else:
-                        health_drain = min(
-                            target.health.current,
-                            max(0, user.health.max - user.health.current),
-                        )
-                        mana_drain = min(
-                            target.mana.current,
-                            max(0, user.mana.max - user.mana.current),
-                        )
-                    target.health.current -= health_drain
-                    target.mana.current -= mana_drain
-                    user.health.current = min(user.health.max, user.health.current + health_drain)
-                    user.mana.current = min(user.mana.max, user.mana.current + mana_drain)
-                    result.hit = True
-                    result.damage = health_drain
-                    result.message = (
-                        f"Top Off consumes {debt} Umbral Debt, draining {health_drain} health "
-                        f"and {mana_drain} mana from {target.name}.\n"
+            debt_data = class_rings.ensure_state(user)["data"]["Shadowcaster"]
+            debt = max(0, int(debt_data.get("debt", 0) or 0))
+            if debt > 0:
+                debt_data["debt"] = 0
+                if "Death" in getattr(target, "status_immunity", ()):
+                    health_drain = min(
+                        target.health.current,
+                        max(1, int(target.health.max * 0.27)),
                     )
-                    return result
-            except (AttributeError, KeyError, TypeError, ValueError):
-                pass
+                    mana_drain = min(
+                        target.mana.current,
+                        max(1, int(target.mana.max * 0.27)),
+                    )
+                else:
+                    health_drain = min(
+                        target.health.current,
+                        max(0, user.health.max - user.health.current),
+                    )
+                    mana_drain = min(
+                        target.mana.current,
+                        max(0, user.mana.max - user.mana.current),
+                    )
+                target.health.current -= health_drain
+                target.mana.current -= mana_drain
+                user.health.current = min(user.health.max, user.health.current + health_drain)
+                user.mana.current = min(user.mana.max, user.mana.current + mana_drain)
+                result.hit = True
+                result.damage = health_drain
+                result.message = (
+                    f"Top Off consumes {debt} Umbral Debt, draining {health_drain} health "
+                    f"and {mana_drain} mana from {target.name}.\n"
+                )
+                return result
         result.extra["cost"] = self.cost
         result.extra["cover"] = cover
         result.extra["use_kwargs"] = kwargs
@@ -168,15 +161,12 @@ class DataDrivenSkill(Skill):
         fortune_bonus = 0.0
         smash_and_grab = False
         if self.name in promotion_kits.RISKY_LUCK_ACTIONS:
-            try:
-                from src.core.classes import promotion_kits
+            from src.core.classes import promotion_kits
 
-                fortune_bonus, fortune_msg = promotion_kits.consume_fortune_for_risky_action(
-                    user, self.name
-                )
-                msg += fortune_msg
-            except Exception:
-                fortune_bonus = 0.0
+            fortune_bonus, fortune_msg = promotion_kits.consume_fortune_for_risky_action(
+                user, self.name
+            )
+            msg += fortune_msg
         result.extra["fortune_bonus"] = fortune_bonus
 
         if self.weapon:
@@ -201,14 +191,11 @@ class DataDrivenSkill(Skill):
                 "use_offhand": self._use_offhand,
                 "accuracy_modifier": fortune_bonus,
             }
-            try:
-                from src.core.classes import promotion_kits
+            from src.core.classes import promotion_kits
 
-                accuracy_bonus = promotion_kits.ki_accuracy_bonus(user, self.name)
-                if accuracy_bonus:
-                    wd_kwargs["accuracy_modifier"] += accuracy_bonus
-            except Exception:
-                pass
+            accuracy_bonus = promotion_kits.ki_accuracy_bonus(user, self.name)
+            if accuracy_bonus:
+                wd_kwargs["accuracy_modifier"] += accuracy_bonus
             if self._ignore_armor:
                 wd_kwargs["ignore"] = True
             if self._guaranteed_hit:
@@ -218,13 +205,10 @@ class DataDrivenSkill(Skill):
             if self._intel_dmg_mod:
                 wd_kwargs["dmg_mod"] = max(self.dmg_mod, user.stats.intel / 15)
                 if self.name == "Imbue Weapon":
-                    try:
-                        from src.core.classes import mage_mechanics
+                    from src.core.classes import mage_mechanics
 
-                        potency = mage_mechanics.arcane_potency_multiplier(user)
-                        wd_kwargs["dmg_mod"] = 1 + ((wd_kwargs["dmg_mod"] - 1) * potency)
-                    except Exception:
-                        pass
+                    potency = mage_mechanics.arcane_potency_multiplier(user)
+                    wd_kwargs["dmg_mod"] = 1 + ((wd_kwargs["dmg_mod"] - 1) * potency)
 
             hit = False
             hit_count = 0
@@ -232,15 +216,12 @@ class DataDrivenSkill(Skill):
             total_damage = 0
             damage_instances = []
             quick_recharge_started = False
-            try:
-                from src.core.classes import promotion_kits
+            from src.core.classes import promotion_kits
 
-                quick_recharge_started = promotion_kits.begin_multi_hit_weave(
-                    user,
-                    strike_count,
-                )
-            except Exception:
-                quick_recharge_started = False
+            quick_recharge_started = promotion_kits.begin_multi_hit_weave(
+                user,
+                strike_count,
+            )
             try:
                 for strike_index in range(strike_count):
                     if self._repeat_until_miss:
@@ -254,15 +235,12 @@ class DataDrivenSkill(Skill):
                     user._last_weapon_primary_damage_instances = []
                     use_str, h, c = user.weapon_damage(target, **wd_kwargs)
                     if not h:
-                        try:
-                            from src.core.classes import class_rings
+                        from src.core.classes import class_rings
 
-                            if class_rings.loaded_dice_succeeds(user):
-                                use_str += "Loaded Dice turns the failed risky attack.\n"
-                                retry_str, h, c = user.weapon_damage(target, **wd_kwargs)
-                                use_str += retry_str
-                        except Exception:
-                            pass
+                        if class_rings.loaded_dice_succeeds(user):
+                            use_str += "Loaded Dice turns the failed risky attack.\n"
+                            retry_str, h, c = user.weapon_damage(target, **wd_kwargs)
+                            use_str += retry_str
                     msg += use_str
                     if h:
                         hit = True
@@ -319,10 +297,7 @@ class DataDrivenSkill(Skill):
             result.extra["dmg_mod"] = wd_kwargs["dmg_mod"] if self.weapon else self.dmg_mod
             effect_target = user if self._self_target else target
             for effect in self._effects:
-                try:
-                    effect.apply(user, effect_target, result)
-                except Exception:
-                    continue
+                effect.apply(user, effect_target, result)
             if smash_and_grab and result.extra.get("hit_count", 0) >= 2 and target.is_alive():
                 import random
 
@@ -333,12 +308,9 @@ class DataDrivenSkill(Skill):
                             f"{target.name} is knocked unconscious by Smash and Grab.\n"
                         )
             if self.weapon and target is not None:
-                try:
-                    from src.core.classes import pathfinder
+                from src.core.classes import pathfinder
 
-                    pathfinder.enhance_melee_bleed(user, target)
-                except Exception:
-                    pass
+                pathfinder.enhance_melee_bleed(user, target)
 
             # Collect messages generated by effects
             for emsg in result.extra.get("messages", []):
@@ -354,12 +326,9 @@ class DataDrivenSkill(Skill):
                 msg += "Mystical Vitality reduces spell costs for 2 turns.\n"
 
             if self.name.startswith("Mortal Strike"):
-                try:
-                    from src.core.classes import paladin
+                from src.core.classes import paladin
 
-                    msg += paladin.trigger_penalization(user)
-                except (AttributeError, KeyError, TypeError, ValueError):
-                    pass
+                msg += paladin.trigger_penalization(user)
             if (
                 self.name == "Backstab"
                 and crit > 1
@@ -374,60 +343,57 @@ class DataDrivenSkill(Skill):
                     target.health.current = 0
                     msg += f"Cutthroat instantly kills {target.name}.\n"
 
-        try:
-            from src.core.classes import promotion_kits
+        from src.core.classes import promotion_kits
 
-            if self.name == "Shield Slam" and hit:
-                msg += promotion_kits.tower_offense_after_shield_slam(
-                    user,
-                    result.damage,
-                )
-            if self.name == "Battle Cry" and hit:
-                msg += promotion_kits.battle_determination_after_cry(user)
-            if self.name in promotion_kits.DEATH_MARK_SETUP_ABILITIES and target is not None:
-                status_applied = bool(getattr(user, "_death_mark_toxin_status", False))
-                status_applied = status_applied or any(result.effects_applied.values())
-                msg += promotion_kits.resolve_death_mark_setup(
+        if self.name == "Shield Slam" and hit:
+            msg += promotion_kits.tower_offense_after_shield_slam(
+                user,
+                result.damage,
+            )
+        if self.name == "Battle Cry" and hit:
+            msg += promotion_kits.battle_determination_after_cry(user)
+        if self.name in promotion_kits.DEATH_MARK_SETUP_ABILITIES and target is not None:
+            status_applied = bool(getattr(user, "_death_mark_toxin_status", False))
+            status_applied = status_applied or any(result.effects_applied.values())
+            msg += promotion_kits.resolve_death_mark_setup(
+                user,
+                target,
+                self.name,
+                hit=bool(result.hit),
+                status_applied=status_applied,
+            )
+        if self.name == "Inspect" and target is not None and result.hit:
+            msg += promotion_kits.record_inspect(user, target)
+        if self.name == "Exploit Weakness" and target is not None and result.hit:
+            msg += promotion_kits.add_revelation(user, target, 1, "Exploit Weakness")
+            msg += promotion_kits.gain_case_progress(
+                user,
+                getattr(target, "enemy_typ", None),
+                2,
+                "Exploit Weakness",
+            )
+        if self.name in promotion_kits.RISKY_LUCK_ACTIONS:
+            if self.name in promotion_kits.STATUS_LUCK_ACTIONS:
+                luck_success = any(result.effects_applied.values())
+            else:
+                luck_success = bool(result.extra.get("luck_success", hit))
+            msg += promotion_kits.finish_fortune_payoff(user, luck_success)
+            if luck_success:
+                msg += promotion_kits.resolve_misfortune_payoff(
                     user,
                     target,
+                    result.damage,
                     self.name,
-                    hit=bool(result.hit),
-                    status_applied=status_applied,
+                    result=result,
                 )
-            if self.name == "Inspect" and target is not None and result.hit:
-                msg += promotion_kits.record_inspect(user, target)
-            if self.name == "Exploit Weakness" and target is not None and result.hit:
-                msg += promotion_kits.add_revelation(user, target, 1, "Exploit Weakness")
-                msg += promotion_kits.gain_case_progress(
-                    user,
-                    getattr(target, "enemy_typ", None),
-                    2,
-                    "Exploit Weakness",
-                )
-            if self.name in promotion_kits.RISKY_LUCK_ACTIONS:
-                if self.name in promotion_kits.STATUS_LUCK_ACTIONS:
-                    luck_success = any(result.effects_applied.values())
-                else:
-                    luck_success = bool(result.extra.get("luck_success", hit))
-                msg += promotion_kits.finish_fortune_payoff(user, luck_success)
-                if luck_success:
-                    msg += promotion_kits.resolve_misfortune_payoff(
-                        user,
-                        target,
-                        result.damage,
-                        self.name,
-                        result=result,
-                    )
-                msg += promotion_kits.record_luck_roll(
-                    user,
-                    luck_success,
-                    self.name,
-                )
-            msg += promotion_kits.pop_messages(user)
-            if target is not None:
-                msg += promotion_kits.pop_messages(target)
-        except Exception:
-            pass
+            msg += promotion_kits.record_luck_roll(
+                user,
+                luck_success,
+                self.name,
+            )
+        msg += promotion_kits.pop_messages(user)
+        if target is not None:
+            msg += promotion_kits.pop_messages(target)
 
         result.message = msg
         return msg if not self.weapon else result
@@ -439,10 +405,7 @@ class DataDrivenSkill(Skill):
         result = self._reset_result(actor=game.player_char, target=game.player_char)
         user = game.player_char
         for effect in self._effects:
-            try:
-                effect.apply(user, user, result)
-            except Exception:
-                continue
+            effect.apply(user, user, result)
         msg = ""
         for emsg in result.extra.get("messages", []):
             msg += emsg
@@ -736,16 +699,13 @@ class DataDrivenStatusSkill(Skill):
                     dur,
                     effects_dict[self._status_name].duration,
                 )
-            try:
-                user._emit_status_event(
-                    target,
-                    self._status_name,
-                    applied=True,
-                    duration=effects_dict[self._status_name].duration,
-                    source=self.name,
-                )
-            except Exception:
-                pass
+            user._emit_status_event(
+                target,
+                self._status_name,
+                applied=True,
+                duration=effects_dict[self._status_name].duration,
+                source=self.name,
+            )
 
         if not contest_success:
             promotion_kits.finish_fortune_payoff(user, False)

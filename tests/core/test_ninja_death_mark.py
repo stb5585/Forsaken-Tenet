@@ -311,11 +311,18 @@ def test_no_trace_miss_consumes_marks_without_preservation():
     assert promotion_kits.death_mark_stacks(ninja, target) == 0
 
 
-def test_untouchable_rerolls_accuracy_dodge_and_parry_once():
+def test_untouchable_rerolls_accuracy_dodge_and_parry_once(monkeypatch):
+    from src.core.combat import contact
+
     attacker = _player()
     defender = _player(skills=("Parry", "Untouchable"))
-    calls = {"parry": 0}
+    calls = {"parry": 0, "reroll": 0}
 
+    def successful_reroll(inputs, *, rng):
+        calls["reroll"] += 1
+        return contact.ContactResult(hit=True, chance=1.0, roll=0.0)
+
+    monkeypatch.setattr(contact, "resolve_contact", successful_reroll)
     attacker.hit_chance = MethodType(lambda self, target, typ="weapon": 1.0, attacker)
     defender.dodge_chance = MethodType(lambda self, target: 0.0, defender)
 
@@ -330,6 +337,7 @@ def test_untouchable_rerolls_accuracy_dodge_and_parry_once():
 
     assert "Untouchable rerolls the attack" in message
     assert calls["parry"] == 2
+    assert calls["reroll"] == 1
     assert hit is False
     assert defender._untouchable_used is True
 

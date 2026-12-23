@@ -330,26 +330,20 @@ def combat_state(character: Any) -> dict[str, Any]:
 
 
 def _ring_awakened_equipped(character: Any, class_value: str | None = None) -> bool:
-    try:
-        from .. import class_rings
+    from .. import class_rings
 
-        target = class_value or class_name(character)
-        awakened = class_rings.is_awakened(character, target)
-        if not awakened and target == class_name(character):
-            awakened = bool(class_rings._special_system_awakened(character, target))
-        return bool(awakened and class_rings.has_equipped_class_ring(character))
-    except Exception:
-        return False
+    target = class_value or class_name(character)
+    awakened = class_rings.is_awakened(character, target)
+    if not awakened and target == class_name(character):
+        awakened = bool(class_rings._special_system_awakened(character, target))
+    return bool(awakened and class_rings.has_equipped_class_ring(character))
 
 
 def _class_ring_data(character: Any, class_value: str) -> dict[str, Any]:
     """Return mutable ring state for a class, or an empty fallback."""
-    try:
-        from .. import class_rings
+    from .. import class_rings
 
-        return class_rings.ensure_state(character)["data"][class_value]
-    except Exception:
-        return {}
+    return class_rings.ensure_state(character)["data"][class_value]
 
 
 def _claim_action(character: Any, claim: str, *, incoming: bool = False) -> bool:

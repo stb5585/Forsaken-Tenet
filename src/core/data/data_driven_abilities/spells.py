@@ -48,12 +48,9 @@ class DataDrivenHealSpell(_get_heal_spell_class()):
         target: Character,
         heal: int,
     ) -> int:
-        try:
-            from src.core.classes import nature_totems
+        from src.core.classes import nature_totems
 
-            heal = int(heal * nature_totems.spell_output_multiplier(caster, self.name))
-        except Exception:
-            pass
+        heal = int(heal * nature_totems.spell_output_multiplier(caster, self.name))
         return super()._apply_instant_healing(caster, target, heal)
 
     # -- HoT helper (Regen pattern) ------------------------------------
@@ -64,16 +61,13 @@ class DataDrivenHealSpell(_get_heal_spell_class()):
             self.turns, target.magic_effects["Regen"].duration
         )
         target.magic_effects["Regen"].extra = max(heal, target.magic_effects["Regen"].extra)
-        try:
-            target._emit_status_event(
-                target,
-                "Regen",
-                applied=True,
-                duration=target.magic_effects["Regen"].duration,
-                source="Heal",
-            )
-        except Exception:
-            pass
+        target._emit_status_event(
+            target,
+            "Regen",
+            applied=True,
+            duration=target.magic_effects["Regen"].duration,
+            source="Heal",
+        )
 
     # -- cast override to support Hydration hybrid ---------------------
     def cast(
@@ -97,16 +91,13 @@ class DataDrivenHealSpell(_get_heal_spell_class()):
             else 0
         )
         if actual_healing:
-            try:
-                from src.core.classes import paladin
+            from src.core.classes import paladin
 
-                message += paladin.radiant_healing_damage(
-                    caster,
-                    actual_healing,
-                    source=self.name,
-                )
-            except (AttributeError, KeyError, TypeError, ValueError):
-                pass
+            message += paladin.radiant_healing_damage(
+                caster,
+                actual_healing,
+                source=self.name,
+            )
         return message
 
     def _cast_hybrid(
@@ -227,10 +218,7 @@ class DataDrivenSupportSpell(_get_support_spell_class()):
         result = CombatResult(action=self.name, actor=caster, target=target)
 
         for effect in self._effects:
-            try:
-                effect.apply(caster, target, result)
-            except Exception:
-                continue
+            effect.apply(caster, target, result)
 
         # Collect messages from effects
         messages = result.extra.get("messages", [])
@@ -376,10 +364,7 @@ class DataDrivenStatusSpell(_get_status_spell_class()):
         result.extra["last_crit"] = 1
 
         for effect in self._effects:
-            try:
-                effect.apply(caster, target, result)
-            except Exception:
-                continue
+            effect.apply(caster, target, result)
 
         # --- Message generation ---
         fmt = {"target": target.name, "caster": caster.name}

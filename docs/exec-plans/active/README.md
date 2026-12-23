@@ -25,5 +25,7 @@
 
 - [Phase 15 pilot comparison](2026-12-19-agent-pilot-comparison.md) — frozen baseline, matching, human reviewer calibration, owner-run validation pending.
 
+- [Combat exception boundaries](2026-12-22-combat-exception-boundaries.md) — remaining combat, progression and companion failure propagation.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

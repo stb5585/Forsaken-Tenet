@@ -222,14 +222,11 @@ def apply_mastery_perks(character: Any) -> None:
     ):
         immunities.append("Stone")
     if state["aspects"]["Growth"] and state["attunement"]["Growth"] >= MASTERY_THRESHOLD:
-        try:
-            from .. import abilities
+        from .. import abilities
 
-            spellbook = getattr(character, "spellbook", {}).setdefault("Spells", {})
-            if "Tree of Life" not in spellbook:
-                spellbook["Tree of Life"] = abilities.TreeOfLife()
-        except Exception:
-            pass
+        spellbook = getattr(character, "spellbook", {}).setdefault("Spells", {})
+        if "Tree of Life" not in spellbook:
+            spellbook["Tree of Life"] = abilities.TreeOfLife()
 
 
 def record_status_applied(actor: Any, target: Any, status_name: str) -> None:

@@ -820,7 +820,10 @@ class SlotMachineEffect(Effect):
                 effect_dict[effect].source = "Slot Machine"
         if effect in target.stat_effects:
             combat_effect = "magic_def" if effect == "Magic Defense" else effect.lower()
-            amount *= target.combat.__dict__[combat_effect] // 10
+            base_stat = (
+                target.stats.dex if effect == "Speed" else getattr(target.combat, combat_effect)
+            )
+            amount *= base_stat // 10
             messages.append(
                 f"{target.name}'s {effect.lower()} is " f"temporarily increased by {amount}.\n"
             )
@@ -1124,7 +1127,12 @@ class SlotMachineEffect(Effect):
                             effect_dict[effect].source = "Slot Machine"
                     if effect in target.stat_effects:
                         combat_effect = "magic_def" if effect == "Magic Defense" else effect.lower()
-                        amount *= target.combat.__dict__[combat_effect] // 10
+                        base_stat = (
+                            target.stats.dex
+                            if effect == "Speed"
+                            else getattr(target.combat, combat_effect)
+                        )
+                        amount *= base_stat // 10
                         messages.append(
                             f"{target.name}'s {effect.lower()} is "
                             f"temporarily increased by {amount}.\n"

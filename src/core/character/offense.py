@@ -99,19 +99,13 @@ class CharacterOffenseMixin:
             points += ability_mechanics.duelist_accuracy_bonus(self)
             points += paladin.sword_and_board_accuracy_bonus(self)
             points += warrior.commitment_accuracy_bonus(self)
-            try:
-                from ..classes import mage_mechanics
+            from ..classes import mage_mechanics
 
-                points += mage_mechanics.melee_accuracy_bonus(self)
-            except (AttributeError, KeyError, TypeError):
-                pass
+            points += mage_mechanics.melee_accuracy_bonus(self)
         else:
-            try:
-                from ..classes import astromancer
+            from ..classes import astromancer
 
-                points += astromancer.threaded_bonus(self, "accuracy")
-            except (AttributeError, KeyError, TypeError):
-                pass
+            points += astromancer.threaded_bonus(self, "accuracy")
             points += max(0.0, float(getattr(self, "_totem_surge_reliability", 0.0) or 0.0))
 
         points += PRO_LEVEL_HIT_MODIFIER * (pro_level(self) - pro_level(defender))
@@ -141,26 +135,20 @@ class CharacterOffenseMixin:
             dodge_points += 0.25 * ("Magic Dodge" in pendant_mod)
             dodge_points += footpad.spell_dodge_bonus(defender)
 
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            dodge_points += promotion_kits.case_prediction_dodge_bonus(defender, self)
-            dodge_points += promotion_kits.rope_a_dope_dodge_bonus(defender)
-        except (AttributeError, KeyError, TypeError):
-            pass
+        dodge_points += promotion_kits.case_prediction_dodge_bonus(defender, self)
+        dodge_points += promotion_kits.rope_a_dope_dodge_bonus(defender)
         defender_class = _class_name(defender)
         if defender_class == "Seeker" or (
             defender_class == "Templar" and defender.class_effects["Power Up"].active
         ):
             dodge_points += 0.25 * defender.power_up
-        try:
-            from ..classes import class_rings
-            from ..classes import paladin as defender_paladin
+        from ..classes import class_rings
+        from ..classes import paladin as defender_paladin
 
-            dodge_points += class_rings.arcane_trickster_dodge_bonus(defender)
-            dodge_points += defender_paladin.retribution_dodge_bonus(defender)
-        except (AttributeError, KeyError, TypeError):
-            pass
+        dodge_points += class_rings.arcane_trickster_dodge_bonus(defender)
+        dodge_points += defender_paladin.retribution_dodge_bonus(defender)
         dodge_points += ability_mechanics.tricksters_gambit_dodge_bonus(defender)
         if defender.status_effects.get("Hangover") and defender.status_effects["Hangover"].active:
             dodge_points *= DWARF_HANGOVER_DODGE_MULTIPLIER
@@ -272,11 +260,8 @@ class CharacterOffenseMixin:
         if typ == "weapon":
             hit_mod *= 1 + (ACCURACY_RING_BONUS * ("Accuracy" in self.equipment["Ring"].mod))
             blind_pen = BLIND_ACCURACY_PENALTY
-            try:
-                if getattr(getattr(self, "race", None), "name", None) == "Elf":
-                    blind_pen *= ELF_BLIND_PENALTY_MULTIPLIER
-            except Exception:
-                pass
+            if getattr(getattr(self, "race", None), "name", None) == "Elf":
+                blind_pen *= ELF_BLIND_PENALTY_MULTIPLIER
             if ability_mechanics.has_skill(self, "Blind Fighting"):
                 blind_pen *= 0.50
             hit_mod *= 1 - (blind_pen * self.status_effects["Blind"].active)
@@ -293,11 +278,8 @@ class CharacterOffenseMixin:
                 hit_mod += 0.10
         hit_mod += PRO_LEVEL_HIT_MODIFIER * (self.level.pro_level - defender.level.pro_level)
         invis_pen = INVISIBLE_ACCURACY_PENALTY
-        try:
-            if getattr(getattr(self, "race", None), "name", None) == "Elf":
-                invis_pen *= ELF_INVISIBLE_PENALTY_MULTIPLIER
-        except Exception:
-            pass
+        if getattr(getattr(self, "race", None), "name", None) == "Elf":
+            invis_pen *= ELF_INVISIBLE_PENALTY_MULTIPLIER
         hit_mod *= 1 - invis_pen * defender.invisible
         hit_mod -= footpad.obscuration_accuracy_penalty(defender)
         hit_mod += footpad.surprise_accuracy_bonus(self)
@@ -309,11 +291,8 @@ class CharacterOffenseMixin:
         if hasattr(self, "encumbered"):
             if self.encumbered:
                 hit_mod *= ENCUMBERED_HIT_MULTIPLIER
-                try:
-                    if getattr(getattr(self, "race", None), "name", None) == "Gnome":
-                        hit_mod *= GNOME_ENCUMBERED_HIT_MULTIPLIER
-                except Exception:
-                    pass
+                if getattr(getattr(self, "race", None), "name", None) == "Gnome":
+                    hit_mod *= GNOME_ENCUMBERED_HIT_MULTIPLIER
         if typ == "weapon" and "Weapon Focus" in self.spellbook.get("Skills", {}):
             hit_mod += 0.05
         if typ == "weapon":
@@ -360,12 +339,9 @@ class CharacterOffenseMixin:
         if spell:
             pendant_mod = getattr(self.equipment.get("Pendant"), "mod", "")
             chance += 0.25 * ("Magic Dodge" in pendant_mod)
-            try:
-                from ..classes import footpad
+            from ..classes import footpad
 
-                chance += footpad.spell_dodge_bonus(self)
-            except Exception:
-                pass
+            chance += footpad.spell_dodge_bonus(self)
             chance -= max(
                 0.0,
                 float(getattr(attacker, "_totem_surge_reliability", 0.0) or 0.0),
@@ -382,45 +358,30 @@ class CharacterOffenseMixin:
             chance += min(0.15, max(0.0, (dex - 10) / 100))
         if not spell:
             chance += footpad.live_and_learn_dodge_bonus(self)
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            chance += promotion_kits.case_prediction_dodge_bonus(self, attacker)
-            chance += promotion_kits.rope_a_dope_dodge_bonus(self)
-        except Exception:
-            pass
+        chance += promotion_kits.case_prediction_dodge_bonus(self, attacker)
+        chance += promotion_kits.rope_a_dope_dodge_bonus(self)
         cls_name = _class_name(self)
         if cls_name == "Seeker" or (
             cls_name == "Templar" and self.class_effects["Power Up"].active
         ):
             chance += 0.25 * self.power_up
-        try:
-            from ..classes import class_rings
+        from ..classes import class_rings
 
-            chance += class_rings.arcane_trickster_dodge_bonus(self)
-        except Exception:
-            pass
+        chance += class_rings.arcane_trickster_dodge_bonus(self)
         chance += ability_mechanics.tricksters_gambit_dodge_bonus(self)
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            chance += paladin.retribution_dodge_bonus(self)
-        except Exception:
-            pass
+        chance += paladin.retribution_dodge_bonus(self)
         # Dwarf Gluttony (in-combat hangover): reduced dodge while active.
-        try:
-            if self.status_effects.get("Hangover") and self.status_effects["Hangover"].active:
-                chance *= DWARF_HANGOVER_DODGE_MULTIPLIER
-        except Exception:
-            pass
+        if self.status_effects.get("Hangover") and self.status_effects["Hangover"].active:
+            chance *= DWARF_HANGOVER_DODGE_MULTIPLIER
         if hasattr(self, "encumbered"):
             if self.encumbered:
                 chance /= 2  # lower dodge chance by half if encumbered
-                try:
-                    if getattr(getattr(self, "race", None), "name", None) == "Gnome":
-                        chance *= GNOME_ENCUMBERED_DODGE_MULTIPLIER
-                except Exception:
-                    pass
+                if getattr(getattr(self, "race", None), "name", None) == "Gnome":
+                    chance *= GNOME_ENCUMBERED_DODGE_MULTIPLIER
         return max(0.0, min(MAX_DODGE_CHANCE, chance))
 
     def critical_chance(self, att: str) -> float:
@@ -438,12 +399,9 @@ class CharacterOffenseMixin:
             crit_chance += float(weapon_crit or 0.0) * WEAPON_CRIT_WEIGHT
         if _class_name(self) == "Seeker":
             crit_chance += SEEKER_CRIT_BONUS * self.power_up
-        try:
-            from ..classes import class_rings
+        from ..classes import class_rings
 
-            crit_chance += class_rings.bloodied_crit_bonus(self)
-        except Exception:
-            pass
+        crit_chance += class_rings.bloodied_crit_bonus(self)
 
         # Maelstrom Weapon: Add bonus critical chance for consecutive hits
         if "Maelstrom Weapon" in self.spellbook["Skills"]:
@@ -462,13 +420,10 @@ class CharacterOffenseMixin:
         from ..classes import mage_mechanics
 
         crit_chance += mage_mechanics.fire_inside_critical_bonus(self)
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            crit_chance += paladin.undead_hunter_critical_bonus(self)
-            crit_chance += paladin.penalization_critical_bonus(self)
-        except Exception:
-            pass
+        crit_chance += paladin.undead_hunter_critical_bonus(self)
+        crit_chance += paladin.penalization_critical_bonus(self)
 
         return max(0.0, min(MAX_CRIT_CHANCE, crit_chance))
 
@@ -519,20 +474,17 @@ class CharacterOffenseMixin:
         if not attacks:
             self._surprise_attack = False
             return f"{self.name} cannot use their main-hand weapon.\n", False, crit
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            revelation_accuracy, revelation_damage, revelation_message = (
-                promotion_kits.prepare_revelation_payoff(
-                    self,
-                    defender,
-                    basic_attack=basic_attack,
-                )
+        revelation_accuracy, revelation_damage, revelation_message = (
+            promotion_kits.prepare_revelation_payoff(
+                self,
+                defender,
+                basic_attack=basic_attack,
             )
-            accuracy_modifier += revelation_accuracy
-            dmg_mod *= revelation_damage
-        except Exception:
-            pass
+        )
+        accuracy_modifier += revelation_accuracy
+        dmg_mod *= revelation_damage
         weapon_dam_str = revelation_message
         electrified_triggered = False
         for i, att in enumerate(attacks):
@@ -696,45 +648,36 @@ class CharacterOffenseMixin:
                         )
                         weapon_dam_str += counter
                 # Half Orc racial virtue: reduced critical damage taken (weapon crits only).
-                try:
-                    if (
-                        crits[i] > 1
-                        and getattr(getattr(defender, "race", None), "name", None) == "Half Orc"
-                    ):
-                        damage = max(0, int(damage * HALF_ORC_CRIT_DAMAGE_TAKEN_MULTIPLIER))
-                except Exception:
-                    pass
+                if (
+                    crits[i] > 1
+                    and getattr(getattr(defender, "race", None), "name", None) == "Half Orc"
+                ):
+                    damage = max(0, int(damage * HALF_ORC_CRIT_DAMAGE_TAKEN_MULTIPLIER))
                 if damage > 0:
-                    try:
-                        from ..classes import promotion_kits
+                    from ..classes import promotion_kits
 
-                        damage, msg, fully_absorbed = promotion_kits.absorb_novel_shield(
-                            defender,
-                            damage,
-                            source="weapon",
-                        )
-                        weapon_dam_str += msg
-                        if fully_absorbed:
-                            hits[i] = False
-                            self._reset_maelstrom()
-                            if _class_name(self) == "Dragoon" and self.power_up:
-                                self.class_effects["Power Up"].active = False
-                                self.class_effects["Power Up"].duration = 0
-                            continue
-                    except Exception:
-                        pass
+                    damage, msg, fully_absorbed = promotion_kits.absorb_novel_shield(
+                        defender,
+                        damage,
+                        source="weapon",
+                    )
+                    weapon_dam_str += msg
+                    if fully_absorbed:
+                        hits[i] = False
+                        self._reset_maelstrom()
+                        if _class_name(self) == "Dragoon" and self.power_up:
+                            self.class_effects["Power Up"].active = False
+                            self.class_effects["Power Up"].duration = 0
+                        continue
                 damage, temporary_health_message = defender._apply_temporary_health(
                     defender,
                     damage,
                 )
                 weapon_dam_str += temporary_health_message
                 lethal_msg = ""
-                try:
-                    from ..classes import paladin
+                from ..classes import paladin
 
-                    lethal_msg = paladin.mercy_lethal_message(defender, damage)
-                except Exception:
-                    pass
+                lethal_msg = paladin.mercy_lethal_message(defender, damage)
                 if lethal_msg:
                     weapon_dam_str += lethal_msg
                 else:
@@ -809,19 +752,16 @@ class CharacterOffenseMixin:
                     )
                 # Half Orc racial sin: small chance on taking damage to enter Blind Rage
                 # (retains control, but reduced hit chance for a few turns).
-                try:
-                    if (
-                        damage > 0
-                        and getattr(getattr(defender, "race", None), "name", None) == "Half Orc"
-                        and random.random() < HALF_ORC_BLIND_RAGE_CHANCE
-                    ):
-                        br = defender.status_effects.get("Blind Rage")
-                        if br is not None:
-                            br.active = True
-                            br.duration = max(int(br.duration or 0), HALF_ORC_BLIND_RAGE_DURATION)
-                            weapon_dam_str += f"{defender.name} flies into a blind rage!\n"
-                except Exception:
-                    pass
+                if (
+                    damage > 0
+                    and getattr(getattr(defender, "race", None), "name", None) == "Half Orc"
+                    and random.random() < HALF_ORC_BLIND_RAGE_CHANCE
+                ):
+                    br = defender.status_effects.get("Blind Rage")
+                    if br is not None:
+                        br.active = True
+                        br.duration = max(int(br.duration or 0), HALF_ORC_BLIND_RAGE_DURATION)
+                        weapon_dam_str += f"{defender.name} flies into a blind rage!\n"
             else:
                 defender.health.current -= (
                     damage  # 0 damage still needs to be "applied" for consistency
@@ -965,31 +905,19 @@ class CharacterOffenseMixin:
         crit_percent = warrior.commitment_critical_multiplier(self, crit_percent)
         if crit_multiplier > 1:
             crit_percent += conversion_bonus
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            crit_percent = promotion_kits.focused_assault_critical_multiplier(self, crit_percent)
-        except Exception:
-            pass
+        crit_percent = promotion_kits.focused_assault_critical_multiplier(self, crit_percent)
         crit_percent = grandmaster.brutish_critical_multiplier(self, weapon_type, crit_percent)
         if crit_percent > 1:
-            try:
-                crit_percent *= paladin.retribution_crit_damage_multiplier(self)
-            except Exception:
-                pass
+            crit_percent *= paladin.retribution_crit_damage_multiplier(self)
         if weapon_type == "Sword":
             precision = getattr(self, "grandmaster_technique_stacks", {}).get("Sword Precision", {})
             stacks = int(precision.get("stacks", 0) or 0)
             if stacks and crit_percent > 1:
                 crit_percent += 0.05 * min(3, stacks)
-        try:
-            if (
-                getattr(getattr(self, "race", None), "name", None) == "Half Elf"
-                and crit_percent > 1.0
-            ):
-                crit_percent = 1.0 + ((crit_percent - 1.0) * HALF_ELF_CRIT_SPIKE_MULTIPLIER)
-        except Exception:
-            pass
+        if getattr(getattr(self, "race", None), "name", None) == "Half Elf" and crit_percent > 1.0:
+            crit_percent = 1.0 + ((crit_percent - 1.0) * HALF_ELF_CRIT_SPIKE_MULTIPLIER)
         return (
             weapon_type,
             max(0, int(unmitigated_damage * crit_percent)),
@@ -1063,24 +991,18 @@ class CharacterOffenseMixin:
                 weapon_dam_str += f"Mana Depletion drains {drained} MP from {defender.name}.\n"
         if self._surprise_attack and not defender.is_alive():
             defender._surprise_bonus_experience = True
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            choice = str(promotion_kits.combat_state(self).get("action_choice") or "")
-            if choice not in promotion_kits.RISKY_LUCK_ACTIONS:
-                weapon_dam_str += promotion_kits.record_luck_roll(self, any(hits), "attack")
-        except Exception:
-            pass
-        try:
-            from ..classes import promotion_kits
+        choice = str(promotion_kits.combat_state(self).get("action_choice") or "")
+        if choice not in promotion_kits.RISKY_LUCK_ACTIONS:
+            weapon_dam_str += promotion_kits.record_luck_roll(self, any(hits), "attack")
+        from ..classes import promotion_kits
 
-            weapon_dam_str += promotion_kits.finish_revelation_payoff(
-                self,
-                defender,
-                hit=any(hits),
-            )
-        except Exception:
-            pass
+        weapon_dam_str += promotion_kits.finish_revelation_payoff(
+            self,
+            defender,
+            hit=any(hits),
+        )
         self._surprise_attack = False
         return weapon_dam_str, any(hits), max(crits)
 
@@ -1098,29 +1020,23 @@ class CharacterOffenseMixin:
         # Evasive Guard stacks reset whenever the defender successfully dodges.
         if "Evasive Guard" in defender.spellbook.get("Skills", {}):
             defender.evasive_guard_stacks = 0
-        try:
-            from ..events.event_bus import EventType, create_combat_event, get_event_bus
+        from ..events.event_bus import EventType, create_combat_event, get_event_bus
 
-            get_event_bus().emit(
-                create_combat_event(EventType.DODGE, actor=defender, target=self, damage=damage)
-            )
-        except Exception:
-            pass
+        get_event_bus().emit(
+            create_combat_event(EventType.DODGE, actor=defender, target=self, damage=damage)
+        )
         ghost = footpad.restore_ghost_step(defender)
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            ghost += promotion_kits.record_ki_reaction(defender, "successful dodge")
-            ghost += promotion_kits.record_rope_a_dope_dodge(defender, self)
-            ghost += promotion_kits.add_aspect(defender, "Stone", incoming=True)
-            ghost += promotion_kits.record_luck_roll(
-                defender,
-                True,
-                "dodge",
-                incoming=True,
-            )
-        except Exception:
-            pass
+        ghost += promotion_kits.record_ki_reaction(defender, "successful dodge")
+        ghost += promotion_kits.record_rope_a_dope_dodge(defender, self)
+        ghost += promotion_kits.add_aspect(defender, "Stone", incoming=True)
+        ghost += promotion_kits.record_luck_roll(
+            defender,
+            True,
+            "dodge",
+            incoming=True,
+        )
         return f"{defender.name} evades {self.name}'s attack.\n" + ghost, False
 
     def _emit_parry_event(self, defender: Character, damage_deflected: int) -> None:
@@ -1176,19 +1092,16 @@ class CharacterOffenseMixin:
         self._emit_parry_event(defender, deflected)
         msg = f"{defender.name} parries and deflects {deflected} damage.\n"
         msg += footpad.restore_ghost_step(defender)
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            msg += promotion_kits.record_ki_reaction(defender, "successful parry")
-            msg += promotion_kits.add_aspect(defender, "Stone", incoming=True)
-            msg += promotion_kits.record_luck_roll(
-                defender,
-                True,
-                "parry",
-                incoming=True,
-            )
-        except Exception:
-            pass
+        msg += promotion_kits.record_ki_reaction(defender, "successful parry")
+        msg += promotion_kits.add_aspect(defender, "Stone", incoming=True)
+        msg += promotion_kits.record_luck_roll(
+            defender,
+            True,
+            "parry",
+            incoming=True,
+        )
         riposte_chance = min(0.80, 0.20 + max(0, dex - 10) * 0.02)
         if "Riposte" not in skills or random.random() >= riposte_chance:
             return remaining, msg, True, False
@@ -1231,10 +1144,7 @@ class CharacterOffenseMixin:
             effect.duration = 0
             return False
 
-        try:
-            luck_mod = int(attacker.check_mod("luck", enemy=self, luck_factor=luck_factor))
-        except Exception:
-            luck_mod = 0
+        luck_mod = int(attacker.check_mod("luck", enemy=self, luck_factor=luck_factor))
         effective_images = max(1, image_count - luck_mod)
         roller = rng or random
         if not roller.randint(0, effective_images):
@@ -1264,17 +1174,14 @@ class CharacterOffenseMixin:
 
     def _emit_crit_event(self, defender: Character, crit_mult: int) -> None:
         """Emit a CRITICAL_HIT event."""
-        try:
-            from ..events.event_bus import EventType, create_combat_event, get_event_bus
+        from ..events.event_bus import EventType, create_combat_event, get_event_bus
 
-            event_bus = get_event_bus()
-            event_bus.emit(
-                create_combat_event(
-                    EventType.CRITICAL_HIT, actor=self, target=defender, multiplier=crit_mult
-                )
+        event_bus = get_event_bus()
+        event_bus.emit(
+            create_combat_event(
+                EventType.CRITICAL_HIT, actor=self, target=defender, multiplier=crit_mult
             )
-        except Exception:
-            pass
+        )
 
     def _weapon_event_metadata(self, slot: str) -> dict[str, str]:
         """Return presentation/audio metadata for the equipped attack source."""

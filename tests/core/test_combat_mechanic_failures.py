@@ -261,3 +261,165 @@ def test_prismatic_observation_failure_propagates(monkeypatch, fighters, failure
     with pytest.raises(type(failure)) as observed:
         abilities.PrismaticCataclysm().cast(attacker, defender)
     assert observed.value is failure
+
+
+@pytest.mark.parametrize(
+    "hook", ["mercy_lethal_message", "prepare_revelation_payoff", "absorb_novel_shield"]
+)
+def test_weapon_rule_failures_are_not_neutralized(monkeypatch, fighters, failure, hook):
+    attacker, defender = fighters
+    module = paladin if hook == "mercy_lethal_message" else promotion_kits
+    monkeypatch.setattr(module, hook, _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        attacker.weapon_damage(defender, hit=True, use_offhand=False)
+    assert observed.value is failure
+
+
+@pytest.mark.parametrize("path", ["weapon", "spell"])
+@pytest.mark.parametrize("hook", ["frozen_armor_reduction", "incoming_damage_multiplier"])
+def test_remaining_damage_reductions_propagate(monkeypatch, fighters, failure, path, hook):
+    attacker, defender = fighters
+    module = wizard if hook == "frozen_armor_reduction" else paladin
+    monkeypatch.setattr(module, hook, _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        if path == "weapon":
+            attacker._apply_damage_reduction(defender, 100, "Weapon", False)
+        else:
+            defender.damage_reduction(100, attacker, typ="Fire")
+    assert observed.value is failure
+
+
+def test_devotion_counter_failure_reaches_weapon_resolver(monkeypatch, fighters, failure):
+    attacker, defender = fighters
+    monkeypatch.setattr(promotion_kits, "resolve_devotion_counter", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        attacker._apply_damage_reduction(defender, 100, "Weapon", False)
+    assert observed.value is failure
+
+
+def test_contact_cannot_hide_malformed_dodge_hook(monkeypatch, fighters, failure):
+    attacker, defender = fighters
+    monkeypatch.setattr(promotion_kits, "case_prediction_dodge_bonus", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        attacker.contact_inputs(defender, typ="weapon")
+    assert observed.value is failure
+
+
+def test_experience_multiplier_failure_reaches_award(monkeypatch, fighters, failure):
+    from src.core.combat.battle_engine import BattleEngine
+    from tests.core.test_battle_engine import DummyCombatTile
+
+    player, _ = fighters
+    enemy = enemies.Goblin()
+    engine = BattleEngine(player, enemy, DummyCombatTile())
+    monkeypatch.setattr(paladin, "redemption_reward_multiplier", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        engine._process_victory()
+    assert observed.value is failure
+
+
+@pytest.mark.parametrize("action", ["normalize", "rename", "activate", "release", "tame"])
+def test_companion_rebuild_failure_does_not_report_success_or_replace_roster(
+    monkeypatch, failure, action
+):
+    from src.core import companions
+
+    player = TestGameState.create_player(class_name="Ranger", stats={"charisma": 40})
+    monkeypatch.setattr(ability_mechanics.random, "random", lambda: 0.0)
+    first = enemies.GiantRat()
+    first.health.current = 1
+    ability_mechanics.attempt_tame(player, first)
+    previous_state = player.tamed_companion
+    previous_familiar = player.familiar
+    target = enemies.GiantHornet()
+    target.health.current = 1
+    monkeypatch.setattr(companions, "tamed_companion_from_state", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        if action == "normalize":
+            player.ensure_tamed_companion()
+        elif action == "rename":
+            ability_mechanics.rename_tamed_companion(player, "Scout")
+        elif action == "activate":
+            ability_mechanics.activate_tamed_companion(player, 0)
+        elif action == "release":
+            ability_mechanics.release_tamed_companion(player, 0)
+        else:
+            ability_mechanics.attempt_tame(player, target)
+    assert observed.value is failure
+    assert player.tamed_companion is previous_state
+    assert player.familiar is previous_familiar
+    assert target.health.current == 1
+    assert not getattr(target, "tamed_by_player", False)
+
+
+def test_rebuild_does_not_retry_constructor_internal_type_error(monkeypatch):
+    from src.core import companions
+
+    state = {"active": True, "enemy_class": "GiantRat", "name": "Giant Rat"}
+    calls = []
+    failure = TypeError("broken constructor")
+
+    def factory(level=1):
+        calls.append(level)
+        raise failure
+
+    monkeypatch.setattr(enemies, "GiantRat", factory)
+    before = companions.random.getstate()
+    with pytest.raises(TypeError) as observed:
+        companions.tamed_companion_from_state(state)
+    assert observed.value is failure
+    assert calls == [1]
+    assert companions.random.getstate() == before
+
+
+@pytest.mark.parametrize("factory", [abilities.Firebolt, abilities.MagicMissile])
+def test_yaml_spell_shield_failures_reach_cast(monkeypatch, fighters, failure, factory):
+    attacker, defender = fighters
+    monkeypatch.setattr(promotion_kits, "absorb_novel_shield", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        factory().cast(attacker, defender)
+    assert observed.value is failure
+
+
+def test_yaml_effect_failure_reaches_cast(monkeypatch, fighters, failure):
+    from types import SimpleNamespace
+
+    attacker, defender = fighters
+    spell = abilities.Firebolt()
+    spell._effects = [SimpleNamespace(apply=_broken(failure))]
+    with pytest.raises(type(failure)) as observed:
+        spell.cast(attacker, defender)
+    assert observed.value is failure
+
+
+def test_progression_talent_failure_reaches_resolve_gain(monkeypatch, failure):
+    player = TestGameState.create_player(class_name="Sentinel")
+    monkeypatch.setattr(progression, "has_talent", _broken(failure))
+    with pytest.raises(type(failure)) as observed:
+        promotion_kits.build_resolve(player, 5)
+    assert observed.value is failure
+
+
+def test_companion_bond_evolution_failure_reaches_owner(monkeypatch, failure):
+    player = TestGameState.create_player(class_name="Ranger", stats={"charisma": 40})
+    monkeypatch.setattr(ability_mechanics.random, "random", lambda: 0.0)
+    enemy = enemies.GiantRat()
+    enemy.health.current = 1
+    ability_mechanics.attempt_tame(player, enemy)
+    monkeypatch.setattr(ability_mechanics, "tamed_companion_evolution_for_bond", _broken(failure))
+    # The helper lives in its owning module, not the package's compatibility export.
+    from src.core.classes.promotion_kits import companions as companion_kits
+
+    monkeypatch.setattr(companion_kits, "companion_bond_gain_roll", lambda *a, **kw: 1)
+    with pytest.raises(type(failure)) as observed:
+        promotion_kits.gain_companion_bond(player, 5, "test")
+    assert observed.value is failure
+
+
+def test_death_contest_uses_catalog_boss_identity(fighters):
+    from src.core.enemies.catalog import BOSS_ENEMY_NAMES
+
+    attacker, defender = fighters
+    defender.name = sorted(BOSS_ENEMY_NAMES)[0]
+    defender.resistance["Death"] = 0.0
+    assert promotion_kits.resolve_death_contest(attacker, defender) == (False, True)

@@ -87,15 +87,10 @@ class PlayerStateMixin:
         return self.bard_song
 
     def ensure_tamed_companion(self):
-        self.tamed_companion = ability_mechanics.normalize_tamed_companion(
-            getattr(self, "tamed_companion", None)
-        )
-        try:
-            from .. import companions
+        from .. import companions
 
-            self.familiar = companions.tamed_companion_from_state(self.tamed_companion)
-        except Exception:
-            pass
+        state = ability_mechanics.normalize_tamed_companion(getattr(self, "tamed_companion", None))
+        companions.install_tamed_companion_state(self, state)
         return self.tamed_companion
 
     def ensure_temporary_exploration_effects(self):
@@ -279,18 +274,12 @@ class PlayerStateMixin:
     def exp_gain_multiplier(self) -> float:
         """Race-based experience gain multiplier (used by combat and quests)."""
         multiplier = 1.0
-        try:
-            from ..constants import HALF_GIANT_EXP_MULTIPLIER, HUMAN_EXP_MULTIPLIER
+        from ..constants import HALF_GIANT_EXP_MULTIPLIER, HUMAN_EXP_MULTIPLIER
 
-            race_name = getattr(getattr(self, "race", None), "name", None)
-            if race_name == "Human":
-                multiplier *= HUMAN_EXP_MULTIPLIER
-            if race_name == "Half Giant":
-                multiplier *= HALF_GIANT_EXP_MULTIPLIER
-        except Exception:
-            pass
-        try:
-            multiplier *= paladin.redemption_reward_multiplier(self)
-        except Exception:
-            pass
+        race_name = getattr(getattr(self, "race", None), "name", None)
+        if race_name == "Human":
+            multiplier *= HUMAN_EXP_MULTIPLIER
+        if race_name == "Half Giant":
+            multiplier *= HALF_GIANT_EXP_MULTIPLIER
+        multiplier *= paladin.redemption_reward_multiplier(self)
         return multiplier

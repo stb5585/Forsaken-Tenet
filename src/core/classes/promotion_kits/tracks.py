@@ -352,20 +352,14 @@ def cheat_death(character: Any) -> str:
     if has_thief_talent(character, "rogue.cheat-fate"):
         chance += 0.10
     chance = min(0.75, chance)
-    try:
-        import random
+    import random
 
-        success = random.random() < chance
-    except Exception:
-        success = False
+    success = random.random() < chance
     loaded_dice = False
     if not success:
-        try:
-            from .. import class_rings
+        from .. import class_rings
 
-            loaded_dice = class_rings.loaded_dice_succeeds(character)
-        except Exception:
-            loaded_dice = False
+        loaded_dice = class_rings.loaded_dice_succeeds(character)
         success = loaded_dice
     if not success:
         return "Cheat Death fails to find a way out.\n"
@@ -530,12 +524,9 @@ def resolve_death_contest(
     Returns a pair of ``(killed, immune)``. Bosses and targets at full Death
     resistance are always immune; negative resistance strengthens the caster.
     """
-    try:
-        from ...enemies import is_boss_enemy
+    from ...enemies.catalog import is_boss_enemy
 
-        boss = is_boss_enemy(target)
-    except Exception:
-        boss = bool(getattr(target, "boss", False) or getattr(target, "is_boss", False))
+    boss = is_boss_enemy(target)
     resistance = float(target.check_mod("resist", enemy=actor, typ="Death"))
     if boss or resistance >= 1.0 or "Death" in getattr(target, "status_immunity", ()):
         return False, True

@@ -893,36 +893,33 @@ def gain_companion_bond(
     if after == before:
         return ""
     evolution_msg = ""
-    try:
-        from .. import ability_mechanics
+    from .. import ability_mechanics
 
-        enemy_class = state.get("enemy_class")
-        species = state.get("species")
-        before_evolution = ability_mechanics.tamed_companion_evolution_for_bond(
-            before, enemy_class, species
-        )
-        after_evolution = ability_mechanics.tamed_companion_evolution_for_bond(
-            after, enemy_class, species
-        )
-        state["evolution"] = after_evolution
-        roster = state.get("companions", [])
-        active_index = state.get("active_index")
-        if (
-            isinstance(roster, list)
-            and isinstance(active_index, int)
-            and 0 <= active_index < len(roster)
-        ):
-            roster[active_index]["bond"] = after
-            roster[active_index]["evolution"] = after_evolution
-            roster[active_index]["active"] = True
-        familiar = getattr(character, "familiar", None)
-        if familiar is not None and getattr(familiar, "spec", "") == "Tamed":
-            familiar.bond = after
-            familiar.evolution = after_evolution
-        if after_evolution != before_evolution:
-            evolution_msg = f"{state.get('name') or 'Companion'} evolves into {after_evolution}.\n"
-    except Exception:
-        pass
+    enemy_class = state.get("enemy_class")
+    species = state.get("species")
+    before_evolution = ability_mechanics.tamed_companion_evolution_for_bond(
+        before, enemy_class, species
+    )
+    after_evolution = ability_mechanics.tamed_companion_evolution_for_bond(
+        after, enemy_class, species
+    )
+    state["evolution"] = after_evolution
+    roster = state.get("companions", [])
+    active_index = state.get("active_index")
+    if (
+        isinstance(roster, list)
+        and isinstance(active_index, int)
+        and 0 <= active_index < len(roster)
+    ):
+        roster[active_index]["bond"] = after
+        roster[active_index]["evolution"] = after_evolution
+        roster[active_index]["active"] = True
+    familiar = getattr(character, "familiar", None)
+    if familiar is not None and getattr(familiar, "spec", "") == "Tamed":
+        familiar.bond = after
+        familiar.evolution = after_evolution
+    if after_evolution != before_evolution:
+        evolution_msg = f"{state.get('name') or 'Companion'} evolves into {after_evolution}.\n"
     bond_msg = f"{state.get('name') or 'Companion'} bond increased.\n" if announce else ""
     return f"{bond_msg}{evolution_msg}"
 
@@ -1081,12 +1078,9 @@ def beast_command(character: Any, command: str) -> str:
 
 
 def favorite_enemy_type(character: Any) -> str | None:
-    try:
-        from .. import ability_mechanics
+    from .. import ability_mechanics
 
-        return ability_mechanics.favorite_enemy_type(character)
-    except Exception:
-        return None
+    return ability_mechanics.favorite_enemy_type(character)
 
 
 def lycan_control_state(character: Any) -> dict[str, Any]:

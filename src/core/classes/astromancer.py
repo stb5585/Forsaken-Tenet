@@ -173,15 +173,12 @@ def boostable_spells(character: Any) -> list[str]:
 
 
 def has_awakened_equipped_class_ring(character: Any) -> bool:
-    try:
-        from . import class_rings
+    from . import class_rings
 
-        return bool(
-            class_rings.is_awakened(character, "Astromancer")
-            and class_rings.has_equipped_class_ring(character)
-        )
-    except Exception:
-        return False
+    return bool(
+        class_rings.is_awakened(character, "Astromancer")
+        and class_rings.has_equipped_class_ring(character)
+    )
 
 
 def runic_boost_floor(character: Any, sign: str | None) -> float:

@@ -105,30 +105,24 @@ def tick_exploration_effects(character: Any, steps: int) -> None:
 
 
 def favorite_enemy_type(character: Any) -> str | None:
-    try:
-        from .. import promotion_kits
+    from .. import promotion_kits
 
-        state = promotion_kits.ensure_state(character).get("favored_enemy", {})
-        marked = state.get("type") if isinstance(state, dict) else None
-        if marked:
-            return str(marked)
-    except Exception:
-        pass
+    state = promotion_kits.ensure_state(character).get("favored_enemy", {})
+    marked = state.get("type") if isinstance(state, dict) else None
+    if marked:
+        return str(marked)
     return None
 
 
 def favored_enemy_state(character: Any) -> dict[str, Any]:
-    try:
-        from .. import promotion_kits
+    from .. import promotion_kits
 
-        state = promotion_kits.ensure_state(character)["favored_enemy"]
-        return {
-            "type": state.get("type"),
-            "practice": max(0, int(state.get("practice", 0) or 0)),
-            "switches": max(0, int(state.get("switches", 0) or 0)),
-        }
-    except Exception:
-        return {"type": None, "practice": 0, "switches": 0}
+    state = promotion_kits.ensure_state(character)["favored_enemy"]
+    return {
+        "type": state.get("type"),
+        "practice": max(0, int(state.get("practice", 0) or 0)),
+        "switches": max(0, int(state.get("switches", 0) or 0)),
+    }
 
 
 def favored_enemy_rank(practice: Any) -> str:
@@ -167,12 +161,9 @@ def mark_favored_enemy(character: Any, target: Any | None) -> str:
     enemy_type = getattr(target, "enemy_typ", None)
     if not enemy_type:
         return f"{getattr(target, 'name', 'The target')} leaves no usable trail.\n"
-    try:
-        from .. import promotion_kits
+    from .. import promotion_kits
 
-        state = promotion_kits.ensure_state(character)["favored_enemy"]
-    except Exception:
-        return "The trail slips away.\n"
+    state = promotion_kits.ensure_state(character)["favored_enemy"]
 
     current = state.get("type")
     before = int(state.get("practice", 0) or 0)
@@ -181,13 +172,10 @@ def mark_favored_enemy(character: Any, target: Any | None) -> str:
         return f"{character.name} studies the {enemy_type} trail more deeply.\n"
 
     carryover_divisor = 3
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        if has_talent(character, "ranger.relentless-tracker"):
-            carryover_divisor = 2
-    except (AttributeError, KeyError, TypeError):
-        pass
+    if has_talent(character, "ranger.relentless-tracker"):
+        carryover_divisor = 2
     carryover = before // carryover_divisor if current else 0
     state["type"] = str(enemy_type)
     state["practice"] = carryover
@@ -202,12 +190,9 @@ def gain_favored_enemy_practice(character: Any, enemy: Any | None, amount: int, 
     state = favored_enemy_state(character)
     if not enemy_type or enemy_type != state.get("type"):
         return ""
-    try:
-        from .. import promotion_kits
+    from .. import promotion_kits
 
-        favored = promotion_kits.ensure_state(character)["favored_enemy"]
-    except Exception:
-        return ""
+    favored = promotion_kits.ensure_state(character)["favored_enemy"]
     before = int(favored.get("practice", 0) or 0)
     favored["practice"] = min(999, before + max(0, int(amount or 0)))
     after = int(favored.get("practice", 0) or 0)
@@ -234,24 +219,18 @@ def favored_enemy_bonus(character: Any, enemy: Any | None) -> int:
         )
         bonus = max(1, total // 10)
     if bonus > 0:
-        try:
-            from .. import promotion_kits
+        from .. import promotion_kits
 
-            combat = promotion_kits.combat_state(character)
-            if not combat.get("favored_enemy_bonus_logged"):
-                combat["favored_enemy_bonus_logged"] = True
-        except Exception:
-            pass
+        combat = promotion_kits.combat_state(character)
+        if not combat.get("favored_enemy_bonus_logged"):
+            combat["favored_enemy_bonus_logged"] = True
     return bonus
 
 
 def consume_favored_enemy_bonus_message(character: Any) -> str:
-    try:
-        from .. import promotion_kits
+    from .. import promotion_kits
 
-        combat = promotion_kits.combat_state(character)
-        if combat.pop("favored_enemy_bonus_logged", False):
-            return "Favored Enemy pressure guides the strike.\n"
-    except Exception:
-        pass
+    combat = promotion_kits.combat_state(character)
+    if combat.pop("favored_enemy_bonus_logged", False):
+        return "Favored Enemy pressure guides the strike.\n"
     return ""

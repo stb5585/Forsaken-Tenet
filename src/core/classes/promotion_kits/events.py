@@ -174,14 +174,11 @@ def record_damage_event(
 
     if not amount or amount <= 0:
         return
-    try:
-        from .. import mage_mechanics
+    from .. import mage_mechanics
 
-        spell_metadata = dict(metadata or {})
-        spell_metadata["damage_type"] = damage_type
-        mage_mechanics.record_spell_damage_hit(actor, target, spell_metadata)
-    except Exception:
-        pass
+    spell_metadata = dict(metadata or {})
+    spell_metadata["damage_type"] = damage_type
+    mage_mechanics.record_spell_damage_hit(actor, target, spell_metadata)
     cls = class_name(actor)
     damage_type = str(damage_type or "Physical")
     weapon_hit = _is_weapon_hit(metadata)

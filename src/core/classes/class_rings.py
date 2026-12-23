@@ -629,12 +629,9 @@ def martial_master_active(character: Any) -> bool:
 def record_shadow_damage(character: Any, amount: int) -> None:
     if not (amount and amount > 0 and class_name(character) == "Shadowcaster"):
         return
-    try:
-        from . import promotion_kits
+    from . import promotion_kits
 
-        promotion_kits.record_shadow_damage(character, amount)
-    except Exception:
-        pass
+    promotion_kits.record_shadow_damage(character, amount)
 
 
 def shadowcaster_shade_damage_multiplier(
@@ -812,12 +809,9 @@ def reset_combat_flags(character: Any) -> None:
 def activate_spell_steal_buff(character: Any) -> None:
     if is_awakened(character, "Arcane Trickster") and has_equipped_class_ring(character):
         ensure_state(character)["data"]["Arcane Trickster"]["buff_turns"] = 3
-        try:
-            from . import promotion_kits
+        from . import promotion_kits
 
-            promotion_kits.combat_state(character)["arcane_larceny_skip_tick"] = True
-        except Exception:
-            pass
+        promotion_kits.combat_state(character)["arcane_larceny_skip_tick"] = True
 
 
 def tick_arcane_larceny(character: Any) -> str:
@@ -826,15 +820,12 @@ def tick_arcane_larceny(character: Any) -> str:
     turns = max(0, int(data.get("buff_turns", 0) or 0))
     if turns <= 0:
         return ""
-    try:
-        from . import promotion_kits
+    from . import promotion_kits
 
-        combat = promotion_kits.combat_state(character)
-        if combat.get("arcane_larceny_skip_tick"):
-            combat["arcane_larceny_skip_tick"] = False
-            return ""
-    except Exception:
-        pass
+    combat = promotion_kits.combat_state(character)
+    if combat.get("arcane_larceny_skip_tick"):
+        combat["arcane_larceny_skip_tick"] = False
+        return ""
     data["buff_turns"] = turns - 1
     if turns == 1:
         return "Arcane Larceny fades.\n"
@@ -950,11 +941,8 @@ def soul_aspect_bonus(character: Any) -> float:
 def shared_recovery_amount(character: Any, healing: int) -> int:
     if not (is_awakened(character, "Beast Master") and has_equipped_class_ring(character)):
         return 0
-    try:
-        bond_state = getattr(character, "tamed_companion", {}) or {}
-        bond = max(0, min(100, int(bond_state.get("bond", 0) or 0)))
-    except Exception:
-        bond = 0
+    bond_state = getattr(character, "tamed_companion", {}) or {}
+    bond = max(0, min(100, int(bond_state.get("bond", 0) or 0)))
     rate = 0.25 + (0.10 * (bond / 100))
     return max(1, int(healing * rate)) if healing > 0 else 0
 

@@ -311,24 +311,21 @@ class PlayerCombatMixin:
                 block_mod += 25
             block_mod += ability_mechanics.last_stand_block_bonus(self)
             block_mod += ability_mechanics.shield_mastery_block_bonus(self)
-            try:
-                from ..progression import has_talent
+            from ..progression import has_talent
 
-                if (
-                    int(
-                        promotion_kits.combat_state(self).get(
-                            "hold_the_line",
-                            0,
-                        )
-                        or 0
+            if (
+                int(
+                    promotion_kits.combat_state(self).get(
+                        "hold_the_line",
+                        0,
                     )
-                    > 0
-                ):
-                    block_mod += 10
-                    if has_talent(self, "sentinel.resolute-guard"):
-                        block_mod += 5
-            except Exception:
-                pass
+                    or 0
+                )
+                > 0
+            ):
+                block_mod += 10
+                if has_talent(self, "sentinel.resolute-guard"):
+                    block_mod += 5
             return max(0, block_mod)
         if mod == "offhand":
             if "Monk" in self.cls.name:
@@ -502,13 +499,10 @@ class PlayerCombatMixin:
                 self.stat_effects["Magic Defense"].extra * self.stat_effects["Magic Defense"].active
             )
             total_magic_def = m_def_mod + class_mod + self.combat.magic_def
-            try:
-                if nature_totems.active_totem_aspect(self) == "Water":
-                    total_magic_def = int(
-                        total_magic_def * (1 + nature_totems.WATER_WARD_MAGIC_DEFENSE_BONUS)
-                    )
-            except Exception:
-                pass
+            if nature_totems.active_totem_aspect(self) == "Water":
+                total_magic_def = int(
+                    total_magic_def * (1 + nature_totems.WATER_WARD_MAGIC_DEFENSE_BONUS)
+                )
             total_magic_def = int(
                 total_magic_def * ability_mechanics.primal_ascendance_multiplier(self, "Stone")
             )
@@ -621,21 +615,16 @@ class PlayerCombatMixin:
             if typ == "Fire":
                 res_mod += ability_mechanics.primal_ascendance_multiplier(self, "Stone") - 1.0
             res_mod += class_rings.constellation_bonus(self, typ)
-            try:
-                data = self.class_ring_awakening["data"]["Shadowcaster"]
-                if (
-                    self.cls.name == "Shadowcaster"
-                    and typ == "Holy"
-                    and int(data.get("eclipse_turns", 0) or 0) > 0
-                ):
+            if self.cls.name == "Shadowcaster" and typ == "Holy":
+                state = getattr(self, "class_ring_awakening", None)
+                data = {} if state is None else state.get("data", {}).get("Shadowcaster", {})
+                if int(data.get("eclipse_turns", 0) or 0) > 0:
                     penalty = (
                         0.20
                         if getattr(getattr(self, "familiar", None), "spec", "") == "Defense"
                         else 0.25
                     )
                     res_mod -= penalty
-            except Exception:
-                pass
             if typ == "Holy" and int(getattr(self, "warlock_eclipse_turns", 0) or 0) > 0:
                 res_mod -= 0.25
             return res_mod
@@ -656,12 +645,11 @@ class PlayerCombatMixin:
             speed_mod *= paladin.initiative_multiplier(self)
             speed_mod *= paladin.undead_hunter_speed_multiplier(self)
             speed_mod *= 1 + ability_mechanics.melody_inspiration_bonus(self)
-            try:
-                data = self.class_ring_awakening["data"]["Shadowcaster"]
-                if self.cls.name == "Shadowcaster" and int(data.get("eclipse_turns", 0) or 0) > 0:
+            if self.cls.name == "Shadowcaster":
+                state = getattr(self, "class_ring_awakening", None)
+                data = {} if state is None else state.get("data", {}).get("Shadowcaster", {})
+                if int(data.get("eclipse_turns", 0) or 0) > 0:
                     speed_mod *= 1.10
-            except Exception:
-                pass
             if getattr(self, "fractures", {}).get("Leg"):
                 speed_mod *= 0.1
             return int(speed_mod)

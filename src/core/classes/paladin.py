@@ -281,26 +281,20 @@ def grant_signature_skill(character: Any, vow_path: Any | None = None) -> bool:
     selected = normalize_path(vow_path) or path(character)
     if not selected:
         return False
-    try:
-        from src.core import abilities
+    from src.core import abilities
 
-        cls = getattr(abilities, SKILL_CLASS_NAMES[selected])
-        skill = cls()
-        character.spellbook.setdefault("Skills", {})[skill.name] = skill
-        return True
-    except Exception:
-        return False
+    cls = getattr(abilities, SKILL_CLASS_NAMES[selected])
+    skill = cls()
+    character.spellbook.setdefault("Skills", {})[skill.name] = skill
+    return True
 
 
 def has_affirmation(character: Any) -> bool:
-    try:
-        from . import class_rings
+    from . import class_rings
 
-        return class_rings.is_awakened(
-            character, "Crusader"
-        ) and class_rings.has_equipped_class_ring(character)
-    except Exception:
-        return False
+    return class_rings.is_awakened(character, "Crusader") and class_rings.has_equipped_class_ring(
+        character
+    )
 
 
 def aura_multiplier(character: Any) -> float:
@@ -740,15 +734,12 @@ def radiant_healing_damage(
         return defense_message
     damage = min(int(target.health.current), int(damage))
     target.health.current -= damage
-    try:
-        character._emit_damage_event(
-            target,
-            damage,
-            damage_type="Holy",
-            source="Radiant Healing",
-        )
-    except Exception:
-        pass
+    character._emit_damage_event(
+        target,
+        damage,
+        damage_type="Holy",
+        source="Radiant Healing",
+    )
     return defense_message + f"Radiant Healing strikes {target.name} for {damage} Holy damage.\n"
 
 
@@ -1212,12 +1203,9 @@ def resolve_riposte(character: Any, target: Any) -> str:
 
 
 def _has_talent(character: Any, talent_key: str) -> bool:
-    try:
-        from ..progression import has_talent
+    from ..progression import has_talent
 
-        return has_talent(character, talent_key)
-    except Exception:
-        return False
+    return has_talent(character, talent_key)
 
 
 def _valid_oath_weapon(character: Any, *, require_shield: bool = False) -> str:

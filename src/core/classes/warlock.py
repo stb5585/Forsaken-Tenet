@@ -98,14 +98,11 @@ def spread_corruption(target: Any, *, rng: Any = random) -> str:
     dot.extra = max(1, int(payload.get("damage", 1) or 1))
     dot.source = "Corruption"
     infected._corruption_payload = dict(payload)
-    try:
-        caster._emit_status_event(
-            infected,
-            "DOT",
-            applied=True,
-            duration=dot.duration,
-            source="Corruption",
-        )
-    except Exception:
-        pass
+    caster._emit_status_event(
+        infected,
+        "DOT",
+        applied=True,
+        duration=dot.duration,
+        source="Corruption",
+    )
     return f"Corruption jumps from {target.name} to {infected.name}.\n"
