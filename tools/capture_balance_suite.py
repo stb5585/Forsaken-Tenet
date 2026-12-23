@@ -50,6 +50,7 @@ def main():
     sys.path.insert(0, str(root))
 
     from src.core import enemies
+    from src.core.analytics import combat_simulator
     from src.core.analytics.combat_simulator import BalanceReport, CombatSimulator
     from src.core.combat.battle_engine import BattleEngine
     from src.core.events.event_bus import EventType, get_event_bus
@@ -60,7 +61,10 @@ def main():
         if not isinstance(enemy_class, type) or not issubclass(enemy_class, enemies.Enemy):
             parser.error(f"unknown enemy class: {name}")
 
-    if args.runtime_race_rules:
+    metrics_version = getattr(combat_simulator, "SIMULATION_METRICS_VERSION", 1)
+    native_race_rules = getattr(suite, "RUNTIME_RACE_RULES", False)
+    patch_race_rules = args.runtime_race_rules and not native_race_rules
+    if patch_race_rules:
         legacy_race_check = suite._race_allows_class
 
         def runtime_race_check(race, class_name):
@@ -70,8 +74,6 @@ def main():
             if len(lineage) >= 2:
                 return legacy_race_check(race, lineage[1])
             return legacy_race_check(race, class_name)
-
-        suite._race_allows_class = runtime_race_check
 
     original_run = CombatSimulator.run_simulations
     original_simulate = CombatSimulator.simulate_battle
@@ -101,6 +103,9 @@ def main():
         result = original_simulate(simulator, *positional, **keywords)
         result.recorded_player_damage = damage_counter[0]
         return result
+
+    def incoming_damage(result):
+        return result.total_damage_taken if metrics_version >= 2 else result.recorded_player_damage
 
     def measure(simulator, player_factory, enemy_factory, iterations, seed):
         index = 0
@@ -153,7 +158,8 @@ def main():
             "level": args.level,
             "seed": seed,
             "race": args.race,
-            "runtime_race_rules": args.runtime_race_rules,
+            "runtime_race_rules": native_race_rules or args.runtime_race_rules,
+            "simulation_metrics_version": metrics_version,
             "gear": args.gear,
             "meta_loadouts": args.meta_loadouts,
             "progression": args.progression,
@@ -164,7 +170,7 @@ def main():
             "draws": sum(r.winner == "draw" for r in results),
             "avg_turns": statistics.mean(r.turns for r in results) if results else None,
             "avg_damage_taken": (
-                statistics.mean(r.recorded_player_damage for r in results) if results else None
+                statistics.mean(incoming_damage(r) for r in results) if results else None
             ),
             "avg_player_hp_pct": (
                 statistics.mean(
@@ -192,7 +198,7 @@ def main():
                     "winner": r.winner,
                     "turns": r.turns,
                     "hp_pct": 100 * r.player_hp_remaining / max(1, r.player_hp_max),
-                    "damage_taken": r.recorded_player_damage,
+                    "damage_taken": incoming_damage(r),
                     "consumables": r.consumables_used,
                     "invalid_intents": r.invalid_intents,
                     "max_turns": r.max_turns_reached,
@@ -263,10 +269,12 @@ def main():
         sys.argv += ["--classes", *args.classes]
     with contextlib.ExitStack() as stack:
         stack.enter_context(patch.object(CombatSimulator, "run_simulations", capture))
-        stack.enter_context(patch.object(CombatSimulator, "simulate_battle", observed_simulate))
-        stack.enter_context(patch.object(BattleEngine, "start_battle", observed_start))
-        if args.runtime_race_rules:
-            stack.callback(setattr, suite, "_race_allows_class", legacy_race_check)
+        # Only pre-fix checkouts need the damage-observation adapter.
+        if metrics_version < 2:
+            stack.enter_context(patch.object(CombatSimulator, "simulate_battle", observed_simulate))
+            stack.enter_context(patch.object(BattleEngine, "start_battle", observed_start))
+        if patch_race_rules:
+            stack.enter_context(patch.object(suite, "_race_allows_class", runtime_race_check))
         text_output = stack.enter_context(output.with_suffix(".txt").open("w"))
         stack.enter_context(contextlib.redirect_stdout(text_output))
         suite.main()

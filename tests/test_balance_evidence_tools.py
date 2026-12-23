@@ -116,3 +116,19 @@ def test_capture_is_reproducible_and_refuses_overwrite(tmp_path):
     assert row["enemy_factory"] == "Goblin"
     assert [battle["seed"] for battle in row["results"]] == [1337, 1338]
     assert row["avg_damage_taken"] >= 0
+    assert row["simulation_metrics_version"] == 2
+    assert row["runtime_race_rules"] is True
+
+
+@pytest.mark.parametrize("before_version,after_version,expected", [(1, 2, None), (2, 2, 1)])
+def test_comparison_does_not_treat_legacy_consumables_as_valid(
+    tmp_path, before_version, after_version, expected
+):
+    before = _row([(1, "Footpad")])
+    after = _row([(1, "Footpad")])
+    before["simulation_metrics_version"] = before_version
+    after["simulation_metrics_version"] = after_version
+    after["results"][0]["consumables"] = 1
+    result = compare_reports([_write(tmp_path / "b", [before])], [_write(tmp_path / "a", [after])])
+    assert result["deltas"][0]["delta_consumables"] == expected
+    assert result["deltas"][0]["identical_results"] == (1 if expected is None else 0)

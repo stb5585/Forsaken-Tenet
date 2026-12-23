@@ -584,3 +584,63 @@ def test_run_simulations_seeds_each_iteration_and_extends_results(monkeypatch):
     assert report.total_battles == 3
     assert len(report.results) == 3
     assert len(sim.results) == 3
+
+
+@pytest.mark.parametrize("current_hp,expected_used", [(50, 1), (100, 0)])
+def test_consumable_counts_inventory_depletion_not_action_attempt(current_hp, expected_used):
+    from src.core import enemies, items
+    from src.core.analytics.combat_simulator import CombatSimulator
+    from tests.test_framework import TestGameState
+
+    player = TestGameState.create_player(
+        class_name="Warrior", race_name="Human", health=(100, current_hp)
+    )
+    potion = items.HealthPotion()
+    player.inventory[potion.name] = [potion]
+    stats = CombatSimulator().simulate_battle(
+        player,
+        enemies.Goblin(),
+        seed=1337,
+        max_turns=1,
+        char1_policy=lambda engine: engine.prepare_intent("Use Item", potion.name),
+    )
+    assert stats.action_sequence == ("player=item.use:Health Potion",)
+    assert stats.consumables_used == expected_used
+    assert len(player.inventory.get(potion.name, ())) == 1 - expected_used
+
+
+def test_real_battle_records_incoming_damage():
+    from src.core import enemies
+    from src.core.analytics.combat_simulator import CombatSimulator
+    from tests.test_framework import TestGameState
+
+    player = TestGameState.create_player(
+        class_name="Warrior", race_name="Human", level=1, health=(100, 100)
+    )
+    stats = CombatSimulator().simulate_battle(player, enemies.Minotaur(), seed=1337, max_turns=30)
+    assert stats.total_damage_taken > 0
+    assert stats.total_damage_taken >= 100 - stats.player_hp_remaining
+
+
+@pytest.mark.parametrize("charges,expected_used", [(1, 1), (2, 0)])
+def test_consumable_counts_stolen_scroll_when_inventory_item_is_spent(charges, expected_used):
+    from src.core import enemies, items
+    from src.core.analytics.combat_simulator import CombatSimulator
+    from src.core.combat.battle_engine import STOLEN_SCROLL_CHOICE_PREFIX
+    from tests.test_framework import TestGameState
+
+    player = TestGameState.create_player(class_name="Spell Stealer", race_name="Human")
+    scroll = items.InscribedSpellScroll("Firebolt", charges=charges)
+    player.inventory[scroll.name] = [scroll]
+    stats = CombatSimulator().simulate_battle(
+        player,
+        enemies.Goblin(),
+        seed=1337,
+        max_turns=1,
+        char1_policy=lambda engine: engine.prepare_intent(
+            "Cast Spell", f"{STOLEN_SCROLL_CHOICE_PREFIX}{scroll.name}"
+        ),
+    )
+    assert scroll.charges == charges - 1
+    assert stats.consumables_used == expected_used
+    assert len(player.inventory.get(scroll.name, ())) == 1 - expected_used

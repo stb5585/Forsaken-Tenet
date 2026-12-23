@@ -73,25 +73,21 @@ def _parse_table_from_stdout(text: str) -> dict[tuple[str, str], MatchupSummary]
     return out
 
 
-def _race_allows_class(race_obj, class_name: str) -> bool:
-    """
-    Return True if the race can ever be this class (base or promoted).
+# Historical capture adapters can detect that this suite already uses runtime rules.
+RUNTIME_RACE_RULES = True
 
-    races.py encodes allowed classes per race across promotion tiers via
-    race.cls_res = {"Base": [...], "First": [...], "Second": [...]}.
-    """
-    cls_res = getattr(race_obj, "cls_res", None)
-    if not isinstance(cls_res, dict):
-        return True  # be permissive if missing
-    for k in ["Base", "First", "Second"]:
-        allowed = cls_res.get(k, [])
-        if isinstance(allowed, list) and class_name in allowed:
-            return True
-    # Some races may encode keys differently; fall back to scanning all lists.
-    for allowed in cls_res.values():
-        if isinstance(allowed, list) and class_name in allowed:
-            return True
-    return False
+
+def _race_allows_class(race_obj, class_name: str) -> bool:
+    """Return whether a character can reach this registered class from creation."""
+    from src.core.progression.service import race_allows_promotion
+
+    lineage = _promotion_lineage(class_name)
+    if not lineage:
+        return False
+    allowed_base = getattr(race_obj, "cls_res", {}).get("Base", ())
+    if allowed_base and lineage[0] not in allowed_base:
+        return False
+    return len(lineage) == 1 or race_allows_promotion(race_obj, 1, lineage[1])
 
 
 def _run_once(
@@ -252,26 +248,18 @@ def _get_class_obj_by_name(class_name: str):
 
 
 def _promotion_lineage(class_name: str) -> list[str]:
-    """
-    Return [base, first, second] if the class docstring contains a Promotion chain.
-    Otherwise return [class_name].
-    """
-    try:
-        cls_obj = _get_class_obj_by_name(class_name)
-    except Exception:
-        return [class_name]
+    """Return the registered path from base class to the requested class."""
+    from src.core.classes.registry import classes_dict
 
-    doc = (getattr(cls_obj.__class__, "__doc__", None) or "").strip()
-    for line in doc.splitlines():
-        line = line.strip()
-        if not line.startswith("Promotion:"):
-            continue
-        chain = line.split("Promotion:", 1)[1].strip()
-        parts = [p.strip() for p in chain.split("->")]
-        parts = [p for p in parts if p]
-        if class_name in parts:
-            return parts
-    return [class_name]
+    for base, base_data in classes_dict.items():
+        if class_name == base:
+            return [base]
+        for first, first_data in base_data["pro"].items():
+            if class_name == first:
+                return [base, first]
+            if class_name in first_data["pro"]:
+                return [base, first, class_name]
+    return []
 
 
 def _max_level_for_pro_level(pro_level: int) -> int:
