@@ -13,6 +13,8 @@ import pygame
 
 from src.paths import PYGAME_ASSETS_DIR
 
+from .scaled_surface_cache import ScaledSurfaceCache
+
 logger = logging.getLogger(__name__)
 
 PORTRAIT_ROOT = PYGAME_ASSETS_DIR / "portraits"
@@ -32,6 +34,9 @@ class PortraitFrame:
 
 class PortraitManager:
     """Load base portrait atlas entries and compose optional overlay layers."""
+
+    BASE_CACHE_BYTES = 16 * 1024**2
+    COMPOSED_CACHE_BYTES = 16 * 1024**2
 
     def __init__(
         self,
@@ -61,8 +66,8 @@ class PortraitManager:
         self.sheet_variant_count = 0
         self.frames: dict[str, PortraitFrame] = {}
         self._atlas_surfaces: dict[Any, pygame.Surface] = {}
-        self._base_cache: dict[tuple[str, str, int], pygame.Surface] = {}
-        self._portrait_cache: dict[tuple[Any, ...], pygame.Surface] = {}
+        self._base_cache = ScaledSurfaceCache[tuple[str, str, int]](self.BASE_CACHE_BYTES)
+        self._portrait_cache = ScaledSurfaceCache[tuple[Any, ...]](self.COMPOSED_CACHE_BYTES)
         self.missing_overlays: list[Path] = []
         self.load_atlas()
 

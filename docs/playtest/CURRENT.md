@@ -256,6 +256,17 @@ The comprehensive readiness pass is complete when:
   exclude HUD, display presentation and input latency; verify real play before
   claiming an end-to-end frame-rate or responsiveness improvement.
 
+## Asset cache audit follow-up
+
+- Resize the title and dungeon viewport repeatedly and return to earlier sizes;
+  check title framing, vignette/HUD boundary, and a smooth repeat draw.
+- Browse several races, appearance variants, shops and companion/ability art;
+  revisit earlier entries after browsing, confirming correct pixels, alpha,
+  portrait overlays and stable scrolling.
+- Observe real-process memory and frame latency during a long session; the
+  [headless cache profile](../history/ASSET_CACHE_AUDIT_2026_12_23.md) measures
+  retained surface bytes rather than RSS or input response.
+
 ## Version 2.2.3 Combat Reliability Follow-Up
 
 - Check Mana Shield MP redirection/depletion, Water Totem absorption/healing,

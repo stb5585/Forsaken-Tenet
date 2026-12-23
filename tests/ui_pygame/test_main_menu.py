@@ -276,3 +276,28 @@ def test_main_menu_falls_back_to_text_title_when_background_missing(monkeypatch)
 
     assert presenter.screen.fill_calls == [screen.BLACK]
     assert "The Forsaken Tenet" in presenter.title_font.render_calls
+
+
+def test_title_resize_retains_only_current_viewport_and_rebuilds_identical_pixels(monkeypatch):
+    background = pygame.Surface((120, 80))
+    background.fill((24, 48, 96))
+    pygame.draw.rect(background, (165, 120, 42), (10, 10, 35, 45))
+    monkeypatch.setattr(main_menu.MainMenuScreen, "_load_background", lambda _self: background)
+    presenter = _make_presenter()
+    menu = main_menu.MainMenuScreen(presenter)
+
+    def draw(size):
+        presenter.width, presenter.height = size
+        presenter.screen = pygame.Surface(size)
+        menu.draw_background()
+        return pygame.image.tostring(presenter.screen, "RGB")
+
+    original = draw((90, 70))
+    first = menu._background_cache[(90, 70)]
+    assert draw((90, 70)) == original
+    assert menu._background_cache[(90, 70)] is first
+    for size in ((120, 80), (140, 90), (100, 100)):
+        draw(size)
+        assert list(menu._background_cache) == [size]
+    assert draw((90, 70)) == original
+    assert menu._background_cache[(90, 70)] is not first

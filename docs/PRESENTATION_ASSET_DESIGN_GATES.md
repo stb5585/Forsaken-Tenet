@@ -584,3 +584,18 @@ category/stat/promotion artwork uses the same retained painted source. The 724-e
 painted source art and recipes, with frame/pixel uniqueness and coverage checks.
 Inspect closely related spells at 32/44/64 px and in learned, blocked, and disabled
 states during manual acceptance. Keep runtime output inside the existing budget.
+
+
+## Asset cache retention
+
+Viewport-specific title and dungeon vignette surfaces retain only the active
+size. Decoded enemy and item art use independent 48/32 MiB pixel-buffer LRU
+budgets; scaled companion art and ability icons use 16 MiB each. Base and
+composed portrait surfaces each use 16 MiB, independently of fixed sheet
+atlases. Existing scaled enemy/item budgets are unchanged. An evicted surface
+is regenerated with the existing art key, dimensions, and composition; no
+change to art content or presentation rules is authorized by these budgets.
+
+See [phase 10 measurements](history/ASSET_CACHE_AUDIT_2026_12_23.md) for the
+workloads, trade-offs, and limits. Do not infer process RSS or hardware FPS from
+surface buffer counts or dummy-video timing.

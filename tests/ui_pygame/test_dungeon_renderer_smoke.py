@@ -4757,3 +4757,27 @@ def test_side_special_intersects_parent_clip(monkeypatch):
         assert screen.get_at((80, 80)) == pygame.Color("green")
     finally:
         pygame.quit()
+
+
+def test_vignette_resize_drops_old_buffers_and_preserves_pixels():
+    pygame.init()
+    try:
+        presenter = DummyPresenter(width=640, height=480, screen=pygame.Surface((640, 480)))
+        renderer = DungeonRenderer(presenter)
+
+        def draw(size):
+            presenter.screen = pygame.Surface(size)
+            presenter.width, presenter.height = size
+            presenter.screen.fill((220, 220, 220))
+            renderer.overlays.render_vignette()
+            return pygame.image.tostring(presenter.screen, "RGB")
+
+        expected = draw((640, 480))
+        first = renderer.overlays._vignette_cache[(416, 480)]
+        for size in ((800, 600), (1024, 768), (720, 480)):
+            draw(size)
+            assert list(renderer.overlays._vignette_cache) == [(int(size[0] * 0.65), size[1])]
+        assert draw((640, 480)) == expected
+        assert renderer.overlays._vignette_cache[(416, 480)] is not first
+    finally:
+        pygame.quit()
