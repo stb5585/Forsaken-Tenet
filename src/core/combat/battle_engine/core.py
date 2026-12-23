@@ -16,7 +16,7 @@ from ...classes import (
     paladin,
     promotion_kits,
 )
-from ...contracts import TimelineEntry
+from ...contracts import TargetScope, TimelineEntry
 from ...enemies.identity import remember_defeat_identity
 from ...events.event_bus import (
     EventType,
@@ -319,12 +319,12 @@ class BattleEngine(ConjuredAllyMixin, BattleTurnMixin, BattleActionMixin, Battle
         self._active_target_member = member
         if member is not None:
             target_id = member.combatant_id
-        elif getattr(scope, "value", scope) == "self":
+        elif scope is TargetScope.SELF:
             target_id = self._actor_id_for(self.attacker)
-        elif getattr(scope, "value", scope) == "single_enemy":
+        elif scope is TargetScope.SINGLE_OPPONENT:
             target_id = self._actor_id_for(self.defender)
         elif (
-            getattr(scope, "value", scope) == "all_enemies"
+            scope is TargetScope.ALL_OPPONENTS
             and self._actor_id_for(self.attacker) != PLAYER_ACTOR_ID
         ):
             target_id = self._actor_id_for(self.defender)

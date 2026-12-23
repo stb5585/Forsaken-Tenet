@@ -216,8 +216,9 @@ structural work.
   combat execution accepts canonical `ActionIntent` values; the legacy string
   execution adapter has been removed.
 - Actor-relative scopes include `SINGLE_OPPONENT` and `ALL_OPPONENTS`.
-  Deprecated enemy-named aliases exist only at the public compatibility
-  boundary. Version-2 saves persist shortcut references, but combat timelines,
+  The runtime and public combat exports share the same contract enums. Legacy
+  enemy-named YAML values are normalized only at content ingestion; events and
+  result ledgers emit canonical actor-relative values. Version-2 saves persist shortcut references, but combat timelines,
   visibility observations, encounters, and mid-combat state remain runtime
   only.
 

@@ -2,6 +2,8 @@ import random
 import sys
 from pathlib import Path
 
+from tests.contact_helpers import fixed_contact
+
 sys.path.insert(0, str(Path(__file__).parents[2]))
 
 
@@ -20,9 +22,7 @@ def test_half_orc_reduces_weapon_crit_damage_taken(monkeypatch):
     )
 
     # Make the swing deterministic and non-dodge.
-    monkeypatch.setattr(human_def, "dodge_chance", lambda *a, **k: 0.0)
-    monkeypatch.setattr(orc_def, "dodge_chance", lambda *a, **k: 0.0)
-    monkeypatch.setattr(attacker, "hit_chance", lambda *a, **k: 1.0)
+    monkeypatch.setattr(attacker, "resolve_contact", fixed_contact())
     monkeypatch.setattr(random, "random", lambda: 0.9999)  # no Blind Rage proc side effect
     monkeypatch.setattr(random, "uniform", lambda a, b: 1.0)  # no variance
 
@@ -45,8 +45,7 @@ def test_half_orc_blind_rage_procs_on_damage(monkeypatch):
         class_name="Warrior", race_name="Half Orc", level=30, health=(500, 500)
     )
 
-    monkeypatch.setattr(defender, "dodge_chance", lambda *a, **k: 0.0)
-    monkeypatch.setattr(attacker, "hit_chance", lambda *a, **k: 1.0)
+    monkeypatch.setattr(attacker, "resolve_contact", fixed_contact())
     monkeypatch.setattr(attacker, "critical_chance", lambda *a, **k: 0.0)
     monkeypatch.setattr(random, "uniform", lambda a, b: 1.0)
     monkeypatch.setattr(random, "random", lambda: 0.0)  # always proc when checked

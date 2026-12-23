@@ -7,6 +7,7 @@ import pytest
 from src.core import abilities, enemies, items
 from src.core.classes import promotion_kits
 from src.core.combat import TargetScope
+from src.core.combat.contact import FailureAttribution
 from src.core.progression import (
     ABILITY_TREES,
     NodeKind,
@@ -14,6 +15,7 @@ from src.core.progression import (
     ProgressionState,
     available_nodes,
 )
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -286,7 +288,7 @@ def test_spellblade_catalog_and_kinetic_explosion_profile():
     assert kinetic.cost == 18
     assert kinetic.dmg_mod == 1.5
     assert kinetic.subtyp == "Arcane"
-    assert kinetic.target_scope == TargetScope.ALL_ENEMIES
+    assert kinetic.target_scope == TargetScope.ALL_OPPONENTS
     assert kinetic._effects == []
 
 
@@ -439,7 +441,9 @@ def test_missed_weapon_attack_preserves_stored_charge(monkeypatch):
     promotion_kits.begin_action(player)
     _record_spell_hit(player, target, "Arcane", "Kinetic Explosion")
     stored = dict(promotion_kits.combat_state(player)["blade_charge"])
-    monkeypatch.setattr(target, "dodge_chance", lambda *_args, **_kwargs: 1.0)
+    monkeypatch.setattr(
+        player, "resolve_contact", fixed_contact(hit=False, attribution=FailureAttribution.DODGE)
+    )
 
     _message, hit, _crit = player.weapon_damage(target)
 

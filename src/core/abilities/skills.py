@@ -727,7 +727,7 @@ class TectonicRift(Skill):
         )
         self.cost = 24
         self.subtyp = "Offensive"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     @staticmethod
@@ -747,7 +747,7 @@ class TectonicRift(Skill):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         if not self._has_two_heavy_weapons(user):

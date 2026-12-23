@@ -672,15 +672,15 @@ def test_weapon_focus_only_improves_weapon_accuracy():
     player = _player(Warrior)
     defender = _player(Warrior)
     random.seed(19)
-    weapon_without_focus = player.hit_chance(defender, typ="weapon")
+    weapon_without_focus = player.contact_inputs(defender, typ="weapon").accuracy_points
     random.seed(19)
-    spell_without_focus = player.hit_chance(defender, typ="magic")
+    spell_without_focus = player.contact_inputs(defender, typ="magic").accuracy_points
 
     player.spellbook["Skills"]["Weapon Focus"] = WeaponFocus()
     random.seed(19)
-    weapon_with_focus = player.hit_chance(defender, typ="weapon")
+    weapon_with_focus = player.contact_inputs(defender, typ="weapon").accuracy_points
     random.seed(19)
-    spell_with_focus = player.hit_chance(defender, typ="magic")
+    spell_with_focus = player.contact_inputs(defender, typ="magic").accuracy_points
 
     assert weapon_with_focus == pytest.approx(weapon_without_focus + 0.05)
     assert spell_with_focus == pytest.approx(spell_without_focus)

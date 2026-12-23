@@ -11,9 +11,8 @@ import yaml
 from src.core.combat.targeting import (
     ActionIntent,
 )
-from src.core.combat.targeting import TargetLossPolicy as LegacyTargetLossPolicy
-from src.core.combat.targeting import TargetScope as LegacyTargetScope
-from src.core.combat.targeting import canonical_targeting_policy
+from src.core.combat.targeting import TargetLossPolicy as CombatTargetLossPolicy
+from src.core.combat.targeting import TargetScope as CombatTargetScope
 from src.core.contracts import (
     AbilityActivation,
     AbilityDefinition,
@@ -97,10 +96,10 @@ def test_ability_factory_uses_canonical_targeting_metadata_at_runtime():
     direct = AbilityFactory.create_from_yaml(ABILITY_DIRECTORY / "magic_missile_2.yaml")
     locked_charge = AbilityFactory.create_from_yaml(ABILITY_DIRECTORY / "shadow_strike.yaml")
 
-    assert direct.target_scope is LegacyTargetScope.SINGLE_ENEMY
-    assert direct.target_loss_policy is LegacyTargetLossPolicy.RETARGET_FOCUS
+    assert direct.target_scope is CombatTargetScope.SINGLE_OPPONENT
+    assert direct.target_loss_policy is CombatTargetLossPolicy.RETARGET_FOCUS
     assert direct.targeting_hostile is True
-    assert locked_charge.target_loss_policy is LegacyTargetLossPolicy.LOCKED
+    assert locked_charge.target_loss_policy is CombatTargetLossPolicy.LOCKED
 
 
 def test_action_intent_uses_canonical_id_without_internal_legacy_accessor():
@@ -111,16 +110,8 @@ def test_action_intent_uses_canonical_id_without_internal_legacy_accessor():
     with pytest.raises(ValueError, match="must not be empty"):
         ActionIntent(action_id="")
 
-    adapted = canonical_targeting_policy(
-        LegacyTargetScope.ALL_ENEMIES,
-        LegacyTargetLossPolicy.SNAPSHOT_ROSTER,
-        hostile=True,
-    )
-    assert adapted == TargetingPolicy(
-        TargetScope.ALL_OPPONENTS,
-        TargetLossPolicy.SNAPSHOT_ROSTER,
-        hostile=True,
-    )
+    assert CombatTargetScope is TargetScope
+    assert CombatTargetLossPolicy is TargetLossPolicy
 
 
 def test_action_and_presentation_models_are_typed_and_text_complete():
@@ -338,3 +329,35 @@ def test_validator_rejects_unknown_traits_and_partial_metadata(tmp_path: Path):
         ("unknown_trait", "invalid_metadata")
     ]
     assert "unregistered traits" in report.issues[0].message
+
+
+@pytest.mark.parametrize("combat_ready", [False, True])
+@pytest.mark.parametrize(
+    ("legacy", "scope", "policy"),
+    [
+        ("single_enemy", TargetScope.SINGLE_OPPONENT, TargetLossPolicy.RETARGET_FOCUS),
+        ("all_enemies", TargetScope.ALL_OPPONENTS, TargetLossPolicy.SNAPSHOT_ROSTER),
+    ],
+)
+def test_legacy_yaml_scope_is_normalized_only_at_ingestion(combat_ready, legacy, scope, policy):
+    ability = AbilityFactory.create_from_dict(
+        {
+            "name": "Legacy",
+            "type": "Skill",
+            "target_scope": legacy,
+            "target_loss_policy": policy.value,
+        },
+        combat_ready=combat_ready,
+    )
+    assert ability.target_scope is scope
+    assert ability.target_loss_policy is policy
+
+
+def test_catalog_runtime_and_config_views_share_canonical_targeting():
+    for path in sorted(ABILITY_DIRECTORY.glob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        targeting = data["targeting"]
+        for combat_ready in (False, True):
+            instance = AbilityFactory.create_from_yaml(path, combat_ready=combat_ready)
+            assert instance.target_scope is TargetScope(targeting["scope"]), path
+            assert instance.target_loss_policy is TargetLossPolicy(targeting["loss_policy"]), path

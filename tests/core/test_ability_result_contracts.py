@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from src.core import abilities
 from src.core.combat.combat_result import CombatResult
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 EXPECTED_EFFECT_BUCKETS = {"Status", "Physical", "Stat", "Magic", "Class"}
@@ -74,8 +75,7 @@ def test_data_driven_damage_spell_returns_stable_combat_result(monkeypatch):
         lambda _low, _high: 1.0,
     )
     caster.check_mod = lambda *_args, **_kwargs: 30
-    caster.hit_chance = lambda *_args, **_kwargs: 1.0
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    caster.resolve_contact = fixed_contact()
     target.handle_defenses = lambda _caster, damage, *_args, **_kwargs: (
         True,
         "",
@@ -107,8 +107,7 @@ def test_data_driven_damage_spell_reflect_updates_result_target(monkeypatch):
         lambda _low, _high: 1.0,
     )
     caster.check_mod = lambda *_args, **_kwargs: 30
-    caster.hit_chance = lambda *_args, **_kwargs: 1.0
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    caster.resolve_contact = fixed_contact()
     caster.handle_defenses = lambda _caster, damage, *_args, **_kwargs: (
         True,
         "",
@@ -145,8 +144,7 @@ def test_legacy_fire_spell_and_yaml_fireball_share_burn_contract(monkeypatch):
     )
     monkeypatch.setattr("random.randint", lambda _low, high: high)
     caster.check_mod = lambda *_args, **_kwargs: 30
-    caster.hit_chance = lambda *_args, **_kwargs: 1.0
-    yaml_target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    caster.resolve_contact = fixed_contact()
     yaml_target.handle_defenses = lambda _caster, damage, *_args, **_kwargs: (
         True,
         "",
@@ -193,8 +191,7 @@ def test_legacy_ice_spell_and_yaml_ice_lance_share_extra_damage_contract(monkeyp
     )
     monkeypatch.setattr("random.randint", lambda _low, high: high)
     caster.check_mod = lambda *_args, **_kwargs: 30
-    caster.hit_chance = lambda *_args, **_kwargs: 1.0
-    yaml_target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    caster.resolve_contact = fixed_contact()
     yaml_target.handle_defenses = lambda _caster, damage, *_args, **_kwargs: (
         True,
         "",

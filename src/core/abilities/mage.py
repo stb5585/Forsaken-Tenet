@@ -340,7 +340,7 @@ class PrismaticCataclysm(Spell):
         )
         self.cost = 180
         self.subtyp = "Elemental"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
 
     def cast(
         self,
@@ -391,14 +391,14 @@ class PrismaticCataclysm(Spell):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         for index, (target_id, target) in enumerate(targets):
             result = deepcopy(self.cast(caster, target, _skip_cost=index > 0))
             result.actor_id = battle_engine.current_actor_id
             result.target_id = target_id
-            result.target_scope = TargetScope.ALL_ENEMIES
+            result.target_scope = TargetScope.ALL_OPPONENTS
             group.add(result)
         return group
 

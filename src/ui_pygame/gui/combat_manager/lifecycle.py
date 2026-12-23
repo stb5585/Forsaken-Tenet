@@ -992,7 +992,9 @@ class CombatLifecycleMixin:
             )
         elif encounter is not None and hasattr(self.engine, "target_scope_for_action"):
             scope = self.engine.target_scope_for_action(engine_action, choice)
-            target_ids = (self.engine.focus_target_id,) if scope == TargetScope.SINGLE_ENEMY else ()
+            target_ids = (
+                (self.engine.focus_target_id,) if scope == TargetScope.SINGLE_OPPONENT else ()
+            )
             result = self.engine.execute_intent(
                 ActionIntent(action_id=engine_action, choice=choice, target_ids=target_ids),
                 slot_machine_callback=slot_cb,

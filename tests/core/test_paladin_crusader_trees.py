@@ -19,6 +19,7 @@ from src.core.progression import (
     apply_progression_plan,
     available_nodes,
 )
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -688,8 +689,7 @@ def test_judgment_validates_before_spend_and_miss_still_consumes(monkeypatch):
     assert state["oath_conviction"] == 2
 
     player.equipment["Weapon"] = items.Rapier()
-    monkeypatch.setattr(player, "hit_chance", lambda *_args, **_kwargs: 0.0)
-    monkeypatch.setattr(target, "dodge_chance", lambda *_args, **_kwargs: 0.0)
+    monkeypatch.setattr(player, "resolve_contact", fixed_contact(hit=False))
     monkeypatch.setattr(
         "src.core.character.offense.random.random",
         lambda: 0.5,

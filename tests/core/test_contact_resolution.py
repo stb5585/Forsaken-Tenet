@@ -129,8 +129,6 @@ def test_evasion_ring_and_skill_contribute_independent_dodge_points(typ, ring, s
 
     with using_random_source(Random(1337)):
         baseline = attacker.contact_inputs(defender, typ=typ)
-    with using_random_source(Random(1337)):
-        legacy_baseline = defender.dodge_chance(attacker, spell=typ == "magic")
 
     if ring:
         defender.equipment["Ring"] = items.EvasionRing()
@@ -139,11 +137,8 @@ def test_evasion_ring_and_skill_contribute_independent_dodge_points(typ, ring, s
 
     with using_random_source(Random(1337)):
         inputs = attacker.contact_inputs(defender, typ=typ)
-    with using_random_source(Random(1337)):
-        legacy = defender.dodge_chance(attacker, spell=typ == "magic")
 
     assert inputs.dodge_points == pytest.approx(baseline.dodge_points + bonus)
-    assert legacy == pytest.approx(legacy_baseline + bonus)
 
     # The fitted resolver must actually apply the added points, not merely
     # expose them as unused input. A roll between the two chances hits without
@@ -189,3 +184,27 @@ def test_registry_covers_every_approved_modifier_category():
         "status_contest",
     }
     assert known_hooks <= CONTACT_MODIFIER_REGISTRY.keys()
+
+
+@pytest.mark.parametrize("typ", ["weapon", "magic"])
+def test_character_contact_does_not_consult_retired_instance_overrides(typ):
+    attacker = TestGameState.create_player(class_name="Warrior", race_name="Human")
+    defender = TestGameState.create_player(class_name="Warrior", race_name="Human")
+    assert not hasattr(attacker, "hit_chance")
+    assert not hasattr(defender, "dodge_chance")
+
+    def obsolete(*_args, **_kwargs):
+        pytest.fail("retired contact override was consulted")
+
+    attacker.hit_chance = obsolete
+    defender.dodge_chance = obsolete
+    rng = CountingRandom(0.5)
+    with using_random_source(Random(1337)):
+        expected = attacker.contact_inputs(defender, typ=typ)
+    with using_random_source(Random(1337)):
+        result = attacker.resolve_contact(defender, typ=typ, rng=rng)
+    assert result == resolve_contact(expected, rng=CountingRandom(0.5))
+    assert rng.calls == 1
+    guaranteed = attacker.resolve_contact(defender, typ=typ, always_hit=True, rng=rng)
+    assert guaranteed.hit and guaranteed.always_hit and guaranteed.roll is None
+    assert rng.calls == 1

@@ -561,7 +561,7 @@ class GoblinPunchEffect:
     """
     ``num_attacks = randint(pro_level, max_punches)``.  Each punch deals
     ``str_diff = max(1 + pro_level, (target.str - user.str) // 2)`` damage
-    if it hits (standard hit_chance).
+    if it hits (standard contact resolution).
     """
 
     def __init__(

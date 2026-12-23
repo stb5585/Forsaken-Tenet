@@ -410,7 +410,7 @@ class DataDrivenSpell(Spell):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         for index, (target_id, target) in enumerate(targets):
@@ -433,7 +433,7 @@ class DataDrivenSpell(Spell):
             else:
                 with battle_engine._target_resolution_context(
                     member,
-                    TargetScope.ALL_ENEMIES,
+                    TargetScope.ALL_OPPONENTS,
                     group.target_ids,
                 ):
                     result = deepcopy(

@@ -45,7 +45,7 @@ class UncannyVolley(Skill):
         )
         self.cost = 14
         self.subtyp = "Offensive"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     def is_available(self, user: Any, target: Any | None = None) -> bool:
@@ -70,7 +70,7 @@ class UncannyVolley(Skill):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         if not self.is_available(user):

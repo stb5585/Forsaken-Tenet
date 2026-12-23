@@ -420,9 +420,9 @@ def test_blind_fighting_halves_blind_accuracy_penalty(monkeypatch):
         lambda _low, high: high,
     )
 
-    ordinary_blind_chance = attacker.hit_chance(defender)
+    ordinary_blind_chance = attacker.contact_inputs(defender, typ="weapon").accuracy_multiplier
     attacker.spellbook["Skills"]["Blind Fighting"] = abilities.BlindFighting()
-    trained_blind_chance = attacker.hit_chance(defender)
+    trained_blind_chance = attacker.contact_inputs(defender, typ="weapon").accuracy_multiplier
 
     assert trained_blind_chance > ordinary_blind_chance
 

@@ -39,3 +39,18 @@ def test_approved_contact_matrix_is_seeded_and_covers_decided_axes():
     assert len(first["spell"]["cells"]) == 75
     assert first["weapon"]["armor_groups"] == ["none", "light", "medium", "heavy"]
     assert first["spell"]["charisma_terms"] == [-5, 0, 5]
+
+
+def test_neutral_reference_matches_pre_retirement_seeded_samples():
+    import hashlib
+    import json
+
+    # Captured before removing the Character hit/dodge compatibility methods.
+    matrices = [
+        contact_matrix(samples=20, seed=1337),
+        approved_contact_matrix(samples=20, seed=1337),
+    ]
+    canonical = json.dumps(matrices, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == (
+        "6515427a4a47d7f9b31e82610394945e85941f01ae5a1dd78f0a8cf9c54ae4a0"
+    )

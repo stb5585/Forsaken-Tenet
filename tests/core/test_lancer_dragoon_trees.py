@@ -387,9 +387,9 @@ def test_new_lancer_passives_apply_their_combat_rules(monkeypatch):
         "src.core.character.offense.random.randint",
         lambda _low, high: high,
     )
-    penalized = player.hit_chance(target)
+    penalized = player.contact_inputs(target, typ="weapon").accuracy_multiplier
     player.spellbook["Skills"]["Extended Reach"] = abilities.ExtendedReach()
-    assert player.hit_chance(target) > penalized
+    assert player.contact_inputs(target, typ="weapon").accuracy_multiplier > penalized
 
     player.spellbook["Skills"]["Phalanx"] = abilities.Phalanx()
     reduced, message = promotion_kits.phalanx_reduction(player, 100)

@@ -1,5 +1,8 @@
 import random
 
+from src.core.combat.contact import FailureAttribution
+from tests.contact_helpers import fixed_contact
+
 
 def test_evasive_guard_builds_stacks_on_hit_and_resets_on_dodge(monkeypatch):
     from src.core import abilities
@@ -12,8 +15,7 @@ def test_evasive_guard_builds_stacks_on_hit_and_resets_on_dodge(monkeypatch):
     defender.spellbook["Skills"]["Evasive Guard"] = abilities.EvasiveGuard()
 
     # Force deterministic, non-dodge hits.
-    monkeypatch.setattr(defender, "dodge_chance", lambda *a, **k: 0.0)
-    monkeypatch.setattr(attacker, "hit_chance", lambda *a, **k: 1.0)
+    monkeypatch.setattr(attacker, "resolve_contact", fixed_contact())
     monkeypatch.setattr(random, "random", lambda: 0.0)  # hit + no crit randomness
     monkeypatch.setattr(random, "uniform", lambda a, b: 1.0)  # no damage variance
 
@@ -27,6 +29,8 @@ def test_evasive_guard_builds_stacks_on_hit_and_resets_on_dodge(monkeypatch):
     assert defender.evasive_guard_stacks == 3  # capped
 
     # Now force a dodge; stacks should reset.
-    monkeypatch.setattr(defender, "dodge_chance", lambda *a, **k: 1.0)
+    monkeypatch.setattr(
+        attacker, "resolve_contact", fixed_contact(hit=False, attribution=FailureAttribution.DODGE)
+    )
     attacker.weapon_damage(defender)
     assert defender.evasive_guard_stacks == 0

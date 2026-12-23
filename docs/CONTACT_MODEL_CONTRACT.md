@@ -18,7 +18,12 @@ maximum error of seven percentage points. Verify the committed fit with:
 
 An always-hit action bypasses contact only; it does not bypass later defenses.
 Failure attribution uses the same contact draw and must not introduce a second
-roll.
+roll. Character-level `contact_inputs` assembles current modifiers and
+`resolve_contact` delegates to the fitted resolver. The former independent
+`hit_chance` and `dodge_chance` methods and instance-override bypass are
+retired. Tests use an explicit contact result or controlled random source.
+The characterization tool retains only the historical neutral reference
+calculation; it is not a runtime combat entry point.
 
 The pre-foundation tables, original characterization command, and retained
 comparison reports are browsable history in

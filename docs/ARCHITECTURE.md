@@ -146,12 +146,13 @@ validation is enabled.
 The Pygame combat manager drives `BattleEngine`; the engine owns the combat
 state and never reads input. A requested action is represented by an immutable
 `ActionIntent` containing an action ID, optional migration choice, and stable
-encounter target IDs. The temporary `action` property adapts legacy command
-strings while callers migrate. Canonical `TargetScope` values are
+encounter target IDs. The internal dispatcher uses `engine_action` to resolve
+canonical IDs to command names. Canonical `TargetScope` values are
 actor-relative: no target, self, single opponent, and all opponents.
 `TargetLossPolicy` determines whether a committed action stays locked,
-retargets to focus, or uses a roster snapshot. Enemy-named scopes remain only
-in the legacy combat adapter during migration.
+retargets to focus, or uses a roster snapshot. Runtime, ability configuration,
+results, events, and UI share the contract enums. Only legacy YAML ingestion
+normalizes enemy-named scope strings; no separate runtime enum exists.
 
 The engine validates the intent, expands and resolves targets against the live
 `CombatEncounter`, executes the action, and returns an `ActionResult` with a

@@ -212,16 +212,16 @@ class TestCharacterHelpers:
         defender = TestGameState.create_player(class_name="Warrior", race_name="Human")
         monkeypatch.setattr("src.core.character.random.randint", _fixed_randint)
 
-        base = attacker.hit_chance(defender)
+        base = attacker.contact_inputs(defender, typ="weapon").accuracy_multiplier
 
         attacker.equipment["Ring"] = items.AccuracyRing()
-        with_accuracy = attacker.hit_chance(defender)
+        with_accuracy = attacker.contact_inputs(defender, typ="weapon").accuracy_multiplier
 
         attacker.status_effects["Blind"].active = True
         defender.flying = True
         defender.invisible = True
         attacker.encumbered = True
-        penalized = attacker.hit_chance(defender)
+        penalized = attacker.contact_inputs(defender, typ="weapon").accuracy_multiplier
 
         assert with_accuracy > base
         assert penalized < with_accuracy
@@ -231,17 +231,17 @@ class TestCharacterHelpers:
         defender = TestGameState.create_player(class_name="Warrior", race_name="Human")
         monkeypatch.setattr("src.core.character.random.randint", _fixed_randint)
 
-        base_weapon_dodge = defender.dodge_chance(attacker, spell=False)
-        base_spell_dodge = defender.dodge_chance(attacker, spell=True)
+        base_weapon_dodge = attacker.contact_inputs(defender, typ="weapon").dodge_points
+        base_spell_dodge = attacker.contact_inputs(defender, typ="magic").dodge_points
 
         defender.spellbook["Skills"]["Quickstep"] = SimpleNamespace(name="Quickstep")
         defender.equipment["Pendant"] = items.MagicPendant()
-        boosted_weapon_dodge = defender.dodge_chance(attacker, spell=False)
-        boosted_spell_dodge = defender.dodge_chance(attacker, spell=True)
+        boosted_weapon_dodge = attacker.contact_inputs(defender, typ="weapon").dodge_points
+        boosted_spell_dodge = attacker.contact_inputs(defender, typ="magic").dodge_points
 
         defender.status_effects["Hangover"].active = True
         defender.encumbered = True
-        penalized_weapon_dodge = defender.dodge_chance(attacker, spell=False)
+        penalized_weapon_dodge = attacker.contact_inputs(defender, typ="weapon").dodge_points
 
         assert boosted_weapon_dodge > base_weapon_dodge
         assert boosted_spell_dodge > base_spell_dodge
@@ -278,15 +278,15 @@ class TestCharacterHelpers:
         monkeypatch.setattr("src.core.character.random.randint", _fixed_randint)
 
         base_crit = knight.critical_chance("Weapon")
-        base_weapon_dodge = knight.dodge_chance(attacker, spell=False)
-        base_spell_dodge = knight.dodge_chance(attacker, spell=True)
+        base_weapon_dodge = attacker.contact_inputs(knight, typ="weapon").defender_speed
+        base_spell_dodge = attacker.contact_inputs(knight, typ="magic").wisdom
         knight.spellbook["Skills"]["Third Eye"] = abilities.ThirdEye()
 
         assert knight.critical_chance("Weapon") == pytest.approx(
             base_crit + 20 * BASE_CRIT_PER_POINT
         )
-        assert knight.dodge_chance(attacker, spell=False) > base_weapon_dodge
-        assert knight.dodge_chance(attacker, spell=True) > base_spell_dodge
+        assert attacker.contact_inputs(knight, typ="weapon").defender_speed > base_weapon_dodge
+        assert attacker.contact_inputs(knight, typ="magic").wisdom > base_spell_dodge
 
     def test_handle_duplicates_consumes_last_duplicate(self, monkeypatch):
         attacker = TestGameState.create_player(class_name="Warrior", race_name="Human")

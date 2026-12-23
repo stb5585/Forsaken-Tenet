@@ -4,6 +4,7 @@ from src.core import abilities, companions, enemies, items, map_tiles
 from src.core.classes import ability_mechanics, promotion_kits
 from src.core.combat.battle_engine import BattleEngine
 from src.core.save_system import PlayerDataSerializer
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -612,7 +613,7 @@ def test_reagent_spells_consume_required_items_and_apply_effects(monkeypatch):
     player = TestGameState.create_player(class_name="Archdruid", level=30)
     target = enemies.Goblin()
     target.health.current = target.health.max = 500
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    player.resolve_contact = fixed_contact()
     monkeypatch.setattr("src.core.abilities.random.random", lambda: 1.0)
     monkeypatch.setattr("src.core.abilities.random.uniform", lambda _lo, _hi: 1.0)
     player.modify_inventory(items.Acorn())
@@ -680,7 +681,7 @@ def test_ball_lightning_is_multihit_without_stun(monkeypatch):
     caster = TestGameState.create_player(class_name="Archdruid", level=30, mana=(200, 200))
     target = enemies.Goblin()
     target.health.current = target.health.max = 500
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    caster.resolve_contact = fixed_contact()
     monkeypatch.setattr("src.core.abilities.random.random", lambda: 1.0)
     monkeypatch.setattr("src.core.abilities.random.uniform", lambda _lo, _hi: 1.0)
 

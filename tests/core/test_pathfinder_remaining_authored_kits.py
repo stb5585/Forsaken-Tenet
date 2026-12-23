@@ -11,6 +11,7 @@ from src.core.progression import (
     NodeKind,
     ProgressionState,
 )
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -257,7 +258,7 @@ def test_lycan_new_actives_require_and_reward_werewolf_state():
     wolf.progression.purchased_node_ids.add("lycan.ability.transform3")
     transformation.apply_form(wolf, "Werewolf")
     target = enemies.Goblin()
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    wolf.resolve_contact = fixed_contact()
 
     rend = abilities.LunarRend().use(wolf, target)
     assert rend.damage > 0
@@ -265,7 +266,6 @@ def test_lycan_new_actives_require_and_reward_werewolf_state():
 
     promotion_kits.lycan_control_state(wolf)["dragon_essence"] = True
     second_target = enemies.Goblin()
-    second_target.dodge_chance = lambda *_args, **_kwargs: 0.0
     fang = abilities.DragonFang().use(wolf, second_target)
     assert fang.damage > 0
 
@@ -300,7 +300,7 @@ def test_grove_pulse_adds_an_aspect_while_dealing_damage_and_healing():
     archdruid = _player("Archdruid")
     archdruid.health.current = max(1, archdruid.health.max // 2)
     target = enemies.Goblin()
-    target.dodge_chance = lambda *_args, **_kwargs: 0.0
+    archdruid.resolve_contact = fixed_contact()
 
     result = abilities.GrovePulse().cast(archdruid, target)
 

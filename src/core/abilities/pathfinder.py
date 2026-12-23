@@ -479,7 +479,7 @@ class NoxiousMist(Spell):
         )
         self.cost = 14
         self.subtyp = "Poison"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
 
     def _affect(self, user: Any, target: Any, rng: Any) -> CombatResult:
         result = CombatResult(action=self.name, actor=user, target=target)
@@ -516,7 +516,7 @@ class NoxiousMist(Spell):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         generator = rng or random
@@ -577,7 +577,7 @@ class Starfall(Spell):
         )
         self.cost = 18
         self.subtyp = "Earth"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
 
     def _affect(self, user: Any, target: Any) -> CombatResult:
         result = CombatResult(action=self.name, actor=user, target=target)
@@ -614,7 +614,7 @@ class Starfall(Spell):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         for target_id, target in targets:

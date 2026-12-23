@@ -3,14 +3,14 @@
 import random
 
 from src.core import items
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
 def _deterministic_weapon_attack(monkeypatch, attacker, defender) -> None:
     """Remove hit, dodge, crit, and damage-variance randomness from a test attack."""
     monkeypatch.setattr(attacker, "critical_chance", lambda _slot: 0.0)
-    monkeypatch.setattr(attacker, "hit_chance", lambda *_args, **_kwargs: 1.0)
-    monkeypatch.setattr(defender, "dodge_chance", lambda *_args, **_kwargs: 0.0)
+    monkeypatch.setattr(attacker, "resolve_contact", fixed_contact())
     monkeypatch.setattr(random, "random", lambda: 0.9999)
     monkeypatch.setattr(random, "uniform", lambda _minimum, _maximum: 1.0)
 

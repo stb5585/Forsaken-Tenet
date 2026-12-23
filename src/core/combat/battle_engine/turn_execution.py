@@ -97,13 +97,13 @@ class TurnExecutionMixin:
             self.current_actor_id is None and self.is_player_turn()
         )
         if (
-            scope == TargetScope.SINGLE_ENEMY
+            scope == TargetScope.SINGLE_OPPONENT
             and player_side
             and len(self.encounter.members) == 1
             and len(self.encounter.living_members) == 1
         ):
             target_ids = (self.encounter.living_members[0].combatant_id,)
-        elif scope == TargetScope.SINGLE_ENEMY and player_side:
+        elif scope == TargetScope.SINGLE_OPPONENT and player_side:
             pending = self._pending_charge(PLAYER_ACTOR_ID)
             if pending:
                 target_id = pending.get("target_id")
@@ -195,15 +195,17 @@ class TurnExecutionMixin:
                     getattr(item, "subtyp", None) == "Scroll"
                     and getattr(spell, "subtyp", None) != "Support"
                 ):
-                    return TargetScope.SINGLE_ENEMY
+                    return TargetScope.SINGLE_OPPONENT
             return TargetScope.SELF
         ability = self._ability_for_action(action, choice)
         if ability is not None:
-            declared = getattr(ability, "target_scope", TargetScope.SINGLE_ENEMY)
+            declared = getattr(ability, "target_scope", TargetScope.SINGLE_OPPONENT)
             raw_data = getattr(ability, "_raw_data", {})
-            if isinstance(raw_data, dict) and "target_scope" in raw_data:
+            if isinstance(raw_data, dict) and (
+                "targeting" in raw_data or "target_scope" in raw_data
+            ):
                 return declared
-            if declared in {TargetScope.NONE, TargetScope.ALL_ENEMIES}:
+            if declared in {TargetScope.NONE, TargetScope.ALL_OPPONENTS}:
                 return declared
             if getattr(ability, "passive", False):
                 return TargetScope.NONE
@@ -212,7 +214,7 @@ class TurnExecutionMixin:
             ):
                 return TargetScope.SELF
             return declared
-        return TargetScope.SINGLE_ENEMY
+        return TargetScope.SINGLE_OPPONENT
 
     def target_scope_for_action(
         self,
@@ -254,13 +256,13 @@ class TurnExecutionMixin:
         scope: TargetScope,
     ):
         supplied = intent.target_ids
-        if scope in {TargetScope.NONE, TargetScope.SELF, TargetScope.ALL_ENEMIES}:
+        if scope in {TargetScope.NONE, TargetScope.SELF, TargetScope.ALL_OPPONENTS}:
             if supplied:
                 return self._reject_intent(
                     ActionValidationCode.WRONG_TARGET_SCOPE,
                     f"{scope.value} actions do not accept explicit target IDs.\n",
                 )
-            if scope == TargetScope.ALL_ENEMIES:
+            if scope == TargetScope.ALL_OPPONENTS:
                 player_side = self.current_actor_id == PLAYER_ACTOR_ID or (
                     self.current_actor_id is None and self.is_player_turn()
                 )

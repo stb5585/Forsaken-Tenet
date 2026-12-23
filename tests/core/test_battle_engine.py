@@ -35,7 +35,7 @@ def test_pre_start_action_scope_uses_player_ability_owner():
     engine = BattleEngine(player, Goblin(), DummyCombatTile())
 
     assert engine.attacker is None
-    assert engine.target_scope_for_action("Cast Spell", "Firebolt") is TargetScope.SINGLE_ENEMY
+    assert engine.target_scope_for_action("Cast Spell", "Firebolt") is TargetScope.SINGLE_OPPONENT
 
 
 def test_start_battle_preserves_active_dungeon_anti_magic():
@@ -694,3 +694,22 @@ def test_resist_shadow_casts_in_combat_and_spends_mp_once():
     effect = player.magic_effects["Resist Shadow"]
     assert effect.active and effect.duration == 5
     assert effect.extra == 0.5
+
+
+def test_explicit_canonical_scope_takes_precedence_over_legacy_subtype():
+    from src.core.data.ability_loader import AbilityFactory
+
+    engine, player = _make_engine_with_player_attacking()
+    player.spellbook["Skills"]["Explicit"] = AbilityFactory.create_from_dict(
+        {
+            "name": "Explicit",
+            "type": "Skill",
+            "subtype": "Support",
+            "targeting": {
+                "scope": "single_opponent",
+                "loss_policy": "locked",
+                "hostile": True,
+            },
+        }
+    )
+    assert engine.target_scope_for_action("Use Skill", "Explicit") is TargetScope.SINGLE_OPPONENT

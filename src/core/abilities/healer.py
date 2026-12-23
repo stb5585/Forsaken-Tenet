@@ -136,7 +136,7 @@ class Cacophany(Skill):
         super().__init__("Cacophany", "Perform an unpredictable Charisma-driven vocal warm-up.")
         self.cost = 10
         self.subtyp = "Support"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
 
     def use(self, user, target=None, **kwargs):
         result = super().use(user, target, **kwargs)
@@ -181,7 +181,7 @@ class Cacophany(Skill):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         for index, (target_id, target) in enumerate(targets):
@@ -335,7 +335,7 @@ class IncitePanic(Spell):
         )
         self.cost = 10
         self.subtyp = "Status"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
 
     def cast(self, user, target=None, **kwargs):
         result = super().cast(user, target, **kwargs)

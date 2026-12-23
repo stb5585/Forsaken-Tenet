@@ -311,13 +311,13 @@ class AbilityFactory:
     def _target_scope(ability_data: dict, raw_scope: str | None) -> TargetScope:
         """Load explicit targeting metadata or apply the migration default."""
         if raw_scope is not None:
-            migrated_scopes = {
-                "single_opponent": TargetScope.SINGLE_ENEMY,
-                "all_opponents": TargetScope.ALL_ENEMIES,
+            legacy_scopes = {
+                "single_enemy": TargetScope.SINGLE_OPPONENT,
+                "all_enemies": TargetScope.ALL_OPPONENTS,
             }
             normalized_scope = str(raw_scope).lower()
-            if normalized_scope in migrated_scopes:
-                return migrated_scopes[normalized_scope]
+            if normalized_scope in legacy_scopes:
+                return legacy_scopes[normalized_scope]
             return TargetScope(normalized_scope)
         if ability_data.get("passive", False) or not ability_data.get("combat", True):
             return TargetScope.NONE
@@ -326,7 +326,7 @@ class AbilityFactory:
             return TargetScope.SELF
         if ability_data.get("self_target", False):
             return TargetScope.SELF
-        return TargetScope.SINGLE_ENEMY
+        return TargetScope.SINGLE_OPPONENT
 
     @staticmethod
     def _target_loss_policy(
@@ -372,7 +372,7 @@ class AbilityFactory:
             raw_data: dict = field(default_factory=dict)
             ability_id: str | None = None
             aliases: tuple[str, ...] = ()
-            target_scope: TargetScope = TargetScope.SINGLE_ENEMY
+            target_scope: TargetScope = TargetScope.SINGLE_OPPONENT
             target_loss_policy: TargetLossPolicy = TargetLossPolicy.RETARGET_FOCUS
 
         return SimpleAbility(

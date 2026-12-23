@@ -7,6 +7,7 @@ import pytest
 from src.core import abilities, enemies
 from src.core.classes import mage_mechanics, promotion_kits
 from src.core.progression import ABILITY_TREES, NodeKind
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -493,7 +494,7 @@ def test_arcane_riposte_guarantees_parry_counter_releases_weave(monkeypatch):
     _charge(defender, arcane=1, elemental=0)
     state = promotion_kits.combat_state(defender)
     state["weave_foundation"] = "Element"
-    monkeypatch.setattr(defender, "dodge_chance", lambda *_args, **_kwargs: 0.0)
+    monkeypatch.setattr(attacker, "resolve_contact", fixed_contact())
     monkeypatch.setattr("src.core.character.offense.random.random", lambda: 0.0)
 
     message, _hit, _crit = attacker.weapon_damage(defender, hit=True)

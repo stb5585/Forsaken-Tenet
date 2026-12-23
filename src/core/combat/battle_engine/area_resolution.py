@@ -107,7 +107,7 @@ class AreaActionResolutionMixin:
                 source="spell" if intent.engine_action == "Cast Spell" else "skill",
                 encounter_id=self.encounter.encounter_id,
                 actor_id=self.current_actor_id,
-                target_scope=TargetScope.ALL_ENEMIES.value,
+                target_scope=TargetScope.ALL_OPPONENTS.value,
                 expanded_target_ids=list(group.target_ids),
             )
         )
@@ -138,7 +138,7 @@ class AreaActionResolutionMixin:
                             encounter_id=self.encounter.encounter_id,
                             actor_id=self.current_actor_id,
                             target_id=portion.target_id,
-                            target_scope=TargetScope.ALL_ENEMIES.value,
+                            target_scope=TargetScope.ALL_OPPONENTS.value,
                             expanded_target_ids=list(group.target_ids),
                         )
                     )
@@ -194,7 +194,7 @@ class AreaActionResolutionMixin:
                     if not member.enemy.is_alive():
                         with self._target_resolution_context(
                             member,
-                            TargetScope.ALL_ENEMIES,
+                            TargetScope.ALL_OPPONENTS,
                             group.target_ids,
                         ):
                             group.message += self._record_player_natural_spell_kill(ability)
@@ -300,7 +300,7 @@ class AreaActionResolutionMixin:
                 self.defender = ally
                 try:
                     with self._target_resolution_context(
-                        None, TargetScope.ALL_ENEMIES, group.target_ids
+                        None, TargetScope.ALL_OPPONENTS, group.target_ids
                     ):
                         raw = ability.cast(self.attacker, target=ally, _skip_cost=index > 0)
                 finally:
@@ -323,12 +323,12 @@ class AreaActionResolutionMixin:
                         encounter_id=self.encounter.encounter_id,
                         actor_id=self.current_actor_id,
                         target_id=target_id,
-                        target_scope=TargetScope.ALL_ENEMIES.value,
+                        target_scope=TargetScope.ALL_OPPONENTS.value,
                         expanded_target_ids=list(group.target_ids),
                     )
                 )
             return ActionResult(message=group.message, combat_results=group)
-        with self._target_resolution_context(None, TargetScope.ALL_ENEMIES, group.target_ids):
+        with self._target_resolution_context(None, TargetScope.ALL_OPPONENTS, group.target_ids):
             result = self._execute_committed_action(intent.engine_action, intent.choice)
         raw_portion = getattr(self, "_last_combat_result", None)
         if isinstance(raw_portion, CombatResult):
@@ -358,7 +358,7 @@ class AreaActionResolutionMixin:
                 encounter_id=self.encounter.encounter_id,
                 actor_id=self.current_actor_id,
                 target_id="player",
-                target_scope=TargetScope.ALL_ENEMIES.value,
+                target_scope=TargetScope.ALL_OPPONENTS.value,
                 expanded_target_ids=list(group.target_ids),
             )
         )

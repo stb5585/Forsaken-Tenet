@@ -138,7 +138,7 @@ def test_enemy_area_spell_hits_helper_and_owner_but_pays_once(monkeypatch):
     )
     helper = engine.active_transient_companion()
     spell = abilities.Fireball()
-    spell.target_scope = TargetScope.ALL_ENEMIES
+    spell.target_scope = TargetScope.ALL_OPPONENTS
     enemy.spellbook["Spells"][spell.name] = spell
     enemy.mana.max = enemy.mana.current = 500
     enemy_turn(engine, enemy)
@@ -412,7 +412,7 @@ def test_area_cast_includes_both_helpers_and_defeat_removes_only_one():
         )
     helpers = engine.active_transient_companions()
     spell = abilities.Fireball()
-    spell.target_scope = TargetScope.ALL_ENEMIES
+    spell.target_scope = TargetScope.ALL_OPPONENTS
     enemy.spellbook["Spells"][spell.name] = spell
     enemy.mana.max = enemy.mana.current = 500
     enemy_turn(engine, enemy)
