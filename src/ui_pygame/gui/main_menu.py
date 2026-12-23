@@ -183,6 +183,7 @@ class MainMenuScreen:
         self.selected_option = None
         self._flush_events = flush_events
         self._require_key_release = require_key_release
+        return self
 
     def _sync_display(self):
         """Rebind the current display while retaining the original title artwork."""
@@ -228,7 +229,7 @@ class MainMenuScreen:
             self.selected_option = self.current_option
             return ScreenTransition.pop(self.current_option)
         elif event.command is UiCommand.CANCEL:
-            return ScreenTransition.quit()
+            return ScreenTransition.pop(None)
         return None
 
     def update(self, _elapsed_seconds: float):

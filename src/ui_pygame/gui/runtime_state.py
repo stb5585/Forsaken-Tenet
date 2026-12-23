@@ -6,7 +6,7 @@ navigation, phases, drafts, rendering, and the point at which an action commits.
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from typing import Any
 
 import pygame
@@ -176,6 +176,37 @@ class RuntimeState:
             flow.close()
 
 
+class LegacyCallState:
+    """Mark a synchronous service boundary; never execute it from a frame handler."""
+
+    present_frame = False
+
+    def __init__(self, view: Any, callback: Callable[[], Any]) -> None:
+        self.view = view
+        self.callback = callback
+
+    def enter(self) -> None:
+        pass
+
+    def handle_input(self, event: ScreenInput) -> ScreenTransition | None:
+        return None
+
+    def update(self, elapsed_seconds: float) -> ScreenTransition | None:
+        return None
+
+    def render(self, surface: pygame.Surface) -> None:
+        pass
+
+    def resume(self, result: Any = None) -> None:
+        pass
+
+    def exit(self) -> None:
+        pass
+
+    def execute(self) -> Any:
+        return self.callback()
+
+
 def run_state(state: RuntimeState, *, frames_per_second: int = 60) -> Any:
     """Run a dedicated state at a synchronous application boundary."""
     presenter = state.presenter
@@ -186,7 +217,13 @@ def run_state(state: RuntimeState, *, frames_per_second: int = 60) -> Any:
     )
     try:
         app.push(state)
-        app.run()
+        while app.running:
+            app.run_until(lambda screen: isinstance(screen, LegacyCallState))
+            pending = app.current
+            if app.running and isinstance(pending, LegacyCallState):
+                app.resume_external(pending.execute())
+            else:
+                break
     finally:
         app.quit()
     if app.quit_requested and not getattr(state, "quit_closes_application", True):

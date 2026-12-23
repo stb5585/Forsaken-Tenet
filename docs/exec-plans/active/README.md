@@ -32,5 +32,7 @@
 
 - [Status-effect lifecycle decomposition](2026-12-23-status-effect-lifecycle-decomposition.md) — ordered tick phases and dependency-inverted class integration.
 
+- [Application ScreenRuntime orchestration](2026-12-23-application-screen-runtime.md) — application-owned flow and explicit legacy service boundaries.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

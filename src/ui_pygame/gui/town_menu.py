@@ -190,6 +190,9 @@ class TownMenuScreen(TownScreenBase):
             ):
                 game = getattr(self.presenter, "game", None)
                 if game is not None:
+                    native = getattr(game, "_debug_level_up_flow", None)
+                    if callable(native):
+                        return state.start_action(native(), lambda _result: None)
                     game.debug_level_up()
                 return True
             return False

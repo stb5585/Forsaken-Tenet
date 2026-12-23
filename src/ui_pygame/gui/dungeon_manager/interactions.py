@@ -14,7 +14,7 @@ from src.core import (
 from src.core.player import DIRECTIONS
 from src.paths import PYGAME_ASSETS_DIR
 
-from ..runtime_state import action_result, run_flow
+from ..runtime_state import LegacyCallState, action_result, run_flow
 from ..story_scene import StoryBeat, StorySceneScreen
 from .core import get_npc_art_manager, get_special_events
 from .helpers import relic_discovery_text
@@ -66,10 +66,10 @@ class DungeonInteractionMixin:
                 yield from action_result(self._interact_relic_flow(ahead_tile))
                 return
             elif "Boulder" in tile_type:
-                self._interact_boulder(ahead_tile)
+                yield from self._interact_boulder_flow(ahead_tile)
                 return
             elif "UnobtainiumRoom" in tile_type:
-                self._interact_unobtainium_room(ahead_tile)
+                yield from self._interact_unobtainium_room_flow(ahead_tile)
                 return
             elif "GoldenChaliceRoom" in tile_type:
                 yield from action_result(self._interact_golden_chalice_room_flow(ahead_tile))
@@ -94,26 +94,30 @@ class DungeonInteractionMixin:
             shop_tile = current_tile if "SecretShop" in tile_type else adjacent_secret_shop
             if not hasattr(shop_tile, "read") or not shop_tile.read:
                 (
-                    (
-                        yield from action_result(
-                            self._show_dungeon_dialogue_flow(
-                                'You\'ve discovered a secret shop!\n\nA mysterious merchant appears from the shadows...\n\n"Welcome, traveler. I have rare goods for sale."',
-                                image_path=str(
-                                    PYGAME_ASSETS_DIR
-                                    / "dungeon_tiles"
-                                    / "special_tiles"
-                                    / "secret_shop.png"
-                                ),
-                            )
+                    yield from action_result(
+                        self._show_dungeon_dialogue_flow(
+                            'You\'ve discovered a secret shop!\n\nA mysterious merchant appears from the shadows...\n\n"Welcome, traveler. I have rare goods for sale."',
+                            image_path=str(
+                                PYGAME_ASSETS_DIR
+                                / "dungeon_tiles"
+                                / "special_tiles"
+                                / "secret_shop.png"
+                            ),
                         )
                     )
                 )
                 shop_tile.read = True
             self.add_message("Entering secret shop...")
-            self.shop_manager.visit_secret_shop()
+            native_shop = getattr(self.shop_manager, "visit_secret_shop_flow", None)
+            if callable(native_shop):
+                yield from native_shop()
+            else:
+                yield LegacyCallState(self, self.shop_manager.visit_secret_shop)
         elif "UltimateArmorShop" in tile_type:
             self.add_message("Approaching the forge...")
-            self.ultimate_armor_shop.visit_shop(self.player_char, current_tile)
+            yield LegacyCallState(
+                self, lambda: self.ultimate_armor_shop.visit_shop(self.player_char, current_tile)
+            )
         elif "WarpPoint" in tile_type:
             yield from action_result(self._handle_warp_point_flow(current_tile))
         elif "UndergroundSpring" in tile_type:
@@ -121,7 +125,7 @@ class DungeonInteractionMixin:
         elif "AntiMagicSwitch" in tile_type:
             yield from action_result(self._interact_anti_magic_switch_flow(current_tile))
         elif "UnobtainiumRoom" in tile_type:
-            self._interact_unobtainium_room(current_tile)
+            yield from self._interact_unobtainium_room_flow(current_tile)
         elif "DeadBody" in tile_type:
             yield from action_result(self._interact_dead_body_flow(current_tile))
         elif "FinalRoom" in tile_type:
@@ -404,7 +408,10 @@ class DungeonInteractionMixin:
             answer = None
             if z == 1:
                 choose_answer = getattr(self.game, "choose_triangulus_identity", None)
-                if callable(choose_answer):
+                native_choice = getattr(self.game, "_triangulus_identity_flow", None)
+                if callable(native_choice):
+                    answer = yield from native_choice()
+                elif callable(choose_answer):
                     answer = choose_answer()
                     choice = None
                 else:
@@ -424,10 +431,13 @@ class DungeonInteractionMixin:
                     return
             discovery_message = relic_discovery_text(relic)
             show_discovery = getattr(self.game, "show_relic_discovery", None)
-            if callable(show_discovery):
+            native_discovery = getattr(self.game, "_relic_discovery_flow", None)
+            if callable(native_discovery):
+                yield from native_discovery(discovery_message)
+            elif callable(show_discovery):
                 show_discovery(discovery_message)
             elif self.game is not None:
-                self.game.special_event("Relic Room", message=discovery_message)
+                yield from self._game_special_event_flow("Relic Room", message=discovery_message)
             else:
                 self.add_message(discovery_message)
             result = quest_progress.collect_relic(self.player_char, z, triangulus_answer=answer)
@@ -466,7 +476,17 @@ class DungeonInteractionMixin:
             self.add_message("You remain in the dungeon.")
             warp_tile.warped = False
 
+    def _game_special_event_flow(self, name, **kwargs):
+        native = getattr(self.game, "_special_event_flow", None)
+        if callable(native):
+            yield from native(name, **kwargs)
+        else:
+            self.game.special_event(name, **kwargs)
+
     def _interact_boulder(self, boulder_tile):
+        return run_flow(self, self._interact_boulder_flow(boulder_tile))
+
+    def _interact_boulder_flow(self, boulder_tile):
         """Handle boulder interaction - can find Excaliper sword."""
         communion = map_tiles.nature_communion_text(self.player_char, "Earth")
         if communion:
@@ -488,7 +508,7 @@ class DungeonInteractionMixin:
         spring_tile = self.player_char.world_dict.get((4, 9, 3))
         if spring_tile and hasattr(spring_tile, "drink") and spring_tile.drink:
             if not getattr(boulder_tile, "read", False):
-                self.game.special_event("Boulder")
+                yield from self._game_special_event_flow("Boulder")
                 self.add_message("You find a magnificent sword embedded in the boulder!")
                 self.add_message("You obtained: Excaliper!")
                 self.player_char.modify_inventory(items.Excaliper(), rare=True)
@@ -497,7 +517,7 @@ class DungeonInteractionMixin:
             self.add_message("An oddly placed boulder. Nothing seems special about it.")
 
         if map_ready and getattr(boulder_tile, "read", False):
-            self.game.special_event("Chalice Map")
+            yield from self._game_special_event_flow("Chalice Map")
             self.add_message("You find a weathered map tucked inside a crevice.")
             self.player_char.modify_inventory(items.ChaliceMap(), rare=True, quest=True)
             progress["Map"] = True
@@ -670,12 +690,15 @@ class DungeonInteractionMixin:
             self.add_message(message)
 
     def _interact_unobtainium_room(self, unobtainium_tile):
+        return run_flow(self, self._interact_unobtainium_room_flow(unobtainium_tile))
+
+    def _interact_unobtainium_room_flow(self, unobtainium_tile):
         """Handle Unobtainium room interaction."""
         if hasattr(unobtainium_tile, "visited") and unobtainium_tile.visited:
             self.add_message("The ground here is already cleared.")
             return
 
-        self.game.special_event("Unobtainium")
+        yield from self._game_special_event_flow("Unobtainium")
         self.add_message("You spot Unobtainium on the ground and pick it up!")
         self.player_char.modify_inventory(items.Unobtainium(), rare=True, quest=True)
         unobtainium_tile.visited = True
@@ -704,7 +727,7 @@ class DungeonInteractionMixin:
             return
         if not departed and "A Bad Dream" in self.player_char.quest_dict.get("Main", {}):
             if not hasattr(body_tile, "read") or not body_tile.read:
-                self.game.special_event("Dead Body")
+                yield from self._game_special_event_flow("Dead Body")
                 self.add_message("You found a Lucky Locket on the body!")
                 self.player_char.modify_inventory(items.LuckyLocket(), rare=True, quest=True)
                 self.player_char.quest_dict["Main"]["A Bad Dream"]["Completed"] = True
@@ -716,7 +739,7 @@ class DungeonInteractionMixin:
                 if not self.player_char.quest_dict["Main"]["A Bad Dream"].get(
                     "Waitress Defeated", False
                 ):
-                    self.game.special_event("Waitress")
+                    yield from self._game_special_event_flow("Waitress")
                     self._play_sfx("waitress_wail")
                     yield from action_result(
                         self._show_special_event_dialogue_flow(

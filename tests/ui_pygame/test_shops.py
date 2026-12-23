@@ -9,6 +9,8 @@ from src.core import items
 from src.core.classes import dragoon
 from src.ui_pygame.gui import shops
 
+from .runtime_helpers import CompletedScreen, drive_runtime_flow
+
 
 class DummyFont:
     def render(self, text, _antialias, _color):
@@ -117,6 +119,9 @@ class FakePopup:
             return FakePopup.responses.pop(0)
         return None
 
+    def configure(self, *args, **kwargs):
+        return CompletedScreen(self.show(*args, **kwargs))
+
 
 class FakeQuantityPopup:
     responses = []
@@ -187,6 +192,9 @@ class FakeShopScreen:
     def navigate_options(self):
         return self._navigate_options.pop(0) if self._navigate_options else None
 
+    def configure_options(self):
+        return CompletedScreen(self.navigate_options())
+
     def update_item_list(self, itemdict, action):
         self.update_calls.append((itemdict, action))
 
@@ -247,6 +255,7 @@ class DummyItem:
 
 
 def _manager(monkeypatch, *, level=12, in_town=True, gold=500):
+    monkeypatch.setattr(shops, "run_flow", drive_runtime_flow)
     FakePopup.responses = []
     FakePopup.messages = []
     FakePopup.calls = []
@@ -916,8 +925,8 @@ def test_format_item_info_and_item_availability_helpers(monkeypatch):
         "Weapon": current,
         "Ring": DummyItem(name="None", typ="Accessory", subtyp="Ring"),
     }
-    manager.player_char.equip_diff = (
-        lambda _item, _slot, buy=False: "Attack  +5\nDefense  -2\nSpeed  0"
+    manager.player_char.equip_diff = lambda _item, _slot, buy=False: (
+        "Attack  +5\nDefense  -2\nSpeed  0"
     )
 
     info = manager._format_item_info(

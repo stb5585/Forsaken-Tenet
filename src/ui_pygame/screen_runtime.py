@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from time import perf_counter
@@ -547,6 +548,10 @@ class ScreenRuntime:
 
     def run(self) -> None:
         """Run frames until a screen requests quit or the stack empties."""
+        self.run_until(lambda _screen: False)
+
+    def run_until(self, boundary: Callable[[Screen | None], bool]) -> None:
+        """Return outside the frame loop when a caller-owned compatibility boundary is active."""
         try:
             try:
                 pygame.joystick.init()
@@ -556,7 +561,19 @@ class ScreenRuntime:
                 connected = 0
             for index in range(connected):
                 self._open_controller(index)
-            while self.run_frame():
+            while self.running and not boundary(self.current) and self.run_frame():
                 pass
         finally:
             self._close_controllers()
+
+    def resume_external(self, result: Any = None) -> None:
+        """Resume after an older synchronous caller owned the event queue.
+
+        Its input releases were not observed by this runtime. Child entry
+        guards and controller reopening re-arm actual device state.
+        """
+        self._held_controls.clear()
+        self._blocked_controls.clear()
+        self._touches.clear()
+        self._primary_touch = None
+        self.pop(result)

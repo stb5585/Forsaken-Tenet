@@ -332,8 +332,11 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Exercise combat action cancellation, target/focus selection, X/Y/shoulder inputs,
   transformation/death holds, Slot Machine, tame naming, rewards and level-up.
   Close/resize during holds and verify no duplicated action, roll, or reward.
-- Follow authored story/ending, shop, settings, and tile callback boundaries in a
-  real session; these still use synchronous application adapters.
+- From the title, cancel creation, load a game, resize in Settings, enter and
+  leave a shop, and return from dungeon to town and title. Confirm selection
+  guards, audio and display state after each transition. Exercise the remaining
+  synchronous town services, shop transactions and core tile callback handoffs
+  with keyboard, pointer, controller and window close.
 
 ## Continued Manual Findings
 

@@ -65,7 +65,6 @@ def drive_child(child, **kwargs):
         CombatPauseState,
         SlotRevealState,
     )
-    from src.ui_pygame.gui.dungeon_runtime import DungeonLoadingState
     from src.ui_pygame.gui.game_menu import GameMenuState
 
     if isinstance(child, GameMenuState):
@@ -131,7 +130,10 @@ def drive_child(child, **kwargs):
 
     if isinstance(child, StoryConversationChoiceState):
         return drive_runtime_flow(child.view, child._choose())
-    from src.ui_pygame.gui.runtime_state import RuntimeState
+    from src.ui_pygame.gui.runtime_state import LegacyCallState, RuntimeState
+
+    if isinstance(child, LegacyCallState):
+        return child.execute()
 
     if isinstance(child, RuntimeState):
         from unittest.mock import patch

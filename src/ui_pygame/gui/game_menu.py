@@ -74,7 +74,12 @@ class GameMenuState(RuntimeState):
                 require_key_release=True,
             )
             if accepted:
-                return "saved" if self.game.save_game() else "save_failed"
+                native_save = getattr(self.game, "_save_game_flow", None)
+                if callable(native_save):
+                    success = yield from native_save(self._draw_background)
+                else:
+                    success = self.game.save_game()
+                return "saved" if success else "save_failed"
             return "resume"
         message = (
             "Return to the main menu?"

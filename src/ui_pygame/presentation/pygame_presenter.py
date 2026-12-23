@@ -1152,6 +1152,55 @@ class PygamePresenter(GamePresenter):
                     waiting = False
             self.clock.tick(30)
 
+    def draw_progress_popup_frame(self, header: str, message: str, progress: float) -> None:
+        """Render the existing progress popup without polling or presenting the display."""
+        # Popup dimensions and position
+        popup_width = max(420, self.width // 2 - 100)
+        popup_height = 180
+        popup_x = (self.width - popup_width) // 2
+        popup_y = (self.height - popup_height) // 2
+
+        # Progress bar geometry
+        bar_margin = 20
+        bar_rect = pygame.Rect(
+            popup_x + bar_margin,
+            popup_y + popup_height - 60,
+            popup_width - 2 * bar_margin,
+            24,
+        )
+
+        # Dim background
+        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 160))
+        self.screen.blit(overlay, (0, 0))
+
+        # Popup background
+        popup_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
+        pygame.draw.rect(self.screen, (20, 20, 20), popup_rect)
+        pygame.draw.rect(self.screen, WHITE, popup_rect, 2)
+
+        # Header
+        header_text = self.normal_font.render(header, True, GOLD)
+        header_rect = header_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 12)
+        self.screen.blit(header_text, header_rect)
+
+        # Message
+        msg_text = self.small_font.render(message, True, WHITE)
+        msg_rect = msg_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 60)
+        self.screen.blit(msg_text, msg_rect)
+
+        # Progress bar background and border
+        pygame.draw.rect(self.screen, DARK_GRAY, bar_rect)
+        pygame.draw.rect(self.screen, WHITE, bar_rect, 2)
+
+        # Filled portion
+        filled_width = int((bar_rect.width - 4) * progress)
+        if filled_width > 0:
+            filled_rect = pygame.Rect(
+                bar_rect.left + 2, bar_rect.top + 2, filled_width, bar_rect.height - 4
+            )
+            pygame.draw.rect(self.screen, GRAY, filled_rect)
+
     def show_progress_popup(
         self,
         header: str = "Load Game",
@@ -1169,21 +1218,6 @@ class PygamePresenter(GamePresenter):
             total_time: Total time in seconds to animate the bar
             work: Optional callback to run while the popup is visible
         """
-        # Popup dimensions and position
-        popup_width = max(420, self.width // 2 - 100)
-        popup_height = 180
-        popup_x = (self.width - popup_width) // 2
-        popup_y = (self.height - popup_height) // 2
-
-        # Progress bar geometry
-        bar_margin = 20
-        bar_rect = pygame.Rect(
-            popup_x + bar_margin,
-            popup_y + popup_height - 60,
-            popup_width - 2 * bar_margin,
-            24,
-        )
-
         # Animate progress
         duration_ms = max(0, int(total_time * 1000))
         start_ms = pygame.time.get_ticks() if duration_ms > 0 else 0
@@ -1211,37 +1245,7 @@ class PygamePresenter(GamePresenter):
 
                     sys.exit()
 
-            # Dim background
-            overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-            overlay.fill((0, 0, 0, 160))
-            self.screen.blit(overlay, (0, 0))
-
-            # Popup background
-            popup_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
-            pygame.draw.rect(self.screen, (20, 20, 20), popup_rect)
-            pygame.draw.rect(self.screen, WHITE, popup_rect, 2)
-
-            # Header
-            header_text = self.normal_font.render(header, True, GOLD)
-            header_rect = header_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 12)
-            self.screen.blit(header_text, header_rect)
-
-            # Message
-            msg_text = self.small_font.render(message, True, WHITE)
-            msg_rect = msg_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 60)
-            self.screen.blit(msg_text, msg_rect)
-
-            # Progress bar background and border
-            pygame.draw.rect(self.screen, DARK_GRAY, bar_rect)
-            pygame.draw.rect(self.screen, WHITE, bar_rect, 2)
-
-            # Filled portion
-            filled_width = int((bar_rect.width - 4) * progress)
-            if filled_width > 0:
-                filled_rect = pygame.Rect(
-                    bar_rect.left + 2, bar_rect.top + 2, filled_width, bar_rect.height - 4
-                )
-                pygame.draw.rect(self.screen, GRAY, filled_rect)
+            self.draw_progress_popup_frame(header, message, progress)
 
             pygame.display.flip()
             if not work_done:

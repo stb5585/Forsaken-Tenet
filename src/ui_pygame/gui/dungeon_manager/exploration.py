@@ -15,7 +15,7 @@ from ..dungeon_hud import DungeonHUD
 from ..dungeon_renderer import DungeonRenderer
 from ..dungeon_runtime import DungeonExplorationState, DungeonMapState
 from ..game_menu import GameMenuState
-from ..runtime_state import action_result, run_flow, run_state
+from ..runtime_state import LegacyCallState, action_result, run_flow, run_state
 
 
 class DungeonExplorationMixin:
@@ -212,11 +212,23 @@ class DungeonExplorationMixin:
         )
         if location_message:
             self.add_message(location_message.rstrip())
-        try:
-            map_tiles.update_chalice_location(self.game)
-            map_tiles.handle_chalice_adventurer(self.game)
-        except Exception:
-            pass
+
+        def update_chalice():
+            try:
+                map_tiles.update_chalice_location(self.game)
+                map_tiles.handle_chalice_adventurer(self.game)
+            except Exception:
+                pass
+
+        position = (
+            self.player_char.location_x,
+            self.player_char.location_y,
+            self.player_char.location_z,
+        )
+        if position in (map_tiles.CHALICE_LOCATION_POS, map_tiles.CHALICE_ADVENTURER_POS):
+            yield LegacyCallState(self, update_chalice)
+        else:
+            update_chalice()
         tile_type = type(current_tile).__name__
         if "StairsUp" in tile_type:
             yield from action_result(self.use_stairs_up_flow())
@@ -243,35 +255,77 @@ class DungeonExplorationMixin:
                 self._show_boss_intro_dialogue_flow(current_tile, current_enemy)
             )
         if hasattr(current_tile, "special_text") and (not is_boss_encounter):
-            try:
-                special = current_tile.special_text(self.game)
-                special_text = str(special).strip() if special else ""
-                if special_text:
-                    from ..confirmation_popup import ConfirmationPopup
 
-                    popup = ConfirmationPopup(self.presenter, special_text, show_buttons=False)
-                    yield popup.configure(
-                        background_draw_func=self._draw_cached_popup_background,
-                        flush_events=True,
-                        require_key_release=True,
-                        min_display_ms=300,
-                    )
-            except Exception:
-                pass
-        hp_before = getattr(self.player_char.health, "current", None)
-        try:
-            if "UndergroundSpring" not in tile_type:
+            def tile_notice():
+                try:
+                    special = current_tile.special_text(self.game)
+                    return str(special).strip() if special else ""
+                except Exception:
+                    return ""
+
+            # These core tile callbacks may present synchronous story UI.
+            if tile_type in {
+                "Boulder",
+                "RelicRoom",
+                "UnobtainiumRoom",
+                "IncubusLair",
+                "GoldenChaliceRoom",
+                "DeadBody",
+                "FinalBlocker",
+                "SecretShop",
+                "UltimateArmorShop",
+                "JesterBossRoom",
+            } or isinstance(current_tile, map_tiles.BossRoom):
+                special_text = yield LegacyCallState(self, tile_notice)
+            else:
+                special_text = tile_notice()
+            if special_text:
                 from ..confirmation_popup import ConfirmationPopup
 
-                try:
-                    current_tile.modify_player(self.game, popup_class=ConfirmationPopup)
-                except TypeError:
-                    current_tile.modify_player(self.game)
-        except AttributeError:
-            pass
-        except Exception:
-            pass
+                popup = ConfirmationPopup(self.presenter, special_text, show_buttons=False)
+                yield popup.configure(
+                    background_draw_func=self._draw_cached_popup_background,
+                    flush_events=True,
+                    require_key_release=True,
+                    min_display_ms=300,
+                )
+
+        hp_before = getattr(self.player_char.health, "current", None)
+
+        def modify_tile():
+            try:
+                if "UndergroundSpring" not in tile_type:
+                    from ..confirmation_popup import ConfirmationPopup
+
+                    try:
+                        current_tile.modify_player(self.game, popup_class=ConfirmationPopup)
+                    except TypeError:
+                        current_tile.modify_player(self.game)
+            except Exception:
+                return False
+            return True
+
+        side_quests = self.player_char.quest_dict.get("Side", {})
+        rescue_or_ticket = tile_type == "CavePath0" and any(
+            name in side_quests and not side_quests[name].get("Completed")
+            for name in ("Bring Him Home", "Ticket to Ride")
+        )
+        rookie = tile_type == "CavePath1" and "Rookie Mistake" in side_quests
+        if (
+            rescue_or_ticket
+            or rookie
+            or tile_type
+            in {
+                "FunhouseTeleporter",
+                "DeadBody",
+                "SecretShop",
+                "UltimateArmorShop",
+            }
+        ):
+            modified = yield LegacyCallState(self, modify_tile)
         else:
+            modified = modify_tile()
+        if modified:
             hp_after = getattr(self.player_char.health, "current", None)
             self._sync_dungeon_music()
             if (
@@ -360,7 +414,7 @@ class DungeonExplorationMixin:
                 current_tile.enemy = None
                 current_tile.detectable_random_encounter = False
                 self.add_message("You emerge victorious!")
-                self._handle_defeated_jester_boss(current_tile)
+                yield from action_result(self._handle_defeated_jester_boss_flow(current_tile))
                 if "MerzhinBossRoom" in type(current_tile).__name__:
                     self.add_message("Merzhin falls and the Realm of Cambion collapses around you.")
                     self.player_char.exit_realm_of_cambion()
@@ -481,18 +535,20 @@ class DungeonExplorationMixin:
                     break
                 else:
                     (
-                        (
-                            yield from action_result(
-                                self._show_dungeon_dialogue_flow(
-                                    "This menu is not yet implemented in the dungeon."
-                                )
+                        yield from action_result(
+                            self._show_dungeon_dialogue_flow(
+                                "This menu is not yet implemented in the dungeon."
                             )
                         )
                     )
             self._cached_frame = None
             self._mark_view_dirty()
         elif command is UiCommand.DEBUG_LEVEL_UP and getattr(self.game, "debug_mode", False):
-            self.game.debug_level_up()
+            native = getattr(self.game, "_debug_level_up_flow", None)
+            if callable(native):
+                yield from native()
+            else:
+                self.game.debug_level_up()
         elif command is UiCommand.OPEN_MENU:
             yield from action_result(self._show_menu_flow())
         else:
