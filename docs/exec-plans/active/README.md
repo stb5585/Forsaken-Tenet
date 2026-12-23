@@ -28,5 +28,7 @@
 - [Combat exception boundaries](2026-12-22-combat-exception-boundaries.md) — remaining combat, progression and companion failure propagation.
 - [Contact compatibility retirement and targeting convergence](2026-12-23-contact-targeting-convergence.md) — canonical contact and targeting boundaries.
 
+- [Combat simulator decomposition](2026-12-23-combat-simulator-decomposition.md) — separate scenario, policy, metrics, runner and reporting ownership.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

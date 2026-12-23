@@ -474,3 +474,29 @@ def test_incoming_damage_counts_player_identity_and_damaging_ticks(monkeypatch):
     assert stats.total_damage_taken == 18
     assert stats.total_damage_dealt == 20
     assert stats.damage_by_combatant == {stats.roster[0]: 7}
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_simulation_metrics_unsubscribe_after_success_or_policy_failure(monkeypatch, fail):
+    from src.core.analytics import CombatSimulator
+    from src.core.events.event_bus import get_event_bus
+
+    monkeypatch.setattr(
+        "src.core.combat.battle_engine.BattleEngine", _make_fake_engine(player_turn=True)
+    )
+    sim = CombatSimulator()
+    player = _make_player()
+    enemy = _make_player(name="Goblin")
+
+    if fail:
+
+        def policy(_engine):
+            raise RuntimeError("policy failure")
+
+        with pytest.raises(RuntimeError, match="policy failure"):
+            sim.simulate_battle(player, enemy, max_turns=1, seed=33, char1_policy=policy)
+    else:
+        result = sim.simulate_battle(player, enemy, max_turns=1, seed=33)
+        assert result.turns == 1
+
+    assert get_event_bus().get_subscriber_counts() == {}

@@ -46,8 +46,8 @@ Audio, and Meta gates.
 - `src/ui_pygame/assets/sound_manager.py`
   - combat, damage, block, healing, spell, skill, item, status, death, and
     level-up audio routing.
-- `src/core/analytics/combat_simulator.py`
-  - combat-stat summaries and simulator reporting.
+- `src/core/analytics/simulation_metrics.py`
+  - battle-scoped combat event accounting for simulator statistics and reports.
 - `src/core/combat/battle_logger.py`
   - structured combat diagnostics and JSON export support.
 
