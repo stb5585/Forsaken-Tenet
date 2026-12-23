@@ -253,7 +253,9 @@ class ShopManager(TownScreenBase):
                 yield LegacyCallState(self, lambda: qm.check_and_offer("Jeweler"))
             elif choice == "Craft Draconite Pendant":
                 ok, message = dragoon.craft_draconite_pendant(self.player_char)
-                yield LegacyCallState(self, lambda message=message: self.presenter.show_message(message))
+                yield LegacyCallState(
+                    self, lambda message=message: self.presenter.show_message(message)
+                )
                 options = self._shop_options(
                     qm,
                     "Jeweler",

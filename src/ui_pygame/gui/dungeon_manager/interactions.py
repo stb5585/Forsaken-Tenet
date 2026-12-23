@@ -755,9 +755,9 @@ class DungeonInteractionMixin:
                         self.player_char, enemy, body_tile
                     )
                     if combat_won:
-                        self.player_char.quest_dict["Main"]["A Bad Dream"]["Waitress Defeated"] = (
-                            True
-                        )
+                        self.player_char.quest_dict["Main"]["A Bad Dream"][
+                            "Waitress Defeated"
+                        ] = True
                     return
         if "Something to Cry About" in self.player_char.quest_dict.get("Side", {}):
             if not self.player_char.quest_dict["Side"]["Something to Cry About"]["Completed"]:
