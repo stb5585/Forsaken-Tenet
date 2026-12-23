@@ -109,6 +109,23 @@ Report questions to answer before changing balance values:
 Numeric tuning remains out of scope until the reports above are generated,
 saved, and reviewed against actual playtest findings.
 
+### Evasion Modifier Correctness
+
+The Evasion Ring's `Dodge` equipment modifier and the learned Master Monk
+`Evasion` skill each contribute 0.10 dodge points to weapon and spell contact;
+equipping the ring and learning the skill contributes 0.20 before the existing
+defensive modifiers and clamps. These are dodge-input points, not a guarantee
+of ten or twenty percentage points of final contact-chance reduction.
+
+The former chained membership comparison prevented either bonus from applying.
+The authoritative contact-input builder and legacy dodge calculator now share
+the same independent modifier calculation. This restores the existing
+coefficient without changing the fitted curves, contact roll count, modifier
+ordering or legacy dodge cap. Regression coverage in
+`tests/core/test_contact_resolution.py` checks neither, ring alone, skill alone
+and both for weapon and spell contact, including actual contact resolution and
+the legacy probability calculator.
+
 ## Combat Mechanic Failure Boundaries
 
 The 2.2.3 reliability slice (December 15) removes 41 broad exception fallbacks from
