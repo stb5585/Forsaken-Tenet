@@ -44,6 +44,28 @@ has no valid actors.` is isolated: its seed and message are recorded, and the
 battle is excluded from paired outcomes. All other failures propagate. Full
 traces are discarded after each matchup to bound memory.
 
+## Simulator architecture
+
+The public entry point remains `src.core.analytics.CombatSimulator`, with
+`CombatStats`, `TimelineTurnDiagnostic` and `BalanceReport` re-exported
+from their historical modules. The façade owns seeded RNG scopes, batch
+accumulation and public methods. Internal responsibilities reside in:
+
+- `simulation_scenario.py`: validated singleton/roster inputs, fresh batch
+  objects and the minimal battle-engine tile adapter.
+- `simulation_runner.py`: real engine lifecycle, forced turns and policy dispatch.
+- `simulation_policy.py`: the default player heuristic (enemy AI stays in the engine).
+- `simulation_metrics.py`: event and action accounting, readiness and timeline
+  diagnostics; the analytics subscriber is removed on success or failure.
+- `simulation_outcome.py`: final state snapshot, settlement and stats assembly.
+- `simulation_models.py` and `balance_report.py`: result models and report aggregation.
+
+The established per-battle event-bus reset and RNG draw order remain unchanged;
+this is not concurrent simulation isolation. Metrics version 2, report fields,
+policy scores and gameplay coefficients are unchanged.
+
+## Report comparison
+
 The comparison accepts multiple files per side, matches tier/level/class/enemy/
 race/gear/meta/progression and battle seed, rejects duplicate matchup rows or
 seeds, and reports unmatched matchups and seed coverage. Pass one final capture
