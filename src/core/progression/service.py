@@ -571,11 +571,16 @@ def increase_attribute(player: Any, stat_name: str) -> PurchaseResult:
     )
 
 
-def _race_allows(player: Any, target_class: str) -> bool:
-    if class_tier(player) != 1:
+def race_allows_promotion(race: Any, current_tier: int, target_class: str) -> bool:
+    """Only first promotions have a racial gate; later ones inherit their lineage."""
+    if current_tier != 1:
         return True
-    allowed = getattr(getattr(player, "race", None), "cls_res", {}).get("First", ())
+    allowed = getattr(race, "cls_res", {}).get("First", ())
     return not allowed or target_class in allowed
+
+
+def _race_allows(player: Any, target_class: str) -> bool:
+    return race_allows_promotion(getattr(player, "race", None), class_tier(player), target_class)
 
 
 def _node_blockers(

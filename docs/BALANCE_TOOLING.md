@@ -26,16 +26,20 @@ Human, tiered gear, meta-loadouts/progression on. Without `--enemy-classes`, use
 the stock singleton roster. `Mimic` is instantiated with `z=2` and the requested
 player level, matching the stock suite. This is not a curated-pair runner.
 
-`--runtime-race-rules` opts into first-promotion-only race gating, matching current
-runtime restrictions and allowing Human Demonologist/Shadowcaster despite stale
-suite second-promotion lists. Record this choice; it changes benchmark coverage,
-not gameplay. Historical base/first/second levels 10/20/30 are regression profiles.
+The stock suite follows the registered class lineage, base creation eligibility,
+and runtime first-promotion gate. Later promotions inherit first-promotion
+eligibility rather than consulting stale second-tier lists. For current checkouts,
+`--runtime-race-rules` is accepted but redundant; for historical checkouts it
+retains the original opt-in adapter. Capture rows record effective race rules;
+coverage can change without any gameplay changes. Registered lineages also give
+Grandmaster of Arms and Thaumaturgist their previously omitted ancestor trees. Historical base/first/second levels 10/20/30 are regression profiles.
 Validate promoted outliers at reachable global promotion levels 30/60 before
 proposing tuning.
 
 The adapter seeds both core and legacy standard-library RNG per battle. Scoped
-patches capture passive damage events and substitute measurement callbacks while
-retaining the suite's player factory. Only the known `RuntimeError: Actor cycle
+patches substitute measurement callbacks while retaining the suite's player
+factory. Only historical checkouts require passive damage-event interception;
+current checkouts supply native simulator metrics. Only the known `RuntimeError: Actor cycle
 has no valid actors.` is isolated: its seed and message are recorded, and the
 battle is excluded from paired outcomes. All other failures propagate. Full
 traces are discarded after each matchup to bound memory.
@@ -50,10 +54,16 @@ wins/losses, exact two-sided McNemar p-values, and approximate paired 95% interv
 Intervals are normal approximations; prefer the exact p-value for sparse outcomes.
 Screening many matchups is exploratory and does not correct for multiple testing.
 
-Incoming damage counts emitted `DAMAGE_DEALT` and damaging `STATUS_TICK` events,
-excluding direct HP edits without events. Stock incoming-damage totals and
-consumable counts have known reporting gaps; consumable deltas are diagnostic
-only. The 200-opportunity cap, automatic reference builds, and player policy
+Incoming damage counts nonnegative emitted `DAMAGE_DEALT` and damaging
+`STATUS_TICK` events targeting the player character (not companions), excluding
+direct HP edits without events. This is event damage, not net HP loss.
+Native consumable metrics count player inventory depletion associated with
+executed item-use events (including stolen-spell scroll casts on their last
+charge), not attempted uses, partially spent scrolls, or enemy items. Captures record `simulation_metrics_version` (2 for corrected
+metrics; absent/1 for historical captures). Comparisons suppress consumable
+deltas unless both sides use version 2; historical counts are unreliable and
+are excluded from identical-result comparisons.
+Class-kit and action-economy text classifications remain heuristic. The 200-opportunity cap, automatic reference builds, and player policy
 limit extrapolation to manual play. Inspect errors, invalid intents, capped
 battles and coverage before interpreting win rates.
 

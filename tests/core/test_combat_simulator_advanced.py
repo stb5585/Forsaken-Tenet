@@ -445,3 +445,32 @@ def test_run_simulations_seeds_and_deepcopies_when_possible(monkeypatch):
         (False, False, random.Random(51).random()),
     ]
     assert report.total_battles == 2
+
+
+def test_incoming_damage_counts_player_identity_and_damaging_ticks(monkeypatch):
+    from src.core.analytics.combat_simulator import CombatSimulator
+    from src.core.events.event_bus import EventType, create_combat_event
+
+    player = _make_player()
+    enemy = _make_player(name=player.name)
+    events = [
+        create_combat_event(EventType.DAMAGE_DEALT, actor=enemy, target=player, damage=13),
+        create_combat_event(EventType.DAMAGE_DEALT, actor=player, target=enemy, damage=7),
+        create_combat_event(
+            EventType.STATUS_TICK, actor=enemy, target=player, kind="damage", amount=5
+        ),
+        create_combat_event(
+            EventType.STATUS_TICK, actor=player, target=player, kind="healing", amount=10
+        ),
+        create_combat_event(
+            EventType.STATUS_TICK, actor=player, target=enemy, kind="damage", amount=4
+        ),
+        create_combat_event(EventType.DAMAGE_DEALT, actor=enemy, target=player, damage=-3),
+    ]
+    monkeypatch.setattr(
+        "src.core.combat.battle_engine.BattleEngine", _make_fake_engine(start_events=events)
+    )
+    stats = CombatSimulator().simulate_battle(player, enemy, max_turns=0)
+    assert stats.total_damage_taken == 18
+    assert stats.total_damage_dealt == 20
+    assert stats.damage_by_combatant == {stats.roster[0]: 7}

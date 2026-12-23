@@ -143,6 +143,10 @@ def _classify_action_economy_text(value: object) -> dict[str, int]:
     return counts
 
 
+# Capture adapters use this to distinguish corrected metrics from historical checkouts.
+SIMULATION_METRICS_VERSION = 2
+
+
 @dataclass
 class CombatStats:
     """Statistics from a single combat encounter."""
@@ -157,6 +161,7 @@ class CombatStats:
     winner_hp_remaining: int
     winner_hp_max: int
     total_damage_dealt: int
+    # Incoming player-character event damage (direct and damaging status ticks).
     total_damage_taken: int
     abilities_used: dict[str, int] = field(default_factory=dict)
     status_effects_applied: dict[str, int] = field(default_factory=dict)
@@ -172,6 +177,7 @@ class CombatStats:
     player_hp_remaining: int = 0
     player_hp_max: int = 0
     resolutions: tuple[str | None, ...] = ()
+    # Player inventory items consumed by executed item/scroll actions.
     consumables_used: int = 0
     damage_by_combatant: dict[str, int] = field(default_factory=dict)
     reward_experience: int = 0
@@ -588,6 +594,8 @@ class CombatSimulator:
         class_kit_events: dict[str, int] = defaultdict(int)
         action_economy_events: dict[str, int] = defaultdict(int)
         consumables_used = 0
+        total_damage_taken = 0
+        pending_item_uses: dict[str, int] = {}
         action_sequence: list[str] = []
         timeline_trace: list[TimelineTurnDiagnostic] = []
         readiness_is_monotonic = True
@@ -601,22 +609,19 @@ class CombatSimulator:
         prior_non_progress_action = None
         invalid_intents = 0
         member_labels = {member.combatant_id: member.display_label for member in encounter.members}
+        target_labels = {id(member.enemy): member.display_label for member in encounter.members}
 
         def record_analytics_text(value: object) -> None:
             _merge_counts(class_kit_events, _classify_class_kit_text(value))
             _merge_counts(action_economy_events, _classify_action_economy_text(value))
 
         def record_action_selection(action: object, choice: object = None) -> None:
-            nonlocal consumables_used
-            action_name = getattr(action, "action", action)
-            if action_name == "Use Item":
-                consumables_used += 1
             record_analytics_text(action)
             if choice:
                 record_analytics_text(choice)
 
         def on_event(ev) -> None:
-            nonlocal crits, misses
+            nonlocal crits, misses, total_damage_taken
             try:
                 if ev.type == EventType.SPELL_CAST:
                     nm = ev.data.get("spell_name")
@@ -644,8 +649,24 @@ class CombatSimulator:
                     if actor and dmg > 0:
                         damage_by_actor[str(actor)] += dmg
                     target_id = ev.data.get("target_combatant_id") or ev.data.get("target_id")
-                    if target_id in member_labels and dmg > 0:
-                        damage_by_combatant[member_labels[target_id]] += dmg
+                    target = getattr(ev, "target", None)
+                    if target is char1:
+                        total_damage_taken += max(0, dmg)
+                    label = (
+                        target_labels.get(id(target))
+                        if target is not None
+                        else member_labels.get(target_id)
+                    )
+                    if label is not None and dmg > 0:
+                        damage_by_combatant[label] += dmg
+                elif ev.type == EventType.STATUS_TICK:
+                    if getattr(ev, "target", None) is char1 and ev.data.get("kind") == "damage":
+                        total_damage_taken += max(0, int(ev.data.get("amount", 0) or 0))
+                elif ev.type == EventType.ITEM_USE and getattr(ev, "actor", None) is char1:
+                    # ITEM_USE is emitted before use(), which can refuse to consume the item.
+                    name = ev.data.get("item_name")
+                    if name:
+                        pending_item_uses.setdefault(name, len(char1.inventory.get(name, ())))
             except (AttributeError, KeyError, TypeError, ValueError) as exc:
                 logger.warning("Ignoring malformed simulator analytics event: %s", exc)
 
@@ -657,6 +678,8 @@ class CombatSimulator:
             EventType.CRITICAL_HIT,
             EventType.MISS,
             EventType.DAMAGE_DEALT,
+            EventType.STATUS_TICK,
+            EventType.ITEM_USE,
         ]:
             event_bus.subscribe(et, on_event)
 
@@ -1030,7 +1053,14 @@ class CombatSimulator:
                 action_label = f"{action_name}:{action_choice}" if action_choice else action_name
                 action_label = f"{actor_id}=" f"{action_label}"
                 action_sequence.append(action_label)
+                pending_item_uses.clear()
                 action_result = engine.execute_intent(intent)
+                # Measure actual consumption, not selected intents or pre-use events.
+                consumables_used += sum(
+                    max(0, count - len(char1.inventory.get(name, ())))
+                    for name, count in pending_item_uses.items()
+                )
+                pending_item_uses.clear()
                 if not getattr(action_result, "committed", True):
                     invalid_intents += 1
                 action_committed = bool(getattr(action_result, "committed", True))
@@ -1118,7 +1148,7 @@ class CombatSimulator:
             winner_hp_remaining=winner_hp,
             winner_hp_max=winner_max,
             total_damage_dealt=sum(damage_by_actor.values()),
-            total_damage_taken=0,
+            total_damage_taken=total_damage_taken,
             abilities_used=dict(abilities_used),
             status_effects_applied=dict(status_applied),
             class_kit_events=dict(class_kit_events),

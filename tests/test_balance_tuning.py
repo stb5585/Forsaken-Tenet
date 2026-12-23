@@ -126,3 +126,29 @@ def test_clannfear_has_more_threatening_action_stack():
     assert "Charge" in names
     charge = [e for e in c.action_stack if e["ability"] == "Charge"][0]
     assert charge["priority"] == ActionPriority.HIGH
+
+
+def test_suite_racial_eligibility_matches_runtime_promotion_gate():
+    from types import SimpleNamespace
+
+    from src.core.classes.registry import classes_dict
+    from src.core.progression.service import _race_allows
+    from src.core.races import races_dict
+    from tools.run_balance_suite import _promotion_lineage, _race_allows_class
+
+    for race_type in races_dict.values():
+        race = race_type()
+        for base, base_data in classes_dict.items():
+            base_allowed = not race.cls_res["Base"] or base in race.cls_res["Base"]
+            assert _race_allows_class(race, base) == base_allowed
+            player = SimpleNamespace(race=race, cls=base_data["class"]())
+            for first, first_data in base_data["pro"].items():
+                first_allowed = base_allowed and _race_allows(player, first)
+                assert _race_allows_class(race, first) == first_allowed
+                promoted = SimpleNamespace(race=race, cls=first_data["class"]())
+                for second in first_data["pro"]:
+                    assert _promotion_lineage(second) == [base, first, second]
+                    assert _race_allows_class(race, second) == (
+                        first_allowed and _race_allows(promoted, second)
+                    )
+        assert not _race_allows_class(race, "Unknown Class")

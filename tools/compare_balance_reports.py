@@ -76,6 +76,9 @@ def compare_reports(before_paths, after_paths):
             else 1.0
         )
         bt, at = _mean_result(b, "turns", seeds), _mean_result(a, "turns", seeds)
+        before_metrics = before.get("simulation_metrics_version", 1)
+        after_metrics = after.get("simulation_metrics_version", 1)
+        comparable_consumables = before_metrics == after_metrics == 2
         delta = {
             "tier": key[0],
             "level": key[1],
@@ -93,8 +96,13 @@ def compare_reports(before_paths, after_paths):
             "delta_hp_pp": _mean_result(a, "hp_pct", seeds) - _mean_result(b, "hp_pct", seeds),
             "delta_recorded_damage": _mean_result(a, "damage_taken", seeds)
             - _mean_result(b, "damage_taken", seeds),
-            "delta_consumables": _mean_result(a, "consumables", seeds)
-            - _mean_result(b, "consumables", seeds),
+            "before_simulation_metrics_version": before_metrics,
+            "after_simulation_metrics_version": after_metrics,
+            "delta_consumables": (
+                _mean_result(a, "consumables", seeds) - _mean_result(b, "consumables", seeds)
+                if comparable_consumables
+                else None
+            ),
             "new_losses": losses,
             "new_wins": gains,
             "paired_delta_95ci_pp": [
@@ -102,7 +110,15 @@ def compare_reports(before_paths, after_paths):
                 100 * (mean_delta + 1.96 * se),
             ],
             "mcnemar_exact_p": exact_p,
-            "identical_results": sum(b[s] == a[s] for s in seeds),
+            "identical_results": sum(
+                (
+                    b[s] == a[s]
+                    if comparable_consumables
+                    else {k: v for k, v in b[s].items() if k != "consumables"}
+                    == {k: v for k, v in a[s].items() if k != "consumables"}
+                )
+                for s in seeds
+            ),
             "before_max_turns": sum(b[s]["max_turns"] for s in seeds),
             "after_max_turns": sum(a[s]["max_turns"] for s in seeds),
             "before_invalid": sum(b[s]["invalid_intents"] for s in seeds),
