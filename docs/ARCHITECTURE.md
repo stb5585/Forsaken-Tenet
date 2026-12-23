@@ -172,11 +172,13 @@ This boundary adds no transaction rollback or automatic retry after partial
 HP/MP/reaction mutations. Optional event subscribers keep their separate logged,
 bounded dispatch-failure diagnostics.
 
-The next combat architecture phase is intentionally deferred. Large mutation
-methods such as weapon damage and status-effect resolution should be replaced
-incrementally by typed, ordered modifier pipelines operating on explicit
-combat context and result models. That work needs compatibility tests and
-design approval; it is not part of stabilization.
+Status-effect resolution now delegates to ordered, focused tick phases from
+`Character.effects()`. A typed lifecycle-hook boundary keeps class integrations
+in the existing lifecycle owner without expanding the all-scope cyclic
+component baseline. The refactor retains existing effect-map mutation and
+early-exit semantics. More extensive typed modifier pipelines (including weapon
+damage and explicit combat context/result models) remain deferred pending
+compatibility tests and design approval.
 
 ## Saves
 

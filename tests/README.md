@@ -145,6 +145,12 @@ focused Ruff baseline configured in `pyproject.toml`, and runs `compileall` for
   src/core/identity.py \
   src/core/randomness.py \
   src/core/character/status_lifecycle.py \
+  src/core/character/status_tick_contract.py \
+  src/core/character/status_tick_damage.py \
+  src/core/character/status_tick_expiry.py \
+  src/core/character/status_tick_recovery.py \
+  src/core/character/status_tick_start.py \
+  src/core/character/status_turn.py \
   src/core/contracts \
   src/core/data/ability_schema.py \
   src/core/data/ability_traits.py \
