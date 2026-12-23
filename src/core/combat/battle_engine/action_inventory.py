@@ -103,7 +103,6 @@ class InventoryActionMixin:
         return message, True, summon
 
     @staticmethod
-    @staticmethod
     def _summon_mana_cost(summon: Character) -> int:
         explicit = getattr(summon, "summon_mana_cost", None)
         if explicit is not None:
@@ -119,7 +118,6 @@ class InventoryActionMixin:
             pro_level = 1
         return pro_level * 8
 
-    @staticmethod
     @staticmethod
     def _summon_gold_cost(summon: Character) -> int:
         try:

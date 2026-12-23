@@ -398,20 +398,6 @@ class CombatLifecycleMixin:
             pass
         pygame.time.Clock().tick(60)
 
-    def _play_enemy_visual_transition(
-        self,
-        player_char: Player,
-        enemy: Character,
-        visual_before: tuple[object, object],
-        visual_after: tuple[object, object],
-    ):
-        return run_flow(
-            self,
-            self._play_enemy_visual_transition_flow(
-                player_char, enemy, visual_before, visual_after
-            ),
-        )
-
     def _play_enemy_visual_transition_flow(
         self,
         player_char: Player,

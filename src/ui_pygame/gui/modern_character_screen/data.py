@@ -365,33 +365,6 @@ class CharacterDataMixin:
                 key_items.append(item_obj)
         return key_items if key_items else ["No key items"]
 
-    def _get_specials_list(self, player_char):
-        result = []
-
-        race = getattr(player_char, "race", None)
-        virtue = getattr(race, "virtue", None) if race else None
-        sin = getattr(race, "sin", None) if race else None
-        if virtue and getattr(virtue, "name", ""):
-            result.append("--- RACIAL TRAITS ---")
-            result.append(virtue)
-            if sin and getattr(sin, "name", ""):
-                result.append(sin)
-
-        spellbook = getattr(player_char, "spellbook", None)
-        if spellbook and isinstance(spellbook, dict):
-            from src.core.abilities.descriptions import presented_abilities
-
-            spells = presented_abilities(player_char, "Spells")
-            skills = presented_abilities(player_char, "Skills")
-            if spells:
-                result.append("--- SPELLS ---")
-                result.extend(spells)
-            if skills:
-                result.append("--- SKILLS ---")
-                result.extend(skills)
-
-        return result if result else ["No special abilities"]
-
     @staticmethod
     def _check_mod(player_char, mod: str, default: int = 0) -> int:
         try:

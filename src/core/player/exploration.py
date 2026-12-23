@@ -1,7 +1,5 @@
 """Player exploration, navigation, travel, and death behavior."""
 
-import numpy
-
 from src.core.randomness import gameplay_random as random
 from src.paths import MAP_FILES_DIR
 
@@ -35,109 +33,6 @@ def normalize_town_safe_zone(world_dict, map_tiles) -> int:
 
 
 class PlayerExplorationMixin:
-    def minimap(self):
-        """
-        Function that allows the player_char to view the current dungeon level in terminal
-        20 x 20 grid
-        """
-
-        def is_direction_visible_from_current(direction: str) -> bool:
-            current_tile = self.world_dict.get((self.location_x, self.location_y, self.location_z))
-            if not current_tile:
-                return True
-
-            blocked = getattr(current_tile, "blocked", None)
-            if blocked and blocked.lower() == direction:
-                if hasattr(current_tile, "open") and getattr(current_tile, "open", False):
-                    return True
-                return False
-
-            return True
-
-        visible_adjacent = set()
-        adjacent_dirs = {
-            "north": (0, -1),
-            "south": (0, 1),
-            "east": (1, 0),
-            "west": (-1, 0),
-        }
-        for direction, (dx, dy) in adjacent_dirs.items():
-            if not is_direction_visible_from_current(direction):
-                continue
-            pos = (self.location_x + dx, self.location_y + dy, self.location_z)
-            if pos in self.world_dict:
-                visible_adjacent.add((pos[0], pos[1]))
-
-        map_size = (20, 20)
-        map_array = numpy.zeros(map_size).astype(str)
-        for tile in self.world_dict:
-            if self.location_z == tile[2]:
-                tile_x, tile_y = tile[1], tile[0]
-                if (
-                    self.world_dict[tile].near
-                    or self.cls.name == "Seeker"
-                    or (tile[0], tile[1]) in visible_adjacent
-                ):
-                    if "Stairs" in str(self.world_dict[tile]) or "Ladder" in str(
-                        self.world_dict[tile]
-                    ):
-                        map_array[tile_x][tile_y] = "\u25e3"
-                    elif "Door" in str(self.world_dict[tile]):
-                        # Special handling for OreVaultDoor - only show as door if detected or open
-                        if "OreVaultDoor" in str(self.world_dict[tile]):
-                            if self.world_dict[tile].open:
-                                map_array[tile_x][tile_y] = "."
-                            elif (
-                                hasattr(self.world_dict[tile], "detected")
-                                and self.world_dict[tile].detected
-                            ):
-                                map_array[tile_x][tile_y] = "\u2593"
-                            else:
-                                # Show as wall if not detected
-                                map_array[tile_x][tile_y] = "#"
-                        else:
-                            map_array[tile_x][tile_y] = (
-                                "\u2593" if not self.world_dict[tile].open else "."
-                            )
-                    elif "Wall" in str(self.world_dict[tile]):
-                        if (
-                            "FakeWall" in str(self.world_dict[tile])
-                            and self.world_dict[tile].visited
-                        ):
-                            map_array[tile_x][tile_y] = ":"
-                        else:
-                            map_array[tile_x][tile_y] = "#"
-                    elif "Chest" in str(self.world_dict[tile]):
-                        map_array[tile_x][tile_y] = (
-                            "\u25a1" if self.world_dict[tile].open else "\u25a0"
-                        )
-                    elif "Relic" in str(self.world_dict[tile]):
-                        map_array[tile_x][tile_y] = (
-                            "\u25cb" if self.world_dict[tile].read else "\u25c9"
-                        )
-                    elif "BossRoom" in str(self.world_dict[tile]):
-                        map_array[tile_x][tile_y] = (
-                            "\u2620" if not self.world_dict[tile].defeated else "."
-                        )
-                    elif "SecretShop" in str(self.world_dict[tile]):
-                        map_array[tile_x][tile_y] = "\u2302"
-                    elif "WarpPoint" in str(self.world_dict[tile]):
-                        map_array[tile_x][tile_y] = "\u25c9"
-                    else:
-                        map_array[tile_x][tile_y] = "."
-        map_array[self.location_y][self.location_x] = DIRECTIONS[self.facing]["char"]
-        map_array[map_array == "0.0"] = " "
-        map_array = numpy.insert(map_array, 0, numpy.zeros(map_array.shape[1]), 0)
-        map_array[map_array == "0.0"] = "#"
-        map_array = numpy.vstack([map_array, numpy.zeros(map_array.shape[1])])
-        map_array[map_array == "0.0"] = "#"
-        map_array = numpy.insert(map_array, 0, numpy.zeros(map_array.shape[0]), 1)
-        map_array[map_array == "0.0"] = "#"
-        map_array = numpy.append(map_array, numpy.zeros(map_array.shape[0]).reshape(-1, 1), 1)
-        map_array[map_array == "0.0"] = "#"
-        map_str = map_str = "\n".join(" ".join(row) for row in map_array)
-        return map_str
-
     def load_tiles(self):
         """Parses a file that describes the world space into the _world object"""
         from .. import map_tiles

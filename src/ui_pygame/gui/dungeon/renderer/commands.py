@@ -578,23 +578,6 @@ class RendererCommandMixin:
         )
 
     @staticmethod
-    def _slice_outer_corridor_quad(quad: Quad, side: str, outer_ratio: float = 0.5) -> Quad:
-        outer_ratio = max(0.0, min(1.0, outer_ratio))
-        p0, p1, p2, p3 = quad.points
-
-        def lerp(a: tuple[float, float], b: tuple[float, float], t: float) -> tuple[float, float]:
-            return (a[0] + ((b[0] - a[0]) * t), a[1] + ((b[1] - a[1]) * t))
-
-        if side == "left":
-            inner_front = lerp(p1, p0, outer_ratio)
-            inner_back = lerp(p2, p3, outer_ratio)
-            return Quad((p0, inner_front, inner_back, p3))
-
-        inner_front = lerp(p0, p1, outer_ratio)
-        inner_back = lerp(p3, p2, outer_ratio)
-        return Quad((inner_front, p1, p2, inner_back))
-
-    @staticmethod
     def _slice_quad_horizontal_region(quad: Quad, start_ratio: float, end_ratio: float) -> Quad:
         end_ratio = max(start_ratio, end_ratio)
         p0, p1, p2, p3 = quad.points

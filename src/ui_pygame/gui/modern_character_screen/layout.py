@@ -414,35 +414,6 @@ class CharacterLayoutMixin:
             row_gap=resistance_row_gap,
         )
 
-    def _draw_companion_art_block(self, kind: str, companion: Any, rect: pygame.Rect) -> None:
-        pygame.draw.rect(self.screen, (14, 14, 19), rect)
-        pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, rect, 1)
-        art_size = max(54, min(84, rect.height - 20, rect.width // 4))
-        art_rect = pygame.Rect(
-            rect.left + 10, rect.top + (rect.height - art_size) // 2, art_size, art_size
-        )
-        sprite = self.companion_art_manager.get_scaled_sprite(companion, art_rect.size)
-        self.screen.blit(sprite, art_rect)
-
-        text_x = art_rect.right + 12
-        text_width = rect.right - text_x - 10
-        y = rect.top + 10
-        self._draw_text(kind, self.small_font, self.colors.GOLD, text_x, y, text_width)
-        y += self.small_font.get_height() + 4
-        for label, value in self.companion_summary_rows(kind, companion)[:3]:
-            self._draw_text(
-                label, self.small_font, self.colors.GRAY, text_x, y, max(70, text_width // 3)
-            )
-            self._draw_text(
-                value,
-                self.small_font,
-                self.colors.WHITE,
-                text_x + max(76, text_width // 3),
-                y,
-                max(40, text_width - max(76, text_width // 3)),
-            )
-            y += self.small_font.get_height() + 3
-
     def class_companion_entries(self, player_char) -> list[tuple[str, Any]]:
         """Return all companions worth showing on the Class tab."""
         entries: list[tuple[str, Any]] = []

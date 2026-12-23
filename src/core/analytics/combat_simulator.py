@@ -37,7 +37,7 @@ def _combat_level(ch: object) -> int:
         nested_level = getattr(lvl, "level")
     except AttributeError:
         nested_level = None
-    except (AttributeError, RuntimeError, TypeError):
+    except (RuntimeError, TypeError):
         return 1
     else:
         try:
