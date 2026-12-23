@@ -775,8 +775,12 @@ class InspectEffect(Effect):
 
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         messages = result.extra.setdefault("messages", [])
-        inspect_text = target.inspect()
-        messages.append(inspect_text + "\n")
+        inspect = getattr(target, "inspect", None)
+        if not callable(inspect):
+            # Some combatants do not expose the enemy inspection interface.
+            messages.append(f"{target.name} has no inspection details.\n")
+            return
+        messages.append(inspect() + "\n")
 
 
 class ResistImmunityEffect(Effect):

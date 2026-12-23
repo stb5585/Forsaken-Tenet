@@ -149,15 +149,12 @@ def rename_tamed_companion(
     entry = dict(roster[roster_index])
     entry["custom_name"] = nickname or None
     roster[roster_index] = entry
-    character.tamed_companion = _with_active_tamed_companion(
-        roster, int(state.get("active_index", roster_index) or 0)
-    )
-    try:
-        from ... import companions
+    from ... import companions
 
-        character.familiar = companions.tamed_companion_from_state(character.tamed_companion)
-    except Exception:
-        pass
+    companions.install_tamed_companion_state(
+        character,
+        _with_active_tamed_companion(roster, int(state.get("active_index", roster_index) or 0)),
+    )
 
 
 def _tamed_entry_from_state(state: Any) -> dict[str, Any]:
@@ -317,13 +314,11 @@ def activate_tamed_companion(character: Any, roster_index: int) -> str:
     roster = list(state.get("companions", []))
     if roster_index < 0 or roster_index >= len(roster):
         return "No tamed companion is waiting there.\n"
-    character.tamed_companion = _with_active_tamed_companion(roster, roster_index)
-    try:
-        from ... import companions
+    from ... import companions
 
-        character.familiar = companions.tamed_companion_from_state(character.tamed_companion)
-    except Exception:
-        pass
+    companions.install_tamed_companion_state(
+        character, _with_active_tamed_companion(roster, roster_index)
+    )
     return f"{character.tamed_companion['name']} takes the lead.\n"
 
 
@@ -338,13 +333,11 @@ def release_tamed_companion(character: Any, roster_index: int | None = None) -> 
         return "No tamed companion is waiting there.\n"
     released = roster.pop(roster_index)
     active_index = None if not roster else min(roster_index, len(roster) - 1)
-    character.tamed_companion = _with_active_tamed_companion(roster, active_index)
-    try:
-        from ... import companions
+    from ... import companions
 
-        character.familiar = companions.tamed_companion_from_state(character.tamed_companion)
-    except Exception:
-        pass
+    companions.install_tamed_companion_state(
+        character, _with_active_tamed_companion(roster, active_index)
+    )
     return f"{released.get('name', 'The companion')} returns to the wild.\n"
 
 
@@ -385,13 +378,10 @@ def tamed_companion_special_turn(
         return ""
     bond = max(0, min(100, int(getattr(companion, "bond", 0) or 0)))
     special_bond = 25
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        if has_talent(owner, "ranger.kindred-instinct"):
-            special_bond = 15
-    except (AttributeError, KeyError, TypeError):
-        pass
+    if has_talent(owner, "ranger.kindred-instinct"):
+        special_bond = 15
     if bond < special_bond or target is None:
         return ""
     special = str(getattr(companion, "special_ability", "") or "Keen Scent")
@@ -458,12 +448,9 @@ def _class_name(character: Any) -> str:
 
 
 def _has_talent(character: Any, talent_key: str) -> bool:
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        return has_talent(character, talent_key)
-    except (AttributeError, KeyError, TypeError):
-        return False
+    return has_talent(character, talent_key)
 
 
 def tamed_companion_damage_multiplier(owner: Any, target: Any | None) -> float:

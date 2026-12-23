@@ -113,37 +113,29 @@ class Attack(Spell):
                         if crit > 1:
                             damage_msg += " (Critical hit!)"
                         cast_message += damage_msg + ".\n"
-                    try:
-                        from ..classes import promotion_kits
+                    from ..classes import promotion_kits
 
-                        damage, block_message = promotion_kits.apply_spell_block(
-                            target,
-                            caster,
-                            damage,
-                            spell=self,
-                        )
-                        cast_message += block_message
-                        damage, shield_message, _fully_absorbed = (
-                            promotion_kits.absorb_novel_shield(
-                                target,
-                                damage,
-                                source="reflected" if reflect else "spell",
-                            )
-                        )
-                        cast_message += shield_message
-                    except Exception:
-                        pass
+                    damage, block_message = promotion_kits.apply_spell_block(
+                        target,
+                        caster,
+                        damage,
+                        spell=self,
+                    )
+                    cast_message += block_message
+                    damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
+                        target,
+                        damage,
+                        source="reflected" if reflect else "spell",
+                    )
+                    cast_message += shield_message
                     if crit > 1:
-                        try:
-                            from ..classes import healer
+                        from ..classes import healer
 
-                            damage, delayed_message = healer.delay_critical_damage(
-                                target,
-                                damage,
-                            )
-                            cast_message += delayed_message
-                        except Exception:
-                            pass
+                        damage, delayed_message = healer.delay_critical_damage(
+                            target,
+                            damage,
+                        )
+                        cast_message += delayed_message
                     target.health.current -= damage
                     caster._emit_damage_event(
                         target,
@@ -240,42 +232,30 @@ class HealSpell(Spell):
         heal: int,
     ) -> int:
         """Apply a rolled heal after target modifiers and return actual healing."""
-        try:
-            from ..classes import astromancer
+        from ..classes import astromancer
 
-            heal = int(heal * (1.0 + astromancer.threaded_bonus(caster, "output")))
-        except Exception:
-            pass
-        try:
-            from ..classes import promotion_kits
+        heal = int(heal * (1.0 + astromancer.threaded_bonus(caster, "output")))
+        from ..classes import promotion_kits
 
-            heal = int(heal * promotion_kits.benediction_healing_multiplier(caster))
-        except Exception:
-            pass
+        heal = int(heal * promotion_kits.benediction_healing_multiplier(caster))
         heal = int(heal * target.healing_received_multiplier())
         actual_heal = max(0, min(heal, target.health.max - target.health.current))
         target.health.current += actual_heal
         caster._emit_healing_event(actual_heal, source=self.name)
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            promotion_kits._message(
+        promotion_kits._message(
+            caster,
+            promotion_kits.record_healing_done(
                 caster,
-                promotion_kits.record_healing_done(
-                    caster,
-                    actual_heal,
-                    source=self.name,
-                    target=target,
-                ),
-            )
-        except Exception:
-            pass
-        try:
-            from ..classes import healer
+                actual_heal,
+                source=self.name,
+                target=target,
+            ),
+        )
+        from ..classes import healer
 
-            healer.apply_safeguarding(caster, target, self.name)
-        except Exception:
-            pass
+        healer.apply_safeguarding(caster, target, self.name)
         return actual_heal
 
     def cast(
@@ -370,17 +350,14 @@ def _simple_spell_damage(
         return msg, 0
     variance = random.uniform(DAMAGE_VARIANCE_LOW, DAMAGE_VARIANCE_HIGH)
     damage = max(0, int(damage * variance))
-    try:
-        from ..classes import promotion_kits
+    from ..classes import promotion_kits
 
-        damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
-            target,
-            damage,
-            source="spell",
-        )
-        msg += shield_message
-    except Exception:
-        pass
+    damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
+        target,
+        damage,
+        source="spell",
+    )
+    msg += shield_message
     target.health.current -= damage
     return (
         msg + f"{caster.name} damages {target.name} for {damage} hit points.\n",

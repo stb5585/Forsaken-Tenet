@@ -161,26 +161,20 @@ class CharacterDefenseMixin:
                         )
                     msg += ability_mechanics.retaliate_after_block(defender, self)
                     if damage <= 0:
-                        try:
-                            from ..classes import promotion_kits
+                        from ..classes import promotion_kits
 
-                            msg += promotion_kits.record_resolve_mastery(
-                                defender,
-                                "stronghold",
-                                "a full shield block",
-                            )
-                            msg += promotion_kits.shield_riposte_after_full_block(
-                                defender,
-                                self,
-                            )
-                        except Exception:
-                            pass
-                    try:
-                        from ..classes import paladin
+                        msg += promotion_kits.record_resolve_mastery(
+                            defender,
+                            "stronghold",
+                            "a full shield block",
+                        )
+                        msg += promotion_kits.shield_riposte_after_full_block(
+                            defender,
+                            self,
+                        )
+                    from ..classes import paladin
 
-                        msg += paladin.block_succeeded(defender)
-                    except Exception:
-                        pass
+                    msg += paladin.block_succeeded(defender)
             return damage, msg, False
 
         # Barrier Wall
@@ -357,12 +351,9 @@ class CharacterDefenseMixin:
         )
         variance = random.uniform(DAMAGE_VARIANCE_LOW, DAMAGE_VARIANCE_HIGH)
         damage = int(damage * variance)
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            damage = int(damage * paladin.incoming_damage_multiplier(defender, "Physical"))
-        except Exception:
-            pass
+        damage = int(damage * paladin.incoming_damage_multiplier(defender, "Physical"))
 
         # Bleed makes melee hits more punishing (before defensive stance reductions).
         if (
@@ -401,13 +392,10 @@ class CharacterDefenseMixin:
             damage = max(0, damage - reduced)
             msg += f"{defender.name}'s stone skin absorbs {reduced} damage.\n"
 
-        try:
-            from ..classes import wizard
+        from ..classes import wizard
 
-            damage, frozen_message = wizard.frozen_armor_reduction(defender, damage)
-            msg += frozen_message
-        except Exception:
-            pass
+        damage, frozen_message = wizard.frozen_armor_reduction(defender, damage)
+        msg += frozen_message
 
         # Astral Shift (25%)
         if defender.magic_effects["Astral Shift"].active and damage > 0:
@@ -429,34 +417,31 @@ class CharacterDefenseMixin:
                 damage = max(0, damage - reduced)
                 msg += f"{defender.name}'s evasive guard reduces damage by {reduced}.\n"
 
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            damage, devotion_message = promotion_kits.devotion_guard_reduction(defender, damage)
-            msg += devotion_message
-            damage, benediction_message = promotion_kits.benediction_damage_reduction(
-                defender,
-                damage,
-            )
-            msg += benediction_message
-            damage, landing_message = promotion_kits.grounded_landing_reduction(
-                defender,
-                damage,
-            )
-            msg += landing_message
-            damage, phalanx_message = promotion_kits.phalanx_reduction(
-                defender,
-                damage,
-            )
-            msg += phalanx_message
-            damage, stronghold_message = promotion_kits.stronghold_melee_reduction(
-                defender,
-                damage,
-                self,
-            )
-            msg += stronghold_message
-        except Exception:
-            pass
+        damage, devotion_message = promotion_kits.devotion_guard_reduction(defender, damage)
+        msg += devotion_message
+        damage, benediction_message = promotion_kits.benediction_damage_reduction(
+            defender,
+            damage,
+        )
+        msg += benediction_message
+        damage, landing_message = promotion_kits.grounded_landing_reduction(
+            defender,
+            damage,
+        )
+        msg += landing_message
+        damage, phalanx_message = promotion_kits.phalanx_reduction(
+            defender,
+            damage,
+        )
+        msg += phalanx_message
+        damage, stronghold_message = promotion_kits.stronghold_melee_reduction(
+            defender,
+            damage,
+            self,
+        )
+        msg += stronghold_message
         from ..classes import paladin
 
         damage, shelter_message = paladin.oath_shelter_damage_reduction(
@@ -473,44 +458,35 @@ class CharacterDefenseMixin:
             defender.restorative_barrier = barrier - absorbed
             damage -= absorbed
             msg += f"{defender.name}'s restorative barrier absorbs {absorbed} damage.\n"
-        try:
-            from ..classes import healer
+        from ..classes import healer
 
-            damage, healer_message = healer.reduce_incoming_damage(
-                defender,
-                damage,
-                melee=True,
-            )
-            msg += healer_message
-        except Exception:
-            pass
-        try:
-            from ..classes import pathfinder
+        damage, healer_message = healer.reduce_incoming_damage(
+            defender,
+            damage,
+            melee=True,
+        )
+        msg += healer_message
+        from ..classes import pathfinder
 
-            damage, barrier_message = pathfinder.absorb_superstitious_barrier(
-                defender,
-                damage,
-            )
-            msg += barrier_message
-            damage, ranger_message = pathfinder.ranger_damage_reduction(
-                defender,
-                self,
-                damage,
-                physical=True,
-            )
-            msg += ranger_message
-        except Exception:
-            pass
-        try:
-            from ..classes import promotion_kits
+        damage, barrier_message = pathfinder.absorb_superstitious_barrier(
+            defender,
+            damage,
+        )
+        msg += barrier_message
+        damage, ranger_message = pathfinder.ranger_damage_reduction(
+            defender,
+            self,
+            damage,
+            physical=True,
+        )
+        msg += ranger_message
+        from ..classes import promotion_kits
 
-            msg += promotion_kits.resolve_devotion_counter(
-                defender,
-                self,
-                damage,
-            )
-        except Exception:
-            pass
+        msg += promotion_kits.resolve_devotion_counter(
+            defender,
+            self,
+            damage,
+        )
         return damage, msg
 
     def _build_damage_message(
@@ -552,13 +528,10 @@ class CharacterDefenseMixin:
             is_critical=(crit > 1),
             **self._weapon_event_metadata(att),
         )
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            msg += promotion_kits.pop_messages(self)
-            msg += promotion_kits.pop_messages(defender)
-        except Exception:
-            pass
+        msg += promotion_kits.pop_messages(self)
+        msg += promotion_kits.pop_messages(defender)
 
         # Sleep wakeup
         if defender.status_effects["Sleep"].active and not random.randint(
@@ -704,12 +677,9 @@ class CharacterDefenseMixin:
                 )
 
         if typ == "Holy" and damage > 0:
-            try:
-                from ..classes import paladin
+            from ..classes import paladin
 
-                damage = int(damage * paladin.holy_damage_multiplier(attacker))
-            except Exception:
-                pass
+            damage = int(damage * paladin.holy_damage_multiplier(attacker))
 
         # Apply basic resistance only if typ is a valid resistance type
         resist = 0
@@ -732,18 +702,12 @@ class CharacterDefenseMixin:
         )
         if typ == "Shadow" and darkness_active:
             final_damage = int(final_damage * 1.25)
-        try:
-            from ..classes import paladin
+        from ..classes import paladin
 
-            final_damage = int(final_damage * paladin.incoming_damage_multiplier(self, typ))
-        except Exception:
-            pass
-        try:
-            from ..classes import bard
+        final_damage = int(final_damage * paladin.incoming_damage_multiplier(self, typ))
+        from ..classes import bard
 
-            final_damage = int(final_damage * (1 - bard.damage_reduction(self)))
-        except Exception:
-            pass
+        final_damage = int(final_damage * (1 - bard.damage_reduction(self)))
 
         # Magic defense reduction: allow primary stats (WIS/CHA) to matter for
         # survival even on physical builds, by reducing incoming elemental/magic damage.
@@ -751,13 +715,10 @@ class CharacterDefenseMixin:
             mdef = int(self.check_mod("magic def", enemy=attacker) or 0)
             if mdef > 0:
                 final_damage = int(final_damage * (1 - (mdef / (mdef + MAGIC_DEF_SCALING_FACTOR))))
-        try:
-            from ..classes import wizard
+        from ..classes import wizard
 
-            final_damage, frozen_message = wizard.frozen_armor_reduction(self, final_damage)
-            message += frozen_message
-        except Exception:
-            pass
+        final_damage, frozen_message = wizard.frozen_armor_reduction(self, final_damage)
+        message += frozen_message
         from ..classes import mage_mechanics
 
         final_damage = int(final_damage * mage_mechanics.incoming_damage_multiplier(self))
@@ -766,25 +727,20 @@ class CharacterDefenseMixin:
             reduction = damage - final_damage
             message += f"{self.name}'s resistance reduces damage by {reduction}.\n"
 
-        try:
-            from ..classes import promotion_kits
+        from ..classes import promotion_kits
 
-            final_damage, devotion_message = promotion_kits.devotion_guard_reduction(
-                self, final_damage
-            )
-            message += devotion_message
-            final_damage, benediction_message = promotion_kits.benediction_damage_reduction(
-                self,
-                final_damage,
-            )
-            message += benediction_message
-            final_damage, landing_message = promotion_kits.grounded_landing_reduction(
-                self,
-                final_damage,
-            )
-            message += landing_message
-        except Exception:
-            pass
+        final_damage, devotion_message = promotion_kits.devotion_guard_reduction(self, final_damage)
+        message += devotion_message
+        final_damage, benediction_message = promotion_kits.benediction_damage_reduction(
+            self,
+            final_damage,
+        )
+        message += benediction_message
+        final_damage, landing_message = promotion_kits.grounded_landing_reduction(
+            self,
+            final_damage,
+        )
+        message += landing_message
         from ..classes import paladin
 
         final_damage, shelter_message = paladin.oath_shelter_damage_reduction(
@@ -806,32 +762,26 @@ class CharacterDefenseMixin:
             self.restorative_barrier = barrier - absorbed
             final_damage -= absorbed
             message += f"{self.name}'s restorative barrier absorbs {absorbed} damage.\n"
-        try:
-            from ..classes import healer
+        from ..classes import healer
 
-            final_damage, healer_message = healer.reduce_incoming_damage(
-                self,
-                final_damage,
-                melee=False,
-            )
-            message += healer_message
-        except Exception:
-            pass
-        try:
-            from ..classes import pathfinder
+        final_damage, healer_message = healer.reduce_incoming_damage(
+            self,
+            final_damage,
+            melee=False,
+        )
+        message += healer_message
+        from ..classes import pathfinder
 
-            final_damage, barrier_message = pathfinder.absorb_superstitious_barrier(
-                self,
-                final_damage,
-            )
-            message += barrier_message
-            final_damage, ranger_message = pathfinder.ranger_damage_reduction(
-                self,
-                attacker,
-                final_damage,
-                physical=typ == "Physical",
-            )
-            message += ranger_message
-        except Exception:
-            pass
+        final_damage, barrier_message = pathfinder.absorb_superstitious_barrier(
+            self,
+            final_damage,
+        )
+        message += barrier_message
+        final_damage, ranger_message = pathfinder.ranger_damage_reduction(
+            self,
+            attacker,
+            final_damage,
+            physical=typ == "Physical",
+        )
+        message += ranger_message
         return True, message, final_damage

@@ -71,12 +71,9 @@ class DataDrivenMagicMissileSpell(Spell):
         effective_cost = mage_mechanics.spell_mana_cost(caster, self)
         result.extra["cost"] = effective_cost
         if self.name == "Photon Sphere":
-            try:
-                from src.core.classes import wizard
+            from src.core.classes import wizard
 
-                cast_message += wizard.observe_photon_sphere(target, caster)
-            except Exception:
-                pass
+            cast_message += wizard.observe_photon_sphere(target, caster)
         if not _kwargs.get("_skip_cost", False) and not (
             special
             or fam
@@ -201,19 +198,14 @@ class DataDrivenMagicMissileSpell(Spell):
                             damage_msg += " (Critical hit!)"
                         cast_message += damage_msg + ".\n"
 
-                    try:
-                        from src.core.classes import promotion_kits
+                    from src.core.classes import promotion_kits
 
-                        damage, shield_message, _fully_absorbed = (
-                            promotion_kits.absorb_novel_shield(
-                                target,
-                                damage,
-                                source="spell",
-                            )
-                        )
-                        cast_message += shield_message
-                    except Exception:
-                        pass
+                    damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
+                        target,
+                        damage,
+                        source="spell",
+                    )
+                    cast_message += shield_message
                     target.health.current -= damage
                     if (
                         self.name == "Photon Sphere"

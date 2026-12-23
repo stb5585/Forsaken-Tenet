@@ -272,15 +272,12 @@ def build_resolve(character: Any, amount: int, reason: str = "") -> str:
     gain = max(0, int(amount))
     if int(combat_state(character).get("boast_turns", 0) or 0) > 0:
         gain = max(1, int(round(gain * 1.5)))
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        if has_talent(character, "stalwart.unbroken-wall") and getattr(
-            character.class_effects.get("Last Stand"), "active", False
-        ):
-            gain = max(1, int(round(gain * 1.5)))
-    except Exception:
-        pass
+    if has_talent(character, "stalwart.unbroken-wall") and getattr(
+        character.class_effects.get("Last Stand"), "active", False
+    ):
+        gain = max(1, int(round(gain * 1.5)))
     data["guard_meter"] = min(cap, before + gain)
     if data["guard_meter"] == before:
         return "Resolve is capped.\n"
@@ -347,13 +344,10 @@ def hold_the_line(character: Any, *, as_defend: bool = False) -> str:
         return "Hold the Line is already active.\n"
     combat_state(character)["hold_the_line"] = 3
     reduction = float(getattr(character, "defensive_stance_reduction", 0.5))
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        if has_talent(character, "sentinel.resolute-guard"):
-            reduction += 0.05
-    except Exception:
-        pass
+    if has_talent(character, "sentinel.resolute-guard"):
+        reduction += 0.05
     character.enter_defensive_stance(
         duration=3,
         reduction=min(0.75, reduction),
@@ -625,12 +619,9 @@ def repercussion(
         "Repercussion",
         action_deduplicated=True,
     )
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        punishing = has_talent(character, "stalwart.punishing-guard")
-    except Exception:
-        punishing = False
+    punishing = has_talent(character, "stalwart.punishing-guard")
     generator = rng or random
     multiplier = 1.25 if punishing else 1.0
     for index, (target_id, target) in enumerate(targets):
@@ -747,12 +738,9 @@ def apply_spell_block(
     block_ratio = min(0.90, shield_strength / (shield_strength + spell_strength))
     blocked = min(damage, max(1, int(damage * block_ratio))) if damage else 0
     damage -= blocked
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        shielding_ward = has_talent(character, "sentinel.shielding-ward")
-    except Exception:
-        shielding_ward = False
+    shielding_ward = has_talent(character, "sentinel.shielding-ward")
     if shielding_ward:
         reduced = damage // 2
         damage -= reduced
@@ -780,17 +768,14 @@ def apply_spell_block(
                 source="reflected",
             )
             message += f"Spell Reflection returns {reflected} damage to {caster.name}.\n"
-            try:
-                from ...progression import has_talent
+            from ...progression import has_talent
 
-                if has_talent(character, "stalwart.mirror-bastion"):
-                    effect = character.stat_effects["Magic Defense"]
-                    effect.active = True
-                    effect.duration = max(2, int(effect.duration or 0))
-                    effect.extra = max(50, int(effect.extra or 0))
-                    message += "Mirror Bastion raises Magic Defense by 50.\n"
-            except Exception:
-                pass
+            if has_talent(character, "stalwart.mirror-bastion"):
+                effect = character.stat_effects["Magic Defense"]
+                effect.active = True
+                effect.duration = max(2, int(effect.duration or 0))
+                effect.extra = max(50, int(effect.extra or 0))
+                message += "Mirror Bastion raises Magic Defense by 50.\n"
     return damage, message
 
 
@@ -825,12 +810,9 @@ def tick_resolve_effects(character: Any) -> str:
             )
             if isinstance(pool, dict) and pool.get("source") == "Boast":
                 character.temporary_health = None
-            try:
-                from ...progression import has_talent
+            from ...progression import has_talent
 
-                braggadocious = has_talent(character, "sentinel.braggadocious")
-            except Exception:
-                braggadocious = False
+            braggadocious = has_talent(character, "sentinel.braggadocious")
             if braggadocious and remaining > 0:
                 starting = max(1, int(state.get("boast_starting_pool", 1) or 1))
                 refund = max(1, int(20 * remaining / starting))
@@ -845,12 +827,9 @@ def tick_resolve_effects(character: Any) -> str:
             state["citadel_aegis"] = None
             absorbed = max(0, int(citadel.get("absorbed", 0) or 0))
             targets = [target for target in citadel.get("targets", ()) if target.is_alive()]
-            try:
-                from ...progression import has_talent
+            from ...progression import has_talent
 
-                fortified = has_talent(character, "stalwart.fortified-citadel")
-            except Exception:
-                fortified = False
+            fortified = has_talent(character, "stalwart.fortified-citadel")
             if fortified and absorbed and targets:
                 per_target, remainder = divmod(absorbed, len(targets))
                 dealt = 0
@@ -944,15 +923,12 @@ def _use_resolve_surge(
         heal_ratio = 0.30
         barrier = cap // 2
         duration = 2
-        try:
-            from ...progression import has_talent
+        from ...progression import has_talent
 
-            if has_talent(character, "stalwart.final-redoubt"):
-                heal_ratio = 0.40
-                barrier = 75
-                duration = 3
-        except Exception:
-            pass
+        if has_talent(character, "stalwart.final-redoubt"):
+            heal_ratio = 0.40
+            barrier = 75
+            duration = 3
         heal = max(1, int(character.health.max * heal_ratio))
         character.health.current = min(character.health.max, character.health.current + heal)
         effect = character.magic_effects["Nature Shield"]

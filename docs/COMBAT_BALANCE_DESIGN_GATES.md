@@ -174,6 +174,39 @@ successful behavior. Validate with:
 ./.venv/bin/python -m ruff check src
 ```
 
+### Combat progression and companion follow-up (December 22)
+
+The follow-up removes fallback-only catches from the remaining character attack,
+contact, defense, stat and spell resolution paths and their selected class-kit,
+progression and YAML callers. Mercy, Frozen Armor, shield absorption, Devotion
+counters, Resolve/talent checks, damage/critical/reaction events, racial/Paladin
+XP, favored-enemy practice and companion bond evolution no longer substitute a
+neutral result when their rule fails. Data-driven ability effect dispatch no
+longer skips an effect after an unexpected exception. Unsupported targets and
+absent talents/effects retain explicit eligibility or neutral behavior. The
+EventBus's logged, bounded subscriber isolation remains unchanged.
+
+Reconstruct a tamed familiar before publishing its roster state and familiar
+reference. A failed reconstruction must not report a successful rename, switch,
+release, load or tame; failed taming does not defeat the target. Constructor
+signature binding selects the supported argument shape without retrying a
+constructor-internal TypeError. Preserve the existing deterministic seed and
+RNG restoration, inactive/unknown-companion handling and save format.
+
+The regression audit exposed three hidden defects: Death contests now use the
+enemy catalog's boss predicate rather than a broken package import; Inspect
+explicitly handles a target without the enemy inspection interface; Slot Machine
+Speed outcomes use Dexterity (the base Speed stat) rather than a nonexistent
+Combat.speed field. Other stat scaling, event ordering and healthy-path balance
+remain unchanged.
+
+This does not add general rollback or automatic recovery: a late combat rule
+failure may follow already-committed resources or reactions. Individual effect
+implementations, other class/economy/exploration paths, normalization and
+presentation remain outside the exhaustive scope of this slice. See
+[the execution plan](exec-plans/active/2026-12-22-combat-exception-boundaries.md)
+for verification and handoff.
+
 ## Enemy Ability Prerequisites
 
 Enemy priority, legacy, and fallback candidate pools share deterministic

@@ -248,18 +248,12 @@ class DataDrivenSpell(Spell):
                     DAMAGE_VARIANCE_HIGH,
                 )
                 damage = int(damage * variance)
-                try:
-                    from src.core.classes import nature_totems
+                from src.core.classes import nature_totems
 
-                    damage = int(damage * nature_totems.spell_output_multiplier(caster, self))
-                except Exception:
-                    pass
-                try:
-                    from src.core.classes import pathfinder
+                damage = int(damage * nature_totems.spell_output_multiplier(caster, self))
+                from src.core.classes import pathfinder
 
-                    damage = int(damage * pathfinder.spell_output_multiplier(caster, self))
-                except Exception:
-                    pass
+                damage = int(damage * pathfinder.spell_output_multiplier(caster, self))
                 skills = getattr(caster, "spellbook", {}).get("Skills", {})
                 school_name = str(getattr(self, "school", "") or self.subtyp)
                 if (
@@ -285,18 +279,15 @@ class DataDrivenSpell(Spell):
                 damage += mage_mechanics.consume_shadow_overheal_bonus(caster, self)
                 school = mage_mechanics.school_from_ability(self)
                 damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
-                try:
-                    from src.core.classes import class_rings
+                from src.core.classes import class_rings
 
-                    damage = int(
-                        damage
-                        * class_rings.shadowcaster_shade_damage_multiplier(
-                            caster,
-                            self.subtyp,
-                        )
+                damage = int(
+                    damage
+                    * class_rings.shadowcaster_shade_damage_multiplier(
+                        caster,
+                        self.subtyp,
                     )
-                except Exception:
-                    pass
+                )
 
                 if damage <= 0:
                     msg += "The spell was ineffective and does no damage.\n"
@@ -334,37 +325,31 @@ class DataDrivenSpell(Spell):
                             damage_msg += " (Critical hit!)"
                         msg += damage_msg + ".\n"
 
-                try:
-                    from src.core.classes import promotion_kits
+                from src.core.classes import promotion_kits
 
-                    damage, block_message = promotion_kits.apply_spell_block(
-                        target,
-                        caster,
-                        damage,
-                        spell=self,
-                    )
-                    msg += block_message
-                    damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
-                        target,
-                        damage,
-                        source="reflected" if reflect else "spell",
-                    )
-                    msg += shield_message
-                except Exception:
-                    pass
+                damage, block_message = promotion_kits.apply_spell_block(
+                    target,
+                    caster,
+                    damage,
+                    spell=self,
+                )
+                msg += block_message
+                damage, shield_message, _fully_absorbed = promotion_kits.absorb_novel_shield(
+                    target,
+                    damage,
+                    source="reflected" if reflect else "spell",
+                )
+                msg += shield_message
 
                 # ── 11. Apply damage ────────────────────────────────
                 if crit > 1:
-                    try:
-                        from src.core.classes import healer
+                    from src.core.classes import healer
 
-                        damage, delayed_message = healer.delay_critical_damage(
-                            target,
-                            damage,
-                        )
-                        msg += delayed_message
-                    except Exception:
-                        pass
+                    damage, delayed_message = healer.delay_critical_damage(
+                        target,
+                        damage,
+                    )
+                    msg += delayed_message
                 target.health.current -= damage
                 caster._emit_damage_event(
                     target,
@@ -375,13 +360,10 @@ class DataDrivenSpell(Spell):
                     attack_source="spell",
                     source="spell",
                 )
-                try:
-                    from src.core.classes import promotion_kits
+                from src.core.classes import promotion_kits
 
-                    msg += promotion_kits.pop_messages(caster)
-                    msg += promotion_kits.pop_messages(target)
-                except Exception:
-                    pass
+                msg += promotion_kits.pop_messages(caster)
+                msg += promotion_kits.pop_messages(target)
                 result.damage = damage
                 result.hit = True
 
@@ -497,11 +479,7 @@ class DataDrivenSpell(Spell):
             effects_before = {key: list(values) for key, values in result.effects_applied.items()}
             messages_before = len(result.extra.get("messages", []))
 
-            try:
-                effect.apply(caster, target, result)
-            except Exception:
-                # Effects are non-breaking (same philosophy as event bus)
-                continue
+            effect.apply(caster, target, result)
 
             # Build messages from observable state changes
             hp_diff = hp_before - target.health.current

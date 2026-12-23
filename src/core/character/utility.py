@@ -115,12 +115,9 @@ class CharacterUtilityMixin:
             if getattr(self, "fractures", {}).get("Arm"):
                 return 0
             weapon_mod = self.equipment["Weapon"].damage * int(not self.is_disarmed())
-            try:
-                from ..classes import mage_mechanics
+            from ..classes import mage_mechanics
 
-                weapon_mod += mage_mechanics.enhance_blade_bonus(self)
-            except Exception:
-                pass
+            weapon_mod += mage_mechanics.enhance_blade_bonus(self)
             weapon_mod += self.stat_effects["Attack"].extra * self.stat_effects["Attack"].active
             total_mod = (weapon_mod + class_mod + self.combat.attack) * disarm_damage_multiplier
             from .. import persistent_afflictions as afflictions
@@ -158,12 +155,9 @@ class CharacterUtilityMixin:
                 return 0
         if mod == "armor":
             armor_mod = self.equipment["Armor"].armor
-            try:
-                from ..classes import mage_mechanics
+            from ..classes import mage_mechanics
 
-                armor_mod += mage_mechanics.enhance_armor_bonus(self)
-            except Exception:
-                pass
+            armor_mod += mage_mechanics.enhance_armor_bonus(self)
             if self.turtle:
                 class_mod += 99
             armor_mod += self.stat_effects["Defense"].extra * self.stat_effects["Defense"].active
@@ -183,12 +177,9 @@ class CharacterUtilityMixin:
                 magic_mod += int(self.equipment["Weapon"].damage * 0.75)
             magic_mod += armor_spell_modifier(self.equipment.get("Armor"))
             magic_mod += self.stat_effects["Magic"].extra * self.stat_effects["Magic"].active
-            try:
-                from ..classes import promotion_kits
+            from ..classes import promotion_kits
 
-                magic_mod += promotion_kits.magical_invigoration_bonus(self)
-            except Exception:
-                pass
+            magic_mod += promotion_kits.magical_invigoration_bonus(self)
             offense_multiplier = float(getattr(self, "_encounter_offense_multiplier", 1.0))
             return max(
                 0,
@@ -204,24 +195,18 @@ class CharacterUtilityMixin:
                 self.stat_effects["Magic Defense"].extra * self.stat_effects["Magic Defense"].active
             )
             total_magic_def = m_def_mod + class_mod + self.combat.magic_def
-            try:
-                from ..classes import promotion_kits
+            from ..classes import promotion_kits
 
-                total_magic_def -= promotion_kits.breakdown_magic_defense_penalty(
-                    enemy,
-                    self,
+            total_magic_def -= promotion_kits.breakdown_magic_defense_penalty(
+                enemy,
+                self,
+            )
+            from src.core.classes import nature_totems
+
+            if nature_totems.active_totem_aspect(self) == "Water":
+                total_magic_def = int(
+                    total_magic_def * (1 + nature_totems.WATER_WARD_MAGIC_DEFENSE_BONUS)
                 )
-            except Exception:
-                pass
-            try:
-                from src.core.classes import nature_totems
-
-                if nature_totems.active_totem_aspect(self) == "Water":
-                    total_magic_def = int(
-                        total_magic_def * (1 + nature_totems.WATER_WARD_MAGIC_DEFENSE_BONUS)
-                    )
-            except Exception:
-                pass
             return max(0, total_magic_def)
         if mod == "heal":
             heal_mod = self.stats.wisdom * self.level.pro_level
@@ -266,21 +251,16 @@ class CharacterUtilityMixin:
                 and self.magic_effects["Stone Skin"].active
             ):
                 res_mod += 0.5
-            try:
-                data = self.class_ring_awakening["data"]["Shadowcaster"]
-                if (
-                    _class_name(self) == "Shadowcaster"
-                    and typ == "Holy"
-                    and int(data.get("eclipse_turns", 0) or 0) > 0
-                ):
+            if _class_name(self) == "Shadowcaster" and typ == "Holy":
+                state = getattr(self, "class_ring_awakening", None)
+                data = {} if state is None else state.get("data", {}).get("Shadowcaster", {})
+                if int(data.get("eclipse_turns", 0) or 0) > 0:
                     penalty = (
                         0.20
                         if getattr(getattr(self, "familiar", None), "spec", "") == "Defense"
                         else 0.25
                     )
                     res_mod -= penalty
-            except Exception:
-                pass
             if typ == "Holy" and int(getattr(self, "warlock_eclipse_turns", 0) or 0) > 0:
                 res_mod -= 0.25
             return res_mod
@@ -292,12 +272,9 @@ class CharacterUtilityMixin:
             from ..classes import healer
 
             luck = max(0, (base * 2) // lf + healer.luck_bonus(self, lf))
-            try:
-                from ..classes import promotion_kits
+            from ..classes import promotion_kits
 
-                luck = int(luck * promotion_kits.jinx_luck_multiplier(self))
-            except Exception:
-                pass
+            luck = int(luck * promotion_kits.jinx_luck_multiplier(self))
             return luck
         if mod == "speed":
             speed_mod = self.stats.dex
@@ -312,15 +289,11 @@ class CharacterUtilityMixin:
             speed_mod += self.stat_effects["Speed"].extra * self.stat_effects["Speed"].active
             if self.invisible and "Alacrity" in getattr(self, "spellbook", {}).get("Skills", {}):
                 speed_mod = int(speed_mod * 1.25)
-            try:
-                data = self.class_ring_awakening["data"]["Shadowcaster"]
-                if (
-                    _class_name(self) == "Shadowcaster"
-                    and int(data.get("eclipse_turns", 0) or 0) > 0
-                ):
+            if _class_name(self) == "Shadowcaster":
+                state = getattr(self, "class_ring_awakening", None)
+                data = {} if state is None else state.get("data", {}).get("Shadowcaster", {})
+                if int(data.get("eclipse_turns", 0) or 0) > 0:
                     speed_mod = int(speed_mod * 1.10)
-            except Exception:
-                pass
             if getattr(self, "fractures", {}).get("Leg"):
                 speed_mod *= 0.1
             return speed_mod

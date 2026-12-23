@@ -81,13 +81,11 @@ def attempt_tame(character: Any, target: Any, *, rng: Any = random) -> str:
         roster[existing_index] = existing
         active_index = existing_index
         lead = f"{character.name} strengthens their bond with {target.name}.\n"
-    character.tamed_companion = _with_active_tamed_companion(roster, active_index)
-    try:
-        from ... import companions
+    from ... import companions
 
-        character.familiar = companions.tamed_companion_from_state(character.tamed_companion)
-    except Exception:
-        pass
+    companions.install_tamed_companion_state(
+        character, _with_active_tamed_companion(roster, active_index)
+    )
     target.tamed_by_player = True
     target.no_victory_rewards = True
     target.health.current = 0

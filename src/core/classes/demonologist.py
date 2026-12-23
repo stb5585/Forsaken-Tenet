@@ -121,15 +121,12 @@ def try_soul_vessel(character: Any) -> bool:
     character.soul_vessel_turns = 0
     character.health.current = max(1, int(character.health.max * 0.25))
     character.mana.current = max(1, int(character.mana.max * 0.25))
-    try:
-        from . import promotion_kits
+    from . import promotion_kits
 
-        promotion_kits._message(
-            character,
-            f"{character.name}'s Soul Vessel shatters and restores their body.\n",
-        )
-    except Exception:
-        pass
+    promotion_kits._message(
+        character,
+        f"{character.name}'s Soul Vessel shatters and restores their body.\n",
+    )
     return True
 
 
@@ -509,15 +506,12 @@ def resolve_contract(character: Any, target: Any, intent: str, *, rng: Any = ran
     twisted = rng.random() < quote["misbehavior_chance"]
     severity = twist_severity(character)
     strength = contract_strength(character, quote, twisted=twisted)
-    try:
-        from .. import persistent_afflictions as afflictions
+    from .. import persistent_afflictions as afflictions
 
-        if afflictions.has_curse(target, "Demon Eyes"):
-            strength = int(
-                strength * (1.40 if afflictions.curse_is_empowered(target, "Demon Eyes") else 1.25)
-            )
-    except Exception:
-        pass
+    if afflictions.has_curse(target, "Demon Eyes"):
+        strength = int(
+            strength * (1.40 if afflictions.curse_is_empowered(target, "Demon Eyes") else 1.25)
+        )
 
     msg += apply_intent(
         character, target, quote["intent"], strength, twisted=twisted, severity=severity

@@ -177,18 +177,15 @@ def last_stand_block_bonus(character: Any) -> int:
     if not has_skill(character, "Last Stand"):
         return 0
     bonus = 25
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        last_stand = getattr(character, "class_effects", {}).get("Last Stand")
-        if (
-            has_talent(character, "stalwart.unbroken-wall")
-            and last_stand is not None
-            and last_stand.active
-        ):
-            bonus += 10
-    except Exception:
-        pass
+    last_stand = getattr(character, "class_effects", {}).get("Last Stand")
+    if (
+        has_talent(character, "stalwart.unbroken-wall")
+        and last_stand is not None
+        and last_stand.active
+    ):
+        bonus += 10
     return bonus
 
 
@@ -287,13 +284,10 @@ def retaliate_after_block(defender: Any, attacker: Any, *, rng: Any = random) ->
     if not has_skill(defender, "Retaliate"):
         return ""
     chance = min(0.75, 0.20 + (int(getattr(defender.stats, "dex", 0)) * 0.01))
-    try:
-        from ...progression import has_talent
+    from ...progression import has_talent
 
-        if has_talent(defender, "sentinel.watchful-reprisal"):
-            chance = min(0.85, chance + 0.10)
-    except Exception:
-        pass
+    if has_talent(defender, "sentinel.watchful-reprisal"):
+        chance = min(0.85, chance + 0.10)
     if rng.random() >= chance:
         return ""
     from ...combat.reactions import execute_reaction

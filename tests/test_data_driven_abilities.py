@@ -8419,6 +8419,20 @@ class TestBatch14SlotMachine:
         assert target.magic_effects["DOT"].source == "Slot Machine"
         assert "DOT has been randomly selected" in str(result)
 
+    def test_slot_machine_speed_pair_uses_dexterity(self, monkeypatch):
+        from src.core import abilities
+
+        monkeypatch.setattr("random.choice", lambda seq: "Speed" if "Speed" in seq else seq[0])
+        monkeypatch.setattr("random.randint", lambda start, end: end)
+        user, target = self._make_combatants()
+        target.stats.dex = 20
+        result = abilities.SlotMachine().use(
+            user, target, slot_machine_callback=lambda u, t: "AS,AD,9C"
+        )
+        speed = target.stat_effects["Speed"]
+        assert speed.active and speed.duration > 0 and speed.extra > 0
+        assert "Speed has been randomly selected" in str(result)
+
     def test_slot_machine_random_produces_output(self):
         """Random spins should always produce some output."""
         from src.core import abilities

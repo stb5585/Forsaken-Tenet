@@ -72,10 +72,7 @@ class DataDrivenWeaponSpell(Spell):
             result.extra["dmg_mod"] = self.dmg_mod
 
             for effect in self._effects:
-                try:
-                    effect.apply(caster, target, result)
-                except Exception:
-                    continue
+                effect.apply(caster, target, result)
 
             for emsg in result.extra.get("messages", []):
                 msg += emsg
@@ -132,10 +129,7 @@ class DataDrivenCustomSpell(Spell):
         result.extra["crit_chance"] = self.crit
 
         for effect in self._effects:
-            try:
-                effect.apply(caster, target, result)
-            except Exception:
-                continue
+            effect.apply(caster, target, result)
 
         msg = ""
         for emsg in result.extra.get("messages", []):
@@ -224,10 +218,7 @@ class DataDrivenChargingSkill(Skill):
         msg = ""
 
         for effect in self._effects:
-            try:
-                effect.apply(user, target, result)
-            except Exception:
-                continue
+            effect.apply(user, target, result)
 
         for emsg in result.extra.get("messages", []):
             msg += emsg

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 
 from src.core.randomness import gameplay_random as random
 
@@ -105,6 +106,13 @@ class TamedCompanion(Familiar):
         return f"{self.name} is a {evolution} tamed companion with {special}."
 
 
+def install_tamed_companion_state(character, state):
+    """Publish the roster and rebuilt familiar together after reconstruction succeeds."""
+    familiar = tamed_companion_from_state(state)
+    character.tamed_companion = state
+    character.familiar = familiar
+
+
 def tamed_companion_from_state(state):
     """Rebuild a tamed companion from compact save state."""
     from . import enemies
@@ -126,10 +134,15 @@ def tamed_companion_from_state(state):
     random_state = random.getstate()
     try:
         random.seed(seed)
+        # Choose the supported constructor shape before invocation. A TypeError
+        # inside an otherwise valid constructor is a rule failure, not an arity mismatch.
+        signature = inspect.signature(enemy_cls)
         try:
-            enemy = enemy_cls()
+            signature.bind()
         except TypeError:
             enemy = enemy_cls(normalized.get("level", 1))
+        else:
+            enemy = enemy_cls()
     finally:
         random.setstate(random_state)
     companion = TamedCompanion(enemy)

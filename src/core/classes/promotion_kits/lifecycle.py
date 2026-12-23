@@ -16,12 +16,9 @@ def clear_combat_state(character: Any) -> None:
 
     setattr(character, "_promotion_kit_combat", {})
     combat_state(character)
-    try:
-        from .. import astromancer
+    from .. import astromancer
 
-        astromancer.clear_threaded_spell(character)
-    except Exception:
-        pass
+    astromancer.clear_threaded_spell(character)
     _reset_shadowcaster_combat_fields(character)
 
 
@@ -193,16 +190,13 @@ def end_combat(
             companion_bond_msg += gain_companion_bond(
                 character, 2, reason="Favored Enemy hunt", announce=False
             )
-            try:
-                from .. import ability_mechanics
+            from .. import ability_mechanics
 
-                practice_msg = ability_mechanics.gain_favored_enemy_practice(
-                    character, enemy, 1, "the hunt"
-                )
-                if show_progress_messages:
-                    msg += practice_msg
-            except Exception:
-                pass
+            practice_msg = ability_mechanics.gain_favored_enemy_practice(
+                character, enemy, 1, "the hunt"
+            )
+            if show_progress_messages:
+                msg += practice_msg
         companion_state = getattr(character, "tamed_companion", None)
         if isinstance(companion_state, dict) and companion_bond_before is not None:
             companion_bond_after = _clamp_int(companion_state.get("bond", 0), 0, 100)
@@ -222,12 +216,12 @@ def end_combat(
         if hasattr(character, "_active_summon_bond_level_span_xp"):
             try:
                 delattr(character, "_active_summon_bond_level_span_xp")
-            except Exception:
+            except AttributeError:
                 pass
         if hasattr(character, "_active_summon_bond_note"):
             try:
                 delattr(character, "_active_summon_bond_note")
-            except Exception:
+            except AttributeError:
                 pass
     if int(combat_state(character).get("boast_turns", 0) or 0) > 0:
         from .resolve import build_resolve

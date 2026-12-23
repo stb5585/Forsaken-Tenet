@@ -206,14 +206,11 @@ def process_cast(character: Any, spell: Any, target: Any | None = None) -> str:
 def _wizard_ring_accelerates(character: Any) -> bool:
     if getattr(getattr(character, "cls", None), "name", None) != "Wizard":
         return False
-    try:
-        from . import class_rings
+    from . import class_rings
 
-        return class_rings.is_awakened(character, "Wizard") and class_rings.has_equipped_class_ring(
-            character
-        )
-    except Exception:
-        return False
+    return class_rings.is_awakened(character, "Wizard") and class_rings.has_equipped_class_ring(
+        character
+    )
 
 
 def _spell_class_by_name(spell_name: str):
@@ -471,14 +468,11 @@ def _grant_ultimate(
     quest["Turned In"] = True
     character.mana.max += 50
     character.mana.current = min(character.mana.max, character.mana.current + 50)
-    try:
-        from ..progression import ensure_progression
+    from ..progression import ensure_progression
 
-        progression = ensure_progression(character)
-        progression.purchased_node_ids.add(node_id)
-        progression.unspent_points += 3
-    except Exception:
-        pass
+    progression = ensure_progression(character)
+    progression.purchased_node_ids.add(node_id)
+    progression.unspent_points += 3
 
 
 def _buff_state(character: Any) -> dict[str, int]:
