@@ -132,3 +132,32 @@ def test_comparison_does_not_treat_legacy_consumables_as_valid(
     result = compare_reports([_write(tmp_path / "b", [before])], [_write(tmp_path / "a", [after])])
     assert result["deltas"][0]["delta_consumables"] == expected
     assert result["deltas"][0]["identical_results"] == (1 if expected is None else 0)
+
+
+@pytest.mark.parametrize("layout", ["tools", "src/core"])
+def test_capture_selects_simulator_from_requested_checkout(tmp_path, layout):
+    package = tmp_path / layout / "analytics"
+    package.mkdir(parents=True)
+    for parent in package.parents:
+        if parent == tmp_path:
+            break
+        if parent.name != "tools":
+            (parent / "__init__.py").touch()
+    (package / "__init__.py").touch()
+    (package / "combat_simulator.py").write_text("CHECKOUT = 'selected'\n")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from pathlib import Path; "
+            "from tools.capture_balance_suite import load_checkout_simulator; "
+            "root = Path(sys.argv[1]); sys.path.insert(0, str(root)); "
+            "print(load_checkout_simulator(root).CHECKOUT)",
+            str(tmp_path),
+        ],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == "selected"

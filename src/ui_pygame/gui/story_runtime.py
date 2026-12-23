@@ -10,6 +10,7 @@ from src.ui_common.input import UiCommand
 from src.ui_pygame.screen_runtime import ScreenInput, ScreenTransition
 
 from .runtime_state import RuntimeState
+from .story_models import PLAYER_PORTRAIT_KEY, StoryBeat
 
 
 def _activate(event: ScreenInput) -> bool:
@@ -217,12 +218,14 @@ class StoryConversationChoiceState(RuntimeState):
         prompt,
         options,
         *,
+        popup_factory,
         speaker="You",
         portrait_name=None,
         record_selection=None,
         allow_cancel=True,
     ):
         super().__init__(view)
+        self.popup_factory = popup_factory
         self.prompt, self.options = prompt, options
         self.speaker, self.portrait_name = speaker, portrait_name
         self.record_selection, self.allow_cancel = record_selection, allow_cancel
@@ -235,8 +238,6 @@ class StoryConversationChoiceState(RuntimeState):
         return self.start_flow(self._choose(), self.finish)
 
     def _choose(self):
-        from .story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StoryChoicePopup
-
         view = self.view
         record = self.record_selection
         if record is None:
@@ -251,7 +252,7 @@ class StoryConversationChoiceState(RuntimeState):
             self.sync()
             view.draw_frame(prompt, transcript=[*view.transcript, prompt], do_flip=False)
 
-        choice = yield StoryChoicePopup(
+        choice = yield self.popup_factory(
             self.presenter,
             self.prompt,
             self.options,

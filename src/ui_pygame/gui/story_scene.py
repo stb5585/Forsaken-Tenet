@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 import pygame
 
-from src.core.npc_names import npc_display_name
 from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
 from src.ui_pygame.assets.player_dialogue_art_manager import PlayerDialogueArtManager
@@ -14,36 +13,12 @@ from src.ui_pygame.assets.scaled_surface_cache import ScaledSurfaceCache
 
 from .runtime_state import run_state
 from .shared_flow import run_screen, selection_screen
+from .story_models import PLAYER_PORTRAIT_KEY as PLAYER_PORTRAIT_KEY
+from .story_models import StoryBeat as StoryBeat
 from .story_runtime import StoryConversationChoiceState, StoryDialogueState
 from .town_base import TownScreenBase, wrap_text_to_pixel_width
 
-PLAYER_PORTRAIT_KEY = "__player_portrait__"
 MAX_VISIBLE_PORTRAITS = 3
-
-
-@dataclass(frozen=True)
-class StoryBeat:
-    """One displayed line or narration block in a storyline scene."""
-
-    speaker: str
-    text: str
-    portrait_name: str | None = None
-
-    @property
-    def display_speaker(self) -> str:
-        """Show military titles without changing staging or player identity."""
-        if self.portrait_name == PLAYER_PORTRAIT_KEY:
-            return self.speaker
-        return npc_display_name(self.speaker)
-
-    @property
-    def portrait(self) -> str | None:
-        """Return the NPC-art lookup name for this beat."""
-        if self.portrait_name is not None:
-            return self.portrait_name or None
-        if self.speaker == "Narrator":
-            return None
-        return self.speaker
 
 
 @dataclass(frozen=True)
@@ -643,6 +618,7 @@ class StorySceneScreen(TownScreenBase):
             portrait_name=portrait_name,
             record_selection=record_selection,
             allow_cancel=allow_cancel,
+            popup_factory=StoryChoicePopup,
         )
 
     def choose(

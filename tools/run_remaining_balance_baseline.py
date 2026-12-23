@@ -109,7 +109,7 @@ def timestamp_slug(now: datetime | None = None) -> str:
 
 def remaining_tuning_targets() -> dict[str, object]:
     """Expose deferred tuning targets without touching balance constants."""
-    from src.core.analytics.combat_simulator import remaining_improvement_tuning_report
+    from tools.analytics.combat_simulator import remaining_improvement_tuning_report
 
     return remaining_improvement_tuning_report()
 

@@ -13,10 +13,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.core import enemies, items, races
-from src.core.analytics.combat_simulator import CombatSimulator
 from src.core.combat import CombatEncounter
 from tests.test_framework import TestGameState
 from tools import run_balance_suite
+from tools.analytics.combat_simulator import CombatSimulator
 
 BASE_CLASSES = ("Warrior", "Mage", "Footpad", "Healer", "Pathfinder")
 HARD_CONTROL_ABILITIES = {

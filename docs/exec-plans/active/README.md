@@ -34,5 +34,7 @@
 
 - [Application ScreenRuntime orchestration](2026-12-23-application-screen-runtime.md) — application-owned flow and explicit legacy service boundaries.
 
+- [Dependency boundaries and developer tools](2026-12-23-dependency-boundaries-tools.md) — narrow SCC reduction and checkout-only simulator/export ownership.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

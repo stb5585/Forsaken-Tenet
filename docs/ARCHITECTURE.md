@@ -47,6 +47,20 @@ existing circular groups and the enforcement baseline.
 combat, encounters, items, quests, maps, persistence, events, and content
 loading. Core code must not render, poll Pygame input, or require a display.
 
+Raw JSON access and its shared cache live in `src/core/data/content_store.py`;
+`data_loader.py` builds gameplay-aware values and re-exports raw loading for
+existing consumers. Quest identity uses only the raw store. Bestiary drop hints
+depend on an inventory protocol, not the concrete enemy implementation.
+
+Checkout-only analysis and export tools live in `tools/analytics/` and
+`tools/spreadsheet_exports.py`; the combat presenter preview is also a tool.
+Tools may import runtime modules, but runtime modules may not import tools.
+Distribution packaging does not include these development tools.
+
+`story_models.py` owns shared story presentation data, and the story scene
+injects its choice popup factory into the runtime choice state. The runtime
+does not import the scene.
+
 `src/ui_pygame/` is the supported player-facing frontend. It translates input
 into core operations and renders core state and results. The retired curses UI
 is preserved at the `curses-ui-final` Git tag and is not a second supported

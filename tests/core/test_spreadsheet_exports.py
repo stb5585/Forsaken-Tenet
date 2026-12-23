@@ -1,6 +1,6 @@
 """Regression coverage for generated game-catalog spreadsheets."""
 
-from src.core.spreadsheet_exports import OUTPUT_DIRECTORY, render_all, write_all
+from tools.spreadsheet_exports import OUTPUT_DIRECTORY, render_all, write_all
 
 
 def test_generated_spreadsheets_match_runtime_catalogs():

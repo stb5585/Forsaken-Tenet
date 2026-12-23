@@ -11,10 +11,10 @@ from unittest.mock import patch
 from uuid import UUID
 
 from src.core import items
-from src.core.analytics import BalanceReport, CombatSimulator
 from src.core.enemies import Goblin, Minotaur, build_curated_encounter
 from src.core.randomness import using_random_source
 from tests.test_framework import TestGameState
+from tools.analytics import BalanceReport, CombatSimulator
 
 
 def build_player(cls="Warrior", health=(150, 150)):
@@ -91,10 +91,10 @@ def test_seeded_simulation_matches_pr125_reference():
 
 
 def test_public_facade_reexports_identical_stats_and_report_types():
-    from src.core.analytics import CombatStats, TimelineTurnDiagnostic, combat_simulator
-    from src.core.analytics.balance_report import BalanceReport as Report
-    from src.core.analytics.simulation_models import CombatStats as Stats
-    from src.core.analytics.simulation_models import TimelineTurnDiagnostic as Diagnostic
+    from tools.analytics import CombatStats, TimelineTurnDiagnostic, combat_simulator
+    from tools.analytics.balance_report import BalanceReport as Report
+    from tools.analytics.simulation_models import CombatStats as Stats
+    from tools.analytics.simulation_models import TimelineTurnDiagnostic as Diagnostic
 
     assert CombatStats is Stats is combat_simulator.CombatStats
     assert TimelineTurnDiagnostic is Diagnostic is combat_simulator.TimelineTurnDiagnostic
@@ -103,8 +103,8 @@ def test_public_facade_reexports_identical_stats_and_report_types():
 
 
 def test_scenario_preserves_initial_policy_mode_when_roster_changes():
-    from src.core.analytics.simulation_scenario import SimulationScenario
     from src.core.combat import CombatEncounter
+    from tools.analytics.simulation_scenario import SimulationScenario
 
     player = build_player()
     first = Goblin()

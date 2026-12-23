@@ -92,3 +92,26 @@ Future refactors can start with the small story pair or a narrow core workload
 with a lower-layer contract boundary; broad class/ability restructuring is
 deliberately outside this slice. The [roadmap](DEVELOPMENT_ROADMAP.md) retains
 priority and approval of those changes.
+
+
+## Phase 9 follow-up (December 23, 2026)
+
+The immediately preceding merged tree and this refactor measure as follows
+(using the same analyzer, with distinct explicit internal edges):
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Runtime modules | 420 | 412 |
+| Internal edges (all scopes) | 2,114 | 2,068 |
+| Eager strongly connected components | 0 | 0 |
+| All-scope strongly connected components | 2 | 1 |
+| Largest component membership | 189 | 187 |
+| All-scope cyclic edges | 914 | 908 |
+
+The story presentation pair is now acyclic: shared models have an independent
+owner and choice popup construction is injected. The core component loses
+`bestiary` (structural inventory contract) and `quest_identity` (raw content
+store). Analytics and spreadsheet exports are now checkout-only tools.
+The exact baseline shrinks to the remaining 187-module component; no new
+component or member is accepted. Broad class/ability cycle restructuring
+remains outside this narrow, behavior-preserving change.

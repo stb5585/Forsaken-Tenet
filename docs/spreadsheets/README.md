@@ -12,6 +12,7 @@ They are organized as one file per Google Sheets tab:
 - `quests/quests.csv` contains every authored quest and its current text and
   rewards.
 
+The checkout-only exporter is owned by `tools/spreadsheet_exports.py`.
 Do not edit generated CSVs by hand. Update the authoritative game data and run:
 
 ```bash

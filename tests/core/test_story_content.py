@@ -4,6 +4,7 @@
 from copy import deepcopy
 
 from src.core import main_story
+from src.core.data import content_store
 from src.core.data.data_loader import (
     clear_cache,
     get_intro_story,
@@ -205,3 +206,18 @@ def test_authored_quest_references_match_runtime_content():
     assert player.world_dict[quest_progress.JOFFREY_BODY_POSITION].enter
     assert player.world_dict[map_tiles.WIND_COMMUNION_POS].enter
     assert any(isinstance(tile, map_tiles.UndergroundSpring) for tile in player.world_dict.values())
+
+
+def test_raw_loader_compatibility_shares_one_cache():
+    clear_cache()
+    try:
+        cached = content_store.load_json_data("quests.json")
+        assert load_json_data("quests.json") is cached
+        assert load_json_data("quests.json", cache=False) is not cached
+        assert content_store.load_json_data("quests.json") is cached
+        clear_cache()
+        refreshed = content_store.load_json_data("quests.json")
+        assert refreshed == cached
+        assert refreshed is not cached
+    finally:
+        content_store.clear_cache()

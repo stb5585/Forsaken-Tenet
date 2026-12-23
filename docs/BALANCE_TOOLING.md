@@ -46,7 +46,7 @@ traces are discarded after each matchup to bound memory.
 
 ## Simulator architecture
 
-The public entry point remains `src.core.analytics.CombatSimulator`, with
+The checkout-only public entry point is `tools.analytics.CombatSimulator`, with
 `CombatStats`, `TimelineTurnDiagnostic` and `BalanceReport` re-exported
 from their historical modules. The façade owns seeded RNG scopes, batch
 accumulation and public methods. Internal responsibilities reside in:
@@ -94,3 +94,7 @@ requirements. The [archived study](history/balance/2026-12-14-enemy-ai/REPORT.md
 and its adjacent CSV/source metadata preserve findings even when ignored raw
 reports are removed. One-off orchestration and AI-rule ablations remain in the
 local raw report; the reusable capture and comparison tools are tracked here.
+
+The capture adapter recognizes the pre-relocation simulator path when measuring
+older revisions. Current runtime packages have no analytics compatibility shim;
+CLI paths and the simulation metrics schema/version are unchanged.
