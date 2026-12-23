@@ -7,7 +7,8 @@ from src.ui_pygame.gui.application_runtime import FunhouseEntryState, LoadProgre
 from src.ui_pygame.gui.runtime_state import FlowState, LegacyCallState, run_state
 from src.ui_pygame.screen_runtime import ScreenRuntime
 
-from .test_shared_flow_runtime import runtime, ui as ui
+from .test_shared_flow_runtime import runtime
+from .test_shared_flow_runtime import ui as ui
 
 
 def test_load_progress_presents_before_work_and_completes_once(ui):
