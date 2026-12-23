@@ -353,3 +353,16 @@ See [Phase 14 provider integration](../docs/AGENT_PROVIDER_INTEGRATION.md) for
 `agent_task execute --provider openai`, independent `agent_review execute
 --provider copilot`, cumulative budgets, recovery and the manual hosted pilot.
 The standalone fixture and external-review commands remain separate evidence.
+
+
+## Checkout-only development utilities
+
+- `tools.analytics.CombatSimulator` owns simulation orchestration and metrics;
+  run balances with `python tools/run_balance_suite.py`. The capture adapter
+  also supports older checkout layouts.
+- `python tools/export_game_spreadsheets.py` generates catalog CSV snapshots
+  using `tools.spreadsheet_exports`.
+- `python tools/preview_combat_presenter.py --frames 180` previews the legacy
+  combat presenter with mock characters.
+
+These utilities are not part of the shipped runtime.

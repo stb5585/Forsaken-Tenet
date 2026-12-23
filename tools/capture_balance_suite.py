@@ -16,6 +16,21 @@ from pathlib import Path
 from unittest.mock import patch
 
 
+def load_checkout_simulator(root: Path):
+    """Import the selected checkout's simulator, including pre-relocation trees."""
+    if (root / "tools" / "analytics" / "combat_simulator.py").is_file():
+        from tools.analytics import combat_simulator
+    elif (root / "src" / "core" / "analytics" / "combat_simulator.py").is_file():
+        from src.core.analytics import combat_simulator
+    else:
+        raise FileNotFoundError(f"No combat simulator in checkout: {root}")
+    # Namespace packages can span multiple sys.path entries. Never silently use
+    # the invoking checkout's implementation when measuring another revision.
+    if not Path(combat_simulator.__file__).resolve().is_relative_to(root.resolve()):
+        raise RuntimeError(f"Simulator was not imported from selected checkout: {root}")
+    return combat_simulator
+
+
 def main():
     """Run the selected checkout suite and write compact per-seed JSONL evidence."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -50,8 +65,6 @@ def main():
     sys.path.insert(0, str(root))
 
     from src.core import enemies
-    from src.core.analytics import combat_simulator
-    from src.core.analytics.combat_simulator import BalanceReport, CombatSimulator
     from src.core.combat.battle_engine import BattleEngine
     from src.core.events.event_bus import EventType, get_event_bus
     from tools import run_balance_suite as suite
@@ -61,6 +74,9 @@ def main():
         if not isinstance(enemy_class, type) or not issubclass(enemy_class, enemies.Enemy):
             parser.error(f"unknown enemy class: {name}")
 
+    combat_simulator = load_checkout_simulator(root)
+    BalanceReport = combat_simulator.BalanceReport
+    CombatSimulator = combat_simulator.CombatSimulator
     metrics_version = getattr(combat_simulator, "SIMULATION_METRICS_VERSION", 1)
     native_race_rules = getattr(suite, "RUNTIME_RACE_RULES", False)
     patch_race_rules = args.runtime_race_rules and not native_race_rules

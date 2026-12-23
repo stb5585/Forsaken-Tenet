@@ -1436,39 +1436,3 @@ class PygamePresenter(GamePresenter):
             y += 35
 
         pygame.display.flip()
-
-
-if __name__ == "__main__":
-    # Quick test
-    presenter = PygamePresenter()
-
-    # Create mock characters for testing
-    from src.core.character import Character, Combat, Resource, Stats
-
-    stats = Stats(strength=15, intel=10, wisdom=10, con=15, charisma=10, dex=12)
-    combat_stats = Combat(attack=10, defense=8, magic=5, magic_def=5)
-    health = Resource(current=80, max=100)
-    mana = Resource(current=30, max=50)
-
-    player = Character("Hero", health, mana, stats, combat_stats)
-    player.status_effects = {"Stun": type("SE", (), {"active": False})()}
-
-    enemy_health = Resource(current=60, max=80)
-    enemy_mana = Resource(current=0, max=0)
-    enemy = Character("Goblin", enemy_health, enemy_mana, stats, combat_stats)
-    enemy.status_effects = {"Stun": type("SE", (), {"active": False})()}
-
-    # Test render for a few frames
-    presenter.player = player
-    presenter.enemy = enemy
-    presenter.turn_number = 1
-    presenter._add_log("Combat begins!")
-    presenter._add_log("Hero attacks Goblin for 15 damage!")
-
-    import time
-
-    for _ in range(180):  # 3 seconds at 60 FPS
-        presenter.render_combat(player, enemy)
-        time.sleep(1 / 60)
-
-    presenter.cleanup()

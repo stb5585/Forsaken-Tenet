@@ -39,8 +39,8 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md#enemy-ability-prerequisites).
 
 Development harness follow-up: the [dependency inventory](DEPENDENCY_INVENTORY.md)
-records the measured clean eager import graph and two bounded all-scope circular
-components. Architecture CI prevents layer violations and component growth; future
+records the measured clean eager import graph and the remaining bounded all-scope
+circular component. Architecture CI prevents layer violations and component growth; future
 coupling reduction remains incremental and does not reprioritize gameplay work.
 The [runtime inspection harness](RUNTIME_INSPECTION_HARNESS.md) now provides
 bounded scene replay with screenshots and state evidence. The

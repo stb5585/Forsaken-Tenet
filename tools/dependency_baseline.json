@@ -144,7 +144,6 @@
       "src.core.effects.summon",
       "src.core.enemies",
       "src.core.enemies.base",
-      "src.core.enemies.bestiary",
       "src.core.enemies.early",
       "src.core.enemies.encounters",
       "src.core.enemies.endgame",
@@ -187,15 +186,10 @@
       "src.core.save_system.item_serialization",
       "src.core.save_system.manager",
       "src.core.save_system.player",
-      "src.core.save_system.quest_identity",
       "src.core.save_system.quests",
       "src.core.save_system.summons",
       "src.core.save_system.tiles",
       "src.core.town"
-    ],
-    [
-      "src.ui_pygame.gui.story_runtime",
-      "src.ui_pygame.gui.story_scene"
     ]
   ]
 }

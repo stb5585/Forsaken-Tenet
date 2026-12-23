@@ -28,7 +28,7 @@ def _make_stat(
     class_kit_events=None,
     action_economy_events=None,
 ):
-    from src.core.analytics.combat_simulator import CombatStats
+    from tools.analytics.combat_simulator import CombatStats
 
     return CombatStats(
         winner=winner,
@@ -50,7 +50,7 @@ def _make_stat(
 
 
 def test_combat_level_handles_nested_plain_and_invalid_levels():
-    from src.core.analytics.combat_simulator import _combat_level
+    from tools.analytics.combat_simulator import _combat_level
 
     assert _combat_level(SimpleNamespace(level=SimpleNamespace(level=7))) == 7
     assert _combat_level(SimpleNamespace(level=5)) == 5
@@ -70,9 +70,9 @@ def test_combat_stats_properties_cover_zero_and_close_fights():
 
 
 def test_simulator_accepts_explicit_encounter_and_reports_roster_metrics():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import build_curated_encounter
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         name="Warrior",
@@ -113,9 +113,9 @@ def test_simulator_accepts_explicit_encounter_and_reports_roster_metrics():
 
 
 def test_seeded_simulation_is_repeatable_without_mutating_global_rng():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import Goblin
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         class_name="Warrior", race_name="Human", health=(150, 150), mana=(50, 50)
@@ -142,9 +142,9 @@ def test_seeded_simulation_is_repeatable_without_mutating_global_rng():
 
 
 def test_simulator_rejects_seed_and_rng_together():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import Goblin
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(class_name="Warrior", race_name="Human")
     with pytest.raises(ValueError, match="mutually exclusive"):
@@ -152,7 +152,7 @@ def test_simulator_rejects_seed_and_rng_together():
 
 
 def test_balance_report_empty_results_return_zero_metrics():
-    from src.core.analytics.combat_simulator import BalanceReport
+    from tools.analytics.combat_simulator import BalanceReport
 
     report = BalanceReport(total_battles=0, results=[])
 
@@ -169,7 +169,7 @@ def test_balance_report_empty_results_return_zero_metrics():
 
 
 def test_remaining_improvement_tuning_report_lists_deferred_measurement_targets():
-    from src.core.analytics.combat_simulator import remaining_improvement_tuning_report
+    from tools.analytics.combat_simulator import remaining_improvement_tuning_report
 
     report = remaining_improvement_tuning_report()
 
@@ -288,7 +288,7 @@ def test_remaining_balance_baseline_dry_run_writes_result_paths(tmp_path):
 
 
 def test_balance_report_aggregates_metrics_and_usage():
-    from src.core.analytics.combat_simulator import BalanceReport
+    from tools.analytics.combat_simulator import BalanceReport
 
     results = [
         _make_stat(
@@ -341,7 +341,7 @@ def test_balance_report_aggregates_metrics_and_usage():
 def test_balance_report_exports_payload_json_and_file(tmp_path):
     import json
 
-    from src.core.analytics.combat_simulator import BalanceReport, TimelineTurnDiagnostic
+    from tools.analytics.combat_simulator import BalanceReport, TimelineTurnDiagnostic
 
     stat = _make_stat(
         winner_class="Warrior",
@@ -406,7 +406,7 @@ def test_balance_report_exports_payload_json_and_file(tmp_path):
 
 
 def test_balance_report_summary_payload_is_compact_and_limited():
-    from src.core.analytics.combat_simulator import BalanceReport
+    from tools.analytics.combat_simulator import BalanceReport
 
     report = BalanceReport(
         total_battles=2,
@@ -449,7 +449,7 @@ def test_balance_report_summary_payload_is_compact_and_limited():
 
 
 def test_balance_report_identifies_manual_outliers_and_summary_mentions_sections(monkeypatch):
-    from src.core.analytics.combat_simulator import BalanceReport
+    from tools.analytics.combat_simulator import BalanceReport
 
     report = BalanceReport(total_battles=4, results=[_make_stat()])
     report._win_rates = {
@@ -482,9 +482,9 @@ def test_balance_report_identifies_manual_outliers_and_summary_mentions_sections
 
 
 def test_combat_simulator_runs_single_battle():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import Goblin
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         name="Hero",
@@ -506,9 +506,9 @@ def test_combat_simulator_runs_single_battle():
 
 
 def test_combat_simulator_can_return_draw_when_no_turns_are_run():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import Goblin
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         name="Hero",
@@ -529,9 +529,9 @@ def test_combat_simulator_can_return_draw_when_no_turns_are_run():
 
 
 def test_combat_simulator_run_simulations_with_factories():
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import Goblin
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     def make_player():
         return TestGameState.create_player(
@@ -554,7 +554,7 @@ def test_combat_simulator_run_simulations_with_factories():
 
 
 def test_run_simulations_seeds_each_iteration_and_extends_results(monkeypatch):
-    from src.core.analytics.combat_simulator import CombatSimulator
+    from tools.analytics.combat_simulator import CombatSimulator
 
     sim = CombatSimulator()
     calls = []
@@ -589,8 +589,8 @@ def test_run_simulations_seeds_each_iteration_and_extends_results(monkeypatch):
 @pytest.mark.parametrize("current_hp,expected_used", [(50, 1), (100, 0)])
 def test_consumable_counts_inventory_depletion_not_action_attempt(current_hp, expected_used):
     from src.core import enemies, items
-    from src.core.analytics.combat_simulator import CombatSimulator
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         class_name="Warrior", race_name="Human", health=(100, current_hp)
@@ -611,8 +611,8 @@ def test_consumable_counts_inventory_depletion_not_action_attempt(current_hp, ex
 
 def test_real_battle_records_incoming_damage():
     from src.core import enemies
-    from src.core.analytics.combat_simulator import CombatSimulator
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(
         class_name="Warrior", race_name="Human", level=1, health=(100, 100)
@@ -625,9 +625,9 @@ def test_real_battle_records_incoming_damage():
 @pytest.mark.parametrize("charges,expected_used", [(1, 1), (2, 0)])
 def test_consumable_counts_stolen_scroll_when_inventory_item_is_spent(charges, expected_used):
     from src.core import enemies, items
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.combat.battle_engine import STOLEN_SCROLL_CHOICE_PREFIX
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = TestGameState.create_player(class_name="Spell Stealer", race_name="Human")
     scroll = items.InscribedSpellScroll("Firebolt", charges=charges)

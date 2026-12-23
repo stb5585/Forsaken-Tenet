@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from src.core.player import Player
 
 # Retain the established simulator log category for malformed analytics events.
-logger = logging.getLogger("src.core.analytics.combat_simulator")
+logger = logging.getLogger("tools.analytics.combat_simulator")
 
 
 _CLASS_KIT_TERMS = (

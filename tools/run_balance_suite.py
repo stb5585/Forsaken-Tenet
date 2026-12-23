@@ -711,7 +711,6 @@ def _iter_playable_class_names() -> list[str]:
 
 def main() -> int:
     from src.core import races
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.enemies import (
         Aboleth,
         Bandit,
@@ -738,6 +737,7 @@ def main() -> int:
         Werewolf,
     )
     from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
 
     def _get_race_obj(race_name: str):
         """Instantiate a race by display name (Race.name)."""

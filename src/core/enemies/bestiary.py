@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from itertools import chain
+from typing import Protocol
 
-from .base import Enemy
 from .catalog import (
     BOSS_DROP_ENEMY_NAMES,
     FIXED_LOCATION_HINTS,
     FUNHOUSE_ENEMY_SPECS,
     RANDOM_ENEMY_SPECS,
 )
+
+
+class DropInventory(Protocol):
+    """Read-only inventory contract for bestiary loot descriptions."""
+
+    @property
+    def inventory(self) -> Mapping[str, Iterable[object]]: ...
 
 
 def bestiary_location_hints(enemy_name: str) -> list[str]:
@@ -60,7 +68,7 @@ def _bestiary_rarity_label(rarity: float) -> str:
     return "Very Rare"
 
 
-def bestiary_drop_hints(enemy: Enemy | None, *, boss: bool = False) -> list[str]:
+def bestiary_drop_hints(enemy: DropInventory | None, *, boss: bool = False) -> list[str]:
     """Return possible drop rows using broad rarity labels, not exact odds."""
     if enemy is None:
         return []

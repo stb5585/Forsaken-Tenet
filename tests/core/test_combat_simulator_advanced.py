@@ -3,7 +3,7 @@
 Advanced coverage for the combat simulator analytics module.
 
 This file is intentionally self-contained and only targets
-src.core.analytics.combat_simulator.
+tools.analytics.combat_simulator.
 """
 
 import sys
@@ -31,7 +31,7 @@ def _make_stats(
     class_kit_events=None,
     action_economy_events=None,
 ):
-    from src.core.analytics.combat_simulator import CombatStats
+    from tools.analytics.combat_simulator import CombatStats
 
     return CombatStats(
         winner=winner,
@@ -186,7 +186,7 @@ def _make_fake_engine(*, player_turn=True, start_events=()):
 
 
 def test_combat_level_handles_property_errors_and_plain_values():
-    from src.core.analytics.combat_simulator import _combat_level
+    from tools.analytics.combat_simulator import _combat_level
 
     class BrokenLevel:
         @property
@@ -199,7 +199,7 @@ def test_combat_level_handles_property_errors_and_plain_values():
 
 
 def test_balance_report_handles_equal_win_rates_and_quick_balance_empty_report():
-    from src.core.analytics.combat_simulator import BalanceReport, quick_balance_test
+    from tools.analytics.combat_simulator import BalanceReport, quick_balance_test
 
     report = BalanceReport(
         total_battles=2,
@@ -220,8 +220,8 @@ def test_balance_report_handles_equal_win_rates_and_quick_balance_empty_report()
 
 
 def test_simulate_battle_records_all_event_accounting_branches(monkeypatch):
-    from src.core.analytics import combat_simulator as sim_mod
     from src.core.events.event_bus import EventType, create_combat_event
+    from tools.analytics import combat_simulator as sim_mod
 
     start_events = [
         create_combat_event(EventType.SPELL_CAST, actor=None, spell_name="Zap"),
@@ -254,7 +254,7 @@ def test_simulate_battle_records_all_event_accounting_branches(monkeypatch):
 
 
 def test_simulate_battle_records_class_kit_and_action_economy_smoke(monkeypatch):
-    from src.core.analytics import combat_simulator as sim_mod
+    from tools.analytics import combat_simulator as sim_mod
 
     player = _make_player(class_name="Thaumaturgist")
     enemy = _make_player(name="Goblin")
@@ -357,7 +357,7 @@ def test_simulate_battle_records_class_kit_and_action_economy_smoke(monkeypatch)
 def test_simulate_battle_default_policy_prefers_high_value_actions(
     monkeypatch, case_name, configure, expected_action, expected_choice
 ):
-    from src.core.analytics import combat_simulator as sim_mod
+    from tools.analytics import combat_simulator as sim_mod
 
     player = _make_player()
     enemy = _make_player(name="Goblin")
@@ -380,7 +380,7 @@ def test_simulate_battle_default_policy_prefers_high_value_actions(
 
 
 def test_simulate_battle_policy_exceptions_propagate(monkeypatch):
-    from src.core.analytics import combat_simulator as sim_mod
+    from tools.analytics import combat_simulator as sim_mod
 
     player = _make_player()
     enemy = _make_player(name="Goblin")
@@ -399,7 +399,7 @@ def test_simulate_battle_policy_exceptions_propagate(monkeypatch):
 
 
 def test_run_simulations_rejects_uncopyable_inputs(monkeypatch):
-    from src.core.analytics.combat_simulator import CombatSimulator
+    from tools.analytics.combat_simulator import CombatSimulator
 
     class Uncopyable:
         def __init__(self, name):
@@ -423,7 +423,7 @@ def test_run_simulations_rejects_uncopyable_inputs(monkeypatch):
 
 
 def test_run_simulations_seeds_and_deepcopies_when_possible(monkeypatch):
-    from src.core.analytics.combat_simulator import CombatSimulator
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = SimpleNamespace(name="Hero")
     enemy = SimpleNamespace(name="Goblin")
@@ -448,8 +448,8 @@ def test_run_simulations_seeds_and_deepcopies_when_possible(monkeypatch):
 
 
 def test_incoming_damage_counts_player_identity_and_damaging_ticks(monkeypatch):
-    from src.core.analytics.combat_simulator import CombatSimulator
     from src.core.events.event_bus import EventType, create_combat_event
+    from tools.analytics.combat_simulator import CombatSimulator
 
     player = _make_player()
     enemy = _make_player(name=player.name)
@@ -478,8 +478,8 @@ def test_incoming_damage_counts_player_identity_and_damaging_ticks(monkeypatch):
 
 @pytest.mark.parametrize("fail", [False, True])
 def test_simulation_metrics_unsubscribe_after_success_or_policy_failure(monkeypatch, fail):
-    from src.core.analytics import CombatSimulator
     from src.core.events.event_bus import get_event_bus
+    from tools.analytics import CombatSimulator
 
     monkeypatch.setattr(
         "src.core.combat.battle_engine.BattleEngine", _make_fake_engine(player_turn=True)

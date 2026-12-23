@@ -4,52 +4,15 @@ Data loader utility for loading JSON game data files.
 
 from __future__ import annotations
 
-import json
 from copy import deepcopy
 from typing import TYPE_CHECKING
 
-from src.paths import CORE_DATA_DIR
+from .content_store import CONTENT_DIR as CONTENT_DIR
+from .content_store import clear_cache as clear_cache
+from .content_store import load_json_data as load_json_data
 
 if TYPE_CHECKING:
     from typing import Any
-
-
-CONTENT_DIR = CORE_DATA_DIR / "content"
-# Cache for loaded data to avoid repeated file reads
-_data_cache: dict[str, Any] = {}
-
-
-def load_json_data(filename: str, cache: bool = True) -> dict[str, Any]:
-    """
-    Load JSON data from the data directory.
-
-    Args:
-        filename: Name of the JSON file (e.g., 'special_events.json')
-        cache: Whether to cache the loaded data (default: True)
-    dict
-    Returns:
-        Dictionary containing the loaded JSON data
-
-    Raises:
-        FileNotFoundError: If the JSON file doesn't exist
-        json.JSONDecodeError: If the JSON file is invalid
-    """
-    if cache and filename in _data_cache:
-        return _data_cache[filename]
-
-    # Get the data directory path (relative to this file)
-    file_path = CONTENT_DIR / filename
-
-    if not file_path.exists():
-        raise FileNotFoundError(f"Data file not found: {file_path}")
-
-    with open(file_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    if cache:
-        _data_cache[filename] = data
-
-    return data
 
 
 def get_special_events() -> dict[str, Any]:
@@ -205,8 +168,3 @@ def get_tavern_flavor_dialogues() -> list[str]:
     """
     dialogues_data = load_json_data("dialogues.json")
     return dialogues_data["tavern_flavor_dialogues"]
-
-
-def clear_cache():
-    """Clear the data cache. Useful for testing or reloading data."""
-    _data_cache.clear()

@@ -46,7 +46,7 @@ and gates future combat or balance changes behind explicit one-page specs.
 
 ### Analytics And Tooling
 
-- `src/core/analytics/combat_simulator.py` runs simulated fights through the
+- `tools/analytics/combat_simulator.py` runs simulated fights through the
   real `BattleEngine`.
 - `CombatStats` stores per-fight results including winner, turns, HP remaining,
   damage totals, ability usage, status applications, critical hits, and misses.

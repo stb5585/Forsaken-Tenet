@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ..data.data_loader import load_json_data
+from ..data.content_store import load_json_data
 from ..identity import canonical_slug
 
 

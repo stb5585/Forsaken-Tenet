@@ -76,6 +76,18 @@ class TestDependencyGate(unittest.TestCase):
         self.assertTrue(any("deferred import 'src.ui_pygame.game'" in error for error in errors))
         self.assertTrue(any("display and device" in error for error in errors))
 
+    def test_runtime_cannot_import_development_tools(self) -> None:
+        self.write("tools/analytics/combat_simulator.py")
+        self.write(
+            "src/core/logic.py",
+            "from typing import TYPE_CHECKING\n"
+            "if TYPE_CHECKING:\n    from tools.analytics import CombatSimulator\n"
+            "def simulate():\n    import tools.analytics.combat_simulator\n",
+        )
+        errors = boundary_errors(scan(self.root))
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("tools.analytics" in error for error in errors))
+
     def test_unknown_and_unqualified_modules_fail(self) -> None:
         self.write("src/new_layer.py", "import src.core.not_here\nimport ui_pygame\n")
         report = make_report(scan(self.root))

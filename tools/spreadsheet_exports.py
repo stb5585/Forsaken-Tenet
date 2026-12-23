@@ -12,28 +12,27 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from src.core.randomness import gameplay_random as random
-
-from . import abilities, companions, enemies, items
-from .classes.astromancer import LEARNABLE_SPELL_RANKS
-from .data.data_loader import load_json_data
-from .enemies.catalog import (
+from src.core import abilities, companions, enemies, items
+from src.core.classes.astromancer import LEARNABLE_SPELL_RANKS
+from src.core.data.content_store import load_json_data
+from src.core.enemies.catalog import (
     FIXED_LOCATION_HINTS,
     FUNHOUSE_ENEMY_SPECS,
     RANDOM_ENEMY_SPECS,
     is_boss_enemy,
 )
-from .progression import (
+from src.core.progression import (
     ABILITY_TREES,
     CLASS_CHILDREN,
     CLASS_DETAILS,
     NodeKind,
     effective_node_level_requirement,
 )
-from .progression_manifest import EXTERNAL_ACQUISITION_ABILITIES
-from .races import races_dict
+from src.core.progression_manifest import EXTERNAL_ACQUISITION_ABILITIES
+from src.core.races import races_dict
+from src.core.randomness import gameplay_random as random
 
-OUTPUT_DIRECTORY = Path(__file__).parents[2] / "docs" / "spreadsheets"
+OUTPUT_DIRECTORY = Path(__file__).resolve().parents[1] / "docs" / "spreadsheets"
 RESISTANCE_TYPES = (
     "Fire",
     "Ice",
@@ -94,7 +93,7 @@ def _stage_name(stage: int) -> str:
 
 
 def _power_up_names() -> dict[str, str]:
-    from .player.combat import _SPECIAL_POWER_ABILITIES
+    from src.core.player.combat import _SPECIAL_POWER_ABILITIES
 
     return {
         class_name: constructor().name

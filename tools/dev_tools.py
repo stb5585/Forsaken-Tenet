@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # Add project root to path
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def test_ability_loader(args):
@@ -71,7 +71,7 @@ def test_event_system(args):
 
 def run_balance_test(args):
     """Run combat balance simulations."""
-    from src.core.analytics.combat_simulator import CombatSimulator
+    from tools.analytics.combat_simulator import CombatSimulator
 
     print("Running Balance Tests...")
     print("=" * 60)
