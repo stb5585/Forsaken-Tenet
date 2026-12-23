@@ -484,8 +484,11 @@ Dedicated-state follow-up: story sequencing/history/fades, spatial town navigati
 character/progression/shortcut workspaces, dungeon entry/exploration/map, and combat
 encounter/decision/presentation now have lifecycle controllers. They retain their
 own navigation and phase rules rather than adopting selector policy. Rendering
-components and gameplay services stay separate. Application-authored story/ending,
-shops and tile callbacks still require orchestration migration. Town and dungeon
+components and gameplay services stay separate. The application root composes title,
+creation, save restoration, opening story, town/shop menus, settings, character workspace and
+dungeon entry/exploration. Location services with synchronous managers use explicit
+frame-loop handoffs; deeper shop, quest and core tile callbacks remain synchronous.
+Town and dungeon
 now share `GameMenuState`, including Statistics and child display-settings flows
 with cancellation and display reflow on the same runtime stack. Desktop
 headless coverage is not native hardware acceptance or a complete mobile UX.

@@ -24,6 +24,23 @@ def create_scene(scenario):
 
     game = PygameGame()
     presenter = game.presenter
+    if scenario in ("application", "application-load"):
+        from src.ui_pygame.gui.runtime_state import FlowState
+
+        if scenario == "application-load":
+            from src.core.save_system import SaveManager
+
+            player = game.create_default_character(name="Runtime Hero")
+            player.intro_shown = True
+            story = player.ensure_main_story_state()
+            story["arrival_scene_seen"] = True
+            story["dungeon_entry_story_seen"] = True
+            filename = SaveManager.player_save_filename(player.name)
+            if not SaveManager.save_player(player, filename):
+                raise RuntimeError("could not create isolated application replay save")
+            game._random_combat = False
+        flow = game._application_flow()
+        return game, FlowState(game, flow, next(flow))
     if scenario == "title":
         screen = MainMenuScreen(presenter)
         screen.configure(["New Game", "Settings", "Exit"])
@@ -104,6 +121,7 @@ def snapshot(game, runtime, frame):
         "frame": frame,
         "screen": type(current).__name__ if current else None,
         "depth": runtime.depth,
+        "view_type": type(view).__name__ if view is not None else None,
         "running": runtime.running,
         "quit_requested": runtime.quit_requested,
         "size": list(game.presenter.screen.get_size()),

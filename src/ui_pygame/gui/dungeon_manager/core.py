@@ -381,15 +381,20 @@ class DungeonCoreMixin:
                 boss_tile.read = True
 
     def _handle_defeated_jester_boss(self, boss_tile) -> None:
+        return run_flow(self, self._handle_defeated_jester_boss_flow(boss_tile))
+
+    def _handle_defeated_jester_boss_flow(self, boss_tile):
         """Resolve the funhouse immediately after the Jester is defeated."""
         if type(boss_tile).__name__ != "JesterBossRoom" or self.player_char.location_z != 7:
             return
         boss_tile.defeated = True
         boss_tile.enemy = None
-        self._show_special_event_dialogue(
-            "Jester Defeated",
-            title="Jester Defeated",
-            image_path=self._enemy_combat_sprite_image_path("jester.png"),
+        yield from action_result(
+            self._show_special_event_dialogue_flow(
+                "Jester Defeated",
+                title="Jester Defeated",
+                image_path=self._enemy_combat_sprite_image_path("jester.png"),
+            )
         )
         self._return_player_to_funhouse_teleporter()
         self._cached_view = None

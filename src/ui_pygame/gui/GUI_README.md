@@ -175,10 +175,16 @@ its renderer/HUD after display changes, including combat-manager references.
 
 HUDs, renderers, asset managers, gameplay services, and embedded progression drawing
 remain components. Public `show()`/`navigate()`/`start_combat()` entry points remain
-synchronous adapters for application callers. Application-authored story callbacks,
-shop services and tile-owned UI callbacks still cross those compatibility
-boundaries; this is not a claim that the entire application uses one permanent stack.
-Their orchestration, Android lifecycle, adaptive mobile layout, analog sticks,
+synchronous adapters for standalone callers. The application root in
+`game.py` yields configured title, creation, save restoration, story, town,
+shop selection and individual shop menus, settings, character workspace and dungeon states. `LoadProgressState` presents
+before synchronous restoration and completes once; `FunhouseEntryState` owns
+elapsed-time presentation. Direct relic and narrative callbacks compose into
+the owning dungeon flow. `LegacyCallState` suspends the frame pump before
+invoking still-blocking location, transaction and identified tile callbacks and resumes with their result.
+Deep shop, quest and core tile APIs retain synchronous compatibility; the entire
+application is not yet free of blocking callbacks. Those remaining boundaries,
+Android lifecycle, adaptive mobile layout, analog sticks,
 controller keyboards, and remapping remain follow-up work. See the
 [manual acceptance queue](../../../docs/playtest/CURRENT.md#dedicated-runtime-follow-up).
 

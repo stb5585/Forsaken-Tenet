@@ -15,8 +15,22 @@ from .runtime_helpers import CompletedScreen, drive_runtime_flow
 
 
 @pytest.fixture(autouse=True)
-def scripted_settings_children(monkeypatch):
+def scripted_application_children(monkeypatch):
     monkeypatch.setattr(pygame_game, "run_flow", drive_runtime_flow)
+    monkeypatch.setattr(pygame_game, "BlackFadeState", lambda *_args: CompletedScreen(None))
+    monkeypatch.setattr(
+        pygame_game,
+        "LoadProgressState",
+        lambda presenter, **kwargs: CompletedScreen(presenter.show_progress_popup(**kwargs)),
+    )
+
+
+def scripted_flow(callback):
+    def flow(*args, **kwargs):
+        yield from ()
+        return callback(*args, **kwargs)
+
+    return flow
 
 
 @pytest.mark.parametrize(
@@ -50,6 +64,12 @@ def test_opening_arrival_records_choices_and_can_accept_first_report(
         def choose(self, prompt, options, **kwargs):
             choice_calls.append((prompt, options, kwargs))
             return next(choices)
+
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
+
+        def configure_choice(self, *args, **kwargs):
+            return CompletedScreen(self.choose(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "StorySceneScreen", FakeStoryScene)
     presenter = SimpleNamespace()
@@ -101,6 +121,12 @@ def test_opening_arrival_deferral_keeps_caedmon_offer_open(monkeypatch):
         def choose(self, _prompt, _options, **_kwargs):
             return next(choices)
 
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
+
+        def configure_choice(self, *args, **kwargs):
+            return CompletedScreen(self.choose(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "StorySceneScreen", FakeStoryScene)
     player = SimpleNamespace(
         main_story=main_story.default_state(),
@@ -129,6 +155,12 @@ def test_dungeon_story_scenes_use_clean_location_background(monkeypatch):
 
         def choose(self, _prompt, _options, **_kwargs):
             return 0
+
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
+
+        def configure_choice(self, *args, **kwargs):
+            return CompletedScreen(self.choose(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "StorySceneScreen", FakeStoryScene)
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
@@ -162,7 +194,7 @@ def test_false_intro_flag_still_plays_intro_once():
     game.player_char = player
     intro_calls = []
     game.update_bounties = lambda: None
-    game.show_intro = lambda: intro_calls.append(True)
+    game._intro_flow = scripted_flow(lambda: intro_calls.append(True))
 
     game.run()
 
@@ -191,12 +223,17 @@ def test_first_dungeon_entry_card_is_one_time_and_keeps_later_observation(monkey
             sequences[-1][2].append(kwargs)
             return False
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "StoryCardSequence", FakeStorySequence)
     fade_calls = []
     monkeypatch.setattr(
         pygame_game,
-        "fade_to_black",
-        lambda _presenter, **kwargs: fade_calls.append(kwargs),
+        "BlackFadeState",
+        lambda _presenter, duration_ms, hold_ms: CompletedScreen(
+            fade_calls.append({"duration_ms": duration_ms, "hold_ms": hold_ms})
+        ),
     )
 
     assert game._enter_dungeon_from_town() == "dungeon"
@@ -493,6 +530,9 @@ def test_debug_level_up_initialize_managers_and_update_bounties(monkeypatch):
         def show_level_up(self, player_char, game_obj):
             calls.append((player_char, game_obj))
 
+        def configure_level_up(self, player_char, game_obj):
+            return CompletedScreen(self.show_level_up(player_char, game_obj))
+
     calls = []
     monkeypatch.setattr("src.ui_pygame.gui.level_up.LevelUpScreen", FakeLevelUpScreen)
     game.debug_level_up()
@@ -509,6 +549,9 @@ def test_debug_level_up_initialize_managers_and_update_bounties(monkeypatch):
 
         def show(self, **kwargs):
             popup_calls.append(kwargs)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakeConfirmationPopup)
     game.debug_level_up()
@@ -633,7 +676,7 @@ def test_top_level_flows_request_location_music(monkeypatch):
     game.church_manager = SimpleNamespace(visit_church=lambda: None)
     game.barracks_manager = SimpleNamespace(visit_barracks=lambda: None)
     game.inn_manager = SimpleNamespace(visit_inn=lambda: None)
-    game.dungeon_manager = SimpleNamespace(explore_dungeon=lambda: None)
+    game.dungeon_manager = SimpleNamespace(configure=lambda: CompletedScreen(None))
     game.player_char = SimpleNamespace(quit=False, in_town=lambda: True)
 
     class FakeShopSelection:
@@ -642,6 +685,9 @@ def test_top_level_flows_request_location_music(monkeypatch):
 
         def navigate(self, options, **_kwargs):
             return len(options) - 1
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ShopSelectionScreen", FakeShopSelection)
 
@@ -683,6 +729,9 @@ def test_new_game_uses_guarded_race_and_class_selection(monkeypatch):
             route_kwargs.append(("race", kwargs))
             return "Human"
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     class FakeClassScreen:
         def __init__(self, _presenter):
             pass
@@ -690,6 +739,9 @@ def test_new_game_uses_guarded_race_and_class_selection(monkeypatch):
         def navigate(self, race_name, race, classes_dict, **kwargs):
             route_kwargs.append(("class", kwargs))
             return "Warrior"
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     class FakeNamingScreen:
         def __init__(self, _presenter, race_name, class_name):
@@ -701,12 +753,18 @@ def test_new_game_uses_guarded_race_and_class_selection(monkeypatch):
             route_kwargs.append(("naming", kwargs))
             return "Ada"
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     class FakePopup:
         def __init__(self, *_args, **_kwargs):
             pass
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     class FakeCreatedScreen:
         def __init__(self, _presenter, player_char):
@@ -715,6 +773,9 @@ def test_new_game_uses_guarded_race_and_class_selection(monkeypatch):
         def show(self, **kwargs):
             route_kwargs.append(("created", kwargs))
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     game.races_dict = {"Human": FakeRace}
     game.classes_dict = {"Warrior": {"class": FakeClass}}
@@ -799,7 +860,10 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
             popup_show_calls.append((self.message, kwargs))
-            return True
+            return "Turn off random encounters?" not in self.message
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     class FakeMenu:
         def draw_background(self):
@@ -813,15 +877,17 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
             popup_kwargs.append(kwargs)
             return menu_choices.pop(0)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     menu_calls = []
     menu_choices = [2, 3]
-    monkeypatch.setattr(pygame_game, "confirm_yes_no", lambda presenter_obj, message: False)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(pygame_game, "MainMenuScreen", FakeMenu)
-    game.new_game = lambda: None
-    game.load_game = lambda: None
-    game.show_display_settings = lambda **_kwargs: False
-    game.run = lambda: run_calls.append(True)
+    game._new_game_flow = scripted_flow(lambda: None)
+    game._load_game_flow = scripted_flow(lambda: None)
+    game._display_settings_flow = scripted_flow(lambda **_kwargs: False)
+    game._gameplay_flow = scripted_flow(lambda: run_calls.append(True))
     run_calls = []
     game.main_menu()
     assert game._random_combat is True
@@ -835,10 +901,11 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
     assert music_calls == [("menu", {})]
 
     presenter_messages.clear()
+    del game._load_game_flow
     game.load_files = []
     save_list.clear()
     assert pygame_game.PygameGame.load_game(game) is None
-    assert presenter_messages[-1][1] == "No saved games found!"
+    assert popup_messages[-1] == "No saved games found!"
     assert game.load_files == []
 
     class FakeLoadScreen:
@@ -848,6 +915,10 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
         def navigate(self, save_files, **kwargs):
             popup_kwargs.append(kwargs)
             return navigate_results.pop(0)
+
+        def configure(self, *args, **kwargs):
+            self.save_data = [True]
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     navigate_results = ["save1", "save2"]
     monkeypatch.setattr(pygame_game, "LoadGameScreen", FakeLoadScreen)
@@ -869,7 +940,7 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
     assert progress_calls
     assert init_calls
     assert pygame_game.PygameGame.load_game(game) is None
-    assert presenter_messages[-1][1] == "Failed to load character!"
+    assert popup_messages[-1] == "Failed to load character!"
 
     story_calls = []
 
@@ -881,12 +952,17 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
             story_calls.append(("show", kwargs))
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "StoryCardSequence", FakeStorySequence)
     fade_calls = []
     monkeypatch.setattr(
         pygame_game,
-        "fade_to_black",
-        lambda presenter_obj, **kwargs: fade_calls.append((presenter_obj, kwargs)),
+        "BlackFadeState",
+        lambda presenter_obj, duration_ms, hold_ms: CompletedScreen(
+            fade_calls.append((presenter_obj, {"duration_ms": duration_ms, "hold_ms": hold_ms}))
+        ),
     )
     presenter_messages.clear()
     game.show_intro()
@@ -922,6 +998,9 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
             if "Do you want to warp down to level 5?" in self.message:
                 return next(confirm_results)
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup2)
     game.player_char = SimpleNamespace(
@@ -999,6 +1078,9 @@ def test_main_menu_load_game_show_intro_warp_point_save_and_character_info(monke
         def navigate(self, player):
             return nav_results.pop(0)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     nav_results = ["Exit Menu"]
     monkeypatch.setattr(pygame_game, "ModernCharacterScreen", FakeStandardCharacterScreen)
     game.player_char = SimpleNamespace(quit=False)
@@ -1023,8 +1105,8 @@ def test_main_menu_stops_music_after_returning_from_gameplay(monkeypatch):
     game._play_location_music = (
         lambda location, **kwargs: music_calls.append((location, kwargs)) or location
     )
-    game.new_game = lambda: SimpleNamespace(name="Hero")
-    game.run = lambda: run_calls.append(True)
+    game._new_game_flow = scripted_flow(lambda: SimpleNamespace(name="Hero"))
+    game._gameplay_flow = scripted_flow(lambda: run_calls.append(True))
     monkeypatch.setattr(pygame_game.SaveManager, "list_saves", staticmethod(lambda: []))
 
     class FakeMenu:
@@ -1036,6 +1118,9 @@ def test_main_menu_stops_music_after_returning_from_gameplay(monkeypatch):
 
         def navigate(self, _options, **_kwargs):
             return menu_choices.pop(0)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     menu_choices = [0, 2]
     monkeypatch.setattr(pygame_game, "MainMenuScreen", FakeMenu)
@@ -1056,9 +1141,9 @@ def test_main_menu_refreshes_save_files_before_rendering_options(monkeypatch):
     game.player_char = None
     game._stop_music = lambda **_kwargs: None
     game._play_location_music = lambda *_args, **_kwargs: None
-    game.new_game = lambda: None
-    game.load_game = lambda: load_calls.append(True)
-    game.run = lambda: None
+    game._new_game_flow = scripted_flow(lambda: None)
+    game._load_game_flow = scripted_flow(lambda: load_calls.append(True))
+    game._gameplay_flow = scripted_flow(lambda: None)
     load_calls = []
     menu_calls = []
     monkeypatch.setattr(pygame_game.SaveManager, "list_saves", staticmethod(lambda: ["fresh.save"]))
@@ -1073,6 +1158,9 @@ def test_main_menu_refreshes_save_files_before_rendering_options(monkeypatch):
         def navigate(self, options, **_kwargs):
             menu_calls.append(tuple(options))
             return menu_choices.pop(0)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     menu_choices = [1, 3]
     monkeypatch.setattr(pygame_game, "MainMenuScreen", FakeMenu)
@@ -1118,6 +1206,9 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
 
@@ -1180,9 +1271,12 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
                 return "menu"
             return len(options) - 1
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     stats_calls = []
     character_calls = []
-    game.show_character_info = lambda: character_calls.append(True)
+    game._character_workspace_flow = scripted_flow(lambda: character_calls.append(True))
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     game.show_gameplay_statistics = lambda background_draw_func=None: stats_calls.append(
         background_draw_func
@@ -1190,9 +1284,9 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
 
     monkeypatch.setattr(
         pygame_game,
-        "show_game_menu",
-        lambda view, game, player, **kwargs: game.show_gameplay_statistics(
-            background_draw_func=kwargs["background_draw"]
+        "GameMenuState",
+        lambda view, game, player, **kwargs: CompletedScreen(
+            game.show_gameplay_statistics(background_draw_func=kwargs["background_draw"])
         ),
     )
     assert game.town_menu() == "quit"
@@ -1250,6 +1344,12 @@ def test_post_descent_route_review_moves_from_courtyard_to_barracks(monkeypatch,
         def choose(self, _prompt, _options, **_kwargs):
             return choice
 
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
+
+        def configure_choice(self, *args, **kwargs):
+            return CompletedScreen(self.choose(*args, **kwargs))
+
     class FakeTownMenu:
         def __init__(self, _presenter):
             pass
@@ -1263,12 +1363,18 @@ def test_post_descent_route_review_moves_from_courtyard_to_barracks(monkeypatch,
         def navigate(self, options, **_kwargs):
             return len(options) - 1
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     class FakePopup:
         def __init__(self, _presenter, _message, show_buttons=True):
             self.show_buttons = show_buttons
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()
@@ -1318,6 +1424,9 @@ def test_old_warehouse_footpad_ring_jobs_require_visible_dormant_ring(monkeypatc
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(
         pygame_game,
@@ -1361,6 +1470,9 @@ def test_thieves_guild_backroom_ring_jobs_awaken_mods(monkeypatch):
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
 
@@ -1558,6 +1670,9 @@ def test_thieves_guild_backroom_denial_from_shop_uses_shop_note(monkeypatch):
         def show(self, **_kwargs):
             pass
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace(
         show_message=lambda message, **kwargs: shown_messages.append((message, kwargs))
@@ -1626,12 +1741,18 @@ def test_town_menu_keeps_thieves_guild_under_shops_after_level_10(monkeypatch):
             self.calls += 1
             return len(options) - 1
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     class FakePopup:
         def __init__(self, *_args, **_kwargs):
             pass
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
@@ -1676,12 +1797,18 @@ def test_town_menu_keeps_base_footpad_thieves_guild_under_shops(monkeypatch):
             options_seen.append(tuple(options))
             return len(options) - 1
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     class FakePopup:
         def __init__(self, *_args, **_kwargs):
             pass
 
         def show(self, **_kwargs):
             return True
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
@@ -1718,6 +1845,9 @@ def test_visit_shop_lists_magic_shop_and_thieves_guild_from_start(monkeypatch):
                 return options.index("Thieves Guild")
             return len(options) - 1
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "ShopSelectionScreen", FakeShopSelection)
 
     game.visit_shop()
@@ -1744,6 +1874,9 @@ def test_thieves_guild_shop_is_closed_before_level_10_even_after_exploring(monke
 
         def show(self, **kwargs):
             popup_calls.append(kwargs)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()
@@ -1775,6 +1908,9 @@ def test_special_event_message_override_uses_popup_text(monkeypatch):
         def show(self, **kwargs):
             popup_kwargs.append(kwargs)
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(
         pygame_game,
@@ -1802,6 +1938,9 @@ def test_timmy_special_event_uses_staged_dungeon_scene(monkeypatch):
 
         def show_dialogue(self, beats):
             self.beats = tuple(beats)
+
+        def configure_dialogue(self, *args, **kwargs):
+            return CompletedScreen(self.show_dialogue(*args, **kwargs))
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()
@@ -1865,6 +2004,9 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
         def show(self, **_kwargs):
             return True
 
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.show(*args, **kwargs))
+
     class FakeTownMenu:
         def __init__(self, _presenter):
             pass
@@ -1878,6 +2020,9 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
         def navigate(self, options, **_kwargs):
             assert game.player_char.quest_dict["Side"]["Bring Him Home"]["Turned In"]
             return len(options) - 1
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
@@ -1910,7 +2055,7 @@ def test_explore_town_prototype_routes_existing_location_actions(monkeypatch):
     )
     game._play_location_music = lambda location, **_kwargs: calls.append(("music", location))
     game.visit_barracks = lambda: calls.append("barracks")
-    game.visit_shop = lambda: calls.append("shops")
+    game._shop_selection_flow = scripted_flow(lambda: calls.append("shops"))
     game.visit_inn = lambda: calls.append("inn")
     game.visit_church = lambda: calls.append("church")
     game.visit_old_warehouse = lambda **_kwargs: calls.append("warehouse")
@@ -1935,6 +2080,9 @@ def test_explore_town_prototype_routes_existing_location_actions(monkeypatch):
 
         def navigate(self, **_kwargs):
             return next(self.actions)
+
+        def configure(self, *args, **kwargs):
+            return CompletedScreen(self.navigate(*args, **kwargs))
 
     monkeypatch.setattr(pygame_game, "TownNavigationScreen", FakeTownNavigation)
 

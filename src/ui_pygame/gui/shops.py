@@ -9,6 +9,7 @@ from src.core.classes import dragoon
 
 from .confirmation_popup import ConfirmationPopup
 from .popup_menus import SelectionPopup
+from .runtime_state import LegacyCallState, run_flow
 from .shop_screen import ShopScreen
 from .town_base import TownScreenBase
 
@@ -46,6 +47,9 @@ class ShopManager(TownScreenBase):
         return options
 
     def visit_blacksmith(self):
+        return run_flow(self, self.visit_blacksmith_flow())
+
+    def visit_blacksmith_flow(self):
         """Visit Griswold's Blacksmith - weapons and shields."""
         if not town_services.blacksmith_is_open(self.player_char):
             popup = ConfirmationPopup(
@@ -53,11 +57,11 @@ class ShopManager(TownScreenBase):
                 "Sorry but the blacksmith is currently closed. Try again later.",
                 show_buttons=False,
             )
-            popup.show(flush_events=True, require_key_release=True)
+            yield popup.configure(flush_events=True, require_key_release=True)
             return
 
         if "Unobtainium" in self.player_char.special_inventory:
-            self._offer_ultimate_weapon_crafting()
+            yield LegacyCallState(self, self._offer_ultimate_weapon_crafting)
 
         # Use ShopScreen for the main interface
         shop_screen = ShopScreen(self.presenter, self.player_char, "Griswold's Blacksmith")
@@ -76,34 +80,34 @@ class ShopManager(TownScreenBase):
         shop_screen.set_options(self._shop_options(qm, "Griswold"))
 
         while True:
-            choice = shop_screen.navigate_options()
+            choice = yield shop_screen.configure_options()
 
             if choice is None or choice == "Leave":
                 popup = ConfirmationPopup(
                     self.presenter, "Come back whenever you'd like.", show_buttons=False
                 )
-                popup.show(flush_events=True, require_key_release=True)
+                yield popup.configure(flush_events=True, require_key_release=True)
                 break
             elif choice == "Buy":
                 # Update options to show buy categories
                 shop_screen.set_options(["Weapons", "Shields", "Armor", "Helmets", "Back"])
-                buy_choice = shop_screen.navigate_options()
+                buy_choice = yield shop_screen.configure_options()
 
                 if buy_choice == "Weapons":
-                    self.buy_weapons()
+                    yield LegacyCallState(self, self.buy_weapons)
                 elif buy_choice == "Shields":
-                    self.buy_shields()
+                    yield LegacyCallState(self, self.buy_shields)
                 elif buy_choice == "Armor":
-                    self.buy_armor()
+                    yield LegacyCallState(self, self.buy_armor)
                 elif buy_choice == "Helmets":
-                    self.buy_helmets()
+                    yield LegacyCallState(self, self.buy_helmets)
                 # Always restore main options after buy submenu (including ESC/Back)
                 shop_screen.set_options(self._shop_options(qm, "Griswold"))
                 shop_screen.shop_message = "Griswold's Blacksmith"
             elif choice == "Sell":
-                self.sell_items()
+                yield LegacyCallState(self, self.sell_items)
             elif choice in {"Quests", "Talk to Griswold"}:
-                qm.check_and_offer("Griswold")
+                yield LegacyCallState(self, lambda: qm.check_and_offer("Griswold"))
                 shop_screen.set_options(self._shop_options(qm, "Griswold"), reset_cursor=False)
 
     def _offer_ultimate_weapon_crafting(self):
@@ -150,6 +154,9 @@ class ShopManager(TownScreenBase):
         )
 
     def visit_alchemist(self):
+        return run_flow(self, self.visit_alchemist_flow())
+
+    def visit_alchemist_flow(self):
         """Visit the Alchemist - potions and consumables."""
         from .quest_manager import QuestManager
 
@@ -170,23 +177,26 @@ class ShopManager(TownScreenBase):
         shop_screen.set_options(self._shop_options(qm, "Alchemist"))
 
         while True:
-            choice = shop_screen.navigate_options()
+            choice = yield shop_screen.configure_options()
 
             if choice is None or choice == "Leave":
                 popup = ConfirmationPopup(
                     self.presenter, "Good luck on your adventures!", show_buttons=False
                 )
-                popup.show(flush_events=True, require_key_release=True)
+                yield popup.configure(flush_events=True, require_key_release=True)
                 break
             elif choice == "Buy":
-                self.buy_alchemist_goods()
+                yield LegacyCallState(self, self.buy_alchemist_goods)
                 shop_screen.shop_message = "Welcome to Ye Olde Item Shoppe."
             elif choice == "Sell":
-                self.sell_items()
+                yield LegacyCallState(self, self.sell_items)
             elif choice == "Quests":
-                qm.check_and_offer("Alchemist")
+                yield LegacyCallState(self, lambda: qm.check_and_offer("Alchemist"))
 
     def visit_jeweler(self):
+        return run_flow(self, self.visit_jeweler_flow())
+
+    def visit_jeweler_flow(self):
         """Visit the Jeweler - rings and pendants."""
         if not town_services.jeweler_is_open(self.player_char):
             popup = ConfirmationPopup(
@@ -194,7 +204,7 @@ class ShopManager(TownScreenBase):
                 "Sorry but the jeweler is currently closed. Try again later.",
                 show_buttons=False,
             )
-            popup.show(flush_events=True, require_key_release=True)
+            yield popup.configure(flush_events=True, require_key_release=True)
             return
 
         from .quest_manager import QuestManager
@@ -226,24 +236,24 @@ class ShopManager(TownScreenBase):
         shop_screen.set_options(options)
 
         while True:
-            choice = shop_screen.navigate_options()
+            choice = yield shop_screen.configure_options()
 
             if choice is None or choice == "Leave":
                 popup = ConfirmationPopup(
                     self.presenter, "May fortune favor you!", show_buttons=False
                 )
-                popup.show(flush_events=True, require_key_release=True)
+                yield popup.configure(flush_events=True, require_key_release=True)
                 break
             elif choice == "Buy":
-                self.buy_jewelry()
+                yield LegacyCallState(self, self.buy_jewelry)
                 shop_screen.shop_message = "Come glimpse the finest jewelry in the land."
             elif choice == "Sell":
-                self.sell_items()
+                yield LegacyCallState(self, self.sell_items)
             elif choice == "Quests":
-                qm.check_and_offer("Jeweler")
+                yield LegacyCallState(self, lambda: qm.check_and_offer("Jeweler"))
             elif choice == "Craft Draconite Pendant":
                 ok, message = dragoon.craft_draconite_pendant(self.player_char)
-                self.presenter.show_message(message)
+                yield LegacyCallState(self, lambda message=message: self.presenter.show_message(message))
                 options = self._shop_options(
                     qm,
                     "Jeweler",
@@ -256,6 +266,9 @@ class ShopManager(TownScreenBase):
                 shop_screen.set_options(options)
 
     def visit_magic_shop(self):
+        return run_flow(self, self.visit_magic_shop_flow())
+
+    def visit_magic_shop_flow(self):
         """Visit the Magic Shop - scrolls and arcane implements."""
         if not town_services.magic_shop_is_open(self.player_char):
             popup = ConfirmationPopup(
@@ -263,7 +276,7 @@ class ShopManager(TownScreenBase):
                 "The Magic Shop is currently closed.",
                 show_buttons=False,
             )
-            popup.show(flush_events=True, require_key_release=True)
+            yield popup.configure(flush_events=True, require_key_release=True)
             return
         shop_screen = ShopScreen(self.presenter, self.player_char, self.MAGIC_SHOP_MESSAGE)
         self._active_shopkeeper_portrait = self.MAGIC_SHOPKEEPER
@@ -281,21 +294,21 @@ class ShopManager(TownScreenBase):
         shop_screen.set_options(self._shop_options(qm, self.MAGIC_SHOPKEEPER))
 
         while True:
-            choice = shop_screen.navigate_options()
+            choice = yield shop_screen.configure_options()
 
             if choice is None or choice == "Leave":
                 popup = ConfirmationPopup(
                     self.presenter, "Mind the candles on your way out.", show_buttons=False
                 )
-                popup.show(flush_events=True, require_key_release=True)
+                yield popup.configure(flush_events=True, require_key_release=True)
                 break
             elif choice == "Buy":
-                self.buy_magic_shop_goods()
+                yield LegacyCallState(self, self.buy_magic_shop_goods)
                 shop_screen.shop_message = self.MAGIC_SHOP_MESSAGE
             elif choice == "Sell":
-                self.sell_items()
+                yield LegacyCallState(self, self.sell_items)
             elif choice == "Quests":
-                qm.check_and_offer(self.MAGIC_SHOPKEEPER)
+                yield LegacyCallState(self, lambda: qm.check_and_offer(self.MAGIC_SHOPKEEPER))
 
     def buy_weapons(self):
         """Buy weapons - choose handedness first, then browse subtype tabs."""
@@ -1065,6 +1078,9 @@ class ShopManager(TownScreenBase):
                 pass
 
     def visit_secret_shop(self):
+        return run_flow(self, self.visit_secret_shop_flow())
+
+    def visit_secret_shop_flow(self):
         """Visit the secret shop in the dungeon - sells everything."""
         # Use ShopScreen with dungeon background
         shop_screen = ShopScreen(
@@ -1080,11 +1096,11 @@ class ShopManager(TownScreenBase):
             return shop_screen.draw_all(do_flip=False)
 
         while True:
-            choice = shop_screen.navigate_options()
+            choice = yield shop_screen.configure_options()
 
             if choice is None or choice == "Leave":
                 popup = ConfirmationPopup(self.presenter, "Come back anytime!", show_buttons=False)
-                popup.show(
+                yield popup.configure(
                     background_draw_func=bg_func, flush_events=True, require_key_release=True
                 )
                 break
@@ -1101,26 +1117,26 @@ class ShopManager(TownScreenBase):
                         "Back",
                     ]
                 )
-                buy_choice = shop_screen.navigate_options()
+                buy_choice = yield shop_screen.configure_options()
 
                 if buy_choice == "Weapons":
-                    self._buy_secret_weapons(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_weapons(shop_screen))
                 elif buy_choice == "Shields & Tomes":
-                    self._buy_secret_offhand(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_offhand(shop_screen))
                 elif buy_choice == "Armor":
-                    self._buy_secret_armor(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_armor(shop_screen))
                 elif buy_choice == "Helmets":
-                    self._buy_secret_helmets(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_helmets(shop_screen))
                 elif buy_choice == "Accessories":
-                    self._buy_secret_accessories(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_accessories(shop_screen))
                 elif buy_choice == "Potions & Scrolls":
-                    self._buy_secret_consumables(shop_screen)
+                    yield LegacyCallState(self, lambda: self._buy_secret_consumables(shop_screen))
 
                 # Restore main menu
                 shop_screen.set_options(["Buy", "Sell", "Leave"])
                 shop_screen.shop_message = "Secret Shop - Rare Goods for Sale"
             elif choice == "Sell":
-                self.sell_items(background_image="dungeon.png")
+                yield LegacyCallState(self, lambda: self.sell_items(background_image="dungeon.png"))
                 # Restore shop message after selling
                 shop_screen.shop_message = "Secret Shop - Rare Goods for Sale"
 

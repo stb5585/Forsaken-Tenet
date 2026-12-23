@@ -70,9 +70,12 @@ Dedicated states in `story_runtime.py`, `town_runtime.py`, `workspace_runtime.py
 `dungeon_runtime.py`, and `combat_runtime.py` share lifecycle infrastructure without
 using selector policy. Existing views render; core managers retain rule ownership.
 Child continuations preserve drafts, encounter identity, and one-time mutations.
-Dungeon presentation remains conditional on dirty state. Authored application,
-shop and tile callbacks retain synchronous compatibility boundaries;
-full application orchestration remains separate work. `GameMenuState` composes
+Dungeon presentation remains conditional on dirty state. The production
+application flow now owns title, creation, save restoration, opening story, town
+selection, shop menus, settings, character workspace and dungeon entry/exploration on one
+stack. Synchronous service calls at application location, shop transaction and identified tile boundaries suspend the
+frame loop before invoking legacy managers; their deeper shop/quest and core
+tile callback APIs retain compatibility behavior. `GameMenuState` composes
 contextual town/dungeon navigation, Statistics, confirmations,
 and display settings on the same stack. Town opens Menu with Esc and Character
 Menu with C; debug saves remain restricted to debug mode. Combat effects drain before the next result hold,

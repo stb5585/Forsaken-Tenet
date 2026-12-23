@@ -3152,6 +3152,7 @@ def test_town_character_info_uses_modern_screen_by_default(monkeypatch):
     game.presenter = SimpleNamespace()
     game.player_char = SimpleNamespace(quit=False)
     monkeypatch.setattr(pygame_game, "ModernCharacterScreen", FakeModern)
+    monkeypatch.setattr(pygame_game, "run_flow", drive_runtime_flow)
 
     game.show_character_info()
 

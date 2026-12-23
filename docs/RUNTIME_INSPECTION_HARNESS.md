@@ -45,6 +45,8 @@ with campaign checkpoints for recurring, model-free verification.
 
 | Scenario | Production entry and built-in verification |
 | --- | --- |
+| `application` | Actual application root: title to race selection, cancellation, settings, resize, return to title on one stack. |
+| `application-load` | Actual application root with an isolated authored save; select and restore, open and close town character workspace and Alchemist shop, enter dungeon. |
 | `title` | MainMenuScreen, isolated empty save list; select Settings and capture. |
 | `naming` | Human Warrior creation naming screen; type a name with SDL TEXTINPUT. |
 | `town` | Default level-one character and spatial town navigation; move from Town Square to Shops. |
@@ -61,9 +63,9 @@ mouse events go through the normal event pump, not private command dispatch.
 The script's resize operation uses the production display mode API followed by
 a resize notification (the dummy driver has no real OS window).
 
-The scenario starts at the documented screen boundary; completing a root
-selector ends that session rather than automatically continuing the outer
-synchronous game loop. Child screens already owned by the runtime stack are
+The application scenarios start at the application flow root and continue across
+its configured child screens. Other scenarios begin at an individual screen;
+completing its root selector ends that session. Child screens already owned by the runtime stack are
 driven normally. To inspect another starting scene, launch another session.
 The dialogue fixture is not an authored campaign checkpoint, and the combat
 fixtures insert real early-game enemies into an isolated map tile. The paired

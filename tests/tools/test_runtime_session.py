@@ -188,3 +188,20 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert state["combat"]["focus_target_id"] == "left"
         assert state["combat"]["living_slots"] == {"slot_0": True, "slot_1": False}
         assert (output / "right-defeated.png").is_file()
+
+
+@pytest.mark.parametrize("scenario", ("application", "application-load"))
+def test_application_root_runtime_scenarios(tmp_path, scenario):
+    output = tmp_path / scenario
+    assert main(["--scenario", scenario, "--output-dir", str(output)]) == 0
+    report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+    assert report["status"] == "passed"
+    state = report["final_state"]
+    assert state["depth"] == 2
+    if scenario == "application":
+        assert state["screen"] == "MainMenuScreen"
+        assert (output / "application-settings-resized.png").is_file()
+    else:
+        assert state["screen"] == "DungeonExplorationState"
+        assert state["player"]["z"] == 1
+        assert (output / "alchemist.png").is_file()

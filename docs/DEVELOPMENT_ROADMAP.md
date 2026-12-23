@@ -291,9 +291,10 @@ Bounded implementation backlog:
 - Triage noncritical broad exception handlers outside saves, progression,
   combat resolution, simulator policy, and migrated runtime observers.
 - Dedicated story, spatial town, character/progression/shortcut, dungeon, and
-  combat controllers now use `ScreenRuntime` with configured children. Continue
-  migrating application-authored story/ending callbacks, settings, shops, and
-  tile-owned UI orchestration before removing synchronous compatibility adapters.
+  combat controllers now use `ScreenRuntime` with configured children. The
+  application root composes creation, loading, story, settings and town/dungeon
+  navigation; remaining synchronous location service and core tile callbacks
+  need their own contract migration before retiring compatibility adapters.
 - Extend runtime annotation resolution and strict mypy coverage beyond the
   current stable contracts, and stage selected Ruff correctness rules after
   triage.

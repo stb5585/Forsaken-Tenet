@@ -4,7 +4,6 @@ GUI Game Launcher for The Forsaken Tenet
 Uses Pygame for graphical presentation.
 """
 
-import math
 import signal
 import sys
 
@@ -19,15 +18,15 @@ from src.core.races import races_dict
 from src.core.save_system import SaveManager
 from src.paths import CORE_DATA_DIR, MAP_FILES_DIR, PYGAME_ASSETS_DIR, USER_SAVE_DIR
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
-from src.ui_pygame.screen_runtime import get_events
 
+from .gui.application_runtime import FunhouseEntryState, LoadProgressState
 from .gui.barracks import BarracksManager
 from .gui.character_naming import CharacterNamingScreen
 from .gui.church import ChurchManager
 from .gui.class_selection import ClassSelectionScreen
-from .gui.confirmation_popup import ChoicePopup, ConfirmationPopup, confirm_yes_no
+from .gui.confirmation_popup import ChoicePopup, ConfirmationPopup
 from .gui.dungeon_manager import DungeonManager
-from .gui.game_menu import show_game_menu
+from .gui.game_menu import GameMenuState
 from .gui.inn import InnManager
 from .gui.load_game import LoadGameScreen
 from .gui.main_menu import MainMenuScreen
@@ -37,13 +36,13 @@ from .gui.presentation_asset_screens import (
     INTRO_STORY_IMAGE_PATHS,
     CharacterCreatedScreen,
     StoryCardSequence,
-    fade_to_black,
 )
 from .gui.race_selection import RaceSelectionScreen
-from .gui.runtime_state import run_flow
+from .gui.runtime_state import LegacyCallState, run_flow
 from .gui.shop_screen import ShopScreen
 from .gui.shop_selection import ShopSelectionScreen
 from .gui.shops import ShopManager
+from .gui.story_runtime import BlackFadeState
 from .gui.story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StorySceneScreen
 from .gui.town_menu import TownMenuScreen
 from .gui.town_navigation import TownNavigationScreen
@@ -209,12 +208,15 @@ class PygameGame:
             return
 
     def special_event(self, name: str, *, message: str | None = None):
+        return run_flow(self, self._special_event_flow(name, message=message))
+
+    def _special_event_flow(self, name: str, *, message: str | None = None):
         """GUI implementation of narrative special events.
 
         Displays a formatted modal message using the Pygame confirmation popup.
         """
         if name == "Timmy":
-            self._show_timmy_discovery()
+            yield from self._timmy_discovery_flow()
             return
 
         if message is None:
@@ -246,10 +248,11 @@ class PygameGame:
                 return
 
         if name == "Funhouse Entry":
-            self._play_funhouse_entry_effect(draw_current_screen)
+            if self.presenter and self.dungeon_manager:
+                yield FunhouseEntryState(self.presenter, draw_current_screen)
 
         popup = ConfirmationPopup(self.presenter, message, show_buttons=False, slow_print=True)
-        popup.show(
+        yield popup.configure(
             background_draw_func=draw_current_screen,
             flush_events=True,
             require_key_release=True,
@@ -257,6 +260,10 @@ class PygameGame:
         )
 
     def _show_timmy_discovery(self) -> None:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._timmy_discovery_flow())
+
+    def _timmy_discovery_flow(self):
         """Stage Timmy's dungeon rescue before the existing return to town."""
         scene = StorySceneScreen(
             self.presenter,
@@ -265,7 +272,7 @@ class PygameGame:
             background_image="dungeon.png",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Narrator",
@@ -293,73 +300,10 @@ class PygameGame:
             )
         )
 
-    def _play_funhouse_entry_effect(self, draw_current_screen, duration_ms: int = 1100):
-        """Play a brief reality-warp effect before the funhouse entry popup."""
-        if not self.presenter or not self.dungeon_manager:
-            return
-
-        draw_current_screen()
-        base_surface = self.presenter.screen.copy()
-        clock = pygame.time.Clock()
-        start = pygame.time.get_ticks()
-        width, height = self.presenter.width, self.presenter.height
-
-        while True:
-            now = pygame.time.get_ticks()
-            elapsed = now - start
-            if elapsed >= duration_ms:
-                break
-
-            for event in get_events():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit(0)
-
-            t = elapsed / duration_ms
-            pulse = math.sin(t * math.pi * 4.5)
-            wobble = math.sin(t * math.pi * 7.0)
-            angle = pulse * 5.5
-            scale = 1.0 + (0.03 * math.sin(t * math.pi * 3.0)) + (0.08 * t)
-            warped = pygame.transform.rotozoom(base_surface, angle, scale)
-            warped_rect = warped.get_rect(
-                center=(
-                    width // 2 + int(wobble * 18),
-                    height // 2 + int(math.cos(t * math.pi * 5.5) * 10),
-                )
-            )
-
-            self.presenter.screen.fill((4, 0, 8))
-            self.presenter.screen.blit(warped, warped_rect)
-
-            veil = pygame.Surface((width, height), pygame.SRCALPHA)
-            magenta = int(55 + 70 * max(0.0, pulse))
-            cyan = int(45 + 80 * max(0.0, -pulse))
-            veil.fill((magenta, 20, cyan + 20, int(35 + 65 * t)))
-            self.presenter.screen.blit(veil, (0, 0))
-
-            band_count = 6
-            for index in range(band_count):
-                phase = (t * 240) + (index * 37)
-                band_y = int((height / band_count) * index + math.sin(phase * 0.05) * 14)
-                band_h = max(24, height // 9)
-                src_y = max(0, min(height - band_h, band_y))
-                slice_surface = base_surface.subsurface((0, src_y, width, band_h)).copy()
-                offset_x = int(math.sin((phase + index * 11) * 0.12) * (18 + 14 * t))
-                alpha = int(30 + 70 * (1.0 - t))
-                slice_surface.set_alpha(alpha)
-                self.presenter.screen.blit(slice_surface, (offset_x, src_y))
-
-            flash = pygame.Surface((width, height), pygame.SRCALPHA)
-            flash_alpha = int(max(0, 120 * (1.0 - abs(0.5 - t) * 2.0)))
-            flash.fill((255, 255, 255, flash_alpha))
-            self.presenter.screen.blit(flash, (0, 0))
-
-            pygame.display.flip()
-            clock.tick(60)
-
-        draw_current_screen()
-
     def debug_level_up(self):
+        return run_flow(self, self._debug_level_up_flow())
+
+    def _debug_level_up_flow(self):
         """Debug-only shortcut to trigger a single level-up."""
         if not self.debug_mode or not self.player_char:
             return
@@ -369,13 +313,13 @@ class PygameGame:
                 "Already at max level.",
                 show_buttons=False,
             )
-            popup.show(flush_events=True, require_key_release=True)
+            yield popup.configure(flush_events=True, require_key_release=True)
             return
 
         from .gui.level_up import LevelUpScreen
 
         level_up_screen = LevelUpScreen(self.presenter.screen, self.presenter)
-        level_up_screen.show_level_up(self.player_char, self)
+        yield level_up_screen.configure_level_up(self.player_char, self)
 
     def initialize_managers(self):
         """Initialize location managers after player character is created."""
@@ -481,23 +425,34 @@ class PygameGame:
         )
 
     def main_menu(self):
+        """Run this application flow at a standalone boundary."""
+        try:
+            return run_flow(self, self._application_flow())
+        finally:
+            self.running = False
+
+    def _application_flow(self):
         """Display main menu and handle selection."""
         self._stop_music(fade_ms=250)
         self._play_location_music("menu")
         # Check debug mode settings
         if self.debug_mode:
-            if confirm_yes_no(self.presenter, "Debug Mode - Turn off random encounters?"):
+            if (
+                yield ConfirmationPopup(
+                    self.presenter, "Debug Mode - Turn off random encounters?"
+                ).configure(**self._popup_show_kwargs())
+            ):
                 self._random_combat = False
                 popup = ConfirmationPopup(
                     self.presenter, "Random encounters disabled", show_buttons=False
                 )
-                popup.show(**self._popup_show_kwargs())
+                yield popup.configure(**self._popup_show_kwargs())
             else:
                 self._random_combat = True
                 popup = ConfirmationPopup(
                     self.presenter, "Random encounters enabled", show_buttons=False
                 )
-                popup.show(**self._popup_show_kwargs())
+                yield popup.configure(**self._popup_show_kwargs())
 
         # Create main menu screen
         main_menu = MainMenuScreen(self.presenter)
@@ -511,7 +466,7 @@ class PygameGame:
             menu_options.append("Settings")
             menu_options.append("Exit")
 
-            choice = main_menu.navigate(
+            choice = yield main_menu.configure(
                 menu_options,
                 flush_events=True,
                 require_key_release=True,
@@ -522,17 +477,19 @@ class PygameGame:
                 self.running = False
             elif menu_options[choice] == "New Game":
                 self._creation_background_draw_func = getattr(main_menu, "draw_background", None)
-                self.player_char = self.new_game()
+                self.player_char = yield from self._new_game_flow()
                 if self.player_char:
-                    self.run()
+                    yield from self._gameplay_flow()
                     self._stop_music(fade_ms=250)
             elif menu_options[choice] == "Load Game":
-                self.player_char = self.load_game()
+                self.player_char = yield from self._load_game_flow()
                 if self.player_char:
-                    self.run()
+                    yield from self._gameplay_flow()
                     self._stop_music(fade_ms=250)
             elif menu_options[choice] == "Settings":
-                self.show_display_settings(background_draw_func=main_menu.draw_background)
+                yield from self._display_settings_flow(
+                    background_draw_func=main_menu.draw_background
+                )
             elif menu_options[choice] == "Exit":
                 self.running = False
 
@@ -583,6 +540,10 @@ class PygameGame:
             changed = True
 
     def new_game(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._new_game_flow())
+
+    def _new_game_flow(self):
         """Create a new character."""
         background_draw_func = getattr(self, "_creation_background_draw_func", None)
         # Loop for race selection with confirmation
@@ -590,7 +551,7 @@ class PygameGame:
             # Choose race using RaceSelectionScreen
             race_screen = RaceSelectionScreen(self.presenter)
             race_screen.background_draw_func = background_draw_func
-            race_name = race_screen.navigate(
+            race_name = yield race_screen.configure(
                 self.races_dict,
                 flush_events=True,
                 require_key_release=True,
@@ -605,7 +566,7 @@ class PygameGame:
                 f"You have selected {race_name} as your race. Continue?",
                 show_buttons=True,
             )
-            if confirm_race.show(**self._popup_show_kwargs()):
+            if (yield confirm_race.configure(**self._popup_show_kwargs())):
                 break  # Yes selected, continue to class selection
             # No selected, loop back to race selection
 
@@ -614,7 +575,7 @@ class PygameGame:
             # Choose class using ClassSelectionScreen
             class_screen = ClassSelectionScreen(self.presenter)
             class_screen.background_draw_func = background_draw_func
-            class_name = class_screen.navigate(
+            class_name = yield class_screen.configure(
                 race_name,
                 race,
                 self.classes_dict,
@@ -631,14 +592,14 @@ class PygameGame:
                 f"You have selected {class_name} as your class. Continue?",
                 show_buttons=True,
             )
-            if confirm_class.show(**self._popup_show_kwargs()):
+            if (yield confirm_class.configure(**self._popup_show_kwargs())):
                 break  # Yes selected, continue to name input
             # No selected, loop back to class selection
 
         # Get character name, sex, and portrait variant after race/class selection.
         name_screen = CharacterNamingScreen(self.presenter, race_name, class_name)
         name_screen.background_draw_func = background_draw_func
-        name = name_screen.navigate(
+        name = yield name_screen.configure(
             default="Hero",
             flush_events=True,
             require_key_release=True,
@@ -657,11 +618,11 @@ class PygameGame:
 
         created_screen = CharacterCreatedScreen(self.presenter, player_char)
         created_screen.background_draw_func = background_draw_func
-        created_screen.show(
+        yield created_screen.configure(
             flush_events=True,
             require_key_release=True,
         )
-        fade_to_black(self.presenter, duration_ms=700, hold_ms=180)
+        yield BlackFadeState(self.presenter, 700, 180)
 
         self.player_char = player_char
         self.bounties = {}
@@ -670,29 +631,35 @@ class PygameGame:
         return player_char
 
     def load_game(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._load_game_flow())
+
+    def _load_game_flow(self):
         """Load a saved game."""
         self.refresh_load_files()
         if not self.load_files:
-            self.presenter.show_message("No saved games found!")
+            yield ConfirmationPopup(
+                self.presenter, "No saved games found!", show_buttons=False
+            ).configure()
             return None
 
         # Use the new LoadGameScreen interface
         load_screen = LoadGameScreen(self.presenter)
-        selected_file = load_screen.navigate(
+        selector = load_screen.configure(
             self.load_files,
             flush_events=True,
             require_key_release=True,
         )
 
+        if not load_screen.save_data:
+            return None
+        selected_file = yield selector
         if selected_file is None:
             return None
 
         def load_selected_game():
             player_char = SaveManager.load_player(selected_file)
             if player_char is None:
-                load_result = SaveManager.last_load_result
-                if load_result.error:
-                    self.presenter.show_message(load_result.error)
                 return None
 
             # Reset quit flag - player is loading to continue playing
@@ -710,18 +677,30 @@ class PygameGame:
             return player_char
 
         # Show a loading popup while the save and managers restore.
-        player_char = self.presenter.show_progress_popup(
+        player_char = yield LoadProgressState(
+            self.presenter,
             header="Load Game",
             message="Loading game file...",
             work=load_selected_game,
         )
         if player_char is None:
-            self.presenter.show_message("Failed to load character!")
+            load_result = SaveManager.last_load_result
+            if load_result.error:
+                yield ConfirmationPopup(
+                    self.presenter, load_result.error, show_buttons=False
+                ).configure()
+            yield ConfirmationPopup(
+                self.presenter, "Failed to load character!", show_buttons=False
+            ).configure()
             return None
 
         return player_char
 
     def run(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._gameplay_flow())
+
+    def _gameplay_flow(self):
         """Main game loop."""
         if not self.player_char:
             return
@@ -733,7 +712,7 @@ class PygameGame:
         if self.player_char.level.level == 1 and not getattr(
             self.player_char, "intro_shown", False
         ):
-            self.show_intro()
+            yield from self._intro_flow()
             self.player_char.intro_shown = True
 
         ensure_story = getattr(self.player_char, "ensure_main_story_state", None)
@@ -741,7 +720,7 @@ class PygameGame:
             ensure_story() if callable(ensure_story) else main_story.ensure_state(self.player_char)
         )
         if not story_state.get("arrival_scene_seen"):
-            self.show_opening_arrival()
+            yield from self._opening_arrival_flow()
 
         # Main game loop
         while True:
@@ -751,15 +730,15 @@ class PygameGame:
 
             # Check if player is in town
             if self.player_char.in_town():
-                choice = self.town_menu()
+                choice = yield from self._town_menu_flow()
                 if choice == "quit":
                     break
                 elif choice == "dungeon":
                     # Enter the dungeon in first-person mode
-                    self.enter_dungeon()
+                    yield from self._dungeon_flow()
             else:
                 # Already in dungeon - show exploration interface
-                self.enter_dungeon()
+                yield from self._dungeon_flow()
 
     def update_bounties(self):
         """Generate bounties when the shared restock cadence allows it."""
@@ -782,22 +761,30 @@ class PygameGame:
         self.player_char.bounty_offers = self.bounties
 
     def show_intro(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._intro_flow())
+
+    def _intro_flow(self):
         """Show the game introduction story."""
         intro_texts = get_intro_story()
 
-        StoryCardSequence(
+        yield StoryCardSequence(
             self.presenter,
             intro_texts,
             title="The Story Begins",
             image_paths=INTRO_STORY_IMAGE_PATHS,
-        ).show(
+        ).configure(
             flush_events=True,
             require_key_release=True,
             fade_in_ms=700,
         )
-        fade_to_black(self.presenter, duration_ms=1200, hold_ms=1500)
+        yield BlackFadeState(self.presenter, 1200, 1500)
 
     def show_opening_arrival(self) -> bool:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._opening_arrival_flow())
+
+    def _opening_arrival_flow(self):
         """Present the tavern arrival, failed patrol return, and first offer."""
         story_state = main_story.ensure_state(self.player_char)
         scene = StorySceneScreen(
@@ -808,7 +795,7 @@ class PygameGame:
             background_image="tavern.jpg",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Narrator",
@@ -840,12 +827,12 @@ class PygameGame:
             "I want to know what opened under this town.",
             "I needed a fresh start.",
         ]
-        motive_choice = scene.choose(
+        motive_choice = yield scene.configure_choice(
             "What brought you to Silvana?",
             motive_options,
             allow_cancel=False,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Narrator",
@@ -864,7 +851,7 @@ class PygameGame:
             background_image="tavern.jpg",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Narrator",
@@ -910,7 +897,9 @@ class PygameGame:
             "I'll write it down while it's fresh.",
             "I'll get the kit and some clean water.",
         ]
-        aid_choice = scene.choose("How do you help?", aid_options, allow_cancel=False)
+        aid_choice = yield scene.configure_choice(
+            "How do you help?", aid_options, allow_cancel=False
+        )
         hero_name = str(getattr(self.player_char, "name", None) or "You")
         aid_responses = (
             (
@@ -933,7 +922,7 @@ class PygameGame:
                 StoryBeat("Liora", "Set it by my knee. Thank you."),
             ),
         )
-        scene.show_dialogue(aid_responses[aid_choice])
+        yield scene.configure_dialogue(aid_responses[aid_choice])
         opening_story.record_arrival(
             story_state,
             opening_story.ARRIVAL_MOTIVES[motive_choice],
@@ -947,7 +936,7 @@ class PygameGame:
             background_image="tavern.jpg",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Oren",
@@ -967,7 +956,7 @@ class PygameGame:
                 ),
             )
         )
-        offer_choice = scene.choose(
+        offer_choice = yield scene.configure_choice(
             "Will you investigate the reports?",
             ["I'll investigate them.", "Not yet."],
         )
@@ -982,11 +971,15 @@ class PygameGame:
                 "Sergeant Varr takes Scout Shaw's report back to the barracks. His offer remains open if "
                 "you decide to hear it. For now, Silvana is open to you."
             )
-        scene.show_dialogue((StoryBeat("Narrator", handoff_text, portrait_name=""),))
+        yield scene.configure_dialogue((StoryBeat("Narrator", handoff_text, portrait_name=""),))
         self.player_char._suppress_heal_message = True
         return True
 
     def choose_triangulus_identity(self) -> str | None:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._triangulus_identity_flow())
+
+    def _triangulus_identity_flow(self):
         """Ask and return the saved-value form of the Triangulus identity answer."""
         scene = StorySceneScreen(
             self.presenter,
@@ -994,7 +987,7 @@ class PygameGame:
             background_image="dungeon.png",
             player_char=self.player_char,
         )
-        choice = scene.choose(
+        choice = yield scene.configure_choice(
             "Take away your title, bloodline, and what others expect. What is still yours?",
             list(opening_story.TRIANGULUS_ANSWER_TEXT.values()),
         )
@@ -1008,6 +1001,10 @@ class PygameGame:
             self.dungeon_manager._render()
 
     def show_triangulus_threshold(self) -> None:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._triangulus_threshold_flow())
+
+    def _triangulus_threshold_flow(self):
         """Present Tomas, Mira, and the prior-explorer fragment in the story UI."""
         story = main_story.ensure_state(self.player_char)
         if story["opening_patrol_fate_seen"]:
@@ -1018,7 +1015,7 @@ class PygameGame:
             background_image="dungeon.png",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             (
                 StoryBeat(
                     "Narrator",
@@ -1040,6 +1037,10 @@ class PygameGame:
         opening_story.record_triangulus_threshold(story)
 
     def show_relic_discovery(self, message: str) -> None:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._relic_discovery_flow(message))
+
+    def _relic_discovery_flow(self, message: str):
         """Present a relic discovery without falling back to a generic event popup."""
         scene = StorySceneScreen(
             self.presenter,
@@ -1047,7 +1048,7 @@ class PygameGame:
             background_image="dungeon.png",
             player_char=self.player_char,
         )
-        scene.show_dialogue(
+        yield scene.configure_dialogue(
             tuple(StoryBeat("Narrator", paragraph) for paragraph in message.split("\n\n"))
         )
 
@@ -1079,10 +1080,16 @@ class PygameGame:
         return manager.turn_in_completed_quest("Bring Him Home", "Side", show_end_text=False)
 
     def town_menu(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._town_menu_flow())
+
+    def _town_menu_flow(self):
         """Display town menu and handle selection."""
         self._play_location_music("town")
-        self._resolve_timmy_on_arrival()
-        self._resolve_rookie_mistake_on_arrival()
+        if self.player_char.quest_dict.get("Side", {}).get("Bring Him Home"):
+            yield LegacyCallState(self, self._resolve_timmy_on_arrival)
+        if self.player_char.quest_dict.get("Side", {}).get("Rookie Mistake"):
+            yield LegacyCallState(self, self._resolve_rookie_mistake_on_arrival)
         story_state = main_story.ensure_state(self.player_char)
         if opening_story.should_show_route_review(story_state):
             courtyard_scene = StorySceneScreen(
@@ -1093,7 +1100,7 @@ class PygameGame:
                 background_image="town.png",
                 player_char=self.player_char,
             )
-            courtyard_scene.show_dialogue(
+            yield courtyard_scene.configure_dialogue(
                 (
                     StoryBeat(
                         "Narrator",
@@ -1128,7 +1135,7 @@ class PygameGame:
                 background_image="barracks.jpg",
                 player_char=self.player_char,
             )
-            barracks_scene.show_dialogue(
+            yield barracks_scene.configure_dialogue(
                 (
                     StoryBeat(
                         "Narrator",
@@ -1144,7 +1151,7 @@ class PygameGame:
                 ),
                 fade_in_ms=700,
             )
-            map_choice = barracks_scene.choose(
+            map_choice = yield barracks_scene.configure_choice(
                 "What do you tell Joffrey?",
                 [
                     "An old arch. Right where you've drawn that wall.",
@@ -1158,8 +1165,10 @@ class PygameGame:
                 "One unbroken slab. I sat with my back against it to draw the stair.",
             )
             if map_choice is not None:
-                barracks_scene.show_dialogue((StoryBeat("Joffrey", map_replies[map_choice]),))
-            barracks_scene.show_dialogue(
+                yield barracks_scene.configure_dialogue(
+                    (StoryBeat("Joffrey", map_replies[map_choice]),)
+                )
+            yield barracks_scene.configure_dialogue(
                 (
                     StoryBeat("Caedmon", "Leave both marks. I want the next patrol to see them."),
                     StoryBeat("Liora", "And if they get down there and neither mark fits?"),
@@ -1199,7 +1208,7 @@ class PygameGame:
                 "You rest in town. HP and MP fully restored.",
                 show_buttons=False,
             )
-            popup.show(
+            yield popup.configure(
                 **self._popup_show_kwargs(
                     lambda town_screen=town_screen, options=options: (
                         town_screen.draw_background(),
@@ -1212,20 +1221,20 @@ class PygameGame:
             self.player_char._suppress_heal_message = False
 
         while True:
-            choice_idx = town_screen.navigate(
+            choice_idx = yield town_screen.configure(
                 options,
                 flush_events=True,
                 require_key_release=True,
             )
 
             if choice_idx == "character":
-                self.show_character_info()
+                yield from self._character_workspace_flow()
                 if self.player_char.quit:
                     return "quit"
                 continue
 
             if choice_idx == "menu":
-                result = show_game_menu(
+                result = yield GameMenuState(
                     town_screen,
                     self,
                     self.player_char,
@@ -1241,11 +1250,13 @@ class PygameGame:
 
             if choice_idx is None or choice_idx == len(options) - 1:  # Quit
                 popup = ConfirmationPopup(self.presenter, "Return to the main menu?")
-                if popup.show(
-                    **self._popup_show_kwargs(
-                        lambda town_screen=town_screen, options=options: (
-                            town_screen.draw_background(),
-                            town_screen.draw_menu_panel(options),
+                if (
+                    yield popup.configure(
+                        **self._popup_show_kwargs(
+                            lambda town_screen=town_screen, options=options: (
+                                town_screen.draw_background(),
+                                town_screen.draw_menu_panel(options),
+                            )
                         )
                     )
                 ):
@@ -1254,57 +1265,67 @@ class PygameGame:
             choice_label = options[choice_idx]
 
             if choice_label == "Barracks":
-                self.visit_barracks()
+                yield LegacyCallState(self, self.visit_barracks)
 
             elif choice_label == "Shops":
-                self.visit_shop()
+                yield from self._shop_selection_flow()
 
             elif choice_label == "The Thirsty Dog Tavern":
-                self.visit_inn()
+                yield LegacyCallState(self, self.visit_inn)
 
             elif choice_label == "Church of Elysia":
-                self.visit_church()
+                yield LegacyCallState(self, self.visit_church)
 
             elif choice_label == "Ancient Grove":
-                self.visit_ancient_grove()
+                yield LegacyCallState(self, self.visit_ancient_grove)
 
             elif choice_label == "Enter Dungeon":
-                return self._enter_dungeon_from_town()
+                return (yield from self._dungeon_entry_flow())
 
             elif choice_label == "Warp Point":
-                result = self.use_warp_point(
-                    background_draw_func=lambda town_screen=town_screen, options=options: (
-                        town_screen.draw_background(),
-                        town_screen.draw_menu_panel(options),
-                    )
+                result = yield LegacyCallState(
+                    self,
+                    lambda: self.use_warp_point(
+                        background_draw_func=lambda town_screen=town_screen, options=options: (
+                            town_screen.draw_background(),
+                            town_screen.draw_menu_panel(options),
+                        )
+                    ),
                 )
                 if result == "dungeon":
                     return "dungeon"
 
             elif choice_label == "Old Warehouse":
-                self.visit_old_warehouse(
-                    background_draw_func=lambda town_screen=town_screen, options=options: (
-                        town_screen.draw_background(),
-                        town_screen.draw_menu_panel(options),
-                    )
+                yield LegacyCallState(
+                    self,
+                    lambda: self.visit_old_warehouse(
+                        background_draw_func=lambda town_screen=town_screen, options=options: (
+                            town_screen.draw_background(),
+                            town_screen.draw_menu_panel(options),
+                        )
+                    ),
                 )
 
     def _enter_dungeon_from_town(self) -> str:
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._dungeon_entry_flow())
+
+    def _dungeon_entry_flow(self):
         """Place the player at the dungeon entrance and enter exploration."""
         story_state = main_story.ensure_state(self.player_char)
         if not story_state.get("dungeon_entry_story_seen"):
-            StoryCardSequence(
+            yield StoryCardSequence(
                 self.presenter,
                 (opening_story.FIRST_DUNGEON_ENTRY_TEXT,),
                 title="The First Descent",
                 image_paths=DUNGEON_ENTRY_IMAGE_PATHS,
-            ).show(
+            ).configure(
                 flush_events=True,
                 require_key_release=True,
                 fade_in_ms=700,
             )
             opening_story.record_dungeon_entry_story(story_state)
-            fade_to_black(self.presenter, duration_ms=500, hold_ms=150)
+            yield BlackFadeState(self.presenter, 500, 150)
         if self.player_char.location_z == 0:
             self.player_char.location_x = 5
             self.player_char.location_y = 10
@@ -1313,29 +1334,36 @@ class PygameGame:
         return "dungeon"
 
     def explore_town_prototype(self):
+        return run_flow(self, self._town_prototype_flow())
+
+    def _town_prototype_flow(self):
         """Run the optional first-person-style town navigation prototype."""
         self._play_location_music("town")
         nav_screen = TownNavigationScreen(self.presenter)
         while True:
-            action = nav_screen.navigate(flush_events=True, require_key_release=True)
+            action = yield nav_screen.configure(flush_events=True, require_key_release=True)
             if not action:
                 return None
             if action == "Barracks":
-                self.visit_barracks()
+                yield LegacyCallState(self, self.visit_barracks)
             elif action == "Shops":
-                self.visit_shop()
+                yield from self._shop_selection_flow()
             elif action == "The Thirsty Dog Tavern":
-                self.visit_inn()
+                yield LegacyCallState(self, self.visit_inn)
             elif action == "Church of Elysia":
-                self.visit_church()
+                yield LegacyCallState(self, self.visit_church)
             elif action == "Old Warehouse":
-                self.visit_old_warehouse(background_draw_func=nav_screen.draw)
+                yield LegacyCallState(
+                    self, lambda: self.visit_old_warehouse(background_draw_func=nav_screen.draw)
+                )
             elif action == "Warp Point":
-                result = self.use_warp_point(background_draw_func=nav_screen.draw)
+                result = yield LegacyCallState(
+                    self, lambda: self.use_warp_point(background_draw_func=nav_screen.draw)
+                )
                 if result == "dungeon":
                     return "dungeon"
             elif action == "Enter Dungeon":
-                return self._enter_dungeon_from_town()
+                return (yield from self._dungeon_entry_flow())
 
     @staticmethod
     def format_gameplay_statistics(player_char) -> str:
@@ -1750,6 +1778,10 @@ class PygameGame:
             popup.show(**self._popup_show_kwargs(background_draw_func))
 
     def visit_shop(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._shop_selection_flow())
+
+    def _shop_selection_flow(self):
         """Visit the town shop - routes to appropriate shop via ShopManager."""
         self._play_location_music("shop")
         shop_options = ["Blacksmith", "Alchemist", "Jeweler", "Magic Shop", "Thieves Guild"]
@@ -1759,7 +1791,7 @@ class PygameGame:
         shop_screen = ShopSelectionScreen(self.presenter)
 
         while True:
-            choice = shop_screen.navigate(
+            choice = yield shop_screen.configure(
                 shop_options,
                 flush_events=True,
                 require_key_release=True,
@@ -1770,15 +1802,22 @@ class PygameGame:
             choice_label = shop_options[choice]
 
             if choice_label == "Blacksmith":
-                self.shop_manager.visit_blacksmith()
+                yield from self._shop_service_flow("visit_blacksmith")
             elif choice_label == "Alchemist":
-                self.shop_manager.visit_alchemist()
+                yield from self._shop_service_flow("visit_alchemist")
             elif choice_label == "Jeweler":
-                self.shop_manager.visit_jeweler()
+                yield from self._shop_service_flow("visit_jeweler")
             elif choice_label == "Magic Shop":
-                self.shop_manager.visit_magic_shop()
+                yield from self._shop_service_flow("visit_magic_shop")
             elif choice_label == "Thieves Guild":
-                self.visit_thieves_guild()
+                yield LegacyCallState(self, self.visit_thieves_guild)
+
+    def _shop_service_flow(self, name):
+        native = getattr(self.shop_manager, f"{name}_flow", None)
+        if callable(native):
+            yield from native()
+        else:
+            yield LegacyCallState(self, getattr(self.shop_manager, name))
 
     def visit_church(self):
         """Visit the Church - managed by ChurchManager."""
@@ -1837,13 +1876,18 @@ class PygameGame:
         self.inn_manager.visit_inn()
 
     def enter_dungeon(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._dungeon_flow())
+
+    def _dungeon_flow(self):
         """Enter first-person dungeon exploration mode."""
         self._play_location_music("dungeon")
         # Use DungeonManager for exploration
-        self.dungeon_manager.explore_dungeon()
-
-        if hasattr(self.presenter, "set_background_provider"):
-            self.presenter.set_background_provider(None)
+        try:
+            yield self.dungeon_manager.configure()
+        finally:
+            if hasattr(self.presenter, "set_background_provider"):
+                self.presenter.set_background_provider(None)
 
         # After exiting dungeon (returned to town, quit, etc.)
         # Check if player quit the game
@@ -1854,29 +1898,40 @@ class PygameGame:
             self._play_location_music("town")
 
     def show_character_info(self):
+        """Run this application flow at a standalone boundary."""
+        return run_flow(self, self._character_workspace_flow())
+
+    def _character_workspace_flow(self):
         """Display character information using the character screen."""
         char_screen = ModernCharacterScreen(self.presenter)
 
         while True:
-            choice = char_screen.navigate(self.player_char)
+            choice = yield char_screen.configure(self.player_char)
 
             if choice == "Exit Menu":
                 break
 
-    def save_game(self) -> bool:
-        """Save the current game."""
+    def _save_game_data(self):
         filename = SaveManager.player_save_filename(
             self.player_char.name, getattr(self.player_char, "save_slot", None)
         )
-
         if SaveManager.save_player(self.player_char, filename):
-            self.presenter.show_message(
-                f"Game saved successfully!\n\nSaved to: {USER_SAVE_DIR / filename}"
-            )
             self.load_files = SaveManager.list_saves()
-            return True
-        self.presenter.show_message("Save failed. Please try again.")
-        return False
+            return True, f"Game saved successfully!\n\nSaved to: {USER_SAVE_DIR / filename}"
+        return False, "Save failed. Please try again."
+
+    def _save_game_flow(self, background_draw_func=None):
+        success, message = self._save_game_data()
+        yield ConfirmationPopup(self.presenter, message, show_buttons=False).configure(
+            **self._popup_show_kwargs(background_draw_func)
+        )
+        return success
+
+    def save_game(self) -> bool:
+        """Save the current game from a synchronous compatibility caller."""
+        success, message = self._save_game_data()
+        self.presenter.show_message(message)
+        return success
 
     def cleanup(self):
         """Clean up resources."""
