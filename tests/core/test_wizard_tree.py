@@ -165,11 +165,11 @@ def test_photon_sphere_is_a_multi_target_four_hit_spell_costing_150_mp():
     assert spell.name == "Photon Sphere"
     assert spell.cost == 150
     assert spell.missiles == 4
-    assert spell.target_scope.value == "all_enemies"
+    assert spell.target_scope.value == "all_opponents"
 
     elemental = abilities.PrismaticCataclysm()
     assert elemental.cost == 180
-    assert elemental.target_scope.value == "all_enemies"
+    assert elemental.target_scope.value == "all_opponents"
 
 
 def test_gravitational_pull_slows_grounded_and_pins_flying_targets(monkeypatch):

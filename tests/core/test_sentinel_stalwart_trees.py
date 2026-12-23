@@ -715,7 +715,6 @@ def test_tower_offense_and_battle_determination_generate_resolve(monkeypatch):
     player.equipment["OffHand"] = items.KiteShield()
     player.spellbook["Skills"]["Tower Offense"] = abilities.TowerOffense()
     player.spellbook["Skills"]["Battle Determination"] = abilities.BattleDetermination()
-    monkeypatch.setattr(target, "dodge_chance", lambda _actor: 0.0)
     monkeypatch.setattr(
         player,
         "resolve_contact",

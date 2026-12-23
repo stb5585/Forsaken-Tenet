@@ -30,13 +30,12 @@ from ..constants import (
     INVISIBLE_ACCURACY_PENALTY,
     MAELSTROM_CRIT_PER_HIT,
     MAX_CRIT_CHANCE,
-    MAX_DODGE_CHANCE,
     PRO_LEVEL_HIT_MODIFIER,
     SEEKER_CRIT_BONUS,
     WEAPON_CRIT_WEIGHT,
 )
 from ..events import EventType, create_combat_event, get_event_bus
-from .models import _class_name, sigmoid
+from .models import _class_name
 
 if TYPE_CHECKING:
     from ..combat.contact import ContactInputs
@@ -193,33 +192,7 @@ class CharacterOffenseMixin:
         rng=random,
     ):
         """Resolve one authoritative weapon or spell contact attempt."""
-        from ..combat.contact import ContactResult, FailureAttribution, resolve_contact
-
-        # Public tests and third-party extensions historically override these
-        # compatibility calculators on an instance. Honor an explicit override
-        # at this boundary while production callers use the fitted resolver.
-        legacy_hit = self.__dict__.get("hit_chance")
-        legacy_dodge = defender.__dict__.get("dodge_chance")
-        if callable(legacy_hit) or callable(legacy_dodge):
-            hit_chance = float(legacy_hit(defender, typ=typ)) if callable(legacy_hit) else 1.0
-            if callable(legacy_dodge):
-                dodge_chance = float(
-                    legacy_dodge(self, spell=True) if typ == "magic" else legacy_dodge(self)
-                )
-            else:
-                dodge_chance = 0.0
-            if always_hit:
-                return ContactResult(hit=True, chance=1.0, roll=None, always_hit=True)
-            hit = hit_chance > 0.0 and dodge_chance <= 0.0
-            attribution = (
-                FailureAttribution.DODGE if dodge_chance > 0.0 else FailureAttribution.MISS
-            )
-            return ContactResult(
-                hit=hit,
-                chance=max(0.0, min(1.0, hit_chance * (1.0 - dodge_chance))),
-                roll=None,
-                attribution=None if hit else attribution,
-            )
+        from ..combat.contact import resolve_contact
 
         return resolve_contact(
             self.contact_inputs(
@@ -239,150 +212,6 @@ class CharacterOffenseMixin:
             ranks = max(1, int(getattr(honed_attack, "ranks", 1) or 1))
             return 1 + ((multiplier - 1) * (1 + (0.25 * ranks)))
         return multiplier
-
-    def hit_chance(self, defender: Character, typ: str = "weapon") -> float:
-        """
-        Calculate hit chance based on various factors.
-
-        Things that affect hit chance
-            Weapon attack: whether char is blind, if enemy is flying and/or invisible, enemy status effects,
-                accessory bonuses, difference in pro level
-            Spell attack: enemy status effects
-        """
-        from ..classes import ability_mechanics, footpad, healer, paladin, warrior
-
-        # Defensive guard: speed stats can be 0 in synthetic/summon test states.
-        a_speed = self.check_mod("speed", enemy=defender)
-        d_speed = defender.check_mod("speed", enemy=self)
-        num = random.randint(a_speed // 2, a_speed)
-        den = random.randint(d_speed // 4, d_speed // 2)
-        hit_mod = sigmoid(num / max(1, den))  # base hit percentage
-        if typ == "weapon":
-            hit_mod *= 1 + (ACCURACY_RING_BONUS * ("Accuracy" in self.equipment["Ring"].mod))
-            blind_pen = BLIND_ACCURACY_PENALTY
-            if getattr(getattr(self, "race", None), "name", None) == "Elf":
-                blind_pen *= ELF_BLIND_PENALTY_MULTIPLIER
-            if ability_mechanics.has_skill(self, "Blind Fighting"):
-                blind_pen *= 0.50
-            hit_mod *= 1 - (blind_pen * self.status_effects["Blind"].active)
-            extended_reach = bool(
-                defender.flying
-                and getattr(self.equipment.get("Weapon"), "subtyp", None) == "Polearm"
-                and "Extended Reach" in self.spellbook.get("Skills", {})
-            )
-            hit_mod *= 1 - FLYING_ACCURACY_PENALTY * (defender.flying and not extended_reach)
-            hit_mod *= 1 - (DISARM_HIT_PENALTY * self.is_disarmed())
-            hit_mod *= 1 - (BERSERK_HIT_PENALTY * (self.status_effects["Berserk"].active))
-            hit_mod *= 1 - (BLIND_RAGE_HIT_PENALTY * (self.status_effects["Blind Rage"].active))
-            if self.status_effects.get("Peaceful") and self.status_effects["Peaceful"].active:
-                hit_mod += 0.10
-        hit_mod += PRO_LEVEL_HIT_MODIFIER * (self.level.pro_level - defender.level.pro_level)
-        invis_pen = INVISIBLE_ACCURACY_PENALTY
-        if getattr(getattr(self, "race", None), "name", None) == "Elf":
-            invis_pen *= ELF_INVISIBLE_PENALTY_MULTIPLIER
-        hit_mod *= 1 - invis_pen * defender.invisible
-        hit_mod -= footpad.obscuration_accuracy_penalty(defender)
-        hit_mod += footpad.surprise_accuracy_bonus(self)
-        weapon_type = getattr(self.equipment.get("Weapon"), "subtyp", None)
-        hit_mod += healer.accuracy_bonus(
-            self,
-            weapon_type if typ == "weapon" else None,
-        )
-        if hasattr(self, "encumbered"):
-            if self.encumbered:
-                hit_mod *= ENCUMBERED_HIT_MULTIPLIER
-                if getattr(getattr(self, "race", None), "name", None) == "Gnome":
-                    hit_mod *= GNOME_ENCUMBERED_HIT_MULTIPLIER
-        if typ == "weapon" and "Weapon Focus" in self.spellbook.get("Skills", {}):
-            hit_mod += 0.05
-        if typ == "weapon":
-            hit_mod += ability_mechanics.duelist_accuracy_bonus(self)
-            hit_mod += paladin.sword_and_board_accuracy_bonus(self)
-            hit_mod += warrior.commitment_accuracy_bonus(self)
-            from ..classes import mage_mechanics
-
-            hit_mod += mage_mechanics.melee_accuracy_bonus(self)
-        elif typ == "magic":
-            from ..classes import astromancer
-
-            hit_mod += astromancer.threaded_bonus(self, "accuracy")
-            hit_mod += max(0.0, float(getattr(self, "_totem_surge_reliability", 0.0) or 0.0))
-        return max(0, hit_mod)
-
-    def dodge_chance(self, attacker: Character, spell: bool = False) -> float:
-        from ..classes import ability_mechanics, footpad
-
-        a_stat = attacker.check_mod("speed", enemy=self)
-        d_stat = self.check_mod("speed", enemy=attacker)
-        if spell:
-            a_stat = attacker.stats.intel
-            # Spells are avoided via mental defense; low CHA/WIS should matter.
-            cha_term = max(-5, min(5, int(self.stats.charisma) - 10))
-            d_stat = max(0, int(self.stats.wisdom) + cha_term)
-        d_stat += ability_mechanics.third_eye_intelligence(self)
-        armor_factor = {"None": 1, "Natural": 1, "Cloth": 1, "Light": 2, "Medium": 3, "Heavy": 4}
-        a_chance = random.randint(a_stat // 2, a_stat) + attacker.check_mod(
-            "luck", enemy=self, luck_factor=10
-        )
-        d_chance = (
-            random.randint(0, d_stat // 2)
-            + self.check_mod("luck", enemy=attacker, luck_factor=15)
-            + (self.stat_effects["Speed"].active * self.stat_effects["Speed"].extra)
-        )
-        denom = a_chance + d_chance
-        if denom <= 0:
-            return 0.0
-        af = armor_factor.get(getattr(self.equipment.get("Armor"), "subtyp", "None"), 1)
-        chance = max(0, (d_chance - a_chance) / denom / af)
-        chance += _evasion_dodge_bonus(self.equipment["Ring"].mod, self.spellbook["Skills"])
-        chance += footpad.concealment_dodge_bonus(self)
-        if spell:
-            pendant_mod = getattr(self.equipment.get("Pendant"), "mod", "")
-            chance += 0.25 * ("Magic Dodge" in pendant_mod)
-            from ..classes import footpad
-
-            chance += footpad.spell_dodge_bonus(self)
-            chance -= max(
-                0.0,
-                float(getattr(attacker, "_totem_surge_reliability", 0.0) or 0.0),
-            )
-            from ..classes import astromancer
-
-            chance -= astromancer.threaded_bonus(attacker, "accuracy")
-        # Footpad-line passive: scale *weapon* dodge slightly with DEX so "glass cannon"
-        # races/classes have a defensive path that doesn't require changing race resistances.
-        # We intentionally do not apply this to spell-avoidance, which is governed by WIS/CHA.
-        if (not spell) and "Quickstep" in self.spellbook.get("Skills", {}):
-            dex = int(getattr(self.stats, "dex", 10))
-            # +0.00 at DEX<=10, up to +0.15 at DEX>=25
-            chance += min(0.15, max(0.0, (dex - 10) / 100))
-        if not spell:
-            chance += footpad.live_and_learn_dodge_bonus(self)
-        from ..classes import promotion_kits
-
-        chance += promotion_kits.case_prediction_dodge_bonus(self, attacker)
-        chance += promotion_kits.rope_a_dope_dodge_bonus(self)
-        cls_name = _class_name(self)
-        if cls_name == "Seeker" or (
-            cls_name == "Templar" and self.class_effects["Power Up"].active
-        ):
-            chance += 0.25 * self.power_up
-        from ..classes import class_rings
-
-        chance += class_rings.arcane_trickster_dodge_bonus(self)
-        chance += ability_mechanics.tricksters_gambit_dodge_bonus(self)
-        from ..classes import paladin
-
-        chance += paladin.retribution_dodge_bonus(self)
-        # Dwarf Gluttony (in-combat hangover): reduced dodge while active.
-        if self.status_effects.get("Hangover") and self.status_effects["Hangover"].active:
-            chance *= DWARF_HANGOVER_DODGE_MULTIPLIER
-        if hasattr(self, "encumbered"):
-            if self.encumbered:
-                chance /= 2  # lower dodge chance by half if encumbered
-                if getattr(getattr(self, "race", None), "name", None) == "Gnome":
-                    chance *= GNOME_ENCUMBERED_DODGE_MULTIPLIER
-        return max(0.0, min(MAX_DODGE_CHANCE, chance))
 
     def critical_chance(self, att: str) -> float:
         from ..classes import ability_mechanics, footpad

@@ -57,8 +57,8 @@ class TestCharacterCreation:
         # Methods
         assert hasattr(char, "is_alive")
         assert hasattr(char, "weapon_damage")
-        assert hasattr(char, "hit_chance")
-        assert hasattr(char, "dodge_chance")
+        assert hasattr(char, "contact_inputs")
+        assert hasattr(char, "resolve_contact")
 
     def test_resource_current_cannot_go_negative(self):
         """Resource pools should floor at zero when costs overrun."""
@@ -175,10 +175,10 @@ class TestCharacterMethods:
 
         defender.equipment["Pendant"] = items.NoPendant()
         monkeypatch.setattr("src.core.character.random.randint", lambda lo, hi: (lo + hi) // 2)
-        base_spell_dodge = defender.dodge_chance(attacker, spell=True)
+        base_spell_dodge = attacker.contact_inputs(defender, typ="magic").dodge_points
 
         defender.equipment["Pendant"] = items.MagicPendant()
-        pendant_spell_dodge = defender.dodge_chance(attacker, spell=True)
+        pendant_spell_dodge = attacker.contact_inputs(defender, typ="magic").dodge_points
 
         assert pendant_spell_dodge > base_spell_dodge
 
@@ -198,7 +198,7 @@ class TestCombatAPIContract:
         assert hasattr(enemy, "tunnel")
         assert hasattr(enemy, "is_alive")
         assert hasattr(enemy, "weapon_damage")
-        assert hasattr(enemy, "dodge_chance")
+        assert hasattr(enemy, "resolve_contact")
 
     def test_player_has_combat_attributes(self):
         """Verify player has all required combat attributes."""

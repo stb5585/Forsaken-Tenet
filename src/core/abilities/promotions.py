@@ -224,7 +224,7 @@ class ShieldRicochet(_PromotionActive):
             "with a chance to stun each target for 1 turn.",
             16,
         )
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     def use_group(self, user, targets, *, battle_engine, rng=None):
@@ -248,7 +248,7 @@ class PrayerOfFaith(_PromotionActive):
             "brief all-damage barrier, or unleash Holy damage on all enemies.",
             20,
         )
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     def is_available(self, user, target=None):

@@ -13,6 +13,8 @@ Validates the effects integration pipeline:
 import sys
 from pathlib import Path
 
+from tests.contact_helpers import fixed_contact
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
@@ -6570,7 +6572,6 @@ class TestBatch9ShieldSlam:
         ability = abilities.ShieldSlam()
 
         # Deterministic execution: always hit, fixed damage, win stun contest.
-        monkeypatch.setattr(target, "dodge_chance", lambda _actor: 0.0)
         monkeypatch.setattr(
             user,
             "resolve_contact",
@@ -8977,9 +8978,8 @@ class TestBatch15MagicMissile:
         caster, target = self._make_combatants()
         target.magic_effects["Duplicates"].active = True
         target.magic_effects["Duplicates"].duration = 2
-        target.dodge_chance = lambda *_args, **_kwargs: False
         target.incapacitated = lambda: False
-        caster.hit_chance = lambda *_args, **_kwargs: True
+        caster.resolve_contact = fixed_contact()
         caster.check_mod = lambda mod, *_args, **_kwargs: 99 if mod == "luck" else 10
         monkeypatch.setattr("src.core.data.data_driven_abilities.random.randint", lambda _a, _b: 1)
 

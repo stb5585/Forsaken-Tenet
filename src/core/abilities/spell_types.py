@@ -823,7 +823,7 @@ class HallowedGround(Spell):
         )
         self.cost = 20
         self.subtyp = "Holy"
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     @staticmethod
@@ -909,7 +909,7 @@ class HallowedGround(Spell):
         group = CombatResultGroup(
             action=self.name,
             actor_id=battle_engine.current_actor_id,
-            target_scope=TargetScope.ALL_ENEMIES,
+            target_scope=TargetScope.ALL_OPPONENTS,
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         user.mana.current -= self.cost
@@ -941,7 +941,7 @@ class HallowedGround(Spell):
             damage = max(1, int(raw_damage * (1.0 - resistance)))
             with battle_engine._target_resolution_context(
                 member,
-                TargetScope.ALL_ENEMIES,
+                TargetScope.ALL_OPPONENTS,
                 group.target_ids,
             ):
                 self._apply_field(enemy, mode="damage", amount=damage)
@@ -978,7 +978,7 @@ class HallowedGround(Spell):
             encounter_id=battle_engine.encounter.encounter_id,
             actor_id=battle_engine.current_actor_id,
             target_id="player",
-            target_scope=TargetScope.ALL_ENEMIES.value,
+            target_scope=TargetScope.ALL_OPPONENTS.value,
             expanded_target_ids=list(group.target_ids),
         ):
             user._emit_status_event(

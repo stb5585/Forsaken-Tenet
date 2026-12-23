@@ -5,6 +5,7 @@ from types import MethodType, SimpleNamespace
 from src.core import abilities, enemies, items, progression
 from src.core.classes import class_rings, footpad, promotion_kits
 from src.core.map_tiles import traps
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -323,8 +324,7 @@ def test_untouchable_rerolls_accuracy_dodge_and_parry_once(monkeypatch):
         return contact.ContactResult(hit=True, chance=1.0, roll=0.0)
 
     monkeypatch.setattr(contact, "resolve_contact", successful_reroll)
-    attacker.hit_chance = MethodType(lambda self, target, typ="weapon": 1.0, attacker)
-    defender.dodge_chance = MethodType(lambda self, target: 0.0, defender)
+    attacker.resolve_contact = fixed_contact()
 
     def parry(self, target, damage):
         calls["parry"] += 1

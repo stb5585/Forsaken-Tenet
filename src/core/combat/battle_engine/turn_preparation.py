@@ -355,7 +355,7 @@ class TurnPreparationMixin:
         """Build the fully targeted intent for an engine-owned forced action."""
         target_ids: tuple[str, ...] = ()
         scope = self._target_scope_for_action(action_id, choice)
-        if scope == TargetScope.SINGLE_ENEMY and self.is_player_turn():
+        if scope == TargetScope.SINGLE_OPPONENT and self.is_player_turn():
             pending = self._pending_charge(
                 self.current_actor_id or self._actor_id_for(self.attacker)
             )

@@ -90,7 +90,7 @@ def test_weapon_enhancement_errors_propagate(monkeypatch, fighters, failure, hoo
     monkeypatch.setattr(mage_mechanics, hook, _broken(failure))
     with pytest.raises(type(failure)) as observed:
         if hook == "melee_accuracy_bonus":
-            attacker.hit_chance(defender)
+            attacker.contact_inputs(defender, typ="weapon")
         elif hook == "fire_inside_critical_bonus":
             attacker.critical_chance("Weapon")
         else:

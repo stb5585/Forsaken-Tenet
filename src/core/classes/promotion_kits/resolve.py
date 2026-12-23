@@ -597,7 +597,7 @@ def repercussion(
     group = CombatResultGroup(
         action="Repercussion",
         actor_id=battle_engine.current_actor_id,
-        target_scope=TargetScope.ALL_ENEMIES,
+        target_scope=TargetScope.ALL_OPPONENTS,
         target_ids=tuple(target_id for target_id, _target in targets),
     )
     if not targets:

@@ -8,6 +8,8 @@ Tests the battle manager and combat flow.
 import sys
 from pathlib import Path
 
+from tests.contact_helpers import fixed_contact
+
 sys.path.insert(0, str(Path(__file__).parents[2]))
 
 import json
@@ -498,9 +500,8 @@ class TestBattleEngineBasics:
         player.mana.max = 100
         enemy.health.current = 500
         enemy.health.max = 500
-        enemy.dodge_chance = lambda *_args, **_kwargs: False
         enemy.incapacitated = lambda: False
-        player.hit_chance = lambda *_args, **_kwargs: True
+        player.resolve_contact = fixed_contact()
         player.check_mod = lambda *_args, **_kwargs: 30
         player.spellbook["Spells"]["Magic Missile"] = abilities.MagicMissile2()
         monkeypatch.setattr(

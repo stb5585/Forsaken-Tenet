@@ -9,6 +9,7 @@ from src.core.classes import astromancer, promotion_kits
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.combat_result import CombatResult
 from src.core.save_system import PlayerDataSerializer
+from tests.contact_helpers import fixed_contact
 from tests.test_framework import TestGameState
 
 
@@ -68,8 +69,7 @@ def test_runic_boost_consumes_rune_casts_spell_and_advances_astromancer_cycle(mo
         mana=(100, 100),
     )
     enemy = TestGameState.create_player(class_name="Warrior", race_name="Human", health=(20, 20))
-    enemy.dodge_chance = lambda *_args, **_kwargs: False
-    player.hit_chance = lambda *_args, **_kwargs: True
+    player.resolve_contact = fixed_contact()
     astromancer.add_rune(player, "Ember", 1)
     monkeypatch.setattr("src.core.classes.astromancer.random.random", lambda: 1.0)
     engine = _make_engine(player, enemy)
@@ -90,8 +90,7 @@ def test_runic_boost_kill_can_award_rune(monkeypatch):
         mana=(100, 100),
     )
     enemy = TestGameState.create_player(class_name="Warrior", race_name="Human", health=(1, 1))
-    enemy.dodge_chance = lambda *_args, **_kwargs: False
-    player.hit_chance = lambda *_args, **_kwargs: True
+    player.resolve_contact = fixed_contact()
     astromancer.add_rune(player, "Ember", 1)
     monkeypatch.setattr("src.core.classes.astromancer.random.random", lambda: 0.0)
     engine = _make_engine(player, enemy)

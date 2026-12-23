@@ -5,11 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from ..contracts.targeting import (
-    TargetingPolicy,
-)
-from ..contracts.targeting import TargetLossPolicy as CanonicalTargetLossPolicy
-from ..contracts.targeting import TargetScope as CanonicalTargetScope
+# Re-export the single actor-relative contract for existing combat imports.
+from ..contracts.targeting import TargetLossPolicy as TargetLossPolicy
+from ..contracts.targeting import TargetScope as TargetScope
 
 _ACTION_IDS = {
     "Attack": "system.attack",
@@ -35,23 +33,6 @@ _ACTION_IDS = {
     "Steal As Well": "class.steal_as_well",
 }
 _ENGINE_ACTIONS = {action_id: command for command, action_id in _ACTION_IDS.items()}
-
-
-class TargetScope(str, Enum):
-    """Canonical set of combat action target shapes."""
-
-    NONE = "none"
-    SELF = "self"
-    SINGLE_ENEMY = "single_enemy"
-    ALL_ENEMIES = "all_enemies"
-
-
-class TargetLossPolicy(str, Enum):
-    """How a committed action behaves when its original target is lost."""
-
-    LOCKED = "locked"
-    RETARGET_FOCUS = "retarget_focus"
-    SNAPSHOT_ROSTER = "snapshot_roster"
 
 
 class ActionValidationCode(str, Enum):
@@ -88,30 +69,3 @@ class ActionIntent:
     def engine_action(self) -> str:
         """Return the internal dispatcher command for this canonical ID."""
         return _ENGINE_ACTIONS.get(self.action_id, self.action_id)
-
-
-def canonical_targeting_policy(
-    scope: TargetScope,
-    loss_policy: TargetLossPolicy,
-    *,
-    hostile: bool = False,
-) -> TargetingPolicy:
-    """Adapt enemy-named runtime targeting values to canonical actor-relative values."""
-    canonical_scope = {
-        TargetScope.NONE: CanonicalTargetScope.NONE,
-        TargetScope.SELF: CanonicalTargetScope.SELF,
-        TargetScope.SINGLE_ENEMY: CanonicalTargetScope.SINGLE_OPPONENT,
-        TargetScope.ALL_ENEMIES: CanonicalTargetScope.ALL_OPPONENTS,
-    }[scope]
-    canonical_loss_policy = CanonicalTargetLossPolicy(loss_policy.value)
-    return TargetingPolicy(canonical_scope, canonical_loss_policy, hostile=hostile)
-
-
-def legacy_target_scope(scope: CanonicalTargetScope) -> TargetScope:
-    """Adapt a canonical actor-relative scope for unmigrated runtime callers."""
-    return {
-        CanonicalTargetScope.NONE: TargetScope.NONE,
-        CanonicalTargetScope.SELF: TargetScope.SELF,
-        CanonicalTargetScope.SINGLE_OPPONENT: TargetScope.SINGLE_ENEMY,
-        CanonicalTargetScope.ALL_OPPONENTS: TargetScope.ALL_ENEMIES,
-    }[scope]

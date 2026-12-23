@@ -121,7 +121,7 @@ class TurnLifecycleMixin:
             )
             with self._target_resolution_context(
                 member,
-                TargetScope.SINGLE_ENEMY,
+                TargetScope.SINGLE_OPPONENT,
                 (member.combatant_id,) if member else (),
             ):
                 messages.append(str(self._cast_spell_with_context(spell, caster, target)))

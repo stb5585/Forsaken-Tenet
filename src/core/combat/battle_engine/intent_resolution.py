@@ -111,7 +111,7 @@ class IntentResolutionMixin:
                         combat_results=CombatResultGroup(
                             action=getattr(skill, "name", intent.engine_action),
                             actor_id=actor_id,
-                            target_scope=TargetScope.SINGLE_ENEMY,
+                            target_scope=TargetScope.SINGLE_OPPONENT,
                             message=message,
                         ),
                     )
@@ -135,7 +135,7 @@ class IntentResolutionMixin:
             )
         confused_friendly_fire = False
         if (
-            scope == TargetScope.SINGLE_ENEMY
+            scope == TargetScope.SINGLE_OPPONENT
             and actor_id != PLAYER_ACTOR_ID
             and int(getattr(self.attacker, "confused_turns", 0) or 0) > 0
         ):
@@ -158,10 +158,10 @@ class IntentResolutionMixin:
         target_ids = tuple(member.combatant_id for member in targets)
         if scope == TargetScope.SELF:
             target_ids = (actor_id or PLAYER_ACTOR_ID,)
-        elif scope == TargetScope.ALL_ENEMIES and actor_id != PLAYER_ACTOR_ID:
+        elif scope == TargetScope.ALL_OPPONENTS and actor_id != PLAYER_ACTOR_ID:
             target_ids = tuple(self._actor_id_for(ally) for ally in self.allied_targets())
         elif (
-            scope == TargetScope.SINGLE_ENEMY
+            scope == TargetScope.SINGLE_OPPONENT
             and actor_id != PLAYER_ACTOR_ID
             and not confused_friendly_fire
         ):
@@ -173,7 +173,7 @@ class IntentResolutionMixin:
             target_ids=target_ids,
         )
 
-        if scope == TargetScope.ALL_ENEMIES:
+        if scope == TargetScope.ALL_OPPONENTS:
             return self._execute_all_enemy_intent(intent, targets, group)
 
         member = targets[0] if targets else None
@@ -218,7 +218,7 @@ class IntentResolutionMixin:
                 if scope == TargetScope.SELF
                 else (
                     self._actor_id_for(resolved_target)
-                    if scope == TargetScope.SINGLE_ENEMY
+                    if scope == TargetScope.SINGLE_OPPONENT
                     else None
                 )
             )
@@ -262,7 +262,7 @@ class IntentResolutionMixin:
 
     def _is_hostile_action(self, action: str, choice: str | None, scope: TargetScope) -> bool:
         """Return whether a committed action exposes a concealed acting combatant."""
-        if scope not in {TargetScope.SINGLE_ENEMY, TargetScope.ALL_ENEMIES}:
+        if scope not in {TargetScope.SINGLE_OPPONENT, TargetScope.ALL_OPPONENTS}:
             return False
         if action == "Attack":
             return True

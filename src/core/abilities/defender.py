@@ -228,7 +228,7 @@ class Repercussion(_ResolveAbility):
             "Release a powerful blast wave against every enemy.",
             30,
         )
-        self.target_scope = TargetScope.ALL_ENEMIES
+        self.target_scope = TargetScope.ALL_OPPONENTS
         self.target_loss_policy = TargetLossPolicy.SNAPSHOT_ROSTER
 
     def use_group(self, user, targets, *, battle_engine, rng=None):

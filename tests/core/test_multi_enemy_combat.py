@@ -198,13 +198,13 @@ def test_enemy_area_action_records_the_player_side_as_its_structured_target():
     result = engine.execute_intent(ActionIntent("Cast Spell", "Earthquake"))
 
     assert result.committed is True
-    assert result.combat_results.target_scope is TargetScope.ALL_ENEMIES
+    assert result.combat_results.target_scope is TargetScope.ALL_OPPONENTS
     assert result.combat_results.target_ids == ("player",)
     assert result.combat_results.results[0].target is player
     assert result.combat_results.results[0].target_id == "player"
     event = get_event_bus().get_history(EventType.ACTION_RESULT)[-1]
     assert event.data["target_id"] == "player"
-    assert event.data["target_scope"] == TargetScope.ALL_ENEMIES.value
+    assert event.data["target_scope"] == TargetScope.ALL_OPPONENTS.value
 
 
 def test_pending_retarget_action_uses_a_visible_focus_after_target_loss():
@@ -216,7 +216,7 @@ def test_pending_retarget_action_uses_a_visible_focus_after_target_loss():
         name = "Retargeting Charge"
         cost = 0
         passive = False
-        target_scope = TargetScope.SINGLE_ENEMY
+        target_scope = TargetScope.SINGLE_OPPONENT
         target_loss_policy = TargetLossPolicy.RETARGET_FOCUS
 
         @staticmethod
@@ -277,7 +277,7 @@ def test_explicit_target_updates_focus_without_enemy_compatibility_bridge(monkey
     result = engine.execute_intent(ActionIntent("Attack", target_ids=("enemy-b",)))
 
     assert result.committed is True
-    assert result.combat_results.target_scope == TargetScope.SINGLE_ENEMY
+    assert result.combat_results.target_scope == TargetScope.SINGLE_OPPONENT
     assert result.combat_results.target_ids == ("enemy-b",)
     assert result.combat_results.results[0].target_id == "enemy-b"
     assert enemies[1].health.current == 43
@@ -359,7 +359,7 @@ def test_earthquake_resolves_each_enemy_for_one_mana_cost():
     result = engine.execute_intent(ActionIntent("Cast Spell", "Earthquake"))
 
     assert player.mana.current == 74
-    assert result.combat_results.target_scope == TargetScope.ALL_ENEMIES
+    assert result.combat_results.target_scope == TargetScope.ALL_OPPONENTS
     assert [portion.target_id for portion in result.combat_results.results] == [
         "enemy-a",
         "enemy-b",
@@ -430,7 +430,7 @@ def test_shield_ricochet_resolves_as_an_all_enemy_skill(monkeypatch):
     result = engine.execute_intent(ActionIntent("Use Skill", "Shield Ricochet"))
 
     assert player.mana.current == 84
-    assert result.combat_results.target_scope == TargetScope.ALL_ENEMIES
+    assert result.combat_results.target_scope == TargetScope.ALL_OPPONENTS
     assert [portion.target_id for portion in result.combat_results.results] == [
         "enemy-a",
         "enemy-b",

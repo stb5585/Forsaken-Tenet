@@ -92,8 +92,49 @@ def _neutral_character(name: str, *, primary_stat: int) -> Any:
     return character
 
 
+def _legacy_neutral_hit(attacker: Any, defender: Any) -> float:
+    """Historical independent hit calculation for the neutral reference only."""
+    from src.core.character.models import sigmoid
+    from src.core.constants import PRO_LEVEL_HIT_MODIFIER
+
+    a_speed = attacker.check_mod("speed", enemy=defender)
+    d_speed = defender.check_mod("speed", enemy=attacker)
+    num = random.randint(a_speed // 2, a_speed)
+    den = random.randint(d_speed // 4, d_speed // 2)
+    return max(
+        0.0,
+        float(sigmoid(num / max(1, den)))
+        + float(PRO_LEVEL_HIT_MODIFIER)
+        * (int(attacker.level.pro_level) - int(defender.level.pro_level)),
+    )
+
+
+def _legacy_neutral_dodge(defender: Any, attacker: Any, *, spell: bool = False) -> float:
+    """Historical independent dodge calculation for the neutral reference only."""
+    from src.core.constants import MAX_DODGE_CHANCE
+
+    a_stat = attacker.check_mod("speed", enemy=defender)
+    d_stat = defender.check_mod("speed", enemy=attacker)
+    if spell:
+        a_stat = attacker.stats.intel
+        cha_term = max(-5, min(5, int(defender.stats.charisma) - 10))
+        d_stat = max(0, int(defender.stats.wisdom) + cha_term)
+    armor_factor = {"None": 1, "Natural": 1, "Cloth": 1, "Light": 2, "Medium": 3, "Heavy": 4}
+    a_chance = random.randint(a_stat // 2, a_stat) + attacker.check_mod(
+        "luck", enemy=defender, luck_factor=10
+    )
+    d_chance = random.randint(0, d_stat // 2) + defender.check_mod(
+        "luck", enemy=attacker, luck_factor=15
+    )
+    denom = a_chance + d_chance
+    if denom <= 0:
+        return 0.0
+    af = armor_factor.get(getattr(defender.equipment.get("Armor"), "subtyp", "None"), 1)
+    return max(0.0, min(float(MAX_DODGE_CHANCE), float((d_chance - a_chance) / denom / af)))
+
+
 def contact_matrix(*, samples: int = 10_000, seed: int = 1337) -> dict[str, Any]:
-    """Sample current independent hit-and-dodge rolls for neutral actors."""
+    """Sample historical independent hit-and-dodge rolls for neutral actors."""
     if samples <= 0:
         raise ValueError("samples must be positive")
 
@@ -111,9 +152,9 @@ def contact_matrix(*, samples: int = 10_000, seed: int = 1337) -> dict[str, Any]
                 dodge_total = 0.0
                 for _sample in range(samples):
                     spell = contact_type == "spell"
-                    dodge = defender.dodge_chance(attacker, spell=spell)
+                    dodge = _legacy_neutral_dodge(defender, attacker, spell=spell)
                     dodged = dodge > random.random()
-                    hit = attacker.hit_chance(defender, typ="magic" if spell else "weapon")
+                    hit = _legacy_neutral_hit(attacker, defender)
                     made_contact = hit > random.random()
                     hit_total += hit
                     dodge_total += dodge
@@ -160,8 +201,8 @@ def approved_contact_matrix(*, samples: int = 10_000, seed: int = 1337) -> dict[
                 random.seed(cell_seed)
                 landed = 0
                 for _sample in range(samples):
-                    dodge = defender.dodge_chance(attacker)
-                    hit = attacker.hit_chance(defender, typ="weapon")
+                    dodge = _legacy_neutral_dodge(defender, attacker)
+                    hit = _legacy_neutral_hit(attacker, defender)
                     landed += hit > random.random() and not dodge > random.random()
                 weapon_cells.append(
                     {
@@ -191,8 +232,8 @@ def approved_contact_matrix(*, samples: int = 10_000, seed: int = 1337) -> dict[
                 random.seed(cell_seed)
                 landed = 0
                 for _sample in range(samples):
-                    dodge = defender.dodge_chance(attacker, spell=True)
-                    hit = attacker.hit_chance(defender, typ="magic")
+                    dodge = _legacy_neutral_dodge(defender, attacker, spell=True)
+                    hit = _legacy_neutral_hit(attacker, defender)
                     landed += hit > random.random() and not dodge > random.random()
                 spell_cells.append(
                     {

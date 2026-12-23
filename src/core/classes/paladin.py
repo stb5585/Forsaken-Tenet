@@ -862,7 +862,7 @@ def shield_ricochet(
     group = CombatResultGroup(
         action="Shield Ricochet",
         actor_id=battle_engine.current_actor_id,
-        target_scope=TargetScope.ALL_ENEMIES,
+        target_scope=TargetScope.ALL_OPPONENTS,
         target_ids=tuple(target_id for target_id, _target in targets),
     )
     if not _shield_equipped(character):
@@ -939,7 +939,7 @@ def prayer_of_faith(
     group = CombatResultGroup(
         action="Prayer of Faith",
         actor_id=battle_engine.current_actor_id,
-        target_scope=TargetScope.ALL_ENEMIES,
+        target_scope=TargetScope.ALL_OPPONENTS,
         target_ids=tuple(target_id for target_id, _target in targets),
     )
     if character.health.current * 10 >= character.health.max:
