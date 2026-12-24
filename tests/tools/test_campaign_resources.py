@@ -385,3 +385,53 @@ def test_route_key_budget_detects_real_floor_four_shortfall():
             if isinstance(run.world[pos], map_tiles.LockedDoor) and run.world[pos].locked
         ]
         assert unopened == [(7, 19, 3), (10, 0, 3)]
+
+
+def test_funhouse_route_earns_tokens_and_uses_victory_exit():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(
+            ROUTE, "expanded", 42, preparation="review", pacing="patrols-cockatrice-jester"
+        )
+        # Isolated high-level fixture exercises the authored detour; no token,
+        # defeated boss, or return position is injected.
+        award_experience(run.player, cumulative_experience_for_level(80))
+        run.player.gold = 100000
+        run.player.modify_inventory(items.OldKey(), num=30)
+        run.player.modify_inventory(items.Key(), num=30)
+        run.game._random_combat = False
+        run.floor = 4
+        entry = next(
+            pos
+            for pos, tile in run.world.items()
+            if pos[2] == 4 and isinstance(tile, map_tiles.FunhouseTeleporter)
+        )
+        run.accept("No Laughing Matter")
+        run.player.change_location(*entry)
+        run.build()
+        readiness.prepare(run.player, run.route, [], {}, "Jester")
+        run.player.town_heal()
+        run.player.change_location(*entry)
+        # Keep this a route/settlement test rather than a stochastic balance
+        # gate. Combat itself still uses normal intents and settlement.
+        run.player.combat.attack = 500
+        run.player.stats.strength = 150
+        run.player.stats.dex = 150
+        run.player.health.current = run.player.health.max = 5000
+        with resources.headless_settlement(run):
+            run.funhouse()
+            run.settle("No Laughing Matter")
+        assert map_tiles.jester_token_count(run.player) == map_tiles.JESTER_TOKENS_REQUIRED
+        assert (
+            sum(
+                tile.open
+                for tile in run.world.values()
+                if isinstance(tile, map_tiles.FunhouseMimicChest)
+            )
+            == map_tiles.JESTER_TOKENS_REQUIRED
+        )
+        assert run.completed == ["Jester"]
+        assert resources.position(run.player) == entry
+        assert not run.world[entry].active
+        assert run.player.quest_dict["Side"]["No Laughing Matter"]["Turned In"]

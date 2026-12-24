@@ -12,6 +12,7 @@ from src.ui_pygame.screen_runtime import get_events
 
 from ..enemy_presentation import (
     invisible_target_note,
+    presented_enemy_combat_label,
     presented_enemy_name,
 )
 
@@ -161,7 +162,7 @@ class CombatRenderingMixin:
         # Enemy identity is concealed while genuine invisibility defeats Sight.
         font = pygame.font.Font(None, 32)
         name_surf = font.render(
-            presented_enemy_name(enemy, has_sight),
+            presented_enemy_combat_label(enemy, has_sight),
             True,
             self.colors["text"],
         )

@@ -257,7 +257,7 @@ def pacing_projection(route, seed):
 def configure(enemy, variant):
     """Apply encounter-local sensitivity controls, never catalog changes."""
     if variant == "single-toss":
-        enemy.single_use_abilities.add("Gold Toss")
+        enemy.encounter_single_use_abilities.add("Gold Toss")
     elif variant == "no-turtle":
         enemy.turtled = True
 

@@ -1,0 +1,433 @@
+revision,route,enemy,level,seed,class,additional_gold,gold_after_purchase,hp_max,won,turns,hp_left,enemy_hp_left,enemy_hp_max,timeout,invalid,consumables,purchase_cost,variant
+baseline,Ninja,Jester,45,42,Assassin,5000,809,506,False,61,0,650,1138,False,0,4,4491,baseline
+baseline,Ninja,Jester,45,1337,Assassin,5000,809,506,False,39,0,647,1138,False,0,3,4491,baseline
+baseline,Ninja,Iron Golem,34,42,Assassin,5000,809,385,False,20,0,1105,1250,False,0,5,4491,baseline
+baseline,Ninja,Iron Golem,34,1337,Assassin,5000,809,385,False,11,0,1236,1250,False,0,0,4491,baseline
+baseline,Ninja,Iron Golem,50,42,Assassin,5000,809,561,False,73,0,509,1250,False,0,6,4491,baseline
+baseline,Ninja,Iron Golem,50,1337,Assassin,5000,809,561,False,54,0,834,1250,False,0,6,4491,baseline
+baseline,Seeker,Jester,45,42,Inquisitor,5000,785,605,False,39,0,845,1138,False,0,1,4515,baseline
+baseline,Seeker,Jester,45,1337,Inquisitor,5000,785,605,False,75,0,595,1138,False,0,6,4515,baseline
+baseline,Seeker,Iron Golem,34,42,Inquisitor,5000,652,425,False,14,0,1159,1250,False,0,0,4648,baseline
+baseline,Seeker,Iron Golem,34,1337,Inquisitor,5000,652,425,False,9,0,1203,1250,False,0,0,4648,baseline
+baseline,Seeker,Iron Golem,50,42,Inquisitor,5000,785,690,False,24,0,1056,1250,False,0,1,4515,baseline
+baseline,Seeker,Iron Golem,50,1337,Inquisitor,5000,785,690,False,24,0,1132,1250,False,0,1,4515,baseline
+baseline,Arcane Trickster,Jester,45,42,Spell Stealer,5000,651,506,False,76,0,805,1138,False,0,6,4649,baseline
+baseline,Arcane Trickster,Jester,45,1337,Spell Stealer,5000,651,506,True,82,154,0,1138,False,0,6,4649,baseline
+baseline,Arcane Trickster,Iron Golem,34,42,Spell Stealer,5000,651,385,False,45,0,956,1250,False,0,6,4649,baseline
+baseline,Arcane Trickster,Iron Golem,34,1337,Spell Stealer,5000,651,385,False,12,0,1169,1250,False,0,0,4649,baseline
+baseline,Arcane Trickster,Iron Golem,50,42,Spell Stealer,5000,651,561,False,78,0,463,1250,False,0,6,4649,baseline
+baseline,Arcane Trickster,Iron Golem,50,1337,Spell Stealer,5000,651,561,False,110,0,702,1250,False,0,6,4649,baseline
+baseline,Rogue,Jester,45,42,Thief,5000,94,573,False,47,0,970,1138,False,0,0,5206,baseline
+baseline,Rogue,Jester,45,1337,Thief,5000,94,573,False,62,0,576,1138,False,0,6,5206,baseline
+baseline,Rogue,Iron Golem,34,42,Thief,5000,94,391,False,23,0,1100,1250,False,0,1,5206,baseline
+baseline,Rogue,Iron Golem,34,1337,Thief,5000,94,391,False,8,0,1231,1250,False,0,0,5206,baseline
+baseline,Rogue,Iron Golem,50,42,Thief,5000,94,633,False,130,0,872,1250,False,0,6,5206,baseline
+baseline,Rogue,Iron Golem,50,1337,Thief,5000,94,633,False,78,0,716,1250,False,0,6,5206,baseline
+baseline,Troubadour,Jester,45,42,Bard,5000,647,523,False,87,0,793,1138,False,0,6,4628,baseline
+baseline,Troubadour,Jester,45,1337,Bard,5000,647,523,False,78,0,402,1138,False,0,6,4628,baseline
+baseline,Troubadour,Iron Golem,34,42,Bard,5000,525,391,False,21,0,1175,1250,False,0,1,4750,baseline
+baseline,Troubadour,Iron Golem,34,1337,Bard,5000,525,391,False,13,0,1198,1250,False,0,0,4750,baseline
+baseline,Troubadour,Iron Golem,50,42,Bard,5000,647,583,False,31,0,1048,1250,False,0,1,4628,baseline
+baseline,Troubadour,Iron Golem,50,1337,Bard,5000,647,583,False,13,0,1150,1250,False,0,0,4628,baseline
+baseline,Hierophant,Jester,45,42,Cleric,5000,531,625,False,78,0,441,1138,False,0,6,4744,baseline
+baseline,Hierophant,Jester,45,1337,Cleric,5000,531,625,False,113,0,774,1138,False,0,6,4744,baseline
+baseline,Hierophant,Iron Golem,34,42,Cleric,5000,531,450,False,34,0,1214,1250,False,0,1,4744,baseline
+baseline,Hierophant,Iron Golem,34,1337,Cleric,5000,531,450,False,11,0,1250,1250,False,0,0,4744,baseline
+baseline,Hierophant,Iron Golem,50,42,Cleric,5000,666,710,False,200,646,293,1250,True,0,5,4609,baseline
+baseline,Hierophant,Iron Golem,50,1337,Cleric,5000,666,710,False,16,0,1210,1250,False,0,0,4609,baseline
+baseline,Templar,Jester,45,42,Cleric,5000,531,645,False,103,0,914,1138,False,0,6,4744,baseline
+baseline,Templar,Jester,45,1337,Cleric,5000,531,645,False,119,0,39,1138,False,0,6,4744,baseline
+baseline,Templar,Iron Golem,34,42,Cleric,5000,531,454,False,35,0,1189,1250,False,0,1,4744,baseline
+baseline,Templar,Iron Golem,34,1337,Cleric,5000,531,454,False,11,0,1205,1250,False,0,0,4744,baseline
+baseline,Templar,Iron Golem,50,42,Cleric,5000,531,735,False,200,587,491,1250,True,0,6,4744,baseline
+baseline,Templar,Iron Golem,50,1337,Cleric,5000,531,735,False,16,0,1214,1250,False,0,0,4744,baseline
+baseline,Master Monk,Jester,45,42,Monk,5000,433,523,False,59,0,482,1138,False,0,6,4842,baseline
+baseline,Master Monk,Jester,45,1337,Monk,5000,433,523,False,37,0,868,1138,False,0,2,4842,baseline
+baseline,Master Monk,Iron Golem,34,42,Monk,5000,433,391,False,33,0,961,1250,False,0,6,4842,baseline
+baseline,Master Monk,Iron Golem,34,1337,Monk,5000,433,391,False,13,0,1200,1250,False,0,0,4842,baseline
+baseline,Master Monk,Iron Golem,50,42,Monk,5000,433,633,False,41,0,672,1250,False,0,3,4842,baseline
+baseline,Master Monk,Iron Golem,50,1337,Monk,5000,433,633,False,26,0,1052,1250,False,0,1,4842,baseline
+baseline,Archbishop,Jester,45,42,Priest,5000,162,531,False,55,0,749,1138,False,0,3,5113,baseline
+baseline,Archbishop,Jester,45,1337,Priest,5000,162,531,False,73,0,530,1138,False,0,6,5113,baseline
+baseline,Archbishop,Iron Golem,34,42,Priest,5000,162,410,False,200,292,552,1250,True,0,7,5113,baseline
+baseline,Archbishop,Iron Golem,34,1337,Priest,5000,162,410,False,19,0,1178,1250,False,0,0,5113,baseline
+baseline,Archbishop,Iron Golem,50,42,Priest,5000,308,586,True,111,546,0,1250,False,0,0,4967,baseline
+baseline,Archbishop,Iron Golem,50,1337,Priest,5000,308,586,True,119,409,0,1250,False,0,0,4967,baseline
+baseline,Thaumaturgist,Jester,45,42,Conjurer,5000,580,460,False,74,0,852,1138,False,0,6,4695,baseline
+baseline,Thaumaturgist,Jester,45,1337,Conjurer,5000,580,460,False,103,0,726,1138,False,0,6,4695,baseline
+baseline,Thaumaturgist,Iron Golem,34,42,Conjurer,5000,580,350,False,22,0,1079,1250,False,0,6,4695,baseline
+baseline,Thaumaturgist,Iron Golem,34,1337,Conjurer,5000,580,350,False,8,0,1228,1250,False,0,0,4695,baseline
+baseline,Thaumaturgist,Iron Golem,50,42,Conjurer,5000,580,510,False,37,0,755,1250,False,0,6,4695,baseline
+baseline,Thaumaturgist,Iron Golem,50,1337,Conjurer,5000,580,510,False,13,0,1218,1250,False,0,0,4695,baseline
+baseline,Wizard,Jester,45,42,Sorcerer,5000,313,460,False,82,0,1138,1138,False,0,6,4962,baseline
+baseline,Wizard,Jester,45,1337,Sorcerer,5000,313,460,False,67,0,1022,1138,False,0,4,4962,baseline
+baseline,Wizard,Iron Golem,34,42,Sorcerer,5000,313,350,False,14,0,1190,1250,False,0,4,4962,baseline
+baseline,Wizard,Iron Golem,34,1337,Sorcerer,5000,313,350,False,8,0,1228,1250,False,0,0,4962,baseline
+baseline,Wizard,Iron Golem,50,42,Sorcerer,5000,313,510,False,19,0,949,1250,False,0,0,4962,baseline
+baseline,Wizard,Iron Golem,50,1337,Sorcerer,5000,313,510,False,11,0,1250,1250,False,0,0,4962,baseline
+baseline,Knight Enchanter,Jester,45,42,Spellblade,5000,943,559,False,56,0,538,1138,False,0,6,4332,baseline
+baseline,Knight Enchanter,Jester,45,1337,Spellblade,5000,943,559,False,70,0,473,1138,False,0,5,4332,baseline
+baseline,Knight Enchanter,Iron Golem,34,42,Spellblade,5000,943,390,False,22,0,1194,1250,False,0,6,4332,baseline
+baseline,Knight Enchanter,Iron Golem,34,1337,Spellblade,5000,943,390,False,10,0,1230,1250,False,0,0,4332,baseline
+baseline,Knight Enchanter,Iron Golem,50,42,Spellblade,5000,943,639,False,20,0,1143,1250,False,0,1,4332,baseline
+baseline,Knight Enchanter,Iron Golem,50,1337,Spellblade,5000,943,639,False,54,0,860,1250,False,0,6,4332,baseline
+baseline,Demonologist,Jester,45,42,Warlock,5000,27,477,False,52,0,780,1138,False,0,6,5248,baseline
+baseline,Demonologist,Jester,45,1337,Warlock,5000,27,477,False,91,0,636,1138,False,0,6,5248,baseline
+baseline,Demonologist,Iron Golem,34,42,Warlock,5000,27,356,False,13,0,978,1250,False,0,2,5248,baseline
+baseline,Demonologist,Iron Golem,34,1337,Warlock,5000,27,356,False,11,0,1234,1250,False,0,0,5248,baseline
+baseline,Demonologist,Iron Golem,50,42,Warlock,5000,27,532,False,31,0,874,1250,False,0,4,5248,baseline
+baseline,Demonologist,Iron Golem,50,1337,Warlock,5000,27,532,False,14,0,1227,1250,False,0,0,5248,baseline
+baseline,Shadowcaster,Jester,45,42,Warlock,5000,580,477,False,62,0,859,1138,False,0,6,4695,baseline
+baseline,Shadowcaster,Jester,45,1337,Warlock,5000,580,477,False,72,0,740,1138,False,0,6,4695,baseline
+baseline,Shadowcaster,Iron Golem,34,42,Warlock,5000,580,356,False,13,0,952,1250,False,0,2,4695,baseline
+baseline,Shadowcaster,Iron Golem,34,1337,Warlock,5000,580,356,False,11,0,1234,1250,False,0,0,4695,baseline
+baseline,Shadowcaster,Iron Golem,50,42,Warlock,5000,580,532,False,42,0,712,1250,False,0,5,4695,baseline
+baseline,Shadowcaster,Iron Golem,50,1337,Warlock,5000,580,532,False,13,0,1228,1250,False,0,0,4695,baseline
+baseline,Astromancer,Jester,45,42,Diviner,5000,870,523,False,57,0,755,1138,False,0,6,4405,baseline
+baseline,Astromancer,Jester,45,1337,Diviner,5000,870,523,False,60,0,683,1138,False,0,6,4405,baseline
+baseline,Astromancer,Iron Golem,34,42,Diviner,5000,870,391,False,22,0,1024,1250,False,0,6,4405,baseline
+baseline,Astromancer,Iron Golem,34,1337,Diviner,5000,870,391,False,12,0,1208,1250,False,0,0,4405,baseline
+baseline,Astromancer,Iron Golem,50,42,Diviner,5000,870,583,False,27,0,775,1250,False,0,1,4405,baseline
+baseline,Astromancer,Iron Golem,50,1337,Diviner,5000,870,583,False,13,0,1221,1250,False,0,0,4405,baseline
+baseline,Archdruid,Jester,45,42,Druid,5000,626,523,False,64,0,555,1138,False,0,6,4649,baseline
+baseline,Archdruid,Jester,45,1337,Druid,5000,626,523,False,50,0,954,1138,False,0,2,4649,baseline
+baseline,Archdruid,Iron Golem,34,42,Druid,5000,626,391,False,28,0,1190,1250,False,0,6,4649,baseline
+baseline,Archdruid,Iron Golem,34,1337,Druid,5000,626,391,False,13,0,1188,1250,False,0,0,4649,baseline
+baseline,Archdruid,Iron Golem,50,42,Druid,5000,626,583,False,51,0,975,1250,False,0,6,4649,baseline
+baseline,Archdruid,Iron Golem,50,1337,Druid,5000,626,583,False,25,0,1064,1250,False,0,1,4649,baseline
+baseline,Lycan,Jester,45,42,Druid,5000,626,568,False,106,0,1119,1138,False,0,6,4649,baseline
+baseline,Lycan,Jester,45,1337,Druid,5000,626,568,False,82,0,897,1138,False,0,6,4649,baseline
+baseline,Lycan,Iron Golem,34,42,Druid,5000,626,403,False,19,0,1130,1250,False,0,1,4649,baseline
+baseline,Lycan,Iron Golem,34,1337,Druid,5000,626,403,False,13,0,1175,1250,False,0,0,4649,baseline
+baseline,Lycan,Iron Golem,50,42,Druid,5000,626,643,False,59,0,1000,1250,False,0,6,4649,baseline
+baseline,Lycan,Iron Golem,50,1337,Druid,5000,626,643,False,25,0,1027,1250,False,0,1,4649,baseline
+baseline,Beast Master,Jester,45,42,Ranger,5000,290,523,False,58,0,359,1138,False,0,1,4985,baseline
+baseline,Beast Master,Jester,45,1337,Ranger,5000,290,523,True,68,348,0,1138,False,0,6,4985,baseline
+baseline,Beast Master,Iron Golem,34,42,Ranger,5000,142,391,False,44,0,995,1250,False,0,5,5133,baseline
+baseline,Beast Master,Iron Golem,34,1337,Ranger,5000,142,391,False,26,0,1134,1250,False,0,4,5133,baseline
+baseline,Beast Master,Iron Golem,50,42,Ranger,5000,290,583,False,69,0,422,1250,False,0,6,4985,baseline
+baseline,Beast Master,Iron Golem,50,1337,Ranger,5000,290,583,False,73,0,521,1250,False,0,6,4985,baseline
+baseline,Soulcatcher,Jester,45,42,Shaman,5000,627,523,False,58,0,471,1138,False,0,6,4648,baseline
+baseline,Soulcatcher,Jester,45,1337,Shaman,5000,627,523,False,81,0,788,1138,False,0,6,4648,baseline
+baseline,Soulcatcher,Iron Golem,34,42,Shaman,5000,627,391,False,23,0,1112,1250,False,0,6,4648,baseline
+baseline,Soulcatcher,Iron Golem,34,1337,Shaman,5000,627,391,False,8,0,1197,1250,False,0,0,4648,baseline
+baseline,Soulcatcher,Iron Golem,50,42,Shaman,5000,627,583,False,85,0,202,1250,False,0,6,4648,baseline
+baseline,Soulcatcher,Iron Golem,50,1337,Shaman,5000,627,583,False,62,0,390,1250,False,0,6,4648,baseline
+baseline,Dragoon,Jester,45,42,Lancer,5000,990,646,False,79,0,171,1138,False,0,6,4260,baseline
+baseline,Dragoon,Jester,45,1337,Lancer,5000,990,646,False,38,0,845,1138,False,0,1,4260,baseline
+baseline,Dragoon,Iron Golem,34,42,Lancer,5000,990,470,False,22,0,1120,1250,False,0,2,4260,baseline
+baseline,Dragoon,Iron Golem,34,1337,Lancer,5000,990,470,False,11,0,1196,1250,False,0,0,4260,baseline
+baseline,Dragoon,Iron Golem,50,42,Lancer,5000,990,726,False,25,0,1030,1250,False,0,0,4260,baseline
+baseline,Dragoon,Iron Golem,50,1337,Lancer,5000,990,726,False,71,0,718,1250,False,0,6,4260,baseline
+baseline,Crusader,Jester,45,42,Paladin,5000,118,666,False,105,0,1118,1138,False,0,5,5132,baseline
+baseline,Crusader,Jester,45,1337,Paladin,5000,118,666,True,41,399,0,1138,False,0,1,5132,baseline
+baseline,Crusader,Iron Golem,34,42,Paladin,5000,990,480,False,20,0,1190,1250,False,0,1,4260,baseline
+baseline,Crusader,Iron Golem,34,1337,Paladin,5000,990,480,False,12,0,1177,1250,False,0,0,4260,baseline
+baseline,Crusader,Iron Golem,50,42,Paladin,5000,118,751,False,200,455,115,1250,True,0,6,5132,baseline
+baseline,Crusader,Iron Golem,50,1337,Paladin,5000,118,751,False,25,0,1042,1250,False,0,0,5132,baseline
+baseline,Stalwart Defender,Jester,45,42,Sentinel,5000,990,728,False,69,0,377,1138,False,0,6,4260,baseline
+baseline,Stalwart Defender,Jester,45,1337,Sentinel,5000,990,728,False,37,0,927,1138,False,0,0,4260,baseline
+baseline,Stalwart Defender,Iron Golem,34,42,Sentinel,5000,990,508,False,29,0,1227,1250,False,0,6,4260,baseline
+baseline,Stalwart Defender,Iron Golem,34,1337,Sentinel,5000,990,508,False,10,0,1196,1250,False,0,0,4260,baseline
+baseline,Stalwart Defender,Iron Golem,50,42,Sentinel,5000,990,828,False,22,0,1051,1250,False,0,0,4260,baseline
+baseline,Stalwart Defender,Iron Golem,50,1337,Sentinel,5000,990,828,False,88,0,212,1250,False,0,6,4260,baseline
+baseline,Berserker,Jester,45,42,Weapon Master,5000,950,574,True,87,350,0,1138,False,0,6,4300,baseline
+baseline,Berserker,Jester,45,1337,Weapon Master,5000,950,574,False,83,0,182,1138,False,0,6,4300,baseline
+baseline,Berserker,Iron Golem,34,42,Weapon Master,5000,950,426,False,33,0,907,1250,False,0,6,4300,baseline
+baseline,Berserker,Iron Golem,34,1337,Weapon Master,5000,950,426,False,9,0,1188,1250,False,0,0,4300,baseline
+baseline,Berserker,Iron Golem,50,42,Weapon Master,5000,950,644,False,113,0,300,1250,False,0,6,4300,baseline
+baseline,Berserker,Iron Golem,50,1337,Weapon Master,5000,950,644,False,125,0,551,1250,False,0,6,4300,baseline
+baseline,Grandmaster of Arms,Jester,45,42,Weapon Master,5000,825,569,True,59,345,0,1138,False,0,3,4425,baseline
+baseline,Grandmaster of Arms,Jester,45,1337,Weapon Master,5000,825,569,False,45,0,818,1138,False,0,1,4425,baseline
+baseline,Grandmaster of Arms,Iron Golem,34,42,Weapon Master,5000,950,426,False,41,0,1083,1250,False,0,4,4300,baseline
+baseline,Grandmaster of Arms,Iron Golem,34,1337,Weapon Master,5000,950,426,False,29,0,1174,1250,False,0,2,4300,baseline
+baseline,Grandmaster of Arms,Iron Golem,50,42,Weapon Master,5000,825,634,True,79,356,0,1250,False,0,3,4425,baseline
+baseline,Grandmaster of Arms,Iron Golem,50,1337,Weapon Master,5000,825,634,True,183,144,0,1250,False,0,6,4425,baseline
+trial1,Ninja,Jester,45,42,Assassin,5000,809,506,True,96,327,0,1138,False,0,6,4491,baseline
+trial1,Ninja,Jester,45,1337,Assassin,5000,809,506,False,90,0,192,1138,False,0,6,4491,baseline
+trial1,Ninja,Iron Golem,34,42,Assassin,5000,809,385,False,52,0,175,1250,False,0,6,4491,baseline
+trial1,Ninja,Iron Golem,34,1337,Assassin,5000,809,385,False,50,0,867,1250,False,0,6,4491,baseline
+trial1,Ninja,Iron Golem,50,42,Assassin,5000,809,561,True,71,360,0,1250,False,0,4,4491,baseline
+trial1,Ninja,Iron Golem,50,1337,Assassin,5000,809,561,True,65,407,0,1250,False,0,4,4491,baseline
+trial1,Seeker,Jester,45,42,Inquisitor,5000,785,605,True,88,406,0,1138,False,0,4,4515,baseline
+trial1,Seeker,Jester,45,1337,Inquisitor,5000,785,605,True,85,382,0,1138,False,0,5,4515,baseline
+trial1,Seeker,Iron Golem,34,42,Inquisitor,5000,652,425,False,54,0,644,1250,False,0,6,4648,baseline
+trial1,Seeker,Iron Golem,34,1337,Inquisitor,5000,652,425,False,52,0,739,1250,False,0,6,4648,baseline
+trial1,Seeker,Iron Golem,50,42,Inquisitor,5000,785,690,True,72,471,0,1250,False,0,5,4515,baseline
+trial1,Seeker,Iron Golem,50,1337,Inquisitor,5000,785,690,True,103,138,0,1250,False,0,6,4515,baseline
+trial1,Arcane Trickster,Jester,45,42,Spell Stealer,5000,651,506,True,99,399,0,1138,False,0,4,4649,baseline
+trial1,Arcane Trickster,Jester,45,1337,Spell Stealer,5000,651,506,True,104,370,0,1138,False,0,3,4649,baseline
+trial1,Arcane Trickster,Iron Golem,34,42,Spell Stealer,5000,651,385,False,113,0,49,1250,False,0,7,4649,baseline
+trial1,Arcane Trickster,Iron Golem,34,1337,Spell Stealer,5000,651,385,False,74,0,230,1250,False,0,6,4649,baseline
+trial1,Arcane Trickster,Iron Golem,50,42,Spell Stealer,5000,651,561,True,72,442,0,1250,False,0,2,4649,baseline
+trial1,Arcane Trickster,Iron Golem,50,1337,Spell Stealer,5000,651,561,True,73,368,0,1250,False,0,3,4649,baseline
+trial1,Rogue,Jester,45,42,Thief,5000,94,573,False,91,0,611,1138,False,0,1,5206,baseline
+trial1,Rogue,Jester,45,1337,Thief,5000,94,573,False,121,0,194,1138,False,0,6,5206,baseline
+trial1,Rogue,Iron Golem,34,42,Thief,5000,94,391,False,101,0,267,1250,False,0,6,5206,baseline
+trial1,Rogue,Iron Golem,34,1337,Thief,5000,94,391,False,99,0,540,1250,False,0,6,5206,baseline
+trial1,Rogue,Iron Golem,50,42,Thief,5000,94,633,True,75,541,0,1250,False,0,1,5206,baseline
+trial1,Rogue,Iron Golem,50,1337,Thief,5000,94,633,True,90,415,0,1250,False,0,3,5206,baseline
+trial1,Troubadour,Jester,45,42,Bard,5000,647,523,False,111,0,252,1138,False,0,7,4628,baseline
+trial1,Troubadour,Jester,45,1337,Bard,5000,647,523,False,133,0,136,1138,False,0,5,4628,baseline
+trial1,Troubadour,Iron Golem,34,42,Bard,5000,525,391,False,63,0,849,1250,False,0,6,4750,baseline
+trial1,Troubadour,Iron Golem,34,1337,Bard,5000,525,391,False,53,0,848,1250,False,0,6,4750,baseline
+trial1,Troubadour,Iron Golem,50,42,Bard,5000,647,583,False,107,0,103,1250,False,0,7,4628,baseline
+trial1,Troubadour,Iron Golem,50,1337,Bard,5000,647,583,False,115,0,225,1250,False,0,7,4628,baseline
+trial1,Hierophant,Jester,45,42,Cleric,5000,531,625,False,152,0,143,1138,False,0,0,4744,baseline
+trial1,Hierophant,Jester,45,1337,Cleric,5000,531,625,False,86,0,959,1138,False,0,0,4744,baseline
+trial1,Hierophant,Iron Golem,34,42,Cleric,5000,531,450,False,200,274,133,1250,True,0,8,4744,baseline
+trial1,Hierophant,Iron Golem,34,1337,Cleric,5000,531,450,False,200,391,187,1250,True,0,2,4744,baseline
+trial1,Hierophant,Iron Golem,50,42,Cleric,5000,666,710,True,95,710,0,1250,False,0,1,4609,baseline
+trial1,Hierophant,Iron Golem,50,1337,Cleric,5000,666,710,True,90,589,0,1250,False,0,0,4609,baseline
+trial1,Templar,Jester,45,42,Cleric,5000,531,645,True,194,575,0,1138,False,0,2,4744,baseline
+trial1,Templar,Jester,45,1337,Cleric,5000,531,645,False,82,0,1015,1138,False,0,0,4744,baseline
+trial1,Templar,Iron Golem,34,42,Cleric,5000,531,454,False,200,326,97,1250,True,0,8,4744,baseline
+trial1,Templar,Iron Golem,34,1337,Cleric,5000,531,454,False,200,388,132,1250,True,0,4,4744,baseline
+trial1,Templar,Iron Golem,50,42,Cleric,5000,531,735,True,140,735,0,1250,False,0,3,4744,baseline
+trial1,Templar,Iron Golem,50,1337,Cleric,5000,531,735,True,87,735,0,1250,False,0,0,4744,baseline
+trial1,Master Monk,Jester,45,42,Monk,5000,433,523,True,69,391,0,1138,False,0,6,4842,baseline
+trial1,Master Monk,Jester,45,1337,Monk,5000,433,523,True,55,354,0,1138,False,0,3,4842,baseline
+trial1,Master Monk,Iron Golem,34,42,Monk,5000,433,391,False,59,0,333,1250,False,0,6,4842,baseline
+trial1,Master Monk,Iron Golem,34,1337,Monk,5000,433,391,False,56,0,732,1250,False,0,6,4842,baseline
+trial1,Master Monk,Iron Golem,50,42,Monk,5000,433,633,True,55,455,0,1250,False,0,2,4842,baseline
+trial1,Master Monk,Iron Golem,50,1337,Monk,5000,433,633,True,66,363,0,1250,False,0,3,4842,baseline
+trial1,Archbishop,Jester,45,42,Priest,5000,162,531,False,73,0,802,1138,False,0,0,5113,baseline
+trial1,Archbishop,Jester,45,1337,Priest,5000,162,531,True,179,426,0,1138,False,0,2,5113,baseline
+trial1,Archbishop,Iron Golem,34,42,Priest,5000,162,410,True,129,311,0,1250,False,0,2,5113,baseline
+trial1,Archbishop,Iron Golem,34,1337,Priest,5000,162,410,True,189,410,0,1250,False,0,5,5113,baseline
+trial1,Archbishop,Iron Golem,50,42,Priest,5000,308,586,True,56,472,0,1250,False,0,1,4967,baseline
+trial1,Archbishop,Iron Golem,50,1337,Priest,5000,308,586,True,74,479,0,1250,False,0,1,4967,baseline
+trial1,Thaumaturgist,Jester,45,42,Conjurer,5000,580,460,False,74,0,615,1138,False,0,2,4695,baseline
+trial1,Thaumaturgist,Jester,45,1337,Conjurer,5000,580,460,False,44,0,930,1138,False,0,0,4695,baseline
+trial1,Thaumaturgist,Iron Golem,34,42,Conjurer,5000,580,350,False,54,0,512,1250,False,0,6,4695,baseline
+trial1,Thaumaturgist,Iron Golem,34,1337,Conjurer,5000,580,350,False,13,0,1250,1250,False,0,0,4695,baseline
+trial1,Thaumaturgist,Iron Golem,50,42,Conjurer,5000,580,510,True,51,380,0,1250,False,0,3,4695,baseline
+trial1,Thaumaturgist,Iron Golem,50,1337,Conjurer,5000,580,510,True,75,137,0,1250,False,0,6,4695,baseline
+trial1,Wizard,Jester,45,42,Sorcerer,5000,313,460,False,50,0,971,1138,False,0,0,4962,baseline
+trial1,Wizard,Jester,45,1337,Sorcerer,5000,313,460,False,115,0,899,1138,False,0,6,4962,baseline
+trial1,Wizard,Iron Golem,34,42,Sorcerer,5000,313,350,False,14,0,808,1250,False,0,1,4962,baseline
+trial1,Wizard,Iron Golem,34,1337,Sorcerer,5000,313,350,False,13,0,1198,1250,False,0,0,4962,baseline
+trial1,Wizard,Iron Golem,50,42,Sorcerer,5000,313,510,False,24,0,1042,1250,False,0,0,4962,baseline
+trial1,Wizard,Iron Golem,50,1337,Sorcerer,5000,313,510,False,94,0,101,1250,False,0,6,4962,baseline
+trial1,Knight Enchanter,Jester,45,42,Spellblade,5000,943,559,False,102,0,132,1138,False,0,5,4332,baseline
+trial1,Knight Enchanter,Jester,45,1337,Spellblade,5000,943,559,True,85,559,0,1138,False,0,1,4332,baseline
+trial1,Knight Enchanter,Iron Golem,34,42,Spellblade,5000,943,390,False,26,0,1070,1250,False,0,1,4332,baseline
+trial1,Knight Enchanter,Iron Golem,34,1337,Spellblade,5000,943,390,False,13,0,1204,1250,False,0,0,4332,baseline
+trial1,Knight Enchanter,Iron Golem,50,42,Spellblade,5000,943,639,False,111,0,202,1250,False,0,6,4332,baseline
+trial1,Knight Enchanter,Iron Golem,50,1337,Spellblade,5000,943,639,False,93,0,570,1250,False,0,6,4332,baseline
+trial1,Demonologist,Jester,45,42,Warlock,5000,27,477,False,73,0,473,1138,False,0,6,5248,baseline
+trial1,Demonologist,Jester,45,1337,Warlock,5000,27,477,False,98,0,602,1138,False,0,5,5248,baseline
+trial1,Demonologist,Iron Golem,34,42,Warlock,5000,27,356,False,44,0,353,1250,False,0,6,5248,baseline
+trial1,Demonologist,Iron Golem,34,1337,Warlock,5000,27,356,False,37,0,1034,1250,False,0,4,5248,baseline
+trial1,Demonologist,Iron Golem,50,42,Warlock,5000,27,532,True,72,54,0,1250,False,0,6,5248,baseline
+trial1,Demonologist,Iron Golem,50,1337,Warlock,5000,27,532,False,102,0,16,1250,False,0,6,5248,baseline
+trial1,Shadowcaster,Jester,45,42,Warlock,5000,580,477,True,84,19,0,1138,False,0,6,4695,baseline
+trial1,Shadowcaster,Jester,45,1337,Warlock,5000,580,477,False,112,0,147,1138,False,0,6,4695,baseline
+trial1,Shadowcaster,Iron Golem,34,42,Warlock,5000,580,356,False,42,0,570,1250,False,0,6,4695,baseline
+trial1,Shadowcaster,Iron Golem,34,1337,Warlock,5000,580,356,False,37,0,1009,1250,False,0,4,4695,baseline
+trial1,Shadowcaster,Iron Golem,50,42,Warlock,5000,580,532,False,79,0,210,1250,False,0,6,4695,baseline
+trial1,Shadowcaster,Iron Golem,50,1337,Warlock,5000,580,532,True,74,374,0,1250,False,0,6,4695,baseline
+trial1,Astromancer,Jester,45,42,Diviner,5000,870,523,False,88,0,710,1138,False,0,6,4405,baseline
+trial1,Astromancer,Jester,45,1337,Diviner,5000,870,523,True,82,299,0,1138,False,0,4,4405,baseline
+trial1,Astromancer,Iron Golem,34,42,Diviner,5000,870,391,False,37,0,461,1250,False,0,6,4405,baseline
+trial1,Astromancer,Iron Golem,34,1337,Diviner,5000,870,391,False,15,0,1202,1250,False,0,0,4405,baseline
+trial1,Astromancer,Iron Golem,50,42,Diviner,5000,870,583,True,48,453,0,1250,False,0,4,4405,baseline
+trial1,Astromancer,Iron Golem,50,1337,Diviner,5000,870,583,True,56,374,0,1250,False,0,4,4405,baseline
+trial1,Archdruid,Jester,45,42,Druid,5000,626,523,False,31,0,876,1138,False,0,0,4649,baseline
+trial1,Archdruid,Jester,45,1337,Druid,5000,626,523,False,71,0,660,1138,False,0,1,4649,baseline
+trial1,Archdruid,Iron Golem,34,42,Druid,5000,626,391,False,28,0,1081,1250,False,0,2,4649,baseline
+trial1,Archdruid,Iron Golem,34,1337,Druid,5000,626,391,False,60,0,556,1250,False,0,6,4649,baseline
+trial1,Archdruid,Iron Golem,50,42,Druid,5000,626,583,True,84,388,0,1250,False,0,3,4649,baseline
+trial1,Archdruid,Iron Golem,50,1337,Druid,5000,626,583,True,84,387,0,1250,False,0,5,4649,baseline
+trial1,Lycan,Jester,45,42,Druid,5000,626,568,False,103,0,898,1138,False,0,4,4649,baseline
+trial1,Lycan,Jester,45,1337,Druid,5000,626,568,False,46,0,955,1138,False,0,0,4649,baseline
+trial1,Lycan,Iron Golem,34,42,Druid,5000,626,403,False,65,0,638,1250,False,0,6,4649,baseline
+trial1,Lycan,Iron Golem,34,1337,Druid,5000,626,403,False,71,0,663,1250,False,0,6,4649,baseline
+trial1,Lycan,Iron Golem,50,42,Druid,5000,626,643,False,113,0,1250,1250,False,0,6,4649,baseline
+trial1,Lycan,Iron Golem,50,1337,Druid,5000,626,643,False,123,0,1111,1250,False,0,6,4649,baseline
+trial1,Beast Master,Jester,45,42,Ranger,5000,290,523,True,71,400,0,1138,False,0,3,4985,baseline
+trial1,Beast Master,Jester,45,1337,Ranger,5000,290,523,False,52,0,774,1138,False,0,0,4985,baseline
+trial1,Beast Master,Iron Golem,34,42,Ranger,5000,142,391,False,60,0,422,1250,False,0,6,5133,baseline
+trial1,Beast Master,Iron Golem,34,1337,Ranger,5000,142,391,False,60,0,618,1250,False,0,6,5133,baseline
+trial1,Beast Master,Iron Golem,50,42,Ranger,5000,290,583,True,75,344,0,1250,False,0,2,4985,baseline
+trial1,Beast Master,Iron Golem,50,1337,Ranger,5000,290,583,True,74,354,0,1250,False,0,2,4985,baseline
+trial1,Soulcatcher,Jester,45,42,Shaman,5000,627,523,False,87,0,289,1138,False,0,1,4648,baseline
+trial1,Soulcatcher,Jester,45,1337,Shaman,5000,627,523,False,115,0,507,1138,False,0,5,4648,baseline
+trial1,Soulcatcher,Iron Golem,34,42,Shaman,5000,627,391,False,63,0,401,1250,False,0,6,4648,baseline
+trial1,Soulcatcher,Iron Golem,34,1337,Shaman,5000,627,391,False,63,0,586,1250,False,0,6,4648,baseline
+trial1,Soulcatcher,Iron Golem,50,42,Shaman,5000,627,583,True,49,411,0,1250,False,0,1,4648,baseline
+trial1,Soulcatcher,Iron Golem,50,1337,Shaman,5000,627,583,True,90,261,0,1250,False,0,6,4648,baseline
+trial1,Dragoon,Jester,45,42,Lancer,5000,990,646,False,55,0,766,1138,False,0,0,4260,baseline
+trial1,Dragoon,Jester,45,1337,Lancer,5000,990,646,False,84,0,959,1138,False,0,1,4260,baseline
+trial1,Dragoon,Iron Golem,34,42,Lancer,5000,990,470,False,89,0,391,1250,False,0,6,4260,baseline
+trial1,Dragoon,Iron Golem,34,1337,Lancer,5000,990,470,True,98,14,0,1250,False,0,6,4260,baseline
+trial1,Dragoon,Iron Golem,50,42,Lancer,5000,990,726,True,103,525,0,1250,False,0,6,4260,baseline
+trial1,Dragoon,Iron Golem,50,1337,Lancer,5000,990,726,True,57,412,0,1250,False,0,2,4260,baseline
+trial1,Crusader,Jester,45,42,Paladin,5000,118,666,False,129,0,91,1138,False,0,7,5132,baseline
+trial1,Crusader,Jester,45,1337,Paladin,5000,118,666,False,103,0,793,1138,False,0,2,5132,baseline
+trial1,Crusader,Iron Golem,34,42,Paladin,5000,990,480,False,60,0,659,1250,False,0,6,4260,baseline
+trial1,Crusader,Iron Golem,34,1337,Paladin,5000,990,480,False,62,0,467,1250,False,0,6,4260,baseline
+trial1,Crusader,Iron Golem,50,42,Paladin,5000,118,751,True,127,552,0,1250,False,0,5,5132,baseline
+trial1,Crusader,Iron Golem,50,1337,Paladin,5000,118,751,True,78,422,0,1250,False,0,1,5132,baseline
+trial1,Stalwart Defender,Jester,45,42,Sentinel,5000,990,728,False,68,0,1138,1138,False,0,0,4260,baseline
+trial1,Stalwart Defender,Jester,45,1337,Sentinel,5000,990,728,True,125,198,0,1138,False,0,6,4260,baseline
+trial1,Stalwart Defender,Iron Golem,34,42,Sentinel,5000,990,508,False,87,0,769,1250,False,0,6,4260,baseline
+trial1,Stalwart Defender,Iron Golem,34,1337,Sentinel,5000,990,508,False,61,0,526,1250,False,0,6,4260,baseline
+trial1,Stalwart Defender,Iron Golem,50,42,Sentinel,5000,990,828,True,92,491,0,1250,False,0,3,4260,baseline
+trial1,Stalwart Defender,Iron Golem,50,1337,Sentinel,5000,990,828,True,151,336,0,1250,False,0,6,4260,baseline
+trial1,Berserker,Jester,45,42,Weapon Master,5000,950,574,False,78,0,1067,1138,False,0,0,4300,baseline
+trial1,Berserker,Jester,45,1337,Weapon Master,5000,950,574,True,74,339,0,1138,False,0,2,4300,baseline
+trial1,Berserker,Iron Golem,34,42,Weapon Master,5000,950,426,False,85,0,323,1250,False,0,6,4300,baseline
+trial1,Berserker,Iron Golem,34,1337,Weapon Master,5000,950,426,False,59,0,794,1250,False,0,6,4300,baseline
+trial1,Berserker,Iron Golem,50,42,Weapon Master,5000,950,644,True,79,494,0,1250,False,0,3,4300,baseline
+trial1,Berserker,Iron Golem,50,1337,Weapon Master,5000,950,644,True,114,449,0,1250,False,0,3,4300,baseline
+trial1,Grandmaster of Arms,Jester,45,42,Weapon Master,5000,825,569,True,134,267,0,1138,False,0,6,4425,baseline
+trial1,Grandmaster of Arms,Jester,45,1337,Weapon Master,5000,825,569,False,61,0,995,1138,False,0,0,4425,baseline
+trial1,Grandmaster of Arms,Iron Golem,34,42,Weapon Master,5000,950,426,False,91,0,359,1250,False,0,6,4300,baseline
+trial1,Grandmaster of Arms,Iron Golem,34,1337,Weapon Master,5000,950,426,True,116,120,0,1250,False,0,6,4300,baseline
+trial1,Grandmaster of Arms,Iron Golem,50,42,Weapon Master,5000,825,634,True,72,444,0,1250,False,0,1,4425,baseline
+trial1,Grandmaster of Arms,Iron Golem,50,1337,Weapon Master,5000,825,634,True,54,576,0,1250,False,0,1,4425,baseline
+trial2,Ninja,Jester,45,42,Assassin,5000,809,506,True,74,340,0,1138,False,0,3,4491,baseline
+trial2,Ninja,Jester,45,1337,Assassin,5000,809,506,True,74,338,0,1138,False,0,4,4491,baseline
+trial2,Ninja,Iron Golem,34,42,Assassin,5000,809,385,False,52,0,175,1250,False,0,6,4491,baseline
+trial2,Ninja,Iron Golem,34,1337,Assassin,5000,809,385,False,50,0,867,1250,False,0,6,4491,baseline
+trial2,Ninja,Iron Golem,50,42,Assassin,5000,809,561,True,71,360,0,1250,False,0,4,4491,baseline
+trial2,Ninja,Iron Golem,50,1337,Assassin,5000,809,561,True,65,407,0,1250,False,0,4,4491,baseline
+trial2,Seeker,Jester,45,42,Inquisitor,5000,785,605,True,82,433,0,1138,False,0,4,4515,baseline
+trial2,Seeker,Jester,45,1337,Inquisitor,5000,785,605,True,101,478,0,1138,False,0,6,4515,baseline
+trial2,Seeker,Iron Golem,34,42,Inquisitor,5000,652,425,False,54,0,644,1250,False,0,6,4648,baseline
+trial2,Seeker,Iron Golem,34,1337,Inquisitor,5000,652,425,False,52,0,739,1250,False,0,6,4648,baseline
+trial2,Seeker,Iron Golem,50,42,Inquisitor,5000,785,690,True,72,471,0,1250,False,0,5,4515,baseline
+trial2,Seeker,Iron Golem,50,1337,Inquisitor,5000,785,690,True,103,138,0,1250,False,0,6,4515,baseline
+trial2,Arcane Trickster,Jester,45,42,Spell Stealer,5000,651,506,True,89,292,0,1138,False,0,3,4649,baseline
+trial2,Arcane Trickster,Jester,45,1337,Spell Stealer,5000,651,506,True,104,370,0,1138,False,0,3,4649,baseline
+trial2,Arcane Trickster,Iron Golem,34,42,Spell Stealer,5000,651,385,False,113,0,49,1250,False,0,7,4649,baseline
+trial2,Arcane Trickster,Iron Golem,34,1337,Spell Stealer,5000,651,385,False,74,0,230,1250,False,0,6,4649,baseline
+trial2,Arcane Trickster,Iron Golem,50,42,Spell Stealer,5000,651,561,True,72,442,0,1250,False,0,2,4649,baseline
+trial2,Arcane Trickster,Iron Golem,50,1337,Spell Stealer,5000,651,561,True,73,368,0,1250,False,0,3,4649,baseline
+trial2,Rogue,Jester,45,42,Thief,5000,94,573,False,90,0,611,1138,False,0,1,5206,baseline
+trial2,Rogue,Jester,45,1337,Thief,5000,94,573,True,118,107,0,1138,False,0,6,5206,baseline
+trial2,Rogue,Iron Golem,34,42,Thief,5000,94,391,False,101,0,267,1250,False,0,6,5206,baseline
+trial2,Rogue,Iron Golem,34,1337,Thief,5000,94,391,False,99,0,540,1250,False,0,6,5206,baseline
+trial2,Rogue,Iron Golem,50,42,Thief,5000,94,633,True,75,541,0,1250,False,0,1,5206,baseline
+trial2,Rogue,Iron Golem,50,1337,Thief,5000,94,633,True,90,415,0,1250,False,0,3,5206,baseline
+trial2,Troubadour,Jester,45,42,Bard,5000,647,523,False,116,0,211,1138,False,0,7,4628,baseline
+trial2,Troubadour,Jester,45,1337,Bard,5000,647,523,False,142,0,298,1138,False,0,7,4628,baseline
+trial2,Troubadour,Iron Golem,34,42,Bard,5000,525,391,False,63,0,849,1250,False,0,6,4750,baseline
+trial2,Troubadour,Iron Golem,34,1337,Bard,5000,525,391,False,53,0,848,1250,False,0,6,4750,baseline
+trial2,Troubadour,Iron Golem,50,42,Bard,5000,647,583,False,107,0,103,1250,False,0,7,4628,baseline
+trial2,Troubadour,Iron Golem,50,1337,Bard,5000,647,583,False,115,0,225,1250,False,0,7,4628,baseline
+trial2,Hierophant,Jester,45,42,Cleric,5000,531,625,True,177,575,0,1138,False,0,2,4744,baseline
+trial2,Hierophant,Jester,45,1337,Cleric,5000,531,625,False,91,0,956,1138,False,0,0,4744,baseline
+trial2,Hierophant,Iron Golem,34,42,Cleric,5000,531,450,False,200,274,133,1250,True,0,8,4744,baseline
+trial2,Hierophant,Iron Golem,34,1337,Cleric,5000,531,450,False,200,391,187,1250,True,0,2,4744,baseline
+trial2,Hierophant,Iron Golem,50,42,Cleric,5000,666,710,True,95,710,0,1250,False,0,1,4609,baseline
+trial2,Hierophant,Iron Golem,50,1337,Cleric,5000,666,710,True,90,589,0,1250,False,0,0,4609,baseline
+trial2,Templar,Jester,45,42,Cleric,5000,531,645,True,193,595,0,1138,False,0,1,4744,baseline
+trial2,Templar,Jester,45,1337,Cleric,5000,531,645,False,86,0,1013,1138,False,0,0,4744,baseline
+trial2,Templar,Iron Golem,34,42,Cleric,5000,531,454,False,200,326,97,1250,True,0,8,4744,baseline
+trial2,Templar,Iron Golem,34,1337,Cleric,5000,531,454,False,200,388,132,1250,True,0,4,4744,baseline
+trial2,Templar,Iron Golem,50,42,Cleric,5000,531,735,True,140,735,0,1250,False,0,3,4744,baseline
+trial2,Templar,Iron Golem,50,1337,Cleric,5000,531,735,True,87,735,0,1250,False,0,0,4744,baseline
+trial2,Master Monk,Jester,45,42,Monk,5000,433,523,True,67,303,0,1138,False,0,5,4842,baseline
+trial2,Master Monk,Jester,45,1337,Monk,5000,433,523,True,47,310,0,1138,False,0,2,4842,baseline
+trial2,Master Monk,Iron Golem,34,42,Monk,5000,433,391,False,59,0,333,1250,False,0,6,4842,baseline
+trial2,Master Monk,Iron Golem,34,1337,Monk,5000,433,391,False,56,0,732,1250,False,0,6,4842,baseline
+trial2,Master Monk,Iron Golem,50,42,Monk,5000,433,633,True,55,455,0,1250,False,0,2,4842,baseline
+trial2,Master Monk,Iron Golem,50,1337,Monk,5000,433,633,True,66,363,0,1250,False,0,3,4842,baseline
+trial2,Archbishop,Jester,45,42,Priest,5000,162,531,False,73,0,754,1138,False,0,0,5113,baseline
+trial2,Archbishop,Jester,45,1337,Priest,5000,162,531,True,147,531,0,1138,False,0,3,5113,baseline
+trial2,Archbishop,Iron Golem,34,42,Priest,5000,162,410,True,129,311,0,1250,False,0,2,5113,baseline
+trial2,Archbishop,Iron Golem,34,1337,Priest,5000,162,410,True,189,410,0,1250,False,0,5,5113,baseline
+trial2,Archbishop,Iron Golem,50,42,Priest,5000,308,586,True,56,472,0,1250,False,0,1,4967,baseline
+trial2,Archbishop,Iron Golem,50,1337,Priest,5000,308,586,True,74,479,0,1250,False,0,1,4967,baseline
+trial2,Thaumaturgist,Jester,45,42,Conjurer,5000,580,460,False,72,0,456,1138,False,0,2,4695,baseline
+trial2,Thaumaturgist,Jester,45,1337,Conjurer,5000,580,460,False,44,0,915,1138,False,0,0,4695,baseline
+trial2,Thaumaturgist,Iron Golem,34,42,Conjurer,5000,580,350,False,54,0,512,1250,False,0,6,4695,baseline
+trial2,Thaumaturgist,Iron Golem,34,1337,Conjurer,5000,580,350,False,13,0,1250,1250,False,0,0,4695,baseline
+trial2,Thaumaturgist,Iron Golem,50,42,Conjurer,5000,580,510,True,51,380,0,1250,False,0,3,4695,baseline
+trial2,Thaumaturgist,Iron Golem,50,1337,Conjurer,5000,580,510,True,75,137,0,1250,False,0,6,4695,baseline
+trial2,Wizard,Jester,45,42,Sorcerer,5000,313,460,False,50,0,959,1138,False,0,0,4962,baseline
+trial2,Wizard,Jester,45,1337,Sorcerer,5000,313,460,False,113,0,336,1138,False,0,6,4962,baseline
+trial2,Wizard,Iron Golem,34,42,Sorcerer,5000,313,350,False,14,0,808,1250,False,0,1,4962,baseline
+trial2,Wizard,Iron Golem,34,1337,Sorcerer,5000,313,350,False,13,0,1198,1250,False,0,0,4962,baseline
+trial2,Wizard,Iron Golem,50,42,Sorcerer,5000,313,510,False,24,0,1042,1250,False,0,0,4962,baseline
+trial2,Wizard,Iron Golem,50,1337,Sorcerer,5000,313,510,False,94,0,101,1250,False,0,6,4962,baseline
+trial2,Knight Enchanter,Jester,45,42,Spellblade,5000,943,559,True,94,118,0,1138,False,0,5,4332,baseline
+trial2,Knight Enchanter,Jester,45,1337,Spellblade,5000,943,559,True,125,283,0,1138,False,0,6,4332,baseline
+trial2,Knight Enchanter,Iron Golem,34,42,Spellblade,5000,943,390,False,26,0,1070,1250,False,0,1,4332,baseline
+trial2,Knight Enchanter,Iron Golem,34,1337,Spellblade,5000,943,390,False,13,0,1204,1250,False,0,0,4332,baseline
+trial2,Knight Enchanter,Iron Golem,50,42,Spellblade,5000,943,639,False,111,0,202,1250,False,0,6,4332,baseline
+trial2,Knight Enchanter,Iron Golem,50,1337,Spellblade,5000,943,639,False,93,0,570,1250,False,0,6,4332,baseline
+trial2,Demonologist,Jester,45,42,Warlock,5000,27,477,False,73,0,424,1138,False,0,6,5248,baseline
+trial2,Demonologist,Jester,45,1337,Warlock,5000,27,477,True,90,166,0,1138,False,0,6,5248,baseline
+trial2,Demonologist,Iron Golem,34,42,Warlock,5000,27,356,False,44,0,353,1250,False,0,6,5248,baseline
+trial2,Demonologist,Iron Golem,34,1337,Warlock,5000,27,356,False,37,0,1034,1250,False,0,4,5248,baseline
+trial2,Demonologist,Iron Golem,50,42,Warlock,5000,27,532,True,72,54,0,1250,False,0,6,5248,baseline
+trial2,Demonologist,Iron Golem,50,1337,Warlock,5000,27,532,False,102,0,16,1250,False,0,6,5248,baseline
+trial2,Shadowcaster,Jester,45,42,Warlock,5000,580,477,False,91,0,208,1138,False,0,6,4695,baseline
+trial2,Shadowcaster,Jester,45,1337,Warlock,5000,580,477,False,112,0,127,1138,False,0,6,4695,baseline
+trial2,Shadowcaster,Iron Golem,34,42,Warlock,5000,580,356,False,42,0,570,1250,False,0,6,4695,baseline
+trial2,Shadowcaster,Iron Golem,34,1337,Warlock,5000,580,356,False,37,0,1009,1250,False,0,4,4695,baseline
+trial2,Shadowcaster,Iron Golem,50,42,Warlock,5000,580,532,False,79,0,210,1250,False,0,6,4695,baseline
+trial2,Shadowcaster,Iron Golem,50,1337,Warlock,5000,580,532,True,74,374,0,1250,False,0,6,4695,baseline
+trial2,Astromancer,Jester,45,42,Diviner,5000,870,523,False,88,0,674,1138,False,0,6,4405,baseline
+trial2,Astromancer,Jester,45,1337,Diviner,5000,870,523,True,69,365,0,1138,False,0,3,4405,baseline
+trial2,Astromancer,Iron Golem,34,42,Diviner,5000,870,391,False,37,0,461,1250,False,0,6,4405,baseline
+trial2,Astromancer,Iron Golem,34,1337,Diviner,5000,870,391,False,15,0,1202,1250,False,0,0,4405,baseline
+trial2,Astromancer,Iron Golem,50,42,Diviner,5000,870,583,True,48,453,0,1250,False,0,4,4405,baseline
+trial2,Astromancer,Iron Golem,50,1337,Diviner,5000,870,583,True,56,374,0,1250,False,0,4,4405,baseline
+trial2,Archdruid,Jester,45,42,Druid,5000,626,523,False,31,0,876,1138,False,0,0,4649,baseline
+trial2,Archdruid,Jester,45,1337,Druid,5000,626,523,False,69,0,660,1138,False,0,1,4649,baseline
+trial2,Archdruid,Iron Golem,34,42,Druid,5000,626,391,False,28,0,1081,1250,False,0,2,4649,baseline
+trial2,Archdruid,Iron Golem,34,1337,Druid,5000,626,391,False,60,0,556,1250,False,0,6,4649,baseline
+trial2,Archdruid,Iron Golem,50,42,Druid,5000,626,583,True,84,388,0,1250,False,0,3,4649,baseline
+trial2,Archdruid,Iron Golem,50,1337,Druid,5000,626,583,True,84,387,0,1250,False,0,5,4649,baseline
+trial2,Lycan,Jester,45,42,Druid,5000,626,568,False,113,0,356,1138,False,0,6,4649,baseline
+trial2,Lycan,Jester,45,1337,Druid,5000,626,568,False,46,0,955,1138,False,0,0,4649,baseline
+trial2,Lycan,Iron Golem,34,42,Druid,5000,626,403,False,65,0,638,1250,False,0,6,4649,baseline
+trial2,Lycan,Iron Golem,34,1337,Druid,5000,626,403,False,71,0,663,1250,False,0,6,4649,baseline
+trial2,Lycan,Iron Golem,50,42,Druid,5000,626,643,False,113,0,1250,1250,False,0,6,4649,baseline
+trial2,Lycan,Iron Golem,50,1337,Druid,5000,626,643,False,123,0,1111,1250,False,0,6,4649,baseline
+trial2,Beast Master,Jester,45,42,Ranger,5000,290,523,True,60,299,0,1138,False,0,1,4985,baseline
+trial2,Beast Master,Jester,45,1337,Ranger,5000,290,523,False,62,0,774,1138,False,0,0,4985,baseline
+trial2,Beast Master,Iron Golem,34,42,Ranger,5000,142,391,False,60,0,422,1250,False,0,6,5133,baseline
+trial2,Beast Master,Iron Golem,34,1337,Ranger,5000,142,391,False,60,0,618,1250,False,0,6,5133,baseline
+trial2,Beast Master,Iron Golem,50,42,Ranger,5000,290,583,True,75,344,0,1250,False,0,2,4985,baseline
+trial2,Beast Master,Iron Golem,50,1337,Ranger,5000,290,583,True,74,354,0,1250,False,0,2,4985,baseline
+trial2,Soulcatcher,Jester,45,42,Shaman,5000,627,523,False,81,0,289,1138,False,0,1,4648,baseline
+trial2,Soulcatcher,Jester,45,1337,Shaman,5000,627,523,False,92,0,422,1138,False,0,3,4648,baseline
+trial2,Soulcatcher,Iron Golem,34,42,Shaman,5000,627,391,False,63,0,401,1250,False,0,6,4648,baseline
+trial2,Soulcatcher,Iron Golem,34,1337,Shaman,5000,627,391,False,63,0,586,1250,False,0,6,4648,baseline
+trial2,Soulcatcher,Iron Golem,50,42,Shaman,5000,627,583,True,49,411,0,1250,False,0,1,4648,baseline
+trial2,Soulcatcher,Iron Golem,50,1337,Shaman,5000,627,583,True,90,261,0,1250,False,0,6,4648,baseline
+trial2,Dragoon,Jester,45,42,Lancer,5000,990,646,False,51,0,766,1138,False,0,0,4260,baseline
+trial2,Dragoon,Jester,45,1337,Lancer,5000,990,646,False,79,0,959,1138,False,0,1,4260,baseline
+trial2,Dragoon,Iron Golem,34,42,Lancer,5000,990,470,False,89,0,391,1250,False,0,6,4260,baseline
+trial2,Dragoon,Iron Golem,34,1337,Lancer,5000,990,470,True,98,14,0,1250,False,0,6,4260,baseline
+trial2,Dragoon,Iron Golem,50,42,Lancer,5000,990,726,True,103,525,0,1250,False,0,6,4260,baseline
+trial2,Dragoon,Iron Golem,50,1337,Lancer,5000,990,726,True,57,412,0,1250,False,0,2,4260,baseline
+trial2,Crusader,Jester,45,42,Paladin,5000,118,666,True,114,128,0,1138,False,0,7,5132,baseline
+trial2,Crusader,Jester,45,1337,Paladin,5000,118,666,False,116,0,195,1138,False,0,4,5132,baseline
+trial2,Crusader,Iron Golem,34,42,Paladin,5000,990,480,False,60,0,659,1250,False,0,6,4260,baseline
+trial2,Crusader,Iron Golem,34,1337,Paladin,5000,990,480,False,62,0,467,1250,False,0,6,4260,baseline
+trial2,Crusader,Iron Golem,50,42,Paladin,5000,118,751,True,127,552,0,1250,False,0,5,5132,baseline
+trial2,Crusader,Iron Golem,50,1337,Paladin,5000,118,751,True,78,422,0,1250,False,0,1,5132,baseline
+trial2,Stalwart Defender,Jester,45,42,Sentinel,5000,990,728,False,65,0,1138,1138,False,0,0,4260,baseline
+trial2,Stalwart Defender,Jester,45,1337,Sentinel,5000,990,728,True,82,492,0,1138,False,0,4,4260,baseline
+trial2,Stalwart Defender,Iron Golem,34,42,Sentinel,5000,990,508,False,87,0,769,1250,False,0,6,4260,baseline
+trial2,Stalwart Defender,Iron Golem,34,1337,Sentinel,5000,990,508,False,61,0,526,1250,False,0,6,4260,baseline
+trial2,Stalwart Defender,Iron Golem,50,42,Sentinel,5000,990,828,True,92,491,0,1250,False,0,3,4260,baseline
+trial2,Stalwart Defender,Iron Golem,50,1337,Sentinel,5000,990,828,True,151,336,0,1250,False,0,6,4260,baseline
+trial2,Berserker,Jester,45,42,Weapon Master,5000,950,574,False,89,0,1067,1138,False,0,0,4300,baseline
+trial2,Berserker,Jester,45,1337,Weapon Master,5000,950,574,True,88,417,0,1138,False,0,3,4300,baseline
+trial2,Berserker,Iron Golem,34,42,Weapon Master,5000,950,426,False,85,0,323,1250,False,0,6,4300,baseline
+trial2,Berserker,Iron Golem,34,1337,Weapon Master,5000,950,426,False,59,0,794,1250,False,0,6,4300,baseline
+trial2,Berserker,Iron Golem,50,42,Weapon Master,5000,950,644,True,79,494,0,1250,False,0,3,4300,baseline
+trial2,Berserker,Iron Golem,50,1337,Weapon Master,5000,950,644,True,114,449,0,1250,False,0,3,4300,baseline
+trial2,Grandmaster of Arms,Jester,45,42,Weapon Master,5000,825,569,True,128,318,0,1138,False,0,5,4425,baseline
+trial2,Grandmaster of Arms,Jester,45,1337,Weapon Master,5000,825,569,False,61,0,995,1138,False,0,0,4425,baseline
+trial2,Grandmaster of Arms,Iron Golem,34,42,Weapon Master,5000,950,426,False,91,0,359,1250,False,0,6,4300,baseline
+trial2,Grandmaster of Arms,Iron Golem,34,1337,Weapon Master,5000,950,426,True,116,120,0,1250,False,0,6,4300,baseline
+trial2,Grandmaster of Arms,Iron Golem,50,42,Weapon Master,5000,825,634,True,72,444,0,1250,False,0,1,4425,baseline
+trial2,Grandmaster of Arms,Iron Golem,50,1337,Weapon Master,5000,825,634,True,54,576,0,1250,False,0,1,4425,baseline

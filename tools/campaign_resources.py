@@ -59,7 +59,13 @@ EARLY_INSTANCES = ("instances", "expanded-instances")
 LATE_INSTANCES = ("expanded", "expanded-instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
 PREPARATION = ("baseline", "expedition", "review")
-PACING = ("historical", "patrols", "patrols-pseudodragon", "patrols-cockatrice")
+PACING = (
+    "historical",
+    "patrols",
+    "patrols-pseudodragon",
+    "patrols-cockatrice",
+    "patrols-cockatrice-jester",
+)
 EARLY_CONTRACTS = (
     "Rat Trap",
     "Where's the Beef?",
@@ -163,7 +169,9 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
             nxt = world.get(neighbor)
             if nxt is None or not nxt.enter:
                 continue
-            if dungeon_depth(neighbor[2]) > max_floor:
+            if dungeon_depth(neighbor[2]) > max_floor and not (
+                start[2] == target[2] == neighbor[2] == 7 and max_floor >= 4
+            ):
                 continue
             if neighbor[2] in INSTANCE_NAMES and neighbor[2] not in (
                 start[2],
@@ -246,7 +254,12 @@ class CampaignRun:
         self.player = campaign.new_player(route[0])
         self.player.dungeon_trap_seed = seed
         self.player.load_tiles()
-        self.game = SimpleNamespace(player_char=self.player, _random_combat=True, presenter=None)
+        self.game = SimpleNamespace(
+            player_char=self.player,
+            _random_combat=True,
+            presenter=None,
+            special_event=lambda name: None,
+        )
         self.world = self.player.world_dict
         self.floor = 1
         self.events = []
@@ -631,7 +644,7 @@ class CampaignRun:
             if position(p) != destination:
                 raise AssertionError("travel did not arrive at planned position")
             tile.visited = True
-            if isinstance(tile, ORDINARY_TILES):
+            if isinstance(tile, (*ORDINARY_TILES, map_tiles.FunhousePath, map_tiles.FunhouseWall)):
                 tile.modify_player(self.game)
             quest_progress.record_location(p, destination)
             if not p.is_alive():
@@ -639,7 +652,11 @@ class CampaignRun:
                 self.log("travel", str(destination), before, trap_defeat=True)
                 raise RouteStopped(f"exploration defeat: {destination}")
         self.log("travel", str(destination), before)
-        if isinstance(tile, ORDINARY_TILES) and tile.enemy is not None and p.state == "fight":
+        if (
+            isinstance(tile, (*ORDINARY_TILES, map_tiles.FunhousePath))
+            and tile.enemy is not None
+            and p.state == "fight"
+        ):
             self.battle(tile, tile.enemy, "ordinary", seed)
         if search_chests and not (isinstance(tile, map_tiles.BossRoom) and not tile.defeated):
             self.adjacent_chests()
@@ -705,6 +722,66 @@ class CampaignRun:
         self.battle(
             tile, enemy, "instance" if instance else "named", self.seed + sum(map(ord, name))
         )
+
+    def funhouse(self):
+        """Use actual teleporter, Mimic loot, token gate and victory exit."""
+        p = self.player
+        entrance = next(
+            pos
+            for pos, tile in self.world.items()
+            if pos[2] == 4 and isinstance(tile, map_tiles.FunhouseTeleporter)
+        )
+        self.walk(entrance)
+        before = snapshot(p)
+        self.world[entrance].modify_player(self.game)
+        if p.location_z != 7:
+            raise RouteStopped("Funhouse entry unavailable")
+        self.log("interaction", "Funhouse entry", before)
+        # No town retreats inside the Funhouse. Travel still consumes owned
+        # supplies and resolves ordinary encounters; only victory exits it.
+        while map_tiles.jester_token_count(p) < map_tiles.JESTER_TOKENS_REQUIRED:
+            candidates = []
+            for pos, tile in self.world.items():
+                if not isinstance(tile, map_tiles.FunhouseMimicChest) or tile.open:
+                    continue
+                x, y, z = pos
+                for approach in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)):
+                    if approach == self.rooms["Jester"][0]:
+                        continue
+                    try:
+                        path = route_path(self.world, position(p), approach, self.floor, p)
+                    except RouteStopped:
+                        continue
+                    candidates.append((len(path), pos, approach))
+            if not candidates:
+                raise RouteStopped("no reachable Funhouse Mimic")
+            _, pos, approach = min(candidates)
+            self.walk(approach, recovery=False)
+            tile = self.world[pos]
+            seed = random.Random(f"{self.seed}:funhouse:{pos}").randrange(2**32)
+            with readiness.seeded(seed):
+                mimic = enemies.Mimic(4, player_level=p.player_level())
+            self.battle(tile, mimic, "chest", seed)
+            before = snapshot(p)
+            tile.open = True
+            tile.enemy = None
+            with readiness.seeded(seed):
+                tile.generate_loot()
+                if tile.loot:
+                    p.modify_inventory(tile.loot())
+                    p.modify_inventory(items.JesterToken(), rare=True)
+            self.log("chest", str(pos), before, mimic=True)
+        self.walk(self.rooms["Jester"][0], recovery=False)
+        tile = self.world[self.rooms["Jester"][0]]
+        seed = self.seed + sum(map(ord, "Jester"))
+        with readiness.seeded(seed):
+            enemy = tile.enemy()
+        self.battle(tile, enemy, "named", seed)
+        before = snapshot(p)
+        tile.special_text(self.game)
+        if position(p) != entrance or self.world[entrance].active:
+            raise AssertionError("Funhouse victory did not restore the entry location")
+        self.log("interaction", "Funhouse victory exit", before)
 
     def relic(self, floor):
         target = next(
@@ -879,7 +956,7 @@ class CampaignRun:
             self.grotto()
         if self.profile in LATE_INSTANCES:
             self.conservatory()
-        if self.pacing == "patrols-cockatrice":
+        if self.pacing in ("patrols-cockatrice", "patrols-cockatrice-jester"):
             self.town("Cockatrice")
             self.accept("Lapidation")
             self.boss("Cockatrice")
@@ -897,6 +974,27 @@ class CampaignRun:
         self.accept("Immovable Object")
         if self.profile in LATE_INSTANCES:
             self.foundry()
+        if self.pacing == "patrols-cockatrice-jester":
+            # The authored offer depends on discovered access, not a level
+            # fixture. Discover the approach before returning to the soldier.
+            category, definition = self.quest_types["No Laughing Matter"]
+            if not quest_progress.can_offer_authored_quest(
+                self.player, "No Laughing Matter", definition
+            ):
+                self.walk(
+                    next(
+                        pos
+                        for pos, tile in self.world.items()
+                        if pos[2] == 4 and isinstance(tile, map_tiles.FunhouseTeleporter)
+                    )
+                )
+            self.town("Jester")
+            if not quest_progress.can_offer_authored_quest(
+                self.player, "No Laughing Matter", definition
+            ) or not self.manager._offer("Soldier", "No Laughing Matter", definition, category):
+                raise RouteStopped("Funhouse quest unavailable")
+            self.funhouse()
+            self.town("Iron Golem", ("No Laughing Matter",))
         self.boss("Iron Golem")
         self.town("Mad Waitress", ("Immovable Object",))
         self.floor = 5
