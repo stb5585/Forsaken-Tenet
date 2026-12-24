@@ -1,0 +1,97 @@
+seed,profile,base,first,terminal,floor_1_level,floor_1_xp,floor_2_level,floor_2_xp,floor_3_level,floor_3_xp,floor_4_level,floor_4_xp,floor_5_level,floor_5_xp,floor_6_level,floor_6_xp,first_reached_at,terminal_reached_at,pre_turn_in_level,pre_turn_in_xp,threshold_level,threshold_xp,threshold_class,threshold_gross_gold
+1337,named,Footpad,Assassin,Ninja,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Ninja,255600
+1337,exploration,Footpad,Assassin,Ninja,1,0,12,3893,18,15826,26,50946,42,213849,51,379977,before Domingo,after Cerberus,61,673690,74,1173690,Ninja,293509
+1337,named,Footpad,Inquisitor,Seeker,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Seeker,255600
+1337,exploration,Footpad,Inquisitor,Seeker,1,0,12,3893,18,15826,27,51490,42,214281,51,379894,before Domingo,after Cerberus,61,673486,74,1173486,Seeker,293340
+1337,named,Footpad,Spell Stealer,Arcane Trickster,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Arcane Trickster,255600
+1337,exploration,Footpad,Spell Stealer,Arcane Trickster,1,0,12,3886,18,15819,27,51672,42,214361,51,380513,before Domingo,after Cerberus,61,674045,74,1174045,Arcane Trickster,293167
+1337,named,Footpad,Thief,Rogue,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Rogue,255600
+1337,exploration,Footpad,Thief,Rogue,1,0,12,3893,18,15798,27,51462,42,214008,51,379485,before Domingo,after Cerberus,61,673077,74,1173077,Rogue,293502
+1337,named,Healer,Bard,Troubadour,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Troubadour,255575
+1337,exploration,Healer,Bard,Troubadour,1,0,12,3840,18,15780,26,51023,42,213832,51,379242,before Domingo,after Cerberus,61,673391,74,1173391,Troubadour,293135
+1337,named,Healer,Cleric,Hierophant,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Hierophant,255575
+1337,exploration,Healer,Cleric,Hierophant,1,0,12,3840,18,15856,26,51057,42,213562,51,379000,before Domingo,after Cerberus,61,672528,74,1172528,Hierophant,293606
+1337,named,Healer,Cleric,Templar,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Templar,255575
+1337,exploration,Healer,Cleric,Templar,1,0,12,3840,18,15856,26,51057,42,213562,51,378748,before Domingo,after Cerberus,61,673081,74,1173081,Templar,293379
+1337,named,Healer,Monk,Master Monk,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Master Monk,255575
+1337,exploration,Healer,Monk,Master Monk,1,0,12,3848,18,15833,26,51148,42,214719,51,379584,before Domingo,after Cerberus,61,673640,74,1173640,Master Monk,293278
+1337,named,Healer,Priest,Archbishop,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Archbishop,255575
+1337,exploration,Healer,Priest,Archbishop,1,0,12,3840,18,15780,26,51023,42,213956,51,378985,before Domingo,after Cerberus,61,672646,74,1172646,Archbishop,293515
+1337,named,Mage,Conjurer,Thaumaturgist,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Thaumaturgist,255575
+1337,exploration,Mage,Conjurer,Thaumaturgist,1,0,12,3899,18,15884,26,51157,42,214090,51,379119,before Domingo,after Cerberus,61,672780,74,1172780,Thaumaturgist,293671
+1337,named,Mage,Sorcerer,Wizard,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,not reached,59,589675,72,1089675,Sorcerer,255575
+1337,exploration,Mage,Sorcerer,Wizard,1,0,12,3870,18,15738,26,51083,42,214242,51,379462,before Domingo,not reached,61,673625,74,1173625,Sorcerer,293292
+1337,named,Mage,Spellblade,Knight Enchanter,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Knight Enchanter,255575
+1337,exploration,Mage,Spellblade,Knight Enchanter,1,0,12,3848,18,15822,27,51525,42,214767,51,380629,before Domingo,after Cerberus,61,674445,74,1174445,Knight Enchanter,293440
+1337,named,Mage,Warlock,Demonologist,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Demonologist,255575
+1337,exploration,Mage,Warlock,Demonologist,1,0,12,3870,18,15844,26,51136,42,214616,51,379645,before Domingo,after Cerberus,61,673306,74,1173306,Demonologist,293495
+1337,named,Mage,Warlock,Shadowcaster,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Shadowcaster,255575
+1337,exploration,Mage,Warlock,Shadowcaster,1,0,12,3870,18,15844,26,51136,42,214616,51,379645,before Domingo,after Cerberus,61,673306,74,1173306,Shadowcaster,293495
+1337,named,Pathfinder,Diviner,Astromancer,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Astromancer,255575
+1337,exploration,Pathfinder,Diviner,Astromancer,1,0,12,3856,18,15789,26,51376,42,214866,51,380598,before Domingo,after Cerberus,61,674418,74,1174418,Astromancer,293135
+1337,named,Pathfinder,Druid,Archdruid,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Archdruid,255575
+1337,exploration,Pathfinder,Druid,Archdruid,1,0,11,3787,18,15742,26,51023,42,214273,51,379125,before Domingo,after Cerberus,61,673055,74,1173055,Archdruid,293311
+1337,named,Pathfinder,Druid,Lycan,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Lycan,255575
+1337,exploration,Pathfinder,Druid,Lycan,1,0,11,3787,18,15742,26,51023,42,214273,51,379138,before Domingo,after Cerberus,61,673532,74,1173532,Lycan,293352
+1337,named,Pathfinder,Ranger,Beast Master,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Beast Master,255575
+1337,exploration,Pathfinder,Ranger,Beast Master,1,0,12,3893,18,15826,26,50946,42,213774,51,379902,before Domingo,after Cerberus,61,673615,74,1173615,Beast Master,293484
+1337,named,Pathfinder,Shaman,Soulcatcher,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Soulcatcher,255575
+1337,exploration,Pathfinder,Shaman,Soulcatcher,1,0,12,3893,18,15826,27,51679,42,214616,51,380367,before Domingo,after Cerberus,61,674187,74,1174187,Soulcatcher,292758
+1337,named,Warrior,Lancer,Dragoon,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Dragoon,255550
+1337,exploration,Warrior,Lancer,Dragoon,1,0,12,3813,18,15741,26,51356,42,214115,51,379538,before Domingo,after Cerberus,61,673836,74,1173836,Dragoon,293395
+1337,named,Warrior,Paladin,Crusader,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Crusader,255550
+1337,exploration,Warrior,Paladin,Crusader,1,0,12,3813,18,15741,27,51697,42,214443,51,380187,before Domingo,after Cerberus,61,673639,74,1173639,Crusader,293405
+1337,named,Warrior,Sentinel,Stalwart Defender,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Stalwart Defender,255550
+1337,exploration,Warrior,Sentinel,Stalwart Defender,1,0,12,3813,18,15741,26,51356,42,214169,51,380014,before Domingo,after Cerberus,61,673807,74,1173807,Stalwart Defender,293113
+1337,named,Warrior,Weapon Master,Berserker,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Berserker,255550
+1337,exploration,Warrior,Weapon Master,Berserker,1,0,12,3813,18,15741,26,51356,42,214050,51,379762,before Domingo,after Cerberus,61,673555,74,1173555,Berserker,293244
+1337,named,Warrior,Weapon Master,Grandmaster of Arms,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Grandmaster of Arms,255550
+1337,exploration,Warrior,Weapon Master,Grandmaster of Arms,1,0,12,3813,18,15741,26,51356,42,214050,51,379762,before Domingo,after Cerberus,61,673555,74,1173555,Grandmaster of Arms,293244
+42,named,Footpad,Assassin,Ninja,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Ninja,255600
+42,exploration,Footpad,Assassin,Ninja,1,0,12,3815,19,18864,27,54578,43,220633,51,393359,after Mad Waitress,after Cerberus,62,682534,74,1182534,Ninja,295688
+42,named,Footpad,Inquisitor,Seeker,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Seeker,255600
+42,exploration,Footpad,Inquisitor,Seeker,1,0,12,3815,19,18524,27,53794,43,220306,51,392851,after Mad Waitress,after Cerberus,62,681746,74,1181746,Seeker,295632
+42,named,Footpad,Spell Stealer,Arcane Trickster,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Arcane Trickster,255600
+42,exploration,Footpad,Spell Stealer,Arcane Trickster,1,0,12,3815,19,18864,27,54299,43,220281,51,393545,after Mad Waitress,after Cerberus,62,682826,74,1182826,Arcane Trickster,295276
+42,named,Footpad,Thief,Rogue,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Rogue,255600
+42,exploration,Footpad,Thief,Rogue,1,0,12,3815,19,18864,27,54373,43,220922,51,393635,after Mad Waitress,after Cerberus,62,682730,74,1182730,Rogue,294990
+42,named,Healer,Bard,Troubadour,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Troubadour,255575
+42,exploration,Healer,Bard,Troubadour,1,0,11,3794,19,18906,27,53533,42,219441,51,392358,after Mad Waitress,after Cerberus,62,681678,74,1181678,Troubadour,295551
+42,named,Healer,Cleric,Hierophant,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Hierophant,255575
+42,exploration,Healer,Cleric,Hierophant,1,0,11,3794,19,18906,27,54188,43,220301,51,393260,after Mad Waitress,after Cerberus,62,682907,74,1182907,Hierophant,294913
+42,named,Healer,Cleric,Templar,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Templar,255575
+42,exploration,Healer,Cleric,Templar,1,0,11,3794,19,18906,27,54188,43,220574,51,392923,after Mad Waitress,after Cerberus,62,682088,74,1182088,Templar,295273
+42,named,Healer,Monk,Master Monk,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Master Monk,255575
+42,exploration,Healer,Monk,Master Monk,1,0,12,3813,19,18916,27,53575,43,220422,51,392771,after Mad Waitress,after Cerberus,62,681936,74,1181936,Master Monk,295461
+42,named,Healer,Priest,Archbishop,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Archbishop,255575
+42,exploration,Healer,Priest,Archbishop,1,0,11,3794,19,18906,27,53533,42,219701,51,392495,after Mad Waitress,after Cerberus,62,681723,74,1181723,Archbishop,295895
+42,named,Mage,Conjurer,Thaumaturgist,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Thaumaturgist,255575
+42,exploration,Mage,Conjurer,Thaumaturgist,1,0,11,3783,19,18895,27,53522,42,219690,51,392484,after Mad Waitress,after Cerberus,62,681804,74,1181804,Thaumaturgist,295951
+42,named,Mage,Sorcerer,Wizard,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,not reached,59,589675,72,1089675,Sorcerer,255575
+42,exploration,Mage,Sorcerer,Wizard,1,0,12,3815,19,18853,27,54316,43,220550,51,392744,after Mad Waitress,not reached,62,682089,74,1182089,Sorcerer,295895
+42,named,Mage,Spellblade,Knight Enchanter,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Knight Enchanter,255575
+42,exploration,Mage,Spellblade,Knight Enchanter,1,0,12,3815,19,18862,27,54050,43,220538,51,392887,after Mad Waitress,after Cerberus,62,682052,74,1182052,Knight Enchanter,295816
+42,named,Mage,Warlock,Demonologist,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Demonologist,255575
+42,exploration,Mage,Warlock,Demonologist,1,0,11,3783,19,18874,27,54673,43,220313,51,393272,after Mad Waitress,after Cerberus,62,682919,74,1182919,Demonologist,295424
+42,named,Mage,Warlock,Shadowcaster,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Shadowcaster,255575
+42,exploration,Mage,Warlock,Shadowcaster,1,0,11,3783,19,18874,27,54673,43,220586,51,393213,after Mad Waitress,after Cerberus,62,682563,74,1182563,Shadowcaster,296154
+42,named,Pathfinder,Diviner,Astromancer,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Astromancer,255575
+42,exploration,Pathfinder,Diviner,Astromancer,1,0,12,3815,19,18864,27,53944,43,220702,51,393400,after Mad Waitress,after Cerberus,62,682905,74,1182905,Astromancer,295396
+42,named,Pathfinder,Druid,Archdruid,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Archdruid,255575
+42,exploration,Pathfinder,Druid,Archdruid,1,0,11,3808,19,18920,27,53547,43,220188,51,392849,after Mad Waitress,after Cerberus,62,682373,74,1182373,Archdruid,294855
+42,named,Pathfinder,Druid,Lycan,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Lycan,255575
+42,exploration,Pathfinder,Druid,Lycan,1,0,11,3808,19,18920,27,53547,43,220188,51,393639,after Mad Waitress,after Cerberus,62,683144,74,1183144,Lycan,295090
+42,named,Pathfinder,Ranger,Beast Master,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Beast Master,255575
+42,exploration,Pathfinder,Ranger,Beast Master,1,0,12,3815,19,18524,27,54429,43,220356,51,393458,after Mad Waitress,after Cerberus,62,682553,74,1182553,Beast Master,295410
+42,named,Pathfinder,Shaman,Soulcatcher,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Soulcatcher,255575
+42,exploration,Pathfinder,Shaman,Soulcatcher,1,0,12,3815,19,18864,27,54299,43,220644,51,393094,after Mad Waitress,after Cerberus,62,682375,74,1182375,Soulcatcher,295226
+42,named,Warrior,Lancer,Dragoon,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Dragoon,255550
+42,exploration,Warrior,Lancer,Dragoon,1,0,11,3808,19,18769,27,53967,43,220369,51,392666,after Mad Waitress,after Cerberus,62,682241,74,1182241,Dragoon,295376
+42,named,Warrior,Paladin,Crusader,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Crusader,255550
+42,exploration,Warrior,Paladin,Crusader,1,0,11,3808,19,18769,27,54183,43,220569,51,392918,after Mad Waitress,after Cerberus,62,682083,74,1182083,Crusader,295405
+42,named,Warrior,Sentinel,Stalwart Defender,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Stalwart Defender,255550
+42,exploration,Warrior,Sentinel,Stalwart Defender,1,0,11,3808,19,18769,27,53967,43,220369,51,393076,after Mad Waitress,after Cerberus,62,682360,74,1182360,Stalwart Defender,295448
+42,named,Warrior,Weapon Master,Berserker,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Berserker,255550
+42,exploration,Warrior,Weapon Master,Berserker,1,0,11,3808,19,18769,27,53967,43,220369,51,392705,after Mad Waitress,after Cerberus,62,681600,74,1181600,Berserker,295442
+42,named,Warrior,Weapon Master,Grandmaster of Arms,1,0,9,2025,15,8425,20,21025,38,159475,47,307675,after Domingo,final-threshold,59,589675,72,1089675,Grandmaster of Arms,255550
+42,exploration,Warrior,Weapon Master,Grandmaster of Arms,1,0,11,3808,19,18769,27,53967,43,220369,51,392705,after Mad Waitress,after Cerberus,62,681600,74,1181600,Grandmaster of Arms,295442

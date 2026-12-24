@@ -87,6 +87,9 @@ The boss loss begins at one HP. The retry deliberately supplies 5,000 HP, Streng
 100, and Attack 1,000 so the scenario tests settlement rather than difficulty.
 The exploration delay uses the real step counter without walking a route.
 
+The [campaign progression verification](CAMPAIGN_PROGRESSION_VERIFICATION.md)
+complements these fixtures with authored reward supply and all class paths.
+
 This is not evidence that the campaign is balanced or manually playtested. The
 melee/caster/companion routes, floor-long resource pacing, alternative class promotion branches (including affinity and familiar gates),
 quest branches, endgame continuity, and graphical/input checks remain in

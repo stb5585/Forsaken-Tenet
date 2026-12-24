@@ -44,6 +44,8 @@ findings remain available in the combat owner document.
   behavior and characterization acceptance thresholds.
 - [`CAMPAIGN_CHECKPOINT_HARNESS.md`](CAMPAIGN_CHECKPOINT_HARNESS.md) — repeatable
   quest, promotion, and boss recovery sequences with checkpoint saves and reports.
+- [`CAMPAIGN_PROGRESSION_VERIFICATION.md`](CAMPAIGN_PROGRESSION_VERIFICATION.md) —
+  earned XP and promotion pacing, economy supply, and bounded combat probes.
 - [`PLAYTEST_CHECKLIST.md`](PLAYTEST_CHECKLIST.md) — playtest index and current
   evidence policy.
 

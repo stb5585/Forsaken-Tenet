@@ -373,3 +373,14 @@ real asset manager catalog samples. Use the reproducible command and
 interpretation limits in the [phase 10 evidence](../docs/history/ASSET_CACHE_AUDIT_2026_12_23.md).
 Its JSON includes pixel-buffer retention, timing samples and activity counters
 where supported; it is not an RSS or hardware frame-rate measurement.
+
+## Campaign Progression Verification
+
+Project authored no-bounty reward supply across all terminal class paths, with
+optional independent combat probes. See the
+[method, baseline, and limitations](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md).
+
+```bash
+./.venv/bin/python -m tools.campaign_progression --output tmp/progression/baseline.json
+./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Wizard" --output tmp/progression/wizard.json
+```

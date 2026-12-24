@@ -1,0 +1,264 @@
+# Campaign Progression Verification
+
+Status: initial reproducible progression and readiness evidence; not a completed
+start-to-finish playtest or authorization to change balance.
+
+The [campaign checkpoint harness](CAMPAIGN_CHECKPOINT_HARNESS.md) verifies
+quest/story transitions, real promotion purchases, and disk saves, but supplies
+XP directly at promotion thresholds and fixtures most travel and victories.
+This complementary tool measures the authored reward supply before those
+thresholds, the availability of class development, and isolated combat
+readiness. The existing checkpoint and balance tools retain their respective
+roles.
+
+## Reproduce
+
+From the checkout in the pinned project environment:
+
+```bash
+./.venv/bin/python -m tools.campaign_progression --output tmp/progression/baseline.json
+./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Beast Master" --output tmp/progression/beast-master.json
+./.venv/bin/python -m pytest tests/integration/test_campaign_progression.py -q
+```
+
+By default the runner uses seeds 1337 and 42, both profiles, and every
+three-tier path in the production class graph (currently 24). Repeat
+`--seed`, `--profile`, or `--route` to select a subset. `--combat` adds
+independent engine probes and is intentionally opt-in; all routes can take
+several minutes. For a full combat run, select one seed and profile first.
+The JSON report is written after each completed route, will not overwrite an
+existing output, and marks an unexpected failure with its error while
+retaining earlier routes. A report left in `running` status is incomplete.
+
+## Method and boundaries
+
+- **Named:** modeled wins over Minotaur, Barghest, Nightmare, Wendigo, Liora's
+  Mad Waitress, Domingo, Iron Golem, all four Polaris Golems, Red Dragon and
+  Cerberus; named Main/Progression settlements after the relevant objectives.
+  No random battles, bounties or collection-quest rewards. This is an
+  assumed-success income control, not a feasible level-one boss route or a
+  proof of the shortest path.
+- **Exploration:** same named path, plus Pseudodragon/Payback and
+  Cockatrice/Lapidation; one seeded, neutral one-in-five draw per distinct
+  ordinary encounter tile in the actual floor maps, using its real encounter
+  band and enemy catalog. Distribute the sampled encounters across that floor's
+  named bosses in equal-sized groups. No revisits, bounties, quest-biased
+  encounters, class/overlevel encounter modifiers, traps, treasure or collection
+  rewards. That is a common comparison budget, not a real walked route,
+  empirical encounter-rate measurement, or guarantee of access to every tile.
+- Both use the shipped character builder with Human as a common race that can
+  enter all first-promotion paths. Combat XP uses the production player
+  multiplier, quest XP uses the authored amount (as the actual quest manager
+  does); enemy gold is base authored gold before spending and incidental
+  modifiers. Actual XP is credited through the growth service, and ability
+  purchases and promotion requirements through their real APIs. The runner
+  chooses one authored-order prerequisite path, including prerequisites of
+  already-known inherited nodes; it does not grant missing points or affinity.
+  Paladin chooses Protection and Warlock chooses Homunculus; these are
+  reproducible examples rather than every choice.
+- The narrative order is explicit: recover Joffrey, settle A Bad Dream, rescue
+  Liora and resolve Tavin's key deception before Domingo; acquire Polaris after
+  four Golems and before Red Dragon. The Iron Golem is modeled at the floor-four
+  descent after Domingo. Collect relics through the usual acquisition service.
+  The guaranteed locker reward is obtained through the actual locker helper
+  with the assumed rescue/turn-in flags, and the six-relic reward is recorded
+  **separately**, after Infinitas and before the final threshold. The checkpoint
+  harness, not this fixture, verifies quest eligibility, scenes and repeat-safe
+  settlement. Other item reward choices are reported, not granted or equipped.
+- The report captures arrival and pre/post-fight XP, level, next promotion and
+  XP gap, unspent points, purchase blockers, available abilities, equipment,
+  inventory, HP/MP, gross gold, authored quest reward options, and row-level
+  public shop potion prices and affordable equipment counts. The shop probes
+  exercise the live shop row builder and public shop opening rules; counts mean
+  individually affordable, not simultaneously affordable. No secret/Guild
+  stock, chest loot, random drops, class-ring awakening or specialized reward
+  selection is included.
+- Combat probes use independent copies, restored HP/MP, real earned/banked
+  progression points, and a simple purchasing policy: withdraw stored starting
+  potions, buy at most two visible health and two mana potions, then choose
+  class-legal equipment by higher listed item value within the remaining
+  gross-gold budget. Reserve outstanding promotion points; spend other
+  points on nonexclusive combat nodes. No two-handed main weapon is removed to
+  buy an offhand. This is deliberately a diagnostic policy, not an optimized
+  player build or a cumulative spending plan. The real combat simulator's
+  default action policy executes at most 200 actor turns, with a local
+  guard against selecting an already-active conjured helper. Every probe starts
+  independently at the same projected checkpoint, so a failure never feeds
+  a false win into actual combat evidence or stops the hypothetical XP budget.
+  Boss trials may time out or fail; they are observations, not test failures.
+- Endgame probes isolate the combat-heavy Guardian echoes using their first
+  authored answers, Reflection mirrored from the probe character, and Vesperion
+  with six assumed-completed Guardian counters and true-final unlock. They do
+  not replay the false final, Liminal navigation, trial consequences, loss
+  recovery, return or epilogue. They cannot establish full campaign completion.
+
+## Initial findings (December 23, 2026)
+
+Baseline: merged PR #131, master `342456d6ef6e633472e05c5a35e92a0ade709e61`,
+tree `27102ebba10f53b0ce41144139c16e17bd792b7d`. The verification makes no balance, story or save-schema changes. It includes
+a narrow classless-combatant Magic Missile crash fix exposed by a probe. Two seeds, 24 paths and two
+profiles produced 96 reward projections and 48 independent threshold probes.
+
+### Arrival levels and XP
+
+Ranges include both seeds and all Human paths; variation reflects the seeded
+enemy/growth draws and production multipliers. Quest buckets are not level
+gates, so the levels below are observations, not prescribed floor targets.
+
+| Checkpoint | Named: level / XP | Exploration: level / XP |
+| --- | --- | --- |
+| Floor 1 arrival | 1 / 0 | 1 / 0 |
+| Floor 2 arrival | 9 / 2,025 | 11–12 / 3,783–3,899 |
+| Floor 3 arrival | 15 / 8,425 | 18–19 / 15,738–18,920 |
+| Floor 4 arrival | 20 / 21,025 | 26–27 / 50,946–54,673 |
+| Before Liora | 21 / 24,525 | 28–29 / 62,448–67,691 |
+| Before Domingo | 23 / 32,275 | 31 / 79,802–83,957 |
+| Floor 5 arrival | 38 / 159,475 | 42–43 / 213,562–220,922 |
+| Before Red Dragon | 41 / 194,675 | 45–46 / 265,748–280,639 |
+| Floor 6 arrival | 47 / 307,675 | 51 / 378,748–393,639 |
+| Before Cerberus | 47 / 307,675 | 51–52 / 390,528–401,144 |
+| Six relics before settlement | 59 / 589,675 | 61–62 / 672,528–683,144 |
+| Final threshold after settlement | 72 / 1,089,675 | 74 / 1,172,528–1,183,144 |
+
+- **Early floor 3:** the roadmap's level-22 Warrior playtest reference is
+  26,890 cumulative XP. The exploration supply leaves a gap of 7,970–11,152
+  XP at arrival; the named control leaves 18,465. The existing Spring quests
+  (The Spring's Reflection, 850 XP; Naivete, 7,500 XP) could contribute 8,350 XP
+  after arriving, if completed; they cannot address arrival readiness on
+  their own. Measure ordinary early-floor-three fights and pre-entry side
+  content before specifying an additional instance.
+- **First promotion:** level 30 costs 71,587 XP. The named control has not
+  reached it at the cairn or Domingo; exploration reaches it after Liora,
+  before Domingo. The modeled first-promotion gap at floor-three arrival is
+  52,667–55,849 XP even in exploration. Do not assume first-promotion abilities
+  are usable against early floor-three enemies or Liora. The narrative
+  confrontation and damaging wail must remain intact.
+- **Second promotion:** level 60 costs 614,458 XP. Even exploration is
+  213,314–223,930 XP short before Cerberus. Named is 306,783 XP short.
+  After Cerberus and before the final report, named is still 24,783 XP short;
+  exploration is above the threshold. The 500,000-XP Holy Relics turn-in
+  then jumps 59 to 72 or 61–62 to 74. The result is very little main-dungeon
+  opportunity to experience the terminal class kits even on the sweep route.
+  Measure alternative quest/instance timing or reward distribution before
+  deciding whether to change it.
+- **Economy:** before spending, the named control arrives at floor 3 with
+  12,050–12,100 gold, and exploration with 15,699–17,003. At floor 6 the
+  respective projection is 155,550–155,600 and 188,083–193,163. These are
+  gross supplies, not estimates of wealth after survival, repairs, town
+  travel, equipment purchases, or potion use. The early level-gated public
+  shops and rarity filtering can constrain choice even when gold is present.
+
+### Class progression gates
+
+All 24 first promotions succeed in the independent level-30 probe for both
+seeds. At level 60, 23 terminal paths succeed without extra persistent-kit
+progress; Wizard retains its intended school-affinity requirement rather
+than being granted a false promotion. In the separately labeled focused
+affinity fixture, the actual Fire affinity service reaches 30 from 15
+successful Firebolt cast events and the Wizard purchase succeeds at the
+same XP. This proves the gate is achievable through its mechanic, not that
+15 eligible casts necessarily happen at the right campaign point or within
+available MP. The assumed-success reward projections leave Wizard at
+Sorcerer in both profiles because they intentionally do not credit casts
+from comparison-only battles.
+
+The threshold tests include all four first branches from each of the five
+base classes, including both Weapon Master, Warlock, Cleric and Druid
+terminal branches. They are not a coverage claim for every race, talent,
+vow, familiar, specialization, persistent class resource or ultimate quest.
+Bespoke mechanic cadence (affinity, companions, bonds, grove, runes,
+conduits, oath, Crescendo, and class-ring awakening) remains a separate
+playthrough requirement.
+
+### Combat readiness signals
+
+Seed 1337, exploration profile: 24 paths × 15 named/optional dungeon battles
+and four Liminal/true-final combat probes = **456 independent probes**. The
+result was 69 wins, 62 turn-limit outcomes, and no rejected intents in the
+corrected diagnostic matrix. Per-path and per-checkpoint evidence is retained
+in the [projection CSV](../reports/campaign_progression/2026-12-23-projections.csv)
+and [combat CSV](../reports/campaign_progression/2026-12-23-combat-probes.csv).
+Combat outcomes are W (win), L (loss), T (turn limit), or D (other draw).
+
+| Encounter | Wins / 24 | Turn-limit outcomes |
+| --- | ---: | ---: |
+| Minotaur | 1 | 0 |
+| Barghest | 0 | 0 |
+| Pseudodragon | 0 | 0 |
+| Nightmare | 0 | 0 |
+| Cockatrice | 0 | 0 |
+| Wendigo | 0 | 0 |
+| Mad Waitress | 3 | 0 |
+| Domingo | 0 | 0 |
+| Iron Golem | 0 | 4 |
+| Golem 1 / 2 / 3 / 4 | 13 / 15 / 16 / 15 | 2 / 2 / 3 / 3 |
+| Red Dragon | 0 | 0 |
+| Cerberus | 0 | 0 |
+| Triangulus echo | 3 | 16 |
+| Infinitas echo | 2 | 18 |
+| Reflection | 1 | 14 |
+| Vesperion with Guardian counters | 0 | 0 |
+
+**Interpretation:** this is not a 15.1% human player win-rate estimate.
+The default policy is not an optimized class-specific player, the projected
+build banks prerequisite points, reward equipment and class progression are
+incomplete, and fight samples are paired with hypothetical victories. A
+loss is a serious candidate for investigation, not a numerical balance
+verdict or proof that an encounter is impossible. The weak results even
+with independent resupply make actual linked combat verification a higher
+priority, rather than declaring the campaign playable because continuity
+checks passed.
+
+One genuine crash surfaced: a Conjurer-line probe triggered a Magic Missile
+cast against a classless combatant. The Wizard/Crusader class checks now
+handle that legitimate state without changing their bonuses, costs or
+damage. Both classless caster and target have direct regressions. After
+the fix, the old diagnostic policy repeatedly tried to recast an active
+Conjure Animal; the real engine correctly rejected the intent 1,936 times
+over ten probes. The progression-only selector now excludes the active
+helper using the engine's existing availability rule, restoring the
+spellbook before the real intent executes. The corrected Thaumaturgist
+route completes with five wins, two turn-limit outcomes and zero rejected
+intents. Other paths had no rejected intents under the original policy.
+No existing balance-suite policy was changed.
+
+### Regression evidence
+
+- Repository suite: 4,568 passed, 85.27% source coverage on the initial
+  progression-tool candidate, before the narrow missile fix, updated
+  progression tests and policy guard.
+- Final affected data-driven ability, campaign checkpoint and campaign
+  progression groups: 891 passed. Includes 30 progression regressions
+  and two classless-combatant regressions. An existing random Sandstorm
+  blind test failed in the first affected-group run, then was made
+  repeatable using the real RNG service and a fixed seed (no gameplay
+  change); the affected-group rerun passed.
+- Existing standalone extended verification: 29/29 cases passed.
+- Full-repository Black, isort, Ruff, strict typing baseline, context
+  links, dependency boundaries, and semantic documentation drift checked.
+  Run the full repository suite again on the exact PR in CI.
+
+## Acceptance still outstanding
+
+1. Walk a fresh character from creation to the ending without bounties or
+   forced wins, then repeat with optional exploration, recording actual
+   steps, fights, losses, restocks, gear, quest settlements and point spends.
+2. Measure early floor 1 survival, floor 3 arrival (including Invisible
+   Stalkers), Liora and Domingo, Polaris and Red Dragon, and floor 6/
+   Cerberus. Compare actual combat logs against this projection.
+3. Carry spending, loot and resource state through multiple fights and town
+   returns instead of giving each probe the same gross income. Include
+   mundane and class-specific item choices and quest reward use.
+4. Verify sustained class-specific progression (including Sorcerer affinity)
+   with the actual selected abilities and limited resources. Confirm second
+   promotion remains useful before the final encounter through appropriately
+   paced play, not a threshold fixture.
+5. Walk the false final, Guardian trials, Reflection, return, Vesperion and
+   epilogue with the same character and saves. The full campaign is not yet
+   empirically verified as finishable.
+
+Use the observed XP gaps to prioritize small authored instance/quest arcs
+rather than introduce unmeasured grinding, change Liora's narrative, or
+immediately increase arbitrary XP rewards. Connect any future content to
+the [world-expansion backlog](QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points--planned-content)
+and [manual playtest queue](playtest/CURRENT.md).
