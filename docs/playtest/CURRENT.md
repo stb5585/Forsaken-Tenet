@@ -42,6 +42,28 @@ The synthetic checkpoint harness covers transitions, not a complete
 manual travel/combat playthrough.
 
 
+## Authored combat readiness acceptance
+
+- Use a new save and the normal campaign route. Approach Liora by following
+  her wails after the required locket/Tavin dialogue. Verify Attack,
+  class actions and items actually appear at the cairn, and Widow's Wail
+  damages the player. Reduce her HP below 10%; verify the recovery scene,
+  the misleading key and the subsequent tavern/locker sequence. Check
+  that retreat or defeat does not settle the rescue.
+- Equip a Gorgon Pendant and test a later Petrify encounter; equip a Dharma
+  Pendant and test a later death contest. Verify explicit immunity without
+  deducting HP. Test again without the accessory and record the result.
+  Do not assume either accessory is available before its relevant named
+  boss in the normal no-bounty route.
+- On representative martial, caster, healer, Footpad and Pathfinder
+  builds, record actual post-travel HP/MP, level, equipment, unspent
+  points, consumables, shop spending, retreat and retries before the
+  Cockatrice, Wendigo, Mad Waitress and Domingo fights. Track resources
+  continuously rather than replenishing each checkpoint independently.
+  Test skipping optional expansions as well as completing them.
+  The [authored probes](../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+  screen potential blockers but are not manual acceptance.
+
 ## Floor-two watchpost acceptance
 
 - On a fresh save, accept The Watch That Would Not End from Sergeant Varr

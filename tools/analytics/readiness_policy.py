@@ -1,0 +1,174 @@
+"""Opt-in tactical policy for authored campaign readiness probes.
+
+Scores visible learned actions, not hidden future RNG or modified enemy AI.
+The default simulator policy and game coefficients are deliberately unchanged.
+"""
+
+from __future__ import annotations
+
+from src.core import items
+from src.core.combat.action_interface import learned_action_presentations
+from src.core.combat.targeting import TargetScope
+
+
+def _active(actor, mapping, name):
+    return bool(getattr(getattr(actor, mapping, {}).get(name), "active", False))
+
+
+def _best_supply(actor, kind):
+    choices = [
+        (name, stack[0])
+        for name, stack in actor.inventory.items()
+        if stack and isinstance(stack[0], kind)
+    ]
+    return max(choices, key=lambda row: (row[1].percent, row[0]), default=(None, None))[0]
+
+
+def _damage_score(actor, enemy, ability, action):
+    raw = getattr(ability, "_raw_data", {}) or {}
+    taxonomy = raw.get("taxonomy", {})
+    # Use authored damage metadata, with an explicit bounded fallback for
+    # the few named weapon skills without a damage_mod.
+    if taxonomy.get("primary_intent") != "damage" and not getattr(ability, "weapon", False):
+        return 0.0
+    name = ability.name
+    # The menu filters these target prerequisites separately from generic
+    # learned-action availability. Avoid spending a turn on a known no-op.
+    if getattr(ability, "_requires_incapacitated", False) and not enemy.incapacitated():
+        return 0.0
+    if getattr(ability, "weapon", False) and actor.is_disarmed():
+        return 0.0
+    if name.startswith("Turn Undead") and enemy.enemy_typ != "Undead":
+        return 0.0
+    if name in {"Steal", "Mug", "Smoke Screen", "Gold Toss"}:
+        return 0.0
+    multiplier = float(raw.get("damage_mod", 1.0))
+    if name == "Double Strike":
+        multiplier = 1.8
+    if action == "Cast Spell":
+        # Elemental resistance is observable by inspection; prefer a weakness
+        # and avoid immunity. Ratings are only relative scores, not damage predictions.
+        element = getattr(ability, "subtyp", "")
+        if element in ("Heal", "Support", "Movement"):
+            return 0.0
+        resistance = enemy.resistance.get(element, 0)
+        if resistance >= 1:
+            return 0.0
+        score = actor.check_mod("magic", typ=element) * multiplier * (1 - resistance)
+    elif getattr(ability, "weapon", False) or name in {"Shield Slam", "Kidney Punch"}:
+        if name == "Shield Slam" and actor.equipment["OffHand"].subtyp != "Shield":
+            return 0.0
+        if name == "Kidney Punch" and actor.equipment["OffHand"].typ != "Weapon":
+            return 0.0
+        score = actor.check_mod("weapon") * multiplier
+        if raw.get("ignore_armor") or name == "Piercing Strike":
+            score += enemy.check_mod("armor") * 0.65
+        if name in {"Cripple", "Kidney Punch", "Shield Slam"} and not _active(
+            enemy, "status_effects", "Stun"
+        ):
+            score += 18
+    else:
+        return 0.0
+    return score / (1 + float(getattr(ability, "cost", 0)) / max(20, actor.mana.current))
+
+
+class ReadinessPolicy:
+    """Choose tactical, affordable actions with a bounded support cadence."""
+
+    def __init__(self):
+        self.last_support = {}
+        self.turn = 0
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        self.turn += 1
+        actions = engine.available_actions
+        if actor is not engine.player:
+            return engine.prepare_intent("Attack")
+        learned = {
+            entry.choice: entry
+            for entry in learned_action_presentations(actor, engine=engine)
+            if entry.enabled and entry.engine_action in actions
+        }
+
+        def intent(name):
+            entry = learned[name]
+            return engine.prepare_intent(entry.engine_action, name)
+
+        def support(name, mapping, status, *, cooldown=3):
+            if (
+                name in learned
+                and not _active(actor, mapping, status)
+                and self.turn - self.last_support.get(name, -10) >= cooldown
+            ):
+                self.last_support[name] = self.turn
+                return intent(name)
+            return None
+
+        hp = actor.health.current / max(1, actor.health.max)
+        mp = actor.mana.current / max(1, actor.mana.max)
+        # Restore before entering the old policy's 25% threshold; do not
+        # burn potions while nearly full or use a potion that cannot help.
+        if "Use Item" in actions:
+            if hp <= 0.60 and mp <= 0.50:
+                supply = _best_supply(actor, items.Elixir)
+                if supply:
+                    return engine.prepare_intent("Use Item", supply)
+            if hp <= 0.57:
+                if "Heal" in learned and hp <= 0.50:
+                    return intent("Heal")
+                supply = _best_supply(actor, items.HealthPotion)
+                if supply:
+                    return engine.prepare_intent("Use Item", supply)
+            if (
+                mp <= 0.18
+                and not _active(actor, "status_effects", "Silence")
+                and any(
+                    not getattr(spell, "passive", False)
+                    and not getattr(spell, "exploration_cast", False)
+                    for spell in actor.spellbook["Spells"].values()
+                )
+            ):
+                supply = _best_supply(actor, items.ManaPotion)
+                if supply:
+                    return engine.prepare_intent("Use Item", supply)
+        # Limited, status-aware openings; do not spam buffs every turn.
+        for name, mapping, effect in (
+            ("Divine Protection", "stat_effects", "Defense"),
+            ("Reflect", "magic_effects", "Reflect"),
+            ("Mirror Image", "magic_effects", "Duplicates"),
+            ("Boost", "stat_effects", "Magic"),
+            ("Regen", "magic_effects", "Regen"),
+        ):
+            if name == "Reflect" and not enemy.spellbook.get("Spells"):
+                continue
+            if name == "Regen" and hp > 0.78:
+                continue
+            if hp < 0.35:
+                continue
+            chosen = support(name, mapping, effect, cooldown=6)
+            if chosen:
+                return chosen
+        if "Summon" in actions and actor.summons and not engine.summon_active:
+            return engine.prepare_intent("Summon", next(iter(sorted(actor.summons))))
+        if "Totem" in actions and not _active(actor, "magic_effects", "Totem"):
+            return engine.prepare_intent("Totem", "Earth")
+
+        scores = []
+        for name, entry in learned.items():
+            ability = actor.spellbook[
+                "Spells" if entry.engine_action == "Cast Spell" else "Skills"
+            ][name]
+            if engine.target_scope_for_action(entry.engine_action, name) not in (
+                TargetScope.SINGLE_OPPONENT,
+                TargetScope.ALL_OPPONENTS,
+            ):
+                continue
+            score = _damage_score(actor, enemy, ability, entry.engine_action)
+            if score > 0:
+                scores.append((score, name))
+        if scores:
+            score, name = max(scores)
+            if score >= actor.check_mod("weapon") * 0.85:
+                return intent(name)
+        return engine.prepare_intent("Attack")

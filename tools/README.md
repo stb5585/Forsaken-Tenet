@@ -386,3 +386,15 @@ optional independent combat probes. See the
 ./.venv/bin/python -m tools.campaign_progression --profile watchpost --profile spring --profile grotto --profile spring-grotto --transition-combat --route Wizard --output tmp/progression/transition.json
 ./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Wizard" --output tmp/progression/wizard.json
 ```
+
+For matched actual-room readiness probes, use the separate preparation and
+tactical-policy study (the existing projection and simulator defaults are unchanged):
+
+```bash
+./.venv/bin/python -m tools.combat_readiness --output tmp/progression/readiness.json
+./.venv/bin/python -m tools.combat_readiness --profile spring-grotto --route Wizard --seed 42 --output tmp/progression/readiness-wizard.json
+```
+
+The JSON records equipment, purchases, earned rewards, combat resources,
+and actions. These are independently resupplied checkpoint probes, not
+a linked playthrough. See the [readiness evidence](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness).

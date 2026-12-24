@@ -115,6 +115,17 @@ def liora_encounter_pending(player) -> bool:
     )
 
 
+def resolve_liora_form(enemy) -> bool:
+    """Resolve Liora's authored surrender below ten percent health."""
+    if (
+        getattr(enemy, "name", None) != "Mad Waitress"
+        or enemy.health.current >= enemy.health.max * 0.1
+    ):
+        return False
+    enemy.health.current = 0
+    return True
+
+
 def rescue_liora(player) -> bool:
     """Resolve the confrontation once and award the guaranteed narrative key."""
     if not liora_encounter_pending(player):

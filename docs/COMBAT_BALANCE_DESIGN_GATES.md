@@ -557,3 +557,26 @@ rounded down (minimum one point). Thus an unbuffed 23-Dexterity Invisible
 Stalker has a 64% Parry chance and can fully deflect a 120+ damage two-handed
 strike. Weapon handedness does not change this calculation. This documents
 and regression-tests existing behavior; it does not rebalance shared Parry.
+
+
+## Campaign combat readiness (floor three/four)
+
+The [120 matched authored-room probes](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+use real public stock, earned quest rewards, and an opt-in tactical policy.
+They correct two defects without tuning coefficients: Liora's combat
+state and scripted surrender path, plus instant-kill checks ignoring
+existing status protection. They also capture pre-settlement HP/MP.
+The combined reward route still yielded no sampled victories over
+Cockatrice, Wendigo or Domingo, even on independently rested prepared
+characters; Liora resolved in nine of ten tactical probes.
+One Wendigo run capped rather than dying.
+
+**Needs design decision:** prioritize the mandatory Wendigo and Domingo
+encounters. Verify access to class-appropriate damage, sustain, defensive
+responses, and status counters; then separately review targeted encounter
+AI/stat adjustments if needed. Cockatrice is optional and its protection
+reward follows victory. Do not conflate its optional difficulty with
+mandatory campaign closure. Retain Liora's wail and recovery. No combat
+coefficient change has been authorized by this readiness study.
+See the linked evidence for the purchase-replay deficit, sample limits,
+and remaining manual/linked-route verification work.

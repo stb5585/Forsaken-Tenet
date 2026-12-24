@@ -110,6 +110,8 @@ def run_battle(
                     forced=forced_action,
                 )
             )
+            if scenario.resolve_scripted_threshold(engine):
+                break
             companion_text = engine.companion_turn()
             metrics.record_analytics_text(companion_text)
             post = engine.post_turn()
