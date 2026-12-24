@@ -1,0 +1,61 @@
+route,profile,seed,exploration,failure,named_bosses,level,xp,gold,steps,travel_entries,retreats,town_entries,chests,doors,wins,invalid_intents,timeouts,combat_consumables,field_consumables,purchase_gold,sale_gold,victory_gold,quest_gold,failed_pre_hp,failed_pre_hp_max,failed_pre_mp,failed_pre_mp_max,failed_enemy_hp,failed_terminal_hp,failed_terminal_mp,reached_floor_two,reached_floor_three,minotaur_attempted,barghest_attempted,locker_grants
+Footpad/Assassin/Ninja,ordinary,1337,weak-first,defeat: Quasit,Minotaur,7,914,164,87,87,0,3,4,0,13,0,0,10,2,526,15,375,0,70,88,80,80,24,0,80,False,False,True,False,1
+Footpad/Assassin/Ninja,instances,1337,weak-first,defeat: Quasit,Minotaur,7,914,164,87,87,0,3,4,0,13,0,0,10,2,526,15,375,0,70,88,80,80,24,0,80,False,False,True,False,1
+Footpad/Assassin/Ninja,ordinary,1337,broad,defeat: Twisted Dwarf,Minotaur,10,2176,73,257,257,1,4,6,1,43,0,0,11,6,700,15,1188,0,11,121,84,110,28,0,78,False,False,True,False,1
+Footpad/Assassin/Ninja,instances,1337,broad,defeat: Twisted Dwarf,Minotaur,10,2176,73,257,257,1,4,6,1,43,0,0,11,6,700,15,1188,0,11,121,84,110,28,0,78,False,False,True,False,1
+Footpad/Assassin/Ninja,ordinary,1337,contracts,defeat: Imp,,6,487,167,88,88,0,3,5,0,13,0,0,6,2,314,0,181,0,50,77,60,70,22,0,60,False,False,False,False,0
+Footpad/Assassin/Ninja,instances,1337,contracts,defeat: Imp,,6,487,167,88,88,0,3,5,0,13,0,0,6,2,314,0,181,0,50,77,60,70,22,0,60,False,False,False,False,0
+Footpad/Assassin/Ninja,ordinary,42,weak-first,defeat: Giant Spider,Minotaur;Barghest,10,2248,431,282,282,2,4,4,1,32,0,0,9,7,584,30,1358,0,49,121,90,110,23,0,90,False,False,True,True,1
+Footpad/Assassin/Ninja,instances,42,weak-first,defeat: Giant Spider,Minotaur;Barghest,10,2248,431,282,282,2,4,4,1,32,0,0,9,7,584,30,1358,0,49,121,90,110,23,0,90,False,False,True,True,1
+Footpad/Assassin/Ninja,ordinary,42,broad,defeat: Giant Hornet,,6,442,275,73,73,0,2,4,0,11,0,0,3,4,198,15,158,0,16,77,50,70,16,0,50,False,False,False,False,0
+Footpad/Assassin/Ninja,instances,42,broad,defeat: Giant Hornet,,6,442,275,73,73,0,2,4,0,11,0,0,3,4,198,15,158,0,16,77,50,70,16,0,50,False,False,False,False,0
+Footpad/Assassin/Ninja,ordinary,42,contracts,defeat: Barghest,Minotaur,10,2114,0,251,251,0,5,7,1,40,0,0,11,6,1707,0,877,1000,79,121,90,110,153,0,90,False,False,True,True,1
+Footpad/Assassin/Ninja,instances,42,contracts,defeat: Barghest,Minotaur,10,2114,0,251,251,0,5,7,1,40,0,0,11,6,1707,0,877,1000,79,121,90,110,153,0,90,False,False,True,True,1
+Healer/Cleric/Templar,ordinary,1337,weak-first,defeat: Direbear,Minotaur;Barghest,12,4121,0,314,315,0,4,8,2,46,0,0,6,7,1565,15,1915,0,157,168,117,168,91,0,111,True,False,True,True,1
+Healer/Cleric/Templar,instances,1337,weak-first,defeat: Direbear,Minotaur;Barghest;Zombie;Twisted Dwarf,18,15791,0,398,403,0,5,8,2,54,0,0,7,7,4565,30,2094,2500,240,240,226,234,91,0,218,True,False,True,True,1
+Healer/Cleric/Templar,ordinary,1337,broad,defeat: Direbear,Minotaur;Barghest,12,4881,0,430,431,2,7,11,2,65,0,0,5,12,1965,30,2348,0,162,168,144,168,91,0,132,True,False,True,True,1
+Healer/Cleric/Templar,instances,1337,broad,defeat: Direbear,Minotaur;Barghest;Zombie;Twisted Dwarf,18,16400,0,514,519,2,8,11,2,69,0,0,5,12,4965,45,2440,2500,240,240,216,234,41,0,190,True,False,True,True,1
+Healer/Cleric/Templar,ordinary,1337,contracts,defeat: Nightmare,Minotaur;Barghest,13,5346,0,401,402,0,6,11,2,63,0,0,10,10,2515,0,2301,1000,146,180,144,179,432,0,132,True,False,True,True,1
+Healer/Cleric/Templar,instances,1337,contracts,defeat: Direbear,Minotaur;Barghest;Zombie;Twisted Dwarf,19,17054,0,480,485,0,7,12,2,68,0,0,10,9,5515,0,2384,3500,214,252,245,245,43,0,231,True,False,True,True,1
+Healer/Cleric/Templar,ordinary,42,weak-first,defeat: Minotaur,,4,192,59,44,44,0,2,2,0,5,0,0,2,3,260,15,29,0,39,55,35,55,90,0,25,False,False,True,False,0
+Healer/Cleric/Templar,instances,42,weak-first,defeat: Minotaur,,4,192,59,44,44,0,2,2,0,5,0,0,2,3,260,15,29,0,39,55,35,55,90,0,25,False,False,True,False,0
+Healer/Cleric/Templar,ordinary,42,broad,defeat: Twisted Dwarf,,5,358,158,64,64,0,2,3,0,9,0,0,7,5,260,15,128,0,43,66,3,66,14,0,3,False,False,False,False,0
+Healer/Cleric/Templar,instances,42,broad,defeat: Twisted Dwarf,,5,358,158,64,64,0,2,3,0,9,0,0,7,5,260,15,128,0,43,66,3,66,14,0,3,False,False,False,False,0
+Healer/Cleric/Templar,ordinary,42,contracts,defeat: Barghest,Minotaur,10,2409,0,345,345,3,8,7,1,42,0,0,19,18,1760,0,907,1000,123,146,4,121,53,0,4,False,False,True,True,1
+Healer/Cleric/Templar,instances,42,contracts,defeat: Barghest,Minotaur,10,2409,0,345,345,3,8,7,1,42,0,0,19,18,1760,0,907,1000,123,146,4,121,53,0,4,False,False,True,True,1
+Mage/Sorcerer/Wizard,ordinary,1337,weak-first,defeat: Satyr,Minotaur,8,1479,567,172,172,1,3,4,1,26,0,0,7,6,435,15,712,0,21,90,57,121,30,0,57,False,False,True,False,1
+Mage/Sorcerer/Wizard,instances,1337,weak-first,defeat: Satyr,Minotaur,8,1479,567,172,172,1,3,4,1,26,0,0,7,6,435,15,712,0,21,90,57,121,30,0,57,False,False,True,False,1
+Mage/Sorcerer/Wizard,ordinary,1337,broad,defeat: Battle Toad,,6,468,295,72,72,0,2,4,0,12,0,0,8,1,225,15,230,0,7,70,45,93,25,0,45,False,False,False,False,0
+Mage/Sorcerer/Wizard,instances,1337,broad,defeat: Battle Toad,,6,468,295,72,72,0,2,4,0,12,0,0,8,1,225,15,230,0,7,70,45,93,25,0,45,False,False,False,False,0
+Mage/Sorcerer/Wizard,ordinary,1337,contracts,defeat: Nightmare,Minotaur;Barghest,13,5149,0,481,482,1,7,11,2,69,0,0,14,11,2560,0,2301,1000,109,140,155,196,432,0,155,True,False,True,True,1
+Mage/Sorcerer/Wizard,instances,1337,contracts,defeat: Invisible Stalker,Minotaur;Barghest;Zombie;Twisted Dwarf,18,16816,0,560,565,1,8,12,2,74,0,0,21,11,5900,0,2487,3500,190,190,267,271,55,0,261,True,False,True,True,1
+Mage/Sorcerer/Wizard,ordinary,42,weak-first,defeat: Minotaur,,4,192,29,44,44,0,2,2,0,5,0,0,7,3,290,15,29,0,40,50,63,65,11,0,51,False,False,True,False,0
+Mage/Sorcerer/Wizard,instances,42,weak-first,defeat: Minotaur,,4,192,29,44,44,0,2,2,0,5,0,0,7,3,290,15,29,0,40,50,63,65,11,0,51,False,False,True,False,0
+Mage/Sorcerer/Wizard,ordinary,42,broad,defeat: Twisted Dwarf,,5,396,141,70,70,0,2,4,0,10,0,0,5,5,290,15,141,0,1,60,49,79,12,0,47,False,False,False,False,0
+Mage/Sorcerer/Wizard,instances,42,broad,defeat: Twisted Dwarf,,5,396,141,70,70,0,2,4,0,10,0,0,5,5,290,15,141,0,1,60,49,79,12,0,47,False,False,False,False,0
+Mage/Sorcerer/Wizard,ordinary,42,contracts,defeat: Disciple,Minotaur;Barghest,13,5109,0,554,555,2,8,13,2,62,0,0,16,7,2530,0,2054,1000,111,140,173,196,64,0,171,True,False,True,True,1
+Mage/Sorcerer/Wizard,instances,42,contracts,defeat: Disciple,Minotaur;Barghest;Zombie;Twisted Dwarf,18,16582,0,638,643,2,9,13,2,65,0,0,17,7,5630,0,2131,3500,154,190,269,271,64,0,267,True,False,True,True,1
+Pathfinder/Ranger/Beast Master,ordinary,1337,weak-first,defeat: Panther,Minotaur,7,890,66,85,85,1,4,3,0,12,0,0,12,0,545,15,321,0,58,88,53,88,8,0,48,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,instances,1337,weak-first,defeat: Panther,Minotaur,7,890,66,85,85,1,4,3,0,12,0,0,12,0,545,15,321,0,58,88,53,88,8,0,48,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,ordinary,1337,broad,defeat: Satyr,Minotaur,10,2135,0,286,286,5,8,6,1,43,0,0,24,5,1045,30,1069,0,9,121,35,121,28,0,35,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,instances,1337,broad,defeat: Satyr,Minotaur,10,2135,0,286,286,5,8,6,1,43,0,0,24,5,1045,30,1069,0,9,121,35,121,28,0,35,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,ordinary,1337,contracts,defeat: Twisted Dwarf,Minotaur;Barghest,11,2899,346,284,284,2,6,7,1,47,0,0,10,14,1605,0,1599,1000,14,132,4,132,31,0,4,False,False,True,True,1
+Pathfinder/Ranger/Beast Master,instances,1337,contracts,defeat: Twisted Dwarf,Minotaur;Barghest,11,2899,346,284,284,2,6,7,1,47,0,0,10,14,1605,0,1599,1000,14,132,4,132,31,0,4,False,False,True,True,1
+Pathfinder/Ranger/Beast Master,ordinary,42,weak-first,defeat: Minotaur,,4,192,139,44,44,0,2,2,0,5,0,0,6,2,180,15,29,0,46,55,50,55,2,0,15,False,False,True,False,0
+Pathfinder/Ranger/Beast Master,instances,42,weak-first,defeat: Minotaur,,4,192,139,44,44,0,2,2,0,5,0,0,6,2,180,15,29,0,46,55,50,55,2,0,15,False,False,True,False,0
+Pathfinder/Ranger/Beast Master,ordinary,42,broad,defeat: Satyr,Minotaur,9,1906,287,263,263,1,5,6,1,37,0,0,13,13,880,30,862,0,14,110,25,110,10,0,20,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,instances,42,broad,defeat: Satyr,Minotaur,9,1906,287,263,263,1,5,6,1,37,0,0,13,13,880,30,862,0,14,110,25,110,10,0,20,False,False,True,False,1
+Pathfinder/Ranger/Beast Master,ordinary,42,contracts,defeat: Disciple,Minotaur;Barghest,12,4945,0,530,531,2,8,13,2,58,0,0,16,14,2440,0,1934,1000,120,143,108,143,18,0,98,True,False,True,True,1
+Pathfinder/Ranger/Beast Master,instances,42,contracts,defeat: Direwolf,Minotaur;Barghest;Zombie;Twisted Dwarf,12,4766,0,548,551,2,8,11,1,58,0,0,19,13,2440,0,1839,1000,93,143,108,143,30,0,103,True,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,1337,weak-first,defeat: Barghest,Minotaur,9,1514,237,175,175,1,4,4,1,27,0,0,12,13,760,15,732,0,80,120,10,100,13,0,0,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,1337,weak-first,defeat: Barghest,Minotaur,9,1514,237,175,175,1,4,4,1,27,0,0,12,13,760,15,732,0,80,120,10,100,13,0,0,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,1337,broad,defeat: Direbear,Minotaur;Barghest,13,5499,0,620,623,4,9,11,2,74,0,0,16,26,2440,30,2606,0,168,168,140,140,13,0,130,True,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,1337,broad,defeat: Nightmare,Minotaur;Barghest;Zombie;Twisted Dwarf,19,17974,0,785,794,5,11,11,2,83,0,0,19,30,5320,30,2931,2500,210,240,171,201,432,0,171,True,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,1337,contracts,defeat: Barghest,Minotaur,10,2321,307,273,273,1,6,7,1,45,0,0,5,23,1280,0,1005,1000,76,132,3,110,3,0,3,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,1337,contracts,defeat: Barghest,Minotaur,10,2321,307,273,273,1,6,7,1,45,0,0,5,23,1280,0,1005,1000,76,132,3,110,3,0,3,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,42,weak-first,defeat: Barghest,Minotaur,9,1580,360,195,195,2,5,4,1,29,0,0,8,16,620,45,685,0,41,120,4,100,86,0,4,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,42,weak-first,defeat: Barghest,Minotaur,9,1580,360,195,195,2,5,4,1,29,0,0,8,16,620,45,685,0,41,120,4,100,86,0,4,False,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,42,broad,defeat: Twisted Dwarf,Minotaur,9,1826,244,255,255,1,5,6,1,35,0,0,4,22,840,30,804,0,22,120,0,100,31,0,0,False,False,True,False,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,42,broad,defeat: Twisted Dwarf,Minotaur,9,1826,244,255,255,1,5,6,1,35,0,0,4,22,840,30,804,0,22,120,0,100,31,0,0,False,False,True,False,1
+Warrior/Weapon Master/Grandmaster of Arms,ordinary,42,contracts,defeat: Golden Eagle,Minotaur;Barghest,13,5449,0,609,610,5,10,13,2,63,0,0,8,33,2440,0,2123,1000,118,168,70,140,65,0,70,True,False,True,True,1
+Warrior/Weapon Master/Grandmaster of Arms,instances,42,contracts,defeat: Troll,Minotaur;Barghest;Zombie;Twisted Dwarf,19,16922,0,691,696,4,11,13,2,68,0,0,11,33,4820,0,2200,3500,187,240,150,201,75,0,130,True,False,True,True,1

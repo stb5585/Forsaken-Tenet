@@ -278,11 +278,11 @@ Vedas,Vedas,OffHand,Tome,50000,0.4,4,,,,,,54,,,,False,True,False,"A large body o
 Elixir,Elixir,Potion,Elixir,20000,0.2,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 50% of your health and mana.
 Megalixir,Megalixir,Potion,Elixir,50000,0.05,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 100% of your health and mana.
 Great Health Potion,GreatHealthPotion,Potion,Health,600,0.7,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 50% of your health.
-Health Potion,HealthPotion,Potion,Health,100,0.99,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 25% of your health.
+Health Potion,HealthPotion,Potion,Health,60,0.99,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 25% of your health.
 Master Health Potion,MasterHealthPotion,Potion,Health,10000,0.3,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 100% of your health.
 Super Health Potion,SuperHealthPotion,Potion,Health,3000,0.5,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 75% of your health.
 Great Mana Potion,GreatManaPotion,Potion,Mana,1500,0.45,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 50% of your mana.
-Mana Potion,ManaPotion,Potion,Mana,250,0.9,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 25% of your mana.
+Mana Potion,ManaPotion,Potion,Mana,100,0.9,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 25% of your mana.
 Master Mana Potion,MasterManaPotion,Potion,Mana,35000,0.15,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 100% of your mana.
 Super Mana Potion,SuperManaPotion,Potion,Mana,8000,0.3,0.1,,,,,,0,,,,False,True,False,A potion that restores up to 75% of your mana.
 Aard of Being,AardBeing,Potion,Stat,250000,0.01,0.1,,,,,,0,,,,False,True,False,A potion that permanently increases all stats by 1.

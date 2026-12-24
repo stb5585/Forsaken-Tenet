@@ -20,6 +20,7 @@ from tests.test_framework import TestGameState
         (enemies.Domingo, map_tiles.DomingoBossRoom, "Focused Photon Sphere", "guard dampens"),
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze", "shields their eyes"),
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow", "avoids the stun"),
+        (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush", "avoids the stun"),
     ],
 )
 @pytest.mark.parametrize("seed", [42, 1337])
@@ -185,6 +186,7 @@ def test_screech_silence_and_regen_are_encounter_local(monkeypatch):
     "factory,room_factory,name",
     [
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow"),
+        (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush"),
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze"),
         (enemies.Domingo, map_tiles.DomingoBossRoom, "Focused Photon Sphere"),
     ],

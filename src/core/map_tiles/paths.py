@@ -12,6 +12,7 @@ from ..constants import (
     WATCHPOST_EXIT,
     dungeon_depth,
 )
+from ..enemies.catalog import FLOOR_ONE_DANGER_ENEMIES
 from .rules import (
     _CARDINAL_DIRECTIONS,
     JESTER_TOKENS_REQUIRED,
@@ -683,7 +684,17 @@ class CavePath2(CavePath):
         return "Your instincts warn that something stronger than this floor's usual threats waits ahead."
 
     def enter_combat(self, player_char):
-        self.enemy = quest_biased_random_enemy(player_char, self.encounter_level())
+        # Floor one's danger tiles still draw from its tougher inhabitants,
+        # not the deepest edge of floor two's full encounter table. Other
+        # floors retain their existing stronger-band behavior.
+        if self.z == 1:
+            self.enemy = quest_biased_random_enemy(
+                player_char,
+                self.encounter_level(),
+                candidate_names=FLOOR_ONE_DANGER_ENEMIES,
+            )
+        else:
+            self.enemy = quest_biased_random_enemy(player_char, self.encounter_level())
         _apply_cambion_antimagic(self, player_char, self.enemy)
         player_char.state = "fight"
 

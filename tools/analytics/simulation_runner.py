@@ -25,16 +25,16 @@ def _select_intent(
     max_turns: int,
     char1_policy: Callable[[BattleEngine], ActionIntent] | None,
     char2_policy: Callable[[BattleEngine], ActionIntent] | None,
-) -> tuple[ActionIntent, bool]:
+) -> tuple[ActionIntent | None, bool, str]:
     """Resolve a forced turn, custom policy, or engine/default action."""
     from src.core.combat import ActionIntent
 
     forced = engine.get_forced_action()
     if forced:
         if forced.cancelled:
-            return engine.prepare_intent("Cancelled"), True
+            return None, True, forced.cancel_message
         assert forced.intent is not None
-        return forced.intent, True
+        return forced.intent, True, ""
     if engine.is_player_turn():
         if char1_policy is None:
             action, choice = select_default_action(
@@ -44,19 +44,19 @@ def _select_intent(
                 turns=turns,
                 max_turns=max_turns,
             )
-            return engine.prepare_intent(action, choice), False
+            return engine.prepare_intent(action, choice), False, ""
         intent = char1_policy(engine)
         if not isinstance(intent, ActionIntent):
             raise TypeError("char1_policy must return ActionIntent")
-        return intent, False
+        return intent, False, ""
     # Default enemy behavior remains the real AI.
     if char2_policy is not None:
         intent = char2_policy(engine)
         if not isinstance(intent, ActionIntent):
             raise TypeError("char2_policy must return ActionIntent")
-        return intent, False
+        return intent, False, ""
     action, choice = engine.get_enemy_action()
-    return engine.prepare_intent(action, choice), False
+    return engine.prepare_intent(action, choice), False, ""
 
 
 def run_battle(
@@ -92,12 +92,24 @@ def run_battle(
             forced_action = False
             if pre.can_act:
                 hp_before = metrics.health_snapshot()
-                intent, forced_action = _select_intent(
+                intent, forced_action, cancellation = _select_intent(
                     engine, scenario, turns, max_turns, char1_policy, char2_policy
                 )
-                action_label = metrics.begin_action(actor_id, intent)
-                action_result = engine.execute_intent(intent)
-                action_committed = metrics.complete_action(action_result, action_label, hp_before)
+                if intent is None:
+                    # The production combat manager displays the engine's
+                    # cancelled forced action and forfeits the opportunity.
+                    # Submitting a new "Cancelled" intent is correctly
+                    # rejected by the engine and prevents the actor cycle
+                    # from advancing.
+                    action_label = f"{actor_id}=Cancelled"
+                    metrics.action_sequence.append(action_label)
+                    metrics.record_analytics_text(cancellation)
+                else:
+                    action_label = metrics.begin_action(actor_id, intent)
+                    action_result = engine.execute_intent(intent)
+                    action_committed = metrics.complete_action(
+                        action_result, action_label, hp_before
+                    )
             metrics.record_timeline(
                 TimelineTurnDiagnostic(
                     actor_id=actor_id,

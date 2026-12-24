@@ -357,7 +357,7 @@ and the manual campaign queue; they do not certify every quest branch or route.
 All authored Main, Progression, and Side quests declare `Level Gated: false`
 and a named `Requires Access` milestone. Numeric buckets remain pacing labels.
 Shared core eligibility first checks the giver's service opening (Magic Shop at
-level 3, Blacksmith at level 5, Jeweler and Guild at level 10), then combines access with existing story, quest-turn-in,
+level 3, Blacksmith at level 3, Jeweler and Guild at level 10), then combines access with existing story, quest-turn-in,
 relic, and canonical ability requirements. The first successful evaluation
 latches the offer; the current authored access rule and service opening are
 rechecked before a cached, unaccepted offer can appear. This corrects old
@@ -368,12 +368,12 @@ remain available regardless of later changes.
 | --- | --- |
 | Uncertain Reports, opening rats/meat/ticket/Timmy/spores errands, A Candle for the Descent | Opening-area objectives; their giver must be available (including the level-3 Magic Shop). |
 | The Butcher | Leave the intro area and reach the first-floor outer encounter paths; prior Minotaur victory also proves access. |
-| An Honest Introduction | Blacksmith opened (level 5), with Mara only approachable when the Guild opens at level 10. |
+| An Honest Introduction | Blacksmith opened (level 3), with Mara only approachable when the Guild opens at level 10. |
 | Cry Havoc! | Barghest unlocking means plus the opening-story requirements above. |
 | Rookie Mistake | First-floor outer encounter paths. |
 | Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
 | Payback | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
-| I'm Molting!, Metalingus | Snake-skin/scrap-metal encounter regions, including stronger first-floor paths. |
+| I'm Molting!, Metalingus | Actual snake-skin/scrap-metal encounter regions beginning with floor-two access, or the materials already acquired. Stronger first-floor paths no longer contain those sources. |
 | The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
 | Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones, Water Finds a Way | Third-floor route: stand on a second-floor descent or reach the destination. |
 | Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
@@ -389,7 +389,9 @@ remain available regardless of later changes.
 
 Material-source membership is reviewed against enemy inventories; encounter
 bands come from the actual random encounter catalog. Visited stronger paths
-count independently of the surrounding floor. Requested collection materials
+count independently of the surrounding floor. The opening-floor danger subset
+proves outer-path and its own material-source access only, not the full
+floor-two band. Requested collection materials
 also prove access, including acquired or stored materials. Revealed tiles
 across walls do not count. A descent requires standing on its tile, not `near`
 visibility. These rules do not introduce physical encounter blockers.

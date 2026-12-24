@@ -111,8 +111,8 @@ def test_descent_proves_access_before_entering_next_floor_but_visibility_does_no
     [
         ("Rookie Mistake", 1, CavePath1),
         ("Eight Is Enough", 1, CavePath1),
-        ("I'm Molting!", 1, CavePath2),
-        ("Metalingus", 1, CavePath2),
+        ("I'm Molting!", 2, CavePath1),
+        ("Metalingus", 2, CavePath1),
         ("The Iron Ledger", 2, CavePath2),
         ("Knock Back a Couple Brewskis", 2, CavePath2),
         ("The Shocker", 2, CavePath2),
@@ -501,3 +501,16 @@ def test_late_food_changes_require_an_existing_wedding_quest(milestone):
     player.quest_dict["Side"]["Where's the Beef?"] = active
     assert quest_progress.can_offer_authored_quest(player, "Where's the Beef?")
     assert player.quest_dict["Side"]["Where's the Beef?"] == active
+
+
+def test_opening_danger_pool_unlocks_outer_paths_but_not_later_materials():
+    player = _player()
+    player.level.level = 10
+    _visited(player, CavePath2(1, 1, 1))
+    assert quest_progress.can_offer_authored_quest(player, "Rookie Mistake")
+    assert quest_progress.can_offer_authored_quest(player, "Eight Is Enough")
+    assert not quest_progress.can_offer_authored_quest(player, "I'm Molting!")
+    assert not quest_progress.can_offer_authored_quest(player, "Metalingus")
+    _visited(player, CavePath1(1, 1, 2))
+    assert quest_progress.can_offer_authored_quest(player, "I'm Molting!")
+    assert quest_progress.can_offer_authored_quest(player, "Metalingus")

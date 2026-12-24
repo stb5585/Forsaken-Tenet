@@ -1,0 +1,36 @@
+id: minotaur_rush
+aliases:
+- MinotaurRush
+- Minotaur Rush
+taxonomy:
+  origin: innate
+  method: strike
+  primary_intent: damage
+  activation: active
+  form: direct
+  traits:
+  - combat.charged
+  - combat.delayed
+  - combat.weapon
+targeting:
+  scope: single_opponent
+  loss_policy: locked
+  hostile: true
+name: Minotaur Rush
+type: ChargingSkill
+subtype: Physical
+description: >-
+  The Minotaur lowers its horns and draws back its axe before rushing forward.
+  Defend to brace against the blow and avoid its stun.
+cost: 10
+weapon: true
+damage_mod: 1.8
+charge_time: 2
+telegraph_message: "lowering its horns and preparing an axe rush; Defend to brace"
+effects:
+  - type: crushing_blow
+    dmg_mod: 1.8
+    crit_override: 1
+    stun_chance: 0.5
+    stun_duration: 1
+    guard_blocks_stun: true

@@ -247,7 +247,15 @@ clamps HP at zero, completes its flash without further input, and uses the
 normal defeat/return flow before another encounter can start.
 
 Persisted quest-access milestones follow actual traversable routes and source
-regions, including stronger encounter bands on earlier floors. Seeing a stair
+regions, including stronger encounter bands on earlier floors. As of the
+opening-floor balance slice, floor-one CavePath2 and full Red Alerts draw from
+the shared four-member subset of band two (Panther, Twisted Dwarf, Battle Toad,
+Satyr). Both still denote greater danger; Red Alert still grants initiative.
+Deeper CavePath2/Red Alert bands, partial Red Alerts, ordinary alerts, quest
+bias among eligible monsters and explicit bard difficulty shifting are
+unchanged. The subset is also used by quest material-source access so merely
+visiting a first-floor danger tile cannot offer snake-skin or scrap-metal
+contracts prematurely. Seeing a stair
 or doorway through a wall does not prove access. See
 [`QUEST_STORY_INTEGRATION_DESIGN.md`](QUEST_STORY_INTEGRATION_DESIGN.md) for the
 per-quest matrix and evidence rules. The watchpost is the first approved

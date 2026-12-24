@@ -108,6 +108,13 @@ class PetrifyingGaze:
         return _load_yaml_ability("petrifying_gaze.yaml", cls_name="PetrifyingGaze")
 
 
+class MinotaurRush:
+    """The Minotaur's telegraphed, guardable axe rush."""
+
+    def __new__(cls):
+        return _load_yaml_ability("minotaur_rush.yaml", cls_name="MinotaurRush")
+
+
 class WendigoCrushingBlow:
     """Wendigo-only crushing attack with a brace response."""
 

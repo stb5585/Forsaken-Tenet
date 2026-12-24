@@ -415,6 +415,7 @@ class PygameGame:
         initialize_progression(player_char)
 
         player_char.storage["Health Potion"] = [items.HealthPotion() for _ in range(5)]
+        player_char.storage["Mana Potion"] = [items.ManaPotion() for _ in range(2)]
         player_char.load_tiles()
         return player_char
 

@@ -1,7 +1,7 @@
 """Shared opening requirements for town services and their quest givers."""
 
 MAGIC_SHOP_MIN_LEVEL = 3
-BLACKSMITH_MIN_LEVEL = 5
+BLACKSMITH_MIN_LEVEL = 3
 JEWELER_MIN_LEVEL = 10
 THIEVES_GUILD_MIN_LEVEL = 10
 

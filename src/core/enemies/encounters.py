@@ -237,6 +237,7 @@ def random_enemy(
     *,
     allow_curated_encounter: bool = False,
     allow_pilot3_rollout: bool = False,
+    candidate_names: Iterable[str] | None = None,
 ) -> Enemy:
     """Return an enemy appropriate for one random-selection consumer.
 
@@ -260,7 +261,7 @@ def random_enemy(
     # Quest-biased calls supply preferred targets.  Keeping those and all
     # callers that do not explicitly opt in singleton protects quests, chests,
     # bosses, trials, scripted fights, bounties, and utility catalog users.
-    if not preferred_names:
+    if not preferred_names and candidate_names is None:
         if rollout_enemy := _rollout_curated_encounter(
             level,
             enabled=allow_pilot3_rollout,
@@ -269,6 +270,11 @@ def random_enemy(
             return rollout_enemy
 
     candidates = tuple(EnemyCandidate(*entry) for entry in random_enemy_candidates(level))
+    if candidate_names is not None:
+        allowed = set(candidate_names)
+        candidates = tuple(entry for entry in candidates if entry.name in allowed)
+        if not candidates:
+            raise ValueError(f"No eligible enemies in requested encounter band {level}")
     preferred = {str(name) for name in preferred_names if str(name)}
     preferred_candidates = [entry for entry in candidates if entry.name in preferred]
     if preferred_candidates and rng.random() < max(0.0, min(1.0, preferred_chance)):

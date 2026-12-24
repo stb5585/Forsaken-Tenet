@@ -29,7 +29,7 @@ class HealthPotion(Potion):
         super().__init__(
             name="Health Potion",
             description="A potion that restores up to 25% of your health.",
-            value=100,
+            value=60,
             rarity=0.99,
             subtyp="Health",
         )
@@ -137,7 +137,7 @@ class ManaPotion(Potion):
         super().__init__(
             name="Mana Potion",
             description="A potion that restores up to 25% of your mana.",
-            value=250,
+            value=100,
             rarity=0.9,
             subtyp="Mana",
         )

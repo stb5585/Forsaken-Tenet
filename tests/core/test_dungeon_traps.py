@@ -292,3 +292,20 @@ def test_starter_band_and_town_approach_never_receive_or_restore_traps():
     state = {str(pos): {"trap_type": "Magic Ward", "trap_warned": True} for pos in world}
     TileStateSerializer.restore_tile_state(world, state)
     assert all(tile.trap_type is None and not tile.trap_warned for tile in protected)
+
+
+def test_full_floor_one_red_alert_draws_from_opening_danger_pool(monkeypatch):
+    player = _player()
+    tile = map_tiles.EmptyCavePath(1, 1, 1)
+    tile.trap_type = "Red Alert"
+    requested = []
+
+    def fake_random_enemy(level, **kwargs):
+        requested.append((level, kwargs["candidate_names"]))
+        return enemies.Panther()
+
+    monkeypatch.setattr("src.core.map_tiles.traps.enemies.random_enemy", fake_random_enemy)
+    message = map_tiles.trigger_tile_trap(tile, player, rng=random.Random(1))
+    assert requested == [("2", ("Panther", "Twisted Dwarf", "Battle Toad", "Satyr"))]
+    assert tile.trap_forced_initiative
+    assert "stronger enemy" in message

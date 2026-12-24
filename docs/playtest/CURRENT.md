@@ -84,6 +84,29 @@ manual travel/combat playthrough.
   sequence. The [continuous resource screen](../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification)
   is not a UI playthrough or manual acceptance.
 
+## Opening-floor progression and combat acceptance
+
+- Start fresh with Warrior, Footpad, Mage, Healer and Pathfinder. Retrieve
+  the five Health and two Mana Potions from the barracks locker. Check that
+  the first ordinary entry-band victory grants enough XP to reach level two;
+  spend earned points and compare class-appropriate equipment. Verify basic
+  potion affordability and the level-three Blacksmith/Magic Shop opening.
+- Explore both weak and stronger floor-one paths; an opening full Red Alert
+  should still grant the enemy initiative, but neither it nor the danger
+  paths should summon unrelated later-floor inhabitants. Check that
+  first-floor danger exploration alone does not unlock the floor-two
+  snake-skin or scrap-metal quests.
+- Minotaur: verify visible Rush warning, one mana payment, guard versus
+  unguarded release, one-turn interruption, and legal recovery after Disarm.
+  The first boss must remain threatening without repeated burst. After
+  turning in The Butcher, retrieve the existing quartermaster supplies once.
+- Barghest: fight all three forms with different classes; confirm the full
+  153 HP encounter remains an endurance fight rather than a burst wall,
+  and that the original quest credit/key and reward settle in all forms.
+- Compare ordinary exploration and contract-assisted routes without requiring
+  optional content. The matched headless resource runs and rested diagnostics
+  are evidence of changed survival, not a completed manual playthrough.
+
 ## Encounter-specific counterplay acceptance
 
 - At each authored Cockatrice, Wendigo and Domingo room, verify the first

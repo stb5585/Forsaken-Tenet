@@ -466,10 +466,16 @@ through 60 matched routes (30 distinct opening paths). None defeats
 Minotaur or reaches floor two; ordinary contracts improve some arrival
 levels to six, but the later instance comparison is unreached. The
 overleveled itinerary fixture confirms both route branches can settle
-through Luna without demonstrating normal readiness. **Next:** verify
-and address opening-floor encounter survival, reachable early contracts
-and preparation, and Minotaur counterplay before resuming floor-two
-through floor-four linked verification. Preserve optional instances and
-the Liora/Tavin storyline. Second-promotion/endgame resource pacing
-remains deferred until actual early progression is demonstrated.
+through Luna without demonstrating normal readiness. The
+[opening-floor balance comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
+revises starter XP, preparation access, local enemy pressure and first-boss
+counterplay, and corrects two verification limitations. In the same 60
+routes, 44 defeat Minotaur, 20 defeat Barghest, and 16 reach floor two.
+Three attempt Nightmare without victory; none reach floor three.
+**Next:** diagnose the remaining floor-one attrition (including return
+travel), actual floor-two arrival resources, and Nightmare readiness.
+Preserve optional instances and the Liora/Tavin storyline; continue the
+linked comparison before beginning floor-three/floor-four tuning.
+Second-promotion/endgame resource pacing remains deferred until actual
+early progression is demonstrated.
 These automated screens are not completed playtests.

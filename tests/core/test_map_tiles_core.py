@@ -76,16 +76,24 @@ class TestMapTileHelpers:
     def test_stronger_path_protects_level_zero_from_upshifted_encounters(self, monkeypatch):
         player = _make_player(level=1)
         requested_levels = []
+        candidate_subsets = []
         monkeypatch.setattr(
             "src.core.map_tiles.paths.quest_biased_random_enemy",
-            lambda _player, level: requested_levels.append(level)
+            lambda _player, level, **kwargs: requested_levels.append(level)
+            or candidate_subsets.append(kwargs.get("candidate_names"))
             or SimpleNamespace(anti_magic_active=False),
         )
 
         map_tiles.CavePath2(1, 1, 0).enter_combat(player)
+        map_tiles.CavePath2(1, 1, 1).enter_combat(player)
         map_tiles.CavePath2(1, 1, 2).enter_combat(player)
 
-        assert requested_levels == ["0", "3"]
+        assert requested_levels == ["0", "2", "3"]
+        assert candidate_subsets == [
+            None,
+            ("Panther", "Twisted Dwarf", "Battle Toad", "Satyr"),
+            None,
+        ]
 
     def test_timmy_discovery_still_completes_quest_and_returns_to_town(self, monkeypatch):
         player = _make_player(level=3)

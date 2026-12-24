@@ -509,6 +509,7 @@ def test_init_build_character_and_default_character(monkeypatch):
     assert player.progression.unspent_points == 1
     assert player.progression.purchased_node_ids == set()
     assert player.storage["Health Potion"] == ["potion"] * 5
+    assert len(player.storage["Mana Potion"]) == 2
     assert player.loaded_tiles is True
     assert game.create_default_character(name="Bob").name == "Bob"
 

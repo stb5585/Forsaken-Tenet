@@ -1,0 +1,90 @@
+"""Rested opening-floor combat diagnostics, separate from linked campaign runs.
+
+The fixture assigns explicit XP and additional gold, then uses the real
+character builder, ability tree, shops and battle engine. It is not proof
+that a fresh character can earn that budget or reach a boss continuously.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from src.core import enemies
+from src.core.progression import award_experience, cumulative_experience_for_level
+from tools import campaign_progression as campaign
+from tools import combat_readiness as readiness
+from tools.analytics.combat_simulator import CombatSimulator
+from tools.analytics.readiness_policy import ReadinessPolicy
+
+# Level, additional (not earned) gold, and independent opponents.
+CASES = (
+    (1, 0, ("Scarecrow",)),
+    (3, 300, ("Scarecrow", "BattleToad", "TwistedDwarf", "Minotaur")),
+    (5, 600, ("BattleToad", "TwistedDwarf", "Minotaur")),
+    (6, 1200, ("Minotaur", "Barghest")),
+    (8, 1500, ("Barghest",)),
+)
+
+
+def measure(route, level, additional_gold, name, seed):
+    with readiness.seeded(seed):
+        player = campaign.new_player(route[0])
+        player.gold += additional_gold
+        award_experience(player, cumulative_experience_for_level(level))
+        campaign.advance_build(player, route)
+        readiness.prepare(player, route, [], {}, name)
+        player.health.current = player.health.max
+        player.mana.current = player.mana.max
+        factory = getattr(enemies, name)
+        if name in ("Minotaur", "Barghest"):
+            row = readiness.battle(player, factory, name, seed, True)
+        else:
+            result = CombatSimulator().simulate_battle(
+                player, factory(), seed=seed, char1_policy=ReadinessPolicy()
+            )
+            row = {
+                "won": result.winner == player.name,
+                "hp_left": result.player_hp_remaining,
+                "enemy_hp_left": sum(result.enemy_hp_remaining.values()),
+                "damage_taken": result.total_damage_taken,
+                "last_actions": list(result.action_sequence),
+                "turns": result.turns,
+                "timeout": result.max_turns_reached,
+                "invalid_intents": result.invalid_intents,
+                "consumables_used": result.consumables_used,
+            }
+    return dict(
+        row,
+        route=route[-1],
+        level=level,
+        seed=seed,
+        enemy=name,
+        hp_max=player.health.max,
+        gold=player.gold,
+        additional_gold=additional_gold,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    rows = [
+        measure(route, level, additional_gold, name, seed)
+        for route in campaign.class_routes()
+        if route[-1] in readiness.ROUTES
+        for level, additional_gold, names in CASES
+        for seed in (42, 1337)
+        for name in names
+    ]
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    for level, name in sorted({(row["level"], row["enemy"]) for row in rows}):
+        group = [row for row in rows if row["level"] == level and row["enemy"] == name]
+        print(f"Level {level}: {name}: {sum(row['won'] for row in group)}/{len(group)} wins")
+
+
+if __name__ == "__main__":
+    main()

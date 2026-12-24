@@ -151,6 +151,55 @@ are unchanged. See the paired evidence and residual risks in
 [encounter counterplay](CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay).
 Manual acceptance remains open.
 
+## Opening-floor progression and combat balance — December 24, 2026
+
+After PR #137, the owner directed the opening-floor balance slice. The linked
+baseline had 0/60 Minotaur victories; even independently rested level-five
+builds won 0/10, and level-three builds won 0/10 Battle Toad fights. The
+changes below are encounter-local or belong to the opening XP and economy
+bands, not a global combat-coefficient retune.
+
+- Every ordinary entry-band victory now gives at least 25 XP (the first
+  level threshold); the six ranges are Green Slime 28–38, Giant Rat 25–35,
+  Goblin 28–38, Bandit 30–40, Skeleton 30–42, and Scarecrow 30–42.
+  Ordinary floor-one enemies give 22–52 XP depending on species. Derived
+  Goblin2, Bandit2 and Panther2 retain their original experience ranges;
+  the shared XP curve and named-boss rewards are unchanged.
+- Scarecrow strength 12→8, with one Sleeping Powder attempt. Battle Toad
+  STR/DEX/ATK 10/15/11→8/12/6, worn knuckles deal 6 rather than 12 per
+  hand, and it retains a single Jump rather than Kidney Punch followed by
+  a leap. Panther attack 13→10; Kidney Punch and Disarm are low priority,
+  and those and Backstab each have a single attempt. Quasit may still
+  transform into a Battle Toad. Player versions, item catalogs and
+  shared control effects remain unchanged.
+- Minotaur keeps 100 live HP, 250 XP, 200 gold and loot. STR/DEX/ATK/DEF/MDEF
+  18/12/24/15/17→14/9/10/10/12; its worn Broadaxe has instance damage 14
+  instead of 30. **Minotaur Rush**, a once-per-fight charged 1.8× strike,
+  replaces the old combination of immediate Mortal Strike and 2.5× Charge.
+  First eligible action warns the player, costs 10 MP once, and two later
+  enemy opportunities permit Defend or interruption. Guard uses ordinary
+  physical mitigation and prevents the 50% one-turn stun; an unguarded hit
+  can stun. Disarm is one low-priority attempt. Shared basic Charge, Mortal
+  Strike and Broadaxe remain unchanged.
+- Barghest retains its 153 live HP, resistance in hybrid form, 500 XP,
+  600 gold, Old Key, and three forms. STR/ATK/DEF/MDEF 22/34/30/32→
+  16/10/18/18; proficiency 2→1; hybrid and Direwolf forms use ordinary
+  claws (8 primary, 4 offhand instance damage). The Goblin form uses
+  worn 10/6 damage weapons and STR/DEX 16/12; Direwolf STR/DEX 16/13.
+  These forms keep their identity and distinct equipment. Enfeeble and
+  Kidney Punch are single-use; the latter is low priority. The intent
+  is endurance with less unavoidable burst, not a shorter HP bar.
+- The first floor's dangerous paths and full Red Alert traps select
+  Panther, Twisted Dwarf, Battle Toad or Satyr from the stronger band,
+  rather than the entire floor-two catalog. Deeper danger bands are
+  unchanged; ordinary alerts and forced initiative still work.
+
+The [opening-floor verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
+separates rested fixture results from linked resource evidence. The
+[starter economy changes](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026)
+are limited to the regular consumables and access described there.
+Manual counterplay and all starting classes remain acceptance requirements.
+
 ## Balance Report Plan
 
 Canonical report commands for later validation:
@@ -400,7 +449,7 @@ They are evidence requirements and intended outcomes, not approved new constants
 | Class meters | Watch if a payoff usually cannot occur within three eligible ordinary fights, stays capped, or repeats without meaningful cost. | [Class-kit thresholds](CLASS_KIT_DESIGN_GATES.md#class-kit-balance-thresholds) |
 | Rings and action economy | Preservation must smooth rather than become mandatory; watch bonus output exceeding direct actions and low-input wins. Repeatable preservation or autonomous win loops require a spec. | [Class-kit gates](CLASS_KIT_DESIGN_GATES.md) |
 | Class progression cadence | Preserve the existing track-specific milestone/cadence references; record meter, ring and event evidence rather than treating them as universal numeric targets. | [Class-kit pacing reference](CLASS_KIT_DESIGN_GATES.md) |
-| Barghest | Manual note requests more endurance after a perceived over-nerf; no target duration or stat increase is approved. | [Playtest findings](DEVELOPMENT_ROADMAP.md#playtest-findings) |
+| Barghest | Opening-floor slice retains the 153 HP endurance budget and reduces excessive burst; manual duration and form-specific acceptance remain open. | [Playtest findings](DEVELOPMENT_ROADMAP.md#playtest-findings) |
 | Aboleth / caster stalls | Earlier 8-seed level-30 Crusader 8/8 versus Wizard/Warlock 0/8 needs representative reachable builds and long-fight inspection. | [Roadmap](DEVELOPMENT_ROADMAP.md) |
 | Ordinary drops and Bounty restock | Protect early consumables, quest/guaranteed sources and useful optional Steal/luck; collect drop/restock evidence before changing rates or prices. | [Economy gates](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#ordinary-drop-rate-tuning), roadmap |
 | Leveling choke points | Measure class arrival levels and XP gaps, especially early floor 3, before adding zones, quests or XP changes to reduce grinding. | [Roadmap world expansion](DEVELOPMENT_ROADMAP.md#world-expansion-at-progression-choke-points) |

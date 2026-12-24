@@ -644,3 +644,55 @@ def test_consumable_counts_stolen_scroll_when_inventory_item_is_spent(charges, e
     assert scroll.charges == charges - 1
     assert stats.consumables_used == expected_used
     assert len(player.inventory.get(scroll.name, ())) == 1 - expected_used
+
+
+def test_simulator_forfeits_a_disarmed_charge_without_invalid_intent_or_timeline_stall():
+    from src.core import abilities, enemies, items
+    from tests.test_framework import TestGameState
+    from tools.analytics.combat_simulator import CombatSimulator
+
+    player = TestGameState.create_player(class_name="Warrior", health=(500, 500))
+    player.spellbook["Skills"]["Charge"] = abilities.Charge()
+    player.equipment["Weapon"] = items.Broadaxe()
+    enemy = enemies.Panther()
+    enemy.health.current = enemy.health.max = 1000
+    player.stats.dex = 20
+    enemy.stats.dex = 20
+    started = False
+    interrupted = False
+
+    def player_policy(engine):
+        nonlocal started
+        if not started:
+            started = True
+            return engine.prepare_intent("Use Skill", "Charge")
+        return engine.prepare_intent("Attack")
+
+    def enemy_policy(engine):
+        nonlocal interrupted
+        if player.spellbook["Skills"]["Charge"].charging and not interrupted:
+            # Deterministically exercise an interruption that is observed in
+            # the linked campaign. The engine owns cancellation and scheduling.
+            player.physical_effects["Disarm"].active = True
+            player.physical_effects["Disarm"].duration = -1
+            interrupted = True
+        return engine.prepare_intent("Attack")
+
+    result = CombatSimulator().simulate_battle(
+        player,
+        enemy,
+        seed=42,
+        max_turns=12,
+        char1_policy=player_policy,
+        char2_policy=enemy_policy,
+    )
+
+    assert interrupted
+    assert result.invalid_intents == 0
+    cancelled = [row for row in result.timeline_trace if row.action == "player=Cancelled"]
+    assert len(cancelled) == 1
+    assert cancelled[0].forced and cancelled[0].committed is None
+    assert any(
+        row.actor_turn_id > cancelled[0].actor_turn_id and row.committed
+        for row in result.timeline_trace
+    )

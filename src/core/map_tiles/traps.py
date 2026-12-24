@@ -11,6 +11,7 @@ from src.core.randomness import gameplay_random as random
 from .. import enemies
 from ..classes import footpad
 from ..constants import ARMOR_SCALING_FACTOR, TOWN_LOCATION
+from ..enemies.catalog import FLOOR_ONE_DANGER_ENEMIES
 from .rules import _queue_cambion_message, quest_biased_random_enemy
 
 TRAP_CHANCE = 0.06
@@ -225,7 +226,12 @@ def _alert(tile: Any, player: Any, severity: float, *, red: bool, rng: Any) -> s
     local_depth = max(0, int(tile.z))
     encounter_depth = local_depth + int(red and severity >= 1.0)
     if red:
-        tile.enemy = enemies.random_enemy(str(encounter_depth), rng=rng)
+        if local_depth == 1 and encounter_depth == 2:
+            tile.enemy = enemies.random_enemy(
+                str(encounter_depth), rng=rng, candidate_names=FLOOR_ONE_DANGER_ENEMIES
+            )
+        else:
+            tile.enemy = enemies.random_enemy(str(encounter_depth), rng=rng)
     else:
         tile.enemy = quest_biased_random_enemy(player, str(encounter_depth), rng=rng)
     player.state = "fight"

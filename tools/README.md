@@ -398,3 +398,20 @@ tactical-policy study (the existing projection and simulator defaults are unchan
 The JSON records equipment, purchases, earned rewards, combat resources,
 and actions. These are independently resupplied checkpoint probes, not
 a linked playthrough. See the [readiness evidence](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness).
+
+
+For opening-floor encounter diagnostics, use
+`./.venv/bin/python -m tools.opening_floor_readiness --output tmp/progression/opening-rested.json`.
+The 110 independent cases explicitly assign XP and additional budgets; never
+count their wins as linked progression. Compare them against the continuous
+route using the same three exploration policies, two seeds, five class paths
+and both instance profiles:
+
+```bash
+./.venv/bin/python -m tools.campaign_resources --exploration weak-first --exploration broad --exploration contracts --output tmp/progression/opening-linked.json --summary tmp/progression/opening-linked.csv
+```
+
+The route retrieves eligible existing quartermaster locker supplies and
+records the original enemy identity even when a boss transforms. Combat
+simulation forfeits cancelled forced opportunities as the game UI does,
+instead of submitting a rejected synthetic action.

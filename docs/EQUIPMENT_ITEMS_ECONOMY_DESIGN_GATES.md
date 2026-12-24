@@ -83,6 +83,29 @@ Future work must define:
 - tests that prove prices, item ownership, inventory, gold, and equip legality
   are unchanged unless explicitly promoted by the spec.
 
+### Opening-floor starter access — December 2026
+
+The opening-floor balance slice following PR #137 changes public Blacksmith
+access from level 5 to level 3 (Magic Shop remains level 3). The regular town
+rarity filter and class restrictions still apply to equipment, with no new
+stock or changes to Secret Shop, Jeweler or Guild gates. The basic Mana Potion
+is always visible in public town stock; higher potion tiers retain their
+existing filters and unlocks.
+
+Basic Health Potion value is 60 rather than 100 and basic Mana Potion value
+is 100 rather than 250. The same item values drive purchases and sales, so
+there is no buy-only discount/resale arbitrage. Charisma scaling, recovery
+amounts, higher-tier prices, drop rarities, quest rewards and ordinary gold
+drops remain unchanged. Every new character's existing barracks locker
+contains five Health Potions plus two Mana Potions, deposited once at
+character creation. Existing quartermaster milestone rewards are unchanged;
+the linked route now models retrieving those eligible one-time supplies.
+
+Further shop stock reveal, class-specific item rebalancing and late-game
+economy changes remain deferred. Manual acceptance should check actual
+starter budgets, available inventory, and shop opening for all five base
+classes.
+
 ## Account-Wide Found/Sold Stock
 
 Mordor: Depths of Dejenol-style shared shop stock remains a separate deferred

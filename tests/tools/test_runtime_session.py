@@ -59,6 +59,17 @@ def test_real_story_session_isolated_from_user_data(tmp_path, monkeypatch):
     assert (output / "user-data").is_dir()
 
 
+def test_single_combat_replay_defeats_full_health_rat(tmp_path):
+    output = tmp_path / "combat"
+    assert main(["--scenario", "combat", "--seed", "42", "--output-dir", str(output)]) == 0
+    before = json.loads((output / "combat.json").read_text())
+    after = json.loads((output / "attack-result.json").read_text())
+    assert before["combat"]["members"][0]["name"] == "Giant Rat"
+    assert before["combat"]["members"][0]["health"] == before["combat"]["members"][0]["health_max"]
+    assert before["combat"]["members"][0]["health"] > 1
+    assert after["combat"]["living_count"] == 0
+
+
 def test_failure_artifacts_and_existing_output_protection(tmp_path):
     source = tmp_path / "source.json"
     source.write_text(
