@@ -86,6 +86,71 @@ and gates future combat or balance changes behind explicit one-page specs.
 - Keep numeric balance constants unchanged until simulator reports are generated
   and reviewed.
 
+## Approved encounter-specific tuning — floor three/four
+
+The PR #135 [readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+and owner approval authorize only the following boss adjustments. The aim is
+a readable opening, a meaningful response for all classes, and bounded
+sustain/control rather than global player, contact, reward, or shop tuning.
+
+| Encounter | Authored base HP | MP | ATK / DEF | Magic / MDEF | DEX | Proficiency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Optional Cockatrice | 580 → 460 | 99 | 53/48 → 36/31 | 71/62 → 46/41 | 22 → 17 | 3 |
+| Required Wendigo | 750 → 440 | 130 → 90 | 64/48 → 22/28 | 71/62 → 44/36 | 22 → 12 | 4 → 2 |
+| Required Domingo | 1500 → 750 | 999 → 240 | 92/123 → 38/42 | 135/119 → 62/47 | 50 → 19 | 5 |
+
+Values are constructor inputs, not live resource maxima (CON/INT add to
+max HP/MP). Cockatrice's STR is 22 instead of 30; Wendigo's is 22 instead
+of 32. Domingo's INT/WIS/CON/CHA are 28/24/24/24 instead of 50/40/45/60.
+Other attributes remain unchanged.
+
+- **Cockatrice:** Claw II replaces Claw III, while Dragon Tail and flight
+  remain. A once-per-fight Petrifying Gaze replaces immediate Petrify,
+  retains its original Stone immunity/pendant checks when unguarded,
+  and can be blocked by Defend. Piercing Screech is once per fight with
+  two owner-turn Silence rather than permanent Silence. Double Strike is
+  low priority. Lapidation's Gorgon Pendant remains a post-fight reward.
+- **Wendigo:** replace the Demon Claw II offhand (which can secretly use
+  Desoul through its weapon special) with an ordinary Claw; its Bite II
+  retains identity and disease behavior with instance damage 18 rather
+  than 30. The authored Fire weakness and Ice/Poison/Death protections
+  remain. The once-per-fight Wendigo Crushing Blow is a 2× strike, with
+  50% one-turn stun on an unguarded hit; Defend avoids stun and the
+  ordinary physical guard pipeline reduces its damage. The opening
+  provides space to react before other pressure. Terrify, Curse of
+  Frailty and Double Strike are each limited to one attempt. Berserk no
+  longer removes the player's action choice. Regen uses the basic heal
+  coefficient 0.10 and two owner turns, once and only below 55% HP.
+  The reduced proficiency addresses a floor-three fight before the
+  first player promotion, not a general proficiency rewrite.
+- **Domingo:** once-per-fight Focused Photon Sphere replaces immediate
+  spam and Doublecast, retaining four independent projectiles with 75%
+  of the original coefficient; an active Defend halves that coefficient
+  again. Magic Missile II and ordinary attacks remain available.
+  Mana Shield II, Boost, Ice Block and Desoul are single-use; Desoul
+  becomes a low-priority option below 35% HP. Damage to the shield spends
+  the finite mana pool, preserving the advantage of sustained pressure.
+  Wizard research starts on witnessing the focus, even if interrupted;
+  Astromancer spell learning continues to require a successful release.
+
+Each charged opening is selected on the first eligible enemy action, pays
+mana once, then takes two further enemy opportunities to release. Defend
+is available in all authored boss rooms; Knight Enchanter's Defensive Release
+and Sentinel/Stalwart's Hold the Line retain their class behavior and also
+grant ordinary guard during these warnings if it is not already active.
+One-turn incapacitation interrupts these particular preparations even when
+the status expires during the pre-turn tick. The original shared spells,
+Screech, Crushing Blow, player promotions and contact coefficients are
+unchanged. Single-use choices and debuff failure cooldowns reset on combat
+settlement, including a defeat/retry; the three bosses' charges use the
+existing pending-action lifecycle. The combat log retains the explicit
+Defend instruction instead of replacing it with the generic charge shorthand.
+
+Liora's narrative, wail, surrender threshold, reward and return to the tavern
+are unchanged. See the paired evidence and residual risks in
+[encounter counterplay](CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay).
+Manual acceptance remains open.
+
 ## Balance Report Plan
 
 Canonical report commands for later validation:

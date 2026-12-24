@@ -7,7 +7,10 @@ The default simulator policy and game coefficients are deliberately unchanged.
 from __future__ import annotations
 
 from src.core import items
-from src.core.combat.action_interface import learned_action_presentations
+from src.core.combat.action_interface import (
+    guardable_enemy_charge_active,
+    learned_action_presentations,
+)
 from src.core.combat.targeting import TargetScope
 
 
@@ -105,6 +108,9 @@ class ReadinessPolicy:
                 return intent(name)
             return None
 
+        if "Defend" in actions and guardable_enemy_charge_active(enemy):
+            return engine.prepare_intent("Defend")
+
         hp = actor.health.current / max(1, actor.health.max)
         mp = actor.mana.current / max(1, actor.mana.max)
         # Restore before entering the old policy's 25% threshold; do not
@@ -140,7 +146,12 @@ class ReadinessPolicy:
             ("Boost", "stat_effects", "Magic"),
             ("Regen", "magic_effects", "Regen"),
         ):
-            if name == "Reflect" and not enemy.spellbook.get("Spells"):
+            if name == "Reflect" and (
+                not enemy.spellbook.get("Spells") or enemy.name in {"Wendigo", "Domingo"}
+            ):
+                # Wendigo mostly attacks physically and its only direct
+                # damage spell is a one-time fear attempt. Domingo's primary
+                # missiles cannot be reflected; guard/wisdom are better here.
                 continue
             if name == "Regen" and hp > 0.78:
                 continue

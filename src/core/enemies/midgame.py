@@ -1254,22 +1254,22 @@ class Cockatrice(Monster):
     def __init__(self):
         super().__init__(
             name="Cockatrice",
-            health=580,
+            health=460,
             mana=99,
-            strength=30,
+            strength=22,
             intel=16,
             wisdom=15,
             con=16,
             charisma=16,
-            dex=22,
-            attack=53,
-            defense=48,
-            magic=71,
-            magic_def=62,
+            dex=17,
+            attack=36,
+            defense=31,
+            magic=46,
+            magic_def=41,
             exp=3500,
         )
         self.equipment = {
-            "Weapon": items.Claw3(),
+            "Weapon": items.Claw2(),
             "Armor": items.NoArmor(),
             "OffHand": items.DragonTail(),
             "Ring": items.NoRing(),
@@ -1280,16 +1280,21 @@ class Cockatrice(Monster):
         self.inventory["Old Key"] = [items.OldKey]
         self.inventory["Feather"] = [items.Feather]
         self.spellbook = {
-            "Spells": {"Petrify": abilities.Petrify()},
-            "Skills": {"Screech": abilities.Screech(), "Double Strike": abilities.DoubleStrike()},
+            "Spells": {},
+            "Skills": {
+                "Piercing Screech": abilities.PiercingScreech(),
+                "Double Strike": abilities.DoubleStrike(),
+                "Petrifying Gaze": abilities.PetrifyingGaze(),
+            },
         }
         self.flying = True
         self.status_immunity = ["Death", "Stone"]
+        self.single_use_abilities = {"Petrifying Gaze", "Piercing Screech"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
-            {"ability": "Double Strike", "priority": ActionPriority.NORMAL},
-            {"ability": "Screech", "priority": ActionPriority.NORMAL},
-            {"ability": "Petrify", "priority": ActionPriority.NORMAL},
+            {"ability": "Double Strike", "priority": ActionPriority.LOW},
+            {"ability": "Piercing Screech", "priority": ActionPriority.NORMAL},
+            {"ability": "Petrifying Gaze", "priority": ActionPriority.HIGH, "opening": True},
         ]
         self.level.pro_level = 3
         self.sight = True
@@ -1304,63 +1309,74 @@ class Wendigo(Fey):
     def __init__(self):
         super().__init__(
             name="Wendigo",
-            health=750,
-            mana=130,
-            strength=32,
+            health=440,
+            mana=90,
+            strength=22,
             intel=16,
             wisdom=19,
             con=21,
             charisma=14,
-            dex=22,
-            attack=64,
-            defense=48,
-            magic=71,
-            magic_def=62,
+            dex=12,
+            attack=22,
+            defense=28,
+            magic=44,
+            magic_def=36,
             exp=6000,
         )
         self.equipment = {
             "Weapon": items.Bite2(),
             "Armor": items.NoArmor(),
-            "OffHand": items.DemonClaw2(),
+            "OffHand": items.Claw(),
             "Ring": items.NoRing(),
             "Pendant": items.NoPendant(),
         }
         self.gold = 7500
         self.inventory["Item"] = [items.random_item(5)]
+        self.equipment["Weapon"].damage = 18
         self.inventory["Old Key"] = [items.OldKey]
         self.spellbook = {
             "Spells": {
-                "Regen": abilities.Regen2(),
+                "Regen": abilities.Regen(),
                 "Terrify": abilities.Terrify(),
                 "Curse of Frailty": abilities.CurseFrailty(),
-                "Berserk": abilities.Berserk(),
             },
             "Skills": {
                 "Double Strike": abilities.DoubleStrike(),
-                "Crushing Blow": abilities.CrushingBlow(),
+                "Wendigo Crushing Blow": abilities.WendigoCrushingBlow(),
             },
         }
+        # One finite recovery window; do not apply the boss's tuning to
+        # the learned Regen spell or other enemies.
+        self.spellbook["Spells"]["Regen"].heal = 0.10
+        self.spellbook["Spells"]["Regen"].turns = 2
         self.resistance["Fire"] = -0.75
         self.resistance["Ice"] = 1
         self.resistance["Poison"] = 1
         self.status_immunity = ["Poison", "Death"]
+        self.single_use_abilities = {
+            "Regen",
+            "Terrify",
+            "Double Strike",
+            "Wendigo Crushing Blow",
+            "Curse of Frailty",
+        }
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
-            {"ability": "Double Strike", "priority": ActionPriority.NORMAL},
-            {"ability": "Crushing Blow", "priority": ActionPriority.NORMAL},
+            {"ability": "Double Strike", "priority": ActionPriority.LOW},
+            {"ability": "Wendigo Crushing Blow", "priority": ActionPriority.HIGH, "opening": True},
             {"ability": "Terrify", "priority": ActionPriority.NORMAL},
-            {"ability": "Curse of Frailty", "priority": ActionPriority.NORMAL},
-            {"ability": "Berserk", "priority": ActionPriority.NORMAL},
+            {"ability": "Curse of Frailty", "priority": ActionPriority.LOW},
             {
                 "ability": "Regen",
-                "priority": ActionPriority.NORMAL,
-                "priority_if": [
-                    {"condition": "self_hp_pct_lt", "value": 50, "priority": ActionPriority.HIGH},
-                    {"condition": "self_status", "value": "Regen", "priority": ActionPriority.LOW},
-                ],
+                "priority": ActionPriority.SKIP,
+                "priority_if": {
+                    "self_hp_pct_lt": 0.55,
+                    "priority": ActionPriority.HIGH,
+                    "else": ActionPriority.SKIP,
+                },
             },
         ]
-        self.level.pro_level = 4
+        self.level.pro_level = 2
         self.sight = True
         self.picture = "wendigo.txt"
 

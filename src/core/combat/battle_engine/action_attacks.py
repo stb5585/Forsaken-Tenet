@@ -12,6 +12,7 @@ from ...classes import (
 )
 from ...constants import SPECIAL_ATTACK_LUCK_FACTOR, SPECIAL_ATTACK_ROLL_MAX
 from ...events.event_bus import EventType, create_combat_event
+from ..action_interface import guardable_enemy_charge_active
 from ..actor_cycle import initiative_rating
 from ..combat_result import CombatResult
 from ..encounter import EnemyResolution
@@ -200,7 +201,13 @@ class AttackActionMixin:
         ):
             from ...classes import promotion_kits
 
-            return promotion_kits.defensive_release(self.attacker)
+            message = promotion_kits.defensive_release(self.attacker)
+            if (
+                guardable_enemy_charge_active(self.defender)
+                and not self.attacker.status_effects["Defend"].active
+            ):
+                message += self.attacker.enter_defensive_stance(duration=1, source="Defend")
+            return message
         if (
             self.attacker == self.player
             and class_name in {"Sentinel", "Stalwart Defender"}
@@ -208,7 +215,13 @@ class AttackActionMixin:
         ):
             from ...classes import promotion_kits
 
-            return promotion_kits.hold_the_line(self.attacker, as_defend=True)
+            message = promotion_kits.hold_the_line(self.attacker, as_defend=True)
+            if (
+                guardable_enemy_charge_active(self.defender)
+                and not self.attacker.status_effects["Defend"].active
+            ):
+                message += self.attacker.enter_defensive_stance(duration=1, source="Defend")
+            return message
 
         message = self.attacker.enter_defensive_stance(duration=1, source="Defend")
         if self.attacker == self.player:

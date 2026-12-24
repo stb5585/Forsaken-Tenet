@@ -115,6 +115,61 @@ class AbilityChainEffect:
         result.extra.setdefault("messages", []).append(msg)
 
 
+class GuardedSpellReleaseEffect:
+    """Release a boss-only charged spell; the ordinary spell stays unchanged."""
+
+    def __init__(
+        self,
+        spell_name: str,
+        damage_multiplier: float = 1.0,
+        guard_multiplier: float = 0.5,
+        guard_blocks: bool = False,
+    ):
+        self.spell_name = spell_name
+        self.damage_multiplier = damage_multiplier
+        self.guard_multiplier = guard_multiplier
+        self.guard_blocks = guard_blocks
+
+    def on_charge(self, actor: Character, target: Character) -> str:
+        if self.spell_name != "PhotonSphere":
+            return ""
+        from ..classes import wizard
+
+        # Witnessing the pattern is enough to start research. An interrupt,
+        # the intended counterplay, must not forfeit this one-time quest.
+        return wizard.observe_photon_sphere(target, actor)
+
+    def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
+        from .. import abilities
+
+        messages = result.extra.setdefault("messages", [])
+        guarded = target.status_effects["Defend"].active
+        if guarded and self.guard_blocks:
+            result.hit = False
+            result.damage = 0
+            messages.append(f"{target.name} shields their eyes and avoids the petrifying gaze.\n")
+            return
+        spell = getattr(abilities, self.spell_name)()
+        spell.dmg_mod *= self.damage_multiplier
+        if guarded:
+            spell.dmg_mod *= self.guard_multiplier
+            messages.append(f"{target.name}'s guard dampens the focused spell.\n")
+        # The charging skill paid mana at commitment. Invoke a fresh spell so
+        # player versions, shared coefficients, and other enemies are untouched.
+        messages.append(
+            str(spell.cast(actor, target, cover=result.extra.get("cover", False), special=True))
+        )
+        from ..classes import astromancer
+
+        messages.append(astromancer.learn_witnessed_spell(target, spell, spell.result))
+        result.hit = spell.result.hit
+        result.crit = spell.result.crit
+        result.damage = spell.result.damage
+        result.effects_applied = spell.result.effects_applied
+        if "damage_instances" in spell.result.extra:
+            result.extra["damage_instances"] = spell.result.extra["damage_instances"]
+
+
 class DrainEffect:
     """
     Drain a resource from the target and transfer it to the actor.
@@ -258,7 +313,7 @@ class ScreechEffect:
     """
     Speed+intel vs con+wisdom stat contest.  On success, deal
     ``intel * (1 - Physical resist)`` damage and permanently silence the
-    target (duration = -1) if the damage is positive and the target is not
+    target by default (duration = -1) if the damage is positive and the target is not
     immune.
     """
 
@@ -267,10 +322,12 @@ class ScreechEffect:
         damage_message: str = "The deafening screech hurts {target} for {damage} damage.\n",
         silence_message: str = "{target} has been silenced.\n",
         fail_message: str = "The spell is ineffective.\n",
+        silence_duration: int = -1,
     ):
         self.damage_message = damage_message
         self.silence_message = silence_message
         self.fail_message = fail_message
+        self.silence_duration = silence_duration
 
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         import random as _rng
@@ -298,13 +355,13 @@ class ScreechEffect:
                     ]
                 ):
                     target.status_effects["Silence"].active = True
-                    target.status_effects["Silence"].duration = -1
+                    target.status_effects["Silence"].duration = self.silence_duration
                     try:
                         actor._emit_status_event(
                             target,
                             "Silence",
                             applied=True,
-                            duration=-1,
+                            duration=self.silence_duration,
                             source="Screech",
                         )
                     except Exception:

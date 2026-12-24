@@ -283,6 +283,10 @@ class CombatStatusMixin:
         stripped = str(line).strip()
         if not stripped:
             return "Enemy is charging."
+        # Boss warnings include a specific response. Do not reduce them to
+        # the otherwise useful generic "is charging" shorthand.
+        if "; Defend" in stripped:
+            return stripped
         if " continues charging" in stripped:
             return stripped.split(" continues charging", 1)[0] + " is charging."
         for marker in (

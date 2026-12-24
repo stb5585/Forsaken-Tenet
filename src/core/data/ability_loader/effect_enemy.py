@@ -6,6 +6,7 @@ from src.core.effects import (
     AcidSpitEffect,
     BreathDamageEffect,
     GoblinPunchEffect,
+    GuardedSpellReleaseEffect,
     HexEffect,
     HolyFollowupEffect,
     MagicEffectToggleEffect,
@@ -18,6 +19,15 @@ from src.core.effects import (
 
 
 class EnemyEffectFactoryMixin:
+    @staticmethod
+    def _create_guarded_spell_release(data: dict) -> GuardedSpellReleaseEffect:
+        return GuardedSpellReleaseEffect(
+            spell_name=data["spell_name"],
+            damage_multiplier=data.get("damage_multiplier", 1.0),
+            guard_multiplier=data.get("guard_multiplier", 0.5),
+            guard_blocks=data.get("guard_blocks", False),
+        )
+
     @staticmethod
     def _create_magic_effect_toggle(data: dict) -> MagicEffectToggleEffect:
         return MagicEffectToggleEffect(
@@ -35,6 +45,7 @@ class EnemyEffectFactoryMixin:
                 "damage_message", "The deafening screech hurts {target} for {damage} damage.\n"
             ),
             silence_message=data.get("silence_message", "{target} has been silenced.\n"),
+            silence_duration=data.get("silence_duration", -1),
             fail_message=data.get("fail_message", "The spell is ineffective.\n"),
         )
 

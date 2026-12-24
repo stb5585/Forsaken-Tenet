@@ -64,6 +64,31 @@ manual travel/combat playthrough.
   The [authored probes](../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
   screen potential blockers but are not manual acceptance.
 
+## Encounter-specific counterplay acceptance
+
+- At each authored Cockatrice, Wendigo and Domingo room, verify the first
+  eligible enemy action shows a specific warning, with Defend instruction in
+  the log before damage/control is applied. Try guarding, not guarding, and
+  interrupting (including a one-turn stun). Confirm the forced continuation
+  and single release, no second mana charge, and no repeated opening after
+  an interruption. After a defeat/retry, check a fresh opening is possible.
+- Cockatrice: guard the Petrifying Gaze without a pendant; compare an
+  unguarded gaze with Stone protection, and verify the temporary Silence
+  expires. Bypass it entirely to verify that descent is still possible.
+- Wendigo: use Fire or ordinary weapon attacks, avoid Ice/Poison; brace
+  against the crushing blow so its stun is avoided. Verify fear, frailty
+  and the brief recovery do not repeat. Confirm there is no free Desoul
+  proc and the spring quest/reward remains unchanged.
+- Domingo: compare guarded and unguarded four-projectile releases, deplete
+  Mana Shield with ordinary attacks, and test its finite mana. Check a
+  Wizard witnesses the research trigger even when interrupting. Use
+  Knight Enchanter Defensive Release and Sentinel/Stalwart Hold the Line
+  while the warning is active without changing their normal class behavior.
+- Continue to use actual equipment and remaining consumables on a connected
+  route, with and without optional locations. The measured rested-room
+  probes are not proof of continuous affordability, route difficulty, or
+  manual presentation acceptance.
+
 ## Floor-two watchpost acceptance
 
 - On a fresh save, accept The Watch That Would Not End from Sergeant Varr

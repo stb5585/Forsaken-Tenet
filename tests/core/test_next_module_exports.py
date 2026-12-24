@@ -93,7 +93,7 @@ def test_effect_factory_composes_every_constructor_group():
         for name, implementation in _defined_methods(mixin).items()
     }
 
-    assert len(methods) == 95
+    assert len(methods) == 96
     for name, implementation in methods.items():
         factory_method = getattr(ability_loader.EffectFactory, name)
         assert getattr(factory_method, "__func__", factory_method) is implementation

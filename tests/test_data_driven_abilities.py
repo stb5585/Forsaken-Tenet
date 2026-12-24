@@ -421,7 +421,7 @@ class TestYAMLLoading:
         from src.core.data.ability_loader import AbilityFactory
 
         yaml_paths = sorted(self.ABILITIES_DIR.glob("*.yaml"))
-        assert len(yaml_paths) == 198
+        assert len(yaml_paths) == 202
 
         loaded_names = []
         for path in yaml_paths:

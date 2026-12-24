@@ -1,0 +1,31 @@
+id: petrifying_gaze
+aliases:
+- PetrifyingGaze
+- Petrifying Gaze
+taxonomy:
+  origin: spiritual
+  method: binding
+  primary_intent: control
+  activation: active
+  form: direct
+  traits:
+  - combat.charged
+  - combat.delayed
+  - combat.status_contest
+targeting:
+  scope: single_opponent
+  loss_policy: locked
+  hostile: true
+name: Petrifying Gaze
+type: ChargingSkill
+subtype: Death
+description: >-
+  The Cockatrice fixes its gaze on its prey. Defend to shield your eyes,
+  interrupt the preparation, or rely on existing Stone protection.
+cost: 20
+charge_time: 2
+telegraph_message: "preparing its petrifying gaze; Defend to shield your eyes"
+effects:
+  - type: guarded_spell_release
+    spell_name: Petrify
+    guard_blocks: true

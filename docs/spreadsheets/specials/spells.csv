@@ -5,7 +5,7 @@ Astral Shift,AstralShift,Spells,Spell,Illusion,,18,Mana,1.0,,self,False,True,,Sh
 Ball Lightning,BallLightning,Spells,Spell,Electric,Nature,34,Mana,1.0,,single_opponent,False,True,,Archdruid,,False,,Conjure a ball of electricity that repeatedly zaps the target.
 Banish,Banish,Spells,Spell,Binding,Conjuration,24,Mana,1.0,,single_opponent,False,True,,Conjurer,,False,,Send a fiend or fey away from this realm. Banished enemies grant no rewards.
 Barrier Wall,BarrierWall,Spells,Spell,Construct,Conjuration,35,Mana,1.0,,single_opponent,False,True,,Conjurer,,False,,Conjure a wall that enemies must destroy before they can target the caster again.
-Berserk,Berserk,Spells,Spell,Status,,15,Mana,1.0,,single_opponent,False,True,,Diviner; Priest,Behemoth; Giant Hornet; Harpy; Wendigo,False,,"Enrage the enemy, increasing damage but lowering accuracy and making them only attack."
+Berserk,Berserk,Spells,Spell,Status,,15,Mana,1.0,,single_opponent,False,True,,Diviner; Priest,Behemoth; Giant Hornet; Harpy,False,,"Enrage the enemy, increasing damage but lowering accuracy and making them only attack."
 Bless,Bless,Spells,Spell,Support,,12,Mana,1.0,,self,False,True,,Cleric; Healer; Hierophant; Paladin; Priest; Templar,Evil Crusader,False,,"A prayer is spoken, bestowing a mighty blessing upon the caster's weapon, increasing melee damage."
 Blinding Fog,BlindingFog,Spells,Spell,Status,,7,Mana,1.0,,all_opponents,False,True,1,Mage; Pathfinder,Gargoyle; Pseudodragon,True,,"The enemy is surrounding in a thick fog, lowering the chance to hit on a melee attack."
 Blizzard,IceBlizzard,Spells,Spell,Ice,Arcane,18,Mana,2.0,3,single_opponent,False,True,,Wizard,Lich,False,,"The enemy is encased in a blistering cold, penetrating into its bones."
@@ -103,7 +103,7 @@ Lightning,Lightning,Spells,Spell,Electric,Arcane,15,Mana,1.75,4,single_opponent,
 Maelstrom,Maelstrom,Spells,Spell,Non-elemental,,40,Mana,0,1,single_opponent,False,True,,,,False,,"A massive maelstrom engulfs the target, reducing target HP to 10% of max or 25% on a successful save."
 Maelstrom Vortex,MaelstromVortex,Spells,Spell,Water,,40,Mana,3.0,5,single_opponent,False,True,,,,False,,"Summons a maddening vortex of churning water that overwhelms the target's senses with terror, silence, and blindness."
 Magic Missile,MagicMissile,Spells,Spell,Non-elemental,,5,Mana,1.0,8,single_opponent,False,True,,Mage,Beholder; Circe; Mad Waitress; Merzhin; Night Hag; Ogre,False,,"Orbs of energy shoots forth from the caster, dealing non-elemental damage."
-Magic Missile II,MagicMissile2,Spells,Spell,Non-elemental,,18,Mana,1.0,8,single_opponent,False,True,,Knight Enchanter; Sorcerer,,False,,"Orbs of energy shoots forth from the caster, dealing non-elemental damage."
+Magic Missile II,MagicMissile2,Spells,Spell,Non-elemental,,18,Mana,1.0,8,single_opponent,False,True,,Knight Enchanter; Sorcerer,Domingo,False,,"Orbs of energy shoots forth from the caster, dealing non-elemental damage."
 Magic Missile III,MagicMissile3,Spells,Spell,Non-elemental,,40,Mana,1.0,8,single_opponent,False,True,,Wizard,,False,,"Orbs of energy shoots forth from the caster, dealing non-elemental damage."
 Mana Barbs,ManaBarbs,Spells,Spell,Binding,Conjuration,30,Mana,1.0,,single_opponent,False,True,,Conjurer,,False,,"For 3 turns, mana spent by the target deals the same amount of damage back to it."
 Mana Rupture,ManaRupture,Spells,Spell,Arcane,Arcane,20,Mana,1.0,,single_opponent,False,True,,Mage; Sorcerer,,False,,Deal damage based on the target's remaining mana.
@@ -124,9 +124,9 @@ Nightmare Fuel,NightmareFuel,Spells,Skill,Offensive,,20,Mana,1.0,,single_opponen
 Noxious Mist,NoxiousMist,Spells,Spell,Poison,Nature,14,Mana,1.0,,all_opponents,False,True,,Druid,,False,,Deal Poison damage to all enemies and possibly Poison each target.
 Nullify Poison,NullifyPoison,Spells,Spell,Support,Nature,6,Mana,1.0,,single_opponent,False,True,,Pathfinder,,False,,Cure the target's poison effect.
 Oblivion,Oblivion,Spells,Spell,Shadow,,50,Mana,4.0,5,single_opponent,False,True,,,Vesperion,False,,"Tears open a rift to the void, unleashing pure darkness that may annihilate the target outright or drain their very essence."
-Petrify,Petrify,Spells,Spell,Death,,50,Mana,1.0,,single_opponent,False,True,2,Wizard,Basilisk; Cockatrice,True,,Gaze at the enemy and turn them into stone.
-Photon Sphere,PhotonSphere,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,Wizard,Domingo; Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
-Photon Sphere,Ultima,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,,Domingo; Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
+Petrify,Petrify,Spells,Spell,Death,,50,Mana,1.0,,single_opponent,False,True,2,Wizard,Basilisk,True,,Gaze at the enemy and turn them into stone.
+Photon Sphere,PhotonSphere,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,Wizard,Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
+Photon Sphere,Ultima,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,,Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
 Plant Seeds,PlantSeeds,Spells,Spell,Earth,Nature,0,,1.0,,single_opponent,False,True,,Archdruid,,False,,Spread seeds of life around the battlefield; each seed changes the growth.
 Poison Breath,PoisonBreath,Spells,Spell,Poison,Poison,20,Mana,1.5,5,single_opponent,False,True,2,Archdruid,Basilisk,True,,"Your spew forth a toxic breath, dealing poison damage and poisoning the target."
 Poison Dart,PoisonDart,Spells,Spell,Poison,Nature,8,Mana,1.15,6,single_opponent,False,True,,Druid; Pathfinder,,False,,Shape a thorn into a venomous dart and shoot it into the enemy.

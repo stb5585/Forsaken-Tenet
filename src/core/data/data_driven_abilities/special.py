@@ -198,8 +198,14 @@ class DataDrivenChargingSkill(Skill):
         self._charge_context = {"mana": user.mana.current}
 
         if self._telegraph_message:
-            return f"{user.name} is {self._telegraph_message}!\n"
-        return f"{user.name} begins to charge!\n"
+            message = f"{user.name} is {self._telegraph_message}!\n"
+        else:
+            message = f"{user.name} begins to charge!\n"
+        for effect in self._effects:
+            on_charge = getattr(effect, "on_charge", None)
+            if on_charge is not None:
+                message += on_charge(user, target)
+        return message
 
     def cancel_charge(self, user: Character) -> str:
         self.charging = False

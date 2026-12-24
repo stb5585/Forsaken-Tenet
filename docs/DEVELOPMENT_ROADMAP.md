@@ -455,7 +455,13 @@ then fixes combat-state and immunity defects, but the prepared tactical
 sample still wins none of the Cockatrice, Wendigo or Domingo fights.
 Liora resolves in nine of ten samples. The purchase replay also shows
 that these independent shopping lists cannot be funded cumulatively.
-Next: review mandatory Wendigo and Domingo counterplay and narrowly scoped
-encounter balance, then verify continuous resource costs and skip-expansion
-routes before later promotion/endgame pacing. These projections and
-isolated probes are not completed playtests.
+The [encounter counterplay comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay)
+adds warned, guardable opening attacks and bounded control/sustain.
+Matched tactical wins increase to 7/10 Cockatrice, 8/10 Wendigo, and 10/10
+Domingo, while Liora remains 9/10. Named-objective-only probes still win
+just 1/10 Wendigo and 5/10 Domingo; the aggressive purchase replay remains
+in deficit. Next: construct a linked resource-carrying campaign verification
+with ordinary exploration, comparing paths with and without optional
+instances; address demonstrated progression and economy blockers before
+later promotion/endgame pacing. These projections and isolated probes
+are not completed playtests.

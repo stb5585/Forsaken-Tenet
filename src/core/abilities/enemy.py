@@ -94,6 +94,34 @@ class NightmareFuel:
         return _load_yaml_ability("nightmare_fuel.yaml", cls_name="NightmareFuel")
 
 
+class FocusedPhotonSphere:
+    """Domingo's interruptible, guardable Photon Sphere."""
+
+    def __new__(cls):
+        return _load_yaml_ability("focused_photon_sphere.yaml", cls_name="FocusedPhotonSphere")
+
+
+class PetrifyingGaze:
+    """Cockatrice's telegraphed gaze, avoidable by defending."""
+
+    def __new__(cls):
+        return _load_yaml_ability("petrifying_gaze.yaml", cls_name="PetrifyingGaze")
+
+
+class WendigoCrushingBlow:
+    """Wendigo-only crushing attack with a brace response."""
+
+    def __new__(cls):
+        return _load_yaml_ability("wendigo_crushing_blow.yaml", cls_name="WendigoCrushingBlow")
+
+
+class PiercingScreech:
+    """Cockatrice-only screech with temporary silence."""
+
+    def __new__(cls):
+        return _load_yaml_ability("piercing_screech.yaml", cls_name="PiercingScreech")
+
+
 class WidowsWail:
     """Data-driven (widows_wail.yaml) - inverse-HP damage to both."""
 

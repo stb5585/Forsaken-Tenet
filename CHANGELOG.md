@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Introduce encounter-specific counterplay for Cockatrice, Wendigo and
+  Domingo: warned, interruptible opening attacks, class-accessible guarding,
+  bounded healing and control, finite mana pressure and temporary silence.
+  Retain shared player abilities, Liora's wail/rescue and all quest rewards.
+- Reset single-use enemy action limits on settlement and preserve Wizard
+  Photon Sphere research when Domingo's focus is interrupted. Retain explicit
+  Defend instructions in the combat log and add actual-engine regressions.
+
 - Enter combat state correctly when confronting Liora at Joffrey’s cairn;
   retain her damaging wail, authored surrender threshold, rescue and quest
   outcome. Share the threshold with the authored combat readiness probes.

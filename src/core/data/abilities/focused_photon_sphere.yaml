@@ -1,0 +1,32 @@
+id: focused_photon_sphere
+aliases:
+- FocusedPhotonSphere
+- Focused Photon Sphere
+taxonomy:
+  origin: arcane
+  method: projection
+  primary_intent: damage
+  activation: active
+  form: direct
+  traits:
+  - combat.charged
+  - combat.delayed
+  - combat.multi_strike
+targeting:
+  scope: single_opponent
+  loss_policy: locked
+  hostile: true
+name: Focused Photon Sphere
+type: ChargingSkill
+subtype: Non-elemental
+description: >-
+  Domingo concentrates light before releasing four arcane projectiles. Interrupt
+  the focus or Defend while the sphere is preparing to reduce its damage.
+cost: 85
+charge_time: 2
+telegraph_message: "gathering light for Photon Sphere; Defend or interrupt"
+effects:
+  - type: guarded_spell_release
+    spell_name: PhotonSphere
+    damage_multiplier: 0.75
+    guard_multiplier: 0.5

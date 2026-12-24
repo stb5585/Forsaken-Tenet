@@ -122,6 +122,15 @@ class Enemy(Character):
         self._used_single_use_abilities: set[str] = set()
         self.picture: str = "test.txt"
 
+    def effects(self, end: bool = False) -> str | None:
+        """Reset encounter-local action limits and cooldowns on settlement."""
+        result = super().effects(end=end)
+        if end:
+            self._used_single_use_abilities.clear()
+            self._debuff_failure_cooldowns.clear()
+            self.last_action_stack_entry = None
+        return result
+
     def __str__(self) -> str:
         return (
             f"{self.name} | "
@@ -433,7 +442,19 @@ class Enemy(Character):
             return self._fallback_action_selection(target, tile)
 
         # Choose from weighted pool (higher priority = more copies in pool = higher selection chance)
-        action_type, ability_name, action_entry = random.choice(weighted_actions)
+        # A once-per-encounter opening must be selected when legal, before
+        # ordinary random pressure. Other action stacks retain their weights.
+        opening = next(
+            (
+                row
+                for row in weighted_actions
+                if row[2].get("opening") and row[1] in self.single_use_abilities
+            ),
+            None,
+        )
+        action_type, ability_name, action_entry = (
+            opening if opening is not None else random.choice(weighted_actions)
+        )
         self.last_action_stack_entry = action_entry
         if ability_name in self.single_use_abilities:
             self._used_single_use_abilities.add(ability_name)

@@ -242,6 +242,7 @@ class SpecialEffectFactoryMixin:
             crit_override=data.get("crit_override", 2),
             stun_chance=data.get("stun_chance", 0.5),
             stun_duration=data.get("stun_duration", 2),
+            guard_blocks_stun=data.get("guard_blocks_stun", False),
         )
 
     @staticmethod

@@ -26,6 +26,16 @@ SYSTEM_COMMANDS = (
 )
 
 
+def guardable_enemy_charge_active(enemy: Any) -> bool:
+    """Whether an opponent is openly preparing a boss attack with a Defend response."""
+    return any(
+        getattr(skill, "ability_id", None)
+        in {"focused_photon_sphere", "petrifying_gaze", "wendigo_crushing_blow"}
+        and getattr(skill, "charging", False)
+        for skill in getattr(enemy, "spellbook", {}).get("Skills", {}).values()
+    )
+
+
 @dataclass(frozen=True)
 class CombatActionPresentation:
     """A selectable combat action with its current engine-derived availability."""
