@@ -1,0 +1,36 @@
+id: wendigo_crushing_blow
+aliases:
+- WendigoCrushingBlow
+- Wendigo Crushing Blow
+taxonomy:
+  origin: innate
+  method: strike
+  primary_intent: damage
+  activation: active
+  form: direct
+  traits:
+  - combat.charged
+  - combat.delayed
+  - combat.weapon
+targeting:
+  scope: single_opponent
+  loss_policy: locked
+  hostile: true
+name: Wendigo Crushing Blow
+type: ChargingSkill
+subtype: Physical
+description: >-
+  The Wendigo raises its claws before delivering a heavy blow.
+  Defend to brace against it and avoid the stun.
+cost: 25
+weapon: true
+damage_mod: 2.0
+charge_time: 2
+telegraph_message: "preparing a crushing blow; Defend to brace"
+effects:
+  - type: crushing_blow
+    dmg_mod: 2.0
+    crit_override: 2
+    stun_chance: 0.5
+    stun_duration: 1
+    guard_blocks_stun: true

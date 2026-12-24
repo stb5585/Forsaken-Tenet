@@ -157,7 +157,7 @@ def test_complete_ability_taxonomy_has_no_legacy_allowlist():
 
     assert allowlist == frozenset()
     assert report.valid is True
-    assert len(report.definitions) == 198
+    assert len(report.definitions) == 202
     assert report.legacy_ability_ids == ()
     assert {definition.ability_id for definition in report.definitions} == {
         path.stem for path in ABILITY_DIRECTORY.glob("*.yaml")
@@ -170,23 +170,23 @@ def test_complete_taxonomy_matches_reviewed_inventory_and_semantic_exceptions():
 
     assert Counter(definition.taxonomy.origin.value for definition in definitions) == {
         "martial": 56,
-        "innate": 34,
+        "innate": 36,
         "natural": 30,
-        "arcane": 30,
+        "arcane": 31,
         "divine": 27,
         "extraplanar": 11,
-        "spiritual": 6,
+        "spiritual": 7,
         "alchemical": 4,
     }
     assert Counter(definition.taxonomy.activation.value for definition in definitions) == {
-        "active": 192,
+        "active": 196,
         "passive": 4,
         "reaction": 2,
     }
     assert Counter(definition.taxonomy.primary_intent.value for definition in definitions) == {
-        "damage": 112,
+        "damage": 115,
         "protection": 29,
-        "control": 25,
+        "control": 26,
         "restoration": 12,
         "utility": 9,
         "mobility": 7,

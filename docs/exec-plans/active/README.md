@@ -48,5 +48,7 @@
 
 - [Floor-three/four combat readiness](2026-12-23-combat-readiness.md) — authored encounters, class-sensitive preparation and tactical evidence.
 
+- [Encounter-specific balance and counterplay](2026-12-23-encounter-counterplay.md) — required boss reachability, charged warnings, and optional Cockatrice.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

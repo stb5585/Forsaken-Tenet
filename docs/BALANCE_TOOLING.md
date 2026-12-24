@@ -112,7 +112,9 @@ preparation/action control, role-based preparation with the same action
 policy, and that same prepared character with a tactical heuristic.
 `ReadinessPolicy` uses learned, enabled actions, elemental resistance,
 early healing and mana replenishment, bounded support, and relative
-offensive scores. It is not an optimal player or a replacement default
+offensive scores. The encounter-specific follow-up also responds to actual
+charged warnings with Defend and skips ineffective Reflect setup for the
+Wendigo and Domingo matchups. It is not an optimal player or a replacement default
 policy. Liora's surrender threshold delegates to the runtime's core rule;
 other encounters retain their own normal resolution.
 

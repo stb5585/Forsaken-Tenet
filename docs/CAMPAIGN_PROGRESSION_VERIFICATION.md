@@ -607,3 +607,88 @@ counterplay reviewed separately. Test the resulting encounters under
 both skip-expansion and combined routes, retain story and promotion gates,
 and then repeat with truly carried equipment, gold, HP/MP, supplies,
 retreat and retries. Later promotion/endgame work remains pending.
+
+## Encounter-specific balance and counterplay
+
+PR #135's results supported a narrow balance decision rather than increasing
+global player damage or removing challenge. The
+[encounter tuning contract](COMBAT_BALANCE_DESIGN_GATES.md#approved-encounter-specific-tuning--floor-threefour)
+records exact constructor values, one-time charge windows, and shared-mechanic
+boundaries for Wendigo, Domingo and optional Cockatrice. Liora is unchanged.
+
+Replayed the five representative terminal paths (Ninja, Templar, Wizard,
+Beast Master, Grandmaster of Arms) at the same actual rooms, seeds 1337/42,
+earned-XP levels and three preparation/policy modes used in PR #135. All
+120 route/mode/encounter/seed keys and battle seeds match. Starting gear,
+supplies, gold and XP match on 108 rows; the seed-42 Footpad projection's
+XP/gross gold differs on 12 rows, with the same levels and prepared gear/
+supplies but different control equipment. Interpret this as a matched screen
+rather than an exact paired experiment on all 120 initial snapshots.
+The tactical policy now Defends on a pending guardable opening and skips
+ineffective Reflect setup in the two required boss fights. Thus the comparison
+measures changed encounter mechanics plus their intended response, not a
+pure coefficient ablation.
+
+| Encounter | Level | Control | Prepared/default | Prepared/tactical | PR #135 tactical |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cockatrice (optional) | 26 | 3/10 | 4/10 | 7/10 | 0/10 |
+| Wendigo (required) | 28–29 | 7/10 | 7/10 | 8/10 | 0/10 |
+| Mad Waitress (required) | 31–32 | 6/10 | 6/10 | 9/10 | 9/10 |
+| Domingo (required) | 33–34 | 5/10 | 8/10 | 10/10 | 0/10 |
+
+Residual tactical losses: the base Mage lost both Cockatrice probes
+(406/476 and 255/476 enemy HP left); seed-42 Pathfinder lost with 32/476 HP
+left. Seed-1337 Footpad and Pathfinder lost Wendigo with 327/461 and 138/461
+HP left. Liora's sole matched tactical loss is the same seed-42 Sorcerer,
+at 59/500 HP versus the below-50-HP surrender threshold. Domingo tactical
+median fight length was 58 actor opportunities; the prepared/default group
+had one cap and control had three. All four of those timed-out Domingo
+fights had 774/774 enemy HP remaining, not a victory; basic policies still
+struggle on some builds. Desoul remains a low-HP, single-attempt threat.
+
+Two further checks use the same preparation rules and tactical policy:
+
+| Encounter | Holdout combined route, seed 2026 | Named-only, seeds 1337/42 | Named-only level |
+| --- | ---: | ---: | ---: |
+| Cockatrice | 4/5 | Skipped by design | — |
+| Wendigo | 5/5 | 1/10 | 15 |
+| Mad Waitress | 4/5 | 3/10 | 21 |
+| Domingo | 5/5 | 5/10 | 23 |
+
+The holdout Mage lost Cockatrice; the holdout Sorcerer narrowly lost Liora
+(44/500 HP remaining was observed when defeat occurred before scripted
+settlement). The named-only Healer/seed-1337 reached the 200-opportunity
+cap with Domingo at 22/774 HP and the player at 215 HP. All **170** probes
+had zero invalid intents; there were five total timeouts, all counted as
+non-wins. The named-only route deliberately excludes even normal
+exploration encounters, not merely the watchpost and grotto, so these results
+cannot establish the difficulty of ordinary traversal without optional
+instances. They do demonstrate that named objectives alone still do not
+provide sufficient readiness across the representative class paths.
+
+The [170-row evidence](../reports/campaign_progression/2026-12-23-encounter-counterplay.csv)
+retains outcomes, terminal resources, earned budgets, legal shopping,
+purchased and earned supplies, usage counts and the last eight action labels
+(with synthetic encounter IDs normalized). Charge initiation/continuation/
+release each emit skill-use events; the usage count is not the number of
+separate charged attacks.
+
+The generous independent purchase replay still shows every matched prepared
+path in deficit by Wendigo (242–16,003 gold), and 36,448–63,701 by Domingo.
+This is not an estimate of minimum necessary cost. Neither a rested win
+nor a holdout win proves that the player can afford the selected builds,
+survive ordinary exploration, or chain victories. The next priority is a
+linked resource and progression verification: retain prior equipment,
+consumables, HP and MP, use affordable upgrades, model actual travel and
+retreat/recovery, and compare routes with and without optional instances
+but with ordinary exploration. Address remaining pacing or accessible
+preparation before second-promotion/endgame tuning. Do not make optional
+bosses or story detours mandatory to disguise the XP gap.
+
+Reproduce the screens:
+
+```bash
+./.venv/bin/python -m tools.combat_readiness --profile spring-grotto --seed 1337 --seed 42 --output tmp/counterplay/matched.json
+./.venv/bin/python -m tools.combat_readiness --profile named --seed 1337 --seed 42 --mode prepared-tactical --output tmp/counterplay/named.json
+./.venv/bin/python -m tools.combat_readiness --profile spring-grotto --seed 2026 --mode prepared-tactical --output tmp/counterplay/holdout.json
+```

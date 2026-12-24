@@ -245,7 +245,7 @@
           "Total": 1,
           "Start Text": "Rutger shoved this necklace over my head so hard the clasp cut me. I turned round to give it back. He was still reaching for me, and his fingers were stone. If you find that bird on the third floor, kill it.",
           "End Text": "Pell gives you the necklace Rutger put around his neck.",
-          "Help Text": "Rutger and I were on the 3rd floor of the dungeon when we encountered the Cockatrice. Make sure you prepare for the powerful enemies on your way.",
+          "Help Text": "Rutger and I found the Cockatrice on the third floor. When it fixes that stare on you, shield your eyes (Defend) or interrupt it before the gaze takes hold. You need not challenge it to descend.",
           "Reward": [
             "GorgonPendant"
           ],
@@ -482,7 +482,7 @@
           "Total": 1,
           "Start Text": "We hung food in the passage to draw the Wendigo away from the spring. It ate the mule that brought the sacks. People still have to fetch water down there. Will you go?",
           "End Text": "They brought up the first full barrel this morning. Here. I set this aside for you.",
-          "Help Text": "As with many creatures of the night, your best option for cleansing the world of the Wendigo is Fire. Stay away from using Ice magic.",
+          "Help Text": "Fire burns the Wendigo; Avoid Ice and Poison. If you fight with steel, Defend when it raises its claws to brace against the crushing blow and avoid the stun. Its healing surge is brief; survive it and keep the pressure on.",
           "Reward": [
             "AardBeing"
           ],
@@ -640,7 +640,7 @@
           "Total": 1,
           "Start Text": "We hatched Domingo here. The little thing used to curl up against the warm side of the incubator. We wanted a town guard. When it grew too big to handle, we put it in irons. The straps have torn clean out of the wall. I need you to find it before anyone else does.",
           "End Text": "The keepers want their tag back. I'll take it to them. They ought to hear how it ended from someone who signed the order. The staffed warp point is open to you now.",
-          "Help Text": "The magical creature excels at, you guessed it, magic. Look out for the powerful Photon Sphere spell. The scientists will not risk opening the deeper warp until Domingo is gone.",
+          "Help Text": "Domingo gathers light before releasing Photon Sphere. Defend while it gathers or interrupt its focus. Its mana shield draws from the same finite magic it needs to cast. The scientists will not risk opening the deeper warp until Domingo is gone.",
           "Reward": [
             "Warp Point"
           ],

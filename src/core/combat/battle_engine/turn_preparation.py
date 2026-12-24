@@ -13,6 +13,7 @@ from ...classes import (
     paladin,
 )
 from ...events.event_bus import combat_event_context
+from ..action_interface import guardable_enemy_charge_active
 from ..targeting import TargetScope
 from ..visibility import detect, is_concealed, is_revealed_to
 from .models import (
@@ -79,6 +80,9 @@ class TurnPreparationMixin:
         # Capture activity before ticking durations so single-turn control-loss
         # effects still consume the current turn when they expire this tick.
         active_at_turn_start, inactive_reason_at_turn_start = self.attacker.check_active()
+        guardable_charge_interrupted = (
+            self.attacker.incapacitated() and guardable_enemy_charge_active(self.attacker)
+        )
 
         hp_before = self.player.health.current if self.attacker == self.player else 0
 
@@ -159,7 +163,9 @@ class TurnPreparationMixin:
                 return result
 
         if not active_at_turn_start:
-            interrupted = self._cancel_interrupted_charging_action()
+            interrupted = self._cancel_interrupted_charging_action(
+                guardable_charge_interrupted=guardable_charge_interrupted
+            )
             if interrupted:
                 result.effects_text = f"{result.effects_text or ''}{interrupted}"
             if self.attacker == self.player:
@@ -220,9 +226,13 @@ class TurnPreparationMixin:
             return ""
         return reason
 
-    def _cancel_interrupted_charging_action(self) -> str:
+    def _cancel_interrupted_charging_action(
+        self, *, guardable_charge_interrupted: bool = False
+    ) -> str:
         """Cancel active charge-up actions when the actor is incapacitated before acting."""
-        if not self.attacker or not self.attacker.incapacitated():
+        if not self.attacker or (
+            not guardable_charge_interrupted and not self.attacker.incapacitated()
+        ):
             return ""
 
         if self.attacker.class_effects["Jump"].active:

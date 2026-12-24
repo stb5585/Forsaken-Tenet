@@ -902,6 +902,14 @@ def test_telegraph_banner_uses_full_unwrapped_latest_message(monkeypatch):
     assert view._latest_telegraph_line() is None
 
 
+def test_encounter_telegraph_keeps_explicit_defend_instruction():
+    view = _make_view()
+    line = "Domingo is gathering light for Photon Sphere; Defend or interrupt!"
+    view.add_combat_message(line)
+    assert view.combat_log == [line]
+    assert view._latest_telegraph_line() == line
+
+
 def test_telegraph_banner_clears_after_non_telegraph_message(monkeypatch):
     view = _make_view()
     view.add_combat_message("Hydra is gathering enough stormlight to strike next turn.")

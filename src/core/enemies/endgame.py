@@ -1460,18 +1460,18 @@ class Domingo(Aberration):
     def __init__(self):
         super().__init__(
             name="Domingo",
-            health=1500,
-            mana=999,
+            health=750,
+            mana=240,
             strength=20,
-            intel=50,
-            wisdom=40,
-            con=45,
-            charisma=60,
-            dex=50,
-            attack=92,
-            defense=123,
-            magic=135,
-            magic_def=119,
+            intel=28,
+            wisdom=24,
+            con=24,
+            charisma=24,
+            dex=19,
+            attack=38,
+            defense=42,
+            magic=62,
+            magic_def=47,
             exp=40000,
         )
         self.equipment = {
@@ -1484,13 +1484,13 @@ class Domingo(Aberration):
         self.gold = 25000
         self.spellbook = {
             "Spells": {
-                "Photon Sphere": abilities.PhotonSphere(),
+                "Magic Missile II": abilities.MagicMissile2(),
                 "Desoul": abilities.Desoul(),
                 "Boost": abilities.Boost(),
                 "Ice Block": abilities.IceBlock(),
             },
             "Skills": {
-                "Doublecast": abilities.Doublecast(),
+                "Focused Photon Sphere": abilities.FocusedPhotonSphere(),
                 "Mana Shield": abilities.ManaShield2(),
             },
         }
@@ -1508,18 +1508,33 @@ class Domingo(Aberration):
             "Physical": 0,
         }
         self.status_immunity = ["Death", "Stone"]
+        self.single_use_abilities = {
+            "Focused Photon Sphere",
+            "Mana Shield",
+            "Boost",
+            "Desoul",
+            "Ice Block",
+        }
         self.action_stack = [
-            {"ability": "Attack", "priority": ActionPriority.LOW},
-            {"ability": "Photon Sphere", "priority": ActionPriority.NORMAL},
-            {"ability": "Desoul", "priority": ActionPriority.NORMAL},
-            {"ability": "Doublecast", "priority": ActionPriority.NORMAL},
+            {"ability": "Attack", "priority": ActionPriority.NORMAL},
+            {"ability": "Magic Missile II", "priority": ActionPriority.NORMAL},
+            {"ability": "Focused Photon Sphere", "priority": ActionPriority.HIGH, "opening": True},
+            {
+                "ability": "Desoul",
+                "priority": ActionPriority.SKIP,
+                "priority_if": {
+                    "self_hp_pct_lt": 0.35,
+                    "priority": ActionPriority.LOW,
+                    "else": ActionPriority.SKIP,
+                },
+            },
             {
                 "ability": "Boost",
-                "priority": ActionPriority.NORMAL,
+                "priority": ActionPriority.LOW,
                 "priority_if": {
                     "self_stat": "Magic",
                     "priority": ActionPriority.LOW,
-                    "else": ActionPriority.NORMAL,
+                    "else": ActionPriority.LOW,
                 },
             },
             {

@@ -82,6 +82,7 @@ class EffectFactory(
             "screech": EffectFactory._create_screech,
             "acid_spit": EffectFactory._create_acid_spit,
             "breath_damage": EffectFactory._create_breath_damage,
+            "guarded_spell_release": EffectFactory._create_guarded_spell_release,
             "nightmare_fuel": EffectFactory._create_nightmare_fuel,
             "widows_wail": EffectFactory._create_widows_wail,
             "goblin_punch": EffectFactory._create_goblin_punch,

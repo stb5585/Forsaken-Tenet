@@ -1,0 +1,25 @@
+id: piercing_screech
+aliases:
+- PiercingScreech
+- Piercing Screech
+taxonomy:
+  origin: innate
+  method: command
+  primary_intent: damage
+  activation: active
+  form: direct
+  traits: []
+targeting:
+  scope: single_opponent
+  loss_policy: retarget_focus
+  hostile: true
+name: Piercing Screech
+description: >-
+  A burst of piercing sound briefly silences the Cockatrice's prey.
+type: Skill
+cost: 15
+ice_block_check: true
+effects:
+  - type: screech
+    silence_duration: 2
+    silence_message: "{target} is briefly silenced.\n"

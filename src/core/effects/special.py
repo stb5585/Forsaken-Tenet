@@ -1434,17 +1434,20 @@ class CrushingBlowEffect(Effect):
         crit_override: int = 2,
         stun_chance: float = 0.5,
         stun_duration: int = 2,
+        guard_blocks_stun: bool = False,
     ):
         self.dmg_mod = dmg_mod
         self.crit_override = crit_override
         self.stun_chance = stun_chance
         self.stun_duration = stun_duration
+        self.guard_blocks_stun = guard_blocks_stun
 
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         import random
 
         messages = result.extra.setdefault("messages", [])
         cover = result.extra.get("cover", False)
+        guarded = self.guard_blocks_stun and target.status_effects["Defend"].active
 
         # ── Weapon damage ───────────────────────────────────────────
         wd_str, hit, crit = actor.weapon_damage(
@@ -1459,7 +1462,9 @@ class CrushingBlowEffect(Effect):
         result.crit = crit if crit > 1 else None
 
         # ── Post-hit stun check ─────────────────────────────────────
-        if hit and target.is_alive():
+        if hit and target.is_alive() and guarded:
+            messages.append(f"{target.name} braces against the blow and avoids the stun.\n")
+        elif hit and target.is_alive():
             if not any(
                 [
                     "Stun" in target.status_immunity,

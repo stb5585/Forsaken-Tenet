@@ -105,7 +105,7 @@ Cripple,Cripple,Skills,Skill,Offensive,,6,Mana,1.0,,single_opponent,False,True,,
 Critical Vigor,CriticalVigor,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Dragoon; Lancer,,False,,Critical weapon hits have a chance to restore health.
 Cross Block,CrossBlock,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Weapon Master,,False,,Passive: Cross two weapons to block attacks. A complete block can disarm the attacker.
 Crush,Crush,Skills,Skill,Offensive,,25,Mana,1.0,,single_opponent,False,True,,,Balor; Golem; Iron Golem; Maelephant; The Devil; Warforged,False,,Take the enemy into your clutches and attempt to squeeze the life from them.
-Crushing Blow,CrushingBlow,Skills,Skill,Physical,,25,Mana,3.0,,single_opponent,False,True,,,Treant; Wendigo,False,,A devastating overhead strike that takes time to wind up but deals massive damage.
+Crushing Blow,CrushingBlow,Skills,Skill,Physical,,25,Mana,3.0,,single_opponent,False,True,,,Treant,False,,A devastating overhead strike that takes time to wind up but deals massive damage.
 Crushing Vengeance,CrushingVengeance,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Stalwart Defender,,False,,Increase every Ironwall Revenge strike and make each debilitate its target.
 Curtain Guard,CurtainGuard,Skills,Skill,Defensive,,7,Mana,1.0,,self,False,True,,Bard,,False,,Raise Defense and Magic Defense for three turns without ending the active song.
 Cut and Run,CutAndRun,Skills,Skill,Offensive,,7,Mana,1.0,,single_opponent,False,True,,Rogue; Thief,,False,,Strike for normal weapon damage; a hit raises Speed for two turns.
@@ -140,7 +140,7 @@ Divine Wind,DivineWind,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,
 Do-over,DoOver,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Footpad,,False,,Passive: A missed attack has a chance to be rerolled once per battle.
 Double Payback,DoublePayback,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Stalwart Defender,,False,,Ironwall Revenge makes one additional attack.
 Double Strike,DoubleStrike,Skills,Skill,Offensive,,14,Mana,1.0,,single_opponent,False,True,,Footpad; Grandmaster of Arms; Knight Enchanter; Monk; Paladin; Sentinel; Shaman; Spellblade; Templar; Warrior; Weapon Master,Antlion; Clannfear; Cockatrice; Copycat; Displacer Beast; Harlequin; Hydra; Incubus; Naga; Pit Viper; Puppet; Shadow Serpent; Trickster; Wendigo; Wind Myrmidon,False,,Strike the enemy twice in rapid succession.
-Doublecast,Doublecast,Skills,Skill,Offensive,,10,Mana,1.0,,single_opponent,False,True,,Archbishop; Diviner; Sorcerer,Domingo; Red Dragon,False,,Cast multiple spells in a single turn.
+Doublecast,Doublecast,Skills,Skill,Offensive,,10,Mana,1.0,,single_opponent,False,True,,Archbishop; Diviner; Sorcerer,Red Dragon,False,,Cast multiple spells in a single turn.
 Draconic Onslaught,DraconicOnslaught,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,,,True,,"The power up unleashed the dragon within, a power that continues to grow. With each successive hit, your attack and defense increase. A miss will reset this buff."
 Dragon Breath (Fire),DragonBreathFire,Skills,Skill,Fire,,0,,1.0,,single_opponent,False,True,,,Pseudodragon; Red Dragon; Wyrm,False,,A devastating breath of fire that incinerates everything in its path
 Dragon Breath (Water),DragonBreathWater,Skills,Skill,Water,,0,,1.0,,single_opponent,False,True,,,Hydra,False,,A torrential blast of water erupts from multiple maws
@@ -190,6 +190,7 @@ Flash Blindness,FlashBlindness,Skills,Skill,Class,,0,,1.0,,single_opponent,True,
 Flowing Palm,FlowingPalm,Skills,Skill,Offensive,,8,Mana,1.0,,single_opponent,False,True,,Monk,,False,,Strike for 115% weapon damage and gain 5 accuracy points per stored Ki.
 Flurry of Blades,FlurryBlades,Skills,Skill,Offensive,,40,Mana,0.75,,single_opponent,False,True,,Ninja,,False,,Launch progressively less accurate main-hand attacks until one misses.
 Focused Assault,FocusedAssault,Skills,Skill,Class,,0,Resolve,1.0,,single_opponent,False,True,,Sentinel; Stalwart Defender,,False,,Improve hit chance and critical strike damage for three turns.
+Focused Photon Sphere,FocusedPhotonSphere,Skills,Skill,Non-elemental,,85,Mana,1.0,,single_opponent,False,True,,,Domingo,False,,Domingo concentrates light before releasing four arcane projectiles. Interrupt the focus or Defend while the sphere is preparing to reduce its damage.
 For Good Measure,ForGoodMeasure,Skills,Skill,Passive,,0,,1.0,,single_opponent,True,True,,Assassin,,False,,Passive: A successful Disarm is followed by an off-hand attack.
 Force Multiplier,ForceMultiplier,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Sorcerer,,False,Magic Missile; Magic Missile II; Magic Missile III,Magic Missile casts cost 25% more mana. Each projectile deals 25% more damage.
 Foregone Conclusion,ForegoneConclusion,Skills,Skill,Class,,10,Revelation,1.0,,single_opponent,False,True,,Seeker,,False,,Spend all Revelation on a target to reduce Attack and Magic for three turns.
@@ -336,8 +337,10 @@ Patronage,Patronage,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,De
 Penalization,Penalization,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Crusader,,False,,"Passive: Successful Mortal Strike hits trigger wrath, increasing critical strike chance and Holy damage for the rest of combat."
 Penny Dreadful,PennyDreadful,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,,Feared targets take increased Shadow damage.
 Persistent Corruption,PersistentCorruption,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Demonologist,,False,Corruption; Corruption II,Corruption lasts at least four turns and deals 25% more damage.
+Petrifying Gaze,PetrifyingGaze,Skills,Skill,Death,,20,Mana,1.0,,single_opponent,False,True,,,Cockatrice,False,,"The Cockatrice fixes its gaze on its prey. Defend to shield your eyes, interrupt the preparation, or rely on existing Stone protection."
 Phalanx,Phalanx,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Dragoon; Lancer,,False,,Gain defensive advantage while wielding a polearm in the main hand.
 Piercing Bolt,PiercingBolt,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,Shadow Bolt; Shadow Bolt II; Shadow Bolt III,Shadow Bolt bypasses half of resistance and increases the effect of weakness by 50%.
+Piercing Screech,PiercingScreech,Skills,Skill,Offensive,,15,Mana,1.0,,single_opponent,False,True,,,Cockatrice,False,,A burst of piercing sound briefly silences the Cockatrice's prey.
 Piercing Strike,PiercingStrike,Skills,Skill,Offensive,,5,Mana,1.25,,single_opponent,False,True,,Footpad; Inquisitor; Pathfinder; Shaman; Templar; Warrior,Direbear; Drow Assassin; Gargoyle; Giant Scorpion; Invisible Stalker; Ogre; Orc; Quasit; Storm Myrmidon; Twisted Dwarf; Warrior; Wyvern; Zombie,False,,"Pierces the enemy's defenses, ignoring armor and defenses."
 Pilfering Strike,PilferingStrike,Skills,Skill,Offensive,,6,Mana,1.0,,single_opponent,False,True,,Thief,,False,,Strike for 90% weapon damage and steal gold on a successful hit.
 Pious Bounty,PiousBounty,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Cleric,,False,,Your devotion draws extra providence from righteous victories.
@@ -396,7 +399,7 @@ Sanctification,Sanctification,Skills,Skill,Class,,0,,1.0,,single_opponent,True,T
 Sanctuary Ward,SanctuaryWard,Skills,Skill,Class,,8,Mana,1.0,,single_opponent,False,True,,Cleric; Hierophant,,False,,Spend all Devotion for a two-turn shield; larger spends cleanse and regenerate.
 Scavenger's Eye,ScavengersEye,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Thief,,False,,Modestly improves ordinary loot odds and rarity without creating restricted drops.
 Sciophobia,Sciophobia,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,Shadow Curtain,"While Shadow Curtain is active, attackers may become haunted and risk Fear each turn."
-Screech,Screech,Skills,Skill,Offensive,,15,Mana,1.0,,single_opponent,False,True,,,Cockatrice; Fuath; Giant Owl; Golden Eagle; Griffin; Harpy,False,,"Let out an ear-piercing screech, damaging the foe and silencing them."
+Screech,Screech,Skills,Skill,Offensive,,15,Mana,1.0,,single_opponent,False,True,,,Fuath; Giant Owl; Golden Eagle; Griffin; Harpy,False,,"Let out an ear-piercing screech, damaging the foe and silencing them."
 Serendipity,Serendipity,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Footpad,,False,,Passive: Increase the chance of enemies dropping items.
 Shade of Ahool,ShadeOfAhool,Skills,Skill,Class,,0,,1.0,,single_opponent,False,True,,,,True,,Become a flying shadow beast for three turns.
 Shadow Counter,ShadowCounter,Skills,Skill,Passive,,0,,1.0,,single_opponent,True,True,,Ninja,,False,,Passive: A Riposte after parrying gains accuracy and damage.
@@ -513,6 +516,7 @@ Weapon Focus,WeaponFocus,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,
 Weapon Swap,WeaponSwap,Skills,Skill,,,0,,1.0,,single_opponent,False,True,,Grandmaster of Arms,,False,,Change to a different weapon during combat.
 Weave Reservoir,WeaveReservoir,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Knight Enchanter,,False,,"At the start of your turn, full Arcane and Elemental charge pools restore 3% of maximum HP and MP."
 Web,Web,Skills,Skill,Offensive,,6,Mana,1.0,,single_opponent,False,True,,,Giant Spider,False,,"Expel a thick, sticky substance onto the enemy, leaving them prone."
+Wendigo Crushing Blow,WendigoCrushingBlow,Skills,Skill,Physical,,25,Mana,2.0,,single_opponent,False,True,,,Wendigo,False,,The Wendigo raises its claws before delivering a heavy blow. Defend to brace against it and avoid the stun.
 Widow's Wail,WidowsWail,Skills,Skill,Offensive,,12,Mana,1.0,,single_opponent,False,True,,,Mad Waitress,False,,"The agony of loss is released, affecting both the target and user. Both will take non-elemental damage based on the current health of the user."
 Wild Sense,WildSense,Skills,Skill,Class,,0,,1.0,,single_opponent,False,True,,Ranger,,False,,Inspect a favored enemy. Higher Tracking Mastery reveals more combat details.
 Wind Currents,WindCurrents,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Mage,,False,,Wind spells have a 20% chance to grant +3 Speed and +10% melee accuracy for 3 turns.
