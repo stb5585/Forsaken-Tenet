@@ -603,3 +603,20 @@ Automated lifecycle coverage does not close these manual acceptance items:
   travel without optional content. Compare all five lineages.
 - Investigate floor-three attrition, Iron Golem and the floor-four route;
   do not interpret the isolated flight replay as a balance acceptance test.
+
+## Floor-three/four investigation follow-up
+
+- After the required Wendigo quest settles, visit the barracks and retrieve
+  the one extra Old Key. Revisit after spending it and save/reload; no
+  duplicate should appear. Reserve enough keys for the (7,19,3) and
+  (10,0,3) doors if they are still locked. Optional Spring/Funhouse key
+  choices remain meaningful.
+- Compare Cockatrice at about 35 and Wendigo at about 40 using actual
+  experience and supplies; compare Jester at 45 and Iron Golem at 50
+  only once those levels are attainable at a reasonable pace.
+- Check Delayed Reaction/poison/bleed owner ticks do not apply a second
+  instance of damage to the opponent. Verify actual Crusader shield
+  expiry damages the current target once, including a finishing blow.
+- Plan the optional Spring/Chalice/Cambion route and the actual floor-six
+  approach before depending on its rewards for a level-60 second
+  promotion. Retain Joffrey, Liora and Tavin continuity.

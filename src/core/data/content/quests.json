@@ -481,7 +481,7 @@
           "What": "Wendigo",
           "Total": 1,
           "Start Text": "We hung food in the passage to draw the Wendigo away from the spring. It ate the mule that brought the sacks. People still have to fetch water down there. Will you go?",
-          "End Text": "They brought up the first full barrel this morning. Here. I set this aside for you.",
+          "End Text": "They brought up the first full barrel this morning. Here. I set this aside for you. Caedmon has an old key for you in your barracks locker. Keep enough keys for the gates leading to the fourth floor.",
           "Help Text": "Fire burns the Wendigo; Avoid Ice and Poison. If you fight with steel, Defend when it raises its claws to brace against the crushing blow and avoid the stun. Its healing surge is brief; survive it and keep the pressure on.",
           "Reward": [
             "AardBeing"

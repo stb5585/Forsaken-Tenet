@@ -220,16 +220,47 @@ class TestBattleEngineBasics:
 
         assert player.gameplay_stats["deaths"] == 1
 
-    def test_pre_turn_parses_shield_explosion_damage(self, monkeypatch):
+    @pytest.mark.parametrize("enemy_hp", (10, 5))
+    def test_pre_turn_applies_actual_shield_expiry_once(self, enemy_hp):
+        from src.core.classes.crusader import Crusader
+
         engine, player, enemy, _tile = self._make_engine()
         engine.attacker = player
         engine.defender = enemy
+        player.cls = Crusader()
+        player.power_up = True
+        effect = player.class_effects["Power Up"]
+        effect.active = True
+        effect.duration = 1
+        effect.extra = 5
+        enemy.health.current = enemy_hp
 
-        enemy.health.current = 10
-        monkeypatch.setattr(player, "effects", lambda: "Exploding shield deals 5 damage.\n")
         pre = engine.pre_turn()
         assert pre.shield_explosion_damage == 5
-        assert enemy.health.current == 5
+        assert enemy.health.current == enemy_hp - 5
+        assert pre.can_act is (enemy_hp > 5)
+        assert engine.pre_turn().shield_explosion_damage == 0
+        assert enemy.health.current == enemy_hp - 5
+
+    @pytest.mark.parametrize(
+        "message", ("Delayed Reaction deals 10 damage to Hero.", "Poison deals 10 damage.")
+    )
+    def test_pre_turn_does_not_treat_owner_damage_as_shield_explosion(self, monkeypatch, message):
+        engine, player, enemy, _tile = self._make_engine()
+        engine.attacker = player
+        engine.defender = enemy
+        enemy.health.current = 10
+
+        def damage_owner():
+            player.health.current -= 10
+            return message + "\n"
+
+        monkeypatch.setattr(player, "effects", damage_owner)
+        pre = engine.pre_turn()
+        assert pre.shield_explosion_damage == 0
+        assert player.health.current == 40
+        assert enemy.health.current == 10
+        assert pre.can_act
 
     def test_pre_turn_marks_attacker_dead_from_effects(self, monkeypatch):
         engine, player, enemy, _tile = self._make_engine()

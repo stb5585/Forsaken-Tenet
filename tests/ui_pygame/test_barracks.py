@@ -228,6 +228,26 @@ def test_milestone_storage_rewards_are_deposited_once(monkeypatch):
     assert any("milestone supplies" in message for message in FakePopup.messages)
 
 
+def test_wendigo_report_deposits_one_key_once(monkeypatch):
+    player = _make_player()
+    name = "The Power of Elysia Compels You!"
+    player.quest_dict = {"Main": {name: {"Turned In": False}}}
+    monkeypatch.setattr(
+        barracks.BarracksManager, "_load_background", lambda self: setattr(self, "background", None)
+    )
+    monkeypatch.setattr("src.ui_pygame.gui.barracks.ConfirmationPopup", FakePopup)
+    manager = barracks.BarracksManager(_make_presenter(), player)
+    assert manager._grant_milestone_storage_rewards() == []
+    player.quest_dict["Main"][name]["Turned In"] = True
+    assert manager._grant_milestone_storage_rewards() == ["1x Old Key"]
+    assert manager._grant_milestone_storage_rewards() == []
+    assert len(player.storage["Old Key"]) == 1
+    assert player.quest_dict["Milestone Storage Rewards"][name] is True
+    # Spending the key does not make the supply renewable.
+    player.storage.clear()
+    assert manager._grant_milestone_storage_rewards() == []
+
+
 def test_grandmaster_hall_requires_equipped_or_stored_class_ring(monkeypatch):
     player = _make_player()
     player.cls = SimpleNamespace(name="Grandmaster of Arms")

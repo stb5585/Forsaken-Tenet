@@ -502,10 +502,20 @@ linked routes; Nightmare wins are 32 of 37 attempts (player perspective).
 Barghest has 285 live HP and form-specific AI; Pseudodragon uses Gold Toss
 once; Nightmare has telegraphed airborne/grounded phases. Preserve the
 Liora/Tavin storyline. See [review evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
-**Next:** investigate actual floor-three travel and resource attrition,
-Wendigo and Iron Golem readiness and the transition to floor four.
-Iron Golem defeats all 17 linked challengers; a separate modeled path
-failure needs verification. Establish later level benchmarks with the
-owner before tuning. Second-promotion/endgame resource pacing and manual
-acceptance remain open.
+**Floor-three intended-tier investigation:** owner readiness targets are
+35 Cockatrice / 40 Wendigo / 45 Jester / 50 Iron Golem / 60 second promotion
+and Domingo, Red Dragon, Merzhin / 70 Cerberus / about 80 Vesperion.
+Optional exploration should gain importance at depth. The [review](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+identifies substantial post-30 XP gaps, poor Jester and Iron Golem
+intended-tier outcomes, and a key supply shortfall. The one-time
+quartermaster key restores the reproduced route to Iron Golem; the
+owner-damage/shield-expiry bug is corrected.
+**Next:** choose and validate a post-30 XP curve/reward budget that preserves
+early progression and makes optional content increasingly valuable.
+The staged 35%/75%/100% marginal comparison is a candidate, not an
+approved runtime change. In parallel design earned-readiness and targeted
+Jester/Iron Golem counterplay. Verify Cambion access before relying on
+its rewards, second-promotion pace, late Holy Relics redistribution,
+and the ordinary ending; the proposed empowered final at 90–95 remains
+separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

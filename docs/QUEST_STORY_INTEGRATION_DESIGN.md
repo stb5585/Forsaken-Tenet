@@ -703,3 +703,54 @@ the actual departure/recovery and completed search, not a cached quest offer;
 Red Dragon requires Polaris in inventory. The Liminal Gap and ending
 continue to use their authoritative story state, with objective guidance for
 the remaining trials, Reflection, return and true final.
+
+## Campaign level and optional progression targets
+
+Owner progression reference (December 24, 2026). These are intended
+readiness levels, not new encounter or quest level locks. Levels 10, 20,
+25 and 30 retain the early pacing already implemented; first promotion
+should be available before Nightmare.
+
+| Encounter | Intended player level | Role |
+| --- | ---: | --- |
+| Minotaur | 10 | Opening progression |
+| Barghest | 20 | Required first relic |
+| Pseudodragon | 25 | Optional |
+| Nightmare | 30 | Required; first promotion |
+| Cockatrice | 35 | Optional survivor arc |
+| Wendigo | 40 | Required third relic |
+| Jester | 45 | Optional Funhouse |
+| Iron Golem | 50 | Floor-five access |
+| Domingo, Red Dragon | 60 | Second promotion before either |
+| Merzhin | About 60 | Optional Realm of Cambion, comparable to Red Dragon |
+| Cerberus | 70 | Sixth relic |
+| Vesperion | About 80 | Normal campaign conclusion |
+| Empowered final (proposal only) | 90–95 | Possible unlock requiring ultimate equipment |
+
+Optional exploration should become increasingly important in the deeper
+dungeon. The early mandatory path remains sufficient for the first
+promotion; do not turn every optional quest into a story prerequisite.
+For deeper readiness, compare ordinary exploration, optional instances,
+and a no-grind alternative; the owner has not selected an exact required
+optional route. After Iron Golem, greater enemy difficulty should provide
+faster level progression and allow the second promotion by the level-60
+encounters. The original design expects exploration of the Realm of
+Cambion; validate its actual availability and resources before funding
+a required boss with its rewards. The Golden Chalice is on floor six
+(2,17,6). Alternate stairs geometrically permit reaching its vicinity
+after Iron Golem without defeating Domingo or Red Dragon, but clues,
+doors, battles and return travel still need actual verification. Do not
+count Merzhin's victory toward readiness for Merzhin himself.
+
+The former Devil is not the current finale. Preserve the authored false
+final, Liminal Gap, Reflection, Voluntas, true-final and ending sequence.
+The suggested empowered Vesperion encounter is a possible additional
+power unlock, not an approved required new ending, gate, equipment
+requirement or new canonical truth. Define its narrative trigger,
+availability, equipment provenance and balance separately; avoid making
+the ordinary conclusion depend on an unapproved level-90 grind.
+
+The owner also raised changing the XP scale where requirements become
+excessive. The [floor-three study](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+compares marginal post-30 compression while preserving early thresholds.
+No new curve or reward amount is approved/shipped by that comparison.

@@ -465,3 +465,24 @@ The review policy is opt-in. For linked runs, add
 The per-battle trace records normalized action IDs and status counts.
 The runtime harness `--scenario nightmare-flight` verifies phase transitions
 through the production combat controller, using an isolated presentation fixture.
+
+### Floor-three intended-tier and XP-curve review
+
+Run the named settlement budget, alternative XP curves (no runtime
+changes), and intended-level rested probes:
+
+```bash
+./.venv/bin/python -m tools.floor_three_readiness --output-dir tmp/floor-three-review --workers 4
+./.venv/bin/python -m tools.floor_three_readiness --output-dir tmp/floor-three-sensitivity --workers 4 --enemy Jester --enemy "Iron Golem" --allowance 5000 --allowance 15000 --counterfactuals
+./.venv/bin/python -m tools.campaign_resources --profile ordinary --pacing patrols-cockatrice --preparation review --output tmp/floor-three-cockatrice.json
+./.venv/bin/python -m tools.campaign_resources --profile ordinary --pacing patrols --preparation review --exploration contracts --route Templar --seed 42 --output tmp/floor-three-key-regression.json
+```
+
+The optional Cockatrice itinerary only accepts and settles the existing
+Lapidation quest. It does not yet replay the optional Funhouse or Cambion
+puzzles. Matched rested cases assign gold and use legal staged builds;
+the budget assumes prior successes. Curve comparisons do not mutate
+the actual XP thresholds. The optional key-budget argument to
+`route_path` measures how many unopened ordinary doors a known path
+requires, rather than reusing a single consumable key; historical
+default route choices are preserved.

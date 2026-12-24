@@ -1,0 +1,85 @@
+profile,enemy,target_level,included,curve,target_xp,named_xp,implied_level,gap,surplus
+ordinary,Cockatrice,35,False,current,115945,78475,30,37470,0
+ordinary,Cockatrice,35,False,half-post30,93765,78475,31,15290,0
+ordinary,Cockatrice,35,False,35pct-post30,87113,78475,32,8638,0
+ordinary,Cockatrice,35,False,staged,87113,78475,32,8638,0
+ordinary,Wendigo,40,True,current,175688,78475,30,97213,0
+ordinary,Wendigo,40,True,half-post30,123636,78475,31,45161,0
+ordinary,Wendigo,40,True,35pct-post30,108023,78475,32,29548,0
+ordinary,Wendigo,40,True,staged,108023,78475,32,29548,0
+ordinary,Jester,45,False,current,253114,91075,32,162039,0
+ordinary,Jester,45,False,half-post30,162349,91075,34,71274,0
+ordinary,Jester,45,False,35pct-post30,135122,91075,36,44047,0
+ordinary,Jester,45,False,staged,135122,91075,36,44047,0
+ordinary,Iron Golem,50,True,current,350520,91075,32,259445,0
+ordinary,Iron Golem,50,True,half-post30,211052,91075,34,119977,0
+ordinary,Iron Golem,50,True,35pct-post30,169213,91075,36,78138,0
+ordinary,Iron Golem,50,True,staged,169213,91075,36,78138,0
+ordinary,Domingo,60,True,current,614458,134075,36,480383,0
+ordinary,Domingo,60,True,half-post30,343020,134075,41,208945,0
+ordinary,Domingo,60,True,35pct-post30,261590,134075,44,127515,0
+ordinary,Domingo,60,True,staged,261590,134075,44,127515,0
+ordinary,Red Dragon,60,True,current,614458,256075,45,358383,0
+ordinary,Red Dragon,60,True,half-post30,343020,256075,53,86945,0
+ordinary,Red Dragon,60,True,35pct-post30,261590,256075,59,5515,0
+ordinary,Red Dragon,60,True,staged,261590,256075,59,5515,0
+ordinary,Cerberus,70,True,current,985877,361075,50,624802,0
+ordinary,Cerberus,70,True,half-post30,528729,361075,61,167654,0
+ordinary,Cerberus,70,True,35pct-post30,391587,361075,67,30512,0
+ordinary,Cerberus,70,True,staged,540154,361075,63,179079,0
+ordinary,Vesperion (reference),80,True,current,1483143,1083075,72,400068,0
+ordinary,Vesperion (reference),80,True,half-post30,777361,1083075,89,0,305714
+ordinary,Vesperion (reference),80,True,35pct-post30,565630,1083075,100,0,517445
+ordinary,Vesperion (reference),80,True,staged,913105,1083075,82,0,169970
+ordinary,Empowered final (proposed),90,False,current,2124633,1083075,72,1041558,0
+ordinary,Empowered final (proposed),90,False,half-post30,1098108,1083075,89,15033,0
+ordinary,Empowered final (proposed),90,False,35pct-post30,790152,1083075,100,0,292923
+ordinary,Empowered final (proposed),90,False,staged,1554595,1083075,82,471520,0
+ordinary,Empowered final (proposed),95,False,current,2505204,1083075,72,1422129,0
+ordinary,Empowered final (proposed),95,False,half-post30,1288392,1083075,89,205317,0
+ordinary,Empowered final (proposed),95,False,35pct-post30,923353,1083075,100,0,159722
+ordinary,Empowered final (proposed),95,False,staged,1935166,1083075,82,852091,0
+optional,Cockatrice,35,True,current,115945,90425,32,25520,0
+optional,Cockatrice,35,True,half-post30,93765,90425,34,3340,0
+optional,Cockatrice,35,True,35pct-post30,87113,90425,35,0,3312
+optional,Cockatrice,35,True,staged,87113,90425,35,0,3312
+optional,Wendigo,40,True,current,175688,97275,33,78413,0
+optional,Wendigo,40,True,half-post30,123636,97275,35,26361,0
+optional,Wendigo,40,True,35pct-post30,108023,97275,37,10748,0
+optional,Wendigo,40,True,staged,108023,97275,37,10748,0
+optional,Jester,45,True,current,253114,109875,34,143239,0
+optional,Jester,45,True,half-post30,162349,109875,37,52474,0
+optional,Jester,45,True,35pct-post30,135122,109875,40,25247,0
+optional,Jester,45,True,staged,135122,109875,40,25247,0
+optional,Iron Golem,50,True,current,350520,149075,37,201445,0
+optional,Iron Golem,50,True,half-post30,211052,149075,43,61977,0
+optional,Iron Golem,50,True,35pct-post30,169213,149075,47,20138,0
+optional,Iron Golem,50,True,staged,169213,149075,47,20138,0
+optional,Merzhin,60,True,current,614458,239075,44,375383,0
+optional,Merzhin,60,True,half-post30,343020,239075,52,103945,0
+optional,Merzhin,60,True,35pct-post30,261590,239075,57,22515,0
+optional,Merzhin,60,True,staged,261590,239075,57,22515,0
+optional,Domingo,60,True,current,614458,379075,51,235383,0
+optional,Domingo,60,True,half-post30,343020,379075,62,0,36055
+optional,Domingo,60,True,35pct-post30,261590,379075,69,0,117485
+optional,Domingo,60,True,staged,261590,379075,64,0,117485
+optional,Red Dragon,60,True,current,614458,501075,56,113383,0
+optional,Red Dragon,60,True,half-post30,343020,501075,68,0,158055
+optional,Red Dragon,60,True,35pct-post30,261590,501075,76,0,239485
+optional,Red Dragon,60,True,staged,261590,501075,68,0,239485
+optional,Cerberus,70,True,current,985877,606075,59,379802,0
+optional,Cerberus,70,True,half-post30,528729,606075,73,0,77346
+optional,Cerberus,70,True,35pct-post30,391587,606075,81,0,214488
+optional,Cerberus,70,True,staged,540154,606075,71,0,65921
+optional,Vesperion (reference),80,True,current,1483143,1328075,77,155068,0
+optional,Vesperion (reference),80,True,half-post30,777361,1328075,95,0,550714
+optional,Vesperion (reference),80,True,35pct-post30,565630,1328075,100,0,762445
+optional,Vesperion (reference),80,True,staged,913105,1328075,86,0,414970
+optional,Empowered final (proposed),90,False,current,2124633,1328075,77,796558,0
+optional,Empowered final (proposed),90,False,half-post30,1098108,1328075,95,0,229967
+optional,Empowered final (proposed),90,False,35pct-post30,790152,1328075,100,0,537923
+optional,Empowered final (proposed),90,False,staged,1554595,1328075,86,226520,0
+optional,Empowered final (proposed),95,False,current,2505204,1328075,77,1177129,0
+optional,Empowered final (proposed),95,False,half-post30,1288392,1328075,95,0,39683
+optional,Empowered final (proposed),95,False,35pct-post30,923353,1328075,100,0,404722
+optional,Empowered final (proposed),95,False,staged,1935166,1328075,86,607091,0
