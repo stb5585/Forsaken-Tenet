@@ -56,5 +56,7 @@
 
 - [Early campaign attrition and floor-two readiness](2026-12-24-early-campaign-attrition.md) — diagnose route survival, resources and Nightmare readiness after PR #138.
 
+- [Pre-Nightmare promotion pacing](2026-12-24-pre-nightmare-progression.md) — owner-approved normal-path promotion target, early authored content and staged XP redistribution; awaiting implementation after the attrition PR.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

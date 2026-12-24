@@ -939,7 +939,7 @@ def test_perception_hints_are_announced_once_before_entering_tile(monkeypatch):
 
 def test_stronger_encounter_hint_requires_perception_and_is_not_repeated(monkeypatch):
     manager, _presenter, player, _game = _make_manager(monkeypatch)
-    player.stats = SimpleNamespace(wisdom=13)
+    player.stats = SimpleNamespace(wisdom=12)
     current = WarningTile()
     stronger = dungeon_manager.map_tiles.CavePath2(
         player.location_x,
@@ -949,11 +949,16 @@ def test_stronger_encounter_hint_requires_perception_and_is_not_repeated(monkeyp
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = current
     player.world_dict[(player.location_x, player.location_y - 1, player.location_z)] = stronger
 
+    warning = "Your instincts warn that the creatures ahead are stronger than others on this floor."
+    unnoticed = manager._get_tile_intro()
+    assert warning not in (unnoticed or [])
+
+    player.stats.wisdom = 13
     first = manager._get_tile_intro()
     repeated = manager._get_tile_intro()
 
-    assert any("stronger than this floor" in message for message in first)
-    assert not repeated or all("stronger than this floor" not in message for message in repeated)
+    assert first.count(warning) == 1
+    assert warning not in (repeated or [])
 
 
 def test_interact_chest_requires_lockpick_kit_for_lockpick_skill(monkeypatch):

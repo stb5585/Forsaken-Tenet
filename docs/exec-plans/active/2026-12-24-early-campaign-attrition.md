@@ -26,7 +26,7 @@ Status: Review-ready; manual playtest outstanding
 - [x] Run isolated floor-two readiness diagnostics with explicit budgets.
 - [x] Compare legal preparation and navigation against the unchanged baseline.
 - [x] Record evidence, focused regressions and validation; update roadmap.
-- [ ] Submit for review; preserve manual acceptance gates.
+- [x] Submit for review ([PR #139](https://github.com/stb5585/Forsaken-Tenet/pull/139)); preserve manual acceptance gates.
 
 ## Decisions and blockers
 
@@ -52,3 +52,15 @@ behavior change. The experiment is opt-in; retain original benchmark policy.
   dependencies, asset budget, ability taxonomy, deterministic contact fit,
   and diff checks passed. The complete CI coverage suite and visual/manual
   acceptance remain outstanding.
+
+### CI follow-up and revised priority
+
+Game CI on the first PR #139 commit ran the full suite: 4,682 passed,
+one failed, in `test_stronger_encounter_hint_requires_perception_and_is_not_repeated`.
+The assertion expected the old wording implying a next-floor encounter.
+The fix checks the current same-floor text, lack of a hint at Wisdom 12,
+a single hint on reaching Wisdom 13, and no repetition. All 78 dungeon
+manager UI tests pass locally; full remote CI will rerun on the fix.
+The owner clarified that Nightmare should challenge first-promoted
+characters. Proceed with the [pre-Nightmare progression plan](2026-12-24-pre-nightmare-progression.md),
+not a boss nerf. Preserve the original linked attrition evidence.

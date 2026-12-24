@@ -489,12 +489,19 @@ than drawing from the next floor. Matched Minotaur and Barghest wins remain
 The experimental preparation policy does not improve overall survival and
 remains opt-in for investigation. Nightmare defeats every linked and rested
 challenger sampled at levels 13 and 19.
-**Next:** give Nightmare targeted, observable counterplay and review its
-physical damage mitigation and burst pressure against actual arrival builds;
-continue investigating floor-one return attrition and class-specific
-preparation (without mandatory optional instances). Repeat the matched
-linked matrix before advancing to floor-three/floor-four tuning. Preserve
-the Liora/Tavin storyline.
+**Next (owner clarified):** close the first-promotion pacing gap before
+Nightmare. Nightmare is a tier-three boss guarding Quadrata on dungeon floor
+two; its intended challenger is at least eligible for and able to complete
+first promotion (level 30). Normal first-time story progression must supply
+sufficient XP without bounties or mandatory optional instances; optional
+content may accelerate promotion. Expand authored early areas and quest arcs,
+and redistribute part of the late 500,000-XP Holy Relics settlement to
+earlier chapter milestones. See the
+[pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
+and [owner pacing contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
+Preserve Nightmare's authored difficulty and the Liora/Tavin storyline.
+Review promoted combat and earned equipment after establishing this route;
+only then consider any specific Nightmare balance adjustments.
 Second-promotion/endgame resource pacing remains deferred until actual
 early progression is demonstrated.
 These automated screens are not completed playtests.

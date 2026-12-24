@@ -1062,8 +1062,8 @@ The separate PR #138 ceiling probes found Direbear 0/10 at level 13 and
 drawn from floor two. Nightmare remains an authored encounter, unchanged
 by the local empowerment; it won all 20 rested probes at levels 13 and
 19. Thirteen of those retained all 432 enemy HP at defeat. These findings
-justify encounter-specific counterplay investigation, not simply a
-larger supply budget. All 190 rested rows have zero invalid intents and
+established the underleveled baseline; the owner has since clarified
+the intended first-promotion readiness target (see below). All 190 rested rows have zero invalid intents and
 timeouts; see the [individual results](../reports/campaign_progression/2026-12-24-floor-two-rested.csv).
 
 Reproduction (the PR #138 comparison requires its original report):
@@ -1084,9 +1084,83 @@ Reproduction (the PR #138 comparison requires its original report):
   --run expedition tmp/expedition-linked.json --output tmp/attrition-routes.csv
 ```
 
-**Next:** examine Nightmare's physical mitigation, mobility, and warned,
-defendable burst attacks at attainable levels with earned equipment; do not
-remove its distinct vulnerabilities or simply increase XP. Separately address
-the first-floor return and class-specific depletion patterns, then rerun the
-linked comparison before later floor tuning. No manual playtest or successful
-linked floor-three/campaign finish has yet been demonstrated.
+**Next (superseded by owner decision below):** the initial recommendation
+was to investigate Nightmare's counterplay. The priority is now establishing
+a normal route to first promotion before Nightmare, and only then evaluating
+the intended combat tier. No manual playtest or successful linked
+floor-three/campaign finish has yet been demonstrated.
+
+## Pre-Nightmare promotion target
+
+The owner confirmed Nightmare is a tier-three boss and should be faced
+by an already first-promoted character (level 30 eligibility, 71,587
+cumulative XP). Its actual position is the Quadrata route on dungeon floor
+two. The normal campaign path must provide the opportunity to promote
+before entering the encounter; optional authored zones accelerate the
+route rather than being necessary to bridge it. Do not require bounties,
+repetitive combat, or a new level gate.
+
+The existing #139 same-floor linked run provides this pre-encounter
+baseline (not rewards after victory):
+
+| Checkpoint | Arrivals/attempts | Level range | Earned XP range |
+| --- | ---: | ---: | ---: |
+| Minotaur | 50 | 4–7 | 192–932 |
+| Barghest | 30 | 9–10 | 1,499–2,768 |
+| Floor two arrival | 14 | 11–12 | 3,379–4,780 |
+| Nightmare (ordinary profile) | 4 | 12–14 | 4,308–6,483 |
+| Nightmare (instance profile) | 6 | 18–19 | 15,978–17,767 |
+
+The ordinary sample is 65,104–67,279 XP short of level 30. Even with a
+completed Watchpost the observed gap is 53,820–55,609 XP. Counting the
+Nightmare or Quadrata reward before their actual settlement would
+incorrectly hide this gap. In the separate assumed-success projection for
+Warrior/Weapon Master/Grandmaster of Arms, the named-only seed-42 and
+seed-1337 routes reach Nightmare at 2,025 XP (69,562 short), and a one-sweep
+exploration route with the Watchpost at 19,347–20,910 XP. These projections
+include the authored optional Pseudodragon before Nightmare when applicable;
+the linked ordinary and instance itineraries do not require it.
+
+This is a content/pacing gap, not proof that Nightmare's tier is incorrect.
+The approved strategy is earlier chapter XP (redistributed from the late
+500,000-XP aggregate settlement) plus new authored early quests and
+locations. Plan rewards against the lowest ordinary-path earned XP and
+real mandatory milestones, not just a fully explored or maximum-level
+fixture. See the [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md).
+
+### Intended-tier rested diagnostic (not campaign income)
+
+To avoid making assumptions about Nightmare at its intended player tier,
+the same five representative class paths and two seeds were also tested at
+first-promotion levels using the existing real character/ability/shop
+fixture. These are independent rests and assigned additional gold, not
+newly earned progression or a proof of victory with the proposed content.
+
+| Character level | Additional gold | Victories / attempts |
+| --- | ---: | ---: |
+| 30 | 3,000 | 2 / 10 |
+| 35 | 3,000 | 3 / 10 |
+| 30 | 10,000 | 4 / 10 |
+
+All 30 runs had zero invalid intents or timeouts. Cleric wins both seeds
+in each group, while the other paths vary; promotion alone is not a
+guarantee of readiness, and the sample still depends on its particular
+shop and tactical policy. This reinforces the need to plan earned
+equipment, recovery, and abilities along with XP. It does not authorize
+changing the boss's coefficients before actual promoted progression is
+verified. [Probe rows](../reports/campaign_progression/2026-12-24-nightmare-promoted-rested.csv).
+
+Reproduce from the existing diagnostic functions with:
+
+```python
+from tools import campaign_progression as campaign, combat_readiness as readiness
+from tools.opening_floor_readiness import measure
+
+rows = [
+    measure(route, level, gold, "Nightmare", seed)
+    for route in campaign.class_routes()
+    if route[-1] in readiness.ROUTES
+    for level, gold in ((30, 3000), (35, 3000), (30, 10000))
+    for seed in (42, 1337)
+]
+```

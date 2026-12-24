@@ -572,7 +572,11 @@ spec changes them; numeric tuning remains separately gated.
 - DnD-style dice roll conversion.
 - Charisma or alternate-stat experience modifiers.
 - Silence edge cases beyond current `abilities_suppressed()` behavior.
-- Nightmare and flying creature land/takeoff behavior.
+- Nightmare and flying creature land/takeoff behavior. Nightmare is intended
+  to challenge already first-promoted characters (owner decision, December
+  24, 2026). Underleveled tests alone do not warrant nerfing its authored
+  tier-three difficulty; first close the [pre-Nightmare promotion gap](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing),
+  then evaluate promoted builds with actually obtainable equipment.
 - Whether status ticks should continue after enemy defeat in any future
   multi-actor flow.
 - Ignore-defense semantics and shield/Reflect/damage-resolution order.

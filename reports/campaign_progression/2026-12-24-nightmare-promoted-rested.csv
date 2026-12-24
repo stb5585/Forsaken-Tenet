@@ -1,0 +1,31 @@
+route,level,seed,enemy,additional_gold,gold,hp_max,hp_left,enemy_hp_max,enemy_hp_left,damage_taken,won,turns,consumables_used,invalid_intents,timeout
+Ninja,30,42,Nightmare,3000,23,341,0,432,93,710,False,37,6,0,False
+Ninja,30,1337,Nightmare,3000,23,341,0,432,44,763,False,37,6,0,False
+Ninja,35,42,Nightmare,3000,107,396,0,432,10,791,False,40,6,0,False
+Ninja,35,1337,Nightmare,3000,107,396,0,432,170,754,False,42,6,0,False
+Templar,30,42,Nightmare,3000,700,370,221,432,0,3285,True,137,7,0,False
+Templar,30,1337,Nightmare,3000,700,370,238,432,0,2433,True,99,4,0,False
+Templar,35,42,Nightmare,3000,700,425,287,432,0,1530,True,74,4,0,False
+Templar,35,1337,Nightmare,3000,700,425,358,432,0,1166,True,54,2,0,False
+Wizard,30,42,Nightmare,3000,459,310,0,432,403,653,False,25,6,0,False
+Wizard,30,1337,Nightmare,3000,459,310,0,432,432,564,False,28,6,0,False
+Wizard,35,42,Nightmare,3000,459,360,0,432,392,728,False,30,6,0,False
+Wizard,35,1337,Nightmare,3000,459,360,0,432,409,711,False,28,6,0,False
+Beast Master,30,42,Nightmare,3000,268,343,0,432,54,578,False,40,6,0,False
+Beast Master,30,1337,Nightmare,3000,268,343,0,432,239,618,False,37,6,0,False
+Beast Master,35,42,Nightmare,3000,268,398,274,432,0,343,True,36,5,0,False
+Beast Master,35,1337,Nightmare,3000,268,398,0,432,35,815,False,41,6,0,False
+Grandmaster of Arms,30,42,Nightmare,3000,270,374,0,432,103,624,False,51,6,0,False
+Grandmaster of Arms,30,1337,Nightmare,3000,270,374,0,432,191,689,False,39,6,0,False
+Grandmaster of Arms,35,42,Nightmare,3000,270,434,0,432,52,681,False,55,6,0,False
+Grandmaster of Arms,35,1337,Nightmare,3000,270,434,0,432,70,735,False,49,6,0,False
+Ninja,30,42,Nightmare,10000,139,341,0,432,147,673,False,45,6,0,False
+Ninja,30,1337,Nightmare,10000,139,341,0,432,120,523,False,35,4,0,False
+Templar,30,42,Nightmare,10000,977,370,265,432,0,2047,True,89,5,0,False
+Templar,30,1337,Nightmare,10000,977,370,203,432,0,2652,True,109,7,0,False
+Wizard,30,42,Nightmare,10000,10,310,0,432,432,546,False,26,5,0,False
+Wizard,30,1337,Nightmare,10000,10,310,0,432,432,530,False,16,4,0,False
+Beast Master,30,42,Nightmare,10000,589,343,204,432,0,494,True,37,6,0,False
+Beast Master,30,1337,Nightmare,10000,589,343,0,432,136,664,False,38,6,0,False
+Grandmaster of Arms,30,42,Nightmare,10000,250,374,0,432,1,713,False,51,6,0,False
+Grandmaster of Arms,30,1337,Nightmare,10000,250,374,173,432,0,380,True,25,2,0,False
