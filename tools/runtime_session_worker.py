@@ -84,6 +84,25 @@ def create_scene(scenario):
     if scenario == "watchpost":
         player.location_x, player.location_y, player.location_z = (1, 3, 2)
         player.facing = "west"
+    if scenario == "patrol-report":
+        from src.core import opening_story, quest_progress
+        from src.core.data.data_loader import get_quests
+        from src.ui_pygame.gui.quest_manager import QuestManager
+
+        quest_progress.ensure_uncertain_reports_quest(player)
+        opening_story.record_ledger_review(player.main_story)
+        name = "A Lantern Kept Lit"
+        quest = get_quests()["Sergeant"]["Progression"]["1"][name]
+        manager = QuestManager(
+            presenter,
+            player,
+            quest_text_renderer=lambda _text: None,
+            quest_choice_renderer=lambda _prompt, _options: 0,
+        )
+        if not quest_progress.can_offer_authored_quest(player, name, quest):
+            raise RuntimeError("The patrol report is not available")
+        if not manager._offer("Sergeant", name, quest, "Progression"):
+            raise RuntimeError("Could not accept the patrol report")
     if scenario == "spring":
         from src.core.data.data_loader import get_quests
         from src.ui_pygame.gui.quest_manager import QuestManager
@@ -133,13 +152,13 @@ def create_scene(scenario):
             raise RuntimeError("Could not accept the grotto quest")
     game.initialize_managers()
     manager = game.dungeon_manager
-    if scenario in ("dungeon", "keyed-door", "watchpost", "spring", "grotto"):
+    if scenario in ("dungeon", "keyed-door", "watchpost", "spring", "grotto", "patrol-report"):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
     # The production dungeon entry sets this flag before calling combat.
     player.state = "fight"
-    player.location_x = 6  # Adjacent cave path, not the staircase (which has no combat actions).
+    player.location_x = 7  # Ordinary cave path, beyond the safe patrol record.
     # Actual encounter at an authored floor-one tile, using the same renderer and engine.
     enemy = enemies.GiantRat()
     tile = manager.get_current_tile()
@@ -230,6 +249,14 @@ def snapshot(game, runtime, frame):
             "mana_max": player.mana.max,
             "old_keys": len(player.inventory.get("Old Key", [])),
         }
+        if "A Lantern Kept Lit" in player.quest_dict.get("Progression", {}):
+            patrol = player.quest_dict["Progression"]["A Lantern Kept Lit"]
+            result["patrol"] = {
+                "stage": patrol["Stage"],
+                "completed": bool(patrol["Completed"]),
+                "tally_read": player.world_dict[(6, 10, 1)].read,
+                "lantern_read": player.world_dict[(6, 9, 1)].read,
+            }
         if "Naivete" in player.quest_dict.get("Side", {}):
             spring_quest = player.quest_dict["Side"]["Naivete"]
             spring_door = player.world_dict[(3, 7, 3)]

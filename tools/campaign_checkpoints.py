@@ -299,7 +299,11 @@ class CampaignHarness:
         xp = self.player.progression.total_xp
         self.visit("Sergeant")
         self.check(self.quest("Uncertain Reports", "Main")["Turned In"], "report not settled")
-        self.check(self.player.progression.total_xp == xp + 500, "report XP missing")
+        self.check(
+            self.player.progression.total_xp
+            == xp + self.quest("Uncertain Reports", "Main")["Experience"],
+            "report XP missing",
+        )
         self.check(
             any("Barracks — The First Relic" in text for text in self.transcript),
             "authored reporting scene missing",
@@ -484,7 +488,11 @@ class CampaignHarness:
                 self.quest(quest_progress.HOLY_RELICS, "Main")["Turned In"],
                 "relic reward not claimed",
             )
-            self.check(self.player.progression.total_xp == xp + 500000, "relic XP missing")
+            self.check(
+                self.player.progression.total_xp
+                == xp + self.quest(quest_progress.HOLY_RELICS, "Main")["Experience"],
+                "relic XP missing",
+            )
             tavern = town_manager(inn.InnManager)
             tavern._show_late_relic_scene()
             self.check(

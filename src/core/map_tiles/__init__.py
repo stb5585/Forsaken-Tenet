@@ -88,6 +88,8 @@ from .paths import (
     LadderDown,
     LadderUp,
     MapTile,
+    PatrolEvidenceTile,
+    PatrolRecordTile,
     RootGrowthTile,
     RubbleTile,
     SandwormLair,

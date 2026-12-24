@@ -8,6 +8,7 @@ that a fresh character can earn that budget or reach a boss continuously.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -25,6 +26,29 @@ CASES = (
     (5, 600, ("BattleToad", "TwistedDwarf", "Minotaur")),
     (6, 1200, ("Minotaur", "Barghest")),
     (8, 1500, ("Barghest",)),
+)
+
+
+# Owner-readiness benchmarks. Explicitly assigned budgets, not campaign income.
+INTENDED_CASES = (
+    (10, 600, ("Minotaur",)),
+    (20, 1500, ("Barghest",)),
+    (25, 3000, ("Pseudodragon",)),
+    (30, 3000, ("Nightmare",)),
+)
+CSV_FIELDS = (
+    "route",
+    "level",
+    "seed",
+    "enemy",
+    "additional_gold",
+    "won",
+    "hp_left",
+    "hp_max",
+    "enemy_hp_left",
+    "turns",
+    "timeout",
+    "invalid_intents",
 )
 
 
@@ -75,17 +99,28 @@ def measure(route, level, additional_gold, name, seed, *, empowered=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--profile", choices=("opening", "intended"), default="opening")
+    parser.add_argument("--csv", type=Path)
     args = parser.parse_args()
+    intended = args.profile == "intended"
     rows = [
         measure(route, level, additional_gold, name, seed)
         for route in campaign.class_routes()
-        if route[-1] in readiness.ROUTES
-        for level, additional_gold, names in CASES
+        if intended or route[-1] in readiness.ROUTES
+        for level, additional_gold, names in (INTENDED_CASES if intended else CASES)
         for seed in (42, 1337)
         for name in names
     ]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    if args.csv:
+        args.csv.parent.mkdir(parents=True, exist_ok=True)
+        with args.csv.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(
+                stream, fieldnames=CSV_FIELDS, extrasaction="ignore", lineterminator="\n"
+            )
+            writer.writeheader()
+            writer.writerows(rows)
     for level, name in sorted({(row["level"], row["enemy"]) for row in rows}):
         group = [row for row in rows if row["level"] == level and row["enemy"] == name]
         print(f"Level {level}: {name}: {sum(row['won'] for row in group)}/{len(group)} wins")

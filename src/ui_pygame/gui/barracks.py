@@ -494,6 +494,12 @@ class BarracksManager(TownScreenBase):
                     "hands.",
                 ),
                 StoryBeat("Caedmon", "Then find what is repeating."),
+                StoryBeat(
+                    "Caedmon",
+                    "Start with the supply station by the town stairs. I've also got a "
+                    "damaged checkpoint to survey on the southern route. Ask me for the "
+                    "assignments before you head after the beasts.",
+                ),
             )
         )
 

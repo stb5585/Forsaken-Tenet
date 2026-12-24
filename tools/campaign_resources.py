@@ -21,7 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.core import enemies, items, map_tiles, quest_progress, town, town_services
+from src.core import enemies, items, map_tiles, opening_story, quest_progress, town, town_services
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import (
     GROTTO_CHANNEL,
@@ -44,6 +44,7 @@ from tools.campaign_checkpoints import Presentation
 PROFILES = ("ordinary", "instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
 PREPARATION = ("baseline", "expedition")
+PACING = ("historical", "patrols", "patrols-pseudodragon")
 EARLY_CONTRACTS = (
     "Rat Trap",
     "Where's the Beef?",
@@ -170,7 +171,15 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
 
 
 class CampaignRun:
-    def __init__(self, route, profile, seed, exploration="weak-first", preparation="baseline"):
+    def __init__(
+        self,
+        route,
+        profile,
+        seed,
+        exploration="weak-first",
+        preparation="baseline",
+        pacing="historical",
+    ):
         self.route = route
         self.profile = profile
         self.seed = seed
@@ -178,6 +187,9 @@ class CampaignRun:
         if preparation not in PREPARATION:
             raise ValueError(f"Unknown preparation policy: {preparation}")
         self.preparation = preparation
+        if pacing not in PACING:
+            raise ValueError(f"Unknown pacing policy: {pacing}")
+        self.pacing = pacing
         self.expedition = preparation == "expedition"
         # Building the lazy item rarity cache instantiates item classes and may
         # consume gameplay draws. Warm it outside the paired run's seed stream.
@@ -689,9 +701,40 @@ class CampaignRun:
         self.log("interaction", "restore grotto channel", before)
         self.town("Wendigo", (campaign.GROTTO_QUEST,))
 
+    def patrol_report(self, name, next_enemy):
+        """Accept a genuinely available report, read actual map records and settle in town."""
+        p = self.player
+        if not p.in_town():
+            self.walk(ENTRANCE, recovery=False)
+            before = snapshot(p)
+            p.to_town()
+            p.town_heal()
+            self.log("recovery", "town entry (free)", before)
+        category, definition = self.quest_types[name]
+        if not quest_progress.can_offer_authored_quest(p, name, definition):
+            raise RouteStopped(f"patrol report unavailable: {name}")
+        if not self.manager._offer("Sergeant", name, definition, category):
+            raise RouteStopped(f"patrol report declined: {name}")
+        quest = p.quest_dict[category][name]
+        before = snapshot(p)
+        p.change_location(*ENTRANCE)
+        p.facing = "east"
+        self.log("departure", "dungeon entrance", before)
+        for _ in range(len(quest["Stages"])):
+            if quest["Completed"]:
+                break
+            self.read_record(tuple(quest["Target Position"]))
+        self.town(next_enemy, (name,))
+
     def run(self):
         self.accept("Uncertain Reports")
+        if self.pacing != "historical":
+            # The opening UI plays the ledger scene; the continuity harness
+            # proves that transition. Set the witnessed ledger at this boundary.
+            opening_story.record_ledger_review(self.player.main_story)
         self.town("Minotaur")
+        if self.pacing != "historical":
+            self.patrol_report(campaign.PATROL_REPORTS[0], "Minotaur")
         self.explore(1, map_tiles.CavePath0, 24)
         self.town("Minotaur")
         self.accept("The Butcher")
@@ -704,12 +747,24 @@ class CampaignRun:
         self.boss("Minotaur")
         self.town("Barghest", ("The Butcher",))
         self.accept("Cry Havoc!")
+        if self.pacing != "historical":
+            self.patrol_report(campaign.PATROL_REPORTS[1], "Barghest")
         self.explore(1, map_tiles.CavePath1, 24)
         self.boss("Barghest")
         self.relic(1)
         self.town("Nightmare", ("Cry Havoc!", "Uncertain Reports"))
         self.floor = 2
         self.accept("Ignis Equus")
+        if self.pacing != "historical":
+            optional_dragon = self.pacing == "patrols-pseudodragon"
+            self.patrol_report(
+                campaign.PATROL_REPORTS[2], "Pseudodragon" if optional_dragon else "Nightmare"
+            )
+            if optional_dragon:
+                self.accept("Payback")
+                self.boss("Pseudodragon")
+                self.town("Nightmare", ("Payback",))
+            self.patrol_report(campaign.PATROL_REPORTS[3], "Nightmare")
         self.explore(2, map_tiles.CavePath1, 32)
         if self.profile == "instances":
             self.watchpost()
@@ -772,9 +827,11 @@ def headless_settlement(run):
         yield
 
 
-def measure(route, profile, seed, exploration="weak-first", preparation="baseline"):
+def measure(
+    route, profile, seed, exploration="weak-first", preparation="baseline", pacing="historical"
+):
     with readiness.seeded(seed):
-        run = CampaignRun(route, profile, seed, exploration, preparation)
+        run = CampaignRun(route, profile, seed, exploration, preparation, pacing)
         with headless_settlement(run):
             try:
                 run.run()
@@ -787,6 +844,7 @@ def measure(route, profile, seed, exploration="weak-first", preparation="baselin
             "seed": seed,
             "exploration": exploration,
             "preparation": preparation,
+            "pacing": pacing,
             "failure": failure,
             "completed_bosses": run.completed,
             "retreats": run.recoveries,
@@ -806,6 +864,8 @@ def summarize(report):
         "profile": report["profile"],
         "seed": report["seed"],
         "exploration": report["exploration"],
+        "preparation": report.get("preparation", "baseline"),
+        "pacing": report.get("pacing", "historical"),
         "failure": report["failure"] or "",
         "named_bosses": ";".join(report["completed_bosses"]),
         "level": final["level"],
@@ -884,6 +944,8 @@ def ledger_rows(report):
             "profile": report["profile"],
             "seed": report["seed"],
             "exploration": report["exploration"],
+            "preparation": report.get("preparation", "baseline"),
+            "pacing": report.get("pacing", "historical"),
             "event": index,
             "kind": event["kind"],
             "label": event["label"],
@@ -922,6 +984,7 @@ def main():
     parser.add_argument("--exploration", choices=EXPLORATION, action="append")
     parser.add_argument("--route", choices=readiness.ROUTES, action="append")
     parser.add_argument("--preparation", choices=PREPARATION, default="baseline")
+    parser.add_argument("--pacing", choices=PACING, default="historical")
     parser.add_argument("--seed", type=int, action="append")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path)
@@ -934,7 +997,7 @@ def main():
         for seed in args.seed or [1337, 42]:
             for exploration in args.exploration or ["weak-first"]:
                 for profile in args.profile or PROFILES:
-                    row = measure(route, profile, seed, exploration, args.preparation)
+                    row = measure(route, profile, seed, exploration, args.preparation, args.pacing)
                     rows.append(row)
                     print(
                         route[-1],

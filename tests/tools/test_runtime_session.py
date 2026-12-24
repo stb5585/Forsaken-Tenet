@@ -170,7 +170,7 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "scenario", ("keyed-door", "paired-combat", "watchpost", "spring", "grotto")
+    "scenario", ("keyed-door", "paired-combat", "patrol-report", "watchpost", "spring", "grotto")
 )
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     output = tmp_path / scenario
@@ -197,6 +197,13 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         for index in moves:
             assert completed[index - 1]["view"]["navigation_ready"] is True
         assert completed[moves[0]]["player"]["x"] == 10
+    elif scenario == "patrol-report":
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (6, 9, 1)
+        assert state["patrol"]["completed"] is True
+        assert state["patrol"]["tally_read"] is True
+        assert state["patrol"]["lantern_read"] is True
+        for name in ("patrol-approach", "patrol-tally", "patrol-lantern", "patrol-return-ready"):
+            assert (output / f"{name}.png").is_file()
     elif scenario == "watchpost":
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (0, 3, 2)
         assert (output / "watchpost-orders.png").is_file()

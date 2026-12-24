@@ -1192,3 +1192,95 @@ rows = [
     for seed in (42, 1337)
 ]
 ```
+
+## Authored early patrol progression
+
+Following PR #140 and the owner's approval of two investigations on each
+opening floor, Caedmon offers four staged reports. The normal route may
+complete them without the Watchpost, Spring, Grotto, Pseudodragon or bounties.
+They are optional to accept in the sense that they do not add level gates or
+lock existing campaign access. The readiness route assumes they are completed.
+
+| Report | Settlement timing | XP | Gold | Transferred XP |
+| --- | --- | ---: | ---: | ---: |
+| A Lantern Kept Lit | Before Minotaur | 2,100 | 600 | 0 |
+| The Broken Patrol Line | Before Barghest | 17,750 | 1,500 | 12,000 |
+| Uncertain Reports (existing) | Triangulus report | 8,500 | unchanged | 8,000 |
+| A Place to Rest | Before optional Pseudodragon | 11,000 | 2,500 | 8,000 |
+| The Scorched Survey | Before Nightmare | 31,200 | 3,500 | 20,000 |
+| The Holy Relics (existing) | All six relics, as before | 452,000 | unchanged | -48,000 |
+
+Four new reports grant 62,050 XP and 8,100 gold. Of their XP, 40,000
+is transferred from the final reward; another 8,000 is transferred to
+Uncertain Reports. The net new content XP is 22,050. Combined XP of
+the six settlements changes from 500,500 to 522,550. The late projection
+and its final threshold remain covered by the campaign progression tests.
+
+The [named-only budget](../reports/campaign_progression/2026-12-24-early-boss-budget.csv)
+contains 576 checkpoint rows (24 terminal paths, two seeds, three profiles,
+four checkpoints). No randomized encounters or bounty rewards are counted.
+The Pseudodragon row is a readiness reference even on routes that skip it.
+
+| Encounter | Level target | Ordinary XP | Alternate first-relic XP | Optional Pseudodragon XP |
+| --- | ---: | ---: | ---: | ---: |
+| Minotaur | 10 | 2,100 | 2,100 | 2,100 |
+| Barghest | 20 | 20,325 | 19,850 | 20,325 |
+| Pseudodragon | 25 | 40,875 | 40,400 | 40,875 |
+| Nightmare | 30 | 72,075 | 71,600 | 74,955 |
+
+All modeled paths reach the corresponding targets and can choose the
+first promotion by Nightmare. The alternate-key budget deliberately omits
+Minotaur/Butcher rewards; this is a conservative accounting control, not a
+claim that the alternate-key travel route or subsequent descent was replayed.
+The optional Pseudodragon victory contributes only to later checkpoints.
+
+The [rested intended-level matrix](../reports/campaign_progression/2026-12-24-intended-early-boss-readiness.csv)
+assigns the target level and stated additional gold independently to each
+of 48 route/seed combinations per encounter:
+
+| Encounter | Additional fixture gold | Victories | Median winning turns |
+| --- | ---: | ---: | ---: |
+| Minotaur | 600 | 45/48 | 16 |
+| Barghest | 1,500 | 48/48 | 8 |
+| Pseudodragon | 3,000 | 35/48 | 27 |
+| Nightmare | 3,000 | 8/48 | 74 |
+
+No rested probe timed out or submitted invalid intents. The Barghest
+result warrants a check for triviality; Nightmare remains a material
+challenge even at its intended tier. These assigned budgets are not linked
+income, and the simulator does not establish player skill limits.
+
+The [linked patrol evidence](../reports/campaign_progression/2026-12-24-linked-patrol-readiness.csv)
+uses an optional-free known-map itinerary, actual paid preparation and
+real quest manager settlement, resource continuity and ability-tree choices.
+Ten fresh characters (five paths, two seeds, weak-first exploration,
+expedition preparation) reached Minotaur at level 10; eight won, eight reached
+and defeated Barghest at level 20, and eight arrived at Nightmare at level
+30 with the selected first promotion. One Ranger won and continued into
+floor three before losing to Storm Myrmidon. Both Footpad runs failed at
+Minotaur; seven of eight Nightmare attempts did not win (one timeout).
+Two additional optional probes (Warrior and Mage, seed 42) reached
+Pseudodragon at level 25 and lost. Neither had to win to fund Nightmare.
+There was no invalid intent in these named encounters. The opening ledger
+is established as a fixture; this is a known-route combat/resource run, not
+a full natural UI replay. The dedicated patrol-report runtime scenario
+independently verifies stepping onto records, automatic reading, stage
+advancement, dismissing the popup and resuming navigation.
+
+Reproduce with fresh output paths:
+
+```bash
+./.venv/bin/python -m tools.early_campaign_budget --output tmp/progression/early-boss-budget.csv
+./.venv/bin/python -m tools.opening_floor_readiness --profile intended --output tmp/progression/intended.json --csv tmp/progression/intended.csv
+./.venv/bin/python -m tools.campaign_resources --pacing patrols --profile ordinary --exploration weak-first --preparation expedition --seed 42 --seed 1337 --output tmp/progression/patrols.json
+./.venv/bin/python -m tools.campaign_resources --pacing patrols-pseudodragon --profile ordinary --exploration weak-first --preparation expedition --seed 42 --route Wizard --route "Grandmaster of Arms" --output tmp/progression/patrols-optional.json
+./.venv/bin/python -m tools.runtime_session --scenario patrol-report --output-dir tmp/runtime-sessions/patrol-report
+```
+
+The historic itinerary remains available; it uses current catalogs and
+maps and is not a byte-for-byte replay of PR #139. No encounter coefficients
+changed. Next, review Footpad preparation/counterplay, Barghest's difficulty,
+and the promoted Nightmare and optional Pseudodragon fights, then repeat
+continuous routes across wider exploration policies and class choices.
+Manual acceptance is still needed for narrative pacing, the substantial
+report XP awards, environmental distinctiveness and town-return frequency.

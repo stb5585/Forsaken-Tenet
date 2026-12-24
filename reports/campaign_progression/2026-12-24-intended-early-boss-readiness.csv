@@ -1,0 +1,193 @@
+route,level,seed,enemy,additional_gold,won,hp_left,hp_max,enemy_hp_left,turns,timeout,invalid_intents
+Ninja,10,42,Minotaur,600,True,79,121,0,46,False,0
+Ninja,10,1337,Minotaur,600,False,0,121,100,60,False,0
+Ninja,20,42,Barghest,1500,True,210,231,0,5,False,0
+Ninja,20,1337,Barghest,1500,True,231,231,0,3,False,0
+Ninja,25,42,Pseudodragon,3000,True,203,286,0,19,False,0
+Ninja,25,1337,Pseudodragon,3000,True,203,286,0,10,False,0
+Ninja,30,42,Nightmare,3000,True,197,341,0,32,False,0
+Ninja,30,1337,Nightmare,3000,False,0,341,44,37,False,0
+Seeker,10,42,Minotaur,600,True,77,121,0,23,False,0
+Seeker,10,1337,Minotaur,600,True,84,121,0,9,False,0
+Seeker,20,42,Barghest,1500,True,203,231,0,8,False,0
+Seeker,20,1337,Barghest,1500,True,192,231,0,8,False,0
+Seeker,25,42,Pseudodragon,3000,True,178,286,0,12,False,0
+Seeker,25,1337,Pseudodragon,3000,True,126,286,0,34,False,0
+Seeker,30,42,Nightmare,3000,False,0,345,271,33,False,0
+Seeker,30,1337,Nightmare,3000,False,0,345,250,31,False,0
+Arcane Trickster,10,42,Minotaur,600,True,81,121,0,19,False,0
+Arcane Trickster,10,1337,Minotaur,600,True,86,121,0,10,False,0
+Arcane Trickster,20,42,Barghest,1500,True,214,231,0,8,False,0
+Arcane Trickster,20,1337,Barghest,1500,True,192,231,0,8,False,0
+Arcane Trickster,25,42,Pseudodragon,3000,True,169,286,0,18,False,0
+Arcane Trickster,25,1337,Pseudodragon,3000,True,49,286,0,23,False,0
+Arcane Trickster,30,42,Nightmare,3000,False,0,341,78,45,False,0
+Arcane Trickster,30,1337,Nightmare,3000,False,0,341,180,39,False,0
+Rogue,10,42,Minotaur,600,True,98,121,0,11,False,0
+Rogue,10,1337,Minotaur,600,True,101,121,0,11,False,0
+Rogue,20,42,Barghest,1500,True,210,231,0,9,False,0
+Rogue,20,1337,Barghest,1500,True,215,231,0,11,False,0
+Rogue,25,42,Pseudodragon,3000,False,0,286,33,40,False,0
+Rogue,25,1337,Pseudodragon,3000,True,137,286,0,28,False,0
+Rogue,30,42,Nightmare,3000,False,0,343,211,39,False,0
+Rogue,30,1337,Nightmare,3000,False,0,343,272,32,False,0
+Troubadour,10,42,Minotaur,600,False,0,121,23,48,False,0
+Troubadour,10,1337,Minotaur,600,True,75,121,0,22,False,0
+Troubadour,20,42,Barghest,1500,True,186,231,0,12,False,0
+Troubadour,20,1337,Barghest,1500,True,174,231,0,10,False,0
+Troubadour,25,42,Pseudodragon,3000,True,188,286,0,29,False,0
+Troubadour,25,1337,Pseudodragon,3000,False,0,286,81,35,False,0
+Troubadour,30,42,Nightmare,3000,False,0,343,234,39,False,0
+Troubadour,30,1337,Nightmare,3000,False,0,343,307,35,False,0
+Hierophant,10,42,Minotaur,600,True,120,146,0,26,False,0
+Hierophant,10,1337,Minotaur,600,True,137,146,0,19,False,0
+Hierophant,20,42,Barghest,1500,True,207,256,0,11,False,0
+Hierophant,20,1337,Barghest,1500,True,209,256,0,11,False,0
+Hierophant,25,42,Pseudodragon,3000,True,227,311,0,61,False,0
+Hierophant,25,1337,Pseudodragon,3000,True,290,311,0,40,False,0
+Hierophant,30,42,Nightmare,3000,True,225,370,0,79,False,0
+Hierophant,30,1337,Nightmare,3000,True,218,370,0,119,False,0
+Templar,10,42,Minotaur,600,True,120,146,0,26,False,0
+Templar,10,1337,Minotaur,600,True,137,146,0,19,False,0
+Templar,20,42,Barghest,1500,True,207,256,0,11,False,0
+Templar,20,1337,Barghest,1500,True,209,256,0,11,False,0
+Templar,25,42,Pseudodragon,3000,True,227,311,0,61,False,0
+Templar,25,1337,Pseudodragon,3000,True,290,311,0,40,False,0
+Templar,30,42,Nightmare,3000,True,221,370,0,137,False,0
+Templar,30,1337,Nightmare,3000,True,238,370,0,99,False,0
+Master Monk,10,42,Minotaur,600,True,73,121,0,26,False,0
+Master Monk,10,1337,Minotaur,600,True,85,121,0,12,False,0
+Master Monk,20,42,Barghest,1500,True,193,231,0,10,False,0
+Master Monk,20,1337,Barghest,1500,True,193,231,0,8,False,0
+Master Monk,25,42,Pseudodragon,3000,True,210,286,0,26,False,0
+Master Monk,25,1337,Pseudodragon,3000,True,194,286,0,23,False,0
+Master Monk,30,42,Nightmare,3000,False,0,343,362,30,False,0
+Master Monk,30,1337,Nightmare,3000,False,0,343,198,30,False,0
+Archbishop,10,42,Minotaur,600,True,120,146,0,15,False,0
+Archbishop,10,1337,Minotaur,600,True,133,146,0,19,False,0
+Archbishop,20,42,Barghest,1500,True,235,256,0,6,False,0
+Archbishop,20,1337,Barghest,1500,True,220,256,0,6,False,0
+Archbishop,25,42,Pseudodragon,3000,True,242,311,0,23,False,0
+Archbishop,25,1337,Pseudodragon,3000,True,282,311,0,21,False,0
+Archbishop,30,42,Nightmare,3000,True,343,366,0,59,False,0
+Archbishop,30,1337,Nightmare,3000,True,278,366,0,69,False,0
+Thaumaturgist,10,42,Minotaur,600,False,0,110,10,48,False,0
+Thaumaturgist,10,1337,Minotaur,600,True,69,110,0,19,False,0
+Thaumaturgist,20,42,Barghest,1500,True,168,210,0,8,False,0
+Thaumaturgist,20,1337,Barghest,1500,True,168,210,0,8,False,0
+Thaumaturgist,25,42,Pseudodragon,3000,True,70,260,0,41,False,0
+Thaumaturgist,25,1337,Pseudodragon,3000,False,0,260,60,30,False,0
+Thaumaturgist,30,42,Nightmare,3000,False,0,310,403,24,False,0
+Thaumaturgist,30,1337,Nightmare,3000,False,0,310,415,26,False,0
+Wizard,10,42,Minotaur,600,True,85,110,0,13,False,0
+Wizard,10,1337,Minotaur,600,True,87,110,0,9,False,0
+Wizard,20,42,Barghest,1500,True,165,210,0,8,False,0
+Wizard,20,1337,Barghest,1500,True,190,210,0,6,False,0
+Wizard,25,42,Pseudodragon,3000,True,124,260,0,48,False,0
+Wizard,25,1337,Pseudodragon,3000,False,0,260,116,22,False,0
+Wizard,30,42,Nightmare,3000,False,0,310,403,25,False,0
+Wizard,30,1337,Nightmare,3000,False,0,310,432,28,False,0
+Knight Enchanter,10,42,Minotaur,600,True,85,110,0,15,False,0
+Knight Enchanter,10,1337,Minotaur,600,True,68,110,0,19,False,0
+Knight Enchanter,20,42,Barghest,1500,True,152,210,0,10,False,0
+Knight Enchanter,20,1337,Barghest,1500,True,166,210,0,8,False,0
+Knight Enchanter,25,42,Pseudodragon,3000,False,0,260,111,37,False,0
+Knight Enchanter,25,1337,Pseudodragon,3000,False,0,260,270,28,False,0
+Knight Enchanter,30,42,Nightmare,3000,False,0,314,382,21,False,0
+Knight Enchanter,30,1337,Nightmare,3000,False,0,314,386,20,False,0
+Demonologist,10,42,Minotaur,600,True,85,110,0,13,False,0
+Demonologist,10,1337,Minotaur,600,True,74,110,0,11,False,0
+Demonologist,20,42,Barghest,1500,True,152,210,0,10,False,0
+Demonologist,20,1337,Barghest,1500,True,181,210,0,6,False,0
+Demonologist,25,42,Pseudodragon,3000,False,0,260,82,30,False,0
+Demonologist,25,1337,Pseudodragon,3000,True,26,260,0,29,False,0
+Demonologist,30,42,Nightmare,3000,False,0,312,234,10,False,0
+Demonologist,30,1337,Nightmare,3000,False,0,312,325,18,False,0
+Shadowcaster,10,42,Minotaur,600,True,85,110,0,13,False,0
+Shadowcaster,10,1337,Minotaur,600,True,74,110,0,11,False,0
+Shadowcaster,20,42,Barghest,1500,True,152,210,0,10,False,0
+Shadowcaster,20,1337,Barghest,1500,True,181,210,0,6,False,0
+Shadowcaster,25,42,Pseudodragon,3000,False,0,260,82,30,False,0
+Shadowcaster,25,1337,Pseudodragon,3000,True,26,260,0,29,False,0
+Shadowcaster,30,42,Nightmare,3000,False,0,312,199,10,False,0
+Shadowcaster,30,1337,Nightmare,3000,False,0,312,301,15,False,0
+Astromancer,10,42,Minotaur,600,True,76,121,0,13,False,0
+Astromancer,10,1337,Minotaur,600,True,86,121,0,12,False,0
+Astromancer,20,42,Barghest,1500,True,206,231,0,8,False,0
+Astromancer,20,1337,Barghest,1500,True,204,231,0,6,False,0
+Astromancer,25,42,Pseudodragon,3000,False,0,286,111,24,False,0
+Astromancer,25,1337,Pseudodragon,3000,False,0,286,130,20,False,0
+Astromancer,30,42,Nightmare,3000,False,0,343,432,29,False,0
+Astromancer,30,1337,Nightmare,3000,False,0,343,432,27,False,0
+Archdruid,10,42,Minotaur,600,True,86,121,0,14,False,0
+Archdruid,10,1337,Minotaur,600,True,77,121,0,18,False,0
+Archdruid,20,42,Barghest,1500,True,194,231,0,10,False,0
+Archdruid,20,1337,Barghest,1500,True,180,231,0,10,False,0
+Archdruid,25,42,Pseudodragon,3000,True,9,286,0,38,False,0
+Archdruid,25,1337,Pseudodragon,3000,False,0,286,45,35,False,0
+Archdruid,30,42,Nightmare,3000,True,211,343,0,26,False,0
+Archdruid,30,1337,Nightmare,3000,False,0,343,213,30,False,0
+Lycan,10,42,Minotaur,600,True,86,121,0,14,False,0
+Lycan,10,1337,Minotaur,600,True,77,121,0,18,False,0
+Lycan,20,42,Barghest,1500,True,194,231,0,10,False,0
+Lycan,20,1337,Barghest,1500,True,180,231,0,10,False,0
+Lycan,25,42,Pseudodragon,3000,True,9,286,0,38,False,0
+Lycan,25,1337,Pseudodragon,3000,False,0,286,45,35,False,0
+Lycan,30,42,Nightmare,3000,False,0,343,403,27,False,0
+Lycan,30,1337,Nightmare,3000,False,0,343,349,29,False,0
+Beast Master,10,42,Minotaur,600,True,72,121,0,34,False,0
+Beast Master,10,1337,Minotaur,600,True,73,121,0,11,False,0
+Beast Master,20,42,Barghest,1500,True,215,231,0,9,False,0
+Beast Master,20,1337,Barghest,1500,True,214,231,0,6,False,0
+Beast Master,25,42,Pseudodragon,3000,True,170,286,0,14,False,0
+Beast Master,25,1337,Pseudodragon,3000,True,46,286,0,18,False,0
+Beast Master,30,42,Nightmare,3000,False,0,343,54,40,False,0
+Beast Master,30,1337,Nightmare,3000,False,0,343,239,37,False,0
+Soulcatcher,10,42,Minotaur,600,True,101,121,0,10,False,0
+Soulcatcher,10,1337,Minotaur,600,True,102,121,0,10,False,0
+Soulcatcher,20,42,Barghest,1500,True,205,231,0,9,False,0
+Soulcatcher,20,1337,Barghest,1500,True,201,231,0,7,False,0
+Soulcatcher,25,42,Pseudodragon,3000,False,0,286,40,23,False,0
+Soulcatcher,25,1337,Pseudodragon,3000,True,110,286,0,43,False,0
+Soulcatcher,30,42,Nightmare,3000,False,0,343,287,35,False,0
+Soulcatcher,30,1337,Nightmare,3000,False,0,343,271,31,False,0
+Dragoon,10,42,Minotaur,600,True,89,132,0,31,False,0
+Dragoon,10,1337,Minotaur,600,True,87,132,0,16,False,0
+Dragoon,20,42,Barghest,1500,True,228,252,0,8,False,0
+Dragoon,20,1337,Barghest,1500,True,225,252,0,8,False,0
+Dragoon,25,42,Pseudodragon,3000,True,243,312,0,9,False,0
+Dragoon,25,1337,Pseudodragon,3000,True,61,312,0,27,False,0
+Dragoon,30,42,Nightmare,3000,False,0,376,190,41,False,0
+Dragoon,30,1337,Nightmare,3000,False,0,376,177,39,False,0
+Crusader,10,42,Minotaur,600,True,89,132,0,20,False,0
+Crusader,10,1337,Minotaur,600,True,81,132,0,23,False,0
+Crusader,20,42,Barghest,1500,True,224,252,0,8,False,0
+Crusader,20,1337,Barghest,1500,True,220,252,0,8,False,0
+Crusader,25,42,Pseudodragon,3000,True,76,312,0,36,False,0
+Crusader,25,1337,Pseudodragon,3000,True,234,312,0,41,False,0
+Crusader,30,42,Nightmare,3000,False,0,376,324,19,False,0
+Crusader,30,1337,Nightmare,3000,False,0,376,212,29,False,0
+Stalwart Defender,10,42,Minotaur,600,True,77,132,0,18,False,0
+Stalwart Defender,10,1337,Minotaur,600,True,95,132,0,23,False,0
+Stalwart Defender,20,42,Barghest,1500,True,228,252,0,8,False,0
+Stalwart Defender,20,1337,Barghest,1500,True,225,252,0,8,False,0
+Stalwart Defender,25,42,Pseudodragon,3000,True,243,312,0,9,False,0
+Stalwart Defender,25,1337,Pseudodragon,3000,True,61,312,0,27,False,0
+Stalwart Defender,30,42,Nightmare,3000,False,0,378,361,28,False,0
+Stalwart Defender,30,1337,Nightmare,3000,False,0,378,312,32,False,0
+Berserker,10,42,Minotaur,600,True,92,132,0,34,False,0
+Berserker,10,1337,Minotaur,600,True,101,132,0,12,False,0
+Berserker,20,42,Barghest,1500,True,224,252,0,8,False,0
+Berserker,20,1337,Barghest,1500,True,220,252,0,8,False,0
+Berserker,25,42,Pseudodragon,3000,True,243,312,0,9,False,0
+Berserker,25,1337,Pseudodragon,3000,True,176,312,0,13,False,0
+Berserker,30,42,Nightmare,3000,False,0,374,102,45,False,0
+Berserker,30,1337,Nightmare,3000,False,0,374,166,39,False,0
+Grandmaster of Arms,10,42,Minotaur,600,True,92,132,0,34,False,0
+Grandmaster of Arms,10,1337,Minotaur,600,True,101,132,0,12,False,0
+Grandmaster of Arms,20,42,Barghest,1500,True,224,252,0,8,False,0
+Grandmaster of Arms,20,1337,Barghest,1500,True,220,252,0,8,False,0
+Grandmaster of Arms,25,42,Pseudodragon,3000,True,243,312,0,9,False,0
+Grandmaster of Arms,25,1337,Pseudodragon,3000,True,176,312,0,13,False,0
+Grandmaster of Arms,30,42,Nightmare,3000,False,0,374,103,51,False,0
+Grandmaster of Arms,30,1337,Nightmare,3000,False,0,374,191,39,False,0
