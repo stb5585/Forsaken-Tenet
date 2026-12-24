@@ -62,7 +62,11 @@ accumulation and public methods. Internal responsibilities reside in:
 
 The established per-battle event-bus reset and RNG draw order remain unchanged;
 this is not concurrent simulation isolation. Metrics version 2, report fields,
-policy scores and gameplay coefficients are unchanged.
+default-policy scores and gameplay coefficients are unchanged. Terminal
+player HP/MP and enemy HP are now captured before settlement mutates the
+combatants, so historical defeat-side HP measurements are not comparable
+to the corrected snapshots. This does not change damage-event metrics,
+winner classification, or the report schema.
 
 ## Report comparison
 
@@ -98,3 +102,26 @@ local raw report; the reusable capture and comparison tools are tracked here.
 The capture adapter recognizes the pre-relocation simulator path when measuring
 older revisions. Current runtime packages have no analytics compatibility shim;
 CLI paths and the simulation metrics schema/version are unchanged.
+
+
+## Authored campaign readiness
+
+The separate opt-in `tools.combat_readiness` study compares three modes on
+matching earned-XP checkpoints, real enemy rooms and seeds: the existing
+preparation/action control, role-based preparation with the same action
+policy, and that same prepared character with a tactical heuristic.
+`ReadinessPolicy` uses learned, enabled actions, elemental resistance,
+early healing and mana replenishment, bounded support, and relative
+offensive scores. It is not an optimal player or a replacement default
+policy. Liora's surrender threshold delegates to the runtime's core rule;
+other encounters retain their own normal resolution.
+
+```bash
+./.venv/bin/python -m tools.combat_readiness --output tmp/progression/readiness.json
+./.venv/bin/python -m tools.combat_readiness --route Wizard --seed 42 --output tmp/progression/readiness-wizard.json
+```
+
+See [campaign combat readiness](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+for scope, reward/budget accounting, evidence and limitations. The purchase
+replay retains previously bought gear by quantity and charges each purchased
+consumable; it is a shopping-list feasibility diagnostic, not a linked run.

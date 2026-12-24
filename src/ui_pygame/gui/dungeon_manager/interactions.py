@@ -754,6 +754,9 @@ class DungeonInteractionMixin:
         )
         self._play_sfx("waitress_wail")
         self._refresh_cached_frame()
+        # The cairn is an ordinary path tile; unlike a BossRoom it did not
+        # enter combat on arrival. Expose the actual combat action menu.
+        self.player_char.state = "fight"
         won = yield self.combat_manager.configure(self.player_char, enemies.MadWaitress(), tile)
         if won:
             quest_progress.rescue_liora(self.player_char)

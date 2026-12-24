@@ -82,6 +82,10 @@ class SimulationScenario:
             len(encounter.members) > 1,
         )
 
+    def resolve_scripted_threshold(self, engine: BattleEngine) -> bool:
+        """Ordinary balance battles have no scripted surrender threshold."""
+        return False
+
     def create_engine(self, rng: RandomSource) -> BattleEngine:
         # Import at runtime, preserving the simulator's existing engine boundary.
         from src.core.combat.battle_engine import BattleEngine

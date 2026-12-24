@@ -46,5 +46,7 @@
 
 - [Floor-three and first-promotion pacing](2026-12-23-floor-three-progression.md) — existing optional quest contribution, combat readiness and proposed nature-themed expansion.
 
+- [Floor-three/four combat readiness](2026-12-23-combat-readiness.md) — authored encounters, class-sensitive preparation and tactical evidence.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

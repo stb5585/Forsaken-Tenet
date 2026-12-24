@@ -449,7 +449,13 @@ arrival timing, but Cockatrice, Wendigo and Domingo combat readiness is still
 unverified. The approved Rootbound Grotto adds independently accessible
 nature-themed world-building and 2,500 XP. The [grotto comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion)
 reaches first promotion on all 48 measured class-path/seed combinations
-when both optional reward groups are completed. Next: verify realistic
-combat readiness and effort/resource costs across the floor-three/four
-transition, followed by later promotion/endgame pacing. Projections are
-not completed playtests.
+when both optional reward groups are completed. The
+[authored combat readiness comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+then fixes combat-state and immunity defects, but the prepared tactical
+sample still wins none of the Cockatrice, Wendigo or Domingo fights.
+Liora resolves in nine of ten samples. The purchase replay also shows
+that these independent shopping lists cannot be funded cumulatively.
+Next: review mandatory Wendigo and Domingo counterplay and narrowly scoped
+encounter balance, then verify continuous resource costs and skip-expansion
+routes before later promotion/endgame pacing. These projections and
+isolated probes are not completed playtests.

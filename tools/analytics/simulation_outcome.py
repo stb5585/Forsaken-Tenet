@@ -76,6 +76,15 @@ def build_battle_stats(
     loser_class = loser_obj.cls.name if hasattr(loser_obj, "cls") and loser_obj.cls else "Unknown"
     winner_hp = max(0, winner_obj.health.current)
     winner_max = winner_obj.health.max
+    # Defeat settlement restores the hostile and clears player resources.
+    # Record the combat boundary before any of these post-battle mutations.
+    enemy_hp = {
+        member.combatant_id: max(0, int(member.enemy.health.current))
+        for member in encounter.members
+    }
+    player_hp = max(0, int(char1.health.current))
+    player_mana = max(0, int(char1.mana.current))
+    player_max = max(1, int(char1.health.max))
     outcome = None
     if turns < max_turns or not char1.is_alive() or not living_enemies:
         outcome = engine.end_battle()
@@ -102,16 +111,10 @@ def build_battle_stats(
         rounds=int(getattr(engine, "round_number", 0) or 0),
         actor_turns=int(getattr(engine, "total_started_actor_turns", turns) or turns),
         roster=tuple(member.display_label for member in encounter.members),
-        enemy_hp_remaining={
-            member.combatant_id: max(
-                0,
-                int(member.enemy.health.current),
-            )
-            for member in encounter.members
-        },
-        player_mana_remaining=max(0, int(char1.mana.current)),
-        player_hp_remaining=max(0, int(char1.health.current)),
-        player_hp_max=max(1, int(char1.health.max)),
+        enemy_hp_remaining=enemy_hp,
+        player_mana_remaining=player_mana,
+        player_hp_remaining=player_hp,
+        player_hp_max=player_max,
         resolutions=tuple(
             member.resolution.value if member.resolution else None for member in encounter.members
         ),

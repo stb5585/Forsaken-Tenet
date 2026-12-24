@@ -488,3 +488,122 @@ unrelated indefinite-Sleep wakeup crash fix found by the full test suite.
 The next phase should evaluate class-specific tactics, actual consumables
 and equipment, and cumulative costs with realistic travel/retreat rather
 than increase campaign rewards solely from these trials.
+
+
+## Authored combat readiness
+
+The post-grotto phase compares actual boss-room tiles and the floor-four
+Joffrey cairn rather than a synthetic combat tile. Liora's real confrontation
+now enters combat state so that the cave tile exposes combat actions.
+Her existing below-10%-HP surrender is also applied in the probe; the
+wail, rescue, misleading key, quest and later recovery remain unchanged.
+Petrify and Death contests now honor equipped/active status protection.
+The simulator also records terminal resources before settlement resets them.
+
+The comparison uses the combined watchpost/Spring/grotto profile and the
+five representative terminal paths previously sampled: Ninja, Templar,
+Wizard, Beast Master and Grandmaster of Arms, at seeds 1337 and 42.
+
+- **Control:** the historical preparation and action policy on the actual room.
+- **Prepared/default:** actual quest item rewards from the distinct preceding
+  settlements, legally purchased and equipped role-ranked gear, spent spare
+  combat/attribute points with the next promotion reserved, and real publicly
+  available potions; same action policy.
+- **Prepared/tactical:** identical starting build to prepared/default, with
+  earlier healing/mana restoration, bounded support and damage selection
+  accounting for resistances, armor and learned actions.
+
+Each checkpoint starts rested and spends only its gross earned gold, including
+the assumed earlier victories; supplies and points are not invented. The
+study does **not** carry battle damage, spending, consumable depletion or
+failure forward. Independent budgets are deliberately generous and cannot
+establish continuous route affordability. There is no bounty, farming,
+dynamic travel pressure, optimal manual policy, or balance change. Later
+checkpoints are counterfactual when preceding mandatory fights cannot be won.
+
+```bash
+./.venv/bin/python -m tools.combat_readiness --output tmp/progression/readiness.json
+```
+
+
+### Results (120 matched probes)
+
+| Encounter | Level | Control | Prepared/default | Prepared/tactical | Best tactical enemy HP remaining |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cockatrice (optional) | 26 | 0/10 | 0/10 | 0/10 | 33.7% |
+| Wendigo (required) | 28–29 | 0/10 | 0/10 | 0/10 | 39.4% |
+| Mad Waitress (required) | 31–32 | 6/10 | 6/10 | 9/10 | Surrender |
+| Domingo (required) | 33–34 | 0/10 | 0/10 | 0/10 | 87.8% |
+
+All 120 probes had zero invalid intents. The seed-42 Healer/Templar
+Wendigo tactical probe reached the 200-opportunity cap with 304/771 enemy
+HP and 308 player HP remaining; it is a timeout, not a victory or death.
+All other probes resolved. The seed-42 Wizard-route Sorcerer lost to
+Liora with 59/500 enemy HP remaining, nine HP above the 10% surrender
+boundary. Four other sampled paths won both tactical Liora probes.
+These are small paired screens, not population win rates.
+
+[Detailed 120-row evidence](../reports/campaign_progression/2026-12-23-combat-readiness.csv)
+records levels, prepared equipment, actual shop purchases, rewards, supplies,
+terminal resources, action summaries, outcomes, and purchase replay.
+The capped sample and previous erroneous post-reset HP reporting should not
+be interpreted as wins. The Footpad path was rerun after adding the target
+incapacitation guard to the heuristic; the other four paths had neither
+conditional Backstab/Sneak Attack nor disarm in their tactical traces.
+
+### Cumulative purchasing diagnostic
+
+The prepared tactical snapshots spend 21,000–25,250 gold against
+Cockatrice, 28,700–32,500 against Wendigo, 40,490–44,182 against Liora,
+and 43,357–48,483 against Domingo. These are independent gross budgets.
+The purchase replay retains previously bought equipment by item name
+and quantity, charges each requested consumable purchase, and assumes
+no resale. Under those specific shopping lists all ten representative
+path/seed combinations exhaust cumulative income by Wendigo
+(shortfalls 242–16,003 gold), even after avoiding repeat gear purchases.
+By Domingo the notional shortfall is 36,448–63,298 gold.
+
+This is a diagnostic of a deliberately aggressive gear heuristic, **not**
+a minimum campaign cost: inexpensive equipment can be retained, potions
+may survive earlier battles, alternate shop/loot choices and item sales
+may reduce expenditure. Actual travel, retreat, repeated encounters,
+and continuous inventory are not modeled. With no winning Wendigo
+trajectory in the tested sample there is no verified linked no-bounty
+campaign route; later results are isolated conditional checkpoints.
+
+### Design handoff
+
+- **Cockatrice:** although its Gorgon Pendant is the authored Lapidation
+  reward, it arrives after victory; public stock uses a level-dependent
+  rarity threshold (0.48 at level 26, above its 0.4 rarity). No prepared
+  probe had Stone protection. All ten tactical losses ended with ordinary
+  attacks, so earlier petrification protection alone cannot explain or
+  fix the difficulty. Review accessible protection, physical offense and
+  optional-boss challenge rather than require it for descent.
+- **Wendigo:** its authored Fire vulnerability, Ice/Poison immunity,
+  Regen, Terrify, Berserk, and Crushing Blow present competing damage and
+  sustain requirements. The tactical group reduced median remaining HP
+  from 100% in the prepared/default group to 87.3%, still without a win.
+  Prioritize this required encounter: validate damage, recovery suppression,
+  fear counterplay and access to appropriate tools for non-casters and
+  casters. Avoid adding mandatory optional content solely to boost levels.
+- **Liora:** 9/10 tactical successes with the restored combat-state entry
+  and below-10% threshold support retaining the grief/wail narrative and
+  encounter design as-is for now. The single near-threshold loss warrants
+  manual validation, not an automatic reduction in HP or wail damage.
+- **Domingo:** at levels 33–34 player maximum HP was 340–460 versus
+  1,545 enemy HP. All ten tactical losses ended in Photon Sphere (eight)
+  or Doublecast (two recorded final actions). Median opportunity count
+  was 7.5 and best remaining enemy HP 87.8%. Photon Sphere is a four-hit
+  non-elemental spell; Boost and Mana Shield complicate counterplay.
+  The 0.25-rarity Dharma Pendant is outside public town stock's 0.4 floor,
+  and death immunity would not solve Photon Sphere. Review survivability,
+  telegraphing, defensive windows and class-viable counters before changing
+  coefficients. Do not globally nerf shared player spells based on this boss.
+
+The evidence supports a focused, separately reviewed mandatory-boss tuning
+slice (Wendigo first, Domingo second), with optional Cockatrice
+counterplay reviewed separately. Test the resulting encounters under
+both skip-expansion and combined routes, retain story and promotion gates,
+and then repeat with truly carried equipment, gold, HP/MP, supplies,
+retreat and retries. Later promotion/endgame work remains pending.

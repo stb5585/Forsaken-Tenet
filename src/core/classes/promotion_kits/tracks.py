@@ -528,7 +528,7 @@ def resolve_death_contest(
 
     boss = is_boss_enemy(target)
     resistance = float(target.check_mod("resist", enemy=actor, typ="Death"))
-    if boss or resistance >= 1.0 or "Death" in getattr(target, "status_immunity", ()):
+    if boss or resistance >= 1.0 or target.has_status_protection("Death"):
         return False, True
     actor_max = max(1, int(actor.stats.charisma) // max(1, int(actor_divisor)))
     actor_roll = rng.randint(0, actor_max)

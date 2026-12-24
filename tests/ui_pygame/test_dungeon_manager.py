@@ -1178,7 +1178,7 @@ def test_liora_encounter_requires_search_and_resolves_once(monkeypatch):
     )
     manager._refresh_cached_frame = lambda: None
     manager.combat_manager.start_combat = (
-        lambda player_arg, enemy, tile: combats.append((enemy.name, tile)) or True
+        lambda player_arg, enemy, tile: combats.append((enemy.name, tile, player_arg.state)) or True
     )
     drive_runtime_flow(manager, manager._interact_liora_flow(body))
     assert not combats
@@ -1186,7 +1186,7 @@ def test_liora_encounter_requires_search_and_resolves_once(monkeypatch):
     drive_runtime_flow(manager, manager._interact_liora_flow(body))
     assert dialogues == [("Mad Waitress", "Liora"), ("Liora Rescued", "Liora")]
     assert sfx_calls == ["waitress_wail"]
-    assert combats == [("Mad Waitress", body)]
+    assert combats == [("Mad Waitress", body, "fight")]
     assert player.quest_dict["Main"][quest_progress.LIORA_QUEST]["Completed"]
     drive_runtime_flow(manager, manager._interact_liora_flow(body))
     assert len(combats) == 1

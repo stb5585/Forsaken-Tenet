@@ -1323,7 +1323,7 @@ class InstantKillEffect(Effect):
 
         # --- Status immunity check (e.g. "Stone" in status_immunity) ---
         if self.immunity_status:
-            if self.immunity_status in getattr(target, "status_immunity", []):
+            if target.has_status_protection(self.immunity_status):
                 result.extra["status_immune"] = self.immunity_status
                 return
 

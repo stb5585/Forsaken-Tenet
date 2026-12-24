@@ -1,0 +1,176 @@
+"""Regression coverage for the authored, budget-constrained readiness study."""
+
+import copy
+import random
+from types import SimpleNamespace
+
+import pytest
+
+from src.core import abilities, enemies, items, quest_progress
+from src.core.combat.combat_result import CombatResult
+from src.core.effects.common import InstantKillEffect
+from src.core.progression import award_experience, cumulative_experience_for_level
+from tools import campaign_progression as campaign
+from tools import combat_readiness as readiness
+from tools.analytics.simulation_metrics import SimulationMetrics
+from tools.analytics.simulation_outcome import build_battle_stats
+from tools.analytics.simulation_scenario import SimulationScenario
+
+
+def test_reward_ledger_uses_only_completed_prior_settlements():
+    a = {"source": "Payback", "reward_options": ["Elixir"]}
+    b = {"source": "Naivete", "reward_options": ["Elixir"]}
+    c = {"source": "Water Finds a Way", "reward_options": ["GreatHealthPotion"]}
+    prior = [{"preceding_income": [a], "assumed_victory_income": [a, b]}]
+    checkpoint = {"preceding_income": [b], "assumed_victory_income": [c]}
+    assert readiness.earned_quests(prior, checkpoint) == ["Payback", "Naivete"]
+
+
+def test_preparation_spends_earned_resources_and_no_duplicate_reward():
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    player = campaign.new_player("Mage")
+    award_experience(player, cumulative_experience_for_level(26))
+    campaign.advance_build(player, route)
+    player.gold = 25000
+    before_xp, before_gold = player.progression.total_xp, player.gold
+    names = ["Naivete", "Naivete", "Water Finds a Way", "The Spring's Reflection"]
+    with readiness.seeded(42):
+        setup = readiness.prepare(player, route, names, campaign.quest_catalog(), "Wendigo")
+    rewards = {r["quest"]: r["count"] for r in setup["rewards"]}
+    assert rewards == {"Naivete": 3, "Water Finds a Way": 2, "The Spring's Reflection": 2}
+    assert len(player.inventory["Elixir"]) == 3
+    assert len(player.inventory["Great Health Potion"]) >= 2
+    assert player.progression.total_xp == before_xp
+    assert player.gold == before_gold - sum(p["price"] for p in setup["purchases"])
+    assert player.gold >= 0
+    assert player.progression.unspent_attribute_points == 0
+    assert all(player.can_equip_item(item, slot) for slot, item in player.equipment.items())
+
+
+def test_observer_does_not_change_projection():
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    seen = []
+
+    def observer(player, checkpoint, prior, factory, seed):
+        if checkpoint["enemy"] == "Wendigo":
+            seen.append(readiness.earned_quests(prior, checkpoint))
+            with readiness.seeded(seed):
+                readiness.prepare(
+                    copy.deepcopy(player), route, seen[-1], campaign.quest_catalog(), "Wendigo"
+                )
+
+    assert campaign.project(route, "spring-grotto", 42) == campaign.project(
+        route, "spring-grotto", 42, checkpoint_observer=observer
+    )
+    assert "Water Finds a Way" in seen[0]
+
+
+def test_seed_context_restores_standard_library_random():
+    state = random.getstate()
+    with readiness.seeded(1337):
+        first = random.random()
+    assert random.getstate() == state
+    with readiness.seeded(1337):
+        assert random.random() == first
+
+
+@pytest.mark.parametrize(
+    "spell, pendant",
+    [(abilities.Petrify, items.GorgonPendant), (abilities.Desoul, items.DharmaPendant)],
+)
+def test_instant_kill_respects_authored_protection(spell, pendant):
+    player = campaign.new_player("Warrior")
+    actor = enemies.Domingo()
+    player.equipment["Pendant"] = pendant()
+    ability = spell()
+    health = player.health.current
+    result = CombatResult(action=ability.name, actor=actor, target=player)
+    effect = next(e for e in ability._effects if isinstance(e, InstantKillEffect))
+    effect.apply(actor, player, result)
+    assert player.health.current == health
+    assert result.extra["status_immune"] == ("Stone" if ability.name == "Petrify" else "Death")
+
+
+def test_actual_cairn_exposes_actions_and_authored_threshold():
+    player = campaign.new_player("Warrior")
+    room = readiness.authored_room(player, enemies.MadWaitress, "Mad Waitress")
+    assert (room.x, room.y, room.z) == quest_progress.JOFFREY_BODY_POSITION
+    assert room.available_actions(player) == []
+    player.state = "fight"
+    assert "Attack" in room.available_actions(player)
+    enemy = enemies.MadWaitress()
+    enemy.health.current = 50
+    assert not quest_progress.resolve_liora_form(enemy)
+    enemy.health.current = 49
+    assert quest_progress.resolve_liora_form(enemy)
+    assert enemy.health.current == 0
+    assert "Widow's Wail" in enemy.spellbook["Skills"]
+
+
+def test_battle_stats_capture_terminal_hp_before_defeat_reset():
+    player = campaign.new_player("Warrior")
+    enemy = enemies.Goblin()
+    scenario = SimulationScenario.create(player, enemy, None, include_flee=False)
+    player.health.current = 0
+    player.mana.current = 7
+    enemy.health.current = 3
+    enemy_id = scenario.encounter.primary_member.combatant_id
+    engine = scenario.create_engine(random.Random(42))
+
+    def settle():
+        enemy.health.current = enemy.health.max
+        player.health.current = player.health.max
+        player.mana.current = player.mana.max
+        return SimpleNamespace(member_settlements=())
+
+    engine.end_battle = settle
+    result = build_battle_stats(
+        scenario, engine, SimulationMetrics(player, scenario.encounter), 10, 200
+    )
+    assert result.enemy_hp_remaining == {enemy_id: 3}
+    assert result.player_hp_remaining == 0
+    assert result.player_mana_remaining == 7
+
+
+def test_tactical_damage_score_rejects_turn_undead_against_living_targets():
+    from tools.analytics.readiness_policy import _damage_score
+
+    player = campaign.new_player("Healer")
+    assert _damage_score(player, enemies.Wendigo(), abilities.TurnUndead(), "Cast Spell") == 0
+
+
+def test_tactical_damage_score_respects_backstab_target_prerequisite():
+    from tools.analytics.readiness_policy import _damage_score
+
+    player = campaign.new_player("Footpad")
+    enemy = enemies.Wendigo()
+    assert _damage_score(player, enemy, abilities.Backstab(), "Use Skill") == 0
+    enemy.status_effects["Stun"].active = True
+    assert _damage_score(player, enemy, abilities.Backstab(), "Use Skill") > 0
+
+
+def test_purchase_replay_keeps_bought_gear_and_counts_repeated_supplies():
+    def row(mode, gold, purchases):
+        return {
+            "route": ["Mage", "Sorcerer", "Wizard"],
+            "seed": 42,
+            "profile": "spring-grotto",
+            "mode": mode,
+            "gold_before": gold,
+            "setup": {"purchases": purchases},
+        }
+
+    gear = {"item": "Dirk", "price": 500, "slot": "Weapon"}
+    hp = {"item": "Health Potion", "price": 10}
+    rows = [
+        row("prepared-tactical", 600, [gear, hp]),
+        row("prepared-default", 600, [gear, hp]),
+        row(
+            "prepared-tactical",
+            650,
+            [gear, hp, hp, {"item": "Dirk", "price": 500, "slot": "OffHand"}],
+        ),
+    ]
+    readiness.annotate_purchase_replay(rows)
+    assert [r["purchase_replay_cost"] for r in rows] == [510, 510, 1030]
+    assert [r["purchase_replay_balance"] for r in rows] == [90, 90, -380]

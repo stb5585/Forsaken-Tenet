@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Enter combat state correctly when confronting Liora at Joffrey’s cairn;
+  retain her damaging wail, authored surrender threshold, rescue and quest
+  outcome. Share the threshold with the authored combat readiness probes.
+- Honor equipped and active status immunity when resolving Petrify and death
+  contests, including Gorgon and Dharma Pendants.
+- Compare real floor-three/four encounter rooms using legal gear, earned
+  rewards, progression points and an opt-in tactical policy. Record combat
+  resources before defeat reset; no enemy, reward or class balance tuning.
+
 - Add the optional Rootbound Grotto beside the floor-three Spring approach
   and Seraphine's staged investigation, Water Finds a Way. Restore the
   channel through real interaction, persist its read state, and settle

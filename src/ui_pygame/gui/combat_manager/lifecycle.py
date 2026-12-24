@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import pygame
 
+from src.core import quest_progress
 from src.core.character import Character
 from src.core.classes import ability_mechanics, promotion_kits
 from src.core.combat import ActionIntent, CombatEncounter, TargetScope
@@ -221,12 +222,8 @@ class CombatLifecycleMixin:
 
     def _resolve_liora_combat_threshold(self, enemy):
         """Below ten percent health, grief's form breaks and Liora collapses alive."""
-        if (
-            getattr(enemy, "name", None) != "Mad Waitress"
-            or enemy.health.current >= enemy.health.max * 0.1
-        ):
+        if not quest_progress.resolve_liora_form(enemy):
             return False
-        enemy.health.current = 0
         self.combat_view.add_combat_message(
             "The monstrous form falls away. Liora collapses, still breathing."
         )

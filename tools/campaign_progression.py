@@ -376,8 +376,8 @@ def credit_quest(player, name: str, quests: dict) -> dict:
     return {"source": name, "xp": xp, "base_gold": gold, "reward_options": rewards}
 
 
-def prepare_probe(player, route) -> list[dict]:
-    """Model one independent town resupply, spending only this snapshot's gold."""
+def spend_spare_combat_points(player, route, preferred=()):
+    """Spend non-reserved combat points without changing the promotion plan."""
     # Spend spare points on non-exclusive combat nodes, protecting the next
     # promotion's entire outstanding point cost. No affinity or quest fixtures.
     if player.cls.name != route[-1]:
@@ -387,7 +387,15 @@ def prepare_probe(player, route) -> list[dict]:
     else:
         reserve_ids = []
         reserve = 0
-    for node in ABILITY_TREES[player.cls.name].nodes:
+    nodes = ABILITY_TREES[player.cls.name].nodes
+    if preferred:
+        nodes = sorted(
+            nodes,
+            key=lambda node: (
+                preferred.index(node.name) if node.name in preferred else len(preferred)
+            ),
+        )
+    for node in nodes:
         if (
             node.id not in player.progression.purchased_node_ids
             and node.id not in reserve_ids
@@ -397,6 +405,10 @@ def prepare_probe(player, route) -> list[dict]:
         ):
             purchase_node(player, node.id)
 
+
+def prepare_probe(player, route) -> list[dict]:
+    """Model one independent town resupply, spending only this snapshot's gold."""
+    spend_spare_combat_points(player, route)
     purchases = []
     # Retrieve starting supplies; no items or gold are created by the probe.
     for stack in player.storage.values():
@@ -568,6 +580,7 @@ def project(
     watchpost_combat: bool = False,
     floor_three_combat: bool = False,
     transition_combat: bool = False,
+    checkpoint_observer=None,
 ) -> dict:
     if profile not in PROFILES:
         raise ValueError(f"Unknown progression profile: {profile}")
@@ -632,6 +645,10 @@ def project(
                     "random_encounters": right - left,
                     "preceding_income": income,
                 }
+                if checkpoint_observer is not None:
+                    checkpoint_observer(
+                        player, checkpoint, checkpoints, factory, seed + floor * 100 + index
+                    )
                 if combat or (
                     transition_combat
                     and milestone.enemy in ("Cockatrice", "Wendigo", "Mad Waitress", "Domingo")
