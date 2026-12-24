@@ -461,6 +461,17 @@ and quests accelerate this progression; none is required solely to close the
 XP gap. Bounty farming, repeated random fights, forced promotion, and a new
 hard level gate on Nightmare are not the intended solution.
 
+The owner's original manual-playtest readiness reference was Minotaur at
+approximately level 10 or higher (the reason its quest originally used a
+level-10 offer; reassess given recent tuning), Barghest around level 20,
+Pseudodragon around level 25, and Nightmare around level 30. These are
+pacing benchmarks for normal first-time progression, not quest offer
+requirements or minimum legal entry levels. Pseudodragon remains optional;
+provide the XP needed for Nightmare without its reward. Earlier wins by
+skilled or well-equipped players are acceptable. Recent lower-level
+automated wins do not by themselves establish a new target curve. No
+subsequent boss level targets are assumed from this clarification.
+
 Expand early authored investigations and instance-like locations, and
 redistribute some of the existing 500,000-XP final Holy Relics reward into
 earlier chapter milestones. Keep the aggregate six-relic quest and final

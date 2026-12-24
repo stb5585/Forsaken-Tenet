@@ -199,6 +199,16 @@ by the owner-approved [same-floor danger tiers](DUNGEON_WORLD_ENCOUNTER_DESIGN_G
 strong corridors and full Red Alerts now empower local enemies, rather than
 importing the next band. No named boss coefficients are changed by that rule.
 
+Owner pacing clarification: historical manual playtesting placed Minotaur at
+about level 10 or higher (reassess after this change), Barghest around 20,
+Pseudodragon around 25, and Nightmare around 30 (first promotion). The
+reductions above were calibrated against the earlier underleveled campaign
+arrivals, not against that full progression curve. Reassess them only after
+earning the intended-level XP and preparation; check both excessive
+difficulty and trivialization, preserve telegraphed counterplay, and do
+not restore hard quest level gates or blindly revert the coefficients.
+See [the early progression owner contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
+
 The [opening-floor verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
 separates rested fixture results from linked resource evidence. The
 [starter economy changes](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026)

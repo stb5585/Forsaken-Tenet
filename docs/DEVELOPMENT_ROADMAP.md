@@ -492,7 +492,11 @@ challenger sampled at levels 13 and 19.
 **Next (owner clarified):** close the first-promotion pacing gap before
 Nightmare. Nightmare is a tier-three boss guarding Quadrata on dungeon floor
 two; its intended challenger is at least eligible for and able to complete
-first promotion (level 30). Normal first-time story progression must supply
+first promotion (level 30). The owner also clarified the earlier readiness
+references: Minotaur historically level 10 or higher (reassess with the
+recent balance), Barghest about level 20, and optional Pseudodragon about
+level 25. These are pacing targets, not new level gates. Normal first-time
+story progression must supply
 sufficient XP without bounties or mandatory optional instances; optional
 content may accelerate promotion. Expand authored early areas and quest arcs,
 and redistribute part of the late 500,000-XP Holy Relics settlement to
@@ -500,8 +504,10 @@ earlier chapter milestones. See the
 [pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
 and [owner pacing contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
 Preserve Nightmare's authored difficulty and the Liora/Tavin storyline.
-Review promoted combat and earned equipment after establishing this route;
-only then consider any specific Nightmare balance adjustments.
+Review all four encounters at attained target levels and earned equipment
+after establishing this route; the recent opening-boss reductions may
+need reassessment if those encounters become trivial. Only then consider
+specific balance changes.
 Second-promotion/endgame resource pacing remains deferred until actual
 early progression is demonstrated.
 These automated screens are not completed playtests.

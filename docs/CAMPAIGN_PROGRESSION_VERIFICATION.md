@@ -1111,6 +1111,34 @@ baseline (not rewards after victory):
 | Nightmare (ordinary profile) | 4 | 12–14 | 4,308–6,483 |
 | Nightmare (instance profile) | 6 | 18–19 | 15,978–17,767 |
 
+### Owner readiness reference curve
+
+Prior manual playtesting normally needed level 10+ for Minotaur (hence the
+original level-10 quest offer; current tuning may no longer require it),
+around level 20 for Barghest, level 25 for Pseudodragon, and level 30 for
+Nightmare. Use this as the current progression design reference, not as a
+hard level gate. The lower-level #138/#139 automated wins are baseline
+observations under changed balance, not confirmation that the intended
+curve should be compressed.
+
+| Boss | Approximate readiness level | Cumulative XP | Current #139 pre-encounter earned XP | Gap to reference |
+| --- | ---: | ---: | ---: | ---: |
+| Minotaur | 10 (historical; reassess) | 2,100 | 192–932 | 1,168–1,908 |
+| Barghest | 20 | 19,850 | 1,499–2,768 | 17,082–18,351 |
+| Pseudodragon (optional) | 25 | 40,321 | Not attempted in linked itineraries | Not measured |
+| Nightmare (ordinary) | 30 | 71,587 | 4,308–6,483 | 65,104–67,279 |
+
+The assumed-success Warrior one-sweep exploration projection before
+Pseudodragon (seeds 42 and 1337) has 4,276–5,219 XP without Watchpost,
+15,584–16,441 with it; those are projected reward totals, not actual
+attempts. Allocate XP to close the earlier gaps progressively rather
+than awarding the entire Nightmare shortfall immediately before the
+fight. Do not require Pseudodragon or Watchpost solely for the XP budget.
+Retest the recent Minotaur/Barghest changes at the intended preparation
+levels for both excessive difficulty and triviality; do not modify the
+bosses in this documentation clarification. Later boss readiness levels
+remain to be confirmed.
+
 The ordinary sample is 65,104–67,279 XP short of level 30. Even with a
 completed Watchpost the observed gap is 53,820–55,609 XP. Counting the
 Nightmare or Quadrata reward before their actual settlement would
