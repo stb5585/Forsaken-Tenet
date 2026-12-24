@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Add the optional Abandoned Watchpost near the northern floor-two descent,
+  three patrol records, two fixed encounters, and Sergeant Varr’s staged
+  investigation with 11,200 XP and 2,500 gold. Preserve pre-offer evidence,
+  one-time settlement, current saves and the original six-floor campaign.
+- Map watchpost ID 10 to floor-two depth for depth-scaled mechanics and prevent
+  fleeing or losing a boss encounter from marking the room victorious. Add a
+  watchpost progression profile and actual runtime passage/record replay.
+
 - Add campaign progression verification across all 24 terminal class paths,
   authored reward and shop budgets, promotion gates, and independent boss/
   endgame probes; record the measured leveling gaps without balance changes.

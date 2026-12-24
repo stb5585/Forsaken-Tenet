@@ -1,0 +1,21 @@
+seed,profile,base,terminal,level,xp,outcome,turns,player_hp,invalid_intents
+1337,exploration,Footpad,Ninja,18,15826,L,21,0,0
+1337,watchpost,Footpad,Ninja,22,27068,L,35,0,0
+1337,exploration,Healer,Templar,18,15856,W,10,100,0
+1337,watchpost,Healer,Templar,22,27092,W,10,138,0
+1337,exploration,Mage,Wizard,18,15738,W,1,190,0
+1337,watchpost,Mage,Wizard,22,27034,W,1,230,0
+1337,exploration,Pathfinder,Beast Master,18,15826,L,31,0,0
+1337,watchpost,Pathfinder,Beast Master,22,27051,L,19,0,0
+1337,exploration,Warrior,Grandmaster of Arms,18,15741,W,11,58,0
+1337,watchpost,Warrior,Grandmaster of Arms,22,26903,W,10,147,0
+42,exploration,Footpad,Ninja,19,18864,L,11,0,0
+42,watchpost,Footpad,Ninja,22,30002,L,28,0,0
+42,exploration,Healer,Templar,19,18906,L,21,0,0
+42,watchpost,Healer,Templar,22,30009,L,21,0,0
+42,exploration,Mage,Wizard,19,18853,L,9,0,0
+42,watchpost,Mage,Wizard,22,30145,W,4,190,0
+42,exploration,Pathfinder,Beast Master,19,18524,L,11,0,0
+42,watchpost,Pathfinder,Beast Master,22,29953,W,8,152,0
+42,exploration,Warrior,Grandmaster of Arms,19,18769,L,28,0,0
+42,watchpost,Warrior,Grandmaster of Arms,22,30154,W,29,113,0

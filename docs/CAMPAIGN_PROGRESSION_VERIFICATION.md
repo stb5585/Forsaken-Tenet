@@ -18,10 +18,11 @@ From the checkout in the pinned project environment:
 ```bash
 ./.venv/bin/python -m tools.campaign_progression --output tmp/progression/baseline.json
 ./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Beast Master" --output tmp/progression/beast-master.json
-./.venv/bin/python -m pytest tests/integration/test_campaign_progression.py -q
+./.venv/bin/python -m tools.campaign_progression --profile watchpost --watchpost-combat --output tmp/progression/watchpost.json
+./.venv/bin/python -m pytest tests/integration/test_campaign_progression.py tests/integration/test_watchpost.py -q
 ```
 
-By default the runner uses seeds 1337 and 42, both profiles, and every
+By default the runner uses seeds 1337 and 42, all three profiles (named, exploration, watchpost), and every
 three-tier path in the production class graph (currently 24). Repeat
 `--seed`, `--profile`, or `--route` to select a subset. `--combat` adds
 independent engine probes and is intentionally opt-in; all routes can take
@@ -46,7 +47,12 @@ retaining earlier routes. A report left in `running` status is incomplete.
   encounters, class/overlevel encounter modifiers, traps, treasure or collection
   rewards. That is a common comparison budget, not a real walked route,
   empirical encounter-rate measurement, or guarantee of access to every tile.
-- Both use the shipped character builder with Human as a common race that can
+- **Watchpost:** exploration plus the two fixed watchpost encounters and the
+  Sergeant’s one-time 11,200-XP / 2,500-gold settlement before the second-floor
+  boss milestones; no ambient encounters within the watchpost.
+  `--watchpost-combat` probes only the new authored rooms (real boss tiles)
+  using the same independent, restored-health, budget-constrained policy.
+- All profiles use the shipped character builder with Human as a common race that can
   enter all first-promotion paths. Combat XP uses the production player
   multiplier, quest XP uses the authored amount (as the actual quest manager
   does); enemy gold is base authored gold before spending and incidental
@@ -262,3 +268,64 @@ rather than introduce unmeasured grinding, change Liora's narrative, or
 immediately increase arbitrary XP rewards. Connect any future content to
 the [world-expansion backlog](QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points--planned-content)
 and [manual playtest queue](playtest/CURRENT.md).
+
+## Floor-two watchpost expansion
+
+Owner-approved first pacing slice on PR #132's merged master
+(`19c5699314b3c9196f7b8f06183c79058442f392`). The optional Abandoned
+Watchpost is reached before the floor-two bosses and pays 11,200 quest XP /
+2,500 gold, plus ordinary rewards for two fixed encounters. The original
+named and exploration controls reproduced all six floor-arrival level and XP
+values across the 96 original path/seed/profile combinations exactly.
+
+| Floor-three arrival | Level range | Cumulative XP range |
+| --- | ---: | ---: |
+| Named control | 15 | 8,425 |
+| Exploration control (no watchpost) | 18–19 | 15,738–18,920 |
+| Exploration + watchpost | 21–22 | 26,835–30,229 |
+
+The watchpost profile models completion before both floor-two bosses, and
+increases paired arrival XP by 11,058–11,438 (random reward and growth draws
+can diverge). 46 of 48 arrivals reach level 22; the other two are within
+55 XP of the 26,890 reference. This does not make level 22 a requirement or
+a guarantee of combat readiness. The reward is left at the approved 11,200
+rather than tuned to the last few XP in a particular seed.
+
+The [48-row watchpost evidence](../reports/campaign_progression/2026-12-23-watchpost.csv)
+includes baseline and expansion XP and independent probes against the actual
+fixed boss rooms. At modeled floor-two arrival, using the earlier
+budget-constrained preparation and default-action policy, the player defeated Zombie in 46/48 trials and Twisted Dwarf in 38/48 (84/96 combined; no
+timeouts or invalid intents). Both were won in 38/48 paired independent
+trials; the Ninja path lost both, and Demonologist, Shadowcaster, Crusader
+and Stalwart Defender lost the Twisted Dwarf at both seeds. These are still
+base-class builds following different promotion prerequisites, not level-60
+characters. Losing a probe does not affect the assumed-success projection;
+a player may return after additional ordinary exploration or the floor-two
+bosses, or skip the area entirely. Neither encounter is required for
+campaign access.
+
+To test whether the reward addresses the actual early floor-three threat,
+`--floor-three-combat` uses the same seed and independent purchasing policy
+at each selected profile's floor-three arrival, against the ordinary Invisible
+Stalker. Five representative base-class paths (Ninja, Templar, Wizard, Beast
+Master and Grandmaster of Arms) across two seeds yielded 3/10 wins without
+the watchpost and 6/10 with it. There were no invalid intents or turn-limit
+outcomes. The [20-probe evidence](../reports/campaign_progression/2026-12-23-watchpost-stalker-probes.csv)
+records each result. This small, diagnostic sample improves on the baseline
+but **does not close combat readiness for every class**; the Ninja path
+still lost both probes. A full campaign still needs human playtesting,
+ability/equipment decision review and further pacing analysis.
+
+```bash
+./.venv/bin/python -m tools.campaign_progression --profile named --profile exploration --output tmp/progression/controls.json
+./.venv/bin/python -m tools.campaign_progression --profile watchpost --watchpost-combat --output tmp/progression/watchpost.json
+./.venv/bin/python -m tools.campaign_progression --floor-three-combat --profile exploration --profile watchpost --route Ninja --route Templar --route Wizard --route "Beast Master" --route "Grandmaster of Arms" --output tmp/progression/stalker.json
+./.venv/bin/python -m tools.runtime_session --scenario watchpost --output-dir tmp/runtime-sessions/watchpost
+```
+
+The runtime replay exercises real input, entry, an automatic first-record
+popup, dismissal, the return passage and the restored floor-two position.
+Focused integration tests verify pre-offer credit, staged progression,
+repeat-safe settlement, current-schema save/reload, topology, retreat and the
+actual fixed room's win/escape/defeat outcomes. They are not a full combat
+playthrough of the location. See [manual acceptance](playtest/CURRENT.md#floor-two-watchpost-acceptance).

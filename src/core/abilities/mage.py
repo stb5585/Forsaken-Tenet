@@ -10,6 +10,7 @@ from src.core.randomness import gameplay_random as random
 
 from ..combat.combat_result import CombatResult, CombatResultGroup
 from ..combat.targeting import TargetScope
+from ..constants import dungeon_depth
 from .base import PowerUp, Spell, _load_yaml_ability
 from .spell_types import _simple_spell_damage
 
@@ -886,7 +887,7 @@ class ConjurePotion(Spell):
             return f"Conjure Potion will recover in {cooldown} steps.\n"
         from .. import items
 
-        depth = max(0, int(getattr(user, "location_z", 0) or 0))
+        depth = max(0, dungeon_depth(int(getattr(user, "location_z", 0) or 0)))
         tiers = (
             (items.HealthPotion, items.ManaPotion),
             (items.GreatHealthPotion, items.GreatManaPotion),

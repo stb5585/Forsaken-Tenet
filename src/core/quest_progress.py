@@ -182,6 +182,7 @@ def record_location(player, position: tuple[int, int, int]) -> str:
         return isinstance(target, (list, tuple)) and tuple(target) == normalized_position
 
     message = _complete_matching_side_quests(player, "Locate", matches)
+    message += sync_prior_location_progress(player)
     ensure_story = getattr(player, "ensure_main_story_state", None)
     if callable(ensure_story):
         story = ensure_story()
@@ -199,6 +200,38 @@ def record_location(player, position: tuple[int, int, int]) -> str:
         if descent_text:
             message += f"{descent_text}\n"
     return message
+
+
+def sync_prior_location_progress(player) -> str:
+    """Credit explicitly opted-in location stages from durable, visited tiles.
+
+    Unlike proximity or map reveals, a visited record proves the player reached
+    it. Consecutive locate stages can be satisfied in one pass after acceptance.
+    """
+    world = getattr(player, "world_dict", {}) or {}
+    messages = []
+    for name, quest in ensure_quest_categories(player)["Side"].items():
+        if not isinstance(quest, dict) or not quest.get("Credit Prior Visits"):
+            continue
+        seen_stages = set()
+        while (
+            quest.get("Type") == "Locate"
+            and not quest.get("Completed")
+            and not quest.get("Turned In")
+        ):
+            target = quest.get("Target Position")
+            stage = quest.get("Stage")
+            if (
+                not isinstance(target, (tuple, list))
+                or not getattr(world.get(tuple(target)), "visited", False)
+                or stage in seen_stages
+            ):
+                break
+            seen_stages.add(stage)
+            message = _advance_or_complete_quest(name, quest)
+            if message:
+                messages.append(message)
+    return "\n".join(messages) + ("\n" if messages else "")
 
 
 def record_conversation(player, npc_name: str) -> str:

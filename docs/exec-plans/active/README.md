@@ -42,5 +42,7 @@
 
 - [Campaign progression verification](2026-12-23-campaign-progression-verification.md) — reward supply, all class paths, and independent combat readiness evidence.
 
+- [Floor-two patrol watchpost](2026-12-23-floor-two-watchpost.md) — optional authored expansion to address early floor-three readiness.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

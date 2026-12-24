@@ -16,6 +16,9 @@ from types import SimpleNamespace
 
 from src.core import companions, enemies, items, main_story, quest_progress, town_services
 from src.core.classes import classes_dict, mage_mechanics, wizard
+from src.core.combat.battle_engine import BattleEngine
+from src.core.combat.encounter import CombatEncounter
+from src.core.constants import WATCHPOST_LEVEL
 from src.core.data.data_loader import load_json_data
 from src.core.events import event_bus
 from src.core.map_tiles.bosses import BossRoom, GolemBossRoom
@@ -39,8 +42,11 @@ from src.ui_pygame.gui.shop_screen import ShopScreen
 from src.ui_pygame.gui.shops import ShopManager
 from tools.analytics.combat_simulator import CombatSimulator
 from tools.analytics.simulation_policy import select_default_action
+from tools.analytics.simulation_runner import run_battle
+from tools.analytics.simulation_scenario import SimulationScenario
 
-PROFILES = ("named", "exploration")
+PROFILES = ("named", "exploration", "watchpost")
+WATCHPOST_QUEST = "The Watch That Would Not End"
 
 
 # This authored sequence models a conventional route with named contracts
@@ -124,11 +130,47 @@ def enemy_factories(world: dict) -> dict[tuple[int, str], object]:
         raise ValueError("The modeled Polaris guardians no longer match the authored map")
     result = {(4, "Mad Waitress"): enemies.MadWaitress}
     for (_, _, floor), tile in world.items():
-        if isinstance(tile, BossRoom):
+        if isinstance(tile, BossRoom) and floor != WATCHPOST_LEVEL:
             factory = tile.enemy
             enemy = factory()
             result[floor, enemy.name] = factory
     return result
+
+
+def watchpost_checkpoints(player, route, quests, seed, *, combat=False) -> list[dict]:
+    """Model actual fixed rooms and one settlement before the floor-two bosses."""
+    rooms = [
+        tile
+        for position, tile in sorted(player.world_dict.items())
+        if position[2] == WATCHPOST_LEVEL and isinstance(tile, BossRoom)
+    ]
+    if len(rooms) != 2:
+        raise ValueError("Watchpost projection requires its two fixed rooms")
+    checkpoints = []
+    for index, room in enumerate(rooms):
+        # Reading the name should not consume draws from the modeled reward stream.
+        with using_random_source(random.Random(seed + index)):
+            name = room.enemy().name
+        checkpoint = {
+            "floor": 2,
+            "location": "Abandoned Watchpost",
+            "checkpoint": f"Watchpost: {name}",
+            "enemy": name,
+            "before": state(player, advance_build(player, route)),
+            "random_encounters": 0,
+            "preceding_income": [],
+        }
+        if combat:
+            checkpoint["combat_probe"] = battle_probe(
+                player, route, room.enemy, seed + index, room=room
+            )
+        rewards = [credit_enemy(player, room.enemy)]
+        if index == len(rooms) - 1:
+            rewards.append(credit_quest(player, WATCHPOST_QUEST, quests))
+        checkpoint["assumed_victory_income"] = rewards
+        checkpoint["after"] = state(player, advance_build(player, route))
+        checkpoints.append(checkpoint)
+    return checkpoints
 
 
 def sweep_encounters(world: dict, floor: int, seed: int) -> list:
@@ -424,7 +466,17 @@ def probe_intent(engine, player):
     return engine.prepare_intent(action, choice)
 
 
-def battle_probe(player, route, factory, seed: int, *, final: bool = False) -> dict:
+@dataclass(frozen=True)
+class AuthoredRoomScenario(SimulationScenario):
+    """Use the actual fixed room and boss rules in the shared analytics runner."""
+
+    room: BossRoom
+
+    def create_engine(self, rng):
+        return BattleEngine(self.player, encounter=self.encounter, tile=self.room, rng=rng)
+
+
+def battle_probe(player, route, factory, seed: int, *, final: bool = False, room=None) -> dict:
     """Run an independent rested, budget-constrained combat probe."""
     with using_random_source(random.Random(seed)):
         candidate = copy.deepcopy(player)
@@ -448,12 +500,41 @@ def battle_probe(player, route, factory, seed: int, *, final: bool = False) -> d
             story["true_final_unlocked"] = True
         previous_bus = event_bus._global_event_bus
         try:
-            result = CombatSimulator().simulate_battle(
-                candidate,
-                enemy,
-                seed=seed,
-                char1_policy=lambda engine: probe_intent(engine, candidate),
-            )
+            if room is None:
+                result = CombatSimulator().simulate_battle(
+                    candidate,
+                    enemy,
+                    seed=seed,
+                    char1_policy=lambda engine: probe_intent(engine, candidate),
+                )
+            else:
+                # Leave the projected player and their authored world untouched.
+                tile = candidate.world_dict[(room.x, room.y, room.z)]
+                tile.enemy = enemy
+                candidate.location_x, candidate.location_y, candidate.location_z = (
+                    room.x,
+                    room.y,
+                    room.z,
+                )
+                candidate.state = "fight"
+                scenario = AuthoredRoomScenario(
+                    player=candidate,
+                    encounter=CombatEncounter.singleton(enemy),
+                    using_legacy_enemy=False,
+                    include_flee=False,
+                    primary_enemy=enemy,
+                    paired_policy=False,
+                    room=tile,
+                )
+                source = random.Random(seed)
+                with using_random_source(source):
+                    result = run_battle(
+                        scenario,
+                        200,
+                        rng=source,
+                        char1_policy=lambda engine: probe_intent(engine, candidate),
+                        char2_policy=None,
+                    )
         finally:
             event_bus._global_event_bus = previous_bus
     return {
@@ -475,7 +556,15 @@ def battle_probe(player, route, factory, seed: int, *, final: bool = False) -> d
     }
 
 
-def project(route, profile: str, seed: int, *, combat: bool = False) -> dict:
+def project(
+    route,
+    profile: str,
+    seed: int,
+    *,
+    combat: bool = False,
+    watchpost_combat: bool = False,
+    floor_three_combat: bool = False,
+) -> dict:
     if profile not in PROFILES:
         raise ValueError(f"Unknown progression profile: {profile}")
     if route not in class_routes():
@@ -489,10 +578,21 @@ def project(route, profile: str, seed: int, *, combat: bool = False) -> dict:
             player.location_z = floor
             build = advance_build(player, route)
             checkpoints.append({"floor": floor, "checkpoint": "arrival", **state(player, build)})
-            selected = [m for m in milestones if profile == "exploration" or not m.optional]
+            if floor == 3 and floor_three_combat:
+                checkpoints[-1]["arrival_combat_probe"] = {
+                    "enemy": "Invisible Stalker",
+                    **battle_probe(player, route, enemies.InvisibleStalker, seed + 3000),
+                }
+            if floor == 2 and profile == "watchpost":
+                checkpoints.extend(
+                    watchpost_checkpoints(
+                        player, route, quests, seed + 1000, combat=combat or watchpost_combat
+                    )
+                )
+            selected = [m for m in milestones if profile != "named" or not m.optional]
             sweep = (
                 sweep_encounters(player.world_dict, floor, seed + floor)
-                if profile == "exploration"
+                if profile != "named"
                 else []
             )
             for index, milestone in enumerate(selected):
@@ -620,12 +720,17 @@ def main() -> int:
     parser.add_argument("--seed", type=int, action="append")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--route", choices=[route[-1] for route in class_routes()], action="append")
-    parser.add_argument("--combat", action="store_true")
+    combat_group = parser.add_mutually_exclusive_group()
+    combat_group.add_argument("--combat", action="store_true")
+    combat_group.add_argument("--watchpost-combat", action="store_true")
+    combat_group.add_argument("--floor-three-combat", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     routes = [route for route in class_routes() if not args.route or route[-1] in args.route]
     seeds = args.seed or [1337, 42]
     profiles = args.profile or list(PROFILES)
+    if args.watchpost_combat and "watchpost" not in profiles:
+        parser.error("--watchpost-combat requires the watchpost profile")
     if args.output.exists():
         raise FileExistsError(args.output)
     report = {
@@ -633,6 +738,15 @@ def main() -> int:
         "status": "running",
         "scope": "assumed-success reward projection; combat probes are independent",
         "profiles": profiles,
+        "combat_scope": (
+            "all"
+            if args.combat
+            else (
+                "watchpost"
+                if args.watchpost_combat
+                else ("floor-three" if args.floor_three_combat else "none")
+            )
+        ),
         "seeds": seeds,
         "routes": [],
         "threshold_probes": [],
@@ -651,7 +765,16 @@ def main() -> int:
             for route in routes:
                 report["threshold_probes"].append(threshold_probe(route, seed))
                 for profile in profiles:
-                    report["routes"].append(project(route, profile, seed, combat=args.combat))
+                    report["routes"].append(
+                        project(
+                            route,
+                            profile,
+                            seed,
+                            combat=args.combat,
+                            watchpost_combat=args.watchpost_combat,
+                            floor_three_combat=args.floor_three_combat,
+                        )
+                    )
                 print(f"Measured {seed}: {' -> '.join(route)}", flush=True)
                 persist()
     except Exception as error:

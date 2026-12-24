@@ -6,6 +6,7 @@ import pygame
 
 from src.core import map_tiles, quest_progress
 from src.core.classes import class_rings, promotion_kits
+from src.core.constants import WATCHPOST_LEVEL
 from src.core.player import DIRECTIONS
 
 from ..runtime_state import action_result, run_flow
@@ -22,6 +23,8 @@ class DungeonNavigationMixin:
     def _check_hidden_cache(self) -> None:
         """Award the equipped Seeker ring cache once a floor is well mapped."""
         level = int(self.player_char.location_z)
+        if level == WATCHPOST_LEVEL:
+            return  # Optional small instance is not an extra Seeker floor cache.
         progress = promotion_kits.level_mapping_progress(self.player_char, level)
         message = class_rings.award_hidden_cache(self.player_char, level, progress)
         if message:

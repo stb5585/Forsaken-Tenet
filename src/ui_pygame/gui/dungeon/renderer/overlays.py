@@ -209,6 +209,9 @@ class RendererOverlayMixin:
             "CrystalClusterTile": "crystal_cluster",
             "BonePileTile": "bone_pile",
             "BrokenGearTile": "broken_gear",
+            "WatchpostPassage": "rubble",
+            "WatchpostExit": "rubble",
+            "WatchpostRecordTile": "broken_gear",
         }.get(tile_type)
 
     def _render_wall_overlays(self, scene, zones) -> None:

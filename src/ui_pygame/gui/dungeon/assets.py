@@ -1044,7 +1044,10 @@ class TextureLibrary:
             return self._texture_or_default("floor_fungus", "floor")
         if "CrystalClusterTile" in tile_type:
             return self._texture_or_default("floor_crystal", "floor")
-        if any(name in tile_type for name in ("RubbleTile", "BonePileTile", "BrokenGearTile")):
+        if any(
+            name in tile_type
+            for name in ("RubbleTile", "BonePileTile", "BrokenGearTile", "Watchpost")
+        ):
             return self._texture_or_default("floor_debris", "floor")
         return "floor"
 

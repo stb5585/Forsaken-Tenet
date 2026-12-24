@@ -81,9 +81,12 @@ def create_scene(scenario):
     if scenario == "keyed-door":
         player.location_x, player.location_y, player.location_z = (10, 18, 1)
         player.modify_inventory(items.OldKey())
+    if scenario == "watchpost":
+        player.location_x, player.location_y, player.location_z = (1, 3, 2)
+        player.facing = "west"
     game.initialize_managers()
     manager = game.dungeon_manager
-    if scenario in ("dungeon", "keyed-door"):
+    if scenario in ("dungeon", "keyed-door", "watchpost"):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()

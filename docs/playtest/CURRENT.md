@@ -41,6 +41,25 @@ that cannot be followed or any optional detour that appears required.
 The synthetic checkpoint harness covers transitions, not a complete
 manual travel/combat playthrough.
 
+
+## Floor-two watchpost acceptance
+
+- On a fresh save, accept The Watch That Would Not End from Sergeant Varr
+  when floor two becomes reachable. From the northern stairs, walk south and
+  west to the marked alcove; stand on it and use O, then inspect all three
+  records and defeat both fixed guards. Verify re-reading and the return
+  passage, including retreat after a loss and save/reload inside.
+- Complete the same area before talking to Caedmon; both partial and complete
+  prior exploration should credit without revisiting. Confirm the one-time
+  reward of 11,200 XP / 2,500 gold on turn-in and that skipping the area cannot
+  block Quadrata or descent. Confirm Joffrey and Liora retain their original
+  campaign sequence.
+- Record arrival XP, level, equipment, time, potion use, guard outcomes and
+  early floor-three Invisible Stalker outcomes across martial, caster, healer,
+  Footpad and Pathfinder builds; do not treat the projection as proof of
+  readiness. Inspect the reused props, log hints, location/minimap labels,
+  and record text on native display sizes and supported inputs.
+
 ## Runtime PNG export acceptance
 
 Review the [export evidence](../exec-plans/active/2026-12-18-runtime-art-export.md)

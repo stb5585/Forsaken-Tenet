@@ -93,7 +93,22 @@ class DungeonInteractionMixin:
             adjacent_tile = self.player_char.world_dict.get(adjacent_pos)
             if adjacent_tile and "SecretShop" in type(adjacent_tile).__name__:
                 adjacent_secret_shop = adjacent_tile
-        if "SecretShop" in tile_type or adjacent_secret_shop:
+        if isinstance(current_tile, map_tiles.WatchpostPassage):
+            if current_tile.traverse(self.player_char):
+                self._sync_realm_scoped_effects()
+                self._sync_dungeon_music()
+                self._mark_view_dirty()
+                self._suppress_navigation_input()
+                for message in self._get_tile_intro() or ():
+                    self.add_message(message)
+                yield from action_result(self._check_tile_effects_flow())
+            else:
+                self.add_message("The watchpost passage is blocked.")
+        elif isinstance(current_tile, map_tiles.WatchpostRecordTile):
+            yield from action_result(
+                self._show_dungeon_dialogue_flow(current_tile.record_text(), title="Patrol Record")
+            )
+        elif "SecretShop" in tile_type or adjacent_secret_shop:
             shop_tile = current_tile if "SecretShop" in tile_type else adjacent_secret_shop
             if not hasattr(shop_tile, "read") or not shop_tile.read:
                 (
