@@ -1,0 +1,95 @@
+pacing,seed,profile,exploration,preparation,route,enemy,level,class,xp,gold,hp,hp_max,mp,mp_max,old_keys,won,turns,terminal_hp,terminal_mp,enemy_hp,timeout,invalid,consumables
+patrols,42,ordinary,weak-first,review,Beast Master,Minotaur,10,Pathfinder,2217,549,113,121,116,121,0,True,12,97,101,0,False,0,2
+patrols,42,ordinary,weak-first,review,Beast Master,Barghest,20,Pathfinder,21418,987,195,231,116,231,1,True,17,195,81,0,False,0,0
+patrols,42,ordinary,weak-first,review,Beast Master,Nightmare,30,Ranger,74153,987,339,343,286,341,1,False,47,0,226,88,False,0,5
+patrols,1337,ordinary,weak-first,review,Beast Master,Minotaur,10,Pathfinder,2243,543,121,121,116,121,0,True,12,85,91,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Beast Master,Barghest,20,Pathfinder,21292,376,225,231,151,231,1,True,13,209,116,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Beast Master,Nightmare,30,Ranger,74761,664,282,343,286,341,1,True,47,190,216,0,False,0,7
+patrols,1337,ordinary,weak-first,review,Beast Master,Wendigo,31,Ranger,86383,6694,291,355,202,352,1,True,24,208,147,0,False,0,0
+patrols,42,ordinary,weak-first,review,Grandmaster of Arms,Minotaur,10,Warrior,2259,387,125,132,100,110,0,True,7,125,80,0,False,0,0
+patrols,42,ordinary,weak-first,review,Grandmaster of Arms,Barghest,20,Warrior,21460,1585,210,252,137,210,1,True,16,201,107,0,False,0,0
+patrols,42,ordinary,weak-first,review,Grandmaster of Arms,Nightmare,30,Weapon Master,74149,1321,302,374,222,322,1,True,29,157,162,0,False,0,3
+patrols,42,ordinary,weak-first,review,Grandmaster of Arms,Wendigo,31,Weapon Master,85653,1910,387,387,232,335,1,True,8,374,212,0,False,0,0
+patrols,42,ordinary,weak-first,review,Grandmaster of Arms,Iron Golem,33,Weapon Master,102127,9880,331,413,191,361,1,False,12,0,181,1101,False,0,0
+patrols,1337,ordinary,weak-first,review,Grandmaster of Arms,Minotaur,10,Warrior,2277,382,127,132,100,110,0,True,9,94,80,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Grandmaster of Arms,Barghest,20,Warrior,21326,1015,240,252,115,210,1,True,11,218,85,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Grandmaster of Arms,Nightmare,30,Weapon Master,74795,1678,344,374,202,322,1,True,21,225,152,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Grandmaster of Arms,Wendigo,31,Weapon Master,86131,2404,387,387,199,335,1,True,16,328,169,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Grandmaster of Arms,Iron Golem,33,Weapon Master,104622,8521,334,413,268,361,1,False,22,0,238,1086,False,0,0
+patrols,42,ordinary,weak-first,review,Ninja,Minotaur,10,Footpad,2217,506,114,121,110,110,0,True,11,94,110,0,False,0,0
+patrols,42,ordinary,weak-first,review,Ninja,Barghest,20,Footpad,21418,961,191,231,109,210,1,True,9,191,39,0,False,0,0
+patrols,42,ordinary,weak-first,review,Ninja,Nightmare,30,Assassin,74453,1113,281,341,170,310,1,True,32,219,228,0,False,0,6
+patrols,1337,ordinary,weak-first,review,Ninja,Minotaur,10,Footpad,2277,504,121,121,104,110,0,True,13,81,104,0,False,0,1
+patrols,1337,ordinary,weak-first,review,Ninja,Barghest,20,Footpad,21326,894,185,231,132,210,1,True,9,167,62,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Ninja,Nightmare,30,Assassin,74795,813,334,341,220,310,1,True,24,274,66,0,False,0,3
+patrols,1337,ordinary,weak-first,review,Ninja,Wendigo,31,Assassin,86131,2863,332,352,81,320,1,True,13,286,25,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Ninja,Iron Golem,33,Assassin,104356,6607,319,374,213,340,1,False,8,0,199,1168,False,0,0
+patrols,42,ordinary,weak-first,review,Templar,Minotaur,10,Healer,2259,92,139,146,111,121,0,True,15,130,53,0,False,0,0
+patrols,42,ordinary,weak-first,review,Templar,Barghest,20,Healer,21460,940,249,256,99,256,1,True,20,219,17,0,False,0,0
+patrols,42,ordinary,weak-first,review,Templar,Nightmare,30,Cleric,74449,1060,371,390,207,381,1,True,26,327,107,0,False,0,0
+patrols,42,ordinary,weak-first,review,Templar,Wendigo,31,Cleric,86326,2109,334,405,130,394,1,True,30,405,48,0,False,0,0
+patrols,42,ordinary,weak-first,review,Templar,Iron Golem,33,Cleric,102767,6065,413,435,226,420,1,False,10,0,226,1236,False,0,0
+patrols,1337,ordinary,weak-first,review,Templar,Minotaur,10,Healer,2243,83,146,146,113,121,0,True,15,116,55,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Templar,Barghest,20,Healer,21783,534,212,256,146,256,1,True,37,218,148,0,False,0,1
+patrols,1337,ordinary,weak-first,review,Templar,Nightmare,30,Cleric,74887,541,356,390,242,381,1,True,64,336,335,0,False,0,3
+patrols,1337,ordinary,weak-first,review,Templar,Wendigo,31,Cleric,86273,787,366,405,350,394,1,True,28,325,238,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Templar,Iron Golem,34,Cleric,110885,3015,396,450,299,433,1,False,37,0,219,1159,False,0,1
+patrols,42,ordinary,weak-first,review,Wizard,Minotaur,10,Mage,2259,242,102,110,141,143,0,True,15,68,133,0,False,0,2
+patrols,42,ordinary,weak-first,review,Wizard,Barghest,20,Mage,21460,1390,199,210,251,293,1,True,9,183,243,0,False,0,0
+patrols,42,ordinary,weak-first,review,Wizard,Nightmare,30,Sorcerer,74149,524,261,310,440,464,1,False,32,0,420,47,False,0,6
+patrols,1337,ordinary,weak-first,review,Wizard,Minotaur,10,Mage,2277,237,110,110,141,143,0,True,13,72,133,0,False,0,1
+patrols,1337,ordinary,weak-first,review,Wizard,Barghest,20,Mage,21282,1254,210,210,261,293,1,True,15,128,247,0,False,0,0
+patrols,1337,ordinary,weak-first,review,Wizard,Nightmare,30,Sorcerer,74751,715,298,310,440,464,1,True,27,89,420,0,False,0,5
+patrols,1337,ordinary,weak-first,review,Wizard,Wendigo,31,Sorcerer,86373,2677,262,320,246,484,1,True,10,188,216,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Beast Master,Minotaur,10,Pathfinder,2217,549,113,121,116,121,0,True,12,97,101,0,False,0,2
+patrols-cockatrice,42,ordinary,weak-first,review,Beast Master,Barghest,20,Pathfinder,21418,987,195,231,116,231,1,True,17,195,81,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Beast Master,Nightmare,30,Ranger,74153,987,339,343,286,341,1,False,47,0,226,88,False,0,5
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Minotaur,10,Pathfinder,2243,543,121,121,116,121,0,True,12,85,91,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Barghest,20,Pathfinder,21292,376,225,231,151,231,1,True,13,209,116,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Nightmare,30,Ranger,74761,664,282,343,286,341,1,True,47,190,216,0,False,0,7
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Cockatrice,31,Ranger,87210,6774,348,355,312,352,2,True,18,226,287,0,False,0,1
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Wendigo,32,Ranger,94840,2119,367,367,358,363,2,True,24,289,303,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Beast Master,Iron Golem,34,Ranger,109715,10337,362,391,305,385,4,False,26,0,255,1074,False,0,3
+patrols-cockatrice,42,ordinary,weak-first,review,Grandmaster of Arms,Minotaur,10,Warrior,2259,387,125,132,100,110,0,True,7,125,80,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Grandmaster of Arms,Barghest,20,Warrior,21460,1585,210,252,137,210,1,True,16,201,107,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Grandmaster of Arms,Nightmare,30,Weapon Master,74149,1321,302,374,222,322,1,True,29,157,162,0,False,0,3
+patrols-cockatrice,42,ordinary,weak-first,review,Grandmaster of Arms,Cockatrice,31,Weapon Master,86271,1632,387,387,285,335,2,True,16,284,255,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Minotaur,10,Warrior,2277,382,127,132,100,110,0,True,9,94,80,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Barghest,20,Warrior,21326,1015,240,252,115,210,1,True,11,218,85,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Nightmare,30,Weapon Master,74795,1678,344,374,202,322,1,True,21,225,152,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Cockatrice,31,Weapon Master,86801,2283,349,387,295,335,2,True,14,279,275,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Wendigo,32,Weapon Master,94521,5017,387,400,338,348,2,True,15,347,308,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Grandmaster of Arms,Iron Golem,34,Weapon Master,109742,3294,387,426,244,374,4,False,28,0,184,1082,False,0,3
+patrols-cockatrice,42,ordinary,weak-first,review,Ninja,Minotaur,10,Footpad,2217,506,114,121,110,110,0,True,11,94,110,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Ninja,Barghest,20,Footpad,21418,961,191,231,109,210,1,True,9,191,39,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Ninja,Nightmare,30,Assassin,74453,1113,281,341,170,310,1,True,32,219,228,0,False,0,6
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Minotaur,10,Footpad,2277,504,121,121,104,110,0,True,13,81,104,0,False,0,1
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Barghest,20,Footpad,21326,894,185,231,132,210,1,True,9,167,62,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Nightmare,30,Assassin,74795,813,334,341,220,310,1,True,24,274,66,0,False,0,3
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Cockatrice,31,Assassin,86801,2614,291,352,225,320,2,True,16,213,183,0,False,0,1
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Wendigo,32,Assassin,94521,7190,347,363,316,330,2,True,13,302,260,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Ninja,Iron Golem,34,Assassin,109476,2762,371,385,182,350,4,False,8,0,168,1166,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Minotaur,10,Healer,2259,92,139,146,111,121,0,True,15,130,53,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Barghest,20,Healer,21460,940,249,256,99,256,1,True,20,219,17,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Nightmare,30,Cleric,74449,1060,371,390,207,381,1,True,26,327,107,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Cockatrice,31,Cleric,86944,1887,405,405,340,394,2,True,26,234,258,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Wendigo,32,Cleric,94216,2709,410,420,385,407,2,True,10,349,343,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Templar,Iron Golem,34,Cleric,110285,1346,412,450,250,433,4,False,19,0,210,1132,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Minotaur,10,Healer,2243,83,146,146,113,121,0,True,15,116,55,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Barghest,20,Healer,21783,534,212,256,146,256,1,True,37,218,148,0,False,0,1
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Nightmare,30,Cleric,74887,541,356,390,242,381,1,True,64,336,335,0,False,0,3
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Cockatrice,31,Cleric,86893,922,373,405,218,394,2,True,31,293,118,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Wendigo,32,Cleric,94613,5808,390,420,385,407,2,True,26,363,283,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Templar,Iron Golem,34,Cleric,109834,14085,373,450,263,433,4,False,28,0,189,1240,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Wizard,Minotaur,10,Mage,2259,242,102,110,141,143,0,True,15,68,133,0,False,0,2
+patrols-cockatrice,42,ordinary,weak-first,review,Wizard,Barghest,20,Mage,21460,1390,199,210,251,293,1,True,9,183,243,0,False,0,0
+patrols-cockatrice,42,ordinary,weak-first,review,Wizard,Nightmare,30,Sorcerer,74149,524,261,310,440,464,1,False,32,0,420,47,False,0,6
+patrols-cockatrice,1337,ordinary,weak-first,review,Wizard,Minotaur,10,Mage,2277,237,110,110,141,143,0,True,13,72,133,0,False,0,1
+patrols-cockatrice,1337,ordinary,weak-first,review,Wizard,Barghest,20,Mage,21282,1254,210,210,261,293,1,True,15,128,247,0,False,0,0
+patrols-cockatrice,1337,ordinary,weak-first,review,Wizard,Nightmare,30,Sorcerer,74751,715,298,310,440,464,1,True,27,89,420,0,False,0,5
+patrols-cockatrice,1337,ordinary,weak-first,review,Wizard,Cockatrice,31,Sorcerer,87200,840,320,320,458,484,2,False,32,0,438,132,False,0,6
+patrols,42,ordinary,contracts,review,Templar,Minotaur,10,Healer,2755,597,137,146,101,121,0,True,15,130,43,0,False,0,0
+patrols,42,ordinary,contracts,review,Templar,Barghest,20,Healer,21991,1793,252,256,67,256,1,True,25,256,5,0,False,0,0
+patrols,42,ordinary,contracts,review,Templar,Nightmare,30,Cleric,75144,1148,390,390,213,381,0,True,26,315,113,0,False,0,0
+patrols,42,ordinary,contracts,review,Templar,Wendigo,31,Cleric,86937,1106,355,405,292,394,0,True,21,379,220,0,False,0,0
+patrols,42,ordinary,contracts,review,Templar,Iron Golem,33,Cleric,103498,5225,373,435,239,420,0,False,10,0,239,1235,False,0,0

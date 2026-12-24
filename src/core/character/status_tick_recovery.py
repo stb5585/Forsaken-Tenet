@@ -72,6 +72,9 @@ def tick_power_up(character: Any, hooks: StatusTickHooks) -> str:
                 )
         if not character.class_effects["Power Up"].duration:
             if _class_name(character) == "Crusader" and character.power_up:
+                character._pending_shield_explosion_damage = character.class_effects[
+                    "Power Up"
+                ].extra
                 status_text += (
                     f"The shield around {character.name} explodes, dealing "
                     f"{character.class_effects['Power Up'].extra} damage to the enemy.\n"

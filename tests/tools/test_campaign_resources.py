@@ -335,3 +335,31 @@ def test_expedition_recovery_uses_only_held_supplies_and_earlier_retreat():
         player.health.current = 65
         assert run.need_retreat()
         assert not resources.CampaignRun(ROUTE, "ordinary", 42).expedition
+
+
+def test_route_key_budget_detects_real_floor_four_shortfall():
+    """A one-key route cannot spend the same key at two authored doors."""
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        for pos in ((11, 18, 1), (3, 14, 2), (6, 17, 3)):
+            door = run.world[pos]
+            door.open = True
+            door.locked = False
+            door.blocked = None
+        for tile in run.world.values():
+            if isinstance(tile, map_tiles.BossRoom) and callable(tile.enemy):
+                if tile.enemy().name in {"Minotaur", "Barghest", "Nightmare", "Wendigo"}:
+                    tile.defeated = True
+                    tile.enemy = None
+        # Geometry-only diagnostic: the snapshot had one unspent Old Key.
+        with pytest.raises(resources.RouteStopped, match="no modeled path"):
+            resources.route_path(run.world, resources.ENTRANCE, (0, 2, 4), 4, key_budget=1)
+        path = resources.route_path(
+            run.world, resources.ENTRANCE, (0, 2, 4), 4, key_budget=2, risk_aware=True
+        )
+        unopened = [
+            pos
+            for pos in path
+            if isinstance(run.world[pos], map_tiles.LockedDoor) and run.world[pos].locked
+        ]
+        assert unopened == [(7, 19, 3), (10, 0, 3)]

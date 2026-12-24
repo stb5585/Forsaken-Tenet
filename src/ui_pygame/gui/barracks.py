@@ -102,6 +102,7 @@ class BarracksManager(TownScreenBase):
                 (items.ManaPotion, 1),
             ),
         ),
+        ("The Power of Elysia Compels You!", ((items.OldKey, 1),)),
         (
             "A Bad Dream",
             (

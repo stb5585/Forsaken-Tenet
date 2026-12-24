@@ -60,5 +60,7 @@
 
 - [Intended-tier encounter review](2026-12-24-intended-tier-encounter-review.md) — review-ready balance, counterplay and linked floor-three evidence.
 
+- [Floor-three progression and readiness](2026-12-24-floor-three-readiness.md) — owner benchmarks, key recovery, combat correctness and counterfactual XP curves.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -98,8 +98,9 @@ there is no buy-only discount/resale arbitrage. Charisma scaling, recovery
 amounts, higher-tier prices, drop rarities, quest rewards and ordinary gold
 drops remain unchanged. Every new character's existing barracks locker
 contains five Health Potions plus two Mana Potions, deposited once at
-character creation. Existing quartermaster milestone rewards are unchanged;
-the linked route now models retrieving those eligible one-time supplies.
+character creation. The opening slice left quartermaster milestone rewards
+unchanged; the later floor-three review adds a one-time Old Key after the
+Wendigo report. The linked route models retrieving those eligible one-time supplies.
 
 Further shop stock reveal, class-specific item rebalancing and late-game
 economy changes remain deferred. Manual acceptance should check actual

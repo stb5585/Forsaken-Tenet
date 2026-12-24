@@ -98,14 +98,13 @@ class TurnPreparationMixin:
         if effects_text:
             result.effects_text = effects_text
 
-            # Handle exploding shield (Crusader Power Up expiring deals damage)
-            if "damage" in effects_text:
-                try:
-                    dmg = int(effects_text.split(" damage")[0].split(" ")[-1])
-                    self.defender.health.current -= dmg
-                    result.shield_explosion_damage = dmg
-                except (ValueError, IndexError):
-                    pass
+        # Consume the actual Crusader expiration outcome, not arbitrary damage
+        # descriptions (e.g. poison, bleed or Monk Delayed Reaction).
+        damage = getattr(self.attacker, "_pending_shield_explosion_damage", 0)
+        self.attacker._pending_shield_explosion_damage = 0
+        if damage:
+            self.defender.health.current -= damage
+            result.shield_explosion_damage = damage
         enemy_member = self._member_for_character(self.attacker)
         if enemy_member is not None:
             thirst_text = ability_mechanics.trigger_hemorrhage_thirst(
@@ -136,6 +135,13 @@ class TurnPreparationMixin:
         if not self.attacker.is_alive():
             result.died_from_effects = True
             result.can_act = False
+            return result
+
+        if not self.battle_continues():
+            # A turn-start effect can also finish the opposition. Do not ask
+            # the player or the simulator to select an action without targets.
+            result.can_act = False
+            result.inactive_reason = "No opposing combatant remains."
             return result
 
         if enemy_member is not None:

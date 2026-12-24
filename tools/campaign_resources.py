@@ -49,7 +49,7 @@ from tools.campaign_checkpoints import Presentation
 PROFILES = ("ordinary", "instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
 PREPARATION = ("baseline", "expedition", "review")
-PACING = ("historical", "patrols", "patrols-pseudodragon")
+PACING = ("historical", "patrols", "patrols-pseudodragon", "patrols-cockatrice")
 EARLY_CONTRACTS = (
     "Rat Trap",
     "Where's the Beef?",
@@ -112,25 +112,29 @@ def unlock_method(player, tile, *, chest=False):
     return key if key in player.inventory else None
 
 
-def route_path(world, start, target, max_floor, player=None, *, risk_aware=False):
+def route_path(world, start, target, max_floor, player=None, *, risk_aware=False, key_budget=None):
     """Shortest weighted map path, not a proof of puzzle or door eligibility.
 
     Prefer ordinary corridors to locked doors; skip impassable walls and unneeded
     undefeated fixed rooms. Only connect matching stairs/ladders and authored
     instance endpoints. Never enter deeper floors before their milestone.
+    A supplied key budget bounds unopened ordinary doors, rather than assuming
+    that the same consumable key can open every door in the planned route.
     """
-    queue = [(0, start)]
-    costs = {start: 0}
+    initial = (start, 0)
+    queue = [(0, initial)]
+    costs = {initial: 0}
     previous = {}
     while queue:
-        cost, pos = heapq.heappop(queue)
-        if cost != costs[pos]:
+        cost, state = heapq.heappop(queue)
+        pos, keys_used = state
+        if cost != costs[state]:
             continue
         if pos == target:
             path = []
-            while pos != start:
-                path.append(pos)
-                pos = previous[pos]
+            while state != initial:
+                path.append(state[0])
+                state = previous[state]
             return list(reversed(path))
         x, y, z = pos
         tile = world[pos]
@@ -167,6 +171,18 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
                 and unlock_method(player, nxt) is None
             ):
                 continue
+            spent = keys_used
+            if (
+                key_budget is not None
+                and isinstance(nxt, map_tiles.LockedDoor)
+                and nxt.locked
+                and not nxt.open
+                and (player is None or unlock_method(player, nxt) == "Old Key")
+            ):
+                spent += 1
+                if spent > key_budget:
+                    continue
+            next_state = (neighbor, spent)
             # The known-map benchmark can prefer calmer corridors without
             # consulting hidden trap locations or future encounter rolls.
             weight = 12 if isinstance(nxt, map_tiles.LockedDoor) else 1
@@ -176,10 +192,10 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
                 elif isinstance(nxt, map_tiles.CavePath1):
                     weight += 1
             candidate = cost + weight
-            if candidate < costs.get(neighbor, float("inf")):
-                costs[neighbor] = candidate
-                previous[neighbor] = pos
-                heapq.heappush(queue, (candidate, neighbor))
+            if candidate < costs.get(next_state, float("inf")):
+                costs[next_state] = candidate
+                previous[next_state] = state
+                heapq.heappush(queue, (candidate, next_state))
     raise RouteStopped(f"no modeled path from {start} to {target}")
 
 
@@ -803,6 +819,11 @@ class CampaignRun:
         self.explore(3, map_tiles.CavePath1, 32)
         if self.profile == "instances":
             self.grotto()
+        if self.pacing == "patrols-cockatrice":
+            self.town("Cockatrice")
+            self.accept("Lapidation")
+            self.boss("Cockatrice")
+            self.town("Wendigo", ("Lapidation",))
         self.boss("Wendigo")
         self.relic(3)
         self.town("Mad Waitress", ("The Power of Elysia Compels You!",))

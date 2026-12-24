@@ -1,0 +1,385 @@
+route,profile,seed,enemy,included,target_level,target_xp,level,xp,gap,gold_before_spending,income_since_nightmare
+Ninja,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Ninja,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Ninja,ordinary,42,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Ninja,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Ninja,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Ninja,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Ninja,ordinary,1337,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Ninja,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Ninja,optional,42,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Ninja,optional,42,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Ninja,optional,42,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Ninja,optional,42,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Ninja,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Ninja,optional,1337,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Ninja,optional,1337,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Ninja,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Seeker,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Seeker,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Seeker,ordinary,42,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Seeker,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Seeker,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Seeker,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Seeker,ordinary,1337,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Seeker,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Seeker,optional,42,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Seeker,optional,42,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Seeker,optional,42,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Seeker,optional,42,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Seeker,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Seeker,optional,1337,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Seeker,optional,1337,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Seeker,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Arcane Trickster,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Arcane Trickster,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Arcane Trickster,ordinary,42,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Arcane Trickster,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Arcane Trickster,ordinary,1337,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,optional,42,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Arcane Trickster,optional,42,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Arcane Trickster,optional,42,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,optional,42,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Arcane Trickster,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Arcane Trickster,optional,1337,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Arcane Trickster,optional,1337,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Arcane Trickster,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Rogue,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Rogue,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Rogue,ordinary,42,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Rogue,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Rogue,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20200,Nightmare;Ignis Equus
+Rogue,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20200,Nightmare;Ignis Equus
+Rogue,ordinary,1337,Jester,False,45,253114,32,91075,162039,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Rogue,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27700,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Rogue,optional,42,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Rogue,optional,42,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Rogue,optional,42,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Rogue,optional,42,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Rogue,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Rogue,optional,1337,Wendigo,True,40,175688,33,97275,78413,28700,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Rogue,optional,1337,Jester,True,45,253114,34,109875,143239,36200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Rogue,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61200,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Troubadour,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Troubadour,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Troubadour,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Troubadour,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Troubadour,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Troubadour,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Troubadour,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Troubadour,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Troubadour,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Troubadour,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Troubadour,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Troubadour,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Troubadour,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Troubadour,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Troubadour,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Troubadour,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Hierophant,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Hierophant,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Hierophant,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Hierophant,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Hierophant,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Hierophant,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Hierophant,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Hierophant,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Hierophant,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Hierophant,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Hierophant,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Hierophant,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Hierophant,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Hierophant,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Hierophant,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Hierophant,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Templar,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Templar,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Templar,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Templar,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Templar,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Templar,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Templar,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Templar,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Templar,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Templar,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Templar,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Templar,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Templar,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Templar,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Templar,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Templar,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Master Monk,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Master Monk,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Master Monk,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Master Monk,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Master Monk,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Master Monk,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Master Monk,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Master Monk,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Master Monk,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Master Monk,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Master Monk,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Master Monk,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Master Monk,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Master Monk,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Master Monk,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Master Monk,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Archbishop,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Archbishop,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Archbishop,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archbishop,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archbishop,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Archbishop,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Archbishop,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archbishop,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archbishop,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Archbishop,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Archbishop,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Archbishop,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Archbishop,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Archbishop,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Archbishop,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Archbishop,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Thaumaturgist,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Thaumaturgist,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Thaumaturgist,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Thaumaturgist,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Thaumaturgist,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Thaumaturgist,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Thaumaturgist,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Thaumaturgist,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Thaumaturgist,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Thaumaturgist,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Thaumaturgist,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Wizard,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Wizard,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Wizard,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Wizard,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Wizard,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Wizard,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Wizard,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Wizard,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Wizard,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Wizard,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Wizard,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Wizard,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Wizard,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Wizard,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Wizard,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Wizard,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Knight Enchanter,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Knight Enchanter,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Knight Enchanter,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Knight Enchanter,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Knight Enchanter,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Knight Enchanter,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Knight Enchanter,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Knight Enchanter,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Knight Enchanter,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Knight Enchanter,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Knight Enchanter,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Demonologist,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Demonologist,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Demonologist,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Demonologist,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Demonologist,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Demonologist,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Demonologist,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Demonologist,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Demonologist,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Demonologist,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Demonologist,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Demonologist,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Demonologist,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Demonologist,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Demonologist,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Demonologist,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Shadowcaster,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Shadowcaster,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Shadowcaster,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Shadowcaster,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Shadowcaster,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Shadowcaster,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Shadowcaster,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Shadowcaster,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Shadowcaster,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Shadowcaster,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Shadowcaster,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Astromancer,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Astromancer,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Astromancer,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Astromancer,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Astromancer,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Astromancer,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Astromancer,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Astromancer,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Astromancer,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Astromancer,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Astromancer,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Astromancer,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Astromancer,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Astromancer,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Astromancer,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Astromancer,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Archdruid,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Archdruid,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Archdruid,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archdruid,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archdruid,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Archdruid,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Archdruid,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archdruid,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Archdruid,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Archdruid,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Archdruid,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Archdruid,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Archdruid,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Archdruid,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Archdruid,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Archdruid,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Lycan,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Lycan,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Lycan,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Lycan,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Lycan,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Lycan,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Lycan,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Lycan,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Lycan,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Lycan,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Lycan,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Lycan,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Lycan,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Lycan,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Lycan,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Lycan,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Beast Master,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Beast Master,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Beast Master,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Beast Master,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Beast Master,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Beast Master,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Beast Master,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Beast Master,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Beast Master,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Beast Master,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Beast Master,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Beast Master,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Beast Master,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Beast Master,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Beast Master,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Beast Master,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Soulcatcher,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Soulcatcher,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Soulcatcher,ordinary,42,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20175,Nightmare;Ignis Equus
+Soulcatcher,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20175,Nightmare;Ignis Equus
+Soulcatcher,ordinary,1337,Jester,False,45,253114,32,91075,162039,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27675,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,optional,42,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Soulcatcher,optional,42,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Soulcatcher,optional,42,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,optional,42,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Soulcatcher,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Soulcatcher,optional,1337,Wendigo,True,40,175688,33,97275,78413,28675,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Soulcatcher,optional,1337,Jester,True,45,253114,34,109875,143239,36175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Soulcatcher,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61175,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Dragoon,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Dragoon,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Dragoon,ordinary,42,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Dragoon,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Dragoon,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Dragoon,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Dragoon,ordinary,1337,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Dragoon,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Dragoon,optional,42,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Dragoon,optional,42,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Dragoon,optional,42,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Dragoon,optional,42,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Dragoon,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Dragoon,optional,1337,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Dragoon,optional,1337,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Dragoon,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Crusader,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Crusader,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Crusader,ordinary,42,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Crusader,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Crusader,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Crusader,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Crusader,ordinary,1337,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Crusader,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Crusader,optional,42,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Crusader,optional,42,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Crusader,optional,42,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Crusader,optional,42,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Crusader,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Crusader,optional,1337,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Crusader,optional,1337,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Crusader,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Stalwart Defender,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Stalwart Defender,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Stalwart Defender,ordinary,42,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Stalwart Defender,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Stalwart Defender,ordinary,1337,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,optional,42,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Stalwart Defender,optional,42,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Stalwart Defender,optional,42,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,optional,42,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Stalwart Defender,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Stalwart Defender,optional,1337,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Stalwart Defender,optional,1337,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Stalwart Defender,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Berserker,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Berserker,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Berserker,ordinary,42,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Berserker,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Berserker,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Berserker,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Berserker,ordinary,1337,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Berserker,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Berserker,optional,42,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Berserker,optional,42,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Berserker,optional,42,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Berserker,optional,42,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Berserker,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Berserker,optional,1337,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Berserker,optional,1337,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Berserker,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Grandmaster of Arms,ordinary,42,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Grandmaster of Arms,ordinary,42,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Grandmaster of Arms,ordinary,42,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,ordinary,42,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,ordinary,1337,Cockatrice,False,35,115945,30,78475,37470,20150,Nightmare;Ignis Equus
+Grandmaster of Arms,ordinary,1337,Wendigo,True,40,175688,30,78475,97213,20150,Nightmare;Ignis Equus
+Grandmaster of Arms,ordinary,1337,Jester,False,45,253114,32,91075,162039,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,ordinary,1337,Iron Golem,True,50,350520,32,91075,259445,27650,Nightmare;Ignis Equus;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,optional,42,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Grandmaster of Arms,optional,42,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Grandmaster of Arms,optional,42,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,optional,42,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter
+Grandmaster of Arms,optional,1337,Cockatrice,True,35,115945,32,90425,25520,23650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way
+Grandmaster of Arms,optional,1337,Wendigo,True,40,175688,33,97275,78413,28650,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation
+Grandmaster of Arms,optional,1337,Jester,True,45,253114,34,109875,143239,36150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!
+Grandmaster of Arms,optional,1337,Iron Golem,True,50,350520,37,149075,201445,61150,Nightmare;Ignis Equus;The Spring's Reflection;A Breath Between Stones;Naivete;Water Finds a Way;Cockatrice;Lapidation;Wendigo;The Power of Elysia Compels You!;Jester;No Laughing Matter

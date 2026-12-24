@@ -1341,3 +1341,164 @@ Evidence: [rested rows](../reports/campaign_progression/2026-12-24-encounter-rev
 [linked route rows](../reports/campaign_progression/2026-12-24-encounter-review-linked-routes.csv).
 See the [review tool](../tools/encounter_balance_review.py) and
 [manual queue](playtest/CURRENT.md).
+
+## Floor-three intended-tier and XP-curve investigation
+
+The owner supplied later target levels 35 Cockatrice, 40 Wendigo, 45
+Jester, 50 Iron Golem, 60 second promotion/Domingo/Red Dragon/Merzhin,
+70 Cerberus and about 80 Vesperion. Optional exploration should matter
+increasingly at depth. A possible level-90–95 empowered final with
+ultimate equipment remains a design proposal; see the [owner targets](QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-optional-progression-targets).
+
+### Earned and assumed-success income
+
+The earlier 40 linked runs reached Wendigo at levels 31–32 and Iron
+Golem at 33–34, far below the newly supplied references. The 384-row
+named settlement budget (24 Human routes, two profiles, two seeds,
+four checkpoints) continues the PR 141 ordinary patrol ledger. It
+credits only preceding boss XP and contract settlements; optional
+profile includes Spring's Reflection, A Breath Between Stones, Naivete,
+Water Finds a Way, Cockatrice/Lapidation and Jester/No Laughing Matter
+when completed. It assumes successful objectives and does not fund a
+boss using its own rewards. No random combat income or gear purchases
+are modeled in this ledger.
+
+| Checkpoint | Target XP | Ordinary XP | Optional XP | Ordinary gap | Optional gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cockatrice (35) | 115,945 | 78,475 | 90,425 | 37,470 | 25,520 |
+| Wendigo (40) | 175,688 | 78,475 | 97,275 | 97,213 | 78,413 |
+| Jester (45) | 253,114 | 91,075 | 109,875 | 162,039 | 143,239 |
+| Iron Golem (50) | 350,520 | 91,075 | 149,075 | 259,445 | 201,445 |
+
+Cockatrice/Jester rows are readiness references on the ordinary path,
+not battles assumed in its rewards. In PR 142's ordinary Wendigo-winning
+routes, 15–49 floor-three ordinary combat victories (including return
+travel) yielded 4,593–14,097 XP. This is a structural pacing gap rather
+than justification for requiring hundreds of additional random fights.
+
+### Rested intended-level control and sensitivity
+
+An isolated staged legal build uses actual point purchases from levels
+10/20/25/30 onward, current boss stats, and current shop prices.
+The 5,000 and 15,000 extra starting-gold allowances are assigned, not
+earned equipment. The larger allowance and encounter-local counterfactuals
+test sensitivity, not shipped changes.
+
+| Boss / level | 5,000 gold wins | Median winning turns | 15,000 gold wins |
+| --- | ---: | ---: | ---: |
+| Cockatrice 35 | 48/48 | 23 | — |
+| Wendigo 32 (observed control) | 35/48 | 18 | — |
+| Wendigo 40 | 36/48 | 14.5 | — |
+| Jester 45 | 5/48 | 68 | 11/48 |
+| Iron Golem 34 (observed control) | 0/48 | — | 0/48 |
+| Iron Golem 50 | 4/48 | 115 | 10/48 |
+
+Jester's form changes, silence, mana drain and repeated Gold Toss make
+the encounter demanding. Restricting Gold Toss to one use worsened or
+failed to improve wins (3/48 and 10/48 with the two allowances); do not
+copy the Pseudodragon solution. Retain the forms and investigate their
+telegraphs, durations and form-specific opportunities at attainable gear.
+
+Iron Golem is underleveled on the linked route **and** difficult in the
+intended-tier probes. Its 1,250 HP, 50% physical resistance, 100% fire
+immunity, force field, Laser, Triple Strike and Goad create high
+pressure; Water, Electric and Ice are weaknesses. Disabling its one-time
+recovery phase for the diagnostic raises wins to 10/48 and 15/48,
+insufficient on its own. Retain the actual encounter pending a targeted
+counterplay proposal; most failures leave substantial enemy HP. Review
+separate attack/defensive windows and economy rather than a blanket nerf.
+The 624 retained unique rested cases had seven turn caps, zero invalid
+intents (repeated baseline runs deduplicated).
+
+One initial Cockatrice trial exposed a real engine defect: Monk Delayed
+Reaction's owner damage log was parsed as a Crusader shield explosion,
+also damaging the opponent and leaving no valid target. Status recovery
+now emits the actual transient shield-expiry amount; pre-turn consumes
+it once and stops requesting actions after the last opponent dies. Poison,
+bleed and other owner-damage messages no longer affect the opponent.
+This is a correctness fix, not intentional balance tuning. Historical
+results remain historical; the results above are after the fix.
+
+### Fresh continuous routes and floor-four key regression
+
+Five lineages, two seeds each, weak-first normal and optional Cockatrice
+routes, using the same character/resource history and review policy:
+
+| Route | Nightmare | Floor 3 | Cockatrice | Wendigo | Floor 4 | Iron Golem |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary (10) | 8/10 | 8 | skipped | 7/7 | 7 | 0/5 |
+| Optional Cockatrice (10) | 8/10 | 8 | 6/7 | 5/5 | 5 | 0/5 |
+
+Normal Wendigo attempts are level 31 (85,653–86,383 XP); optional
+Cockatrice attempts are level 31 (86,271–87,210 XP); optional Wendigo
+attempts are level 32 (94,216–94,840 XP). All Iron Golem attempts are
+level 33–34. Ordinary monsters still cause some defeats, and one optional
+route capped at Xorn. The ordinary route has 7 relic-three settlements,
+5 Iron Golem failures, 2 Nightmare failures and 3 ordinary-enemy failures.
+Neither route establishes campaign completion. The optional study does
+not yet walk the Funhouse or Cambion.
+
+Recreated the PR 142 Templar seed-42 contracts route: its one remaining
+Old Key was spent at (7,19,3), leaving the required (10,0,3) door locked.
+A geometry-only key-budget check proves the known ascent-to-descent path
+requires both unopened doors; no modeled path with one key exists given
+the prior open doors. Added one guaranteed Old Key in the existing
+quartermaster locker after **The Power of Elysia Compels You!** settles,
+with explicit priest guidance. It is a one-time milestone, independent
+of random loot; retrieve it before descending and reserve both keys.
+No legacy migration, repeated key deposits, door removals or new save
+fields. The exact Templar regression now opens both doors and reaches
+Iron Golem (defeat); the 21st linked route records that result. Spending
+keys on optional routes is still a player choice, and the key supply is
+not renewable. A geometric budget option now lets the tool identify
+future multi-door shortages without changing historical route choices.
+
+### Compare XP scale before adding large quest rewards
+
+Current per-level XP increments grow quadratically; cumulative XP is
+roughly cubic. The candidate curves leave levels 1–30 (XP 71,587 at
+promotion) exactly unchanged. They multiply **marginal** XP, not total
+XP, for levels after 30. The staged example uses 35% of the current
+increment to level 60, 75% from 60 to 80 and 100% thereafter. This is a
+counterfactual, not a changed runtime curve.
+
+| Target | Current XP | Half after 30 | 35% after 30 | Staged |
+| --- | ---: | ---: | ---: | ---: |
+| 35 | 115,945 | 93,765 | 87,113 | 87,113 |
+| 40 | 175,688 | 123,636 | 108,023 | 108,023 |
+| 45 | 253,114 | 162,349 | 135,122 | 135,122 |
+| 50 | 350,520 | 211,052 | 169,213 | 169,213 |
+| 60 | 614,458 | 343,020 | 261,590 | 261,590 |
+| 70 | 985,877 | 528,729 | 391,587 | 540,154 |
+| 80 | 1,483,143 | 777,361 | 565,630 | 913,105 |
+| 90 | 2,124,633 | 1,098,108 | 790,152 | 1,554,595 |
+| 95 | 2,505,204 | 1,288,392 | 923,353 | 1,935,166 |
+
+The 35% middle-game candidate yields optional named levels 35/37/40/47
+at Cockatrice/Wendigo/Jester/Iron Golem, versus the desired 35/40/45/50.
+Remaining gaps (0 / 10,748 / 25,247 / 20,138 XP) are far more practical
+for exploration, contracts and authored content. Ordinary-only gaps
+remain larger (29,548 before Wendigo, 78,138 before Iron Golem), consistent
+with optional exploration becoming more relevant. These are not earned
+linked runs with a new curve.
+
+A later illustrative ledger starts with each pre-Iron budget, adds Iron
+Golem/Joffrey/Liora settlements, optionally assumes Incubus, Chalice and
+Merzhin before Domingo, then Domingo, four Polaris golems, Red Dragon,
+Cerberus and the current 452,000 Holy Relics XP. The optional sequence
+needs full accessibility and real combat verification; Merzhin's own
+reward is excluded before his level-60 reference. At the existing curve,
+ordinary/optional final XP totals of 1,083,075/1,328,075 imply level
+72/77 before unmodeled exploration. A flat 35% curve would cap both at
+100, while the staged candidate implies 82/86. Thus do not compress
+the entire late curve without retuning or redistributing Holy Relics
+and other major rewards. The staged middle-game curve is worth a
+matched continuous test, with late progression designed separately.
+No curve or later boss tuning is applied in this PR.
+
+Evidence: [budget](../reports/campaign_progression/2026-12-24-floor-three-review-budget.csv),
+[rested](../reports/campaign_progression/2026-12-24-floor-three-review-rested.csv),
+[linked routes](../reports/campaign_progression/2026-12-24-floor-three-review-linked-routes.csv),
+[linked bosses](../reports/campaign_progression/2026-12-24-floor-three-review-linked-bosses.csv),
+[curve](../reports/campaign_progression/2026-12-24-floor-three-review-curve.csv).
+Reproduce via [tool guide](../tools/README.md#floor-three-intended-tier-and-xp-curve-review).

@@ -717,3 +717,20 @@ mandatory campaign closure. Retain Liora's wail and recovery. No combat
 coefficient change has been authorized by this readiness study.
 See the linked evidence for the purchase-replay deficit, sample limits,
 and remaining manual/linked-route verification work.
+
+### Floor-three/four intended-tier follow-up
+
+The [owner level targets](QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-optional-progression-targets)
+supersede underleveled arrival as a tuning reference. The [measured review](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+shows Cockatrice 48/48 rested at level 35, Wendigo 36/48 at 40, Jester
+5/48 at 45 and Iron Golem 4/48 at 50 with the same assigned 5,000 gold.
+Target-level readiness is not demonstrated for Jester or Iron Golem.
+More gold helps but does not solve either; a single-use Jester Gold Toss
+control does not improve results, and disabling Iron Golem recovery
+does not suffice. Retain current stats and mechanics pending a design
+decision backed by earned equipment. No global damage/status changes.
+
+A separate correctness regression fixes owner-turn damage text being
+misinterpreted as Crusader shield expiration. The status tick now
+records the specific transient damage amount, and pre-turn consumes it
+once; unrelated owner damage must not hurt an opponent.
