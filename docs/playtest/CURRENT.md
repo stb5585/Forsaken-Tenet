@@ -64,6 +64,26 @@ manual travel/combat playthrough.
   The [authored probes](../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
   screen potential blockers but are not manual acceptance.
 
+## Continuous campaign resource acceptance
+
+- Start a new Human character in each representative base class. Retrieve
+  the five starting health potions. Compare a mostly entry-band exploration
+  route, a broader normal-floor route, and a route that actively accepts
+  accessible ordinary town contracts (particularly Rat Trap and Ticket to
+  Ride). Record the level, HP/MP, actual funds, gear and inventory before
+  Minotaur. Record ordinary enemy failures and death penalties as well as
+  the boss outcome; do not silently advance failed milestones.
+- Return to Silvana when necessary; town healing is free but the walk back
+  is not risk-free. Verify keys, chest mimic wins and loot, legal shop
+  availability and actual consumption. Try different sensible ability
+  selections and tactical policies before proposing adjustments.
+- Repeat the later route without the optional watchpost/grotto, and with
+  them, only after the opening route is demonstrated. Record whether the
+  Iron Golem descent and floor-five transit are required by the chosen
+  route to Joffrey's pens. Retain the full wail, rescue, key and recovery
+  sequence. The [continuous resource screen](../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification)
+  is not a UI playthrough or manual acceptance.
+
 ## Encounter-specific counterplay acceptance
 
 - At each authored Cockatrice, Wendigo and Domingo room, verify the first

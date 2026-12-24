@@ -692,3 +692,166 @@ Reproduce the screens:
 ./.venv/bin/python -m tools.combat_readiness --profile named --seed 1337 --seed 42 --mode prepared-tactical --output tmp/counterplay/named.json
 ./.venv/bin/python -m tools.combat_readiness --profile spring-grotto --seed 2026 --mode prepared-tactical --output tmp/counterplay/holdout.json
 ```
+
+## Continuous campaign resource verification
+
+**2026-12-24, post-PR #136.** The earlier projections and rested probes cannot
+establish a playable sequence. The checkout-only `tools.campaign_resources`
+screen starts a real Human character at level one and carries the same player,
+world, quests, equipment, HP/MP, points, storage, inventory and gold through
+travel, actual engine combat, town visits and subsequent encounters. It does
+not call the assumed-success `credit_enemy` or `credit_quest` projections.
+
+### Itinerary and policy
+
+- Compare **ordinary** (no optional instances) against **instances**
+  (Abandoned Watchpost and Rootbound Grotto), with the same seed and early
+  route. Pseudodragon, Cockatrice, Spring, funhouse and Cambion excursions are
+  not required or silently credited. Explore each early floor before its
+  named encounter; stop at Luna and the actual Domingo reward claim.
+- Three early exploration policies: **weak-first** visits up to 24 additional
+  distinct entry-band tiles before the Minotaur, returns to town, then
+  attempts the boss; **broad** includes up to 24 additional floor-one ordinary
+  tiles before the boss and another resupply; **contracts** also accepts
+  eligible Rat Trap, Where's the Beef?, Spores in the Dark, Ticket to Ride
+  and A Candle for the Descent at town boundaries, visits up to nine more
+  entry-band tiles, and claims only genuinely completed contracts. Each
+  policy explores up to 24 additional ordinary floor-one tiles before
+  Barghest, and up to 32 on each of floors two and three. Incidental traversal
+  can visit more tiles than the target counts, and revisits can encounter
+  new enemies. This is a bounded known-route benchmark, not deliberate
+  repeat-farming to a target level.
+- Travel follows authored enterable map tiles using the real player movement
+  and stairs methods and fixed instance passage transitions. The route
+  planner excludes unneeded undefeated boss rooms, avoids fire terrain, and
+  prefers corridors over doors. Real door keys or lockpick durability are
+  consumed; adjacent unlocked/affordable locked chests award their seeded
+  contents only after any actual mimic fight is won. Ordinary CavePath
+  entry invokes its real trap, encounter-rate and enemy selection logic,
+  including live quest targeting and runtime encounter rosters. Retreat and
+  town return traverse the same map; they are not free teleports.
+- Town entry legitimately restores HP and MP without charge. Retrieve
+  starting locker supplies once; spend only owned gold at real public-shop
+  prices and eligibility, using legal equip and earned progression APIs.
+  Sell ordinary disposable material/reagent loot at the real sell-row price,
+  retaining active collecting-contract supplies. Reserve existing gear and
+  keys. The shared tactical policy selects real legal actions; field
+  recovery uses actual owned potions. The benchmark permits one
+  discretionary retreat per waypoint (at most 12 per run), at low HP or
+  caster MP, and caps travel at 2,500 entries and combat at 200 actor
+  opportunities. A defeat, non-win, invalid intent, exhausted bound or
+  inaccessible waypoint stops the run. Death penalties are settled by the
+  engine, but a lost battle never finances a later battle; no automatic
+  resurrection retry or artificial resource refresh is granted.
+- Named quest acceptance is an explicit itinerary boundary; named rewards
+  require genuine completion and use the shipped quest turn-in manager with
+  presentation adapters only. Relics use the real collection service.
+  The resource itinerary tests Joffrey's recovery, Liora's actual surrender
+  and combat settlement, Tavin's Brass Key turn-in and the locker award.
+  The separately verified narrative scene timing is not replayed here.
+  The map path to the fourth-floor pens requires the Iron Golem's descent
+  in this itinerary and traverses floor five back to floor four; the
+  older reward-only projection placed the Iron Golem after Domingo. This
+  is a correction to the verification route, not a gameplay or story
+  change.
+
+The geometry planner knows traversable hidden passages and target locations.
+It does not replay UI-facing discovery, every authored dialogue/offer
+delay, all chest/door presentation flows, optional class mechanics,
+bounties, specialized tool/gear markets, all early rescue/collection quests,
+or player-specific exploration spell decisions. It uses one deterministic
+build/shopping and combat policy, not an optimal player. In particular the
+contract route is a sampled collection-oriented route, not an exhaustive
+opening quest audit. The results are conservative in some ways (no
+retry, no other quest income), optimistic in others (known routes and
+scripted milestone acceptance). They do not prove a boss is impossible
+or demonstrate a complete game.
+
+### Reproduction
+
+```bash
+./.venv/bin/python -m tools.campaign_resources \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --seed 1337 --seed 42 \
+  --output tmp/continuous-resources/run.json \
+  --summary tmp/continuous-resources/summary.csv \
+  --ledger tmp/continuous-resources/ledger.csv
+```
+
+The JSON retains full before/after resource snapshots for every event.
+The summary and compact resource ledger retain matched route identities,
+outcomes, actual XP/gold changes, equipment, loot, consumable and storage
+changes, prices, and terminal resources. Travel rows without a resource
+change are omitted from the compact ledger, not from the JSON. The lazy
+item rarity and collection-drop target caches are warmed in their own seed
+context to prevent first-run initialization from altering a matched
+travel/combat draw.
+
+### Results and next priority
+
+The [60-run summary](../reports/campaign_progression/2026-12-24-continuous-resources.csv)
+and [compact resource ledger](../reports/campaign_progression/2026-12-24-continuous-resource-ledger.csv)
+cover five terminal class targets (Grandmaster of Arms, Ninja, Templar,
+Wizard and Beast Master), seeds 1337 and 42, three exploration policies and
+two instance profiles. Every paired profile is identical through its
+terminal failure: **no sampled fresh character reached floor two**.
+These are 30 distinct opening paths duplicated across the two instance
+profiles, not 60 independent trials and not evidence of optional-instance
+necessity or benefit.
+
+| Early policy (10 distinct paths each) | Reached Minotaur | Defeated Minotaur | Defeated in ordinary combat before Minotaur | Terminal level range |
+| --- | ---: | ---: | ---: | ---: |
+| Weak-first | 7 | 0 | 3 | 1–3 |
+| Broad | 1 | 0 | 9 | 1–5 |
+| Contracts | 2 | 0 | 8 | 1–6 |
+
+In the weak-first sample, all seven Minotaur challengers are level three
+with 74–89 of the Minotaur's 100 HP remaining when defeated. The broader
+route increases encounter exposure more rapidly than readiness: five
+distinct paths end at Battle Toad, three at Scarecrow, one at Twisted Dwarf,
+and one at Minotaur (level five, 100 enemy HP remaining). The contract
+route genuinely settles Ticket to Ride (175 XP and 1,000 gold) in five
+of ten distinct paths. Two reach Minotaur at level six; Healer/seed 1337
+starts the fight at 102/102 HP and 77/77 MP and leaves 26 enemy HP, while
+Warrior/seed 42 starts at 84/84 HP and 70/70 MP and leaves 35 enemy HP.
+Both lose. Mage/seed 42 loses to Giant Spider with just one enemy HP
+remaining after its contract reward. The contracts demonstrably improve
+preparation for some paths, but are not a substitute for verifying the
+opening progression curve. A public-shop cross-check on the Human Mage
+finds a 100-gold Health Potion at levels one and three, but no purchasable
+Mana Potion until level five (250 gold); the level-three Magic Shop opens
+with a 250-gold Quarterstaff among its legal weapon rows. The blacksmith
+opens at level five. Confirm the intended early caster and martial
+preparation opportunities before adjusting enemy statistics.
+
+Across the **60** linked ledgers (including paired duplicates), 464 battles
+settle with 404 wins and 60 defeats, no timeouts and **zero invalid intents**.
+There are 144 chest awards, 134 town recoveries and shop entries, 28 sales,
+10 actual contract turn-ins, and 86 field consumable uses. Every consecutive
+event's after/before state matches and no transaction overdraws gold. No
+sample reaches an authored door requiring a key or selects a paired
+random roster; regression fixtures separately cover real key consumption,
+failed mimics, and runtime roster preservation. No resources from a later
+encounter or optional reward were granted to a failed run.
+
+The optional routes remain **unreached**, not combat failures at Nightmare,
+Wendigo, Liora or Domingo. A deliberately overleveled level-65 Grandmaster
+of Arms-target fixture (100,000 gold, 30 ordinary keys and 30 old keys;
+random encounter rolls disabled, real traps/mimics and actual boss
+combat/settlement retained) completes the itinerary in both instance
+profiles with real relic collection, Liora rescue, locker reward and
+Domingo's warp authorization. This is a route/settlement regression only;
+it is not part of the fresh-character statistics. It verifies that later
+harness branches do not merely remain unexecuted because of the early
+balance blocker.
+
+**Next:** prioritize opening-floor survival, starting-class preparation,
+and first-boss counterplay/pacing. Reproduce the early failures in manual
+play and extend the ordinary contracts/build comparison (including
+accessible equipment and alternative tactics) before making numeric
+changes. The base-route test must reliably reach and defeat Minotaur,
+then Barghest, before the floor-two/floor-three instance investment can
+be evaluated as a continuous route. Do not lower Minotaur automatically,
+raise mandatory rewards blindly, or require the optional instances.
+No conclusions about second promotion or endgame resource viability
+can be drawn from these stopped routes.

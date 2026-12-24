@@ -460,8 +460,16 @@ adds warned, guardable opening attacks and bounded control/sustain.
 Matched tactical wins increase to 7/10 Cockatrice, 8/10 Wendigo, and 10/10
 Domingo, while Liora remains 9/10. Named-objective-only probes still win
 just 1/10 Wendigo and 5/10 Domingo; the aggressive purchase replay remains
-in deficit. Next: construct a linked resource-carrying campaign verification
-with ordinary exploration, comparing paths with and without optional
-instances; address demonstrated progression and economy blockers before
-later promotion/endgame pacing. These projections and isolated probes
-are not completed playtests.
+in deficit. The [continuous resource verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification)
+carries actual travel, combat, loot, consumables and town transactions
+through 60 matched routes (30 distinct opening paths). None defeats
+Minotaur or reaches floor two; ordinary contracts improve some arrival
+levels to six, but the later instance comparison is unreached. The
+overleveled itinerary fixture confirms both route branches can settle
+through Luna without demonstrating normal readiness. **Next:** verify
+and address opening-floor encounter survival, reachable early contracts
+and preparation, and Minotaur counterplay before resuming floor-two
+through floor-four linked verification. Preserve optional instances and
+the Liora/Tavin storyline. Second-promotion/endgame resource pacing
+remains deferred until actual early progression is demonstrated.
+These automated screens are not completed playtests.

@@ -1,0 +1,890 @@
+"""Linked campaign resource screen, using actual combat and authored map geometry.
+
+The itinerary is a known-route benchmark, not a UI/navigation or quest-offer
+replay. Known doors and adjacent chests use real keys/loot; puzzle and
+other optional interactions remain out of scope. All battles and settlements
+mutate the same player. A terminal failure stops the route.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import csv
+import heapq
+import json
+import random
+from collections import Counter
+from contextlib import contextmanager
+from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from src.core import enemies, items, map_tiles, quest_progress, town, town_services
+from src.core.combat.encounter import CombatEncounter
+from src.core.constants import (
+    GROTTO_CHANNEL,
+    GROTTO_ENTRANCE,
+    GROTTO_LEVEL,
+    WATCHPOST_ENTRANCE,
+    WATCHPOST_LEVEL,
+)
+from src.core.events import event_bus
+from src.core.map_tiles.rules import active_random_encounter_quest_targets
+from src.ui_pygame.gui import quest_manager
+from src.ui_pygame.gui.shop_screen import ShopScreen
+from tools import campaign_progression as campaign
+from tools import combat_readiness as readiness
+from tools.analytics.readiness_policy import ReadinessPolicy
+from tools.analytics.simulation_runner import run_battle
+from tools.campaign_checkpoints import Presentation
+
+PROFILES = ("ordinary", "instances")
+EXPLORATION = ("weak-first", "broad", "contracts")
+EARLY_CONTRACTS = (
+    "Rat Trap",
+    "Where's the Beef?",
+    "Spores in the Dark",
+    "Ticket to Ride",
+    "A Candle for the Descent",
+)
+ENTRANCE = (5, 10, 1)
+ORDINARY_TILES = (map_tiles.CavePath0, map_tiles.CavePath1, map_tiles.CavePath2)
+MAX_TURNS = 200
+MAX_TRAVEL = 2500
+MAX_RETREATS = 12
+
+
+class RouteStopped(Exception):
+    """Expected route termination, not a swallowed engine exception."""
+
+
+def snapshot(player):
+    return {
+        "position": [player.location_x, player.location_y, player.location_z],
+        "level": player.progression.level,
+        "class": player.cls.name,
+        "xp": player.progression.total_xp,
+        "gold": player.gold,
+        "hp": player.health.current,
+        "hp_max": player.health.max,
+        "mp": player.mana.current,
+        "mp_max": player.mana.max,
+        "inventory": {key: len(value) for key, value in sorted(player.inventory.items())},
+        "special": {key: len(value) for key, value in sorted(player.special_inventory.items())},
+        "storage": {key: len(value) for key, value in sorted(player.storage.items())},
+        "equipment": {key: value.name for key, value in player.equipment.items()},
+        "nodes": sorted(player.progression.purchased_node_ids),
+        "steps": player.gameplay_stats.get("steps_taken", 0),
+    }
+
+
+def position(player):
+    return player.location_x, player.location_y, player.location_z
+
+
+def unlock_method(player, tile, *, chest=False):
+    if not tile.locked:
+        return "unlocked"
+    if "Master Key" in player.special_inventory:
+        return "master key"
+    ability = "Lockpick" if chest else "Master Lockpick"
+    if ability in player.spellbook["Skills"] and items.has_lockpick_kit(player):
+        return "lockpick"
+    key = "Key" if chest else "Old Key"
+    return key if key in player.inventory else None
+
+
+def route_path(world, start, target, max_floor, player=None):
+    """Shortest weighted map path, not a proof of puzzle or door eligibility.
+
+    Prefer ordinary corridors to locked doors; skip impassable walls and unneeded
+    undefeated fixed rooms. Only connect matching stairs/ladders and authored
+    instance endpoints. Never enter deeper floors before their milestone.
+    """
+    queue = [(0, start)]
+    costs = {start: 0}
+    previous = {}
+    while queue:
+        cost, pos = heapq.heappop(queue)
+        if cost != costs[pos]:
+            continue
+        if pos == target:
+            path = []
+            while pos != start:
+                path.append(pos)
+                pos = previous[pos]
+            return list(reversed(path))
+        x, y, z = pos
+        tile = world[pos]
+        neighbors = [(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)]
+        if isinstance(tile, (map_tiles.StairsDown, map_tiles.LadderDown)):
+            other = (x, y, z + 1)
+            if isinstance(world.get(other), (map_tiles.StairsUp, map_tiles.LadderUp)):
+                neighbors.append(other)
+        if isinstance(tile, (map_tiles.StairsUp, map_tiles.LadderUp)):
+            other = (x, y, z - 1)
+            if isinstance(world.get(other), (map_tiles.StairsDown, map_tiles.LadderDown)):
+                neighbors.append(other)
+        if isinstance(tile, map_tiles.InstancePassage):
+            neighbors.append(tile.endpoints[pos][0])
+        for neighbor in neighbors:
+            nxt = world.get(neighbor)
+            if nxt is None or not nxt.enter:
+                continue
+            if neighbor[2] > max_floor and neighbor[2] not in (WATCHPOST_LEVEL, GROTTO_LEVEL):
+                continue
+            if neighbor[2] in (WATCHPOST_LEVEL, GROTTO_LEVEL) and neighbor[2] not in (
+                start[2],
+                target[2],
+            ):
+                continue
+            if isinstance(nxt, map_tiles.BossRoom) and not nxt.defeated and neighbor != target:
+                continue
+            if isinstance(nxt, map_tiles.FirePath):
+                continue
+            if (
+                isinstance(nxt, map_tiles.LockedDoor)
+                and not nxt.open
+                and player is not None
+                and unlock_method(player, nxt) is None
+            ):
+                continue
+            candidate = cost + (12 if isinstance(nxt, map_tiles.LockedDoor) else 1)
+            if candidate < costs.get(neighbor, float("inf")):
+                costs[neighbor] = candidate
+                previous[neighbor] = pos
+                heapq.heappush(queue, (candidate, neighbor))
+    raise RouteStopped(f"no modeled path from {start} to {target}")
+
+
+class CampaignRun:
+    def __init__(self, route, profile, seed, exploration="weak-first"):
+        self.route = route
+        self.profile = profile
+        self.seed = seed
+        self.exploration = exploration
+        # Building the lazy item rarity cache instantiates item classes and may
+        # consume gameplay draws. Warm it outside the paired run's seed stream.
+        with readiness.seeded(0):
+            items.random_item(1, rng=random.Random(0))
+            # Quest-biased random encounters lazily instantiate enemy catalogs
+            # to discover collection drops. Warm those lookups as well.
+            definitions = campaign.quest_catalog()
+            collections = {
+                name: quest
+                for name, quest in definitions.items()
+                if quest.get("Type") == "Collect" and isinstance(quest.get("What"), str)
+            }
+            active_random_encounter_quest_targets(SimpleNamespace(quest_dict={"Side": collections}))
+        self.player = campaign.new_player(route[0])
+        self.player.dungeon_trap_seed = seed
+        self.player.load_tiles()
+        self.game = SimpleNamespace(player_char=self.player, _random_combat=True, presenter=None)
+        self.world = self.player.world_dict
+        self.floor = 1
+        self.events = []
+        self.visits = Counter()
+        self.unlocked_doors = Counter()
+        self.transcript = []
+        self.manager = quest_manager.QuestManager(
+            SimpleNamespace(screen=None),
+            self.player,
+            quest_text_renderer=self.transcript.append,
+            quest_choice_renderer=lambda prompt, options: 0,
+        )
+        self.quest_types = {
+            name: (category, definition)
+            for categories in town.quest_dict.values()
+            for category, levels in categories.items()
+            for quests in levels.values()
+            for name, definition in quests.items()
+        }
+        self.rooms = {}
+        for pos, tile in self.world.items():
+            if isinstance(tile, map_tiles.BossRoom) and callable(tile.enemy):
+                self.rooms.setdefault(tile.enemy().name, []).append(pos)
+        self.completed = []
+        self.recoveries = 0
+        self.travel_steps = 0
+
+    def log(self, kind, label, before, **details):
+        self.events.append(
+            {
+                "kind": kind,
+                "label": label,
+                "before": before,
+                "after": snapshot(self.player),
+                **details,
+            }
+        )
+
+    def accept(self, name):
+        """Known itinerary establishes acceptance; no reward or completion fixture."""
+        category, definition = self.quest_types[name]
+        if name not in self.player.quest_dict[category]:
+            self.player.quest_dict[category][name] = copy.deepcopy(definition)
+
+    def settle(self, name):
+        category, _ = self.quest_types[name]
+        before = snapshot(self.player)
+        if not self.manager.turn_in_completed_quest(name, category, show_end_text=False):
+            raise RouteStopped(f"uncompleted quest: {name}")
+        self.log("quest", name, before)
+
+    def build(self):
+        campaign.advance_build(self.player, self.route)
+        campaign.spend_spare_combat_points(self.player, self.route)
+        priorities = (
+            ("wisdom", "intel", "con")
+            if readiness.is_caster(self.player)
+            else ("con", "dex", "strength")
+        )
+        while self.player.progression.unspent_attribute_points:
+            stat = priorities[self.player.progression.unspent_attribute_points % len(priorities)]
+            if not readiness.increase_attribute(self.player, stat).success:
+                raise ValueError(f"Cannot spend earned attribute on {stat}")
+
+    def sell_supplies(self):
+        """Sell spare non-quest ordinary loot with the public resale price."""
+        p = self.player
+        # Keep consumables, keys, tools, and equippable items for future builds.
+        sellable = {
+            name: stack
+            for name, stack in p.inventory.items()
+            if stack
+            and not stack[0].ultimate
+            and stack[0].subtyp in ("Material", "Junk", "Loot", "Reagent")
+            and not any(
+                quest.get("Type") == "Collect"
+                and not quest.get("Turned In")
+                and quest_progress._collection_target_matches(quest.get("What"), stack[0])
+                for quest in p.quest_dict["Side"].values()
+            )
+        }
+        screen = SimpleNamespace(player_char=p, item_list=[])
+        ShopScreen._build_sell_list(screen, sellable)
+        for name, item, price, quantity in screen.item_list:
+            if price <= 0:
+                continue
+            before = snapshot(p)
+            p.gold += price * quantity
+            p.modify_inventory(item, num=quantity, subtract=True)
+            self.log("sale", name, before, price=price, quantity=quantity)
+
+    def early_contracts(self):
+        """Use eligible ordinary town contracts, not arbitrary bonus XP."""
+        p = self.player
+        for name in EARLY_CONTRACTS:
+            category, definition = self.quest_types[name]
+            existing = p.quest_dict[category].get(name)
+            if existing is None and quest_progress.can_offer_authored_quest(p, name, definition):
+                self.accept(name)
+                existing = p.quest_dict[category][name]
+                if name == "A Candle for the Descent":
+                    quest_progress.record_conversation(p, "Barkeep")
+            if existing and existing.get("Completed") and not existing.get("Turned In"):
+                self.settle(name)
+
+    def town(self, next_enemy, quests=()):
+        p = self.player
+        if not p.in_town():
+            self.walk(ENTRANCE, recovery=False)
+        before = snapshot(p)
+        p.to_town()
+        p.town_heal()
+        self.log("recovery", "town entry (free)", before)
+        for name in quests:
+            self.settle(name)
+        if self.exploration == "contracts":
+            self.early_contracts()
+        self.sell_supplies()
+        before = snapshot(p)
+        self.build()
+        # Starting locker supplies are retrieved only once, while in town.
+        for stack in p.storage.values():
+            for item in stack:
+                p.modify_inventory(item)
+        p.storage.clear()
+        purchases = []
+        rows = campaign.public_shop_rows(p)
+        # Cheap early supplies are legal even when they exceed 12% of starting gold.
+        for kind, desired in ((items.HealthPotion, 5), (items.ManaPotion, 2)):
+            candidates = [row for row in rows if isinstance(row[1], kind)]
+            if not candidates:
+                continue
+            name, item, price, _ = min(candidates, key=lambda row: (row[2], row[0]))
+            count = sum(
+                len(stack) for stack in p.inventory.values() if stack and isinstance(stack[0], kind)
+            )
+            for _ in range(min(max(0, desired - count), p.gold // price)):
+                p.gold -= price
+                p.modify_inventory(type(item)())
+                purchases.append({"item": name, "price": price})
+        setup = readiness.prepare(p, self.route, [], {}, next_enemy)
+        setup["purchases"] = purchases + setup["purchases"]
+        if p.gold < 0 or before["gold"] - p.gold != sum(
+            purchase["price"] for purchase in setup["purchases"]
+        ):
+            raise AssertionError("town purchase ledger does not balance")
+        self.log("shop", next_enemy, before, purchases=setup["purchases"])
+        before = snapshot(p)
+        p.change_location(*ENTRANCE)
+        p.facing = "east"
+        self.log("departure", "dungeon entrance", before)
+
+    def battle(self, room, enemy, kind, seed):
+        p = self.player
+        before = snapshot(p)
+        room.enemy = enemy
+        p.state = "fight"
+        encounter = getattr(enemy, "_runtime_combat_encounter", None)
+        if not isinstance(encounter, CombatEncounter):
+            encounter = CombatEncounter.singleton(enemy)
+        scenario = readiness.ReadinessScenario(
+            player=p,
+            encounter=encounter,
+            using_legacy_enemy=False,
+            include_flee=False,
+            primary_enemy=enemy,
+            paired_policy=len(encounter.members) > 1,
+            room=room,
+        )
+        previous_bus = event_bus._global_event_bus
+        try:
+            with readiness.seeded(seed):
+                result = run_battle(
+                    scenario,
+                    MAX_TURNS,
+                    rng=random.Random(seed),
+                    char1_policy=ReadinessPolicy(),
+                    char2_policy=None,
+                )
+        finally:
+            event_bus._global_event_bus = previous_bus
+        won = result.winner == p.name and not result.max_turns_reached
+        self.log(
+            "battle",
+            enemy.name,
+            before,
+            encounter=kind,
+            roster=[member.enemy.name for member in encounter.members],
+            won=won,
+            timeout=result.max_turns_reached,
+            turns=result.turns,
+            terminal_hp=result.player_hp_remaining,
+            terminal_mp=result.player_mana_remaining,
+            enemy_hp=sum(result.enemy_hp_remaining.values()),
+            invalid=result.invalid_intents,
+            consumables=result.consumables_used,
+        )
+        if result.invalid_intents:
+            raise RouteStopped(f"invalid intent: {enemy.name}")
+        if not won:
+            raise RouteStopped(
+                f"{'timeout' if result.max_turns_reached else 'defeat'}: {enemy.name}"
+            )
+        if kind in ("named", "instance"):
+            self.completed.append(enemy.name)
+        before = snapshot(p)
+        self.build()
+        if snapshot(p) != before:
+            self.log("build", enemy.name, before)
+
+    def field_recovery(self):
+        """Use only owned, legal consumables, without granting free dungeon rest."""
+        p = self.player
+        for kind, resource in ((items.HealthPotion, p.health), (items.ManaPotion, p.mana)):
+            if resource.current >= resource.max * (0.65 if kind is items.HealthPotion else 0.20):
+                continue
+            candidates = [
+                stack[0]
+                for stack in p.inventory.values()
+                if stack and isinstance(stack[0], kind) and p.usable_item(stack[0])
+            ]
+            if candidates:
+                item = min(candidates, key=lambda value: (value.percent, value.name))
+                before = snapshot(p)
+                item.use(p)
+                self.log("consumable", item.name, before)
+
+    def unlock(self, tile, *, chest=False):
+        p = self.player
+        method = unlock_method(p, tile, chest=chest)
+        if method is None:
+            return False
+        before = snapshot(p)
+        if method == "lockpick":
+            used, _ = items.use_lockpick_kit(p, master=not chest)
+            if not used:
+                raise AssertionError("lockpick was not consumed")
+        elif method in ("Key", "Old Key"):
+            p.modify_inventory(p.inventory[method][0], subtract=True)
+        tile.locked = False
+        if not chest:
+            tile.open = True
+            tile.blocked = None
+            self.unlocked_doors[(tile.x, tile.y, tile.z)] += 1
+        self.log("unlock", str((tile.x, tile.y, tile.z)), before, method=method, chest=chest)
+        return True
+
+    def adjacent_chests(self):
+        p = self.player
+        x, y, z = position(p)
+        for pos in sorted(((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z))):
+            tile = self.world.get(pos)
+            if not isinstance(tile, (map_tiles.UnlockedChestRoom, map_tiles.LockedChestRoom)):
+                continue
+            if tile.open or (tile.locked and not self.unlock(tile, chest=True)):
+                continue
+            seed = random.Random(f"{self.seed}:chest:{pos}").randrange(2**32)
+            with readiness.seeded(seed):
+                if tile.mimic_outcome is None:
+                    raise AssertionError("ordinary chest missing seeded mimic decision")
+                if tile.mimic_outcome:
+                    self.field_recovery()
+                    level = (
+                        z
+                        + int(isinstance(tile, map_tiles.LockedChestRoom))
+                        + int(type(tile).__name__.endswith("Room2"))
+                    )
+                    enemy = enemies.Mimic(level, player_level=p.player_level())
+                    self.battle(tile, enemy, "chest", seed)
+                before = snapshot(p)
+                tile.open = True
+                tile.enemy = None
+                if isinstance(tile, map_tiles.LockedChestRoom):
+                    tile.recover_lock(p)
+                tile.generate_loot()
+                if tile.loot:
+                    p.modify_inventory(tile.loot())
+                self.log("chest", str(pos), before, mimic=tile.mimic_outcome)
+
+    def step(self, destination, *, search_chests=True):
+        p = self.player
+        old = position(p)
+        tile = self.world[destination]
+        self.field_recovery()
+        if isinstance(tile, map_tiles.LockedDoor) and not tile.open:
+            if not self.unlock(tile):
+                raise RouteStopped(f"locked door without key: {destination}")
+        before = snapshot(p)
+        self.travel_steps += 1
+        if self.travel_steps > MAX_TRAVEL:
+            raise RouteStopped("travel budget exhausted")
+        self.visits[destination] += 1
+        seed = random.Random(f"{self.seed}:{destination}:{self.visits[destination]}").randrange(
+            2**32
+        )
+        with readiness.seeded(seed):
+            if isinstance(self.world[old], map_tiles.InstancePassage) and old[2] != destination[2]:
+                if not self.world[old].traverse(p):
+                    raise AssertionError("authored passage failed")
+            elif old[2] != destination[2]:
+                p.stairs(destination[2] - old[2])
+            else:
+                dx, dy = destination[0] - old[0], destination[1] - old[1]
+                p.facing = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[
+                    (dx, dy)
+                ]
+                # Trap detection may decline one entry. A known-route explorer
+                # retries once; actual player.move still owns access decisions.
+                if not p.move(dx, dy) and not p.move(dx, dy):
+                    raise RouteStopped(f"movement blocked: {destination}")
+            if position(p) != destination:
+                raise AssertionError("travel did not arrive at planned position")
+            tile.visited = True
+            if isinstance(tile, ORDINARY_TILES):
+                tile.modify_player(self.game)
+            quest_progress.record_location(p, destination)
+            if not p.is_alive():
+                p.death()
+                self.log("travel", str(destination), before, trap_defeat=True)
+                raise RouteStopped(f"exploration defeat: {destination}")
+        self.log("travel", str(destination), before)
+        if isinstance(tile, ORDINARY_TILES) and tile.enemy is not None and p.state == "fight":
+            self.battle(tile, tile.enemy, "ordinary", seed)
+        if search_chests and not (isinstance(tile, map_tiles.BossRoom) and not tile.defeated):
+            self.adjacent_chests()
+
+    def walk(self, target, *, recovery=True):
+        # At most one discretionary retreat per waypoint. A retreat itself is
+        # exposed to encounters, and failure aborts instead of granting healing.
+        retreated = False
+        while position(self.player) != target:
+            path = route_path(self.world, position(self.player), target, self.floor, self.player)
+            self.step(path[0], search_chests=recovery)
+            p = self.player
+            if (
+                recovery
+                and not retreated
+                and self.recoveries < MAX_RETREATS
+                and position(p) != target
+                and (
+                    p.health.current < p.health.max * 0.45
+                    or (readiness.is_caster(p) and p.mana.current < p.mana.max * 0.12)
+                )
+            ):
+                retreated = True
+                self.recoveries += 1
+                self.town("ordinary exploration")
+
+    def explore(self, floor, tile_type, count):
+        """Visit a bounded set of unvisited encounter tiles, not farm respawns."""
+        targets = {
+            pos for pos, tile in self.world.items() if pos[2] == floor and type(tile) is tile_type
+        }
+        start_count = len(targets - self.visits.keys())
+        while start_count - len(targets - self.visits.keys()) < count:
+            remainder = targets - self.visits.keys()
+            if not remainder:
+                break
+            current = position(self.player)
+            reachable = []
+            for target in sorted(remainder):
+                try:
+                    path = route_path(self.world, current, target, self.floor, self.player)
+                except RouteStopped:
+                    continue
+                reachable.append((len(path), target))
+            if not reachable:
+                break
+            self.walk(min(reachable)[1])
+
+    def boss(self, name, *, instance=False):
+        pos = (
+            quest_progress.JOFFREY_BODY_POSITION if name == "Mad Waitress" else self.rooms[name][0]
+        )
+        self.walk(pos)
+        tile = self.world[pos]
+        self.field_recovery()
+        if isinstance(tile, map_tiles.BossRoom) and tile.story_blocker(self.player):
+            raise RouteStopped(f"story gate: {name}")
+        with readiness.seeded(self.seed + sum(map(ord, name))):
+            enemy = enemies.MadWaitress() if name == "Mad Waitress" else tile.enemy()
+        self.battle(
+            tile, enemy, "instance" if instance else "named", self.seed + sum(map(ord, name))
+        )
+
+    def relic(self, floor):
+        target = next(
+            pos
+            for pos, tile in self.world.items()
+            if pos[2] == floor and isinstance(tile, map_tiles.RelicRoom)
+        )
+        x, y, z = target
+        adjacent = []
+        for pos in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)):
+            if pos not in self.world:
+                continue
+            try:
+                path = route_path(self.world, position(self.player), pos, self.floor, self.player)
+            except RouteStopped:
+                continue
+            adjacent.append((len(path), pos))
+        if not adjacent:
+            raise RouteStopped(f"no modeled approach to relic {floor}")
+        self.walk(min(adjacent)[1])
+        before = snapshot(self.player)
+        if not quest_progress.collect_relic(
+            self.player, floor, triangulus_answer="Deeds"
+        ).collected:
+            raise RouteStopped(f"relic {floor} not collected")
+        self.world[target].read = True
+        self.log("relic", str(floor), before)
+
+    def read_record(self, target):
+        self.walk(target)
+        before = snapshot(self.player)
+        self.world[target].special_text(self.game)
+        quest_progress.record_location(self.player, target)
+        self.log("interaction", f"read {target}", before)
+
+    def watchpost(self):
+        self.accept(campaign.WATCHPOST_QUEST)
+        self.walk(WATCHPOST_ENTRANCE)
+        quest = self.player.quest_dict["Side"][campaign.WATCHPOST_QUEST]
+        self.read_record(tuple(quest["Target Position"]))
+        for pos, tile in sorted(self.world.items()):
+            if pos[2] == WATCHPOST_LEVEL and isinstance(tile, map_tiles.BossRoom):
+                self.boss(tile.enemy().name, instance=True)
+                self.read_record(tuple(quest["Target Position"]))
+        self.town("Nightmare", (campaign.WATCHPOST_QUEST,))
+
+    def grotto(self):
+        if not town_services.magic_shop_is_open(self.player):
+            raise RouteStopped("grotto giver closed")
+        self.accept(campaign.GROTTO_QUEST)
+        self.walk(GROTTO_ENTRANCE)
+        quest = self.player.quest_dict["Side"][campaign.GROTTO_QUEST]
+        self.read_record(tuple(quest["Target Position"]))
+        self.walk(GROTTO_CHANNEL)
+        before = snapshot(self.player)
+        self.world[GROTTO_CHANNEL].restore(self.player)
+        quest_progress.record_location(self.player, GROTTO_CHANNEL)
+        self.log("interaction", "restore grotto channel", before)
+        self.town("Wendigo", (campaign.GROTTO_QUEST,))
+
+    def run(self):
+        self.accept("Uncertain Reports")
+        self.town("Minotaur")
+        self.explore(1, map_tiles.CavePath0, 24)
+        self.town("Minotaur")
+        self.accept("The Butcher")
+        if self.exploration == "contracts":
+            self.explore(1, map_tiles.CavePath0, 9)
+            self.town("Minotaur")
+        if self.exploration in ("broad", "contracts"):
+            self.explore(1, map_tiles.CavePath1, 24)
+            self.town("Minotaur")
+        self.boss("Minotaur")
+        self.town("Barghest", ("The Butcher",))
+        self.accept("Cry Havoc!")
+        self.explore(1, map_tiles.CavePath1, 24)
+        self.boss("Barghest")
+        self.relic(1)
+        self.town("Nightmare", ("Cry Havoc!", "Uncertain Reports"))
+        self.floor = 2
+        self.accept("Ignis Equus")
+        self.explore(2, map_tiles.CavePath1, 32)
+        if self.profile == "instances":
+            self.watchpost()
+        self.boss("Nightmare")
+        self.relic(2)
+        self.town("Wendigo", ("Ignis Equus",))
+        self.floor = 3
+        self.accept("The Power of Elysia Compels You!")
+        self.explore(3, map_tiles.CavePath1, 32)
+        if self.profile == "instances":
+            self.grotto()
+        self.boss("Wendigo")
+        self.relic(3)
+        self.town("Mad Waitress", ("The Power of Elysia Compels You!",))
+        self.floor = 4
+        # The narrative continuity harness independently exercises these town
+        # scenes; model the witnessed departure at this itinerary boundary.
+        self.player.main_story["joffrey_departed"] = True
+        self.accept("A Bad Dream")
+        # The authored fourth-floor descent is guarded by the Iron Golem.
+        # The path to the pens crosses floor five and returns to floor four.
+        self.accept("Immovable Object")
+        self.boss("Iron Golem")
+        self.town("Mad Waitress", ("Immovable Object",))
+        self.floor = 5
+        self.walk(quest_progress.JOFFREY_BODY_POSITION)
+        before = snapshot(self.player)
+        if not quest_progress.recover_joffrey(
+            self.player, self.world[quest_progress.JOFFREY_BODY_POSITION]
+        ):
+            raise RouteStopped("Joffrey recovery unavailable")
+        self.log("interaction", "recover Joffrey", before)
+        self.town("Mad Waitress", ("A Bad Dream",))
+        self.accept(quest_progress.LIORA_QUEST)
+        self.boss("Mad Waitress")
+        self.town("Domingo", (quest_progress.LIORA_QUEST,))
+        before = snapshot(self.player)
+        if not quest_progress.open_joffrey_locker(self.player):
+            raise RouteStopped("Joffrey locker unavailable")
+        self.log("interaction", "Joffrey locker", before)
+        self.accept("In the Day of Our Lord")
+        self.boss("Domingo")
+        self.relic(4)
+        self.town("floor five", ("In the Day of Our Lord",))
+
+
+@contextmanager
+def headless_settlement(run):
+    """Suppress presentation only; use real quest reward and story transitions."""
+    presentation = partial(Presentation, run.transcript)
+    with (
+        patch.object(quest_manager, "LevelUpScreen", presentation),
+        patch.object(quest_manager, "StorySceneScreen", presentation),
+        patch.object(quest_manager, "ConfirmationPopup", presentation),
+        patch.object(
+            quest_manager, "RewardSelectionPopup", partial(presentation, reward_choice=True)
+        ),
+    ):
+        yield
+
+
+def measure(route, profile, seed, exploration="weak-first"):
+    with readiness.seeded(seed):
+        run = CampaignRun(route, profile, seed, exploration)
+        with headless_settlement(run):
+            try:
+                run.run()
+                failure = None
+            except RouteStopped as exc:
+                failure = str(exc)
+        return {
+            "route": route,
+            "profile": profile,
+            "seed": seed,
+            "exploration": exploration,
+            "failure": failure,
+            "completed_bosses": run.completed,
+            "retreats": run.recoveries,
+            "unlocked_doors": {str(pos): count for pos, count in run.unlocked_doors.items()},
+            "final": snapshot(run.player),
+            "events": run.events,
+        }
+
+
+def summarize(report):
+    events = report["events"]
+    battles = [event for event in events if event["kind"] == "battle"]
+    lost = next((event for event in battles if not event["won"]), None)
+    final = report["final"]
+    return {
+        "route": "/".join(report["route"]),
+        "profile": report["profile"],
+        "seed": report["seed"],
+        "exploration": report["exploration"],
+        "failure": report["failure"] or "",
+        "named_bosses": ";".join(report["completed_bosses"]),
+        "level": final["level"],
+        "xp": final["xp"],
+        "gold": final["gold"],
+        "steps": final["steps"],
+        "travel_entries": sum(event["kind"] == "travel" for event in events),
+        "retreats": report["retreats"],
+        "town_entries": sum(event["kind"] == "recovery" for event in events),
+        "chests": sum(event["kind"] == "chest" for event in events),
+        "doors": sum(report["unlocked_doors"].values()),
+        "wins": sum(event["won"] for event in battles),
+        "invalid_intents": sum(event["invalid"] for event in battles),
+        "timeouts": sum(event["timeout"] for event in battles),
+        "combat_consumables": sum(event["consumables"] for event in battles),
+        "field_consumables": sum(event["kind"] == "consumable" for event in events),
+        "purchase_gold": sum(
+            purchase["price"] for event in events for purchase in event.get("purchases", [])
+        ),
+        "sale_gold": sum(
+            event["after"]["gold"] - event["before"]["gold"]
+            for event in events
+            if event["kind"] == "sale"
+        ),
+        "victory_gold": sum(
+            event["after"]["gold"] - event["before"]["gold"] for event in battles if event["won"]
+        ),
+        "quest_gold": sum(
+            event["after"]["gold"] - event["before"]["gold"]
+            for event in events
+            if event["kind"] == "quest"
+        ),
+        "failed_pre_hp": lost["before"]["hp"] if lost else "",
+        "failed_pre_hp_max": lost["before"]["hp_max"] if lost else "",
+        "failed_pre_mp": lost["before"]["mp"] if lost else "",
+        "failed_pre_mp_max": lost["before"]["mp_max"] if lost else "",
+        "failed_enemy_hp": lost["enemy_hp"] if lost else "",
+        "failed_terminal_hp": lost["terminal_hp"] if lost else "",
+        "failed_terminal_mp": lost["terminal_mp"] if lost else "",
+    }
+
+
+def inventory_delta(before, after):
+    return {
+        key: after.get(key, 0) - before.get(key, 0)
+        for key in sorted(before.keys() | after.keys())
+        if after.get(key, 0) != before.get(key, 0)
+    }
+
+
+def ledger_rows(report):
+    """Compact audit evidence; complete before/after snapshots remain in JSON."""
+    for index, event in enumerate(report["events"]):
+        before, after = event["before"], event["after"]
+        fields = ("gold", "xp", "level", "hp", "hp_max", "mp", "mp_max")
+        inventory = inventory_delta(before["inventory"], after["inventory"])
+        special = inventory_delta(before["special"], after["special"])
+        storage = inventory_delta(before["storage"], after["storage"])
+        equipment = {
+            slot: value
+            for slot, value in after["equipment"].items()
+            if value != before["equipment"].get(slot)
+        }
+        if (
+            event["kind"] == "travel"
+            and not event.get("trap_defeat")
+            and not inventory
+            and not special
+            and not storage
+            and not equipment
+            and all(before[field] == after[field] for field in fields)
+        ):
+            continue
+        yield {
+            "route": "/".join(report["route"]),
+            "profile": report["profile"],
+            "seed": report["seed"],
+            "exploration": report["exploration"],
+            "event": index,
+            "kind": event["kind"],
+            "label": event["label"],
+            "position": str(before["position"]),
+            **{f"{field}_before": before[field] for field in fields},
+            **{f"{field}_after": after[field] for field in fields},
+            "inventory_delta": json.dumps(inventory, sort_keys=True),
+            "special_delta": json.dumps(special, sort_keys=True),
+            "storage_delta": json.dumps(storage, sort_keys=True),
+            "equipment_changes": json.dumps(equipment, sort_keys=True),
+            "detail": json.dumps(
+                {
+                    key: value
+                    for key, value in event.items()
+                    if key not in ("kind", "label", "before", "after")
+                },
+                sort_keys=True,
+            ),
+        }
+
+
+def write_csv(path, rows):
+    rows = list(rows)
+    if not rows:
+        raise ValueError("No campaign rows to write")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=PROFILES, action="append")
+    parser.add_argument("--exploration", choices=EXPLORATION, action="append")
+    parser.add_argument("--route", choices=readiness.ROUTES, action="append")
+    parser.add_argument("--seed", type=int, action="append")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--summary", type=Path)
+    parser.add_argument("--ledger", type=Path)
+    args = parser.parse_args()
+    rows = []
+    for route in campaign.class_routes():
+        if route[-1] not in (args.route or readiness.ROUTES):
+            continue
+        for seed in args.seed or [1337, 42]:
+            for exploration in args.exploration or ["weak-first"]:
+                for profile in args.profile or PROFILES:
+                    row = measure(route, profile, seed, exploration)
+                    rows.append(row)
+                    print(
+                        route[-1],
+                        profile,
+                        seed,
+                        exploration,
+                        row["failure"] or "completed",
+                        flush=True,
+                    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    if args.summary:
+        write_csv(args.summary, (summarize(row) for row in rows))
+    if args.ledger:
+        write_csv(args.ledger, (event for row in rows for event in ledger_rows(row)))
+
+
+if __name__ == "__main__":
+    main()
