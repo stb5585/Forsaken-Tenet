@@ -4,7 +4,14 @@ from src.core.randomness import gameplay_random as random
 
 from .. import enemies, items, thieves_guild
 from ..combat import CombatEncounter
-from ..constants import WATCHPOST_ENTRANCE, WATCHPOST_EXIT, dungeon_depth
+from ..constants import (
+    GROTTO_CHANNEL,
+    GROTTO_ENTRANCE,
+    GROTTO_EXIT,
+    WATCHPOST_ENTRANCE,
+    WATCHPOST_EXIT,
+    dungeon_depth,
+)
 from .rules import (
     _CARDINAL_DIRECTIONS,
     JESTER_TOKENS_REQUIRED,
@@ -179,11 +186,10 @@ class SpecialTile(MapTile):
         return []
 
 
-class WatchpostPassage(MapTile):
-    """The marked alcove and its fixed, bidirectional passage to the watchpost."""
+class InstancePassage(MapTile):
+    """A fixed, bidirectional passage with no quest or return-state dependency."""
 
-    def intro_text(self, game):
-        return "A battered patrol crest marks the watchpost passage. Press O to enter."
+    endpoints = {}
 
     def modify_player(self, game):
         self.visited = True
@@ -197,14 +203,11 @@ class WatchpostPassage(MapTile):
         source = (self.x, self.y, self.z)
         if source != (player.location_x, player.location_y, player.location_z):
             return False
-        if source == WATCHPOST_ENTRANCE:
-            destination, facing = WATCHPOST_EXIT, "north"
-        elif source == WATCHPOST_EXIT:
-            destination, facing = WATCHPOST_ENTRANCE, "east"
-        else:
+        if source not in self.endpoints:
             return False
+        destination, facing = self.endpoints[source]
         target = player.world_dict.get(destination)
-        if not isinstance(target, WatchpostPassage):
+        if not isinstance(target, InstancePassage) or target.endpoints != self.endpoints:
             return False
         player.previous_location = source
         player.location_x, player.location_y, player.location_z = destination
@@ -212,6 +215,18 @@ class WatchpostPassage(MapTile):
         target.visited = True
         target.adjacent_visited(player)
         return True
+
+
+class WatchpostPassage(InstancePassage):
+    """The marked alcove and its fixed passage to the watchpost."""
+
+    endpoints = {
+        WATCHPOST_ENTRANCE: (WATCHPOST_EXIT, "north"),
+        WATCHPOST_EXIT: (WATCHPOST_ENTRANCE, "east"),
+    }
+
+    def intro_text(self, game):
+        return "A battered patrol crest marks the watchpost passage. Press O to enter."
 
 
 class WatchpostExit(WatchpostPassage):
@@ -251,6 +266,83 @@ class WatchpostRecordTile(SpecialTile):
             return ""
         self.read = True
         return self.record_text()
+
+
+class GrottoPassage(InstancePassage):
+    """A root-framed opening beside the original Spring passage."""
+
+    endpoints = {
+        GROTTO_ENTRANCE: (GROTTO_EXIT, "north"),
+        GROTTO_EXIT: (GROTTO_ENTRANCE, "north"),
+    }
+
+    def intro_text(self, game):
+        return (
+            "A narrow opening between living roots leads to the Rootbound Grotto. Press O to enter."
+        )
+
+
+class GrottoExit(GrottoPassage):
+    """Return to the third-floor approach without opening the Spring door."""
+
+    def intro_text(self, game):
+        return "The root-framed passage leads back to the third floor. Press O to leave."
+
+
+class GrottoPoolTile(SpecialTile):
+    """The dry basin reveals the ecosystem's dependence on flowing water."""
+
+    def intro_text(self, game):
+        if game.player_char.world_dict[GROTTO_CHANNEL].read:
+            return "Water trickles toward the basin again. Tiny green shoots cling to the roots."
+        return "The basin is dry; pale roots reach down toward the empty waterline."
+
+    def special_text(self, game):
+        if self.read:
+            return ""
+        self.read = True
+        if game.player_char.world_dict[GROTTO_CHANNEL].read:
+            return (
+                "Water has returned to the basin. Small creatures shelter among the living "
+                "roots. Claw marks and the old waterline show how the Wendigo's passing "
+                "drove the creatures into this refuge."
+            )
+        return (
+            "Small creatures shelter among the roots. Claw marks score the banks, and the "
+            "waterline shows where the channel used to feed the basin. The Wendigo's "
+            "passing has driven creatures here; loose stones choke the stream farther in."
+        )
+
+
+class GrottoChannelTile(SpecialTile):
+    """A deliberate interaction redirects water without cutting living roots."""
+
+    def intro_text(self, game):
+        if self.read:
+            return "Clear water runs between the stones and living roots."
+        return "Loose stones choke the watercourse. Press O to clear a path around the roots."
+
+    def special_text(self, game):
+        # Arrival alone never restores the channel.
+        return ""
+
+    def restore(self, player):
+        """Move debris only while standing at the authored channel; persist the result."""
+        if (self.x, self.y, self.z) != GROTTO_CHANNEL or GROTTO_CHANNEL != (
+            player.location_x,
+            player.location_y,
+            player.location_z,
+        ):
+            return ""
+        if self.read:
+            return "The channel is already clear. The water flows freely."
+        self.read = True
+        self.visited = True
+        return (
+            "You shift the loose stones rather than sever the roots. Water slips through "
+            "the new opening toward the dry basin. The frightened creatures have shelter "
+            "again, and the roots remain intact."
+        )
 
 
 class Wall(MapTile):

@@ -22,7 +22,7 @@ From the checkout in the pinned project environment:
 ./.venv/bin/python -m pytest tests/integration/test_campaign_progression.py tests/integration/test_watchpost.py -q
 ```
 
-By default the runner uses seeds 1337 and 42, all three profiles (named, exploration, watchpost), and every
+By default the runner uses seeds 1337 and 42, all six profiles (named, exploration, watchpost, spring, grotto, spring-grotto), and every
 three-tier path in the production class graph (currently 24). Repeat
 `--seed`, `--profile`, or `--route` to select a subset. `--combat` adds
 independent engine probes and is intentionally opt-in; all routes can take
@@ -52,6 +52,13 @@ retaining earlier routes. A report left in `running` status is incomplete.
   boss milestones; no ambient encounters within the watchpost.
   `--watchpost-combat` probes only the new authored rooms (real boss tiles)
   using the same independent, restored-health, budget-constrained policy.
+- **Spring:** watchpost plus the three existing floor-three location/collection quests, modeled as a successful town turn-in after the first portion of the floor-three exploration sweep and before Cockatrice. No extra battles, Fuath, or Cambion rewards. The real Spring needs a key; the projection assumes that access and does not grant the key.
+- **Grotto:** watchpost plus the optional Rootbound Grotto's one-time
+  2,500-XP settlement (two Great Health Potions reported, not granted to
+  comparison combat probes); no extra battles or key requirement.
+- **Spring-grotto:** watchpost plus both optional floor-three reward groups.
+  Both groups are credited before Cockatrice after the initial exploration
+  sweep. Reward order is Spring/draft, then grotto.
 - All profiles use the shipped character builder with Human as a common race that can
   enter all first-promotion paths. Combat XP uses the production player
   multiplier, quest XP uses the authored amount (as the actual quest manager
@@ -329,3 +336,155 @@ Focused integration tests verify pre-offer credit, staged progression,
 repeat-safe settlement, current-schema save/reload, topology, retreat and the
 actual fixed room's win/escape/defeat outcomes. They are not a full combat
 playthrough of the location. See [manual acceptance](playtest/CURRENT.md#floor-two-watchpost-acceptance).
+
+
+## Floor-three to floor-four transition
+
+Measured against PR #133 merged master `a929e99419619c306eed55340f644d9ab1a97eab`.
+The watchpost and exploration controls reproduced all six arrival level and
+XP pairs across all 96 original profile/path/seed rows. Extending the
+Stalker comparison from five representative paths to all 24 paths and two
+seeds produced 27/48 wins without the watchpost versus 31/48 with it; no
+timeouts. One watchpost Master Monk-path probe had a rejected Leg Sweep
+intent ("Choose one enemy target"; missing target ID). It did not
+reproduce in a subsequent diagnostic run with the same nominal seed. The
+observed rejection remains in the evidence; its precise cause is not
+established, and the earlier diagnostic policy is unchanged.
+
+Existing optional contracts add useful progression without new XP tuning:
+
+| Contract | XP | Other reward |
+| --- | ---: | --- |
+| The Spring's Reflection | 850 | 2 Great Mana Potions |
+| Naivete | 7,500 | 3 Elixirs |
+| A Breath Between Stones | 1,100 | 3,500 gold |
+| **Total** | **9,450** | **3,500 gold plus consumables** |
+
+The Spring and strange draft are accessible before either floor-three boss.
+The Spring's west approach requires opening the existing door at (3,7,3)
+with an Old Key or normal lock-opening tool. The Butcher supplies two Old
+Keys, but spending them elsewhere can require finding another. The draft
+does not require a key. Seraphine and Mara's existing town service opening
+rules (levels 3 and 10 respectively) remain intact. Actual prior visits to
+the Spring and draft are now credited when accepting their Locate quests;
+near/revealed map tiles do not count. Naivete still requires accepting the
+vial and returning with a real water sample.
+
+| Watchpost-based route | Before Cockatrice | Before Wendigo | Floor-four arrival | First promotion at floor-four arrival |
+| --- | --- | --- | --- | ---: |
+| Skip Spring and draft quests | 23–24 | 26–27 | 28–29 | 0/48 |
+| Complete the three existing quests | 25–26 | 28 | 29–30 | 46/48 |
+
+Watchpost-only floor-four arrival XP is 62,134–66,032 versus
+71,466–75,752 with the three quests (level 30 costs 71,587 XP). The
+remaining two rows are at most 121 XP short. Both routes reach the modeled
+first-promotion gate before the Mad Waitress, with the Spring profile at
+level 31–32 rather than 30. The results use real purchases and progression
+requirements, but assumed victories and gross rewards, not actual
+continuous navigation or resource spending. Consumable quest rewards are
+reported, not granted to these comparison probes, matching the prior policy.
+
+The `--transition-combat` option isolates four encounters at the same
+checkpoints using the previous independent combat policy. Five representative
+paths and two seeds give ten probes per encounter/profile:
+
+| Encounter | Watchpost only | Watchpost + Spring quests |
+| --- | ---: | ---: |
+| Cockatrice | 0/10 | 0/10 |
+| Wendigo | 0/10 | 0/10 |
+| Mad Waitress | 3/10 | 5/10 |
+| Domingo | 0/10 | 0/10 |
+
+No rejected intents or turn-limit outcomes in these 80 probes. This indicates
+an unresolved readiness issue independent of the promotion threshold; the
+policy repeats first-available offensive abilities, spends against gross
+gold, and does not use all spare attributes or reward gear. Do not interpret
+these observations as player win rates or proof of impossibility. Class-aware
+tactical testing, appropriate gear and consumable use, and an actual linked
+route are still necessary. Do not weaken the authored encounters, remove
+Liora's wail, or inflate rewards based only on this result.
+
+Evidence:
+- [96 Stalker trials](../reports/campaign_progression/2026-12-23-floor-three-stalker-all.csv).
+- [96 paired reward projections](../reports/campaign_progression/2026-12-23-floor-three-spring-projections.csv).
+- [80 transition probes](../reports/campaign_progression/2026-12-23-floor-three-transition-probes.csv).
+
+```bash
+./.venv/bin/python -m tools.campaign_progression --profile exploration --profile watchpost --floor-three-combat --output tmp/progression/stalker-all.json
+./.venv/bin/python -m tools.campaign_progression --profile spring --output tmp/progression/spring.json
+./.venv/bin/python -m tools.campaign_progression --profile watchpost --profile spring --transition-combat --route Ninja --route Templar --route Wizard --route "Beast Master" --route "Grandmaster of Arms" --output tmp/progression/transition.json
+./.venv/bin/python -m tools.runtime_session --scenario spring --output-dir tmp/runtime-sessions/spring
+```
+
+### Rootbound Grotto expansion
+
+Approved December 23, 2026. The grotto is an independently accessible,
+optional floor-three location (map ID 11), not a new dungeon depth.
+Seraphine Voss offers **Water Finds a Way** once the floor-three route and
+her town service are open. The player investigates a dry basin and restores
+its blocked channel by interaction, preserving the living roots. The
+one-time settlement is 2,500 XP and two Great Health Potions; no gold or
+additional combat is required. The Spring's original lock and the mandatory
+story route are unchanged.
+
+All 288 combinations (six profiles, 24 paths, two seeds) completed the
+assumed-success projection. The 192 original profile/path/seed rows
+reproduce all six original floor-arrival XP and level pairs.
+
+| Watchpost-based route | Before Cockatrice | Before Wendigo | Floor-four arrival | Floor-four arrival XP | First promotion at floor-four arrival |
+| --- | --- | --- | --- | --- | ---: |
+| Skip both | 23–24 | 26–27 | 28–29 | 62,134–66,032 | 0/48 |
+| Grotto only | 24–25 | 27 | 29 | 64,536–68,330 | 0/48 |
+| Existing Spring/draft quests only | 25–26 | 28 | 29–30 | 71,466–75,752 | 46/48 |
+| Both optional reward groups | 26 | 28–29 | 30 | 74,167–77,987 | 48/48 |
+
+The grotto alone is a modest alternative when the Spring is still locked;
+it does not independently close the first-promotion gap. Both groups
+together cross the level-30 threshold in this modeled route. This is not a
+new promotion or progression gate; players can skip either or both.
+The [192-row comparison](../reports/campaign_progression/2026-12-23-grotto-projections.csv)
+records intermediate XP, levels and class advancement. No combat reward or
+boss tuning was changed.
+
+```bash
+./.venv/bin/python -m tools.campaign_progression --output tmp/progression/all-six.json
+./.venv/bin/python -m tools.campaign_progression --profile watchpost --profile spring --profile grotto --profile spring-grotto --transition-combat --route Ninja --route Templar --route Wizard --route "Beast Master" --route "Grandmaster of Arms" --output tmp/progression/grotto-transition.json
+./.venv/bin/python -m tools.runtime_session --scenario grotto --output-dir tmp/runtime-sessions/grotto
+```
+
+The headless runtime scenario uses the actual dungeon navigation and an
+accepted authored quest. It enters without an Old Key, inspects the basin,
+walks to the blocked channel, checks that arrival alone does not complete
+it, restores the channel, dismisses its message, repeats the interaction,
+and returns to the original floor-three tile. The original Spring door stays
+locked. Screenshot review confirms the water floor texture
+replaces the dry channel texture. Integration tests cover discovery-first
+acceptance, persisted restoration, one-time turn-in and topology.
+[Manual acceptance](playtest/CURRENT.md#rootbound-grotto-acceptance) remains
+outstanding.
+
+### Grotto transition combat comparison
+
+A fresh run of the four watchpost-based profiles sampled the same five
+representative paths and two nominal seeds (160 independent probes).
+The Great Health Potions from the grotto and the other quest reward
+consumables were not added to the probe loadout; the comparison retains
+the same gross-budget purchasing and default-action policy.
+
+| Encounter | Skip both | Grotto only | Spring only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Cockatrice | 0/10 | 0/10 | 0/10 | 0/10 |
+| Wendigo | 0/10 | 0/10 | 0/10 | 0/10 |
+| Mad Waitress | 2/10 | 6/10 | 4/10 | 5/10 |
+| Domingo | 0/10 | 0/10 | 0/10 | 0/10 |
+
+[160-probe evidence](../reports/campaign_progression/2026-12-23-grotto-transition-probes.csv).
+All probes resolved without invalid intents or turn-limit outcomes. The
+Mad Waitress control results differ from the earlier nominal-seed run;
+these samples are not fully reproducible or a controlled estimate of player
+win probability. The extra XP alone does not establish boss readiness.
+No Exploit Weakness action occurred in this probe run, which preceded the
+unrelated indefinite-Sleep wakeup crash fix found by the full test suite.
+The next phase should evaluate class-specific tactics, actual consumables
+and equipment, and cumulative costs with realistic travel/retreat rather
+than increase campaign rewards solely from these trials.

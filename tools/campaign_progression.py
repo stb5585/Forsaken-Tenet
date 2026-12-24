@@ -45,7 +45,10 @@ from tools.analytics.simulation_policy import select_default_action
 from tools.analytics.simulation_runner import run_battle
 from tools.analytics.simulation_scenario import SimulationScenario
 
-PROFILES = ("named", "exploration", "watchpost")
+PROFILES = ("named", "exploration", "watchpost", "spring", "grotto", "spring-grotto")
+WATCHPOST_PROFILES = {"watchpost", "spring", "grotto", "spring-grotto"}
+GROTTO_QUEST = "Water Finds a Way"
+SPRING_QUESTS = ("The Spring's Reflection", "Naivete", "A Breath Between Stones")
 WATCHPOST_QUEST = "The Watch That Would Not End"
 
 
@@ -564,6 +567,7 @@ def project(
     combat: bool = False,
     watchpost_combat: bool = False,
     floor_three_combat: bool = False,
+    transition_combat: bool = False,
 ) -> dict:
     if profile not in PROFILES:
         raise ValueError(f"Unknown progression profile: {profile}")
@@ -583,7 +587,7 @@ def project(
                     "enemy": "Invisible Stalker",
                     **battle_probe(player, route, enemies.InvisibleStalker, seed + 3000),
                 }
-            if floor == 2 and profile == "watchpost":
+            if floor == 2 and profile in WATCHPOST_PROFILES:
                 checkpoints.extend(
                     watchpost_checkpoints(
                         player, route, quests, seed + 1000, combat=combat or watchpost_combat
@@ -606,6 +610,18 @@ def project(
                 for factory in sweep[left:right]:
                     income.append(credit_enemy(player, factory))
                     advance_build(player, route)
+                if floor == 3 and index == 0 and profile in ("spring", "spring-grotto"):
+                    # The existing Spring and draft objectives can be reached before either
+                    # boss (the Spring requires a key). Model a successful return to town
+                    # after the first portion of the normal exploration sweep.
+                    for name in SPRING_QUESTS:
+                        income.append(credit_quest(player, name, quests))
+                        advance_build(player, route)
+                if floor == 3 and index == 0 and profile in ("grotto", "spring-grotto"):
+                    # Optional no-combat restoration independently accessible beside
+                    # the locked Spring passage. The one-time settlement is modeled.
+                    income.append(credit_quest(player, GROTTO_QUEST, quests))
+                    advance_build(player, route)
                 build = advance_build(player, route)
                 factory = factories[floor, milestone.enemy]
                 checkpoint = {
@@ -616,7 +632,10 @@ def project(
                     "random_encounters": right - left,
                     "preceding_income": income,
                 }
-                if combat:
+                if combat or (
+                    transition_combat
+                    and milestone.enemy in ("Cockatrice", "Wendigo", "Mad Waitress", "Domingo")
+                ):
                     checkpoint["combat_probe"] = battle_probe(
                         player, route, factory, seed + floor * 100 + index
                     )
@@ -724,13 +743,14 @@ def main() -> int:
     combat_group.add_argument("--combat", action="store_true")
     combat_group.add_argument("--watchpost-combat", action="store_true")
     combat_group.add_argument("--floor-three-combat", action="store_true")
+    combat_group.add_argument("--transition-combat", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     routes = [route for route in class_routes() if not args.route or route[-1] in args.route]
     seeds = args.seed or [1337, 42]
     profiles = args.profile or list(PROFILES)
-    if args.watchpost_combat and "watchpost" not in profiles:
-        parser.error("--watchpost-combat requires the watchpost profile")
+    if args.watchpost_combat and not WATCHPOST_PROFILES.intersection(profiles):
+        parser.error("--watchpost-combat requires a profile that includes the watchpost")
     if args.output.exists():
         raise FileExistsError(args.output)
     report = {
@@ -744,7 +764,11 @@ def main() -> int:
             else (
                 "watchpost"
                 if args.watchpost_combat
-                else ("floor-three" if args.floor_three_combat else "none")
+                else (
+                    "floor-three"
+                    if args.floor_three_combat
+                    else ("transition" if args.transition_combat else "none")
+                )
             )
         ),
         "seeds": seeds,
@@ -773,6 +797,7 @@ def main() -> int:
                             combat=args.combat,
                             watchpost_combat=args.watchpost_combat,
                             floor_three_combat=args.floor_three_combat,
+                            transition_combat=args.transition_combat,
                         )
                     )
                 print(f"Measured {seed}: {' -> '.join(route)}", flush=True)

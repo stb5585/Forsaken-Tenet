@@ -1,0 +1,97 @@
+seed,profile,base,terminal,level,xp,outcome,turns,player_hp,invalid_intents
+1337,exploration,Footpad,Ninja,18,15826,L,10,0,0
+1337,watchpost,Footpad,Ninja,22,27068,L,28,0,0
+1337,exploration,Footpad,Seeker,18,15826,L,25,0,0
+1337,watchpost,Footpad,Seeker,22,27051,W,4,209,0
+1337,exploration,Footpad,Arcane Trickster,18,15819,W,12,99,0
+1337,watchpost,Footpad,Arcane Trickster,22,27149,W,28,100,0
+1337,exploration,Footpad,Rogue,18,15798,L,19,0,0
+1337,watchpost,Footpad,Rogue,22,27060,L,19,0,0
+1337,exploration,Healer,Troubadour,18,15780,L,28,0,0
+1337,watchpost,Healer,Troubadour,22,27077,L,46,0,0
+1337,exploration,Healer,Hierophant,18,15856,W,27,110,0
+1337,watchpost,Healer,Hierophant,22,27092,W,10,166,0
+1337,exploration,Healer,Templar,18,15856,W,11,100,0
+1337,watchpost,Healer,Templar,22,27092,W,10,138,0
+1337,exploration,Healer,Master Monk,18,15833,W,7,118,0
+1337,watchpost,Healer,Master Monk,22,27082,W,9,129,1
+1337,exploration,Healer,Archbishop,18,15780,W,1,234,0
+1337,watchpost,Healer,Archbishop,22,27072,W,1,278,0
+1337,exploration,Mage,Thaumaturgist,18,15884,W,4,190,0
+1337,watchpost,Mage,Thaumaturgist,22,26942,W,4,230,0
+1337,exploration,Mage,Wizard,18,15738,W,1,190,0
+1337,watchpost,Mage,Wizard,22,27034,W,1,230,0
+1337,exploration,Mage,Knight Enchanter,18,15822,W,1,204,0
+1337,watchpost,Mage,Knight Enchanter,22,26944,W,1,248,0
+1337,exploration,Mage,Demonologist,18,15844,L,18,0,0
+1337,watchpost,Mage,Demonologist,22,26966,L,18,0,0
+1337,exploration,Mage,Shadowcaster,18,15844,L,9,0,0
+1337,watchpost,Mage,Shadowcaster,22,26966,L,18,0,0
+1337,exploration,Pathfinder,Astromancer,18,15789,W,1,209,0
+1337,watchpost,Pathfinder,Astromancer,22,27046,W,1,253,0
+1337,exploration,Pathfinder,Archdruid,18,15742,L,71,0,0
+1337,watchpost,Pathfinder,Archdruid,21,26835,L,65,0,0
+1337,exploration,Pathfinder,Lycan,18,15742,L,71,0,0
+1337,watchpost,Pathfinder,Lycan,21,26835,L,65,0,0
+1337,exploration,Pathfinder,Beast Master,18,15826,L,31,0,0
+1337,watchpost,Pathfinder,Beast Master,22,27051,L,14,0,0
+1337,exploration,Pathfinder,Soulcatcher,18,15826,W,3,209,0
+1337,watchpost,Pathfinder,Soulcatcher,22,27030,W,1,253,0
+1337,exploration,Warrior,Dragoon,18,15741,W,7,127,0
+1337,watchpost,Warrior,Dragoon,22,26903,W,7,199,0
+1337,exploration,Warrior,Crusader,18,15741,W,7,127,0
+1337,watchpost,Warrior,Crusader,22,26965,W,10,129,0
+1337,exploration,Warrior,Stalwart Defender,18,15741,W,7,141,0
+1337,watchpost,Warrior,Stalwart Defender,22,26903,W,7,217,0
+1337,exploration,Warrior,Berserker,18,15741,W,15,67,0
+1337,watchpost,Warrior,Berserker,22,26903,W,10,147,0
+1337,exploration,Warrior,Grandmaster of Arms,18,15741,W,11,58,0
+1337,watchpost,Warrior,Grandmaster of Arms,22,26903,W,10,147,0
+42,exploration,Footpad,Ninja,19,18864,L,11,0,0
+42,watchpost,Footpad,Ninja,22,30002,L,26,0,0
+42,exploration,Footpad,Seeker,19,18524,W,14,89,0
+42,watchpost,Footpad,Seeker,22,29953,W,4,211,0
+42,exploration,Footpad,Arcane Trickster,19,18864,L,11,0,0
+42,watchpost,Footpad,Arcane Trickster,22,30151,L,28,0,0
+42,exploration,Footpad,Rogue,19,18864,L,11,0,0
+42,watchpost,Footpad,Rogue,22,30190,W,41,49,0
+42,exploration,Healer,Troubadour,19,18906,L,39,0,0
+42,watchpost,Healer,Troubadour,22,30074,L,36,0,0
+42,exploration,Healer,Hierophant,19,18906,W,64,113,0
+42,watchpost,Healer,Hierophant,22,30009,W,11,164,0
+42,exploration,Healer,Templar,19,18906,W,11,130,0
+42,watchpost,Healer,Templar,22,30009,L,21,0,0
+42,exploration,Healer,Master Monk,19,18916,W,7,139,0
+42,watchpost,Healer,Master Monk,22,30068,W,8,183,0
+42,exploration,Healer,Archbishop,19,18906,W,4,203,0
+42,watchpost,Healer,Archbishop,22,30074,W,4,238,0
+42,exploration,Mage,Thaumaturgist,19,18895,W,10,92,0
+42,watchpost,Mage,Thaumaturgist,22,30063,W,10,127,0
+42,exploration,Mage,Wizard,19,18853,W,4,153,0
+42,watchpost,Mage,Wizard,22,30145,W,4,190,0
+42,exploration,Mage,Knight Enchanter,19,18862,L,15,0,0
+42,watchpost,Mage,Knight Enchanter,22,30204,W,12,62,0
+42,exploration,Mage,Demonologist,19,18874,L,23,0,0
+42,watchpost,Mage,Demonologist,22,30182,L,41,0,0
+42,exploration,Mage,Shadowcaster,19,18874,L,21,0,0
+42,watchpost,Mage,Shadowcaster,22,30182,L,26,0,0
+42,exploration,Pathfinder,Astromancer,19,18864,L,22,0,0
+42,watchpost,Pathfinder,Astromancer,22,30229,W,4,210,0
+42,exploration,Pathfinder,Archdruid,19,18920,L,98,0,0
+42,watchpost,Pathfinder,Archdruid,22,30030,L,133,0,0
+42,exploration,Pathfinder,Lycan,19,18920,L,98,0,0
+42,watchpost,Pathfinder,Lycan,22,30030,L,182,0,0
+42,exploration,Pathfinder,Beast Master,19,18524,L,11,0,0
+42,watchpost,Pathfinder,Beast Master,22,29953,L,36,0,0
+42,exploration,Pathfinder,Soulcatcher,19,18864,W,12,149,0
+42,watchpost,Pathfinder,Soulcatcher,22,29987,W,13,67,0
+42,exploration,Warrior,Dragoon,19,18769,W,14,89,0
+42,watchpost,Warrior,Dragoon,22,30154,W,38,78,0
+42,exploration,Warrior,Crusader,19,18769,W,14,75,0
+42,watchpost,Warrior,Crusader,22,30207,W,22,122,0
+42,exploration,Warrior,Stalwart Defender,19,18769,W,14,104,0
+42,watchpost,Warrior,Stalwart Defender,22,30154,W,13,167,0
+42,exploration,Warrior,Berserker,19,18769,L,28,0,0
+42,watchpost,Warrior,Berserker,22,30154,W,29,113,0
+42,exploration,Warrior,Grandmaster of Arms,19,18769,W,10,107,0
+42,watchpost,Warrior,Grandmaster of Arms,22,30154,W,29,113,0

@@ -968,6 +968,7 @@
           "Type": "Locate",
           "What": "Underground Spring",
           "Total": 1,
+          "Credit Prior Visits": true,
           "Target Position": [
             4,
             9,
@@ -985,6 +986,62 @@
           "Turned In": false,
           "Requires Access": "floor_3_route",
           "Town Lead": "Seraphine Voss is studying a spring below. She may have work for someone who can reach it."
+        }
+      },
+      "18": {
+        "Water Finds a Way": {
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Locate",
+          "What": "Dry basin",
+          "Total": 1,
+          "Stage": "basin",
+          "Target Position": [
+            2,
+            3,
+            11
+          ],
+          "Credit Prior Visits": true,
+          "Stages": {
+            "basin": {
+              "Title": "Investigate the dry basin",
+              "Type": "Locate",
+              "What": "Dry basin",
+              "Target Position": [
+                2,
+                3,
+                11
+              ],
+              "Help Text": "Near the locked door to the Underground Spring on floor three, look for a root-framed opening south of its western approach. Enter the Rootbound Grotto and inspect the basin.",
+              "Next Stage": "channel",
+              "Progress Text": "The basin shows where roots and creatures depend on the channel. Trace it toward its source."
+            },
+            "channel": {
+              "Title": "Restore the watercourse",
+              "Type": "Locate",
+              "What": "Blocked watercourse",
+              "Target Position": [
+                8,
+                2,
+                11
+              ],
+              "Requires Read": true,
+              "Help Text": "Follow the grotto east to the blocked channel. Stand there and press O to shift the loose stones without cutting the living roots. Return to Seraphine.",
+              "Completion Text": "Water is flowing toward the basin again. Tell Seraphine what you found."
+            }
+          },
+          "Start Text": "The spring's feeders are changing. A runner saw a hollow behind the roots before the locked spring passage. The Wendigo's passage has scattered the smaller creatures, and something has stopped the water in their refuge. Look at the basin and follow the channel. Don't tear the roots away just because they are in your path.",
+          "End Text": "You found a way for the water and roots to coexist, even with the creatures driven into the hollow. Hunger drove the Wendigo to take; it did not compel you to do the same. Take these draughts. Keep that distinction on the roads ahead.",
+          "Help Text": "Near the locked door to the Underground Spring on floor three, look for a root-framed opening south of its western approach. Enter the Rootbound Grotto and inspect the basin.",
+          "Reward": [
+            "GreatHealthPotion"
+          ],
+          "Reward Number": 2,
+          "Experience": 2500,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Seraphine Voss has heard of a dry basin behind the roots near the Spring. Ask about the Rootbound Grotto."
         }
       },
       "55": {
@@ -1080,6 +1137,7 @@
           "Type": "Locate",
           "What": "Wind Communion",
           "Total": 1,
+          "Credit Prior Visits": true,
           "Target Position": [
             5,
             5,

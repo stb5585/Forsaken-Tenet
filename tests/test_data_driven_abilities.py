@@ -6880,6 +6880,20 @@ class TestBatch9ExploitWeakness:
                 break
         assert affected, "ExploitWeakness should sometimes apply random status"
 
+    def test_exploit_weakness_indefinite_sleep_wakes_on_hit(self, monkeypatch):
+        from src.core import abilities
+
+        user, target = self._make_combatants(fire_weak=False)
+        user.resolve_contact = fixed_contact()
+        monkeypatch.setattr("random.choices", lambda *_args, **_kwargs: ["Sleep"])
+
+        message = abilities.ExploitWeakness().use(user, target)
+
+        assert "affected by sleep" in message.lower()
+        assert "awakens" in message.lower()
+        assert not target.status_effects["Sleep"].active
+        assert target.status_effects["Sleep"].duration == 0
+
     def test_exploit_weakness_blocked_by_ice_block(self):
         from src.core import abilities
 

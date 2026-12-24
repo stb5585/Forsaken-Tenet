@@ -58,6 +58,25 @@ The Sergeant's staged side quest is optional and has a one-time 11,200 XP /
 and [readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md). Human
 acceptance still requires playing the area with normal combat and equipment.
 
+### Rootbound Grotto
+
+A root-framed opening at (2, 8, 3), on the western approach to the locked
+Spring door, connects by O to (1, 7, 11). The two-chamber 11 × 9 Tiled map
+(`map_rootbound_grotto.json`) contains a basin (2, 3, 11) and blocked
+channel (8, 2, 11). Restoration is an explicit local interaction, persists
+in the channel tile's read flag, and changes its floor texture to water.
+The only original floor-three map change is the entrance tile. The
+paired return is fixed; it neither opens the Spring door nor grants
+floor-four access. World ID 11 resolves to depth three and grants no extra
+Seeker mapping-cache reward. Roots, fungus and existing floor textures
+provide environmental identity without new asset files. No ambient or fixed
+combat tiles occur inside.
+
+Seraphine's optional investigation can be discovered independently of
+quest acceptance, and completed once for 2,500 XP and two Great Health
+Potions. See the [quest design](QUEST_STORY_INTEGRATION_DESIGN.md#third-slice-rootbound-grotto-floor-three)
+and [progression evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion).
+
 ## Dungeon Interaction V1
 
 Decorative dungeon tiles remain traversable visual and message hooks by

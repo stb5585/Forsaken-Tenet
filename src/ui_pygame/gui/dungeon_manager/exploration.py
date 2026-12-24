@@ -35,7 +35,13 @@ class DungeonExplorationMixin:
             tile_type = type(current_tile).__name__
 
             if isinstance(
-                current_tile, (map_tiles.WatchpostPassage, map_tiles.WatchpostRecordTile)
+                current_tile,
+                (
+                    map_tiles.InstancePassage,
+                    map_tiles.WatchpostRecordTile,
+                    map_tiles.GrottoPoolTile,
+                    map_tiles.GrottoChannelTile,
+                ),
             ):
                 messages.append(intro_text)
             elif "StairsUp" in tile_type:
@@ -136,6 +142,12 @@ class DungeonExplorationMixin:
 
             if isinstance(ahead_tile, map_tiles.WatchpostPassage):
                 messages.append("A marked patrol passage lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.GrottoPassage):
+                messages.append("A passage framed by living roots lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.GrottoPoolTile):
+                messages.append("A shallow basin lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.GrottoChannelTile):
+                messages.append("A narrow watercourse lies ahead.")
             elif isinstance(ahead_tile, map_tiles.WatchpostRecordTile):
                 messages.append("A patrol record lies ahead.")
             elif "Chest" in tile_type:

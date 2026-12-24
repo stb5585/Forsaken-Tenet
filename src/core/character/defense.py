@@ -533,9 +533,11 @@ class CharacterDefenseMixin:
         msg += promotion_kits.pop_messages(self)
         msg += promotion_kits.pop_messages(defender)
 
-        # Sleep wakeup
+        # Sleep wakeup: an indefinite status can use a negative duration
+        # (e.g. Exploit Weakness). Damage wakes an indefinite sleeper rather
+        # than passing an invalid upper bound to the random generator.
         if defender.status_effects["Sleep"].active and not random.randint(
-            0, defender.status_effects["Sleep"].duration
+            0, max(0, defender.status_effects["Sleep"].duration)
         ):
             msg += f"The attack awakens {defender.name}!\n"
             self._emit_status_event(defender, "Sleep", applied=False, source="Awakened by Damage")

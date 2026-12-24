@@ -438,9 +438,18 @@ Points. The first approved zone, the Abandoned Watchpost, adds an optional
 floor-two route and repeat-safe quest settlement; further zones and global XP
 tuning remain separate content work.
 The [progression verification baseline](CAMPAIGN_PROGRESSION_VERIFICATION.md)
-now measures 24 class paths across two seeds and two no-bounty reward projections.
+now measures 24 class paths across two seeds and six no-bounty reward projections.
 It identifies early-floor-three arrival gaps and the late concentration of
 second-promotion XP. The [watchpost comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion)
 measures the first expansion against those original controls. Next review
-actual early floor-three combat and then the Hexagonum/Joffrey leg and late
-promotion/endgame pacing; projections are not completed playtests.
+actual early floor-three combat and the Hexagonum/Joffrey leg: the [Spring
+comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-to-floor-four-transition)
+shows the three existing quests add 9,450 XP and nearly close first-promotion
+arrival timing, but Cockatrice, Wendigo and Domingo combat readiness is still
+unverified. The approved Rootbound Grotto adds independently accessible
+nature-themed world-building and 2,500 XP. The [grotto comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion)
+reaches first promotion on all 48 measured class-path/seed combinations
+when both optional reward groups are completed. Next: verify realistic
+combat readiness and effort/resource costs across the floor-three/four
+transition, followed by later promotion/endgame pacing. Projections are
+not completed playtests.

@@ -383,5 +383,6 @@ optional independent combat probes. See the
 ```bash
 ./.venv/bin/python -m tools.campaign_progression --output tmp/progression/baseline.json
 ./.venv/bin/python -m tools.campaign_progression --profile watchpost --watchpost-combat --output tmp/progression/watchpost.json
+./.venv/bin/python -m tools.campaign_progression --profile watchpost --profile spring --profile grotto --profile spring-grotto --transition-combat --route Wizard --output tmp/progression/transition.json
 ./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Wizard" --output tmp/progression/wizard.json
 ```

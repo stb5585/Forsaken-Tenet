@@ -418,3 +418,41 @@ Automated lifecycle coverage does not close these manual acceptance items:
   especially the corrected half-giant mappings. Elf male 5, dwarf male 5 and
   dwarf female 5 have no obvious corresponding cutout in the current assets;
   inspect and decide whether replacement art is needed.
+
+
+## Floor-three Spring quest acceptance
+
+- On a fresh route, retain an Old Key after the floor-two descent; accept
+  Naivete, The Spring's Reflection, and A Breath Between Stones at their
+  existing unlocked town counters. Visit the strange draft and the Spring;
+  collect water with the vial, return and claim the existing rewards.
+- Repeat the two Locate quests discovery-first; a revealed but unvisited
+  position must not earn credit, and a visited position must complete the
+  quest on acceptance. Revisit the Spring after filling the vial; no extra
+  sample/reward. Save between discovery and acceptance/turn-in.
+- Record actual level, spent attributes, gear, consumables, tactics and
+  health against Invisible Stalker, Cockatrice, Wendigo, Liora and Domingo.
+  Check first promotion timing without requiring it for access.
+- Headless Spring door/water replay and focused quest tests establish
+  interaction and settlement behavior, not a continuous playable route.
+
+
+## Rootbound Grotto acceptance
+
+- With the floor-three route available, speak with Seraphine Voss about
+  Water Finds a Way. Approach the root opening south of the locked Spring
+  door from either floor-three stair. Enter with O without spending a key.
+- Inspect the dry basin and its first-visit story. Walk to the channel;
+  simply reaching it must not complete restoration. Press O there; verify
+  the restoration narrative and the transition from dry stone to water.
+  Revisit the basin, repeat the channel interaction and ensure the
+  objective remains complete without duplicate credit.
+- Exit via O at the original entry, verify original position, depth-three
+  semantics and locked Spring door. Return to town and settle once with
+  Seraphine: 2,500 XP and two Great Health Potions.
+- Separately discover/restore before accepting, save and reload in the
+  grotto, accept afterward, and confirm credit and safe exit. Test skipping
+  the grotto entirely through the original story route.
+- Compare optional paths with actual class choices, purchased/earned gear,
+  consumables and travel time. The projection and replay are not a manual
+  continuous playthrough or boss-readiness sign-off.

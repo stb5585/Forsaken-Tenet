@@ -375,7 +375,7 @@ remain available regardless of later changes.
 | Payback | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
 | I'm Molting!, Metalingus | Snake-skin/scrap-metal encounter regions, including stronger first-floor paths. |
 | The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
-| Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones | Third-floor route: stand on a second-floor descent or reach the destination. |
+| Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones, Water Finds a Way | Third-floor route: stand on a second-floor descent or reach the destination. |
 | Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
 | The Watch That Would Not End | Floor-two route; the Sergeant offers the optional watchpost investigation, with prior record visits credited. |
 | Oedipal Complex | Nimue revealed at the Spring. |
@@ -474,6 +474,42 @@ depends on completion. The normal Sergeant turn-in grants 11,200 XP and
 tables. No bounty, randomized objective, respawn or new save migration is
 needed. See [world encounter rules](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md)
 and [progression comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion).
+
+### Second slice: Spring and draft quest contribution (floor three)
+
+The existing Spring and draft side quests can be completed before the
+Cockatrice and Wendigo without a new required route. The Spring passage
+uses the original Old Key/lock-opening requirement; Naivete still requires
+the accepted empty vial and actual water collection. The Spring's Reflection
+and A Breath Between Stones now opt into actual prior-visit credit, including
+after save/reload. Neither the quests' XP nor other rewards change.
+The [floor-three progression evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-to-floor-four-transition)
+shows their existing supply brings most watchpost-route characters to their
+first promotion by floor-four arrival.
+
+### Third slice: Rootbound Grotto (floor three)
+
+The optional natural refuge complements the Underground Spring without
+opening its original door or changing Nimue, the Wendigo, Joffrey, Liora,
+or Tavin's critical path. Seraphine Voss's **Water Finds a Way** is available
+on the floor-three route subject to her ordinary service opening rule.
+The player may discover the grotto before accepting the quest.
+
+- Investigate the dry basin: smaller creatures driven into the refuge by
+  the Wendigo depend on its living roots and water supply.
+- Follow the passage to a blocked channel; stand at the channel and press
+  O to shift the loose stones rather than cut the roots. Hunger and the
+  player's freedom to respond differently provide thematic contrast.
+- Return to Seraphine. Settlement is 2,500 XP and two Great Health Potions,
+  once. There are no new combat obligations, gold rewards, or quest gates.
+
+The two Locate stages use `Credit Prior Visits`; the channel additionally
+uses `Requires Read`, a declarative requirement that its tile's existing
+persisted interaction flag be true. Revealing the map or merely walking
+over the channel does not satisfy it. Stages and the current save format
+retain their ordinary semantics. The [grotto comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion)
+shows the combined optional quests close the first-promotion timing gap
+in the measured route; boss readiness is a separate matter.
 
 ## Military Forms Of Address
 

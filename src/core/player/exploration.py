@@ -4,7 +4,7 @@ from src.core.randomness import gameplay_random as random
 from src.paths import MAP_FILES_DIR
 
 from .. import thieves_guild
-from ..constants import TOWN_LOCATION, WATCHPOST_LEVEL, dungeon_depth
+from ..constants import GROTTO_LEVEL, TOWN_LOCATION, WATCHPOST_LEVEL, dungeon_depth
 from .config import (
     DIRECTIONS,
     LIMINAL_GAP_ENTRY_FACING,
@@ -63,6 +63,10 @@ class PlayerExplorationMixin:
         watchpost_path = map_dir / "map_watchpost.json"
         if watchpost_path.exists():
             files_by_level[WATCHPOST_LEVEL] = watchpost_path
+
+        grotto_path = map_dir / "map_rootbound_grotto.json"
+        if grotto_path.exists():
+            files_by_level[GROTTO_LEVEL] = grotto_path
 
         for z, map_file in sorted(files_by_level.items()):
             if map_file.suffix == ".json":

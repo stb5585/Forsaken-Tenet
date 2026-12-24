@@ -10,7 +10,7 @@ import pygame
 from src.core import map_tiles
 from src.core.classes import mage_mechanics, promotion_kits, wizard
 from src.core.combat.action_interface import environmental_effect_presentations
-from src.core.constants import WATCHPOST_LEVEL
+from src.core.constants import GROTTO_LEVEL, WATCHPOST_LEVEL
 from src.core.player import LIMINAL_GAP_LEVEL, REALM_OF_CAMBION_LEVEL
 
 from .enemy_presentation import player_has_sight, presented_enemy_name
@@ -168,6 +168,8 @@ class DungeonHUD:
             return "Liminal Gap"
         if location_z == WATCHPOST_LEVEL:
             return "Abandoned Watchpost"
+        if location_z == GROTTO_LEVEL:
+            return "Rootbound Grotto"
         return f"Dungeon Level {location_z}"
 
     def _render_location_label(self, player_char, y_offset):
@@ -1458,6 +1460,10 @@ class DungeonHUD:
                 "WatchpostPassage",
                 "WatchpostExit",
                 "WatchpostRecordTile",
+                "GrottoPassage",
+                "GrottoExit",
+                "GrottoPoolTile",
+                "GrottoChannelTile",
             )
         ):
             return True
@@ -1578,6 +1584,10 @@ class DungeonHUD:
             "UndergroundSpring",
             "SecretShop",
             "Relic",
+            "GrottoPassage",
+            "GrottoExit",
+            "GrottoPoolTile",
+            "GrottoChannelTile",
         )
         if any(marker in tile_type for marker in special_markers):
             return True
@@ -1818,6 +1828,8 @@ class DungeonHUD:
             depth_str = "Town"
         elif player_char.location_z == WATCHPOST_LEVEL:
             depth_str = "Abandoned Watchpost"
+        elif player_char.location_z == GROTTO_LEVEL:
+            depth_str = "Rootbound Grotto"
         else:
             depth_str = f"Level {player_char.location_z}"
 

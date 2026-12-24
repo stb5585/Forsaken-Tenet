@@ -1,0 +1,161 @@
+seed,profile,base,terminal,enemy,class,level,xp,outcome,turns,player_hp,invalid_intents,consumables_used,weapon,armor,helmet
+1337,watchpost,Footpad,Ninja,Cockatrice,Footpad,23,35124,L,6,0,0,0,Cestus,Cuirboulli,War Mask
+1337,watchpost,Footpad,Ninja,Wendigo,Footpad,26,49927,L,23,0,0,2,Shamshir,Cuirboulli,War Mask
+1337,watchpost,Footpad,Ninja,Mad Waitress,Assassin,30,74355,L,116,0,0,7,Battle Gauntlet,Cuirboulli,Arming Cap
+1337,watchpost,Footpad,Ninja,Domingo,Assassin,32,91677,L,29,0,0,2,Battle Gauntlet,Cuirboulli,Arming Cap
+1337,spring,Footpad,Ninja,Cockatrice,Footpad,25,44574,L,6,0,0,0,Shamshir,Leather Armor,War Mask
+1337,spring,Footpad,Ninja,Wendigo,Footpad,28,59343,L,8,0,0,0,Shamshir,Cuirboulli,War Mask
+1337,spring,Footpad,Ninja,Mad Waitress,Assassin,31,83822,L,120,0,0,7,Battle Gauntlet,Cuirboulli,Arming Cap
+1337,spring,Footpad,Ninja,Domingo,Assassin,33,100853,L,55,0,0,2,Kukri,Leather Armor,Pith Helmet
+1337,grotto,Footpad,Ninja,Cockatrice,Footpad,24,37624,L,6,0,0,0,Cestus,Cuirboulli,War Mask
+1337,grotto,Footpad,Ninja,Wendigo,Footpad,27,52775,L,8,0,0,0,Shamshir,Cuirboulli,War Mask
+1337,grotto,Footpad,Ninja,Mad Waitress,Assassin,30,77350,L,75,0,0,3,Battle Gauntlet,Cuirboulli,Arming Cap
+1337,grotto,Footpad,Ninja,Domingo,Assassin,32,94805,L,26,0,0,2,Battle Gauntlet,Studded Leather,Leather Cap
+1337,spring-grotto,Footpad,Ninja,Cockatrice,Footpad,26,47074,L,6,0,0,0,Shamshir,Leather Armor,War Mask
+1337,spring-grotto,Footpad,Ninja,Wendigo,Footpad,28,62133,L,8,0,0,0,Shamshir,Cuirboulli,War Mask
+1337,spring-grotto,Footpad,Ninja,Mad Waitress,Assassin,31,86154,L,112,0,0,7,Battle Gauntlet,Cuirboulli,Arming Cap
+1337,spring-grotto,Footpad,Ninja,Domingo,Assassin,33,103193,L,24,0,0,1,Kukri,Leather Armor,Pith Helmet
+1337,watchpost,Healer,Templar,Cockatrice,Healer,24,35507,L,12,0,0,1,Serpent Staff,Gold Cloak,War Mask
+1337,watchpost,Healer,Templar,Wendigo,Healer,26,50494,L,29,0,0,3,Pernach,Gold Cloak,War Mask
+1337,watchpost,Healer,Templar,Mad Waitress,Cleric,30,74728,W,43,203,0,1,Rune Staff,Scale Mail,Scale Helm
+1337,watchpost,Healer,Templar,Domingo,Cleric,32,92181,L,19,0,0,0,Rune Staff,Scale Mail,Kulah Khud
+1337,spring,Healer,Templar,Cockatrice,Healer,25,44957,L,16,0,0,2,Pernach,Cuirboulli,War Mask
+1337,spring,Healer,Templar,Wendigo,Healer,28,59343,L,19,0,0,0,Rune Staff,Leather Armor,Jaapi
+1337,spring,Healer,Templar,Mad Waitress,Cleric,31,83716,W,51,150,0,3,Rune Staff,Scale Mail,Kulah Khud
+1337,spring,Healer,Templar,Domingo,Cleric,33,100653,L,13,0,0,0,Rune Staff,Scale Mail,Arming Cap
+1337,grotto,Healer,Templar,Cockatrice,Healer,24,38007,L,12,0,0,1,Serpent Staff,Gold Cloak,War Mask
+1337,grotto,Healer,Templar,Wendigo,Healer,27,52602,L,14,0,0,0,Pernach,Gold Cloak,War Mask
+1337,grotto,Healer,Templar,Mad Waitress,Cleric,30,76950,W,46,305,0,1,Rune Staff,Scale Mail,No Helmet
+1337,grotto,Healer,Templar,Domingo,Cleric,32,93858,L,19,0,0,0,Rune Staff,Scale Mail,Kulah Khud
+1337,spring-grotto,Healer,Templar,Cockatrice,Healer,26,47457,L,18,0,0,3,Pernach,Cuirboulli,War Mask
+1337,spring-grotto,Healer,Templar,Wendigo,Healer,28,62015,L,32,0,0,5,Rune Staff,Leather Armor,Jaapi
+1337,spring-grotto,Healer,Templar,Mad Waitress,Cleric,31,86740,W,38,147,0,1,Rune Staff,Scale Mail,Kulah Khud
+1337,spring-grotto,Healer,Templar,Domingo,Cleric,33,103870,L,19,0,0,0,Rune Staff,Scale Mail,Arming Cap
+1337,watchpost,Mage,Wizard,Cockatrice,Mage,23,35240,L,9,0,0,1,Serpent Staff,Gold Cloak,Witch Hat
+1337,watchpost,Mage,Wizard,Wendigo,Mage,26,49810,L,9,0,0,0,Rondel,Gold Cloak,Witch Hat
+1337,watchpost,Mage,Wizard,Mad Waitress,Sorcerer,30,74234,L,30,0,0,1,Rune Staff,Silver Cloak,Witch Hat
+1337,watchpost,Mage,Wizard,Domingo,Sorcerer,32,90924,L,4,0,0,0,Rune Staff,Gold Cloak,Witch Hat
+1337,spring,Mage,Wizard,Cockatrice,Mage,25,44690,L,12,0,0,2,Rondel,Silver Cloak,Witch Hat
+1337,spring,Mage,Wizard,Wendigo,Mage,28,59894,L,9,0,0,0,Rune Staff,Cloth Cloak,Jaapi
+1337,spring,Mage,Wizard,Mad Waitress,Sorcerer,31,84550,L,20,0,0,0,Rune Staff,Gold Cloak,Turban
+1337,spring,Mage,Wizard,Domingo,Sorcerer,33,101612,L,13,0,0,0,Rune Staff,Gold Cloak,Enchanted Hood
+1337,grotto,Mage,Wizard,Cockatrice,Mage,24,37740,L,12,0,0,2,Serpent Staff,Gold Cloak,Witch Hat
+1337,grotto,Mage,Wizard,Wendigo,Mage,27,52551,L,9,0,0,0,Rondel,Gold Cloak,Witch Hat
+1337,grotto,Mage,Wizard,Mad Waitress,Sorcerer,30,76935,W,27,272,0,2,Rune Staff,Silver Cloak,Witch Hat
+1337,grotto,Mage,Wizard,Domingo,Sorcerer,32,93922,L,4,0,0,0,Rune Staff,Gold Cloak,Witch Hat
+1337,spring-grotto,Mage,Wizard,Cockatrice,Mage,26,47190,L,12,0,0,2,Rondel,Silver Cloak,Witch Hat
+1337,spring-grotto,Mage,Wizard,Wendigo,Mage,28,62318,L,9,0,0,0,Rune Staff,Cloth Cloak,Jaapi
+1337,spring-grotto,Mage,Wizard,Mad Waitress,Sorcerer,31,86858,W,30,119,0,2,Rune Staff,Gold Cloak,Turban
+1337,spring-grotto,Mage,Wizard,Domingo,Sorcerer,33,104088,L,4,0,0,0,Rune Staff,Gold Cloak,Enchanted Hood
+1337,watchpost,Pathfinder,Beast Master,Cockatrice,Pathfinder,23,35107,L,8,0,0,0,Halberd,Gold Cloak,Kulah Khud
+1337,watchpost,Pathfinder,Beast Master,Wendigo,Pathfinder,26,49910,L,15,0,0,0,Naginata,Leather Armor,Leather Cap
+1337,watchpost,Pathfinder,Beast Master,Mad Waitress,Ranger,30,74338,L,21,0,0,0,Changdao,Cuirboulli,Scale Helm
+1337,watchpost,Pathfinder,Beast Master,Domingo,Ranger,32,91660,L,4,0,0,0,Changdao,Scale Mail,Kulah Khud
+1337,spring,Pathfinder,Beast Master,Cockatrice,Pathfinder,25,44557,L,9,0,0,1,Pernach,Scale Mail,Chain Coif
+1337,spring,Pathfinder,Beast Master,Wendigo,Pathfinder,28,59275,L,18,0,0,0,Rune Staff,Chain Shirt,Leather Cap
+1337,spring,Pathfinder,Beast Master,Mad Waitress,Ranger,31,83543,L,19,0,0,0,Changdao,Scale Mail,Kulah Khud
+1337,spring,Pathfinder,Beast Master,Domingo,Ranger,33,100809,L,4,0,0,0,Changdao,Scale Mail,Arming Cap
+1337,grotto,Pathfinder,Beast Master,Cockatrice,Pathfinder,24,37607,L,8,0,0,0,Halberd,Gold Cloak,Kulah Khud
+1337,grotto,Pathfinder,Beast Master,Wendigo,Pathfinder,27,52758,L,19,0,0,0,Rune Staff,Hide Armor,Cloth Cap
+1337,grotto,Pathfinder,Beast Master,Mad Waitress,Ranger,30,77333,W,42,4,0,3,Changdao,Cuirboulli,Chain Coif
+1337,grotto,Pathfinder,Beast Master,Domingo,Ranger,32,94788,L,4,0,0,0,Changdao,Scale Mail,Kulah Khud
+1337,spring-grotto,Pathfinder,Beast Master,Cockatrice,Pathfinder,26,47057,L,8,0,0,0,Pernach,Scale Mail,Chain Coif
+1337,spring-grotto,Pathfinder,Beast Master,Wendigo,Pathfinder,28,62116,L,21,0,0,0,Rune Staff,Chain Shirt,Scale Helm
+1337,spring-grotto,Pathfinder,Beast Master,Mad Waitress,Ranger,31,86137,L,51,0,0,2,Changdao,Scale Mail,Kulah Khud
+1337,spring-grotto,Pathfinder,Beast Master,Domingo,Ranger,33,103176,L,4,0,0,0,Changdao,Scale Mail,Arming Cap
+1337,watchpost,Warrior,Grandmaster of Arms,Cockatrice,Warrior,23,35107,L,12,0,0,1,Double Axe,Splint Mail,Barbute
+1337,watchpost,Warrior,Grandmaster of Arms,Wendigo,Warrior,26,49734,L,16,0,0,0,Shamshir,Splint Mail,Iron Helm
+1337,watchpost,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,30,74022,W,48,168,0,2,Earth Hammer,Chain Shirt,Scale Helm
+1337,watchpost,Warrior,Grandmaster of Arms,Domingo,Weapon Master,32,91059,L,25,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+1337,spring,Warrior,Grandmaster of Arms,Cockatrice,Warrior,25,44557,L,9,0,0,0,Shamshir,Chain Mail,Pith Helmet
+1337,spring,Warrior,Grandmaster of Arms,Wendigo,Warrior,28,59012,L,20,0,0,0,Changdao,Hide Armor,Iron Helm
+1337,spring,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,31,83018,W,17,365,0,1,Earth Hammer,Scale Mail,Chain Coif
+1337,spring,Warrior,Grandmaster of Arms,Domingo,Weapon Master,33,100299,L,22,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+1337,grotto,Warrior,Grandmaster of Arms,Cockatrice,Warrior,24,37607,L,13,0,0,1,Double Axe,Splint Mail,Barbute
+1337,grotto,Warrior,Grandmaster of Arms,Wendigo,Warrior,27,52575,L,17,0,0,0,Shamshir,Splint Mail,Iron Helm
+1337,grotto,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,30,77015,W,15,112,0,0,Earth Hammer,Chain Shirt,Pith Helmet
+1337,grotto,Warrior,Grandmaster of Arms,Domingo,Weapon Master,32,94402,L,49,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+1337,spring-grotto,Warrior,Grandmaster of Arms,Cockatrice,Warrior,26,47057,L,9,0,0,0,Shamshir,Chain Mail,Pith Helmet
+1337,spring-grotto,Warrior,Grandmaster of Arms,Wendigo,Warrior,28,61860,L,20,0,0,0,Parashu,Ring Mail,Iron Helm
+1337,spring-grotto,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,31,86579,L,20,0,0,0,Earth Hammer,Scale Mail,Pith Helmet
+1337,spring-grotto,Warrior,Grandmaster of Arms,Domingo,Weapon Master,33,104276,L,22,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+42,watchpost,Footpad,Ninja,Cockatrice,Footpad,24,38502,L,5,0,0,0,Cestus,Cuirboulli,War Mask
+42,watchpost,Footpad,Ninja,Wendigo,Footpad,27,52871,L,10,0,0,0,Shamshir,Cuirboulli,War Mask
+42,watchpost,Footpad,Ninja,Mad Waitress,Assassin,30,77969,L,104,0,0,7,Battle Gauntlet,Cuirboulli,Arming Cap
+42,watchpost,Footpad,Ninja,Domingo,Assassin,32,94093,L,6,0,0,0,Battle Gauntlet,Studded Leather,Pith Helmet
+42,spring,Footpad,Ninja,Cockatrice,Footpad,26,47952,L,15,0,0,1,Shamshir,Cuirboulli,Pith Helmet
+42,spring,Footpad,Ninja,Wendigo,Footpad,28,62554,L,8,0,0,0,Shamshir,Cuirboulli,War Mask
+42,spring,Footpad,Ninja,Mad Waitress,Assassin,32,88071,L,129,0,0,7,Battle Gauntlet,Studded Leather,No Helmet
+42,spring,Footpad,Ninja,Domingo,Assassin,33,104792,L,6,0,0,0,Kukri,Leather Armor,War Mask
+42,grotto,Footpad,Ninja,Cockatrice,Footpad,25,41002,L,17,0,0,3,Shamshir,Leather Armor,No Helmet
+42,grotto,Footpad,Ninja,Wendigo,Footpad,27,55730,L,10,0,0,0,Shamshir,Cuirboulli,War Mask
+42,grotto,Footpad,Ninja,Mad Waitress,Assassin,31,81308,L,120,0,0,7,Battle Gauntlet,Cuirboulli,Arming Cap
+42,grotto,Footpad,Ninja,Domingo,Assassin,33,98111,L,6,0,0,0,Battle Gauntlet,Studded Leather,Pith Helmet
+42,spring-grotto,Footpad,Ninja,Cockatrice,Footpad,26,50452,L,15,0,0,1,Shamshir,Cuirboulli,Pith Helmet
+42,spring-grotto,Footpad,Ninja,Wendigo,Footpad,29,65201,L,10,0,0,0,Shamshir,Cuirboulli,War Mask
+42,spring-grotto,Footpad,Ninja,Mad Waitress,Assassin,32,90935,L,129,0,0,7,Battle Gauntlet,Studded Leather,Leather Cap
+42,spring-grotto,Footpad,Ninja,Domingo,Assassin,34,108067,L,6,0,0,0,Kukri,Leather Armor,War Mask
+42,watchpost,Healer,Templar,Cockatrice,Healer,24,37786,L,15,0,0,2,Serpent Staff,Gold Cloak,War Mask
+42,watchpost,Healer,Templar,Wendigo,Healer,27,53048,L,12,0,0,0,Rune Staff,Leather Armor,Leather Cap
+42,watchpost,Healer,Templar,Mad Waitress,Cleric,30,78512,L,31,0,0,1,Rune Staff,Scale Mail,War Mask
+42,watchpost,Healer,Templar,Domingo,Cleric,32,94682,L,34,0,0,0,Rune Staff,Scale Mail,Kulah Khud
+42,spring,Healer,Templar,Cockatrice,Healer,26,47236,L,20,0,0,4,Pernach,Cuirboulli,War Mask
+42,spring,Healer,Templar,Wendigo,Healer,28,61500,L,26,0,0,1,Rune Staff,Leather Armor,Pith Helmet
+42,spring,Healer,Templar,Mad Waitress,Cleric,31,87143,W,32,163,0,0,Rune Staff,Scale Mail,Kulah Khud
+42,spring,Healer,Templar,Domingo,Cleric,33,103635,L,28,0,0,0,Rune Staff,Scale Mail,Cervelliere
+42,grotto,Healer,Templar,Cockatrice,Healer,24,40286,L,15,0,0,2,Serpent Staff,Gold Cloak,War Mask
+42,grotto,Healer,Templar,Wendigo,Healer,27,54881,L,14,0,0,0,Rune Staff,Leather Armor,Leather Cap
+42,grotto,Healer,Templar,Mad Waitress,Cleric,31,80415,W,26,228,0,0,Rune Staff,Scale Mail,Chain Coif
+42,grotto,Healer,Templar,Domingo,Cleric,33,97201,L,19,0,0,0,Rune Staff,Scale Mail,Kulah Khud
+42,spring-grotto,Healer,Templar,Cockatrice,Healer,26,49736,L,13,0,0,1,Pernach,Cuirboulli,War Mask
+42,spring-grotto,Healer,Templar,Wendigo,Healer,28,64201,L,14,0,0,0,Rune Staff,Leather Armor,Pith Helmet
+42,spring-grotto,Healer,Templar,Mad Waitress,Cleric,32,90038,W,29,178,0,1,Rune Staff,Scale Mail,Kulah Khud
+42,spring-grotto,Healer,Templar,Domingo,Cleric,34,106403,L,28,0,0,0,Rune Staff,Scale Mail,Cervelliere
+42,watchpost,Mage,Wizard,Cockatrice,Mage,24,38609,L,9,0,0,1,Serpent Staff,Gold Cloak,Witch Hat
+42,watchpost,Mage,Wizard,Wendigo,Mage,27,53348,L,20,0,0,1,Rune Staff,Cloth Cloak,Jaapi
+42,watchpost,Mage,Wizard,Mad Waitress,Sorcerer,30,78475,L,44,0,0,2,Rune Staff,Silver Cloak,Witch Hat
+42,watchpost,Mage,Wizard,Domingo,Sorcerer,32,94645,L,7,0,0,1,Rune Staff,Gold Cloak,Witch Hat
+42,spring,Mage,Wizard,Cockatrice,Mage,26,48059,L,9,0,0,1,Rondel,Silver Cloak,Enchanted Hood
+42,spring,Mage,Wizard,Wendigo,Mage,28,63152,L,23,0,0,3,Rune Staff,Cloth Cloak,Turban
+42,spring,Mage,Wizard,Mad Waitress,Sorcerer,32,88221,L,31,0,0,1,Rune Staff,Gold Cloak,Witch Hat
+42,spring,Mage,Wizard,Domingo,Sorcerer,33,104837,L,7,0,0,1,Rune Staff,Gold Cloak,Enchanted Hood
+42,grotto,Mage,Wizard,Cockatrice,Mage,25,41109,L,6,0,0,0,Rondel,Silver Cloak,Turban
+42,grotto,Mage,Wizard,Wendigo,Mage,27,55359,L,12,0,0,0,Rune Staff,Cloth Cloak,Jaapi
+42,grotto,Mage,Wizard,Mad Waitress,Sorcerer,31,81044,L,37,0,0,1,Rune Staff,Silver Cloak,Witch Hat
+42,grotto,Mage,Wizard,Domingo,Sorcerer,33,97409,L,7,0,0,1,Rune Staff,Gold Cloak,Witch Hat
+42,spring-grotto,Mage,Wizard,Cockatrice,Mage,26,50559,L,9,0,0,1,Rondel,Silver Cloak,Enchanted Hood
+42,spring-grotto,Mage,Wizard,Wendigo,Mage,29,65303,L,12,0,0,0,Rune Staff,Cloth Cloak,Turban
+42,spring-grotto,Mage,Wizard,Mad Waitress,Sorcerer,32,90089,L,91,0,0,7,Rune Staff,Gold Cloak,Witch Hat
+42,spring-grotto,Mage,Wizard,Domingo,Sorcerer,34,106539,L,7,0,0,1,Rune Staff,Gold Cloak,Enchanted Hood
+42,watchpost,Pathfinder,Beast Master,Cockatrice,Pathfinder,24,38246,L,19,0,0,3,Halberd,Gold Cloak,Kulah Khud
+42,watchpost,Pathfinder,Beast Master,Wendigo,Pathfinder,27,52915,L,10,0,0,0,Rune Staff,Chain Shirt,Jaapi
+42,watchpost,Pathfinder,Beast Master,Mad Waitress,Ranger,30,78029,L,19,0,0,0,Changdao,Scale Mail,War Mask
+42,watchpost,Pathfinder,Beast Master,Domingo,Ranger,32,94388,L,13,0,0,1,Changdao,Scale Mail,Kulah Khud
+42,spring,Pathfinder,Beast Master,Cockatrice,Pathfinder,26,47696,L,14,0,0,2,Pernach,Scale Mail,Kulah Khud
+42,spring,Pathfinder,Beast Master,Wendigo,Pathfinder,28,62400,L,10,0,0,0,Earth Hammer,Cloth Cloak,Jaapi
+42,spring,Pathfinder,Beast Master,Mad Waitress,Ranger,32,87917,W,38,108,0,2,Changdao,Scale Mail,Kulah Khud
+42,spring,Pathfinder,Beast Master,Domingo,Ranger,33,104638,L,36,0,0,1,Kukri,Hide Armor,No Helmet
+42,grotto,Pathfinder,Beast Master,Cockatrice,Pathfinder,25,40746,L,11,0,0,1,Pernach,Silver Cloak,Jaapi
+42,grotto,Pathfinder,Beast Master,Wendigo,Pathfinder,27,55553,L,10,0,0,0,Rune Staff,Chain Shirt,Cloth Cap
+42,grotto,Pathfinder,Beast Master,Mad Waitress,Ranger,31,81343,L,45,0,0,1,Changdao,Scale Mail,Chain Coif
+42,grotto,Pathfinder,Beast Master,Domingo,Ranger,33,97779,L,16,0,0,1,Changdao,Scale Mail,Kulah Khud
+42,spring-grotto,Pathfinder,Beast Master,Cockatrice,Pathfinder,26,50196,L,14,0,0,2,Pernach,Scale Mail,Kulah Khud
+42,spring-grotto,Pathfinder,Beast Master,Wendigo,Pathfinder,29,65100,L,10,0,0,0,Earth Hammer,Cloth Cloak,Jaapi
+42,spring-grotto,Pathfinder,Beast Master,Mad Waitress,Ranger,32,90816,W,69,111,0,3,Changdao,Scale Mail,Kulah Khud
+42,spring-grotto,Pathfinder,Beast Master,Domingo,Ranger,34,107948,L,25,0,0,0,Changdao,Scale Mail,Arming Cap
+42,watchpost,Warrior,Grandmaster of Arms,Cockatrice,Warrior,24,38263,L,14,0,0,1,Double Axe,Splint Mail,Barbute
+42,watchpost,Warrior,Grandmaster of Arms,Wendigo,Warrior,27,52932,L,16,0,0,0,Changdao,Ring Mail,Scale Helm
+42,watchpost,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,30,78056,L,37,0,0,1,Earth Hammer,Cuirboulli,Scale Helm
+42,watchpost,Warrior,Grandmaster of Arms,Domingo,Weapon Master,32,94540,L,18,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+42,spring,Warrior,Grandmaster of Arms,Cockatrice,Warrior,26,47713,L,18,0,0,2,Shamshir,Cuirboulli,Leather Cap
+42,spring,Warrior,Grandmaster of Arms,Wendigo,Warrior,28,62417,L,25,0,0,3,Earth Hammer,Hide Armor,Leather Cap
+42,spring,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,32,88070,L,45,0,0,2,Earth Hammer,Scale Mail,Kulah Khud
+42,spring,Warrior,Grandmaster of Arms,Domingo,Weapon Master,33,104017,L,19,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+42,grotto,Warrior,Grandmaster of Arms,Cockatrice,Warrior,25,40763,L,14,0,0,1,Pernach,Chain Mail,Kettle Helm
+42,grotto,Warrior,Grandmaster of Arms,Wendigo,Warrior,27,55570,L,22,0,0,2,Changdao,Hide Armor,No Helmet
+42,grotto,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,31,81106,W,40,370,0,2,Earth Hammer,Chain Shirt,War Mask
+42,grotto,Warrior,Grandmaster of Arms,Domingo,Weapon Master,33,97753,L,18,0,0,0,Earth Hammer,Scale Mail,Kulah Khud
+42,spring-grotto,Warrior,Grandmaster of Arms,Cockatrice,Warrior,26,50213,L,18,0,0,2,Shamshir,Cuirboulli,Leather Cap
+42,spring-grotto,Warrior,Grandmaster of Arms,Wendigo,Warrior,29,65117,L,14,0,0,0,Earth Hammer,Ring Mail,No Helmet
+42,spring-grotto,Warrior,Grandmaster of Arms,Mad Waitress,Weapon Master,32,90833,W,26,256,0,1,Earth Hammer,Scale Mail,Kulah Khud
+42,spring-grotto,Warrior,Grandmaster of Arms,Domingo,Weapon Master,34,107077,L,19,0,0,0,Earth Hammer,Scale Mail,Kulah Khud

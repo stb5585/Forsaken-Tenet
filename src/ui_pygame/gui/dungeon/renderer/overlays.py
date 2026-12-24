@@ -212,6 +212,9 @@ class RendererOverlayMixin:
             "WatchpostPassage": "rubble",
             "WatchpostExit": "rubble",
             "WatchpostRecordTile": "broken_gear",
+            "GrottoPassage": "root_growth",
+            "GrottoExit": "root_growth",
+            "GrottoPoolTile": "root_growth",
         }.get(tile_type)
 
     def _render_wall_overlays(self, scene, zones) -> None:

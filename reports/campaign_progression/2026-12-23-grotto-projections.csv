@@ -1,0 +1,193 @@
+seed,base,terminal,profile,floor_three_level,floor_three_xp,cockatrice_level,cockatrice_xp,wendigo_level,wendigo_xp,floor_four_level,floor_four_xp,floor_four_class,liora_level,liora_xp,liora_class,domingo_level,domingo_xp,domingo_class
+1337,Footpad,Ninja,watchpost,22,27068,23,35124,26,49927,28,62527,Footpad,30,74355,Assassin,32,91677,Assassin
+1337,Footpad,Seeker,watchpost,22,27051,23,35107,26,49910,28,62510,Footpad,30,73900,Inquisitor,32,90938,Inquisitor
+1337,Footpad,Arcane Trickster,watchpost,22,27149,23,35176,26,50299,28,62899,Footpad,30,74799,Spell Stealer,32,92232,Spell Stealer
+1337,Footpad,Rogue,watchpost,22,27060,23,35104,26,49902,28,62502,Footpad,30,74501,Thief,32,91658,Thief
+1337,Healer,Troubadour,watchpost,22,27077,23,35046,26,49535,28,62135,Healer,30,73559,Bard,32,91059,Bard
+1337,Healer,Hierophant,watchpost,22,27092,24,35507,26,50494,28,63094,Healer,30,74728,Cleric,32,92181,Cleric
+1337,Healer,Templar,watchpost,22,27092,24,35507,26,50494,28,63094,Healer,30,74728,Cleric,32,92181,Cleric
+1337,Healer,Master Monk,watchpost,22,27082,24,35497,26,50633,28,63233,Healer,30,75573,Monk,32,92631,Monk
+1337,Healer,Archbishop,watchpost,22,27072,24,35487,26,50474,28,63074,Healer,30,75017,Priest,32,91991,Priest
+1337,Mage,Thaumaturgist,watchpost,22,26942,24,35485,26,50472,28,63072,Mage,30,75015,Conjurer,32,91989,Conjurer
+1337,Mage,Wizard,watchpost,22,27034,23,35240,26,49810,28,62410,Mage,30,74234,Sorcerer,32,90924,Sorcerer
+1337,Mage,Knight Enchanter,watchpost,22,26944,23,35189,26,49866,28,62466,Mage,30,74681,Spellblade,32,91838,Spellblade
+1337,Mage,Demonologist,watchpost,22,26966,23,35172,26,49742,28,62342,Mage,30,74166,Warlock,32,90975,Warlock
+1337,Mage,Shadowcaster,watchpost,22,26966,23,35172,26,49742,28,62342,Mage,30,74166,Warlock,32,90856,Warlock
+1337,Pathfinder,Astromancer,watchpost,22,27046,23,35133,26,49534,28,62134,Pathfinder,30,74133,Diviner,32,91516,Diviner
+1337,Pathfinder,Archdruid,watchpost,21,26835,23,34990,26,49754,28,62354,Pathfinder,30,74618,Druid,32,91491,Druid
+1337,Pathfinder,Lycan,watchpost,21,26835,23,34990,26,49754,28,62354,Pathfinder,30,74618,Druid,32,91491,Druid
+1337,Pathfinder,Beast Master,watchpost,22,27051,23,35107,26,49910,28,62510,Pathfinder,30,74338,Ranger,32,91660,Ranger
+1337,Pathfinder,Soulcatcher,watchpost,22,27030,23,35086,26,50040,28,62640,Pathfinder,30,74794,Shaman,32,92369,Shaman
+1337,Warrior,Dragoon,watchpost,22,26903,23,35107,26,49734,28,62334,Warrior,30,74022,Lancer,32,91059,Lancer
+1337,Warrior,Crusader,watchpost,22,26965,23,35353,26,50061,28,62661,Warrior,30,74386,Paladin,32,91086,Paladin
+1337,Warrior,Stalwart Defender,watchpost,22,26903,23,35107,26,49734,28,62334,Warrior,30,74022,Sentinel,32,91059,Sentinel
+1337,Warrior,Berserker,watchpost,22,26903,23,35107,26,49734,28,62334,Warrior,30,74022,Weapon Master,32,91059,Weapon Master
+1337,Warrior,Grandmaster of Arms,watchpost,22,26903,23,35107,26,49734,28,62334,Warrior,30,74022,Weapon Master,32,91059,Weapon Master
+42,Footpad,Ninja,watchpost,22,30002,24,38502,27,52871,29,65471,Footpad,30,77969,Assassin,32,94093,Assassin
+42,Footpad,Seeker,watchpost,22,29953,24,38246,27,52915,29,65515,Footpad,30,78039,Inquisitor,32,94398,Inquisitor
+42,Footpad,Arcane Trickster,watchpost,22,30151,24,38489,27,53133,29,65733,Footpad,30,78220,Spell Stealer,32,94871,Spell Stealer
+42,Footpad,Rogue,watchpost,22,30190,24,37976,27,52645,29,65245,Footpad,30,77769,Thief,32,94131,Thief
+42,Healer,Troubadour,watchpost,22,30074,24,37845,27,53107,29,65707,Healer,30,78866,Bard,32,95249,Bard
+42,Healer,Hierophant,watchpost,22,30009,24,37786,27,53048,29,65648,Healer,30,78512,Cleric,32,94682,Cleric
+42,Healer,Templar,watchpost,22,30009,24,37786,27,53048,29,65648,Healer,30,78512,Cleric,32,94682,Cleric
+42,Healer,Master Monk,watchpost,22,30068,24,38178,27,52529,29,65129,Healer,30,77653,Monk,32,93881,Monk
+42,Healer,Archbishop,watchpost,22,30074,24,37845,27,53107,29,65707,Healer,30,78866,Priest,32,95249,Priest
+42,Mage,Thaumaturgist,watchpost,22,30063,24,37834,27,53096,29,65696,Mage,30,78855,Conjurer,32,95238,Conjurer
+42,Mage,Wizard,watchpost,22,30145,24,38609,27,53348,29,65948,Mage,30,78475,Sorcerer,32,94645,Sorcerer
+42,Mage,Knight Enchanter,watchpost,22,30204,24,38230,27,52828,29,65428,Mage,30,77929,Spellblade,32,94309,Spellblade
+42,Mage,Demonologist,watchpost,22,30182,24,37953,27,53215,29,65815,Mage,30,78974,Warlock,32,95357,Warlock
+42,Mage,Shadowcaster,watchpost,22,30182,24,37953,27,53215,29,65815,Mage,30,78974,Warlock,32,95357,Warlock
+42,Pathfinder,Astromancer,watchpost,22,30229,24,38693,27,53432,29,66032,Pathfinder,30,78559,Diviner,32,94729,Diviner
+42,Pathfinder,Archdruid,watchpost,22,30030,24,37801,27,53063,29,65663,Pathfinder,30,78527,Druid,32,94697,Druid
+42,Pathfinder,Lycan,watchpost,22,30030,24,37801,27,53063,29,65663,Pathfinder,30,78527,Druid,32,94697,Druid
+42,Pathfinder,Beast Master,watchpost,22,29953,24,38246,27,52915,29,65515,Pathfinder,30,78029,Ranger,32,94388,Ranger
+42,Pathfinder,Soulcatcher,watchpost,22,29987,24,38343,27,52969,29,65569,Pathfinder,30,78042,Shaman,32,94422,Shaman
+42,Warrior,Dragoon,watchpost,22,30154,24,38263,27,52932,29,65532,Warrior,30,78056,Lancer,32,94566,Lancer
+42,Warrior,Crusader,watchpost,22,30207,24,38180,27,52982,29,65582,Warrior,30,78450,Paladin,32,95085,Paladin
+42,Warrior,Stalwart Defender,watchpost,22,30154,24,38263,27,52932,29,65532,Warrior,30,78056,Sentinel,32,94274,Sentinel
+42,Warrior,Berserker,watchpost,22,30154,24,38263,27,52932,29,65532,Warrior,30,78056,Weapon Master,32,94540,Weapon Master
+42,Warrior,Grandmaster of Arms,watchpost,22,30154,24,38263,27,52932,29,65532,Warrior,30,78056,Weapon Master,32,94540,Weapon Master
+1337,Footpad,Ninja,spring,22,27068,25,44574,28,59343,30,71943,Assassin,31,83822,Assassin,33,100853,Assassin
+1337,Footpad,Seeker,spring,22,27051,25,44557,28,59205,30,71805,Inquisitor,31,83418,Inquisitor,33,100740,Inquisitor
+1337,Footpad,Arcane Trickster,spring,22,27149,25,44626,28,59323,30,71923,Spell Stealer,31,83532,Spell Stealer,33,100570,Spell Stealer
+1337,Footpad,Rogue,spring,22,27060,25,44554,28,59039,30,71639,Thief,31,82906,Thief,33,100367,Thief
+1337,Healer,Troubadour,spring,22,27077,25,44496,28,59310,30,71910,Bard,31,83739,Bard,33,101192,Bard
+1337,Healer,Hierophant,spring,22,27092,25,44957,28,59343,30,71943,Cleric,31,83716,Cleric,33,100653,Cleric
+1337,Healer,Templar,spring,22,27092,25,44957,28,59343,30,71943,Cleric,31,83716,Cleric,33,100653,Cleric
+1337,Healer,Master Monk,spring,22,27082,25,44947,28,59902,30,72502,Monk,31,84112,Monk,33,101293,Monk
+1337,Healer,Archbishop,spring,22,27072,25,44937,28,59518,30,72118,Priest,31,83984,Priest,33,100887,Priest
+1337,Mage,Thaumaturgist,spring,22,26942,25,44935,28,59516,30,72116,Conjurer,31,83982,Conjurer,33,100885,Conjurer
+1337,Mage,Wizard,spring,22,27034,25,44690,28,59894,30,72494,Sorcerer,31,84550,Sorcerer,33,101612,Sorcerer
+1337,Mage,Knight Enchanter,spring,22,26944,25,44639,28,59834,30,72434,Spellblade,31,84490,Spellblade,33,101533,Spellblade
+1337,Mage,Demonologist,spring,22,26966,25,44622,28,59826,30,72426,Warlock,31,84482,Warlock,33,101761,Warlock
+1337,Mage,Shadowcaster,spring,22,26966,25,44622,28,59826,30,72426,Warlock,31,84482,Warlock,33,101761,Warlock
+1337,Pathfinder,Astromancer,spring,22,27046,25,44583,28,59417,30,72017,Diviner,31,83820,Diviner,33,101165,Diviner
+1337,Pathfinder,Archdruid,spring,21,26835,25,44440,28,58866,29,71466,Pathfinder,31,83186,Druid,33,99886,Druid
+1337,Pathfinder,Lycan,spring,21,26835,25,44440,28,58866,29,71466,Pathfinder,31,83186,Druid,33,99886,Druid
+1337,Pathfinder,Beast Master,spring,22,27051,25,44557,28,59275,30,71875,Ranger,31,83543,Ranger,33,100809,Ranger
+1337,Pathfinder,Soulcatcher,spring,22,27030,25,44536,28,59392,30,71992,Shaman,31,83871,Shaman,33,100774,Shaman
+1337,Warrior,Dragoon,spring,22,26903,25,44557,28,59012,30,71612,Lancer,31,83018,Lancer,33,100299,Lancer
+1337,Warrior,Crusader,spring,22,26965,25,44803,28,59573,30,72173,Paladin,31,84303,Paladin,33,101639,Paladin
+1337,Warrior,Stalwart Defender,spring,22,26903,25,44557,28,59012,30,71612,Sentinel,31,83018,Sentinel,33,100299,Sentinel
+1337,Warrior,Berserker,spring,22,26903,25,44557,28,59012,30,71612,Weapon Master,31,83018,Weapon Master,33,100299,Weapon Master
+1337,Warrior,Grandmaster of Arms,spring,22,26903,25,44557,28,59012,30,71612,Weapon Master,31,83018,Weapon Master,33,100299,Weapon Master
+42,Footpad,Ninja,spring,22,30002,26,47952,28,62554,30,75154,Assassin,32,88071,Assassin,33,104792,Assassin
+42,Footpad,Seeker,spring,22,29953,26,47696,28,62400,30,75000,Inquisitor,32,87917,Inquisitor,33,104638,Inquisitor
+42,Footpad,Arcane Trickster,spring,22,30151,26,47939,28,62541,30,75141,Spell Stealer,32,87978,Spell Stealer,33,104545,Spell Stealer
+42,Footpad,Rogue,spring,22,30190,26,47426,28,62273,30,74873,Thief,32,87808,Thief,33,104529,Thief
+42,Healer,Troubadour,spring,22,30074,26,47295,28,61522,30,74122,Bard,31,87165,Bard,33,103657,Bard
+42,Healer,Hierophant,spring,22,30009,26,47236,28,61500,30,74100,Cleric,31,87010,Cleric,33,103502,Cleric
+42,Healer,Templar,spring,22,30009,26,47236,28,61500,30,74100,Cleric,31,87143,Cleric,33,103635,Cleric
+42,Healer,Master Monk,spring,22,30068,26,47628,28,62290,30,74890,Monk,31,87508,Monk,33,103700,Monk
+42,Healer,Archbishop,spring,22,30074,26,47295,28,61522,30,74122,Priest,31,87032,Priest,33,103524,Priest
+42,Mage,Thaumaturgist,spring,22,30063,26,47284,28,61511,30,74111,Conjurer,31,87021,Conjurer,33,103513,Conjurer
+42,Mage,Wizard,spring,22,30145,26,48059,28,63152,30,75752,Sorcerer,32,88221,Sorcerer,33,104837,Sorcerer
+42,Mage,Knight Enchanter,spring,22,30204,26,47680,28,62350,30,74950,Spellblade,32,88223,Spellblade,33,105409,Spellblade
+42,Mage,Demonologist,spring,22,30182,26,47403,28,61630,30,74230,Warlock,31,87140,Warlock,33,103632,Warlock
+42,Mage,Shadowcaster,spring,22,30182,26,47403,28,61630,30,74230,Warlock,31,87273,Warlock,33,103765,Warlock
+42,Pathfinder,Astromancer,spring,22,30229,26,48143,28,62799,30,75399,Diviner,32,88015,Diviner,33,104384,Diviner
+42,Pathfinder,Archdruid,spring,22,30030,26,47251,28,61655,30,74255,Druid,31,86618,Druid,33,103253,Druid
+42,Pathfinder,Lycan,spring,22,30030,26,47251,28,61655,30,74255,Druid,31,86618,Druid,33,103253,Druid
+42,Pathfinder,Beast Master,spring,22,29953,26,47696,28,62400,30,75000,Ranger,32,87917,Ranger,33,104638,Ranger
+42,Pathfinder,Soulcatcher,spring,22,29987,26,47793,28,62395,30,74995,Shaman,32,87832,Shaman,33,104399,Shaman
+42,Warrior,Dragoon,spring,22,30154,26,47713,28,62417,30,75017,Lancer,32,88070,Lancer,33,104653,Lancer
+42,Warrior,Crusader,spring,22,30207,26,47630,28,62374,30,74974,Paladin,31,87590,Paladin,33,103782,Paladin
+42,Warrior,Stalwart Defender,spring,22,30154,26,47713,28,62417,30,75017,Sentinel,32,88070,Sentinel,33,104653,Sentinel
+42,Warrior,Berserker,spring,22,30154,26,47713,28,62417,30,75017,Weapon Master,32,88070,Weapon Master,33,104017,Weapon Master
+42,Warrior,Grandmaster of Arms,spring,22,30154,26,47713,28,62417,30,75017,Weapon Master,32,88070,Weapon Master,33,104017,Weapon Master
+1337,Footpad,Ninja,grotto,22,27068,24,37624,27,52775,29,65375,Footpad,30,77350,Assassin,32,94805,Assassin
+1337,Footpad,Seeker,grotto,22,27051,24,37607,27,52299,29,64899,Footpad,30,76684,Inquisitor,32,94265,Inquisitor
+1337,Footpad,Arcane Trickster,grotto,22,27149,24,37676,27,52346,29,64946,Footpad,30,76572,Spell Stealer,32,93966,Spell Stealer
+1337,Footpad,Rogue,grotto,22,27060,24,37604,27,52619,29,65219,Footpad,30,77034,Thief,32,94227,Thief
+1337,Healer,Troubadour,grotto,22,27077,24,37546,27,52560,29,65160,Healer,30,76832,Bard,32,93830,Bard
+1337,Healer,Hierophant,grotto,22,27092,24,38007,27,52602,29,65202,Healer,30,76950,Cleric,32,93940,Cleric
+1337,Healer,Templar,grotto,22,27092,24,38007,27,52602,29,65202,Healer,30,76950,Cleric,32,93858,Cleric
+1337,Healer,Master Monk,grotto,22,27082,24,37997,27,52587,29,65187,Healer,30,77064,Monk,32,93972,Monk
+1337,Healer,Archbishop,grotto,22,27072,24,37987,27,52582,29,65182,Healer,30,76930,Priest,32,93831,Priest
+1337,Mage,Thaumaturgist,grotto,22,26942,24,37985,27,52580,29,65180,Mage,30,76928,Conjurer,32,93829,Conjurer
+1337,Mage,Wizard,grotto,22,27034,24,37740,27,52551,29,65151,Mage,30,76935,Sorcerer,32,93922,Sorcerer
+1337,Mage,Knight Enchanter,grotto,22,26944,24,37689,27,52235,29,64835,Mage,30,76613,Spellblade,32,93732,Spellblade
+1337,Mage,Demonologist,grotto,22,26966,24,37672,27,52483,29,65083,Mage,30,76693,Warlock,32,93847,Warlock
+1337,Mage,Shadowcaster,grotto,22,26966,24,37672,27,52483,29,65083,Mage,30,76693,Warlock,32,93981,Warlock
+1337,Pathfinder,Astromancer,grotto,22,27046,24,37633,27,52621,29,65221,Pathfinder,30,76953,Diviner,32,93749,Diviner
+1337,Pathfinder,Archdruid,grotto,21,26835,24,37490,27,51936,29,64536,Pathfinder,30,76079,Druid,32,93260,Druid
+1337,Pathfinder,Lycan,grotto,21,26835,24,37490,27,51936,29,64536,Pathfinder,30,76079,Druid,32,93260,Druid
+1337,Pathfinder,Beast Master,grotto,22,27051,24,37607,27,52758,29,65358,Pathfinder,30,77333,Ranger,32,94788,Ranger
+1337,Pathfinder,Soulcatcher,grotto,22,27030,24,37586,27,52566,29,65166,Pathfinder,30,76882,Shaman,32,94069,Shaman
+1337,Warrior,Dragoon,grotto,22,26903,24,37607,27,52575,29,65175,Warrior,30,77015,Lancer,32,94176,Lancer
+1337,Warrior,Crusader,grotto,22,26965,24,37853,27,52652,29,65252,Warrior,30,77176,Paladin,32,94163,Paladin
+1337,Warrior,Stalwart Defender,grotto,22,26903,24,37607,27,52575,29,65175,Warrior,30,77015,Sentinel,32,93991,Sentinel
+1337,Warrior,Berserker,grotto,22,26903,24,37607,27,52575,29,65175,Warrior,30,77015,Weapon Master,32,94402,Weapon Master
+1337,Warrior,Grandmaster of Arms,grotto,22,26903,24,37607,27,52575,29,65175,Warrior,30,77015,Weapon Master,32,94402,Weapon Master
+42,Footpad,Ninja,grotto,22,30002,25,41002,27,55730,29,68330,Footpad,31,81308,Assassin,33,98111,Assassin
+42,Footpad,Seeker,grotto,22,29953,25,40746,27,55553,29,68153,Footpad,31,81343,Inquisitor,33,97779,Inquisitor
+42,Footpad,Arcane Trickster,grotto,22,30151,25,40989,27,55717,29,68317,Footpad,31,81295,Spell Stealer,33,98098,Spell Stealer
+42,Footpad,Rogue,grotto,22,30190,25,40476,27,55273,29,67873,Footpad,31,81099,Thief,33,97549,Thief
+42,Healer,Troubadour,grotto,22,30074,25,40345,27,54940,29,67540,Healer,31,80551,Bard,33,97337,Bard
+42,Healer,Hierophant,grotto,22,30009,24,40286,27,54881,29,67481,Healer,31,80415,Cleric,33,96821,Cleric
+42,Healer,Templar,grotto,22,30009,24,40286,27,54881,29,67481,Healer,31,80415,Cleric,33,97201,Cleric
+42,Healer,Master Monk,grotto,22,30068,25,40678,27,55049,29,67649,Healer,31,79916,Monk,32,96366,Monk
+42,Healer,Archbishop,grotto,22,30074,25,40345,27,54940,29,67540,Healer,31,80551,Priest,33,96957,Priest
+42,Mage,Thaumaturgist,grotto,22,30063,25,40334,27,54929,29,67529,Mage,31,80540,Conjurer,33,96946,Conjurer
+42,Mage,Wizard,grotto,22,30145,25,41109,27,55359,29,67959,Mage,31,81044,Sorcerer,33,97409,Sorcerer
+42,Mage,Knight Enchanter,grotto,22,30204,25,40730,27,55657,29,68257,Mage,31,81235,Spellblade,33,98031,Spellblade
+42,Mage,Demonologist,grotto,22,30182,25,40453,27,55287,29,67887,Mage,31,80529,Warlock,33,96935,Warlock
+42,Mage,Shadowcaster,grotto,22,30182,25,40453,27,55287,29,67887,Mage,31,80529,Warlock,33,97315,Warlock
+42,Pathfinder,Astromancer,grotto,22,30229,25,41193,27,55443,29,68043,Pathfinder,31,81062,Diviner,33,97427,Diviner
+42,Pathfinder,Archdruid,grotto,22,30030,24,40301,27,54896,29,67496,Pathfinder,31,80430,Druid,33,97216,Druid
+42,Pathfinder,Lycan,grotto,22,30030,24,40301,27,54896,29,67496,Pathfinder,31,80430,Druid,33,97216,Druid
+42,Pathfinder,Beast Master,grotto,22,29953,25,40746,27,55553,29,68153,Pathfinder,31,81343,Ranger,33,97779,Ranger
+42,Pathfinder,Soulcatcher,grotto,22,29987,25,40843,27,55593,29,68193,Pathfinder,31,81171,Shaman,33,97967,Shaman
+42,Warrior,Dragoon,grotto,22,30154,25,40763,27,55570,29,68170,Warrior,31,81261,Lancer,33,97949,Lancer
+42,Warrior,Crusader,grotto,22,30207,25,40680,27,55022,29,67622,Warrior,31,80097,Paladin,33,96503,Paladin
+42,Warrior,Stalwart Defender,grotto,22,30154,25,40763,27,55570,29,68170,Warrior,31,81261,Sentinel,33,97949,Sentinel
+42,Warrior,Berserker,grotto,22,30154,25,40763,27,55570,29,68170,Warrior,31,81106,Weapon Master,33,97753,Weapon Master
+42,Warrior,Grandmaster of Arms,grotto,22,30154,25,40763,27,55570,29,68170,Warrior,31,81106,Weapon Master,33,97753,Weapon Master
+1337,Footpad,Ninja,spring-grotto,22,27068,26,47074,28,62133,30,74733,Assassin,31,86154,Assassin,33,103193,Assassin
+1337,Footpad,Seeker,spring-grotto,22,27051,26,47057,28,62045,30,74645,Inquisitor,31,86196,Inquisitor,33,103394,Inquisitor
+1337,Footpad,Arcane Trickster,spring-grotto,22,27149,26,47126,28,61744,30,74344,Spell Stealer,31,85944,Spell Stealer,33,102934,Spell Stealer
+1337,Footpad,Rogue,spring-grotto,22,27060,26,47054,28,61887,30,74487,Thief,31,85975,Thief,33,103223,Thief
+1337,Healer,Troubadour,spring-grotto,22,27077,26,46996,28,61996,30,74596,Bard,31,86467,Bard,33,104016,Bard
+1337,Healer,Hierophant,spring-grotto,22,27092,26,47457,28,62015,30,74615,Cleric,31,86740,Cleric,33,103870,Cleric
+1337,Healer,Templar,spring-grotto,22,27092,26,47457,28,62015,30,74615,Cleric,31,86740,Cleric,33,103870,Cleric
+1337,Healer,Master Monk,spring-grotto,22,27082,26,47447,28,62017,30,74617,Monk,31,86557,Monk,33,103658,Monk
+1337,Healer,Archbishop,spring-grotto,22,27072,26,47437,28,61995,30,74595,Priest,31,86720,Priest,33,103850,Priest
+1337,Mage,Thaumaturgist,spring-grotto,22,26942,26,47435,28,61993,30,74593,Conjurer,31,86718,Conjurer,33,103848,Conjurer
+1337,Mage,Wizard,spring-grotto,22,27034,26,47190,28,62318,30,74918,Sorcerer,31,86858,Sorcerer,33,104088,Sorcerer
+1337,Mage,Knight Enchanter,spring-grotto,22,26944,26,47139,28,61997,30,74597,Spellblade,31,86782,Spellblade,33,103639,Spellblade
+1337,Mage,Demonologist,spring-grotto,22,26966,26,47122,28,62236,30,74836,Warlock,31,86776,Warlock,33,103686,Warlock
+1337,Mage,Shadowcaster,spring-grotto,22,26966,26,47122,28,62236,30,74836,Warlock,31,86776,Warlock,33,104006,Warlock
+1337,Pathfinder,Astromancer,spring-grotto,22,27046,26,47083,28,61861,30,74461,Diviner,31,86366,Diviner,33,103899,Diviner
+1337,Pathfinder,Archdruid,spring-grotto,21,26835,26,46940,28,61567,30,74167,Druid,31,86295,Druid,33,103198,Druid
+1337,Pathfinder,Lycan,spring-grotto,21,26835,26,46940,28,61567,30,74167,Druid,31,86295,Druid,33,103198,Druid
+1337,Pathfinder,Beast Master,spring-grotto,22,27051,26,47057,28,62116,30,74716,Ranger,31,86137,Ranger,33,103176,Ranger
+1337,Pathfinder,Soulcatcher,spring-grotto,22,27030,26,47036,28,62094,30,74694,Shaman,31,86115,Shaman,33,103105,Shaman
+1337,Warrior,Dragoon,spring-grotto,22,26903,26,47057,28,61860,30,74460,Lancer,31,86579,Lancer,33,104276,Lancer
+1337,Warrior,Crusader,spring-grotto,22,26965,26,47303,28,62431,30,75031,Paladin,31,86971,Paladin,33,103881,Paladin
+1337,Warrior,Stalwart Defender,spring-grotto,22,26903,26,47057,28,61860,30,74460,Sentinel,31,86579,Sentinel,33,104276,Sentinel
+1337,Warrior,Berserker,spring-grotto,22,26903,26,47057,28,61860,30,74460,Weapon Master,31,86579,Weapon Master,33,104276,Weapon Master
+1337,Warrior,Grandmaster of Arms,spring-grotto,22,26903,26,47057,28,61860,30,74460,Weapon Master,31,86579,Weapon Master,33,104276,Weapon Master
+42,Footpad,Ninja,spring-grotto,22,30002,26,50452,29,65201,30,77801,Assassin,32,90935,Assassin,34,108067,Assassin
+42,Footpad,Seeker,spring-grotto,22,29953,26,50196,29,65100,30,77700,Inquisitor,32,90816,Inquisitor,34,107948,Inquisitor
+42,Footpad,Arcane Trickster,spring-grotto,22,30151,26,50439,29,65188,30,77788,Spell Stealer,32,90922,Spell Stealer,34,108054,Spell Stealer
+42,Footpad,Rogue,spring-grotto,22,30190,26,49926,29,64885,30,77485,Thief,32,90619,Thief,34,107751,Thief
+42,Healer,Troubadour,spring-grotto,22,30074,26,49795,28,64155,30,76755,Bard,32,89992,Bard,34,106357,Bard
+42,Healer,Hierophant,spring-grotto,22,30009,26,49736,28,64201,30,76801,Cleric,32,89766,Cleric,34,106252,Cleric
+42,Healer,Templar,spring-grotto,22,30009,26,49736,28,64201,30,76801,Cleric,32,90038,Cleric,34,106403,Cleric
+42,Healer,Master Monk,spring-grotto,22,30068,26,50128,29,64822,30,77422,Monk,32,90461,Monk,34,106911,Monk
+42,Healer,Archbishop,spring-grotto,22,30074,26,49795,28,64155,30,76755,Priest,32,89992,Priest,34,106478,Priest
+42,Mage,Thaumaturgist,spring-grotto,22,30063,26,49784,28,64144,30,76744,Conjurer,32,89981,Conjurer,34,106467,Conjurer
+42,Mage,Wizard,spring-grotto,22,30145,26,50559,29,65303,30,77903,Sorcerer,32,90089,Sorcerer,34,106539,Sorcerer
+42,Mage,Knight Enchanter,spring-grotto,22,30204,26,50180,29,64983,30,77583,Spellblade,32,90717,Spellblade,34,107574,Spellblade
+42,Mage,Demonologist,spring-grotto,22,30182,26,49903,28,64263,30,76863,Warlock,32,90100,Warlock,34,106586,Warlock
+42,Mage,Shadowcaster,spring-grotto,22,30182,26,49903,28,64263,30,76863,Warlock,32,90166,Warlock,34,106652,Warlock
+42,Pathfinder,Astromancer,spring-grotto,22,30229,26,50643,29,65387,30,77987,Diviner,32,90173,Diviner,34,106623,Diviner
+42,Pathfinder,Archdruid,spring-grotto,22,30030,26,49751,28,64106,30,76706,Druid,32,89943,Druid,34,106308,Druid
+42,Pathfinder,Lycan,spring-grotto,22,30030,26,49751,28,64106,30,76706,Druid,32,89943,Druid,34,106308,Druid
+42,Pathfinder,Beast Master,spring-grotto,22,29953,26,50196,29,65100,30,77700,Ranger,32,90816,Ranger,34,107948,Ranger
+42,Pathfinder,Soulcatcher,spring-grotto,22,29987,26,50293,29,65069,30,77669,Shaman,32,90803,Shaman,34,107660,Shaman
+42,Warrior,Dragoon,spring-grotto,22,30154,26,50213,29,65117,30,77717,Lancer,32,90875,Lancer,34,107459,Lancer
+42,Warrior,Crusader,spring-grotto,22,30207,26,50130,29,64774,30,77374,Paladin,32,90413,Paladin,34,106863,Paladin
+42,Warrior,Stalwart Defender,spring-grotto,22,30154,26,50213,29,65117,30,77717,Sentinel,32,90875,Sentinel,34,107459,Sentinel
+42,Warrior,Berserker,spring-grotto,22,30154,26,50213,29,65117,30,77717,Weapon Master,32,90833,Weapon Master,34,107077,Weapon Master
+42,Warrior,Grandmaster of Arms,spring-grotto,22,30154,26,50213,29,65117,30,77717,Weapon Master,32,90833,Weapon Master,34,107077,Weapon Master
