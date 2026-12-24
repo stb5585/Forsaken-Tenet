@@ -137,11 +137,12 @@ class MinotaurBossRoom(BossRoom):
         return super().intro_text(game)
 
 
-class WatchpostGuardBossRoom(BossRoom):
+class InstanceGuardBossRoom(BossRoom):
     """One-time fixed encounter with the ordinary boss-tile persistence contract."""
 
     enemy_factory = enemies.Zombie
     encounter_text = ""
+    safe_approach = (-1, 0)
 
     def __init__(self, x, y, z):
         super().__init__(x, y, z)
@@ -165,11 +166,39 @@ class WatchpostGuardBossRoom(BossRoom):
             or abs(previous[0] - self.x) + abs(previous[1] - self.y) != 1
             or not getattr(player.world_dict.get(tuple(previous)), "enter", False)
         ):
-            # A loaded encounter may not retain the last step. Both authored
-            # guardrooms have safe western approaches.
-            previous = (self.x - 1, self.y, self.z)
+            # A loaded encounter may not retain the last step.
+            dx, dy = self.safe_approach
+            previous = (self.x + dx, self.y + dy, self.z)
         player.location_x, player.location_y, player.location_z = previous
         self.enemy = self.enemy_factory
+
+
+class WatchpostGuardBossRoom(InstanceGuardBossRoom):
+    """Shared watchpost guard identity."""
+
+
+class ConservatoryBurrowBossRoom(InstanceGuardBossRoom):
+    enemy_factory = enemies.Ankheg
+    encounter_text = "A burrowing Ankheg breaks through the roots, blocking the path to the refuge."
+
+
+class ConservatorySeepBossRoom(InstanceGuardBossRoom):
+    enemy_factory = enemies.BlackSlime
+    encounter_text = "A Black Slime has spread across the narrow channel toward the shelter."
+
+
+class FoundrySentinelBossRoom(InstanceGuardBossRoom):
+    enemy_factory = enemies.Gargoyle
+    safe_approach = (0, 1)
+    encounter_text = "A stone sentinel stirs at the maker's crest and bars entry to the workshop."
+
+
+class FoundryFurnaceBossRoom(InstanceGuardBossRoom):
+    enemy_factory = enemies.FireMyrmidon
+    safe_approach = (0, 1)
+    encounter_text = (
+        "A Fire Myrmidon tears free of the furnace, still bound to an old command to defend it."
+    )
 
 
 class WatchpostSentryBossRoom(WatchpostGuardBossRoom):

@@ -216,6 +216,13 @@ class RendererOverlayMixin:
             "GrottoPassage": "root_growth",
             "GrottoExit": "root_growth",
             "GrottoPoolTile": "root_growth",
+            "ConservatoryPassage": "root_growth",
+            "ConservatoryExit": "root_growth",
+            "ConservatoryRecordTile": "crystal_cluster",
+            "FoundryPassage": "broken_gear",
+            "FoundryExit": "rubble",
+            "FoundryRecordTile": "broken_gear",
+            "FoundryReleaseTile": "broken_gear",
         }.get(tile_type)
 
     def _render_wall_overlays(self, scene, zones) -> None:

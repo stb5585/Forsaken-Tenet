@@ -31,8 +31,8 @@ run retains running/pending statuses rather than claiming success.
 
 | Profile | Campaign checkpoints | Real SDL runtime | Cases |
 | --- | --- | --- | ---: |
-| Standard | All 9 scenarios at seed 1337 | All 16 scripts at seed 42 | 25 |
-| Extended | All 9 scenarios at seeds 1337 and 42 | All 16 scripts at seed 42 | 34 |
+| Standard | All 9 scenarios at seed 1337 | All 18 scripts at seed 42 | 27 |
+| Extended | All 9 scenarios at seeds 1337 and 42 | All 18 scripts at seed 42 | 36 |
 
 The [campaign harness](CAMPAIGN_CHECKPOINT_HARNESS.md) runs actual quest,
 progression, combat and save services, including one representative two-tier

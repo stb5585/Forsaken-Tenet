@@ -704,6 +704,8 @@ class PlayerDataSerializer:
             # Fallback: if legacy saves lack tile state, mark boss rooms defeated
             # when the player already has boss kills recorded.
             if player.world_dict:
+                from .. import map_tiles
+
                 killed_names = set()
                 for _typ, name_counts in (player.kill_dict or {}).items():
                     for name, count in name_counts.items():
@@ -712,6 +714,10 @@ class PlayerDataSerializer:
 
                 if killed_names:
                     for tile in player.world_dict.values():
+                        # Instance guards use location-specific victory state, never a
+                        # species-level kill from an unrelated random encounter.
+                        if isinstance(tile, map_tiles.InstanceGuardBossRoom):
+                            continue
                         if hasattr(tile, "defeated") and not getattr(tile, "defeated", False):
                             enemy = getattr(tile, "enemy", None)
                             enemy_name = None
@@ -723,8 +729,6 @@ class PlayerDataSerializer:
                             if enemy_name and enemy_name in killed_names:
                                 tile.defeated = True
                                 tile.enemy = None
-
-                from .. import map_tiles
 
                 if map_tiles.jester_defeated(player):
                     for tile in player.world_dict.values():

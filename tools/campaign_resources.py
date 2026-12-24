@@ -24,11 +24,19 @@ from unittest.mock import patch
 from src.core import enemies, items, map_tiles, opening_story, quest_progress, town, town_services
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import (
+    CONSERVATORY_ENTRANCE,
+    CONSERVATORY_GUARDS,
+    CONSERVATORY_RECORDS,
+    FOUNDRY_ENTRANCE,
+    FOUNDRY_GUARDS,
+    FOUNDRY_RECORDS,
+    FOUNDRY_RELEASE,
     GROTTO_CHANNEL,
     GROTTO_ENTRANCE,
-    GROTTO_LEVEL,
+    INSTANCE_NAMES,
     WATCHPOST_ENTRANCE,
     WATCHPOST_LEVEL,
+    dungeon_depth,
 )
 from src.core.enemies.identity import defeat_credit_name
 from src.core.events import event_bus
@@ -46,7 +54,9 @@ from tools.analytics.readiness_policy import (
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
 
-PROFILES = ("ordinary", "instances")
+PROFILES = ("ordinary", "instances", "expanded", "expanded-instances")
+EARLY_INSTANCES = ("instances", "expanded-instances")
+LATE_INSTANCES = ("expanded", "expanded-instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
 PREPARATION = ("baseline", "expedition", "review")
 PACING = ("historical", "patrols", "patrols-pseudodragon", "patrols-cockatrice")
@@ -153,9 +163,9 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
             nxt = world.get(neighbor)
             if nxt is None or not nxt.enter:
                 continue
-            if neighbor[2] > max_floor and neighbor[2] not in (WATCHPOST_LEVEL, GROTTO_LEVEL):
+            if dungeon_depth(neighbor[2]) > max_floor:
                 continue
-            if neighbor[2] in (WATCHPOST_LEVEL, GROTTO_LEVEL) and neighbor[2] not in (
+            if neighbor[2] in INSTANCE_NAMES and neighbor[2] not in (
                 start[2],
                 target[2],
             ):
@@ -258,7 +268,11 @@ class CampaignRun:
         }
         self.rooms = {}
         for pos, tile in self.world.items():
-            if isinstance(tile, map_tiles.BossRoom) and callable(tile.enemy):
+            if (
+                isinstance(tile, map_tiles.BossRoom)
+                and callable(tile.enemy)
+                and pos not in (*CONSERVATORY_GUARDS, *FOUNDRY_GUARDS)
+            ):
                 self.rooms.setdefault(tile.enemy().name, []).append(pos)
         self.completed = []
         self.recoveries = 0
@@ -352,7 +366,7 @@ class CampaignRun:
         if granted:
             self.log("storage", "quartermaster milestone supplies", before, rewards=granted)
 
-    def town(self, next_enemy, quests=()):
+    def town(self, next_enemy, quests=(), *, discoveries=()):
         p = self.player
         if not p.in_town():
             self.walk(ENTRANCE, recovery=False)
@@ -360,6 +374,13 @@ class CampaignRun:
         p.to_town()
         p.town_heal()
         self.log("recovery", "town entry (free)", before)
+        for name in discoveries:
+            category, definition = self.quest_types[name]
+            if not quest_progress.can_offer_authored_quest(p, name, definition):
+                raise RouteStopped(f"discovered quest unavailable: {name}")
+            if not self.manager._offer(definition["Who"], name, definition, category):
+                raise RouteStopped(f"discovered quest declined: {name}")
+            self.settle(name)
         for name in quests:
             self.settle(name)
         if self.exploration == "contracts":
@@ -730,6 +751,43 @@ class CampaignRun:
                 self.read_record(tuple(quest["Target Position"]))
         self.town("Nightmare", (campaign.WATCHPOST_QUEST,))
 
+    def instance_guard(self, pos):
+        """Fight the actual fixed room, not another enemy of the same species."""
+        self.walk(pos)
+        tile = self.world[pos]
+        if tile.defeated:
+            return
+        seed = self.seed + sum(pos)
+        self.field_recovery()
+        with readiness.seeded(seed):
+            tile.generate_enemy()
+            enemy = tile.enemy
+        self.battle(tile, enemy, "instance", seed)
+
+    def conservatory(self):
+        self.walk(CONSERVATORY_ENTRANCE)
+        self.read_record(CONSERVATORY_RECORDS[0])
+        for guard, record in zip(CONSERVATORY_GUARDS, CONSERVATORY_RECORDS[1:], strict=True):
+            self.instance_guard(guard)
+            self.read_record(record)
+        self.town("Wendigo", discoveries=(campaign.CONSERVATORY_QUEST,))
+
+    def foundry(self):
+        self.walk(FOUNDRY_ENTRANCE)
+        self.read_record(FOUNDRY_RECORDS[0])
+        self.instance_guard(FOUNDRY_GUARDS[0])
+        self.read_record(FOUNDRY_RECORDS[1])
+        self.instance_guard(FOUNDRY_GUARDS[1])
+        self.walk(FOUNDRY_RELEASE)
+        before = snapshot(self.player)
+        release = self.world[FOUNDRY_RELEASE]
+        release.release(self.player)
+        if not release.read:
+            raise RouteStopped("foundry release unavailable")
+        quest_progress.record_location(self.player, FOUNDRY_RELEASE)
+        self.log("interaction", "release foundry assistant", before)
+        self.town("Iron Golem", discoveries=(campaign.FOUNDRY_QUEST,))
+
     def grotto(self):
         if not town_services.magic_shop_is_open(self.player):
             raise RouteStopped("grotto giver closed")
@@ -809,7 +867,7 @@ class CampaignRun:
                 self.town("Nightmare", ("Payback",))
             self.patrol_report(campaign.PATROL_REPORTS[3], "Nightmare")
         self.explore(2, map_tiles.CavePath1, 32)
-        if self.profile == "instances":
+        if self.profile in EARLY_INSTANCES:
             self.watchpost()
         self.boss("Nightmare")
         self.relic(2)
@@ -817,8 +875,10 @@ class CampaignRun:
         self.floor = 3
         self.accept("The Power of Elysia Compels You!")
         self.explore(3, map_tiles.CavePath1, 32)
-        if self.profile == "instances":
+        if self.profile in EARLY_INSTANCES:
             self.grotto()
+        if self.profile in LATE_INSTANCES:
+            self.conservatory()
         if self.pacing == "patrols-cockatrice":
             self.town("Cockatrice")
             self.accept("Lapidation")
@@ -835,6 +895,8 @@ class CampaignRun:
         # The authored fourth-floor descent is guarded by the Iron Golem.
         # The path to the pens crosses floor five and returns to floor four.
         self.accept("Immovable Object")
+        if self.profile in LATE_INSTANCES:
+            self.foundry()
         self.boss("Iron Golem")
         self.town("Mad Waitress", ("Immovable Object",))
         self.floor = 5
@@ -1044,7 +1106,7 @@ def main():
             continue
         for seed in args.seed or [1337, 42]:
             for exploration in args.exploration or ["weak-first"]:
-                for profile in args.profile or PROFILES:
+                for profile in args.profile or ("ordinary", "instances"):
                     row = measure(route, profile, seed, exploration, args.preparation, args.pacing)
                     rows.append(row)
                     print(

@@ -5,6 +5,15 @@ from src.core.randomness import gameplay_random as random
 from .. import enemies, items, thieves_guild
 from ..combat import CombatEncounter
 from ..constants import (
+    CONSERVATORY_ENTRANCE,
+    CONSERVATORY_EXIT,
+    CONSERVATORY_GUARDS,
+    CONSERVATORY_RECORDS,
+    FOUNDRY_ENTRANCE,
+    FOUNDRY_EXIT,
+    FOUNDRY_GUARDS,
+    FOUNDRY_RECORDS,
+    FOUNDRY_RELEASE,
     GROTTO_CHANNEL,
     GROTTO_ENTRANCE,
     GROTTO_EXIT,
@@ -409,6 +418,141 @@ class GrottoChannelTile(SpecialTile):
             "You shift the loose stones rather than sever the roots. Water slips through "
             "the new opening toward the dry basin. The frightened creatures have shelter "
             "again, and the roots remain intact."
+        )
+
+
+class ConservatoryPassage(InstancePassage):
+    """The marked entrance to the Hollow Conservatory."""
+
+    endpoints = {
+        CONSERVATORY_ENTRANCE: (CONSERVATORY_EXIT, "north"),
+        CONSERVATORY_EXIT: (CONSERVATORY_ENTRANCE, "east"),
+    }
+
+    def intro_text(self, game):
+        return "A cracked stone arch entwined with roots leads to the Hollow Conservatory. Press O to enter."
+
+
+class ConservatoryExit(ConservatoryPassage):
+    def intro_text(self, game):
+        return "The arch leads back to the third floor. Press O to leave."
+
+
+class FoundryPassage(InstancePassage):
+    """The Silent Foundry entrance, separate from the Funhouse."""
+
+    endpoints = {
+        FOUNDRY_ENTRANCE: (FOUNDRY_EXIT, "north"),
+        FOUNDRY_EXIT: (FOUNDRY_ENTRANCE, "east"),
+    }
+
+    def intro_text(self, game):
+        return "A soot-blackened maker's crest marks the Silent Foundry. Press O to enter."
+
+
+class FoundryExit(FoundryPassage):
+    def intro_text(self, game):
+        return "The workshop passage leads back to the fourth floor. Press O to leave."
+
+
+class InstanceRecordTile(SpecialTile):
+    """An inspectable record with persistent, position-specific evidence."""
+
+    dialogue_title = "Field Record"
+    records = {}
+    requirements = {}
+
+    def intro_text(self, game):
+        return f"{self.dialogue_title} lies here. Press O to examine it."
+
+    def inspect_record(self, player):
+        pos = (self.x, self.y, self.z)
+        if pos != (player.location_x, player.location_y, player.location_z):
+            return ""
+        if any(
+            not getattr(player.world_dict.get(guard), "defeated", False)
+            for guard in self.requirements.get(pos, ())
+        ):
+            return "Clear the dangerous passage before examining this record."
+        self.read = True
+        self.visited = True
+        return self.records[pos]
+
+    def special_text(self, game):
+        if self.read:
+            return ""
+        return self.inspect_record(game.player_char)
+
+
+class ConservatoryRecordTile(InstanceRecordTile):
+    dialogue_title = "Naturalist's Notes"
+    records = dict(
+        zip(
+            CONSERVATORY_RECORDS,
+            (
+                "A gardener's slate lists moss that feeds on crystal light, insects that scatter its spores, "
+                "and roots that shelter both. A second hand added: 'No harvest until the small ones have fed.'",
+                "Claw marks and a dark trail lead away from a makeshift nest. The notes describe creatures "
+                "driven from their usual ranges by the Wendigo, sharing the same shelter rather than fighting for it.",
+                "The final observation is scratched into a crystal housing: 'They leave the weak enough to eat. "
+                "When the hunters pass, the smallest warn the rest. Hunger is not the only law of this place.'",
+            ),
+        )
+    )
+    requirements = {
+        CONSERVATORY_RECORDS[1]: CONSERVATORY_GUARDS[:1],
+        CONSERVATORY_RECORDS[2]: CONSERVATORY_GUARDS,
+    }
+
+
+class FoundryRecordTile(InstanceRecordTile):
+    dialogue_title = "Foundry Ledger"
+    records = dict(
+        zip(
+            FOUNDRY_RECORDS,
+            (
+                "The maker's register describes small assistants built to tend the forge. A later entry "
+                "orders their rest cycles disabled so that the workshop can meet its quota.",
+                "A cracked instruction plate reads: 'Service is compulsory. No assistant may stop until "
+                "released by its maker.' Someone has marked a manual release in the final chamber.",
+            ),
+        )
+    )
+    requirements = {FOUNDRY_RECORDS[1]: FOUNDRY_GUARDS[:1]}
+
+
+class FoundryReleaseTile(SpecialTile):
+    """Restore a damaged assistant's ability to stop; do not create a combat ally."""
+
+    def intro_text(self, game):
+        if self.read:
+            return "The little construct rests beside the disconnected command mechanism."
+        return "A damaged construct strains against its command mechanism. Press O to release it."
+
+    def special_text(self, game):
+        return ""
+
+    def release(self, player):
+        if FOUNDRY_RELEASE != (self.x, self.y, self.z) or FOUNDRY_RELEASE != (
+            player.location_x,
+            player.location_y,
+            player.location_z,
+        ):
+            return ""
+        if self.read:
+            return "The command mechanism remains disconnected. The construct is at rest."
+        if not all(
+            getattr(player.world_dict.get(pos), "defeated", False) for pos in FOUNDRY_GUARDS
+        ):
+            return "The workshop's defenders must be cleared before the mechanism can be released."
+        if not all(getattr(player.world_dict.get(pos), "read", False) for pos in FOUNDRY_RECORDS):
+            return "The old ledgers may explain how to disconnect this mechanism safely."
+        self.read = True
+        self.visited = True
+        return (
+            "Following the maker's notes, you mend the cracked release latch and disengage the "
+            "command mechanism. The little construct sets down its hammer. Its motor falls silent "
+            "for the first time in years. It is free to stop."
         )
 
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="75" columns="0">
+<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="86" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
   <tile id="0" type="BarghestBossRoom">
     <image width="32" height="32" source="tileset/barghest_room.png"/>
@@ -225,5 +225,38 @@
   </tile>
   <tile id="74" type="PatrolEvidenceTile">
     <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="75" type="ConservatoryPassage">
+    <image width="32" height="32" source="tileset/root_growth_tile.png"/>
+  </tile>
+  <tile id="76" type="ConservatoryExit">
+    <image width="32" height="32" source="tileset/root_growth_tile.png"/>
+  </tile>
+  <tile id="77" type="ConservatoryRecordTile">
+    <image width="32" height="32" source="tileset/crystal_cluster_tile.png"/>
+  </tile>
+  <tile id="78" type="ConservatoryBurrowBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="79" type="ConservatorySeepBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="80" type="FoundryPassage">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="81" type="FoundryExit">
+    <image width="32" height="32" source="tileset/ladder_up.png"/>
+  </tile>
+  <tile id="82" type="FoundryRecordTile">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="83" type="FoundryReleaseTile">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="84" type="FoundrySentinelBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="85" type="FoundryFurnaceBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
   </tile>
 </tileset>

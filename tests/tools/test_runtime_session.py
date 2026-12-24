@@ -178,6 +178,8 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
         "watchpost",
         "spring",
         "grotto",
+        "conservatory",
+        "foundry",
         "nightmare-flight",
     ),
 )
@@ -229,6 +231,14 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert state["player"]["old_keys"] == 0
         assert state["spring"] == {"vials": 0, "water": 1, "completed": True, "door_open": True}
         assert (output / "spring-collection.png").is_file()
+    elif scenario == "conservatory":
+        assert state["conservatory"] == {"stage": "nest", "completed": False}
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (2, 11, 3)
+        assert (output / "conservatory-record.png").is_file()
+    elif scenario == "foundry":
+        assert state["foundry"] == {"released": True, "completed": True}
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (4, 0, 4)
+        assert (output / "foundry-release.png").is_file()
     elif scenario == "grotto":
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (2, 8, 3)
         assert state["grotto"] == {

@@ -504,3 +504,18 @@ The named-only ledgers assume prior victories/settlements; they do not
 walk Funhouse/Cambion puzzles, credit random fights, or prove victory.
 The linked itineraries do not yet include Jester or Cambion and stop on
 actual defeat. All post-30 reports use the revised curve and quest XP.
+
+### Middle-floor optional expansion
+
+Compare the two new authored instances without the Funhouse, holding the
+prior weak-first/review policy and two seeds fixed. The linked itinerary
+ends after Domingo's settlement; completion does not mean the campaign
+ending was reached. The additional budget report contrasts Jester
+inclusion and excludes its reward on the no-Jester route.
+
+```bash
+./.venv/bin/python -m tools.floor_three_readiness --budget-only --output-dir tmp/optional-expansion/budget
+./.venv/bin/python -m tools.campaign_resources --profile expanded --pacing patrols --preparation review --output tmp/optional-expansion/no-other.json --summary tmp/optional-expansion/no-other.csv
+./.venv/bin/python -m tools.campaign_resources --profile expanded --pacing patrols-cockatrice --preparation review --output tmp/optional-expansion/cockatrice.json --summary tmp/optional-expansion/cockatrice.csv
+./.venv/bin/python -m tools.campaign_resources --profile expanded-instances --pacing patrols-cockatrice --preparation review --output tmp/optional-expansion/all-instances.json --summary tmp/optional-expansion/all-instances.csv
+```

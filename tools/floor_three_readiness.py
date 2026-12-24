@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from src.core import enemies
+from src.core.constants import CONSERVATORY_GUARDS, FOUNDRY_GUARDS
 from src.core.progression import (
     MAX_PLAYER_LEVEL,
     XP_CURVE_COEFFICIENT,
@@ -47,7 +48,7 @@ OPTIONAL_QUESTS = (
 )
 
 
-def budget(route, profile, seed):
+def budget(route, profile, seed, *, expansion=False, skip_jester=False):
     """Continue the early assumed-success ledger with only distinct prior rewards."""
     if profile not in PROFILES:
         raise ValueError(f"Unknown profile {profile}")
@@ -71,7 +72,11 @@ def budget(route, profile, seed):
             rows.append(
                 {
                     "route": route[-1],
-                    "profile": profile,
+                    "profile": (
+                        f"{profile}-expanded" + ("-no-jester" if skip_jester else "")
+                        if expansion
+                        else profile
+                    ),
                     "seed": seed,
                     "enemy": name,
                     "included": included,
@@ -89,13 +94,23 @@ def budget(route, profile, seed):
         if profile == "optional":
             for quest in OPTIONAL_QUESTS:
                 income.append(campaign.credit_quest(player, quest, catalog)["source"])
+        if expansion:
+            for pos in CONSERVATORY_GUARDS:
+                income.append(campaign.credit_enemy(player, player.world_dict[pos].enemy)["source"])
+            income.append(
+                campaign.credit_quest(player, campaign.CONSERVATORY_QUEST, catalog)["source"]
+            )
         checkpoint("Cockatrice", 35, included=profile == "optional")
         if profile == "optional":
             victory(enemies.Cockatrice, "Lapidation")
         checkpoint("Wendigo", 40, included=True)
         victory(enemies.Wendigo, "The Power of Elysia Compels You!")
-        checkpoint("Jester", 45, included=profile == "optional")
-        if profile == "optional":
+        if expansion:
+            for pos in FOUNDRY_GUARDS:
+                income.append(campaign.credit_enemy(player, player.world_dict[pos].enemy)["source"])
+            income.append(campaign.credit_quest(player, campaign.FOUNDRY_QUEST, catalog)["source"])
+        checkpoint("Jester", 45, included=profile == "optional" and not skip_jester)
+        if profile == "optional" and not skip_jester:
             victory(enemies.Jester, "No Laughing Matter")
         checkpoint("Iron Golem", 50, included=True)
         return rows
@@ -331,6 +346,16 @@ def main():
         for row in budget(route, profile, seed)
     ]
     write_rows(args.output_dir / "budget.csv", rows)
+    write_rows(
+        args.output_dir / "expansion.csv",
+        [
+            row
+            for route in routes
+            for seed in SEEDS
+            for profile, skip in (("ordinary", False), ("optional", True), ("optional", False))
+            for row in budget(route, profile, seed, expansion=True, skip_jester=skip)
+        ],
+    )
     write_rows(args.output_dir / "curve.csv", curve_comparison(routes[0], SEEDS[0]))
     if args.budget_only:
         write_rows(

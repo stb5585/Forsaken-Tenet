@@ -353,6 +353,78 @@
           "Town Lead": "Griswold at the Blacksmith is short of leather for an order. Ask him which hides he can use."
         }
       },
+      "42": {
+        "The Right to Rest": {
+          "Level Gated": false,
+          "Who": "Griswold",
+          "Type": "Locate",
+          "What": "Maker’s register",
+          "Total": 1,
+          "Stage": "register",
+          "Target Position": [
+            2,
+            10,
+            13
+          ],
+          "Credit Prior Visits": true,
+          "Requires Read": true,
+          "Stages": {
+            "register": {
+              "Title": "Examine the maker’s register",
+              "Type": "Locate",
+              "What": "Maker’s register",
+              "Target Position": [
+                2,
+                10,
+                13
+              ],
+              "Requires Read": true,
+              "Help Text": "On floor four, follow the northern corridor west from the stairs and look for the soot-blackened maker’s crest before the Iron Golem. Enter the Silent Foundry. Read the register in the first chamber.",
+              "Next Stage": "plate",
+              "Progress Text": "The assistants were denied rest. Find the workshop’s instructions."
+            },
+            "plate": {
+              "Title": "Read the instruction plate",
+              "Type": "Locate",
+              "What": "Instruction plate",
+              "Target Position": [
+                6,
+                6,
+                13
+              ],
+              "Requires Read": true,
+              "Help Text": "Clear the stone sentinel and read the instruction plate in the middle workshop.",
+              "Next Stage": "release",
+              "Progress Text": "The work orders describe a manual release in the final chamber."
+            },
+            "release": {
+              "Title": "Release the damaged assistant",
+              "Type": "Locate",
+              "What": "Command mechanism",
+              "Target Position": [
+                4,
+                2,
+                13
+              ],
+              "Requires Read": true,
+              "Help Text": "Clear the furnace defender. Stand at the damaged assistant and press O to repair the release latch. Return to Griswold.",
+              "Completion Text": "The command mechanism has been released. Tell Griswold what you found."
+            }
+          },
+          "Start Text": "Some old maker’s marks turned up on a broken tool from the fourth floor. I think there is a workshop below with its original mechanisms still running. Find its records. If anything there can be freed without destroying it, see what you can do.",
+          "End Text": "A good tool can be put down, but a thing that can choose to serve should be able to choose when to stop. I will remember those workshop records. Take this elixir for your next descent.",
+          "Help Text": "On floor four, follow the northern corridor west from the stairs and look for the soot-blackened maker’s crest before the Iron Golem. Enter the Silent Foundry.",
+          "Reward": [
+            "Elixir"
+          ],
+          "Reward Number": 1,
+          "Experience": 19000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_4_route",
+          "Town Lead": "Griswold has identified a maker’s crest from the fourth floor. Ask him about the Silent Foundry."
+        }
+      },
       "60": {
         "This Thing's Nuclear": {
           "Level Gated": false,
@@ -1318,6 +1390,78 @@
           "Turned In": false,
           "Requires Access": "floor_3_route",
           "Town Lead": "Seraphine Voss has heard of a dry basin behind the roots near the Spring. Ask about the Rootbound Grotto."
+        }
+      },
+      "32": {
+        "A Place for the Small": {
+          "Level Gated": false,
+          "Who": "Seraphine Voss",
+          "Type": "Locate",
+          "What": "Gardener’s slate",
+          "Total": 1,
+          "Stage": "slate",
+          "Target Position": [
+            2,
+            2,
+            12
+          ],
+          "Credit Prior Visits": true,
+          "Requires Read": true,
+          "Stages": {
+            "slate": {
+              "Title": "Examine the gardener’s slate",
+              "Type": "Locate",
+              "What": "Gardener’s slate",
+              "Target Position": [
+                2,
+                2,
+                12
+              ],
+              "Requires Read": true,
+              "Help Text": "On floor three, look for a root-covered stone arch off the corridor north of the western stairs, east of the Rootbound Grotto approach. Enter the Hollow Conservatory. Examine the first chamber.",
+              "Next Stage": "nest",
+              "Progress Text": "The slate describes a shelter sustained by different creatures. Follow the roots east."
+            },
+            "nest": {
+              "Title": "Investigate the refuge",
+              "Type": "Locate",
+              "What": "Refuge notes",
+              "Target Position": [
+                6,
+                2,
+                12
+              ],
+              "Requires Read": true,
+              "Help Text": "Clear the burrowing creature at the first doorway and examine the middle chamber.",
+              "Next Stage": "observation",
+              "Progress Text": "The creatures were driven here together. Look deeper for the naturalist’s final observation."
+            },
+            "observation": {
+              "Title": "Read the final observation",
+              "Type": "Locate",
+              "What": "Crystal housing",
+              "Target Position": [
+                10,
+                2,
+                12
+              ],
+              "Requires Read": true,
+              "Help Text": "Clear the slime at the second doorway and examine the crystal housing. Return to Seraphine.",
+              "Completion Text": "The conservatory’s records are recovered. Report to Seraphine."
+            }
+          },
+          "Start Text": "An old naturalist kept a sheltered conservatory below the third-floor corridors. Roots and crystals fed the things they studied. The creatures that escaped the Wendigo may have found shelter there; find the records and learn how they have survived.",
+          "End Text": "They found a way to live together without surrendering to hunger. That is worth knowing, especially before you face the creature that cannot stop feeding. Take these draughts.",
+          "Help Text": "On floor three, look for a root-covered stone arch off the corridor north of the western stairs, east of the Rootbound Grotto approach. Enter the Hollow Conservatory.",
+          "Reward": [
+            "GreatHealthPotion"
+          ],
+          "Reward Number": 2,
+          "Experience": 11500,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_3_route",
+          "Town Lead": "Seraphine Voss has heard of a naturalist’s old conservatory on the third floor. Ask her about its records."
         }
       },
       "55": {

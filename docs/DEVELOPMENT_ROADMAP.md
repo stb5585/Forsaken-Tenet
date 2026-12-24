@@ -517,9 +517,15 @@ quest XP, including 165,000 XP for The Holy Relics. The
 [post-promotion evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing)
 shows the optional authored budget at intended levels, but actual routes
 still fail Iron Golem and the sparse named-only path is under target.
-**Next:** expand optional floor-three/four progression opportunities and
-provide exploration alternatives to the Funhouse, then design targeted
-Jester/Iron Golem counterplay. Verify Cambion access before relying on
-its rewards, second-promotion pace, and the ordinary ending; the proposed
-empowered final at 90–95 remains separate. Manual acceptance remains open.
+**Middle-floor expansion implemented:** Hollow Conservatory and Silent
+Foundry provide an optional total of 30,500 quest XP plus four local
+encounters. The [linked comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-floor-optional-expansion)
+raises Iron Golem arrivals to levels 48–52, with nine victories in 19
+attempts versus zero in 17 before expansion. Three itineraries reach and
+settle Domingo, but this is not verification of the ending.
+**Next:** design targeted Jester/Iron Golem counterplay and investigate
+ordinary floor-three/five attrition. Extend linked travel and resource
+verification through Cambion access, second-promotion pace, the remaining
+relic bosses and the ordinary ending. The proposed empowered final at 90–95
+remains separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

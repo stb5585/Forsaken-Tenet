@@ -50,6 +50,20 @@ class DungeonInteractionMixin:
             if site == "burial_site" and tile is ahead_tile:
                 self.add_message("The cairn stands beside Joffrey's last chalk mark.")
                 return
+        current_tile = self.get_current_tile()
+        # The explicit passage interaction takes priority over adjacent objects.
+        if isinstance(current_tile, map_tiles.InstancePassage):
+            if current_tile.traverse(self.player_char):
+                self._sync_realm_scoped_effects()
+                self._sync_dungeon_music()
+                self._mark_view_dirty()
+                self._suppress_navigation_input()
+                for message in self._get_tile_intro() or ():
+                    self.add_message(message)
+                yield from action_result(self._check_tile_effects_flow())
+            else:
+                self.add_message("The passage is blocked.")
+            return
         if ahead_tile:
             tile_type = type(ahead_tile).__name__
             if "Chest" in tile_type:
@@ -77,7 +91,6 @@ class DungeonInteractionMixin:
             elif "GoldenChaliceRoom" in tile_type:
                 yield from action_result(self._interact_golden_chalice_room_flow(ahead_tile))
                 return
-        current_tile = self.get_current_tile()
         if not current_tile:
             self.add_message("There's nothing to interact with here.")
             return
@@ -93,17 +106,21 @@ class DungeonInteractionMixin:
             adjacent_tile = self.player_char.world_dict.get(adjacent_pos)
             if adjacent_tile and "SecretShop" in type(adjacent_tile).__name__:
                 adjacent_secret_shop = adjacent_tile
-        if isinstance(current_tile, map_tiles.InstancePassage):
-            if current_tile.traverse(self.player_char):
-                self._sync_realm_scoped_effects()
-                self._sync_dungeon_music()
-                self._mark_view_dirty()
-                self._suppress_navigation_input()
-                for message in self._get_tile_intro() or ():
-                    self.add_message(message)
-                yield from action_result(self._check_tile_effects_flow())
+        if isinstance(current_tile, (map_tiles.InstanceRecordTile, map_tiles.FoundryReleaseTile)):
+            if isinstance(current_tile, map_tiles.InstanceRecordTile):
+                message = current_tile.inspect_record(self.player_char)
+                title = current_tile.dialogue_title
             else:
-                self.add_message("The passage is blocked.")
+                message = current_tile.release(self.player_char)
+                title = "Silent Foundry"
+            if message:
+                progress = quest_progress.record_location(
+                    self.player_char, (current_tile.x, current_tile.y, current_tile.z)
+                )
+                if progress:
+                    self.add_message(progress.rstrip())
+                self._mark_view_dirty()
+                yield from action_result(self._show_dungeon_dialogue_flow(message, title=title))
         elif isinstance(current_tile, map_tiles.PatrolRecordTile):
             yield from action_result(
                 self._show_dungeon_dialogue_flow(current_tile.record_text(), title="Patrol Record")

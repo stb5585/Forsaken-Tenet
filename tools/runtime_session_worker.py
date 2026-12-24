@@ -151,9 +151,59 @@ def create_scene(scenario):
             raise RuntimeError("The grotto quest is not available")
         if not quest_manager._offer("Seraphine Voss", name, quest, "Side"):
             raise RuntimeError("Could not accept the grotto quest")
+    if scenario in ("conservatory", "foundry"):
+        from src.core import quest_progress
+        from src.core.constants import FOUNDRY_GUARDS, FOUNDRY_RECORDS
+        from src.core.data.data_loader import get_quests
+        from src.core.progression import award_experience, cumulative_experience_for_level
+        from src.ui_pygame.gui.quest_manager import QuestManager
+
+        if scenario == "conservatory":
+            position, giver, group, name = (
+                (3, 11, 3),
+                "Seraphine Voss",
+                "32",
+                "A Place for the Small",
+            )
+        else:
+            position, giver, group, name = (5, 0, 4), "Griswold", "42", "The Right to Rest"
+            # Presentation fixture for the final interaction, not battle evidence:
+            # exercise travel through already-cleared rooms and prior read credit.
+            for pos in FOUNDRY_GUARDS:
+                tile = player.world_dict[pos]
+                tile.defeated = tile.visited = tile.read = True
+                tile.enemy = None
+            for pos in FOUNDRY_RECORDS:
+                player.world_dict[pos].visited = player.world_dict[pos].read = True
+        player.location_x, player.location_y, player.location_z = position
+        player.facing = "west"
+        player.world_dict[position].trap_type = None
+        award_experience(player, cumulative_experience_for_level(40))
+        player.health.current = player.health.max
+        player.mana.current = player.mana.max
+        definition = get_quests()[giver]["Side"][group][name]
+        quest_manager = QuestManager(
+            presenter,
+            player,
+            quest_text_renderer=lambda _text: None,
+            quest_choice_renderer=lambda _prompt, _options: 0,
+        )
+        if not quest_progress.can_offer_authored_quest(player, name, definition):
+            raise RuntimeError(f"Unavailable instance quest: {name}")
+        if not quest_manager._offer(giver, name, definition, "Side"):
+            raise RuntimeError(f"Could not accept instance quest: {name}")
     game.initialize_managers()
     manager = game.dungeon_manager
-    if scenario in ("dungeon", "keyed-door", "watchpost", "spring", "grotto", "patrol-report"):
+    if scenario in (
+        "dungeon",
+        "keyed-door",
+        "watchpost",
+        "spring",
+        "grotto",
+        "patrol-report",
+        "conservatory",
+        "foundry",
+    ):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
@@ -294,6 +344,17 @@ def snapshot(game, runtime, frame):
                 "stage": grotto_quest.get("Stage"),
                 "completed": bool(grotto_quest.get("Completed")),
                 "spring_door_locked": player.world_dict[(3, 7, 3)].locked,
+            }
+        if "A Place for the Small" in player.quest_dict.get("Side", {}):
+            quest = player.quest_dict["Side"]["A Place for the Small"]
+            result["conservatory"] = {"stage": quest["Stage"], "completed": quest["Completed"]}
+        if "The Right to Rest" in player.quest_dict.get("Side", {}):
+            from src.core.constants import FOUNDRY_RELEASE
+
+            quest = player.quest_dict["Side"]["The Right to Rest"]
+            result["foundry"] = {
+                "released": player.world_dict[FOUNDRY_RELEASE].read,
+                "completed": quest["Completed"],
             }
         door = player.world_dict.get(BARGHEST_DOOR)
         if door is not None:

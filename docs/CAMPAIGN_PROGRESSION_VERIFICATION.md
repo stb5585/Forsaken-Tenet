@@ -1632,3 +1632,73 @@ Evidence: [budget](../reports/campaign_progression/2026-12-24-post-promotion-bud
 [linked routes](../reports/campaign_progression/2026-12-24-post-promotion-linked-routes.csv),
 [linked bosses](../reports/campaign_progression/2026-12-24-post-promotion-linked-bosses.csv).
 Reproduce via the [tool guide](../tools/README.md#post-promotion-xp-pacing).
+
+## Middle-floor optional expansion
+
+The owner approved Hollow Conservatory (floor three) and Silent Foundry
+(floor four) after PR 144. The two one-time quest settlements total
+30,500 XP, two Great Health Potions and one Elixir; local guard kills add
+normal combat XP and loot. The XP curve, existing quest rewards, enemy
+stats and main campaign gates are unchanged. Neither instance requires
+the Funhouse, a key or a level gate.
+
+### Named-budget projection
+
+The 24 Human class routes and seeds 42/1337 contribute 576 rows across
+three expansion profiles and four milestones. Named-only income and
+assumed-success rewards are not combat wins.
+
+| Profile | Wendigo level | Iron Golem level |
+| --- | ---: | ---: |
+| Ordinary + both new instances | 36 | 46 |
+| Existing optional budget + both new instances, no Jester | 42 | 49–50 |
+| Existing optional budget + both new instances, with Jester | 42 | 54 |
+
+The no-Jester optional projection is at level 50 in 21/48 snapshots; the
+remaining 27 are within 213 XP of the threshold. Sparse ordinary named
+income is still below the intended benchmarks, as expected when deeper
+optional exploration matters. Normal corridor combat can close part of
+that gap, as in the linked runs.
+
+### Fresh linked routes
+
+Same five representative Human lineages, two seeds, review preparation
+and weak-first exploration as PR 144. All new runs visit the two new
+instances if reached. The third also visits Watchpost, Grotto and
+Cockatrice. None visits the Funhouse or claims Spring-specific rewards.
+The resource harness ends at the actual Domingo settlement; its
+completion status does not mean the game has been beaten.
+
+| Profile (10 routes each) | Nightmare | Wendigo | Iron Golem | Domingo settlement |
+| --- | ---: | ---: | ---: | ---: |
+| Both new instances only | 7/10 | 6/6 | 1/6 | 0 |
+| Both + Cockatrice | 7/10 | 5/5 | 3/5 | 1 |
+| All four instances + Cockatrice | 10/10 | 8/8 | 5/8 | 2 |
+
+All 30 defeat Minotaur and Barghest. Before Wendigo the three groups
+arrive at level 38, 41–42 and 44; before Iron Golem, 48–49, 50 and
+51–52 (previously 42–43, 45 and 47 with no victories). All 20 reached
+Conservatory routes settle its report once; all 19 reached Foundry routes
+settle its report once. All four local encounters are won whenever
+attempted. There are two timeouts and zero invalid intents. Three routes
+complete the itinerary: Templar seed 1337 (level 63), Beast Master seed
+42 (level 64) and Grandmaster of Arms seed 42 (level 64). The latter two
+reach Domingo at level 61; the Templar reaches him at 60. Ordinary
+War Turtle, Antlion, Brain Gorger, Warforged and Xorn remain blockers
+for some routes; the successful routes do not establish general readiness.
+The first profile was measured before the unrelated Behemoth typed-result
+fix; it contained no terminal crash, and the other two use the correction.
+
+The deeper checks uncovered Behemoth's Meteor death-effect incorrectly
+concatenating a typed CombatResult to a string; its existing effect now
+uses the textual result without changing chance or damage. SDL scripts
+exercise the entrance, record, release interaction and return; the
+Foundry replay seeds the prior guard/record prerequisites. These are
+presentation checks, not standalone combat readiness results.
+
+Evidence: [budget](../reports/campaign_progression/2026-12-24-middle-instances-budget.csv),
+[linked routes](../reports/campaign_progression/2026-12-24-middle-instances-linked-routes.csv),
+[linked battles](../reports/campaign_progression/2026-12-24-middle-instances-linked-bosses.csv),
+[settlements](../reports/campaign_progression/2026-12-24-middle-instances-settlements.csv).
+Jester and Iron Golem encounter-specific counterplay, ordinary attrition,
+Cambion access and a full linked route through the finale remain outstanding.

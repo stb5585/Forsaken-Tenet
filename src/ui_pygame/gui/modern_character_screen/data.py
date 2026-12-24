@@ -8,7 +8,7 @@ import pygame
 
 from src.core import items
 from src.core.classes import ability_mechanics, grandmaster
-from src.core.constants import GROTTO_LEVEL, WATCHPOST_LEVEL
+from src.core.constants import INSTANCE_NAMES
 
 from ..status_icons import active_resist_effect_names
 from .models import (
@@ -454,10 +454,8 @@ class CharacterDataMixin:
             location_z = 0
         if location_z == 0:
             return "Town"
-        if location_z == WATCHPOST_LEVEL:
-            return "Abandoned Watchpost"
-        if location_z == GROTTO_LEVEL:
-            return "Rootbound Grotto"
+        if location_z in INSTANCE_NAMES:
+            return INSTANCE_NAMES[location_z]
         return f"Dungeon Level {location_z}"
 
     def build_portrait_details(self, player_char) -> list[tuple[str, str]]:

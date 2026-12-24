@@ -1042,6 +1042,12 @@ class TextureLibrary:
             )
         if tile_type in ("GrottoPassage", "GrottoExit", "GrottoPoolTile"):
             return self._texture_or_default("floor_roots", "floor")
+        if tile_type in ("ConservatoryPassage", "ConservatoryExit"):
+            return self._texture_or_default("floor_roots", "floor")
+        if tile_type == "ConservatoryRecordTile":
+            return self._texture_or_default("floor_crystal", "floor")
+        if tile_type.startswith("Foundry"):
+            return self._texture_or_default("floor_debris", "floor")
         if "LadderDown" in tile_type:
             return "floor_pit"
         if "RootGrowthTile" in tile_type:

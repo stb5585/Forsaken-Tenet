@@ -64,5 +64,7 @@
 
 - [Post-promotion XP curve and reward pacing](2026-12-24-post-promotion-xp-pacing.md) — staged XP scale, one-time reward redistribution, linked and assumed-success verification.
 
+- [Middle-floor optional expansion](2026-12-24-middle-floor-instances.md) — two optional instances, alternate progression and linked readiness.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

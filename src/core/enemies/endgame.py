@@ -247,7 +247,7 @@ class Behemoth(Aberration):
         if not self.is_alive():
             if random.randint(0, 100) < 60:  # 60% chance to cast
                 special_str += f"{self.name} unleashes a powerful attack as it dies.\n"
-                special_str += abilities.Meteor().cast(self, target=target, special=True)
+                special_str += str(abilities.Meteor().cast(self, target=target, special=True))
         return special_str
 
 
