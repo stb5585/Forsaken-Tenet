@@ -505,66 +505,19 @@ class DeadBody(SpecialTile):
 
     def intro_text(self, game):
         intro_str = super().intro_text(game)
-        if getattr(game.player_char, "main_story", {}).get("joffrey_departed"):
-            return (
-                intro_str
-                + "A torn expedition coat covers a fallen soldier. Someone has mended the cuffs.\n"
-            )
-        if not self.read:
-            intro_str += "The body of a soldier lies in a heap on the floor.\n"
-        else:
-            if "Something to Cry About" in game.player_char.quest_dict["Side"]:
-                if game.player_char.quest_dict["Side"]["Something to Cry About"]["Completed"]:
-                    intro_str += "The two lovers have been reunited. May they rest in peace.\n"
-            else:
-                intro_str += (
-                    "'Here lies Joffrey, survived by his one true love.\n"
-                    "May he be a reminder of the horrors of combat.\n"
-                )
-        return intro_str
+        if self.defeated:
+            return intro_str + "The expedition cairn is quiet.\n"
+        return (
+            intro_str
+            + "A torn expedition coat covers a fallen soldier. Someone has mended the cuffs.\n"
+        )
 
     def modify_player(self, game):
         self.adjacent_visited(game.player_char)
         self.visited = True
-        if getattr(game.player_char, "main_story", {}).get("joffrey_departed"):
-            search = game.player_char.quest_dict["Side"].get("Something to Cry About", {})
-            if search and not search.get("Completed") and not self.defeated:
-                game.special_event("Expedition Survivor")
-                self.enter_combat(game.player_char)
-            return
-        if "Something to Cry About" in game.player_char.quest_dict["Side"] and not self.defeated:
-            if not game.player_char.quest_dict["Side"]["Something to Cry About"]["Completed"]:
-                game.special_event("Waitress")
-                self.enter_combat(game.player_char)
 
     def special_text(self, game):
-        if getattr(game.player_char, "main_story", {}).get("joffrey_departed"):
-            return
-        if "A Bad Dream" in game.player_char.quest_dict["Main"]:
-            if not self.read:
-                game.special_event("Dead Body")
-                game.player_char.modify_inventory(items.LuckyLocket(), rare=True, quest=True)
-                game.player_char.quest_dict["Main"]["A Bad Dream"]["Completed"] = True
-                self.read = True
-
-    def enter_combat(self, player_char):
-        self.enemy = (
-            enemies.ExpeditionSurvivor()
-            if getattr(player_char, "main_story", {}).get("joffrey_departed")
-            else enemies.NightHag2()
-        )
-        player_char.state = "fight"
+        return None
 
     def available_actions(self, player_char):
-        if player_char.state == "fight":
-            action_list = ["Attack", "Use Item", "Flee"]
-            if player_char.usable_abilities("Spells"):
-                action_list.insert(1, "Cast Spell")
-            if player_char.usable_abilities("Skills"):
-                action_list.insert(1, "Use Skill")
-            action_list.insert(1, "Defend")
-            if player_char.is_disarmed():
-                action_list.insert(2, "Pickup Weapon")
-            action_list = player_char.additional_actions(action_list)
-            return action_list
         return []

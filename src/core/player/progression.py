@@ -209,13 +209,9 @@ class PlayerProgressionMixin:
                         >= self.quest_dict["Bounty"][enemy.name][0]["num"]
                     ):
                         self.quest_dict["Bounty"][enemy.name][2] = True
-            if (
-                enemy.name in ("Waitress", "Expedition Survivor")
-                and "Something to Cry About" in self.quest_dict["Side"]
-                and not self.quest_dict["Side"]["Something to Cry About"].get("Completed")
-            ):
-                self.quest_dict["Side"]["Something to Cry About"]["Completed"] = True
-                quest_message += "You have completed the quest Something to Cry About.\n"
+            if enemy.name == "Mad Waitress":
+                if quest_progress.rescue_liora(self):
+                    quest_message += "Liora has been rescued; you recover her brass key.\n"
             else:
                 for category in ("Main", "Progression"):
                     for quest, quest_data in self.quest_dict.get(category, {}).items():

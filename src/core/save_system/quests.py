@@ -37,7 +37,7 @@ class QuestDataSerializer:
 
     @staticmethod
     def serialize_quest_dict(quest_dict: dict[str, Any]) -> dict[str, Any]:
-        """Convert runtime quest state into schema-version-2 data."""
+        """Convert runtime quest state into current-schema data."""
         if not isinstance(quest_dict, dict):
             raise SaveValidationError("quest_dict", "expected an object")
         serialized: dict[str, Any] = {}

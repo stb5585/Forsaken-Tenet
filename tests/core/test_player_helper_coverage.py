@@ -69,13 +69,11 @@ class TestPlayerHelperCoverage:
             "Main": {"Clear the Cave": {"What": "Orc", "Completed": False}},
             "Side": {
                 "Ogre Trouble": {"Type": "Defeat", "What": "Orc", "Completed": False},
-                "Something to Cry About": {"Completed": False},
             },
         }
 
         bounty_message = player.quests(enemy=SimpleNamespace(name="Goblin"))
         named_enemy_message = player.quests(enemy=SimpleNamespace(name="Orc"))
-        waitress_message = player.quests(enemy=SimpleNamespace(name="Waitress"))
 
         assert bounty_message == ""
         assert player.quest_dict["Bounty"]["Goblin"][1] == 2
@@ -84,8 +82,6 @@ class TestPlayerHelperCoverage:
         assert "Ogre Trouble" in named_enemy_message
         assert player.quest_dict["Main"]["Clear the Cave"]["Completed"] is True
         assert player.quest_dict["Side"]["Ogre Trouble"]["Completed"] is True
-        assert "Something to Cry About" in waitress_message
-        assert player.quest_dict["Side"]["Something to Cry About"]["Completed"] is True
 
     def test_quests_tracks_item_collection_and_holy_relics(self):
         player = TestGameState.create_player(class_name="Warrior", race_name="Human")

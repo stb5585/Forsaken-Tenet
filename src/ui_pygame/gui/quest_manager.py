@@ -160,14 +160,6 @@ class QuestManager:
                 for name, definition in group.items()
                 if (level >= int(lvl) or definition.get("Level Gated") is False or name in accepted)
                 and (name not in accepted or accepted[name].get("Who", giver) == giver)
-                and (
-                    not definition.get("Continuation Only")
-                    or (
-                        name in accepted
-                        and accepted[name].get("Who") == giver
-                        and not accepted[name].get("Turned In")
-                    )
-                )
             }
 
         for category in ("Main", "Progression", "Side"):
@@ -613,95 +605,73 @@ class QuestManager:
         if quest_name == "A Bad Dream":
             self._remove_lucky_locket_for_bad_dream()
 
-            if getattr(self.player_char, "main_story", {}).get("joffrey_found"):
-                scene = StorySceneScreen(
-                    self.presenter,
-                    "The Thirsty Dog — The Locket",
-                    participants=("Liora", "Tavin"),
-                    background_image="tavern.jpg",
-                    player_char=self.player_char,
+            scene = StorySceneScreen(
+                self.presenter,
+                "The Thirsty Dog — The Locket",
+                participants=("Liora", "Tavin"),
+                background_image="tavern.jpg",
+                player_char=self.player_char,
+            )
+            scene.show_dialogue(
+                (
+                    StoryBeat(
+                        "Narrator",
+                        "Liora reaches across the counter. The chain slides into her palm.",
+                    ),
+                    StoryBeat(
+                        "Liora",
+                        "It still catches. Here, you have to lift the clasp a little. Where was he?",
+                    ),
                 )
-                scene.show_dialogue(
-                    (
-                        StoryBeat(
-                            "Narrator",
-                            "Liora reaches across the counter. The chain slides into her palm.",
-                        ),
-                        StoryBeat(
-                            "Liora",
-                            "It still catches. Here, you have to lift the clasp a little. Where was he?",
-                        ),
-                    )
+            )
+            answer = scene.choose(
+                "What do you tell her?",
+                [
+                    "By the pens. I covered him with stones.",
+                    "He reached the bars. Someone made it out the other side.",
+                    "Show her his last chalk mark on the map.",
+                ],
+                allow_cancel=False,
+            )
+            scene.show_dialogue(
+                (
+                    StoryBeat(
+                        "Liora",
+                        (
+                            "Thank you for staying with him.",
+                            "You saw tracks? Show Sergeant Varr where they went.",
+                            "Right down there? I kept looking at the fork.",
+                        )[answer],
+                    ),
+                    StoryBeat(
+                        "Tavin", "I could have stood in the doorway. Do you ever wish I had?"
+                    ),
+                    StoryBeat("Liora", "I wish he'd come home. Give me a minute, Tav."),
+                    StoryBeat(
+                        "Narrator",
+                        "She threads the chain through her apron tie and counts three old keys onto the counter. Tavin presses a small brass key into her hand.",
+                    ),
+                    StoryBeat(
+                        "Liora",
+                        "Give me the map. I need to see where he fell.",
+                    ),
                 )
-                answer = scene.choose(
-                    "What do you tell her?",
-                    [
-                        "By the pens. I covered him with stones.",
-                        "He reached the bars. Someone made it out the other side.",
-                        "Show her his last chalk mark on the map.",
-                    ],
-                    allow_cancel=False,
+            )
+            scene.show_dialogue(
+                (
+                    StoryBeat(
+                        "Tavin", "The scout said the pens are just beyond the last chalk mark."
+                    ),
+                    StoryBeat(
+                        "Narrator", "Liora takes the map and leaves before Oren can stop her."
+                    ),
                 )
-                scene.show_dialogue(
-                    (
-                        StoryBeat(
-                            "Liora",
-                            (
-                                "Thank you for staying with him.",
-                                "You saw tracks? Show Sergeant Varr where they went.",
-                                "Right down there? I kept looking at the fork.",
-                            )[answer],
-                        ),
-                        StoryBeat(
-                            "Tavin", "I could have stood in the doorway. Do you ever wish I had?"
-                        ),
-                        StoryBeat("Liora", "I wish he'd come home. Give me a minute, Tav."),
-                        StoryBeat(
-                            "Narrator",
-                            "She threads the chain through her apron tie and counts three old keys onto the counter. A little brass one follows.",
-                        ),
-                        StoryBeat(
-                            "Liora",
-                            "The brass one's for his locker. Bring me anything with my name on it.",
-                        ),
-                    )
-                )
-                self.player_char.main_story["liora_reply"] = ("burial", "tracks", "map")[answer]
-                self.player_char.modify_inventory(items.BrassKey(), rare=True)
-                beef = self.player_char.quest_dict.get("Side", {}).get("Where's the Beef?")
-                if beef and not beef.get("Turned In"):
-                    beef.update(quest_progress.CHURCH_PROVISIONS)
-                return
+            )
+            self.player_char.main_story["liora_reply"] = ("burial", "tracks", "map")[answer]
+            beef = self.player_char.quest_dict.get("Side", {}).get("Where's the Beef?")
+            if beef and not beef.get("Turned In"):
+                beef.update(quest_progress.CHURCH_PROVISIONS)
 
-            # Show Busboy special event
-            show_special_event_text("Busboy")
-
-            # Transfer "Where's the Beef?" quest to Busboy if it exists
-            if "Where's the Beef?" in self.player_char.quest_dict.get("Side", {}):
-                beef_quest = self.player_char.quest_dict["Side"]["Where's the Beef?"]
-                if not beef_quest.get("Turned In"):
-                    beef_quest["Who"] = "Busboy"
-                    beef_quest["End Text"] = (
-                        "Thanks, this will help feed a lot of people. Here's something for your time."
-                    )
-                    beef_quest["Help Text"] = (
-                        "You can get meat from pretty much any animal. Not really a time to be picky..."
-                    )
-
-                    transfer_msg = (
-                        "I know the waitress asked you to get her some meat for her wedding.\n"
-                        "She obviously doesn't need them anymore, so I can take them if you get them."
-                    )
-                    if self.quest_text_renderer:
-                        self.quest_text_renderer(self._format_for_renderer(transfer_msg))
-                    else:
-                        wrapped_transfer = "\n".join(
-                            textwrap.wrap(transfer_msg, width=self.wrap_width)
-                        )
-                        popup = ConfirmationPopup(
-                            self.presenter, wrapped_transfer, show_buttons=False
-                        )
-                        self._show_popup(popup)
         elif quest_name == "The Wizard's Folly":
             show_special_event_text("Nimue After Merzhin")
         elif quest_name == "This Thing's Nuclear":
@@ -1080,8 +1050,9 @@ class QuestManager:
                 showed_message = True
                 return did_action, showed_message
 
-        # Offer new quests, main first then side
-        for name, q in flatten(mains):
+        # The aggregate campaign assignment takes priority over an overdue
+        # boss contract once its prerequisites are satisfied.
+        for name, q in sorted(flatten(mains), key=lambda entry: entry[0] != "The Holy Relics"):
             category = self._quest_category(giver, name, "Main")
             if name not in self.player_char.quest_dict.get(category, {}):
                 # Check prerequisites before offering

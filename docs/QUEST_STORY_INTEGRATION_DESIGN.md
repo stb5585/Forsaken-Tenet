@@ -36,8 +36,8 @@ principles, relic-light, sealed chambers, and incomplete reports.
 
 ## Accepted Campaign Quest Classification
 
-The campaign audit assigns each of the fourteen entries currently authored
-under `Main` to one accepted role:
+The campaign audit assigns the fourteen formerly authored Main entries and the
+owner-approved promotion of Something to Cry About to their accepted roles:
 
 | Current quest | Accepted category | Campaign role |
 | --- | --- | --- |
@@ -51,6 +51,7 @@ under `Main` to one accepted role:
 | `The Power of Elysia Compels You!` | Main | Chapter 4 Hexagonum route. |
 | `Immovable Object` | Progression | Chapter 5 floor gate. |
 | `A Bad Dream` | Main | Chapter 5 discovery of Joffrey's death. |
+| `Something to Cry About` | Main | Chapter 5 Mad Waitress confrontation, Tavin’s key manipulation and Liora’s recovery. |
 | `In the Day of Our Lord` | Main | Chapter 5 Domingo confrontation. |
 | `Dracarys` | Main | Chapter 6 post-Polaris barrier. |
 | `No Laughing Matter` | Side | Chapter 6 supporting false-guidance arc. |
@@ -63,10 +64,11 @@ mechanical gates that do not advance the central narrative. `Side` remains
 the runtime category for optional supporting content and may receive chapter
 role metadata. `Bounty` remains outside the authored campaign route.
 
-The runtime supports `Main`, `Progression`, `Side`, and `Bounty`. `The Butcher`
-is already authored under Progression; `Immovable Object` remains in its legacy
-Main bucket. Completing the remaining category audit is separate from this
-story-eligibility change.
+The runtime supports `Main`, `Progression`, `Side`, and `Bounty`. All approved
+categories in the table are now authored and used at runtime: ten Main, two
+Progression, and thirty Side quests (42 distinct authored quests). The
+duplicate Busboy food contract is removed; no quest-category save migration is
+supported under schema 3.
 
 The Minotaur guards the first descent. Defeating it opens the second-floor
 route; turning in The Butcher supplies the first Old Keys. Cry Havoc! requires
@@ -95,8 +97,8 @@ their numeric buckets remain recommended pacing levels and do not suppress
 offers, hints, completion checks, or turn-ins. Bounty generation and town-service
 opening levels retain their own rules.
 Accepted quests remain visible even below their authored bucket, including
-completed quests awaiting rewards. Existing saves need no reset or migration:
-offer eligibility reads the current catalog, while saved progress is retained.
+completed quests awaiting rewards. Current-schema saves retain their accepted
+progress; older campaign saves are rejected rather than migrated.
 
 | Main quest | Required story milestone |
 | --- | --- |
@@ -106,8 +108,9 @@ offer eligibility reads the current catalog, while saved progress is retained.
 | `Ignis Equus` | First relic report turned in, 20 exploration steps afterward, and Triangulus recovered. |
 | `The Power of Elysia Compels You!` | Quadrata recovered. |
 | `A Bad Dream` | Joffrey has departed after his living scenes and prior relic reports. |
-| `In the Day of Our Lord` | `A Bad Dream` completed. |
-| `Dracarys` | Polaris recovered, including the aggregate quest's persisted milestone. |
+| `Something to Cry About` | A Bad Dream turned in; Liora has heard the truth and fled. Rescue her at the level-four cairn, return the wrong key to Tavin, open Joffrey’s locker, then witness her recovery. |
+| `In the Day of Our Lord` | Joffrey departed, recovered on floor four, and `A Bad Dream` completed. |
+| `Dracarys` | Polaris recovered and held in special inventory. |
 | `Hotter Than Hades` | Polaris recovered, opening the final relic leg. |
 
 `Requires` continues to mean a turned-in quest; `Requires Relic` names a
@@ -115,13 +118,13 @@ recovered relic. Shared core eligibility owns these rules and the special
 story-state checks. High character level cannot bypass a missing milestone.
 The usual Barghest approach uses The Butcher reward; alternate unlocking methods remain valid. Authored Side and remaining boss
 quests now use the exploration-driven offers below. Rewards, world gates,
-and runtime categories remain intact; this change does not recategorize quests.
+remain intact under the approved recategorized contract.
 
 ## Accepted Side-Quest Audit
 
 The audit covers all twenty-nine entries currently authored under `Side` plus
-the three entries moving from `Main`, for a post-migration total of thirty-two
-authored Side quests. `Bounty` entries remain contract-style hunting content
+the three entries moved from `Main`. Removal of the duplicate Busboy food
+contract and owner-approved promotion of Something to Cry About leave thirty distinct authored Side quests. `Bounty` entries remain contract-style hunting content
 and do not require individual campaign classification.
 
 `Preserve` means that the quest's current function, target, and reward remain
@@ -134,14 +137,13 @@ completion trigger.
 | --- | --- | --- |
 | `Pandora's Box` | Revise | Chapter 6 supporting mystery. Preserve its objective and reward; rewrite Hooded Figure framing so it supports uncertain guidance without premature certainty. |
 | `Rat Trap` | Preserve | Opening town-and-dungeon texture. Keep it optional and outside the campaign chain. |
-| `Something to Cry About` | Revise | Preserve the floor-2 crying trail and anguished-scream battle, but replace Liora with a fellow survivor of the failed expedition behind `Rookie Mistake`, mourning a companion who died there. |
 | `A Candle for the Descent` | Preserve | Opening memorial and descent texture. Separate tutorial instruction from character voice where the production copy requires it. |
 | `Bring Him Home` | Preserve | Chapter 1 human rescue supporting the opening crisis. |
 | `Where's the Beef?` | Revise | Liora remains the sole owner. The provisions are for her and Joffrey's wedding feast. After Joffrey's death, an unfinished collection changes purpose to a church donation for people in need. Preserve accepted progress and rewards; remove the duplicate Busboy-authored entry and transfer logic. |
 | `Spores in the Dark` | Preserve | Early environmental texture and optional dungeon work. |
 | `Ticket to Ride` | Preserve | Optional town/economy texture; naturalize copy during the supporting-content pass. |
 | `An Honest Introduction` | Preserve | Early character and system introduction. Keep tutorial directions distinct from in-world dialogue. |
-| `Rookie Mistake` | Revised | Chapter 1 body recovery and burial. Returning through Silvana's gate with the body now triggers Caedmon's courtyard reception and a Priest-led graveyard burial before the body is consumed or rewards settle. The revised `Something to Cry About` uses the expedition's sole survivor mourning a different dead companion. |
+| `Rookie Mistake` | Revised | Chapter 1 body recovery and burial. Returning through Silvana's gate with the body now triggers Caedmon's courtyard reception and a Priest-led graveyard burial before the body is consumed or rewards settle. |
 | `Loose Ends` | Preserve | Chapter 3 supporting Order conflict. |
 | `Eight Is Enough` | Preserve | Optional creature-hunt texture; polish tone without promoting it to campaign causality. |
 | `The Spring's Reflection` | Preserve | Chapter 4 location and nature support. |
@@ -173,51 +175,29 @@ Guardian revelations, and causal handoffs use direct language.
 Quest edits must be implemented as world, state, presentation, and save changes
 rather than treated as isolated JSON copy edits.
 
-### Joffrey, the Floor-2 Corpse, and `Something to Cry About`
+### Joffrey, Liora, and Something to Cry About
 
-- The current `DeadBody` tile at level 2, coordinate `(11, 9)`, remains on
-  floor 2 and becomes the dead member of the `Rookie Mistake` expedition. It
-  anchors `Something to Cry About` and its proximity-based crying.
-- Joffrey receives a distinct `JoffreyBody` world asset on level 4 near the
-  Domingo route. The exact coordinate belongs to the Chapter 5 production
-  packet and must not be inferred during this audit.
-- Joffrey's body remains hidden or absent until his fatal departure and the
-  corresponding story state. Interacting with it advances `A Bad Dream`;
-  the generic corpse interaction must no longer own Joffrey's quest logic.
-- The current floor-2 random-cry check uses an obsolete approximate coordinate
-  `(18, 12)`. It must use the actual corpse position or, preferably, query the
-  relevant tile rather than duplicate coordinates.
-- `Something to Cry About` keeps its escalating crying and anguished-scream
-  battle. Its opponent is the sole survivor of the failed expedition, grieving
-  a different companion whose floor-2 corpse anchors the encounter. The Rookie
-  remains dead and is recovered separately on floor 1. The text must make the
-  relationship legible without making either quest mandatory.
-- Remove canonical Mad Waitress triggers from corpse interaction, enemy-defeat
-  quest advancement, and Chapter 5 aftermath. Existing enemy, sprite, and audio
-  data may remain for compatibility or later repurposing, but must be
-  unreachable from the accepted story route.
-
-### Liora, Provisions, and Joffrey's Effects
-
-- Liora survives Chapter 5 and remains available for her Chapters 8 and 10
-  scenes and the epilogue.
-- `Where's the Beef?` remains with Liora and initially collects provisions for
-  her and Joffrey's wedding feast. If it remains active after Joffrey's death,
-  Liora repurposes the unfinished collection as a church donation to feed
-  people in need. Existing progress and rewards survive the text transition.
-  Remove the duplicate Busboy quest record and the post-`A Bad Dream`
-  ownership transfer.
-- The Brass Key, `Joffrey's Letter`, and their useful rewards can no longer
-  depend on defeating Liora. Move their handoff into a nonviolent Liora,
-  Sergeant, or joint aftermath scene; the Chapter 5 packet will choose the
-  exact scene while preserving the items and rewards.
-- Rewrite `Joffrey's Key`, `Joffrey's Letter`, and related event text so
-  Joffrey acted voluntarily under distorted evidence rather than supernatural
-  compulsion. The letter must recall details from the four witnessed living
-  scenes.
-- Remove or replace the current Busboy event that assumes Liora fled and Tavin
-  took over her tables. Grief changes her dialogue and quest purpose without
-  removing her from town.
+- The floor-two corpse at (11, 9) is an ambient expedition memorial; it is
+  never Joffrey and never grants his locket or hosts a competing cry encounter.
+- Joffrey's story-gated body at (15, 15, 4) becomes a cairn after his locket is
+  recovered. A Bad Dream settles once at Liora's tavern conversation.
+- Owner-approved revision: Liora leaves after receiving the locket. Tavin
+  gives her a brass key and subsequently insists the player bring it back.
+  Something to Cry About is a mandatory Main quest after A Bad Dream. The
+  fourth-floor cries increase in frequency and intensity toward Joffrey's
+  cairn, where the Mad Waitress (Liora) uses the original Widow's Wail and
+  hag abilities. At combat defeat the grief-stricken form collapses; Liora
+  survives and the patrol returns her to Silvana for recovery.
+- Rescue grants the Brass Key once. Returning it to Tavin reveals that it is
+  not his storeroom key; the key remains in the player's inventory. Only then
+  does the barracks unlock Joffrey's locker, granting his letter and five
+  Great Health Potions once. The next inn visit witnesses her recovery and
+  reunites her with the letter. The existing Luna report and finale scenes
+  follow this recovery; Vesperion's reveal recalls his deliberate manipulation.
+- While Liora is absent, her accepted wedding-feast supplies retain collected
+  progress and are repurposed as a church donation on her eventual return.
+  She remains the sole quest owner. No duplicate Busboy food record, ownership
+  transfer, old floor-two locket route, or save compatibility path returns.
 
 ### State, Saves, Presentation, and Validation
 
@@ -225,23 +205,21 @@ rather than treated as isolated JSON copy edits.
   `In the Day of Our Lord`; a level check alone cannot reveal Joffrey's body
   or Domingo's resolution early.
 - Give the Joffrey body and the floor-2 expedition corpse independent stable
-  state. Existing coordinate-keyed world state must migrate so an old floor-2
-  read flag neither pre-reads the new Joffrey asset nor creates duplicate
-  rewards.
+  state. Earlier saves are incompatible with the new story contract; start a
+  new game instead of transferring coordinate-keyed or quest-category flags.
 - Preserve completed and accepted quest identifiers wherever possible.
   `Where's the Beef?` changes stage/copy in place; its collected-item progress
   must not reset during the transition.
 - Update the body interaction, random-cry, quest-manager handoff, enemy-defeat
   advancement, special-event, dialogue, renderer, map, and save-normalization
   surfaces together.
-- Add focused regressions for the level-2 corpse coordinate and crying radius,
+- Add focused regressions for the level-2 ambient corpse and fourth-floor crying radius,
   the separate level-4 Joffrey body and visibility gate, the two corpse states
   across save round trips, `A Bad Dream` and Domingo sequence, Liora's
   survival, the provisions-purpose transition, and the absence of duplicate
   Brass Key or letter rewards.
 - Audit current body-tile, dungeon-manager, quest-manager, progression, and
-  player-helper tests. Mad Waitress combat may retain isolated enemy behavior
-  coverage, but it is no longer a canonical route regression.
+  player-helper tests. Regressions cover Liora’s canonical encounter, recovery, key manipulation and independent Joffrey recovery.
 
 ## Late-Game Quest Continuity Hooks
 
@@ -302,11 +280,9 @@ Non-staged quests remain valid and ignore these fields. Future authored
 entries may also define chapter-role metadata for documentation and
 presentation without making that metadata a completion trigger.
 
-The accepted Progression migration must add the category atomically across
-new-player defaults, eligible-quest lookup, defeat/item/locate advancement,
-quest menus, save serialization and normalization, and focused regressions.
-Until that migration lands, current content remains in its shipped runtime
-categories.
+The implemented Progression category spans new-player defaults, eligible-quest
+lookup, defeat/item/locate advancement, quest menus, save serialization, and
+focused regressions. Schema 3 starts with the canonical category definitions.
 
 Shared core quest-progress helpers own story quest synchronization so Pygame
 does not duplicate relic or staged-objective rules. The helper is responsible
@@ -396,7 +372,7 @@ remain available regardless of later changes.
 | Cry Havoc! | Barghest unlocking means plus the opening-story requirements above. |
 | Rookie Mistake | First-floor outer encounter paths. |
 | Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
-| Payback, Something to Cry About | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
+| Payback | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
 | I'm Molting!, Metalingus | Snake-skin/scrap-metal encounter regions, including stronger first-floor paths. |
 | The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
 | Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones | Third-floor route: stand on a second-floor descent or reach the destination. |
@@ -485,11 +461,10 @@ bounties keep their viewing, turn-in, and abandonment actions.
 
 ### Food-Quest Continuations
 
-The Busboy catalog entry for Where's the Beef? is marked `Continuation Only`,
-has no Town Lead, and is available only to an existing quest explicitly owned
-by Busboy. It preserves legacy transfers and their collection progress/rewards;
-it cannot start a new food quest. The current story keeps Liora as the owner
-and changes her accepted wedding provisions to church supplies. If the wedding
+There is exactly one Where's the Beef? contract, owned by Liora. The obsolete
+Busboy continuation entry, offer exception and transfer logic are removed.
+The current story keeps Liora as the owner and changes her accepted wedding
+provisions to church supplies. If the wedding
 quest was never accepted, Joffrey's recovery/Liora's response/search turn-in
 closes its fresh offer, including an earlier cached offer. NPC menus and active
 hints show the accepted quest only under its current owner. Completed but
@@ -589,3 +564,25 @@ preventing stale completion from awarding a migrated quest early.
 
 Regression coverage: `tests/core/test_chest_locks.py`, quest-access and quest-manager
 suites, and real locked-chest interaction tests for all three unlocking methods.
+
+
+## Critical-path closure
+
+The journal always starts with a derived Campaign Objective, even without an
+accepted quest. It points to the earliest unresolved mandatory scene, report,
+relic, or reward settlement. It does not mutate or persist another progress
+counter. Optional quests are not mandatory to open the final threshold.
+
+The final approach requires the opening ledger, first descent and courtyard
+review; the first relic report and Holy Relics assignment; the tavern
+aftermath and Figure response; the south gate key, Quadrata and Hexagonum
+reports; Joffrey's departure, recovery and Liora's locket resolution; the
+Luna report, Polaris advice and Infinitas return; all six relics, the Holy
+Relics reward claim, and the Closing Circle gathering. Town scenes remain
+one pending beat per relevant visit. The journal tells the player when to
+return. The final threshold and direct final-room interaction use the
+same prerequisite evaluator, while retreat remains possible. Domingo requires
+the actual departure/recovery and completed search, not a cached quest offer;
+Red Dragon requires Polaris in inventory. The Liminal Gap and ending
+continue to use their authoritative story state, with objective guidance for
+the remaining trials, Reflection, return and true final.

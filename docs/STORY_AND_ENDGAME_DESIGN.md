@@ -148,6 +148,15 @@ The wounded Liminal guide, Witness of Voluntas reveal, post-Reflection angelic
 confirmation, and unnamed witness farewell are the baseline. A personal angelic
 name stays deferred.
 
+### Campaign Threshold
+
+The ordinary final approach uses the shared quest progression predicate:
+all six relics, the ordered campaign reports and witnessed town scenes, the
+actual Holy Relics reward claim, and the Closing Circle tavern scene must
+precede the first final confrontation. The journal and threshold display the
+same missing mandatory objective. The subsequent Liminal Gap and true-final
+mechanics remain unchanged.
+
 ### Legacy Devil Compatibility
 
 The old Devil class and related tests stay valid until a dedicated

@@ -44,6 +44,9 @@ class DungeonInteractionMixin:
                 if quest_progress.recover_joffrey(self.player_char, tile):
                     self.add_message("You take Joffrey's locket back for Liora.")
                 return
+            if site == "burial_site" and quest_progress.liora_encounter_pending(self.player_char):
+                yield from action_result(self._interact_liora_flow(tile))
+                return
             if site == "burial_site" and tile is ahead_tile:
                 self.add_message("The cairn stands beside Joffrey's last chalk mark.")
                 return
@@ -707,64 +710,29 @@ class DungeonInteractionMixin:
         return run_flow(self, self._interact_dead_body_flow(body_tile))
 
     def _interact_dead_body_flow(self, body_tile):
-        """Handle dead body interaction."""
-        departed = getattr(self.player_char, "main_story", {}).get("joffrey_departed")
-        if departed:
-            search = self.player_char.quest_dict.get("Side", {}).get("Something to Cry About", {})
-            if search and (not search.get("Completed")):
-                yield from action_result(
-                    self._show_special_event_dialogue_flow(
-                        "Expedition Survivor", title="The Expedition Camp"
-                    )
-                )
-                self._play_sfx("waitress_wail")
-                self._refresh_cached_frame()
-                yield self.combat_manager.configure(
-                    self.player_char, enemies.ExpeditionSurvivor(), body_tile
-                )
-                return
-            self.add_message("This soldier wears a different patrol clasp.")
+        """The former second-floor encounter site is now an ambient expedition cairn."""
+        self.add_message("The expedition cairn is quiet.")
+        yield from ()
+
+    def _interact_liora_flow(self, tile):
+        """Face Liora at Joffrey's cairn; victory rescues her rather than killing her."""
+        if not quest_progress.liora_encounter_pending(self.player_char):
             return
-        if not departed and "A Bad Dream" in self.player_char.quest_dict.get("Main", {}):
-            if not hasattr(body_tile, "read") or not body_tile.read:
-                yield from self._game_special_event_flow("Dead Body")
-                self.add_message("You found a Lucky Locket on the body!")
-                self.player_char.modify_inventory(items.LuckyLocket(), rare=True, quest=True)
-                self.player_char.quest_dict["Main"]["A Bad Dream"]["Completed"] = True
-                body_tile.read = True
-                self.add_message("Quest completed: A Bad Dream")
-                return
-        if "A Bad Dream" in self.player_char.quest_dict.get("Main", {}):
-            if self.player_char.quest_dict["Main"]["A Bad Dream"].get("Turned In"):
-                if not self.player_char.quest_dict["Main"]["A Bad Dream"].get(
-                    "Waitress Defeated", False
-                ):
-                    yield from self._game_special_event_flow("Waitress")
-                    self._play_sfx("waitress_wail")
-                    yield from action_result(
-                        self._show_special_event_dialogue_flow(
-                            "Waitress",
-                            title="Waitress",
-                            image_path=self._enemy_combat_sprite_image_path("mad_waitress.png"),
-                        )
-                    )
-                    self.add_message("The Waitress appears, overcome with grief and rage!")
-                    enemy = enemies.NightHag2()
-                    self._refresh_cached_frame()
-                    combat_won = yield self.combat_manager.configure(
-                        self.player_char, enemy, body_tile
-                    )
-                    if combat_won:
-                        self.player_char.quest_dict["Main"]["A Bad Dream"][
-                            "Waitress Defeated"
-                        ] = True
-                    return
-        if "Something to Cry About" in self.player_char.quest_dict.get("Side", {}):
-            if not self.player_char.quest_dict["Side"]["Something to Cry About"]["Completed"]:
-                self.add_message("A Night Hag appears to protect the body!")
-                enemy = enemies.NightHag2()
-                self._refresh_cached_frame()
-                combat_won = yield self.combat_manager.configure(self.player_char, enemy, body_tile)
+        yield from action_result(
+            self._show_special_event_dialogue_flow(
+                "Mad Waitress",
+                title="Liora",
+                image_path=self._enemy_combat_sprite_image_path("mad_waitress.png"),
+            )
+        )
+        self._play_sfx("waitress_wail")
+        self._refresh_cached_frame()
+        won = yield self.combat_manager.configure(self.player_char, enemies.MadWaitress(), tile)
+        if won:
+            quest_progress.rescue_liora(self.player_char)
+            yield from action_result(
+                self._show_special_event_dialogue_flow("Liora Rescued", title="Liora")
+            )
 
     def _interact_final_room(self, final_room_tile):
         return run_flow(self, self._interact_final_room_flow(final_room_tile))
@@ -796,6 +764,10 @@ class DungeonInteractionMixin:
             )
             self.add_message("Voluntas remains unresolved. The final chamber will not open yet.")
             self._mark_view_dirty()
+            return
+        blocker = quest_progress.final_approach_blocker(self.player_char)
+        if blocker:
+            self.add_message(blocker)
             return
         true_final = isinstance(story_state, dict) and story_state.get("true_final_unlocked")
         choice = yield from action_result(

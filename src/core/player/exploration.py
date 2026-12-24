@@ -295,6 +295,22 @@ class PlayerExplorationMixin:
             pass
 
         target_tile = self.world_dict.get((new_x, new_y, self.location_z), {})
+        from .. import map_tiles, quest_progress
+
+        current_tile = self.world_dict.get((self.location_x, self.location_y, self.location_z))
+        if isinstance(target_tile, map_tiles.BossRoom) and target_tile.story_blocker(self):
+            return False
+        if (
+            isinstance(target_tile, map_tiles.FinalRoom)
+            or (
+                dy < 0
+                and (
+                    isinstance(current_tile, map_tiles.FinalBlocker)
+                    or isinstance(target_tile, map_tiles.FinalBlocker)
+                )
+            )
+        ) and quest_progress.final_approach_blocker(self):
+            return False
         try:
             from ..map_tiles import find_trap_warning
 

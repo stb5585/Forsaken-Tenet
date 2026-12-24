@@ -183,6 +183,7 @@ def test_visit_inn_and_patron_helpers(monkeypatch):
 
     player.location_z = 2
     player.quest_dict["Main"] = {"A Bad Dream": {"Turned In": False}}
+    player.main_story = {"joffrey_departed": True}
     assert manager._build_patron_list() == [
         "Oren",
         "Liora",
@@ -637,7 +638,7 @@ def test_late_act_two_scenes_remember_choices_across_visits(monkeypatch):
     manager = object.__new__(inn.InnManager)
     manager.player_char = player = _make_player(level=65)
     manager.presenter = object()
-    player.main_story.update(joffrey_found=True, liora_reply="map")
+    player.main_story.update(joffrey_found=True, liora_reply="map", luna_report_seen=True)
     player.special_inventory = dict.fromkeys(("Joffrey's Letter", "Polaris", "Infinitas"))
     titles = []
 
@@ -665,8 +666,11 @@ def test_closing_wage_book_preserves_the_missing_patrons_quest_access(monkeypatc
     manager = object.__new__(inn.InnManager)
     manager.presenter = object()
     player = manager.player_char = _make_player(level=65)
-    player.main_story.update(infinitas_return="help", joffrey_found=True)
-    player.quest_dict["Main"]["A Bad Dream"] = {"Turned In": True}
+    from tests.campaign_helpers import reach_final_threshold
+
+    reach_final_threshold(player)
+    player.main_story["closing_tavern_seen"] = False
+    player.quest_dict["Main"]["The Holy Relics"]["Turned In"] = False
     scenes = []
     monkeypatch.setattr(
         inn,
@@ -675,7 +679,7 @@ def test_closing_wage_book_preserves_the_missing_patrons_quest_access(monkeypatc
     )
     manager._show_late_relic_scene()
     assert not scenes
-    player.quest_dict["Main"]["The Holy Relics"] = {"Turned In": True}
+    player.quest_dict["Main"]["The Holy Relics"]["Turned In"] = True
     manager._show_late_relic_scene()
     manager._show_late_relic_scene()
     assert len(scenes) == 1

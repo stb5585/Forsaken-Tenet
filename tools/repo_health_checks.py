@@ -168,11 +168,11 @@ def release_metadata(root: Path) -> tuple[list[Finding], dict]:
     declarations = {
         "README.md": (
             r"Current package version:\s*\*\*([^*]+)\*\*",
-            r"Current saves retain schema version\s+(\d+)",
+            r"Current saves (?:retain|use) schema version\s+(\d+)",
         ),
         "docs/README.md": (
             r"Current package baseline:\s*\*\*([^*]+)\*\*",
-            r"saves retain schema\s+(\d+)",
+            r"saves (?:retain|use) schema\s+(\d+)",
         ),
         "docs/DEVELOPMENT_ROADMAP.md": (
             r"Package baseline:\s*\*\*([^*]+)\*\*",

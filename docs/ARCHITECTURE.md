@@ -199,15 +199,16 @@ compatibility tests and design approval.
 
 ## Saves
 
-Save files are stamped with root `schema_version: 2`. Unmarked, version-1, and
-unknown-version saves remain visible with an explanatory status but cannot be
-loaded; this deliberate pre-release reset has no migration path. Version 2
+Save files are stamped with root `schema_version: 3`. Unmarked, version-1,
+version-2, and unknown-version saves remain visible with an explanatory status
+but cannot be loaded; the pre-release campaign reset has no migration path.
+Version 3
 uses canonical registries and stores six typed action-bar slots as ability-slug
 or item-ID references. Unknown IDs reject the entire load without rewriting the
 file. Missing item inventory never deletes the assignment. Combat
 timelines, visibility observations, encounters, and mid-combat state remain
 runtime-only. Optional `additional_transient_companions` state preserves the
-extra Plural Conjuration helper; older version-2 saves default to an empty list.
+extra Plural Conjuration helper.
 Locked-chest tile state stores `lock_recovered` so quest materials cannot repeat;
 older opened chests without the flag permit one recovery. Unturned Loose Ends
 objectives refresh to Chest Locks, while turned-in history remains unchanged.

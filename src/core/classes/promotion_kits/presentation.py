@@ -281,11 +281,7 @@ def status_summary_rows(character: Any, target: Any | None = None) -> list[tuple
                 _meter_hint(current, cap_for(character, "revelation"), ready="Target read"),
             )
         )
-        details_visible = bool(
-            target is not None
-            and not getattr(target, "boss", False)
-            and getattr(target, "name", "") != "Waitress"
-        )
+        details_visible = bool(target is not None and not getattr(target, "boss", False))
         rows.append(
             (
                 "Enemy Detail",

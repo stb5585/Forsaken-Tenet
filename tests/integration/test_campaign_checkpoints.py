@@ -18,6 +18,9 @@ def test_campaign_sequence_and_replay_are_deterministic(tmp_path, scenario):
     assert first == replay
     assert first["status"] == "passed"
     assert len(first["checkpoints"]) >= 2
+    names = [entry["name"] for entry in first["checkpoints"]]
+    assert len(set(names)) == len(names)
+    assert names[-1] == first["active_checkpoint"]
     artifact_dir = tmp_path / "first" / scenario
     assert json.loads((artifact_dir / "report.json").read_text()) == first
     assert len(list(artifact_dir.glob("*.save"))) == len(first["checkpoints"])

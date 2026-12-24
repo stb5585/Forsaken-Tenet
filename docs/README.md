@@ -4,7 +4,7 @@ Use this index as the front door for project documentation. The roadmap owns
 priority, owner documents define current behavior and decision gates, and
 [`CHANGELOG.md`](../CHANGELOG.md) owns shipped history.
 
-Current package baseline: **2.2.6** (December 17, 2026); saves retain schema 2.
+Current package baseline: **2.2.6** (December 17, 2026); saves use schema 3; earlier saves require restarting.
 The current baseline includes `ScreenRuntime` selectors and dedicated controllers,
 conjure capacity/availability rules, combat presentation fixes, shared Esc menus,
 scrollable quest details, recovered Chest Locks, and cohesive painted ability icons.

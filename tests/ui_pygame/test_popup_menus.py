@@ -1462,6 +1462,7 @@ def test_quest_popup_build_and_details_cover_main_side_and_bounty(monkeypatch):
         get_icon=lambda _item, **_kwargs: pytest.fail("quest labels should not request icons")
     )
     popup.draw_list()
+    popup.selected_index = 1
     popup.draw_details(player)
     assert "Description:" in presenter.normal_font.render_calls
     assert any("dragon has returned" in call for call in presenter.normal_font.render_calls)
@@ -1495,6 +1496,7 @@ def test_quest_popup_draws_reward_icons(monkeypatch):
         or pygame.surface.Surface((32, 32), pygame.SRCALPHA)
     )
 
+    popup.selected_index = 1
     popup.draw_details(player)
 
     assert icon_calls == ["Gold"]
@@ -1522,7 +1524,9 @@ def test_turned_in_collection_quest_retains_completed_progress(monkeypatch):
     popup = popup_menus.QuestPopupMenu(presenter, parent)
     popup.build_items(player)
     popup.selected_index = next(
-        index for index, item in enumerate(popup.items) if isinstance(item, tuple)
+        index
+        for index, item in enumerate(popup.items)
+        if isinstance(item, tuple) and item[2] == "Rat Trap"
     )
 
     popup.draw_details(player)
@@ -1559,6 +1563,7 @@ def test_quest_popup_draws_bounty_rewards_like_regular_rewards(monkeypatch):
         or pygame.surface.Surface((32, 32), pygame.SRCALPHA)
     )
 
+    popup.selected_index = 1
     popup.draw_details(player)
 
     assert "Rewards:" in presenter.normal_font.render_calls
@@ -1978,3 +1983,16 @@ def test_detect_animal_casts_from_abilities_menu_with_normal_mana_and_confirmati
     assert getattr(player, "detect_enemy_steps", 0) == expected_steps
     assert player.mana.current == (mana - 10 if expected_steps else mana)
     assert messages
+
+
+def test_campaign_objective_is_visible_without_any_accepted_quests(monkeypatch):
+    _patch_visuals(monkeypatch)
+    presenter = _make_presenter()
+    player = _make_player()
+    player.quest_dict = {}
+    popup = popup_menus.QuestPopupMenu(presenter, _make_parent())
+    popup.build_items(player)
+    assert popup.items[0][1] == "Campaign"
+    popup.draw_details(player)
+    assert "Uncertain Reports" in " ".join(presenter.normal_font.render_calls)
+    assert "Rewards:" not in presenter.normal_font.render_calls

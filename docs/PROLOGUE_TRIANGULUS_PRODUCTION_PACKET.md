@@ -3,7 +3,7 @@
 Status: **Implemented — Automated Validation Complete; Manual Playtest Pending**
 
 Implementation landed on October 24, 2026. P0–C12 now use persistent opening
-state, the shared relic transition, atomic Progression-category save migration,
+state, the shared relic transition, the Progression category,
 and story-gated `Cry Havoc!` eligibility. The manual prompts at the end of this
 packet remain the release evidence gate.
 
@@ -257,11 +257,10 @@ Guardian foundation.
 - If both resolve, the ledger shows the intended contrast: one name returned to
   a family and one returned for burial.
 
-The revised `Something to Cry About` is an optional later echo of this
-expedition, not a requirement for this slice. After `Rookie Mistake` is turned
-in, Caedmon may offer it under its separate implementation contract. Its
-anguished figure is the expedition's sole survivor mourning a different dead
-companion on floor 2; the Rookie was not rescued.
+The level-two expedition memorial is distinct from the later required
+Something to Cry About chapter. That search follows Liora's transformation at
+Joffrey's fourth-floor cairn and is unlocked only after A Bad Dream. The Rookie
+remains dead.
 
 ### C4 — Joffrey's First Living Work Scene
 
@@ -424,8 +423,8 @@ Oren slides Pell's bowl back within reach. Tavin clears an untouched cup beside 
 On the first exit after C11, the Figure calls for the hero's attention under
 the eaves and recalls Triangulus's question about what remains without title,
 bloodline, or other people's expectations. Only then repeat the exact C9 answer.
-For a save without a recorded answer, say, “You answered the question at the
-altar.” This provides context without inventing a migrated choice.
+If no valid answer is present in a development fixture, use the neutral line
+“You answered the question at the altar.” Current saves preserve the actual choice.
 
 Walking on or dismissing the prompt receives a brief departure beat and ends
 the encounter. If the hero asks “Who told you that?”, the tavern door opens.
@@ -468,7 +467,7 @@ item and neither resolves Mira's disappearance nor opens a new route.
 | `A Candle for the Descent` | Side | Preserve optional tutorial route; keep instructions separate from Seraphine's voice. | May echo C2; never gates Main progression. |
 | `Rat Trap` | Side | Preserve as ordinary opening texture. | No story-state dependency. |
 | `An Honest Introduction` | Side | Preserve as optional character/system introduction. | Requires the Blacksmith to be open; Mara is approachable only after the Guild opens at level 10. No critical-path dependency. |
-| `Something to Cry About` | Side | Record the corrected expedition relationship for its later implementation. | May be offered only after `Rookie Mistake` turn-in; not required by this packet. |
+| `Something to Cry About` | Main | Required later Liora rescue and Tavin key manipulation. | Requires A Bad Dream turn-in; not required by this packet. |
 
 ## World Mapping
 
@@ -530,11 +529,9 @@ with the `RelicRoom` at `(19, 0, 1)`. The relic interaction does not trigger C8.
   booleans. The three new enumerated values—`arrival_motive`,
   `arrival_aid`, and `triangulus_identity_answer`—need explicit
   normalization branches or they will be coerced and lost.
-- Cross-system migration cannot be inferred by `main_story.normalize_state()`
-  alone. `src/core/save_system/player.py` must run the opening-story migration
-  after special inventory and quests are restored and after `main_story` is
-  normalized, so existing relic and quest state can set the accepted
-  `Unrecorded` and seen values safely.
+- Campaign schema 3 supersedes the opening-story migration described in
+  the original packet. Historical opening choices are not fabricated for
+  incompatible saves; restart on the current campaign.
 - Intro pages are loaded from `special_events.json["Intro"]` through
   `data_loader.get_intro_story()` and presented by
   `Game.show_intro()` with `StoryCardSequence`. P1 must enter from that
@@ -550,8 +547,8 @@ Add these normalized fields to `main_story`:
 | Field | Default | Allowed values or meaning |
 | --- | --- | --- |
 | `arrival_scene_seen` | `false` | P1–P2 have completed. |
-| `arrival_motive` | `null` | `Fortune`, `Service`, `Knowledge`, `Reinvention`, or `Unrecorded` for migrated saves. |
-| `arrival_aid` | `null` | `ClearSpace`, `SteadySurvivor`, `RememberAccount`, `FetchHelp`, or `Unrecorded`. |
+| `arrival_motive` | `null` | `Fortune`, `Service`, `Knowledge`, `Reinvention`. |
+| `arrival_aid` | `null` | `ClearSpace`, `SteadySurvivor`, `RememberAccount`, `FetchHelp`. |
 | `hooded_figure_observed` | `false` | The silent P1 observation has occurred. |
 | `opening_ledger_seen` | `false` | All three C1 entries and their conclusion have been presented. |
 | `barghest_briefing_seen` | `false` | Edrin has identified the eyes in the bestiary. Future offers skip straight to Caedmon’s question. |
@@ -562,7 +559,7 @@ Add these normalized fields to `main_story`:
 | `joffrey_route_review_seen` | `false` | C4 has completed; this is the third required living Joffrey scene. |
 | `opening_patrol_fate_seen` | `false` | C8 confirmed Tomas dead and Mira still missing. |
 | `acolyte_triangulus_fragment_seen` | `false` | C8 has completed. |
-| `triangulus_identity_answer` | `null` | `ChosenName`, `Deeds`, `Memory`, `NextChoice`, or `Unrecorded`. |
+| `triangulus_identity_answer` | `null` | `ChosenName`, `Deeds`, `Memory`, `NextChoice`. |
 | `first_relic_tavern_aftermath_seen` | `false` | C11 has completed. |
 | `hooded_figure_triangulus_response_seen` | `false` | C12 has completed. |
 
@@ -584,32 +581,13 @@ owners.
 - Optional NPC reactions may repeat only as short ambient lines and must never
   re-award or mutate quest state.
 
-### Current-Save Migration
+### Current Save Contract
 
-Current saves must not be forced through a new arrival scene retroactively.
-
-- New-player construction receives the fresh defaults above.
-- Loading a save created before these fields existed sets already-passed opening
-  scenes to seen and records unavailable choices as `Unrecorded`.
-- Saves created before `dungeon_entry_story_seen` existed backfill it to seen;
-  only fresh characters receive the illustrated first-entry transition.
-- Migrated saves treat all three opening Joffrey living scenes as seen if
-  `The Holy Relics` already exists; they must not be forced to replay scenes
-  solely to satisfy the later Chapter 5 gate.
-- If Triangulus is already owned, `triangulus_identity_answer` becomes
-  `Unrecorded`, the patrol fate and fragment become seen, and no discovery
-  scene replays. Migrated state records Tomas as dead and Mira as missing
-  without replaying the threshold presentation.
-- If `Uncertain Reports` is already at `report_first_relic`, treat C8 and C9
-  as complete without changing its current stage.
-- If `The Holy Relics` already exists, treat the barracks report and tavern
-  aftermath as complete; do not recreate or reopen either quest.
-- Preserve existing `Rookie Mistake` body possession, dropped-body coordinate,
-  completion, and turn-in state exactly.
-
-The implementation must distinguish fresh construction from load normalization;
-missing fields alone are not permission to replay P1 on an established
-character.
+New characters receive the fresh defaults above. Version-3 saves retain actual
+witnessed scenes, choices, active and completed quests, relics and Rookie body
+state without replay or duplicate rewards. Earlier versions are unsupported and
+must restart. Do not manufacture witnessed scenes or remembered choices from
+prior inventory or quest flags.
 
 ## Presentation Contract
 
@@ -685,7 +663,7 @@ Verified owners include:
 - `src/core/quest_progress.py` for staged relic synchronization and shared
   story-eligibility helpers;
 - `src/ui_pygame/gui/quest_manager.py` plus every core/UI/save category
-  consumer for the atomic `Progression` migration and quest presentation;
+  consumer for the canonical `Progression` category and quest presentation;
 - barracks, tavern, and town-transition presentation for C1, C4, C6, and
   C10–C12;
 - `src/core/map_tiles/rooms.py`,
@@ -693,8 +671,7 @@ Verified owners include:
   transition for C8–C9;
 - `src/core/map_tiles/paths.py` and `src/core/map_tiles/rules.py` for the
   preserved Rookie body/drop behavior;
-- `src/core/save_system/player.py` for cross-system fresh-versus-migrated
-  story-state handling after inventory and quest restoration;
+- `src/core/save_system/player.py` for current-schema story-state restoration without old-save migration;
 - current map-tile and renderer owners for visibility and interaction only.
 
 Use shared core helpers for eligibility and state transitions. Pygame presents
@@ -707,10 +684,9 @@ decisions and events but must not become the sole owner of story rules.
 - Revised intro contains no Vesperion, Voluntas, Guardian, principle, or
   confirmed six-relic claim.
 - Only the four accepted arrival-motive values and four Triangulus-answer values
-  normalize as current choices; unknown values become `Unrecorded` or
-  `null` according to migration context.
+  normalize as current choices; unknown values become `null`.
 - C12 repeats the stored Triangulus answer through the matching dialogue
-  variant; `Unrecorded` uses the neutral fallback and never invents a choice.
+  variant; an absent choice uses the neutral fallback and never invents a choice.
 - New players receive fresh opening defaults.
 - Current saves do not replay P1 and do not lose quest, relic, or Rookie body
   state.
@@ -774,8 +750,8 @@ The design gate is complete:
 - dialogue, minor names, scene order, and remembered choices are accepted;
 - quest identifiers, levels, rewards, staged relic behavior, coordinates, tile
   types, and route relationships are verified against the current runtime;
-- the state and migration contract is accepted, including explicit enum
-  normalization and cross-system old-save handling;
+- the current state contract is accepted, including explicit enum normalization
+  and the intentional schema-3 reset;
 - owner documents and documentation indexes link to this packet without
   duplicating its script;
 - no unresolved choice changes combat, rewards, topology, or save policy.

@@ -38,5 +38,7 @@
 
 - [Asset cache profiling and behavioral regressions](2026-12-23-asset-cache-audit.md) — final audit slice, measured cache bounds and cold-revisit acceptance.
 
+- [Campaign continuity and critical-path closure](2026-12-23-campaign-continuity.md) — canonical campaign, no legacy saves, journal guidance, final gate.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

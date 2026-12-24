@@ -63,8 +63,9 @@ class DungeonExplorationMixin:
             elif "DeadBody" in tile_type:
                 messages.append("The body of a fallen soldier lies here.")
             elif "FinalBlocker" in tile_type:
-                if not self.player_char.has_relics():
-                    messages.append("An invisible force blocks your path northward.")
+                blocker = quest_progress.final_approach_blocker(self.player_char)
+                if blocker:
+                    messages.append(f"An invisible force blocks your path northward. {blocker}")
                 else:
                     messages.append("The way to the final chamber has opened!")
             elif "FinalRoom" in tile_type:
@@ -94,6 +95,10 @@ class DungeonExplorationMixin:
                     messages.append(f"A {enemy.name} blocks your path!")
             if quest_progress.joffrey_site(self.player_char, current_tile) == "dead_body":
                 messages.append("A scout lies beside the pens. Press O to examine him.")
+            elif quest_progress.joffrey_site(
+                self.player_char, current_tile
+            ) == "burial_site" and quest_progress.liora_encounter_pending(self.player_char):
+                messages.append("Liora's wails shake the cairn. Press O to approach her.")
             gathering_message = map_tiles.gathering_hint(
                 self.player_char,
                 current_tile,

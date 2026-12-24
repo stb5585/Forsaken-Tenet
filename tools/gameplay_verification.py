@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAMPAIGN_CHECKPOINT_COUNTS = {
     "collection": 4,
     "first-report": 6,
+    "campaign-continuity": 11,
     "promotions": 2,
     "boss-recovery": 5,
     "mage-promotions": 2,

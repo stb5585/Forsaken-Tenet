@@ -7,7 +7,7 @@
             "Now the tavern keeps a candle in the window. The barracks counts missing names. The church prays for people it has not met yet.",
             "You arrive with reasons of your own: fortune, service, knowledge, or the chance to become someone your old life would not permit.",
             "By nightfall, the road brings you through Silvana's gates. Rain has closed the market and emptied the streets, but one public house is still lit: The Thirsty Dog. Newcomers find a meal, work, and news there. You step inside."
-            ]
+        ]
     },
     "Timmy": {
         "Text": [
@@ -17,7 +17,7 @@
             "Timmy: I'm Timmy. I tried to go back, but I couldn't find the door.",
             "Timmy: Can you take me home? My mum and dad will be looking for me.",
             "You give Timmy your hand and lead him toward the last route you know is safe. He does not let go until Silvana's lanterns are in sight."
-            ]
+        ]
     },
     "Timmy Home": {
         "Text": [
@@ -27,7 +27,7 @@
             "Timmy: Dad? I lost my lamp.",
             "Timmy's Father: That's all right, son. Come here.",
             "His father kneels in the mud. Timmy gets one arm free and pulls him in too."
-            ]
+        ]
     },
     "Unobtainium": {
         "Text": [
@@ -36,12 +36,6 @@
             "This must be the legendary ore you have heard so much about...",
             "You reach for it, half expecting to be obliterated...but all you feel is warmth throughout your body.",
             "You have obtained the Unobtainium!"
-            ]
-    },
-    "Expedition Survivor": {
-        "Text": [
-            "The woman kneeling by the coat has stitched the expedition badge back onto its sleeve. She pulls the blanket up under her companion's chin.",
-            "‘We sent the boy for help. He's coming back with a litter.’ You take one step closer. Her scream drives you against the wall."
         ]
     },
     "Joffrey at the Pens": {
@@ -51,35 +45,6 @@
             "Liora’s locket is caught in his collar. You ease it free, cover him with the loose stones beside the pen, and set the stub of chalk on top."
         ]
     },
-    "Dead Body": {
-        "Text" : [
-            "Before you lies the body of a warrior, battered, bloody, and broken.",
-            "The crushed locket at his throat bears the same name the Waitress speaks like a prayer: Joffrey.",
-            "Whatever choices led him here, the grief waiting above is real.",
-            "You move the body for a proper burial and take the locket carefully.",
-            "Someone in Silvana deserves the truth, even if the truth cannot make this merciful.",
-            "You pile stones over Joffrey and leave the dungeon a little quieter than you found it."
-            ]
-    },
-    "Busboy": {
-        "Text": [
-            "The door to the tavern swings shut and you can no longer hear the waitress fleeing.",
-            "Just then you hear the bartender from behind the bar. 'Hey, where are you going?!'",
-            "'Damn, now whose gonna get this food and drink out to my patrons?!'",
-            "For a heartbeat the tavern feels less like a refuge and more like a room holding its breath.",
-            "You shrug your shoulders, not wanting to get caught up in all of the chaos.",
-            "'BUSBOY! Get out here, you've gotta take over these tables.'"
-        ]
-    },
-    "Waitress": {
-        "Text" : [
-            "The Waitress kneels beside the locket as if holding it tightly enough might make it answer.",
-            "'Joffrey... no. No, you promised me you would come home.'",
-            "Her grief turns toward you, raw enough to become blame before either of you can stop it.",
-            "'You found him and still he is gone. Why does everyone get to choose, and I am left with what choice costs?'",
-            "She rises shaking, and sorrow becomes violence."
-            ]
-    },
     "Joffrey's Key": {
         "Text": [
             "Sergeant Varr turns the brass key twice. A folded note rests on top of five stoppered bottles. Liora has pencilled her name on the flap.",
@@ -88,7 +53,7 @@
         ]
     },
     "Power Up": {
-        "Text" : [
+        "Text": [
             "You enter into the back of the blacksmith shop and see what looks like a metal coffin glowing green.",
             "'Climb on in, we have some work to do.' You enter the machine against your better judgment.",
             "Griswold stands behind a panel and after a few button presses, you see the green glow around you grow.",
@@ -103,7 +68,7 @@
             "The invisible force that once blocked you path is now gone.",
             "What lies ahead is unknown.",
             "Proceed at your own peril..."
-            ]
+        ]
     },
     "Final Boss": {
         "Text": [
@@ -123,14 +88,14 @@
             "The Liminal Gap stretches around you: neither dungeon nor afterlife, but a gray sanctuary caught between a last breath and the next choice.",
             "A hidden guide speaks from somewhere beyond the veil, voice thin with pain.",
             "‘Over here. Take your time. That first step cost me a rib.’"
-            ]
+        ]
     },
     "Liminal Gap Blocker": {
         "Text": [
             "The final chamber refuses you.",
             "Twilight gathers along the edge of the door, bright and silent, then hardens into an unseen wall.",
             "The hidden guide's voice returns: 'Not this way. The wound in Voluntas remains unresolved, and Vesperion is waiting for a choice you cannot yet make.'"
-            ]
+        ]
     },
     "Hooded Figure Liminal Reveal": {
         "Text": [
@@ -158,49 +123,49 @@
             "The torn threshold shivers when you approach, showing the final chamber for less than a heartbeat.",
             "Then the vision folds shut.",
             "The Hooded Figure's voice follows softly: 'Vesperion broke the road behind you. The way back must be earned through the Guardians he tried to make the world forget.'"
-            ]
+        ]
     },
     "Triangulus Gate": {
         "Text": [
             "Three pale lines form a triangle in the air, each side trembling as if it might become a different shape.",
             "A voice without a mouth asks, 'What remains when name, body, and memory disagree?'",
             "The gate of Triangulus waits for the trial of Self."
-            ]
+        ]
     },
     "Triangulus Trial Intro": {
         "Text": [
             "The triangle opens without moving.",
             "Three versions of your shadow step away from you: one wearing your name, one carrying your wounds, and one made from every remembered choice.",
             "The voice asks again, softer now: 'What proves that you are not merely what happened to you?'"
-            ]
+        ]
     },
     "Triangulus Trial Name": {
         "Text": [
             "You speak your name and the path you chose to walk.",
             "The shadow wearing your name bows, not because a name is enough, but because a chosen name can become a vow.",
             "The first side of the triangle steadies."
-            ]
+        ]
     },
     "Triangulus Trial Body": {
         "Text": [
             "You answer with the body that endured: hunger, wounds, fear, strength, weakness, and every step that still moved forward.",
             "The wounded shadow places a hand over its heart and becomes your own shape again.",
             "The second side of the triangle steadies."
-            ]
+        ]
     },
     "Triangulus Trial Memory": {
         "Text": [
             "You answer with memory: not perfect, not painless, but yours.",
             "The shadow of remembered choices opens its hands, and the choices remain choices instead of chains.",
             "The third side of the triangle steadies."
-            ]
+        ]
     },
     "Triangulus Trial Complete": {
         "Text": [
             "The three sides meet and hold.",
             "A small light appears where they join, neither relic nor command.",
             "For a moment, you understand the first fragment of Voluntas: selfhood is not assigned. It is chosen, answered, and chosen again."
-            ]
+        ]
     },
     "Triangulus Trial Defeat": {
         "Text": [
@@ -249,7 +214,7 @@
             "The four angles soften but do not collapse.",
             "A second light joins the first clue of Voluntas.",
             "You understand that law without choice is only a cage."
-            ]
+        ]
     },
     "Hexagonum Gate": {
         "Text": [
@@ -291,7 +256,7 @@
             "The six signs turn once and settle.",
             "A third light wakes beside the others.",
             "You understand that instinct can begin a path, but choice decides what it means."
-            ]
+        ]
     },
     "Luna Gate": {
         "Text": [
@@ -333,7 +298,7 @@
             "The moonlit arch dims to a gentle silver line.",
             "A fourth light joins the growing pattern.",
             "You understand that love without choice is possession, duty, or fear, but not love."
-            ]
+        ]
     },
     "Polaris Gate": {
         "Text": [
@@ -375,7 +340,7 @@
             "The fixed star returns to the impossible sky.",
             "A fifth light appears in the pattern.",
             "You understand that a guide can show a road, but Voluntas is the step you take yourself."
-            ]
+        ]
     },
     "Infinitas Gate": {
         "Text": [
@@ -1068,7 +1033,7 @@
     },
     "Vesperion Tragedy Reframing": {
         "Text": [
-            "‘I asked how long it took to reach the pens,’ Vesperion says, using Tavin's voice. ‘Joffrey did the sum. Liora has to live with his answer.’",
+            "‘I asked how long it took to reach the pens,’ Vesperion says, using Tavin's voice. ‘Joffrey did the sum. Liora has to live with his answer.’ ‘I put that little key into her hand. You brought it back to me, just as I asked. A door did not have to be locked for you to follow the path I chose.’",
             "‘You saw the one who came before you. I let them walk away. They asked me to take the choice out of their hands. Why would it have been kinder to refuse?’"
         ]
     },
@@ -1103,7 +1068,7 @@
             "The object resting there feels older than the chamber around it, important in a way you cannot yet name.",
             "You take the relic and instantly feel rejuvenated.",
             "You have obtained a relic!"
-            ]
+        ]
     },
     "Secret Shop": {
         "Text": [
@@ -1112,7 +1077,7 @@
             "I have built up a cache of items that I can sell you if you're interested..."
         ]
     },
-    "Ultimate Armor":{
+    "Ultimate Armor": {
         "Text": [
             "Hello, my name is Chisolm, Griswold's brother.",
             "I tried to defeat the ultimate evil but could not even damage it.",
@@ -1495,6 +1460,20 @@
             "The ground trembles beneath your feet.",
             "An ancient altar rises from the stone, revealing a gleaming chalice.",
             "The Golden Chalice has revealed itself at last."
+        ]
+    },
+    "Mad Waitress": {
+        "Text": [
+            "Liora kneels at the cairn, clutching Joffrey's locket. Her cries shake loose dust from the ceiling.",
+            "‘You came back. He didn't. You let him die!’",
+            "A shape like a night hag rises from the grieving woman. The cry that follows is no longer human."
+        ]
+    },
+    "Liora Rescued": {
+        "Text": [
+            "The terrible shape falls away. Liora lies still, but she is breathing.",
+            "She opens her hand. A brass key falls beside the locket.",
+            "You settle her in a sheltered passage and signal the duty patrol to carry her home."
         ]
     }
 }

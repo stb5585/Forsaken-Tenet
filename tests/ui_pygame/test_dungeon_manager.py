@@ -434,14 +434,15 @@ def test_resolve_enemy_messages_and_random_cry(monkeypatch):
     manager.reset_message_log()
     assert manager.messages == []
 
-    player.location_z = 2
+    player.location_z = 4
     player.location_x = 18
-    player.location_y = 12
-    player.quest_dict["Side"]["Something to Cry About"] = {"Completed": False}
+    player.location_y = 15
+    player.main_story.update(joffrey_found=True, liora_reply="map")
+    player.quest_dict["Main"]["Something to Cry About"] = {"Completed": False}
     monkeypatch.setattr(dungeon_manager.random, "random", lambda: 0.0)
     monkeypatch.setattr(dungeon_manager.random, "choice", lambda seq: seq[0])
     manager._check_random_cry()
-    assert any("sobs echo" in message for message in manager.messages)
+    assert any("piercing wail" in message for message in manager.messages)
 
 
 def test_deathcap_harvest_requires_specialist_interaction_and_uses_loot_popup(monkeypatch):
@@ -643,7 +644,7 @@ def test_move_forward_branches_and_turning(monkeypatch):
 
     player.world_dict[(5, 4, 1)] = FinalBlocker(enter=True, blocked="north")
     assert manager.move_forward() is False
-    assert "invisible force" in manager.messages[-1].lower()
+    assert "invisible force" in " ".join(manager.messages).lower()
 
     player.location_x, player.location_y = (5, 5)
     player.special_inventory = {}
@@ -1136,8 +1137,8 @@ def test_interact_door_relic_warp_terminal_and_room_pickups(monkeypatch):
     monkeypatch.setattr("src.core.items.LuckyLocket", lambda: SimpleNamespace(name="Lucky Locket"))
     player.quest_dict["Main"]["A Bad Dream"] = {"Completed": False}
     manager._interact_dead_body(body_tile)
-    assert player.quest_dict["Main"]["A Bad Dream"]["Completed"] is True
-    assert body_tile.read is True
+    assert player.quest_dict["Main"]["A Bad Dream"]["Completed"] is False
+    assert body_tile.read is False
 
 
 def test_interact_door_requires_lockpick_kit_for_master_lockpick(monkeypatch):
@@ -1164,46 +1165,31 @@ def test_interact_door_requires_lockpick_kit_for_master_lockpick(monkeypatch):
     assert sfx_calls == ["open_door"]
 
 
-def test_dead_body_waitress_hook_uses_existing_sprite_and_missing_safe_sfx(monkeypatch):
-    manager, presenter, player, game = _make_manager(monkeypatch)
-    events = []
-    sfx_calls = []
-    dialogues = []
-    combats = []
-    game.special_event = lambda name: events.append(name)
-    presenter.sound_manager = SimpleNamespace(play_sfx=lambda name: sfx_calls.append(name))
+def test_liora_encounter_requires_search_and_resolves_once(monkeypatch):
+    from src.core import quest_progress
+
+    manager, presenter, player, _game = _make_manager(monkeypatch)
+    sfx_calls, dialogues, combats = [], [], []
+    player.main_story.update(joffrey_found=True, liora_reply="burial")
+    body = SimpleNamespace(x=15, y=15, z=4, defeated=False)
+    presenter.sound_manager = SimpleNamespace(play_sfx=sfx_calls.append)
     manager._show_special_event_dialogue_flow = (
-        lambda event_name, title="", image_path="": dialogues.append(
-            (event_name, title, image_path)
-        )
+        lambda event_name, title="", image_path="": dialogues.append((event_name, title))
     )
     manager._refresh_cached_frame = lambda: None
     manager.combat_manager.start_combat = (
-        lambda player_arg, enemy_arg, tile_arg: combats.append(
-            (player_arg, getattr(enemy_arg, "name", ""), tile_arg)
-        )
-        or True
+        lambda player_arg, enemy, tile: combats.append((enemy.name, tile)) or True
     )
-    player.quest_dict["Main"]["A Bad Dream"] = {
-        "Completed": True,
-        "Turned In": True,
-        "Waitress Defeated": False,
-    }
-    body_tile = SimpleNamespace(read=True)
-
-    manager._interact_dead_body(body_tile)
-
-    assert events == ["Waitress"]
+    drive_runtime_flow(manager, manager._interact_liora_flow(body))
+    assert not combats
+    player.quest_dict["Main"][quest_progress.LIORA_QUEST] = {"Completed": False}
+    drive_runtime_flow(manager, manager._interact_liora_flow(body))
+    assert dialogues == [("Mad Waitress", "Liora"), ("Liora Rescued", "Liora")]
     assert sfx_calls == ["waitress_wail"]
-    assert dialogues == [
-        (
-            "Waitress",
-            "Waitress",
-            str(PYGAME_ASSETS_DIR / "enemy_combat_sprites" / "mad_waitress.png"),
-        )
-    ]
-    assert combats and combats[0][0] is player and combats[0][2] is body_tile
-    assert player.quest_dict["Main"]["A Bad Dream"]["Waitress Defeated"] is True
+    assert combats == [("Mad Waitress", body)]
+    assert player.quest_dict["Main"][quest_progress.LIORA_QUEST]["Completed"]
+    drive_runtime_flow(manager, manager._interact_liora_flow(body))
+    assert len(combats) == 1
 
 
 def test_underground_spring_intro_and_tile_effect_branches(monkeypatch):
@@ -1647,6 +1633,9 @@ def test_loading_suppression_waits_for_held_navigation_key_release(monkeypatch):
 
 def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
+    from tests.campaign_helpers import reach_final_threshold
+
+    reach_final_threshold(player)
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
     manager._mark_view_dirty = lambda: manager.messages.append("dirty")
     presenter.show_message = lambda message, title=None, **kwargs: manager.messages.append(
@@ -1673,6 +1662,7 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
     assert any("Vesperion:I await your challenge" == msg for msg in manager.messages)
 
     player.main_story.update(main_story.default_state())
+    reach_final_threshold(player)
     player.quit = False
     manager.running = True
     player.is_alive = lambda: False
@@ -1727,6 +1717,9 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
 
 def test_final_room_pending_false_final_enters_liminal_stub(monkeypatch):
     manager, presenter, player, _game = _make_manager(monkeypatch)
+    from tests.campaign_helpers import reach_final_threshold
+
+    reach_final_threshold(player)
     manager._refresh_cached_frame = lambda: None
     manager._mark_view_dirty = lambda: None
     presenter.render_menu = lambda prompt, options, **kwargs: 0
@@ -2733,6 +2726,9 @@ def test_liminal_exit_returns_after_true_final_unlock(monkeypatch):
 @pytest.mark.parametrize("save_ok", [True, False])
 def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save_ok):
     manager, presenter, player, game = _make_manager(monkeypatch)
+    from tests.campaign_helpers import reach_final_threshold
+
+    reach_final_threshold(player)
     manager._refresh_cached_frame = lambda: None
     manager._mark_view_dirty = lambda: None
     presenter.render_menu = lambda prompt, options, **kwargs: 0
@@ -2809,20 +2805,22 @@ def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save
         "Vesperion",
         "Vesperion",
         "Vesperion",
+        "The Lower Pens",
         "Vesperion",
         "The Forsaken Tenet",
     ]
     assert "This time, choose." in shown[0][0][0]
     assert "Choice has wounds." in shown[1][0][0]
     assert "tavern grief" in shown[2][0][0]
-    assert "Voluntas remains." in shown[3][0][0]
-    assert [call[1].get("image_path") for call in shown[:4]] == [
+    assert "Liora" in shown[3][0][0]
+    assert "Voluntas remains." in shown[4][0][0]
+    assert [shown[index][1].get("image_path") for index in (0, 1, 2, 4)] == [
         "npc:Vesperion",
         "npc:Vesperion",
         "npc:Vesperion",
         "npc:Vesperion",
     ]
-    assert "The tenet is remembered." in shown[4][0][0]
+    assert "The tenet is remembered." in shown[5][0][0]
     assert player.main_story["epilogue_choice"] == "bread"
     assert "another slice" in tavern_beats[-1]
     assert combat_calls[0][1].name == "Vesperion"
@@ -3445,3 +3443,27 @@ def test_real_locked_chest_recovers_one_lock_through_each_unlock_method(monkeypa
     assert len(player.special_inventory["Chest Lock"]) == 1
     manager._interact_chest(chest, "LockedChestRoom")
     assert len(player.special_inventory["Chest Lock"]) == 1
+
+
+def test_unclaimed_campaign_reward_blocks_direct_final_room_interaction(monkeypatch):
+    from tests.campaign_helpers import reach_final_threshold
+
+    manager, presenter, player, _game = _make_manager(monkeypatch)
+    reach_final_threshold(player)
+    player.quest_dict["Main"]["The Holy Relics"]["Turned In"] = False
+    presenter.render_menu = lambda *args, **kwargs: pytest.fail("final choice opened early")
+    manager._interact_final_room(FinalRoom())
+    assert "Holy Relics reward" in " ".join(manager.messages)
+
+
+def test_closed_final_threshold_allows_retreat(monkeypatch):
+    manager, _presenter, player, _game = _make_manager(monkeypatch)
+    manager._get_tile_intro = lambda: []
+    manager._check_tile_effects_flow = lambda: None
+    player.world_dict[(5, 5, 1)] = FinalBlocker(enter=True, blocked="north")
+    player.world_dict[(5, 4, 1)] = DummyTile(enter=True)
+    player.world_dict[(5, 6, 1)] = DummyTile(enter=True)
+    assert not manager.move_forward()
+    player.facing = "south"
+    assert manager.move_forward()
+    assert (player.location_x, player.location_y) == (5, 6)

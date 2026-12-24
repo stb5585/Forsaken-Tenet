@@ -434,7 +434,11 @@ class CombatOutcomeMixin:
             )
         )
         if expected_victory:
-            if not tamed_victory and (not repelled_victory):
+            if (
+                not tamed_victory
+                and (not repelled_victory)
+                and getattr(enemy, "name", None) != "Mad Waitress"
+            ):
                 yield CombatPauseState(self, player_char, enemy, DEATH_ANIMATION_FRAMES / 60)
                 yield from combat_action_result(
                     self, self._pause_with_events_flow(POST_DEATH_PAUSE_MS)

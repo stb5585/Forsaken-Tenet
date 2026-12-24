@@ -231,7 +231,6 @@ def _unheard_town_lead(player, speaker: str) -> TownLead | None:
                     if (
                         key not in heard
                         and lead
-                        and not definition.get("Continuation Only")
                         and name not in getattr(player, "quest_dict", {}).get(category, {})
                         and can_offer_authored_quest(player, name, definition)
                     ):

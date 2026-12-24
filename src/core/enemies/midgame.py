@@ -1054,9 +1054,9 @@ class NightHag(Fey):
         self.picture = "nighthag.txt"
 
 
-class NightHag2(NightHag):
+class MadWaitress(NightHag):
     """
-    Waitress from tavern after Joffrey is discovered; modeled after Night Hag
+    Liora, transformed by grief after Joffrey is discovered.
     """
 
     def __init__(self):
@@ -1068,11 +1068,8 @@ class NightHag2(NightHag):
         self.combat = Combat(40, 51, 72, 68)
         self.experience = 2500
         self.gold = 1000
-        self.inventory["Brass Key"] = [items.BrassKey]
         self.spellbook["Skills"]["Widow's Wail"] = abilities.WidowsWail()
         self.status_immunity = ["Death", "Stone"]
-        # Track form state for sanity transition
-        self._form_changed = False
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Magic Missile", "priority": ActionPriority.NORMAL},
@@ -1097,35 +1094,6 @@ class NightHag2(NightHag):
                 },
             },
         ]
-
-
-class ExpeditionSurvivor(Humanoid):
-    """The last living member of the expedition at the second-floor cairn."""
-
-    def __init__(self):
-        super().__init__(
-            name="Expedition Survivor",
-            health=485,
-            mana=276,
-            strength=18,
-            intel=24,
-            wisdom=30,
-            con=15,
-            charisma=15,
-            dex=20,
-            attack=40,
-            defense=51,
-            magic=72,
-            magic_def=68,
-            exp=2500,
-        )
-        self.gold = 1000
-        self.equipment["Weapon"] = items.Dirk()
-        self.action_stack = [{"ability": "Attack", "priority": ActionPriority.NORMAL}]
-        scream = abilities.WidowsWail()
-        scream.name = "Anguished Scream"
-        self.spellbook["Skills"][scream.name] = scream
-        self.action_stack.insert(0, {"ability": scream.name, "priority": ActionPriority.HIGH})
 
 
 class Treant(Fey):

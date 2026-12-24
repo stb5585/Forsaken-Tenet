@@ -102,12 +102,13 @@ def test_story_polish_content_keys_are_present_and_spoiler_scoped():
 
     early_tragedy_text = "\n".join(
         line
-        for key in ("Dead Body", "Waitress", "Joffrey's Key", "Busboy")
+        for key in ("Mad Waitress", "Liora Rescued", "Joffrey at the Pens", "Joffrey's Key")
         for line in events[key]["Text"]
     )
     for spoiler in ("Vesperion", "Voluntas", "true final"):
         assert spoiler not in early_tragedy_text
-    assert "grief" in early_tragedy_text
+    assert "locket" in early_tragedy_text
+    assert not {"Dead Body", "Waitress", "Busboy"} & events.keys()
     assert "Joffrey" in early_tragedy_text
 
     endgame_tragedy_text = "\n".join(events["Vesperion Tragedy Reframing"]["Text"])

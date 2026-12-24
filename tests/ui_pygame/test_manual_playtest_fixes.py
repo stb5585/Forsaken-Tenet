@@ -207,6 +207,9 @@ def test_long_quest_rewards_are_clipped_and_details_scroll_without_changing_ques
     view = QuestPopupMenu(presenter, parent)
     runtime = app(presenter, view.configure(player))
     frame(runtime)
+    # The campaign objective is the initial selection; choose the long quest.
+    frame(runtime, key(pygame.K_DOWN))
+    frame(runtime, key(pygame.K_DOWN, False))
     assert view.detail_scroll_max > 0
     selected = view.selected_index
     initial = pygame.image.tobytes(presenter.screen.subsurface(view.details_rect), "RGBA")

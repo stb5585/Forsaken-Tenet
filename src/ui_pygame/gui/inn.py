@@ -217,9 +217,7 @@ class InnManager(TownScreenBase):
     def _show_joffrey_departure(self) -> None:
         """Send the scout after the missing patrol once his earlier scenes have played."""
         story = main_story.ensure_state(self.player_char)
-        if story["joffrey_departed"] or "A Bad Dream" in self.player_char.quest_dict.get(
-            "Main", {}
-        ):
+        if story["joffrey_departed"]:
             return
         if not all(
             story[key]
@@ -301,6 +299,10 @@ class InnManager(TownScreenBase):
             scene.show_dialogue(
                 (
                     StoryBeat(
+                        "Oren",
+                        "The patrol brought her home. She has been resting upstairs. She wanted to see you.",
+                    ),
+                    StoryBeat(
                         "Liora",
                         "That's my writing on the outside. I used to leave him notes in that locker.",
                     ),
@@ -308,7 +310,10 @@ class InnManager(TownScreenBase):
                         "Narrator",
                         "She reads to the bottom, then turns the paper over to see if there's more.",
                     ),
-                    StoryBeat("Liora", "The end of the loaf. I used to tell him the mice got it."),
+                    StoryBeat(
+                        "Liora",
+                        "The end of the loaf. I used to tell him the mice got it. I am sorry for what I said down there.",
+                    ),
                     StoryBeat("Oren", "I wondered why you kept a bread tin upstairs."),
                     StoryBeat(
                         "Liora", "Here. Keep it with his map, would you? I'd lose it down here."
@@ -316,7 +321,9 @@ class InnManager(TownScreenBase):
                 )
             )
             story["liora_letter_read"] = True
-        elif "Polaris" in inventory and story["polaris_advice"] is None:
+        elif (
+            "Polaris" in inventory and story["luna_report_seen"] and story["polaris_advice"] is None
+        ):
             scene = StorySceneScreen(
                 self.presenter,
                 "The Thirsty Dog — A Fifth-Floor Map",
@@ -357,7 +364,11 @@ class InnManager(TownScreenBase):
                 )
             )
             story["polaris_advice"] = main_story.ACT_TWO_ANSWERS["polaris_advice"][answer]
-        elif "Infinitas" in inventory and story["infinitas_return"] is None:
+        elif (
+            "Infinitas" in inventory
+            and story["polaris_advice"]
+            and story["infinitas_return"] is None
+        ):
             scene = StorySceneScreen(
                 self.presenter,
                 "The Thirsty Dog — Last Watch",
@@ -402,12 +413,8 @@ class InnManager(TownScreenBase):
             )
             story["infinitas_return"] = main_story.ACT_TWO_ANSWERS["infinitas_return"][answer]
 
-        elif (
-            story["infinitas_return"]
-            and self.player_char.quest_dict.get("Main", {})
-            .get("The Holy Relics", {})
-            .get("Turned In")
-            and not story["closing_tavern_seen"]
+        elif not story["closing_tavern_seen"] and not quest_progress.pre_final_objective(
+            self.player_char, require_closing=False
         ):
             scene = StorySceneScreen(
                 self.presenter,
@@ -453,7 +460,13 @@ class InnManager(TownScreenBase):
             )
         if patron == "Busboy":
             story = main_story.ensure_state(self.player_char)
-            if story["joffrey_found"]:
+            if story["liora_reply"]:
+                combined_pool.append(
+                    "Liora took off toward the pens. Have you brought my key back yet?"
+                    if not quest_progress.liora_key_returned(self.player_char)
+                    else "I told you it wasn't my key. Oren is looking after her."
+                )
+            elif story["joffrey_found"]:
                 combined_pool.append(
                     "Liora asked for a quiet table. I'll keep the other patrons away."
                 )
@@ -493,19 +506,9 @@ class InnManager(TownScreenBase):
 
     def _build_patron_list(self):
         """Build the list of available patrons based on quest state."""
+        story = main_story.ensure_state(self.player_char)
         options = ["Oren"]
-        if "A Bad Dream" in self.player_char.quest_dict.get("Main", {}):
-            if not self.player_char.quest_dict["Main"]["A Bad Dream"].get("Turned In"):
-                options.append("Liora")
-            else:
-                if getattr(self.player_char, "main_story", {}).get("joffrey_found"):
-                    options.append("Liora")
-                options.append(
-                    "Tavin’s notes"
-                    if getattr(self.player_char, "main_story", {}).get("closing_tavern_seen")
-                    else "Tavin"
-                )
-        else:
+        if not story.get("liora_reply") or story.get("liora_letter_read"):
             options.append("Liora")
         # Pell is present in the arrival scene, so he remains available from
         # the player's first deliberate tavern visit onward.
@@ -521,9 +524,7 @@ class InnManager(TownScreenBase):
             quest_progress.has_reached_dungeon_floor(self.player_char, 1)
             or main_story.ensure_state(self.player_char)["joffrey_departed"]
         ):
-            gone = main_story.ensure_state(self.player_char)[
-                "joffrey_departed"
-            ] or "A Bad Dream" in self.player_char.quest_dict.get("Main", {})
+            gone = main_story.ensure_state(self.player_char)["joffrey_departed"]
             # Ordinary patrols rotate per tavern visit, independently of the
             # later authored departure. The occupant stays fixed during a visit.
             if getattr(self, "_joffrey_on_patrol", None) is None:
@@ -534,7 +535,7 @@ class InnManager(TownScreenBase):
             options.append("Duty Soldier" if gone or self._joffrey_on_patrol else "Joffrey")
         if quest_access.has_access(
             self.player_char, "floor_2_route"
-        ) or "Payback" in self.player_char.quest_dict.get("Main", {}):
+        ) or "Payback" in self.player_char.quest_dict.get("Side", {}):
             options.append("Hooded Figure")
         options.append("Back")
         return options

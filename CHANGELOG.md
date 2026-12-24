@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Close the canonical campaign path: required fourth-floor Liora rescue, Tavin’s misleading key request, sole Liora quest ownership, approved Main/Progression/Side
+  categories, current campaign objective, and final threshold gated on
+  mandatory reports, relic reward settlement and the Closing Circle.
+- Remove obsolete second-floor Joffrey route, Busboy food continuation,
+  and opening/relic-story migrations. Advance saves to schema 3; incompatible
+  development saves require a fresh game.
+- Add repeatable late-campaign continuity checkpoints with real save/reload.
+
 ## [2.2.6] - 2026-12-17
 
 - Prevent casting an already-active conjure before spending MP or a turn. Add the

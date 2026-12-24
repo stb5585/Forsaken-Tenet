@@ -18,7 +18,7 @@ from tempfile import mkdtemp
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.core import classes, items, quest_progress, races
+from src.core import classes, enemies, items, opening_story, quest_progress, races
 from src.core.combat.battle_engine import BattleEngine
 from src.core.events import event_bus
 from src.core.map_tiles.bosses import MinotaurBossRoom
@@ -35,12 +35,13 @@ from src.core.progression import (
 from src.core.randomness import using_random_source
 from src.core.save_system import SaveManager
 from src.core.save_system.item_serialization import AbilitySerializer
-from src.ui_pygame.gui import quest_manager
+from src.ui_pygame.gui import barracks, inn, quest_manager
 from tests.test_framework import TestGameState
 
 SCENARIOS = (
     "collection",
     "first-report",
+    "campaign-continuity",
     "promotions",
     "boss-recovery",
     "mage-promotions",
@@ -322,6 +323,187 @@ class CampaignHarness:
         self.visit("Sergeant")
         self.quest(quest_progress.HOLY_RELICS, "Main")
         self.reload()
+
+    def campaign_continuity(self) -> None:
+        """Connect authored town scenes, Liora’s rescue and the final gate.
+
+        Travel and combat victories are fixtures; all relic, quest, choice and
+        reward transitions use the production owners.
+        """
+
+        def town_manager(cls):
+            manager = cls.__new__(cls)
+            manager.player_char = self.player
+            manager.presenter = SimpleNamespace(screen=None)
+            return manager
+
+        def objective(text):
+            self.check(
+                text in quest_progress.campaign_objective(self.player),
+                f"expected campaign objective containing {text!r}",
+            )
+
+        def collect(floor):
+            self.check(
+                quest_progress.collect_relic(
+                    self.player, floor, triangulus_answer="Deeds"
+                ).collected,
+                f"relic {floor} not collected",
+            )
+
+        with (
+            patch.object(inn, "StorySceneScreen", partial(Presentation, self.transcript)),
+            patch.object(barracks, "StorySceneScreen", partial(Presentation, self.transcript)),
+        ):
+            self.step = "opening"
+            opening_story.record_arrival(self.player.main_story, "Service", "FetchHelp")
+            self.visit("Sergeant")
+            objective("patrol ledgers")
+            town_manager(barracks.BarracksManager)._review_opening_ledgers()
+            quest_progress.record_location(self.player, opening_story.FIRST_DESCENT_POSITION)
+            # The application owns this witnessed courtyard scene; its existing
+            # runtime/UI regressions cover presentation, while this fixture starts
+            # the ensuing travel checkpoint after the player sees it.
+            self.player.main_story["joffrey_route_review_seen"] = True
+            collect(1)
+            self.visit("Sergeant")
+            objective("Continue exploring")
+            self.reload()
+
+            self.step = "first-relic-aftermath"
+            self.player.record_step(quest_progress.FOLLOW_UP_EXPLORATION_STEPS)
+            self.visit("Sergeant")
+            self.quest(quest_progress.HOLY_RELICS, "Main")
+            tavern = town_manager(inn.InnManager)
+            tavern._show_first_relic_aftermath()
+            tavern._show_hooded_triangulus_response()
+            town_manager(barracks.BarracksManager)._review_relic_routes(self.player.main_story)
+            objective("Quadrata")
+            self.reload()
+
+            self.step = "second-relic-before-departure"
+            collect(2)
+            self.check(
+                not quest_progress.can_offer_authored_quest(
+                    self.player, quest_progress.LIORA_QUEST
+                ),
+                "premature rescue offer",
+            )
+            self.check(not self.player.main_story["joffrey_departed"], "premature departure")
+            town_manager(barracks.BarracksManager)._review_relic_routes(self.player.main_story)
+            self.reload()
+
+            self.step = "missing-scout"
+            collect(3)
+            town_manager(barracks.BarracksManager)._review_relic_routes(self.player.main_story)
+            objective("missing patrol")
+            town_manager(inn.InnManager)._show_joffrey_departure()
+            self.visit("Waitress")
+            objective("outer pens")
+            self.check(
+                quest_progress.recover_joffrey(
+                    self.player, self.player.world_dict[quest_progress.JOFFREY_BODY_POSITION]
+                ),
+                "Joffrey recovery failed",
+            )
+            self.check(
+                not quest_progress.recover_joffrey(
+                    self.player, self.player.world_dict[quest_progress.JOFFREY_BODY_POSITION]
+                ),
+                "duplicate locket",
+            )
+            self.visit("Waitress")
+            self.check(
+                self.quest("A Bad Dream", "Main")["Turned In"], "Joffrey report was not settled"
+            )
+            self.check(self.player.main_story["liora_reply"] == "burial", "Liora choice missing")
+            self.reload()
+
+            self.step = "liora-rescue"
+            objective("Tavin")
+            self.visit("Busboy")
+            objective("wails")
+            self.check(quest_progress.liora_encounter_pending(self.player), "missing encounter")
+            # Fixture the final hit but settle the real BattleEngine outcome.
+            location = (self.player.location_x, self.player.location_y, self.player.location_z)
+            target = quest_progress.JOFFREY_BODY_POSITION
+            self.player.location_x, self.player.location_y, self.player.location_z = target
+            enemy = enemies.MadWaitress()
+            engine = BattleEngine(self.player, enemy, self.player.world_dict[target])
+            engine.start_battle()
+            enemy.health.current = 0
+            self.check(engine.end_battle().result == "victory", "rescue victory did not settle")
+            self.player.location_x, self.player.location_y, self.player.location_z = location
+            self.check(
+                self.quest(quest_progress.LIORA_QUEST, "Main")["Completed"],
+                "rescue did not complete",
+            )
+            self.check(not quest_progress.rescue_liora(self.player), "duplicate rescue award")
+            self.check("Brass Key" in self.player.special_inventory, "key missing")
+            self.check(
+                not quest_progress.open_joffrey_locker(self.player), "premature locker unlock"
+            )
+            self.reload()
+            self.step = "liora-key-rejected-locker-open"
+            objective("back to Tavin")
+            self.visit("Busboy")
+            objective("rejected brass key")
+            self.check(quest_progress.open_joffrey_locker(self.player), "locker reward missing")
+            self.check(
+                not quest_progress.open_joffrey_locker(self.player), "duplicate locker reward"
+            )
+            self.reload()
+            self.step = "liora-recovery"
+            objective("show her Joffrey's letter")
+            town_manager(inn.InnManager)._show_late_relic_scene()
+            objective("Luna")
+            self.reload()
+
+            self.step = "late-relic-reports"
+            collect(4)
+            town_manager(barracks.BarracksManager)._review_relic_routes(self.player.main_story)
+            collect(5)
+            town_manager(inn.InnManager)._show_late_relic_scene()
+            objective("Infinitas")
+            self.reload()
+
+            self.step = "six-relics-unclaimed"
+            collect(6)
+            self.check(quest_progress.has_all_relics(self.player), "missing relics")
+            self.check(
+                "claim The Holy Relics reward"
+                in quest_progress.final_approach_blocker(self.player),
+                "six relics bypassed reward settlement",
+            )
+            self.reload()
+
+            self.step = "reward-claimed-closing-pending"
+            xp = self.player.progression.total_xp
+            self.visit("Sergeant")
+            self.check(
+                self.quest(quest_progress.HOLY_RELICS, "Main")["Turned In"],
+                "relic reward not claimed",
+            )
+            self.check(self.player.progression.total_xp == xp + 500000, "relic XP missing")
+            tavern = town_manager(inn.InnManager)
+            tavern._show_late_relic_scene()
+            self.check(
+                "closing gathering" in quest_progress.final_approach_blocker(self.player),
+                "final gate opened before closing scene",
+            )
+            self.reload()
+
+            self.step = "final-threshold-open"
+            town_manager(inn.InnManager)._show_late_relic_scene()
+            self.check(self.player.main_story["closing_tavern_seen"], "closing scene missing")
+            self.check(
+                not quest_progress.final_approach_blocker(self.player), "threshold remained sealed"
+            )
+            objective("final chamber")
+            self.reload()
+            self.check(
+                not quest_progress.final_approach_blocker(self.player), "reload closed threshold"
+            )
 
     def promote(self, target: str, level: int) -> None:
         """Earn XP and buy the authored prerequisite closure with earned budgets."""
