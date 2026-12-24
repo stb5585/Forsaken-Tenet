@@ -1,0 +1,245 @@
+"""Regression boundaries for the linked resource measurement (not balance gates)."""
+
+import pytest
+
+from src.core import enemies, items, map_tiles
+from src.core.constants import GROTTO_ENTRANCE, GROTTO_EXIT, WATCHPOST_ENTRANCE, WATCHPOST_EXIT
+from src.core.items import catalog
+from tools import campaign_progression as campaign
+from tools import campaign_resources as resources
+from tools import combat_readiness as readiness
+
+ROUTE = next(route for route in campaign.class_routes() if route[-1] == "Grandmaster of Arms")
+
+
+def test_door_requires_real_key_and_spends_it_once():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        door = next(
+            tile
+            for tile in run.world.values()
+            if isinstance(tile, map_tiles.LockedDoor) and tile.z == 1
+        )
+        assert not run.unlock(door)
+        assert not door.open
+        run.player.modify_inventory(items.OldKey())
+        assert run.unlock(door)
+        assert door.open and not door.locked
+        assert "Old Key" not in run.player.inventory
+        assert run.events[-1]["before"]["inventory"]["Old Key"] == 1
+        assert run.events[-1]["after"]["inventory"].get("Old Key", 0) == 0
+
+
+@pytest.mark.parametrize(
+    "entrance,exit", [(WATCHPOST_ENTRANCE, WATCHPOST_EXIT), (GROTTO_ENTRANCE, GROTTO_EXIT)]
+)
+def test_instance_travel_uses_authored_endpoints(entrance, exit):
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "instances", 42)
+        run.player.change_location(*entrance)
+        assert resources.route_path(run.world, entrance, exit, entrance[2], run.player) == [exit]
+        run.step(exit, search_chests=False)
+        assert resources.position(run.player) == exit
+        run.step(entrance, search_chests=False)
+        assert resources.position(run.player) == entrance
+
+
+def test_chest_uses_real_inventory_and_never_awards_twice():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        run.player.change_location(1, 1, 1)
+        chest = map_tiles.LockedChestRoom(2, 1, 1)
+        chest.mimic_outcome = False
+        chest.loot = items.HealthPotion
+        run.world = {(2, 1, 1): chest}
+        run.player.modify_inventory(items.Key())
+        run.adjacent_chests()
+        assert chest.open and chest.lock_recovered
+        assert "Key" not in run.player.inventory
+        assert len(run.player.inventory["Health Potion"]) == 1
+        run.adjacent_chests()
+        assert len(run.player.inventory["Health Potion"]) == 1
+        assert [event["kind"] for event in run.events] == ["unlock", "chest"]
+
+
+def test_failed_mimic_does_not_award_chest_loot(monkeypatch):
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        run.player.change_location(1, 1, 1)
+        chest = map_tiles.UnlockedChestRoom(2, 1, 1)
+        chest.mimic_outcome = True
+        chest.loot = items.HealthPotion
+        run.world = {(2, 1, 1): chest}
+
+        def defeat(*args):
+            raise resources.RouteStopped("defeat: Mimic")
+
+        monkeypatch.setattr(run, "battle", defeat)
+        with pytest.raises(resources.RouteStopped, match="defeat: Mimic"):
+            run.adjacent_chests()
+        assert not chest.open
+        assert "Health Potion" not in run.player.inventory
+
+
+def test_uncompleted_quest_does_not_settle():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        run.accept("The Butcher")
+        before = resources.snapshot(run.player)
+        with (
+            resources.headless_settlement(run),
+            pytest.raises(resources.RouteStopped, match="uncompleted quest"),
+        ):
+            run.settle("The Butcher")
+        assert resources.snapshot(run.player) == before
+        assert not run.events
+
+
+def test_actual_failed_battle_stops_before_reward_or_next_milestone():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        run.accept("The Butcher")
+        tile = run.world[run.rooms["Minotaur"][0]]
+        run.player.change_location(tile.x, tile.y, tile.z)
+        run.player.health.current = 1
+        run.player.mana.current = 0
+        before = resources.snapshot(run.player)
+        with pytest.raises(resources.RouteStopped, match="defeat: Minotaur"):
+            run.battle(tile, enemies.Minotaur(), "named", 42)
+        assert not tile.defeated
+        assert not run.completed
+        assert len(run.events) == 1
+        event = run.events[0]
+        assert not event["won"]
+        assert event["before"] == before
+        assert event["after"]["xp"] == before["xp"]
+        assert event["after"]["gold"] <= before["gold"]
+        assert not run.player.quest_dict["Progression"]["The Butcher"]["Completed"]
+
+
+def test_linked_pair_is_equal_until_the_optional_branch(monkeypatch):
+    monkeypatch.setattr(catalog, "_rarity_table_cache", None)
+    route = next(r for r in campaign.class_routes() if r[-1] == "Ninja")
+    first = resources.measure(route, "ordinary", 1337)
+    second = resources.measure(route, "instances", 1337)
+    first_events, second_events = first["events"], second["events"]
+    # The current benchmark diverges only at the optional watchpost. If
+    # balance changes, do not require permanent failure at the first boss.
+    common = min(
+        next(
+            (i for i, e in enumerate(second_events) if e["kind"] == "interaction"),
+            len(second_events),
+        ),
+        len(first_events),
+        len(second_events),
+    )
+    # Compare up to the first possible detour, not its travel.
+    common = min(
+        common,
+        next(
+            (
+                i
+                for i, e in enumerate(first_events)
+                if e["kind"] == "travel" and e["after"]["position"][2] == 2
+            ),
+            len(first_events),
+        ),
+    )
+    assert first_events[:common] == second_events[:common]
+    assert common
+    for report in (first, second):
+        for previous, following in zip(report["events"], report["events"][1:]):
+            assert previous["after"] == following["before"]
+        for event in report["events"]:
+            assert event["after"]["gold"] >= 0
+            if event["kind"] == "shop":
+                assert event["before"]["gold"] - event["after"]["gold"] == sum(
+                    purchase["price"] for purchase in event["purchases"]
+                )
+        if report["failure"] and report["events"][-1]["kind"] == "battle":
+            assert not report["events"][-1]["won"]
+
+
+def test_ordinary_contracts_use_eligible_authored_offers_and_real_turn_in():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42, "contracts")
+        before = resources.snapshot(run.player)
+        with resources.headless_settlement(run):
+            run.early_contracts()
+        assert "Rat Trap" in run.player.quest_dict["Side"]
+        assert "A Candle for the Descent" not in run.player.quest_dict["Side"]
+        assert resources.snapshot(run.player) == before
+        assert not run.events
+
+
+def test_runtime_roster_is_not_collapsed_into_a_single_enemy():
+    from src.core.combat.encounter import CombatEncounter
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        tile = run.world[run.rooms["Minotaur"][0]]
+        # Keep the battle a regular encounter so a failed roster cannot mark
+        # an authored fixed room as defeated.
+        tile = map_tiles.CavePath0(tile.x, tile.y, tile.z)
+        run.player.change_location(tile.x, tile.y, tile.z)
+        first, second = enemies.Skeleton(), enemies.Skeleton()
+        first._runtime_combat_encounter = CombatEncounter.from_enemies((first, second))
+        run.player.health.current = 1
+        run.player.mana.current = 0
+        with pytest.raises(resources.RouteStopped):
+            run.battle(tile, first, "ordinary", 42)
+        assert run.events[-1]["roster"] == ["Skeleton", "Skeleton"]
+        assert not run.events[-1]["won"]
+
+
+def test_later_route_fixture_reaches_luna_with_actual_settlements():
+    """Validate harness reachability, not normal character readiness."""
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "instances", 42)
+        # Deliberately overlevel and provision this test-only fixture so an
+        # early balance blocker cannot leave later harness branches untested.
+        award_experience(run.player, cumulative_experience_for_level(65))
+        run.player.gold = 100000
+        run.player.modify_inventory(items.OldKey(), num=30)
+        run.player.modify_inventory(items.Key(), num=30)
+        run.game._random_combat = False
+        with resources.headless_settlement(run):
+            run.run()
+        assert {
+            "Triangulus",
+            "Quadrata",
+            "Hexagonum",
+            "Luna",
+        } <= run.player.special_inventory.keys()
+        assert run.player.warp_point
+        assert "Joffrey's Letter" in run.player.special_inventory
+        assert run.player.quest_dict["Main"]["Something to Cry About"]["Turned In"]
+        assert run.player.quest_dict["Side"][campaign.WATCHPOST_QUEST]["Turned In"]
+        assert run.player.quest_dict["Side"][campaign.GROTTO_QUEST]["Turned In"]
+        assert all(event["invalid"] == 0 for event in run.events if event["kind"] == "battle")
+
+
+def test_collection_target_cache_does_not_disturb_matched_runs():
+    from src.core.map_tiles.rules import _enemy_names_for_collection_item
+
+    _enemy_names_for_collection_item.cache_clear()
+    route = next(r for r in campaign.class_routes() if r[-1] == "Ninja")
+    first = resources.measure(route, "ordinary", 1337, "contracts")
+    second = resources.measure(route, "instances", 1337, "contracts")
+    first_events, second_events = first["events"], second["events"]
+    # Before optional floor-two travel, the paired resource streams must agree
+    # even when collection-target discovery was cold at the start of the run.
+    common = min(
+        next(
+            (i for i, event in enumerate(first_events) if event["after"]["position"][2] == 2),
+            len(first_events),
+        ),
+        next(
+            (i for i, event in enumerate(second_events) if event["after"]["position"][2] == 2),
+            len(second_events),
+        ),
+    )
+    assert first_events[:common] == second_events[:common]
+    assert common

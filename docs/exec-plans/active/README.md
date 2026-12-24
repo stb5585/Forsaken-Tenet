@@ -50,5 +50,7 @@
 
 - [Encounter-specific balance and counterplay](2026-12-23-encounter-counterplay.md) — required boss reachability, charged warnings, and optional Cockatrice.
 
+- [Continuous campaign resource verification](2026-12-24-continuous-campaign-resources.md) — linked travel, combat, recovery and actual resource settlement, including an opening-contract comparison.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

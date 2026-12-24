@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add a linked campaign resource verification tool and matched early-route
+  evidence. Carry real combat settlement, travel, keys, chest loot, earned
+  progression, supplies and town transactions on the same player; stop at
+  the first failed boundary. No runtime balance or story changes.
+
 - Introduce encounter-specific counterplay for Cockatrice, Wendigo and
   Domingo: warned, interruptible opening attacks, class-accessible guarding,
   bounded healing and control, finite mana pressure and temporary silence.
