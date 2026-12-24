@@ -207,21 +207,30 @@ def create_scene(scenario):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
-    if scenario == "nightmare-flight":
+    if scenario in ("nightmare-flight", "jester-masks", "iron-golem-vents"):
         # Isolated visual/turn-cycle fixture: real boss, room, and engine.
         # Large player HP and attack-only enemy selection avoid hiding the
         # phase messages behind terminal defeat or random control actions.
-        tile = next(
-            tile
-            for tile in player.world_dict.values()
-            if isinstance(tile, map_tiles.NightmareBossRoom)
-        )
+        room_type, enemy_type = {
+            "nightmare-flight": (map_tiles.NightmareBossRoom, enemies.Nightmare),
+            "jester-masks": (map_tiles.JesterBossRoom, enemies.Jester),
+            "iron-golem-vents": (map_tiles.IronGolemBossRoom, enemies.IronGolem),
+        }[scenario]
+        tile = next(tile for tile in player.world_dict.values() if isinstance(tile, room_type))
         player.location_x, player.location_y, player.location_z = tile.x, tile.y, tile.z
         player.health.current = player.health.max = 4000
-        player.stats.dex = 15
+        player.stats.dex = 35 if scenario == "jester-masks" else 15
         player.state = "fight"
-        enemy = enemies.Nightmare()
-        enemy._all_flight_actions = [{"ability": "Attack", "priority": ActionPriority.NORMAL}]
+        enemy = enemy_type()
+        attack_only = [{"ability": "Attack", "priority": ActionPriority.NORMAL}]
+        if scenario == "nightmare-flight":
+            enemy._all_flight_actions = attack_only
+        elif scenario == "jester-masks":
+            # A fixed choice isolates the presentation, not the weighted AI.
+            enemy._choose_jester_form = lambda target: "amber"
+            enemy.action_stack = attack_only
+        else:
+            enemy._sealed_actions = enemy.action_stack = attack_only
         tile.enemy = enemy
         manager.combat_manager.player_world_dict = player.world_dict
         return game, manager.combat_manager.configure(player, enemy, tile)
@@ -388,6 +397,16 @@ def snapshot(game, runtime, frame):
             result["combat"]["nightmare_phase"] = enemy.flight_phase
             result["combat"]["nightmare_flying"] = enemy.flying
             result["combat"]["nightmare_turns"] = enemy._flight_turns
+        enemy = engine.encounter.primary_enemy
+        if hasattr(enemy, "_jester_form"):
+            result["combat"]["jester_form"] = enemy._jester_form
+            result["combat"]["jester_next_form"] = enemy._jester_next_form
+            result["combat"]["jester_picture"] = enemy.picture
+            result["combat"]["phase_label"] = enemy.encounter_phase_label
+        if hasattr(enemy, "armor_phase"):
+            result["combat"]["golem_phase"] = enemy.armor_phase
+            result["combat"]["golem_turns"] = enemy._armor_turns
+            result["combat"]["phase_label"] = enemy.encounter_phase_label
     return result
 
 

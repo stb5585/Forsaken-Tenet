@@ -523,8 +523,13 @@ encounters. The [linked comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-
 raises Iron Golem arrivals to levels 48–52, with nine victories in 19
 attempts versus zero in 17 before expansion. Three itineraries reach and
 settle Domingo, but this is not verification of the ending.
-**Next:** design targeted Jester/Iron Golem counterplay and investigate
-ordinary floor-three/five attrition. Extend linked travel and resource
+**Jester and Iron Golem counterplay implemented:** the five mask changes
+and construct armor vents are telegraphed active-enemy phases, with
+bounded control and recovery. The [matched review](CAMPAIGN_PROGRESSION_VERIFICATION.md#jester-and-iron-golem-counterplay)
+measures 21/48 optional Jester and 38/48 required Iron Golem rested
+victories; all 19 reached Iron Golems are defeated in the repeat linked
+profiles. Manual acceptance and class-specific outliers remain open.
+**Next:** investigate Funhouse token Mimics and ordinary floor-three/five attrition. Extend linked travel and resource
 verification through Cambion access, second-promotion pace, the remaining
 relic bosses and the ordinary ending. The proposed empowered final at 90–95
 remains separate. Manual acceptance remains open.

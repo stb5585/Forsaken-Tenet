@@ -1700,5 +1700,110 @@ Evidence: [budget](../reports/campaign_progression/2026-12-24-middle-instances-b
 [linked routes](../reports/campaign_progression/2026-12-24-middle-instances-linked-routes.csv),
 [linked battles](../reports/campaign_progression/2026-12-24-middle-instances-linked-bosses.csv),
 [settlements](../reports/campaign_progression/2026-12-24-middle-instances-settlements.csv).
-Jester and Iron Golem encounter-specific counterplay, ordinary attrition,
+At the end of that expansion, Jester and Iron Golem encounter-specific counterplay, ordinary attrition,
 Cambion access and a full linked route through the finale remain outstanding.
+
+## Jester and Iron Golem counterplay
+
+After PR 145 and the owner's large-display merge (PR 146), the latest
+master tree was verified before the encounter-specific work. Owner
+benchmarks remain optional Jester at 45 and mandatory Iron Golem at 50;
+neither is a hard level gate. The XP curve, rewards, story gates, Funhouse
+tokens and exit, shared damage coefficients and equipment catalog are
+unchanged.
+
+### Fixed-budget rested comparison
+
+Same 24 Human promotion paths, seeds 42/1337, actual public shops,
+5,000 assigned additional gold and the unchanged review policy. These are
+matched case outcomes, not player win probabilities or earned funding.
+The baseline was rerun on master; trial 1 introduced active-owner phases
+and locally bounded control/healing; trial 2 additionally reduced Jester's
+charisma from 99 to 70 (still high) and limited Regen to once per encounter.
+
+| Encounter / level | Before | Trial 1 | Final | Median remaining enemy HP before → final (all cases) |
+| --- | ---: | ---: | ---: | ---: |
+| Jester / 45 | 5/48 | 16/48 | 21/48 | 704.5 → 209.5 |
+| Iron Golem / 50 | 4/48 | 38/48 | 38/48 | 847 → 0 |
+| Iron Golem / 34 (underlevel control) | 0/48 | 4/48 | 4/48 | 1,188 → 548 |
+
+Median **winning** turns were 68 → 90 for Jester and 115 → 74.5 for
+Iron Golem. The former includes more previously losing builds, so this
+does not show that identical successful fights lengthened by 22 turns.
+There were three pre-change level-50 Iron Golem timeouts, none in either
+final intended-tier sample, and no invalid intents. Four underlevel
+Iron Golem timeouts remain; level 34 is not a design target. The retry
+rules and telegraphs are described in
+[combat balance design gates](COMBAT_BALANCE_DESIGN_GATES.md#floor-threefour-intended-tier-follow-up).
+The diagnostic does not play every class optimally; in particular the
+sampled Wizard routes still struggle and several routes win neither
+seed. Manual class-specific counterplay remains necessary.
+
+### Earned-resource continuity
+
+Repeat the same five lineages, two seeds, weak-first exploration,
+review preparation and three profiles from PR 145. No additional gold,
+level or inventory is injected into these linked runs.
+
+| Profile (10 routes each) | Nightmare | Wendigo | Iron Golem before → after | Domingo settlement before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Both new instances only | 7/10 | 6/6 | 1/6 → 6/6 | 0 → 2 |
+| Both + Cockatrice | 7/10 | 5/5 | 3/5 → 5/5 | 1 → 1 |
+| All four instances + Cockatrice | 10/10 | 8/8 | 5/8 → 8/8 | 2 → 4 |
+
+All 19 reached Iron Golems were defeated, at the same arrival levels
+48–49, 50 and 51–52 respectively. Seven of 30 finish the Domingo
+settlement, versus three previously. All 30 still defeat Minotaur and
+Barghest. Ordinary enemies including War Turtle, Antlion, Brain Gorger,
+Unicorn, Behemoth, Giant, Warforged and Xorn, and some Nightmare fights,
+remain stopping points. Two ordinary encounters timed out and no
+invalid intents were recorded. No result establishes finale readiness.
+
+The additional `patrols-cockatrice-jester` route now actually visits the
+authored teleporter, walks the Funhouse including random encounters and
+disorienting walls, fights genuine scaling Mimics, earns four tokens
+through unique unopened chests, respects the gate, defeats Jester if
+able, uses the real victory exit, and turns in No Laughing Matter before
+resuming Iron Golem. No free dungeon rest, tokens, keys, or completion
+flags are injected into these runs. The itinerary models known-map
+navigation, not blind exploration.
+
+| Funhouse profile | Entered | Mimic victories / attempts inside | Jester victories / attempts | Iron Golem | Domingo settlement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All four instances + Cockatrice (10) | 8 | 21/25 | 3/4 | 3/3 | 1 |
+| Watchpost/Grotto + Cockatrice (4, Ninja/Grandmaster) | 3 | 4/7 | 0/0 | 0/0 | 0 |
+
+The first group reached Jester at levels 52–53; the second entered at
+47 and every entrant fell to a token Mimic before reaching Jester.
+Across both profiles 7 of 11 entrants died to a Mimic, one died to Jester,
+and three defeated him and settled the optional quest; all three continued
+past Iron Golem. The losing Jester attempt started at 107/583 HP. This
+makes Funhouse-specific attrition and scaling Mimic counterplay a separate
+priority; do not infer that level 45 is currently sufficient for an
+earned full Funhouse clear from the rested probe. There were no injected
+tokens or direct boss-room fixtures in these linked results. The isolated
+high-level test fixture separately exercises the complete token/exit/quest
+contract without treating its artificially strong character as readiness
+evidence.
+
+### Reproduction and evidence
+
+```bash
+./.venv/bin/python -m tools.floor_three_readiness --enemy Jester --enemy "Iron Golem" --allowance 5000 --workers 4 --output-dir tmp/jester-iron/rested
+./.venv/bin/python -m tools.campaign_resources --profile expanded-instances --pacing patrols-cockatrice-jester --preparation review --route Ninja --route Templar --route Wizard --route "Beast Master" --route "Grandmaster of Arms" --output tmp/jester-iron/funhouse.json --summary tmp/jester-iron/funhouse.csv
+```
+
+The SDL `jester-masks` and `iron-golem-vents` fixtures verify actual combat
+input, warning and phase transition. The Jester sprite changes and both
+bosses receive persistent current-phase labels without changing their
+canonical enemy names. Iron Golem uses its existing shield-bearing art;
+the label/log, not an altered image, describe when the field is disabled.
+These artificial high-HP fixtures verify presentation, not balance.
+
+Evidence: [rested](../reports/campaign_progression/2026-12-24-jester-iron-rested.csv),
+[linked routes](../reports/campaign_progression/2026-12-24-jester-iron-linked-routes.csv),
+[battle receipts](../reports/campaign_progression/2026-12-24-jester-iron-linked-bosses.csv),
+[token, exit and quest receipts](../reports/campaign_progression/2026-12-24-jester-iron-settlements.csv).
+Next investigate Funhouse Mimic and ordinary floor-three/five attrition,
+then extend the linked route through Cambion, second promotion and the
+remaining campaign. The optional empowered finale remains deferred.

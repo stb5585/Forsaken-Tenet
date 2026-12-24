@@ -154,7 +154,7 @@
           "Total": 1,
           "Start Text": "There was a recruit who used card tricks to make the others laugh. They mocked him instead. He vanished from the barracks, and now parcels arrive bearing the belongings of missing adventurers, each signed by the Jester. We believe he has a hidden playhouse below the fourth floor. Find him before another patrol follows his false directions.",
           "End Text": "The missing will not come back, but at least no one else will follow those painted signs. He sent this ring with the parcels. Wear it; it may help you avoid a blow.",
-          "Help Text": "The Jester has a bag full of tricks. Word is he even has the ability to change his resistances each round to keep you on your toes.",
+          "Help Text": "The Jester has a bag full of tricks. Watch which mask he reaches for; he changes his strengths and resistances when he puts it on. Use the pause to prepare.",
           "Reward": [
             "EvasionRing"
           ],

@@ -280,3 +280,65 @@ def test_pseudodragon_gold_toss_is_single_use_and_resets():
     assert enemy.options(player, ["Attack"], room) != ("Use Skill", "Gold Toss")
     enemy.effects(end=True)
     assert enemy.options(player, ["Attack"], room) == ("Use Skill", "Gold Toss")
+
+
+def test_iron_golem_vent_cycle_preserves_construct_and_spends_transitions():
+    player = TestGameState.create_player(class_name="Warrior", health=(2000, 2000))
+    player.state = "fight"
+    golem = enemies.IronGolem()
+    room = map_tiles.IronGolemBossRoom(0, 2, 4)
+    room.enemy = golem
+    engine = BattleEngine(player, golem, room, rng=random.Random(42))
+    engine.start_battle()
+    engine.attacker, engine.defender = golem, player
+    assert golem.armor_phase == "sealed"
+    assert golem.equipment["OffHand"].mod == 0.2
+    assert engine.pre_turn().can_act
+    warning = engine.pre_turn()
+    assert warning.can_act and "about to open" in warning.effects_text
+    golem.status_effects["Stun"].active = True
+    golem.status_effects["Stun"].duration = 1
+    assert not engine.pre_turn().can_act
+    assert golem.armor_phase == "sealed"
+    hp = (golem.health.current, player.health.current)
+    vent = engine.pre_turn()
+    assert not vent.can_act and "force field collapses" in vent.inactive_reason
+    assert (golem.health.current, player.health.current) == hp
+    assert golem.armor_phase == "venting"
+    assert golem.resistance["Physical"] == 0
+    assert golem.combat.defense == 42 and golem.combat.magic_def == 46
+    assert golem.equipment["OffHand"].subtyp == "None"
+    assert golem.equipment["Weapon"].damage == 40
+    assert {"Crush", "Triple Strike"}.isdisjoint(row["ability"] for row in golem.action_stack)
+    assert all(engine.pre_turn().can_act for _ in range(3))
+    assert not engine.pre_turn().can_act
+    assert golem.armor_phase == "sealed"
+    assert golem.resistance["Physical"] == 0.5
+    assert golem.equipment["Weapon"].damage == 70
+    assert golem.equipment["OffHand"].mod == 0.2
+    assert golem.resistance["Fire"] == 1 and golem.resistance["Water"] == -0.5
+    assert golem.health.max == 1250 and golem.experience == 12000
+
+
+def test_iron_golem_repair_is_one_bounded_enemy_opportunity_not_player_reaction():
+    golem = enemies.IronGolem()
+    target = TestGameState.create_player(class_name="Warrior")
+    golem.health.current = 100
+    for _ in range(4):
+        assert not golem.special_effects(target)
+    assert golem.health.current == 100
+    assert not golem.prepare_encounter_turn(target)[0]
+    assert golem.turtle and golem.armor_phase == "repair"
+    assert golem.health.current == 100
+    assert not golem.prepare_encounter_turn(target)[0]
+    assert golem.health.current == 287
+    assert golem.armor_phase == "venting" and not golem.turtle
+    golem.health.current = 100
+    for _ in range(12):
+        golem.prepare_encounter_turn(target)
+    assert golem.health.current == 100 and golem.turtled
+    golem.effects(end=True)
+    assert golem.armor_phase == "sealed" and not golem.turtled and not golem.turtle
+    assert golem.health.current == 100
+    assert golem.resistance["Physical"] == 0.5
+    assert items.Laser2().damage == 70 and enemies.Golem().resistance["Physical"] == 0.5

@@ -2139,3 +2139,34 @@ def test_disabled_shortcut_is_dark_without_an_inline_requirement(monkeypatch):
     assert not any("requires" in line or "Requirement" in line for line in font.render_calls)
     assert fills[1] == (24, 25, 30)
     assert icon.get_at((0, 0)) == (240, 220, 200, 255)  # Cached icon is not mutated.
+
+
+@pytest.mark.parametrize(
+    "boss,expected",
+    [("Jester", "Jester · Yellow Heckler"), ("IronGolem", "Iron Golem · Core exposed")],
+)
+def test_encounter_phase_label_drawn_in_both_combat_renderers(monkeypatch, boss, expected):
+    from src.core import enemies
+
+    view = _make_view()
+    player = _make_character()
+    enemy = getattr(enemies, boss)()
+    if boss == "Jester":
+        enemy._apply_jester_form("amber")
+    else:
+        enemy._set_armor_phase("venting")
+    font = RecordingFont()
+    monkeypatch.setattr(pygame.font, "Font", lambda *_args, **_kwargs: font)
+    monkeypatch.setattr(
+        view, "_enemy_sprite_surface", lambda *_args, **_kwargs: DummySurface((80, 80))
+    )
+    monkeypatch.setattr(view, "_enemy_combat_sprite_size", lambda _enemy: (80, 80))
+    monkeypatch.setattr(view, "_enemy_dungeon_combat_sprite_size", lambda _enemy: (80, 80))
+    monkeypatch.setattr(pygame.draw, "rect", lambda *_args, **_kwargs: None)
+
+    view._render_enemy(enemy, has_sight=False)
+    assert expected in font.render_calls
+    font.render_calls.clear()
+    view.render_enemy_in_dungeon(player, enemy, show_enemy_details=False)
+    assert expected in font.render_calls
+    assert enemy.name == ("Jester" if boss == "Jester" else "Iron Golem")

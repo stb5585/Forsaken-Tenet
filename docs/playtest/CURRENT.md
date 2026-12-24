@@ -632,7 +632,7 @@ Automated lifecycle coverage does not close these manual acceptance items:
   detours. Check actual earned levels, strategy, storage/keys and gold.
   Verify a completed quest awards XP once and the new rewards are shown.
 - Enter the Funhouse before Iron Golem; verify four token encounters,
-  retreat/recovery, the Jester reward and a viable return. Test a path
+  recovery using owned supplies (no free town retreat from inside), the Jester reward and a viable return. Test a path
   without that boss; later optional expansion should supply alternatives.
 - Measure actual access and readiness through the Realm of Cambion and
   Golden Chalice before Domingo or Merzhin, second-promotion purchases,
@@ -658,6 +658,27 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Test the Iron Golem at 50 with different classes and genuinely earned
   equipment; investigate the remaining ordinary enemy defeats on floors
   three and five. Reaching Domingo does not establish late-game readiness.
+
+## Jester and Iron Golem counterplay acceptance
+
+- At approximately level 45, enter the Funhouse with earned resources;
+  open four real Mimic chests, observe the token barrier and return only
+  through victory (or death). Fight Jester with physical and spell builds.
+  Check all five mask sprites, the next-mask warning, current phase label
+  and lost transition opportunity. Use the pause to heal, guard or attack.
+  Verify temporary Silence expires, blue protections disappear on departure
+  and his gold/loot rewards are awarded once.
+- At approximately level 50, verify Iron Golem's sealed/venting labels and
+  warnings, use charge/defense/recovery during closed armor and burst
+  during exposed core. Try water/electric/physical and fire immunity.
+  Force the low-health repair: it must heal at most 187 HP once and expose
+  the core; stunning him should delay, not multiply, the repair.
+  The existing artwork still depicts the shield; the phase label and log
+  describe its actual mechanical state.
+- Flee/retry or die/retry where permitted; check phase/attempt reset.
+  Observe fast and slow actors (enemy opportunities, not fixed player
+  round counts). Test all class paths with genuinely earned preparation;
+  the rested probes are heuristic, not manual pass criteria.
 
 ### Large-display menu follow-up
 

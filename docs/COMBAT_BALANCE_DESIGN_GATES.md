@@ -724,11 +724,34 @@ The [owner level targets](QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-o
 supersede underleveled arrival as a tuning reference. The [measured review](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
 shows Cockatrice 48/48 rested at level 35, Wendigo 36/48 at 40, Jester
 5/48 at 45 and Iron Golem 4/48 at 50 with the same assigned 5,000 gold.
-Target-level readiness is not demonstrated for Jester or Iron Golem.
-More gold helps but does not solve either; a single-use Jester Gold Toss
-control does not improve results, and disabling Iron Golem recovery
-does not suffice. Retain current stats and mechanics pending a design
-decision backed by earned equipment. No global damage/status changes.
+This is the **pre-counterplay baseline**. More gold alone did not solve
+either; a single-use Jester Gold Toss control did not improve results, and
+disabling Iron Golem recovery alone did not suffice.
+
+**Implemented encounter-specific follow-up:** both bosses now advance their
+phases on active enemy opportunities with one-turn warnings and a spent
+transition opportunity, rather than on incoming player actions. Jester
+retains all five adaptive masks, sprite/technique tables, 1,138 live HP
+and reward; charisma is 70 instead of 99, Silence can be attempted once
+and lasts three status ticks, blue Regen is one attempt at 10% for two
+ticks, and mask-owned defensive effects end on departure. Other signature
+tricks are limited to once per visit; Gold Toss retains its separate
+encounter budget. Mirror Image II is correctly resolved. The Iron Golem
+retains 1,250 HP and its sealed stats/equipment, elemental weaknesses and
+loot. Two sealed opportunities precede a three-opportunity vent window:
+the force field is disabled, physical resistance falls from 50% to zero,
+base DEF/MDEF drop by 20, base attack drops by 20 and the ordinary Laser
+replaces Laser II; Crush and Triple Strike are withheld while venting.
+Goad is once per encounter and Triple Strike once per sealed cycle.
+At 10% HP the Golem can spend two opportunities on a single, telegraphed
+repair sequence (at most 187 HP) followed by venting. Control delays phase
+progress; it cannot cause a repeated heal. No global damage/status or
+shared ability/item definition changes.
+
+The [new comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#jester-and-iron-golem-counterplay)
+measures Jester 21/48 at 45 and Iron Golem 38/48 at 50 under the same
+rested budget. The optional encounter remains challenging; both require
+manual acceptance, especially class-specific play and resources.
 
 A separate correctness regression fixes owner-turn damage text being
 misinterpreted as Crusader shield expiration. The status tick now

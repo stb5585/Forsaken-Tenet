@@ -199,7 +199,7 @@ class TurnPreparationMixin:
             # status and death checks. A transition can spend this opportunity.
             prepare_phase = getattr(self.attacker, "prepare_encounter_turn", None)
             if callable(prepare_phase):
-                can_act, phase_text = prepare_phase()
+                can_act, phase_text = prepare_phase(self.defender)
                 result.can_act = can_act
                 if can_act:
                     if phase_text:

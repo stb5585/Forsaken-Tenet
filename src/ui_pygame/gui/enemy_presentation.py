@@ -60,6 +60,15 @@ def presented_enemy_name(enemy, has_sight: bool) -> str:
     return str(getattr(enemy, "name", enemy) or "")
 
 
+def presented_enemy_combat_label(enemy, has_sight: bool) -> str:
+    """Display an authored encounter phase without rewriting enemy identity."""
+    name = presented_enemy_name(enemy, has_sight)
+    if name == UNSEEN_FORCE_LABEL:
+        return name
+    phase = getattr(enemy, "encounter_phase_label", None)
+    return f"{name} · {phase}" if phase else name
+
+
 def redact_hidden_enemy_identities(
     text: str,
     hidden_enemy_names,

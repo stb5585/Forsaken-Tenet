@@ -70,5 +70,7 @@
 
 - [Middle-floor optional expansion](2026-12-24-middle-floor-instances.md) — two optional instances, alternate progression and linked readiness.
 
+- [Jester and Iron Golem intended-tier counterplay](2026-12-24-jester-iron-golem-counterplay.md) — optional adaptive forms, mandatory construct recovery windows and earned readiness.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

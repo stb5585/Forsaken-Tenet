@@ -8,7 +8,7 @@ from src.core.combat.actor_cycle import PLAYER_ACTOR_ID
 from src.ui_pygame.assets.ability_icon_manager import get_ability_icon_manager
 from src.ui_pygame.assets.companion_art_manager import get_companion_art_manager
 
-from ..enemy_presentation import presented_enemy_name
+from ..enemy_presentation import presented_enemy_combat_label, presented_enemy_name
 
 
 class CombatOverlayMixin:
@@ -356,9 +356,10 @@ class CombatOverlayMixin:
         if not hidden_by_invisibility:
             # Enemy name label at top of sprite
             font = pygame.font.Font(None, 36)
-            name_surf = font.render(enemy.name, True, (255, 255, 255))
+            label = presented_enemy_combat_label(enemy, has_sight)
+            name_surf = font.render(label, True, (255, 255, 255))
             # Add shadow for better readability
-            shadow_surf = font.render(enemy.name, True, (0, 0, 0))
+            shadow_surf = font.render(label, True, (0, 0, 0))
             name_rect = name_surf.get_rect(center=(center_x, center_y - enemy_size - 40))
             shadow_rect = shadow_surf.get_rect(center=(center_x + 2, center_y - enemy_size - 38))
             self.screen.blit(shadow_surf, shadow_rect)

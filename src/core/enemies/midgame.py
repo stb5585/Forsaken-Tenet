@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 from src.core.randomness import gameplay_random as random
 
 from .. import abilities, items
@@ -2183,7 +2185,7 @@ class IronGolem(Golem):
         self.resistance["Fire"] = 1.0
         self.resistance["Electric"] = -0.25
         self.resistance["Water"] = -0.5
-        self.turtled = False  # signifies if enemy has used turtle or not; limited to once a battle
+        self.turtled = False
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Crush", "priority": ActionPriority.LOW},
@@ -2191,47 +2193,105 @@ class IronGolem(Golem):
             {"ability": "Enfeeble", "priority": ActionPriority.NORMAL},
             {"ability": "Goad", "priority": ActionPriority.NORMAL},
         ]
+        self._sealed_actions = self.action_stack
+        self._sealed_weapon = self.equipment["Weapon"]
+        self._force_field = self.equipment["OffHand"]
+        self._vent_weapon = items.Laser()
+        self._vent_offhand = items.NoOffHand()
+        self.single_use_abilities = {"Goad", "Triple Strike"}
+        self.armor_phase = "sealed"
+        self._armor_turns = 0
 
-    def special_effects(self, target: Character) -> str:
-        """If health below 10%, turtle and heal for 25% of max health"""
-        special_str = ""
-        if self.is_alive() and not self.incapacitated():
-            if (
-                self.health.current < int(self.health.max * 0.1)
-                and not self.turtle
-                and not self.turtled
-            ):
-                self.turtle = True
-                self.turtled = True
-                special_str += f"{self.name} curls up into a ball for protection.\n"
-            if self.health.current > int(self.health.max * 0.5) and self.turtle:
-                self.turtle = False
-                special_str += f"{self.name} stands up into an offensive stance.\n"
-            if self.turtle:
-                heal = int(self.health.max * 0.25)
-                if heal + self.health.current > self.health.max:
-                    heal = self.health.max - self.health.current
-                self.health.current += heal
-                special_str += f"{self.name} heals for {heal}.\n"
-        return special_str
+    @property
+    def encounter_phase_label(self) -> str:
+        return {
+            "sealed": "Armor sealed",
+            "venting": "Core exposed",
+            "repair": "Repairing",
+        }[self.armor_phase]
+
+    def _set_armor_phase(self, phase: str) -> None:
+        """Expose the core while venting without altering shared item definitions."""
+        self.armor_phase = phase
+        self._armor_turns = 0
+        self.turtle = phase == "repair"
+        exposed = phase == "venting"
+        self.resistance["Physical"] = 0.0 if exposed else 0.5
+        self.combat.defense = 42 if exposed else 62
+        self.combat.magic_def = 46 if exposed else 66
+        self.combat.attack = 45 if exposed else 65
+        self.equipment["Weapon"] = self._vent_weapon if exposed else self._sealed_weapon
+        self.equipment["OffHand"] = self._vent_offhand if exposed else self._force_field
+        self.action_stack = [
+            row
+            for row in self._sealed_actions
+            if not exposed or row["ability"] not in {"Crush", "Triple Strike"}
+        ]
+        if phase == "sealed":
+            self._used_single_use_abilities.discard("Triple Strike")
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        """Spend enemy opportunities on vent transitions and one finite repair."""
+        if self.armor_phase == "repair":
+            heal = min(self.health.max - self.health.current, self.health.max * 15 // 100)
+            self.health.current += heal
+            self._set_armor_phase("venting")
+            return (
+                False,
+                f"Iron Golem repairs {heal} HP once, then opens its overheated core. "
+                "Its force field collapses; strike while the plating is open.\n",
+            )
+        if not self.turtled and self.health.current <= self.health.max // 10:
+            self.turtled = True
+            self._set_armor_phase("repair")
+            return (
+                False,
+                "Iron Golem curls into its armored shell. It will attempt one repair "
+                "on its next active turn; prepare to strike its exposed core.\n",
+            )
+        self._armor_turns += 1
+        if self.armor_phase == "sealed":
+            if self._armor_turns > 2:
+                self._set_armor_phase("venting")
+                return (
+                    False,
+                    "Iron Golem vents its core. The force field collapses and the exposed "
+                    "plating loses its physical resistance; attack now.\n",
+                )
+            if self._armor_turns == 2:
+                return True, "Iron Golem's vents glow; its armor is about to open.\n"
+        else:
+            if self._armor_turns > 3:
+                self._set_armor_phase("sealed")
+                return False, "Iron Golem closes its plating and restores its force field.\n"
+            if self._armor_turns == 3:
+                return True, "Iron Golem's vents cool; the plating is about to close.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self.turtled = False
+            self._set_armor_phase("sealed")
+        return result
 
 
 class Jester(Humanoid):
     """
-    Level 4 Special Boss - guards fourth of six relics (LUNA) required to beat the final boss
+    Optional floor-four Funhouse boss with adaptive, telegraphed forms.
     """
 
     FORM_DEFS = {
         "crimson": {
             "title": "Crimson Reveler",
             "picture": "jester.png",
-            "announcement": "The Jester's bells flare crimson as he embraces pure chaos.",
+            "announcement": "The Jester's bells flare crimson. Watch his cards and unpredictable attacks.",
             "stats": {
                 "strength": 28,
                 "intel": 30,
                 "wisdom": 24,
                 "con": 38,
-                "charisma": 99,
+                "charisma": 70,
                 "dex": 34,
             },
             "combat": {"attack": 50, "defense": 34, "magic": 42, "magic_def": 32},
@@ -2266,13 +2326,13 @@ class Jester(Humanoid):
         "amber": {
             "title": "Yellow Heckler",
             "picture": "jester1.png",
-            "announcement": "A yellow grin spreads across his mask, mocking every spark of magic you raise.",
+            "announcement": "A yellow grin spreads across his mask. Protect your mana or use weapon attacks.",
             "stats": {
                 "strength": 20,
                 "intel": 38,
                 "wisdom": 34,
                 "con": 34,
-                "charisma": 99,
+                "charisma": 70,
                 "dex": 28,
             },
             "combat": {"attack": 32, "defense": 28, "magic": 54, "magic_def": 46},
@@ -2333,13 +2393,13 @@ class Jester(Humanoid):
         "violet": {
             "title": "Purple Hexer",
             "picture": "jester2.png",
-            "announcement": "Purple smoke coils from his sleeves as he prepares a killing punchline.",
+            "announcement": "Purple smoke coils from his sleeves. Recover before he exploits sleep and weakness.",
             "stats": {
                 "strength": 22,
                 "intel": 40,
                 "wisdom": 32,
                 "con": 32,
-                "charisma": 99,
+                "charisma": 70,
                 "dex": 30,
             },
             "combat": {"attack": 30, "defense": 30, "magic": 56, "magic_def": 40},
@@ -2373,13 +2433,13 @@ class Jester(Humanoid):
         "verdant": {
             "title": "Green Cutpurse",
             "picture": "jester3.png",
-            "announcement": "Green motes scatter from his boots as the Jester slips into a knife dancer's stance.",
+            "announcement": "Green motes scatter from his boots. Guard or use magic against the knife dancer.",
             "stats": {
                 "strength": 38,
                 "intel": 18,
                 "wisdom": 20,
                 "con": 34,
-                "charisma": 99,
+                "charisma": 70,
                 "dex": 42,
             },
             "combat": {"attack": 56, "defense": 42, "magic": 22, "magic_def": 26},
@@ -2412,13 +2472,13 @@ class Jester(Humanoid):
         "azure": {
             "title": "Blue Mirrorlord",
             "picture": "jester4.png",
-            "announcement": "Blue glass ripples over his costume, turning the whole room into a laughing mirror.",
+            "announcement": "Blue glass ripples over his costume. Watch for reflection and duplicates; prepare or strike around them.",
             "stats": {
                 "strength": 24,
                 "intel": 30,
                 "wisdom": 38,
                 "con": 40,
-                "charisma": 99,
+                "charisma": 70,
                 "dex": 24,
             },
             "combat": {"attack": 28, "defense": 48, "magic": 38, "magic_def": 52},
@@ -2447,7 +2507,7 @@ class Jester(Humanoid):
                     },
                 },
                 {
-                    "ability": "Mirror Image",
+                    "ability": "Mirror Image II",
                     "priority": ActionPriority.HIGH,
                     "priority_if": {
                         "self_status": "Duplicates",
@@ -2478,7 +2538,7 @@ class Jester(Humanoid):
             intel=30,
             wisdom=24,
             con=38,
-            charisma=99,
+            charisma=70,
             dex=34,
             attack=50,
             defense=34,
@@ -2503,8 +2563,33 @@ class Jester(Humanoid):
         self.sight = True
         self._jester_form = ""
         self._jester_form_cooldowns: dict[str, int] = {}
-        self._jester_form_shift_delay = 1
+        self._jester_form_turns = 0
+        self._jester_next_form: str | None = None
+        # Silence and healing are bounded across the encounter; other tricks
+        # may be attempted again only after leaving and returning to their form.
+        self.encounter_single_use_abilities = {"Silence", "Regen"}
+        self.single_use_abilities = {
+            "Silence",
+            "Sleep",
+            "Nightmare Fuel",
+            "Mana Drain",
+            "Gold Toss",
+            "Mana Shield",
+            "Hex",
+            "Slot Machine",
+            "Sleeping Powder",
+            "Piercing Strike",
+            "Triple Strike",
+            "Reflect",
+            "Regen",
+            "Mirror Image II",
+            "Disarm",
+        }
         self._apply_jester_form("crimson", track_cooldown=False)
+
+    @property
+    def encounter_phase_label(self) -> str:
+        return self.FORM_DEFS[self._jester_form]["title"]
 
     def _apply_jester_form(self, form_key: str, *, track_cooldown: bool = True) -> None:
         form = self.FORM_DEFS[form_key]
@@ -2513,6 +2598,18 @@ class Jester(Humanoid):
         self.combat = Combat(**form["combat"])
         self.resistance = dict(form["resistance"])
         self.spellbook = _build_spellbook(spells=form["spells"], skills=form["skills"])
+        if "Silence" in self.spellbook["Spells"]:
+            # Build a private instance using the original contest and status
+            # checks, but never apply permanent spell denial to the player.
+            from ..data.ability_loader import AbilityFactory
+
+            definition = deepcopy(self.spellbook["Spells"]["Silence"]._raw_data)
+            definition["effects"][0]["effect"]["duration"] = 3
+            definition["description"] = "Silences the opponent for three status ticks."
+            self.spellbook["Spells"]["Silence"] = AbilityFactory.create_from_dict(definition)
+        if "Regen" in self.spellbook["Spells"]:
+            self.spellbook["Spells"]["Regen"].heal = 0.10
+            self.spellbook["Spells"]["Regen"].turns = 2
         self.action_stack = [dict(entry) for entry in form["action_stack"]]
         self.picture = form["picture"]
         if track_cooldown:
@@ -2525,14 +2622,6 @@ class Jester(Humanoid):
             if form != active_form and turns > 1
         }
         self._jester_form_cooldowns[active_form] = 3
-        self._jester_form_shift_delay = random.randint(1, 2)
-
-    def _advance_jester_form_timers(self) -> None:
-        self._jester_form_cooldowns = {
-            form: turns - 1 for form, turns in self._jester_form_cooldowns.items() if turns > 1
-        }
-        if self._jester_form_shift_delay > 0:
-            self._jester_form_shift_delay -= 1
 
     def _choose_jester_form(self, target: Character) -> str:
         hp_pct = (
@@ -2597,22 +2686,47 @@ class Jester(Humanoid):
 
         return random.choices(candidates, weights=[weights[form] for form in candidates], k=1)[0]
 
-    def special_effects(self, target: Character) -> str:
-        if not self.is_alive() or self.incapacitated():
-            return ""
-        if self._jester_form_shift_delay > 0:
-            self._advance_jester_form_timers()
-            return ""
-        self._advance_jester_form_timers()
-        if random.random() >= 0.65:
-            self._jester_form_shift_delay = 1
-            return ""
-        next_form = self._choose_jester_form(target)
-        if next_form == self._jester_form:
-            return ""
-        self._apply_jester_form(next_form)
-        form = self.FORM_DEFS[next_form]
-        return f"The Jester changes form: {form['title']}.\n" f"{form['announcement']}"
+    def prepare_encounter_turn(self, target: Character) -> tuple[bool, str]:
+        """Commit to a visible mask, telegraph the next, and spend a turn shifting."""
+        if self._jester_next_form is not None:
+            from ..character.status_lifecycle import clear_effect
+
+            # These protections belong to the departing form, not subsequent
+            # masks. Leave player-applied debuffs and damage untouched.
+            for effect_name in {
+                "amber": ("Mana Shield",),
+                "azure": ("Reflect", "Duplicates", "Regen"),
+            }.get(self._jester_form, ()):
+                clear_effect(self, effect_name, source="Jester mask change")
+            next_form = self._jester_next_form
+            self._jester_next_form = None
+            self._jester_form_turns = 0
+            self._used_single_use_abilities.intersection_update(self.encounter_single_use_abilities)
+            self._apply_jester_form(next_form)
+            form = self.FORM_DEFS[next_form]
+            return False, f"The Jester changes form: {form['title']}.\n{form['announcement']}\n"
+
+        self._jester_form_turns += 1
+        if self._jester_form_turns == 2:
+            next_form = self._choose_jester_form(target)
+            if next_form != self._jester_form:
+                self._jester_next_form = next_form
+                return (
+                    True,
+                    f"The Jester reaches for the {self.FORM_DEFS[next_form]['title']} mask. "
+                    "He will spend his next active turn changing forms.\n",
+                )
+            self._jester_form_turns = 1
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self._jester_form_cooldowns.clear()
+            self._jester_form_turns = 0
+            self._jester_next_form = None
+            self._apply_jester_form("crimson", track_cooldown=False)
+        return result
 
 
 def _funhouse_resistances(low=-0.5, high=0.5):
