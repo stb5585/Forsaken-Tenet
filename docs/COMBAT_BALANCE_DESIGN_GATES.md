@@ -194,6 +194,21 @@ bands, not a global combat-coefficient retune.
   rather than the entire floor-two catalog. Deeper danger bands are
   unchanged; ordinary alerts and forced initiative still work.
 
+The danger-pool decision above records the PR #138 baseline. It is superseded
+by the owner-approved [same-floor danger tiers](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#same-floor-danger-tiers--december-2026):
+strong corridors and full Red Alerts now empower local enemies, rather than
+importing the next band. No named boss coefficients are changed by that rule.
+
+Owner pacing clarification: historical manual playtesting placed Minotaur at
+about level 10 or higher (reassess after this change), Barghest around 20,
+Pseudodragon around 25, and Nightmare around 30 (first promotion). The
+reductions above were calibrated against the earlier underleveled campaign
+arrivals, not against that full progression curve. Reassess them only after
+earning the intended-level XP and preparation; check both excessive
+difficulty and trivialization, preserve telegraphed counterplay, and do
+not restore hard quest level gates or blindly revert the coefficients.
+See [the early progression owner contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
+
 The [opening-floor verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
 separates rested fixture results from linked resource evidence. The
 [starter economy changes](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026)
@@ -567,7 +582,11 @@ spec changes them; numeric tuning remains separately gated.
 - DnD-style dice roll conversion.
 - Charisma or alternate-stat experience modifiers.
 - Silence edge cases beyond current `abilities_suppressed()` behavior.
-- Nightmare and flying creature land/takeoff behavior.
+- Nightmare and flying creature land/takeoff behavior. Nightmare is intended
+  to challenge already first-promoted characters (owner decision, December
+  24, 2026). Underleveled tests alone do not warrant nerfing its authored
+  tier-three difficulty; first close the [pre-Nightmare promotion gap](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing),
+  then evaluate promoted builds with actually obtainable equipment.
 - Whether status ticks should continue after enemy defeat in any future
   multi-actor flow.
 - Ignore-defense semantics and shield/Reflect/damage-resolution order.

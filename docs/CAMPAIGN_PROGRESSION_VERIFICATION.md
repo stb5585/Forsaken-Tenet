@@ -969,3 +969,226 @@ Compare earned gold, equipment, class tactics and recovery opportunities
 before further tuning; keep the existing optional content and storyline.
 Continue the same linked matrix after that work. Independent rested wins
 are not completion evidence, and the manual playtest remains outstanding.
+
+## Early campaign attrition and floor-two readiness
+
+Starting from PR #138, retain the owner's two difficulty tiers per dungeon
+floor without importing the next floor's enemies. Both CavePath2 and full
+Red Alert use the local catalog, with an instance-local 20% maximum HP,
+10% weapon/offhand/spell rating and 25% XP bonus (integer HP and XP round up).
+Red Alert retains initiative and partial/full disarm behavior. Ordinary
+paths, bosses, other alerts and the existing protected approach remain
+unchanged. This replaces the temporary first-floor danger subset and
+next-floor bands. The world gate documents the separate future
+[perception and tile identification improvement](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#future-improvement-perception-and-tile-identification);
+current perception and disarm thresholds are unchanged.
+
+### Linked comparison
+
+Five established class paths, two seeds, three exploration policies, two
+later itinerary profiles (30 distinct opening paths per 60-route matrix).
+The original PR #138 report is the baseline; both new runs use production
+combat, earned XP/gold, real loot and town transactions. No fixture budgets,
+free heals, forced outcomes or new equipment are added. The experimental
+expedition policy independently explores known-map calmer paths, earlier
+field recovery/retreat, modestly larger purchased stocks, and disarm/mana
+tactics; it has no knowledge of hidden traps or future random outcomes.
+
+| Milestone | PR #138 | Local danger, original policy | Local danger, expedition policy |
+| --- | ---: | ---: | ---: |
+| Minotaur victories / attempts | 44 / 50 | 44 / 50 | 40 / 50 |
+| Barghest victories / attempts | 20 / 30 | 20 / 30 | 18 / 26 |
+| Floor two arrivals | 16 | 14 | 10 |
+| Watchpost entries | 8 | 7 | 4 |
+| Nightmare victories / attempts | 0 / 3 | 0 / 10 | 0 / 9 |
+| Floor three arrivals | 0 | 0 | 0 |
+| Battle victories / total | 2,121 / 2,181 | 2,087 / 2,147 | 1,960 / 2,020 |
+| Field / combat consumables | 594 / 598 | 609 / 597 | 1,005 / 371 |
+| Invalid intents / timeouts | 0 / 0 | 0 / 0 | 0 / 0 |
+
+All 180 terminal states are defeats, not campaign completions; the matched
+route comparison validates ledger continuity and nonnegative gold. Full
+results are in the [route evidence](../reports/campaign_progression/2026-12-24-early-attrition-routes.csv).
+The same-floor change removes six terminal Direbear deaths and three
+Disciple deaths from the linked distribution and reduces losses on floor
+two before Nightmare from 13 to four. It does not improve first-floor
+survival: six victors die returning from Barghest versus four in PR #138.
+Templar-target routes reach floor two eight times versus six, Grandmaster
+four in both, Wizard twice versus four, Beast Master zero versus two, and
+Ninja zero in both. This is a small, paired two-seed investigation, not
+a general player win-rate estimate; changed RNG trajectories do not imply
+that every changed outcome was caused directly by a single enemy buff.
+
+The lower-tier encounter catalog also reduces some projected ordinary XP:
+the seed-1337 Warrior assumed-success watchpost projection now reaches
+floor three at 25,747 XP (level 21), versus 14,256 XP (level 18) without
+the watchpost. The historical 26,890 XP reference remains a pacing goal,
+not a runtime gate. The regression verifies increased arrival level and
+the unchanged exact 11,200 XP one-time quest settlement, rather than
+asserting an absolute total based on superseded encounter bands. Revisit
+the broader optional-content projections after linked floor-three access
+is demonstrated; do not silently raise quest rewards to offset this.
+For the same seed/route, floor-four arrival is level 27 (56,375 XP) with
+watchpost only, level 29 (65,620 XP) with Spring, and level 29 (68,274 XP)
+with Spring and Grotto. None reaches the level-30 promotion gate yet;
+the earlier 48/48 projection is historical, not current proof. The Spring
+regression now verifies the exact 9,450 quest XP, the level improvement
+and the real promotion condition, rather than unconditional promotion.
+
+The expedition experiment moves more consumable use out of combat but
+does not improve the overall campaign. Four fewer Minotaur wins and four
+fewer floor-two arrivals make it inappropriate as a new default. Retain
+the ordinary policy for continuity; isolate preparation variables in
+subsequent experiments rather than treating the combined policy as a
+successful game-balance change.
+
+### Independent rested probes (not earned campaign resources)
+
+Five class paths and two seeds per cell, with independently assigned
+additional shopping budgets of 700 gold at level 7, 1,000 at level 10,
+1,500 at level 13 and 3,000 at level 19. The first-floor pair and floor-two
+ordinary/empowered probes use the same budget/build policy and base species.
+
+| Enemy | Level | Ordinary wins | Empowered wins |
+| --- | ---: | ---: | ---: |
+| Satyr | 7 | 10/10 | 10/10 |
+| Quasit | 7 | 10/10 | 10/10 |
+| Direwolf | 10 | 6/10 | 5/10 |
+| Gnoll | 10 | 6/10 | 5/10 |
+| Steel Predator | 13 | 9/10 | 7/10 |
+
+The separate PR #138 ceiling probes found Direbear 0/10 at level 13 and
+1/10 at level 19; Disciple 7/10 and 9/10 respectively. Neither is now
+drawn from floor two. Nightmare remains an authored encounter, unchanged
+by the local empowerment; it won all 20 rested probes at levels 13 and
+19. Thirteen of those retained all 432 enemy HP at defeat. These findings
+established the underleveled baseline; the owner has since clarified
+the intended first-promotion readiness target (see below). All 190 rested rows have zero invalid intents and
+timeouts; see the [individual results](../reports/campaign_progression/2026-12-24-floor-two-rested.csv).
+
+Reproduction (the PR #138 comparison requires its original report):
+
+```bash
+./.venv/bin/python -m tools.floor_two_readiness --output tmp/floor-two-rested.json
+./.venv/bin/python -m tools.floor_two_readiness --compare-local --output tmp/local-rested.json
+./.venv/bin/python -m tools.campaign_resources \
+  --profile ordinary --profile instances \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --output tmp/local-linked.json --summary tmp/local-linked.csv
+./.venv/bin/python -m tools.campaign_resources \
+  --profile ordinary --profile instances \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --preparation expedition --output tmp/expedition-linked.json --summary tmp/expedition-linked.csv
+./.venv/bin/python -m tools.campaign_attrition \
+  --run pr138 tmp/pr138-linked.json --run same-floor tmp/local-linked.json \
+  --run expedition tmp/expedition-linked.json --output tmp/attrition-routes.csv
+```
+
+**Next (superseded by owner decision below):** the initial recommendation
+was to investigate Nightmare's counterplay. The priority is now establishing
+a normal route to first promotion before Nightmare, and only then evaluating
+the intended combat tier. No manual playtest or successful linked
+floor-three/campaign finish has yet been demonstrated.
+
+## Pre-Nightmare promotion target
+
+The owner confirmed Nightmare is a tier-three boss and should be faced
+by an already first-promoted character (level 30 eligibility, 71,587
+cumulative XP). Its actual position is the Quadrata route on dungeon floor
+two. The normal campaign path must provide the opportunity to promote
+before entering the encounter; optional authored zones accelerate the
+route rather than being necessary to bridge it. Do not require bounties,
+repetitive combat, or a new level gate.
+
+The existing #139 same-floor linked run provides this pre-encounter
+baseline (not rewards after victory):
+
+| Checkpoint | Arrivals/attempts | Level range | Earned XP range |
+| --- | ---: | ---: | ---: |
+| Minotaur | 50 | 4–7 | 192–932 |
+| Barghest | 30 | 9–10 | 1,499–2,768 |
+| Floor two arrival | 14 | 11–12 | 3,379–4,780 |
+| Nightmare (ordinary profile) | 4 | 12–14 | 4,308–6,483 |
+| Nightmare (instance profile) | 6 | 18–19 | 15,978–17,767 |
+
+### Owner readiness reference curve
+
+Prior manual playtesting normally needed level 10+ for Minotaur (hence the
+original level-10 quest offer; current tuning may no longer require it),
+around level 20 for Barghest, level 25 for Pseudodragon, and level 30 for
+Nightmare. Use this as the current progression design reference, not as a
+hard level gate. The lower-level #138/#139 automated wins are baseline
+observations under changed balance, not confirmation that the intended
+curve should be compressed.
+
+| Boss | Approximate readiness level | Cumulative XP | Current #139 pre-encounter earned XP | Gap to reference |
+| --- | ---: | ---: | ---: | ---: |
+| Minotaur | 10 (historical; reassess) | 2,100 | 192–932 | 1,168–1,908 |
+| Barghest | 20 | 19,850 | 1,499–2,768 | 17,082–18,351 |
+| Pseudodragon (optional) | 25 | 40,321 | Not attempted in linked itineraries | Not measured |
+| Nightmare (ordinary) | 30 | 71,587 | 4,308–6,483 | 65,104–67,279 |
+
+The assumed-success Warrior one-sweep exploration projection before
+Pseudodragon (seeds 42 and 1337) has 4,276–5,219 XP without Watchpost,
+15,584–16,441 with it; those are projected reward totals, not actual
+attempts. Allocate XP to close the earlier gaps progressively rather
+than awarding the entire Nightmare shortfall immediately before the
+fight. Do not require Pseudodragon or Watchpost solely for the XP budget.
+Retest the recent Minotaur/Barghest changes at the intended preparation
+levels for both excessive difficulty and triviality; do not modify the
+bosses in this documentation clarification. Later boss readiness levels
+remain to be confirmed.
+
+The ordinary sample is 65,104–67,279 XP short of level 30. Even with a
+completed Watchpost the observed gap is 53,820–55,609 XP. Counting the
+Nightmare or Quadrata reward before their actual settlement would
+incorrectly hide this gap. In the separate assumed-success projection for
+Warrior/Weapon Master/Grandmaster of Arms, the named-only seed-42 and
+seed-1337 routes reach Nightmare at 2,025 XP (69,562 short), and a one-sweep
+exploration route with the Watchpost at 19,347–20,910 XP. These projections
+include the authored optional Pseudodragon before Nightmare when applicable;
+the linked ordinary and instance itineraries do not require it.
+
+This is a content/pacing gap, not proof that Nightmare's tier is incorrect.
+The approved strategy is earlier chapter XP (redistributed from the late
+500,000-XP aggregate settlement) plus new authored early quests and
+locations. Plan rewards against the lowest ordinary-path earned XP and
+real mandatory milestones, not just a fully explored or maximum-level
+fixture. See the [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md).
+
+### Intended-tier rested diagnostic (not campaign income)
+
+To avoid making assumptions about Nightmare at its intended player tier,
+the same five representative class paths and two seeds were also tested at
+first-promotion levels using the existing real character/ability/shop
+fixture. These are independent rests and assigned additional gold, not
+newly earned progression or a proof of victory with the proposed content.
+
+| Character level | Additional gold | Victories / attempts |
+| --- | ---: | ---: |
+| 30 | 3,000 | 2 / 10 |
+| 35 | 3,000 | 3 / 10 |
+| 30 | 10,000 | 4 / 10 |
+
+All 30 runs had zero invalid intents or timeouts. Cleric wins both seeds
+in each group, while the other paths vary; promotion alone is not a
+guarantee of readiness, and the sample still depends on its particular
+shop and tactical policy. This reinforces the need to plan earned
+equipment, recovery, and abilities along with XP. It does not authorize
+changing the boss's coefficients before actual promoted progression is
+verified. [Probe rows](../reports/campaign_progression/2026-12-24-nightmare-promoted-rested.csv).
+
+Reproduce from the existing diagnostic functions with:
+
+```python
+from tools import campaign_progression as campaign, combat_readiness as readiness
+from tools.opening_floor_readiness import measure
+
+rows = [
+    measure(route, level, gold, "Nightmare", seed)
+    for route in campaign.class_routes()
+    if route[-1] in readiness.ROUTES
+    for level, gold in ((30, 3000), (35, 3000), (30, 10000))
+    for seed in (42, 1337)
+]
+```

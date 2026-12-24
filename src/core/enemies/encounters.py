@@ -237,13 +237,15 @@ def random_enemy(
     *,
     allow_curated_encounter: bool = False,
     allow_pilot3_rollout: bool = False,
-    candidate_names: Iterable[str] | None = None,
+    empowered: bool = False,
 ) -> Enemy:
     """Return an enemy appropriate for one random-selection consumer.
 
     Curated pair overrides are disabled by default so utility consumers such
     as bounty generation cannot accidentally receive runtime encounters.
-    Ordinary dungeon entry points must opt in explicitly.
+    Ordinary dungeon entry points must opt in explicitly. Empowered ordinary
+    encounters remain singleton and receive an instance-local danger bonus;
+    explicit debug overrides still return their requested encounter unchanged.
     """
     if forced_encounter := _forced_curated_encounter(
         level,
@@ -261,7 +263,7 @@ def random_enemy(
     # Quest-biased calls supply preferred targets.  Keeping those and all
     # callers that do not explicitly opt in singleton protects quests, chests,
     # bosses, trials, scripted fights, bounties, and utility catalog users.
-    if not preferred_names and candidate_names is None:
+    if not preferred_names and not empowered:
         if rollout_enemy := _rollout_curated_encounter(
             level,
             enabled=allow_pilot3_rollout,
@@ -270,18 +272,16 @@ def random_enemy(
             return rollout_enemy
 
     candidates = tuple(EnemyCandidate(*entry) for entry in random_enemy_candidates(level))
-    if candidate_names is not None:
-        allowed = set(candidate_names)
-        candidates = tuple(entry for entry in candidates if entry.name in allowed)
-        if not candidates:
-            raise ValueError(f"No eligible enemies in requested encounter band {level}")
     preferred = {str(name) for name in preferred_names if str(name)}
     preferred_candidates = [entry for entry in candidates if entry.name in preferred]
     if preferred_candidates and rng.random() < max(0.0, min(1.0, preferred_chance)):
         candidates = tuple(preferred_candidates)
 
     selected = rng.choice(candidates)
-    return selected.factory()
+    enemy = selected.factory()
+    if empowered:
+        enemy.empower_danger()
+    return enemy
 
 
 def funhouse_enemy_catalog() -> list[Enemy]:

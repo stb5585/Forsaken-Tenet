@@ -12,7 +12,6 @@ from ..constants import (
     WATCHPOST_EXIT,
     dungeon_depth,
 )
-from ..enemies.catalog import FLOOR_ONE_DANGER_ENEMIES
 from .rules import (
     _CARDINAL_DIRECTIONS,
     JESTER_TOKENS_REQUIRED,
@@ -670,8 +669,8 @@ class CavePath1(CavePath):
 class CavePath2(CavePath):
 
     def encounter_level(self) -> str:
-        """Return the stronger encounter band, except on the protected entry floor."""
-        return str(self.z if self.z <= 0 else self.z + 1)
+        """Use the local floor's encounter band for both ordinary difficulty tiers."""
+        return str(max(0, self.z))
 
     def danger_sense_text(self, player_char) -> str:
         """Describe the stronger encounter when the explorer can read the warning signs."""
@@ -681,20 +680,14 @@ class CavePath2(CavePath):
         wisdom = int(getattr(getattr(player_char, "stats", None), "wisdom", 0) or 0)
         if "Keen Eye" not in skills and not items.has_oculus(player_char) and wisdom < 13:
             return ""
-        return "Your instincts warn that something stronger than this floor's usual threats waits ahead."
+        return (
+            "Your instincts warn that the creatures ahead are stronger than others on this floor."
+        )
 
     def enter_combat(self, player_char):
-        # Floor one's danger tiles still draw from its tougher inhabitants,
-        # not the deepest edge of floor two's full encounter table. Other
-        # floors retain their existing stronger-band behavior.
-        if self.z == 1:
-            self.enemy = quest_biased_random_enemy(
-                player_char,
-                self.encounter_level(),
-                candidate_names=FLOOR_ONE_DANGER_ENEMIES,
-            )
-        else:
-            self.enemy = quest_biased_random_enemy(player_char, self.encounter_level())
+        self.enemy = quest_biased_random_enemy(
+            player_char, self.encounter_level(), empowered=1 <= self.z <= 6
+        )
         _apply_cambion_antimagic(self, player_char, self.enemy)
         player_char.state = "fight"
 

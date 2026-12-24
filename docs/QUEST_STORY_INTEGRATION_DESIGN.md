@@ -373,10 +373,10 @@ remain available regardless of later changes.
 | Rookie Mistake | First-floor outer encounter paths. |
 | Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
 | Payback | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
-| I'm Molting!, Metalingus | Actual snake-skin/scrap-metal encounter regions beginning with floor-two access, or the materials already acquired. Stronger first-floor paths no longer contain those sources. |
-| The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
+| I'm Molting!, Metalingus | Actual snake-skin/scrap-metal encounter regions beginning with floor-two access, or the materials already acquired. Danger tiers do not introduce next-floor sources. |
+| The Iron Ledger | Acorn-source access: Treants on floor three or later where authored, or already acquired Acorns. |
 | Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones, Water Finds a Way | Third-floor route: stand on a second-floor descent or reach the destination. |
-| Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
+| Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions beginning on floor three, or acquired materials. |
 | The Watch That Would Not End | Floor-two route; the Sergeant offers the optional watchpost investigation, with prior record visits credited. |
 | Oedipal Complex | Nimue revealed at the Spring. |
 | The Holy Grail of Quests, The Wizard's Folly | Existing preceding quest turned in; no extra floor prerequisite. |
@@ -449,6 +449,45 @@ one-time objectives and retain credit if the player discovers an objective
 first. The first approved expansion below is implemented; the remaining choke points
 are separate planned content slices, not approved global XP-rate changes.
 
+
+### Pre-Nightmare promotion pacing
+
+Owner decision, December 24, 2026: Nightmare is a tier-three boss on the
+Quadrata route (dungeon floor two). The character should already have their
+first promotion when challenging it, ideally earlier. The ordinary first-time
+campaign path should earn enough XP to meet the level-30 requirement and allow
+their chosen promotion branch through the real ability tree. Optional zones
+and quests accelerate this progression; none is required solely to close the
+XP gap. Bounty farming, repeated random fights, forced promotion, and a new
+hard level gate on Nightmare are not the intended solution.
+
+The owner's original manual-playtest readiness reference was Minotaur at
+approximately level 10 or higher (the reason its quest originally used a
+level-10 offer; reassess given recent tuning), Barghest around level 20,
+Pseudodragon around level 25, and Nightmare around level 30. These are
+pacing benchmarks for normal first-time progression, not quest offer
+requirements or minimum legal entry levels. Pseudodragon remains optional;
+provide the XP needed for Nightmare without its reward. Earlier wins by
+skilled or well-equipped players are acceptable. Recent lower-level
+automated wins do not by themselves establish a new target curve. No
+subsequent boss level targets are assumed from this clarification.
+
+Expand early authored investigations and instance-like locations, and
+redistribute some of the existing 500,000-XP final Holy Relics reward into
+earlier chapter milestones. Keep the aggregate six-relic quest and final
+threshold intact; distinguish transferred XP from any new content rewards,
+pay each milestone only once using durable quest/story evidence, and account
+for the reduced final payout. Do not take credit for a boss reward earned
+after the encounter when budgeting readiness for that encounter. Preserve
+the opening mystery and later Liora/Tavin reveal, and preserve the optional
+Watchpost, Spring and Grotto as optional.
+
+The [linked readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#pre-nightmare-promotion-target)
+and [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
+establish the scale and acceptance criteria. Specific authored locations,
+reward totals, and placement are to be designed and validated in the
+following content slice, rather than changing the attrition PR's runtime
+balance or lowering Nightmare's stats.
 
 ### First slice: Abandoned Watchpost (floor two)
 

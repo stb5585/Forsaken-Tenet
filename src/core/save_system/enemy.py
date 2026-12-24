@@ -29,7 +29,7 @@ class EnemyStateSerializer:
             return {"enemy_id": enemy_id, "is_class": True}
 
         # It's an instance
-        return {
+        state = {
             "name": getattr(enemy, "name", "Unknown"),
             "enemy_id": enemy_id,
             "is_class": False,
@@ -45,6 +45,9 @@ class EnemyStateSerializer:
             },
             "alive": enemy.is_alive() if hasattr(enemy, "is_alive") else True,
         }
+        if getattr(enemy, "danger_empowered", False):
+            state["danger_experience"] = enemy.experience
+        return state
 
     @staticmethod
     def deserialize(enemy_data: dict):
@@ -69,6 +72,17 @@ class EnemyStateSerializer:
             enemy = enemy_class()
         except (TypeError, ValueError) as exc:
             raise SaveValidationError("enemy", f"could not construct {enemy_id!r}: {exc}") from exc
+
+        # Danger empowerment is persistent encounter state; do not reroll
+        # its earned reward or multiply saved HP a second time.
+        if "danger_experience" in enemy_data:
+            experience = enemy_data["danger_experience"]
+            if type(experience) is not int or experience < 0:
+                raise SaveValidationError(
+                    "enemy.danger_experience", "expected a nonnegative integer"
+                )
+            enemy.empower_danger()
+            enemy.experience = experience
 
         # Restore health/mana if present
         if "health" in enemy_data and hasattr(enemy, "health"):

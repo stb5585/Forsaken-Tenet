@@ -113,11 +113,11 @@ def test_descent_proves_access_before_entering_next_floor_but_visibility_does_no
         ("Eight Is Enough", 1, CavePath1),
         ("I'm Molting!", 2, CavePath1),
         ("Metalingus", 2, CavePath1),
-        ("The Iron Ledger", 2, CavePath2),
-        ("Knock Back a Couple Brewskis", 2, CavePath2),
-        ("The Shocker", 2, CavePath2),
-        ("Earth, Wind, and Fire...and Water and...", 3, CavePath2),
-        ("The Unquiet Thesis", 4, CavePath2),
+        ("The Iron Ledger", 3, CavePath2),
+        ("Knock Back a Couple Brewskis", 3, CavePath2),
+        ("The Shocker", 3, CavePath2),
+        ("Earth, Wind, and Fire...and Water and...", 4, CavePath2),
+        ("The Unquiet Thesis", 5, CavePath2),
     ],
 )
 def test_actual_encounter_regions_unlock_their_quests(quest, band_floor, kind):
@@ -170,7 +170,7 @@ def test_nimue_must_be_revealed_and_her_chain_stays_ordered():
 
 def test_ability_and_region_required_together_then_offer_stays_unlocked():
     player = _player()
-    _visited(player, CavePath2(1, 1, 4))
+    _visited(player, CavePath2(1, 1, 5))
     assert not quest_progress.can_offer_authored_quest(player, "Pandora's Box")
     player.spellbook["Spells"]["Ultima"] = abilities.PhotonSphere()
     assert quest_progress.can_offer_authored_quest(player, "Pandora's Box")
@@ -514,3 +514,22 @@ def test_opening_danger_pool_unlocks_outer_paths_but_not_later_materials():
     _visited(player, CavePath1(1, 1, 2))
     assert quest_progress.can_offer_authored_quest(player, "I'm Molting!")
     assert quest_progress.can_offer_authored_quest(player, "Metalingus")
+
+
+@pytest.mark.parametrize(
+    "quest,early_floor",
+    [
+        ("The Iron Ledger", 2),
+        ("Knock Back a Couple Brewskis", 2),
+        ("The Shocker", 2),
+        ("Earth, Wind, and Fire...and Water and...", 3),
+        ("The Unquiet Thesis", 4),
+    ],
+)
+def test_harder_corridor_does_not_unlock_next_floor_materials(quest, early_floor):
+    player = _player()
+    player.level.level = 20
+    _visited(player, CavePath2(1, 1, early_floor))
+    assert not quest_progress.can_offer_authored_quest(player, quest)
+    _visited(player, CavePath2(1, 1, early_floor + 1))
+    assert quest_progress.can_offer_authored_quest(player, quest)

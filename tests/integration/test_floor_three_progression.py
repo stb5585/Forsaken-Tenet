@@ -105,7 +105,17 @@ def test_spring_profile_counts_existing_rewards_once_and_preserves_earlier_check
     checkpoint = next(
         c for c in spring["checkpoints"] if c["floor"] == 4 and c["checkpoint"] == "arrival"
     )
-    assert checkpoint["class"] == "Weapon Master"
+    earlier = next(
+        c for c in baseline["checkpoints"] if c["floor"] == 4 and c["checkpoint"] == "arrival"
+    )
+    assert checkpoint["level"] > earlier["level"]
+    # Local danger tiers reduce ordinary projected XP. The profile must
+    # honor the real promotion gate, not grant it at a fixed story beat.
+    if checkpoint["level"] < 30:
+        assert checkpoint["class"] == "Warrior"
+        assert "Requires level 30" in checkpoint["promotion_blocker"]
+    else:
+        assert checkpoint["class"] == "Weapon Master"
 
 
 def test_transition_probes_do_not_change_assumed_success_income(monkeypatch):

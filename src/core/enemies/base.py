@@ -113,6 +113,7 @@ class Enemy(Character):
         self.name = name
         self.cls = self
         self.experience = exp
+        self.danger_empowered = False
         self.enemy_typ: str = ""
         self.action_stack: list[dict] = []
         self.last_action_stack_entry: dict | None = None
@@ -121,6 +122,22 @@ class Enemy(Character):
         self.single_use_abilities: set[str] = set()
         self._used_single_use_abilities: set[str] = set()
         self.picture: str = "test.txt"
+
+    def empower_danger(self) -> None:
+        """Make a local random encounter dangerous without replacing its species.
+
+        Apply once to this instance. Health and earned XP increase; the usual
+        weapon, offhand and spell rating paths already support an encounter
+        offense multiplier. Resists, equipment, AI, gold and loot stay intact.
+        """
+        if self.danger_empowered:
+            return
+        self.danger_empowered = True
+        bonus = (self.health.max + 4) // 5
+        self.health.max += bonus
+        self.health.current += bonus
+        self._encounter_offense_multiplier = 1.10
+        self.experience = (5 * self.experience + 3) // 4
 
     def effects(self, end: bool = False) -> str | None:
         """Reset encounter-local action limits and cooldowns on settlement."""

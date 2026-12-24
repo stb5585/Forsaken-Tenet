@@ -247,15 +247,11 @@ clamps HP at zero, completes its flash without further input, and uses the
 normal defeat/return flow before another encounter can start.
 
 Persisted quest-access milestones follow actual traversable routes and source
-regions, including stronger encounter bands on earlier floors. As of the
-opening-floor balance slice, floor-one CavePath2 and full Red Alerts draw from
-the shared four-member subset of band two (Panther, Twisted Dwarf, Battle Toad,
-Satyr). Both still denote greater danger; Red Alert still grants initiative.
-Deeper CavePath2/Red Alert bands, partial Red Alerts, ordinary alerts, quest
-bias among eligible monsters and explicit bard difficulty shifting are
-unchanged. The subset is also used by quest material-source access so merely
-visiting a first-floor danger tile cannot offer snake-skin or scrap-metal
-contracts prematurely. Seeing a stair
+regions. Ordinary and stronger corridors now draw from the current floor's
+catalog, and stronger encounters receive the bounded local empowerment
+described below. Full Red Alerts retain forced initiative; visiting either
+danger tile no longer grants early access to another floor's materials.
+Seeing a stair
 or doorway through a wall does not prove access. See
 [`QUEST_STORY_INTEGRATION_DESIGN.md`](QUEST_STORY_INTEGRATION_DESIGN.md) for the
 per-quest matrix and evidence rules. The watchpost is the first approved
@@ -269,3 +265,63 @@ optional areas distributed throughout the dungeon, including an early option,
 using the Jester's Funhouse and Realm of Cambion as examples. Define their
 entry, difficulty, rewards, story and save-state behavior before implementation;
 this note does not approve a particular map or balance change.
+
+## Same-floor danger tiers — December 2026
+
+The owner confirmed that `CavePath2` is the harder portion of the **same**
+floor; it is not intended as an early introduction to the next floor's
+encounter table. Full Red Alerts likewise summon a strengthened local
+enemy rather than importing a more advanced species. This supersedes the
+opening-floor-specific candidate restriction and the deeper upshift rule.
+
+- On ordinary dungeon floors 1–6, both `CavePath1` and `CavePath2` select
+  from the current floor's catalog; the latter empowers its random enemy
+  instance. The protected floor-zero band stays ordinary. Explicit Bard
+  band-lowering effects and quest-biased selection retain their existing
+  behavior. Debug forced encounters remain explicit and unmodified.
+- A single danger empowerment adds 20% maximum HP (rounded up), a 1.10
+  multiplier to weapon, offhand and spell ratings, and 25% XP (rounded up).
+  No change to species, gold, drop table, equipment, resistances, AI,
+  encounter probability or authored fixed fights. The modifier is
+  instance-local, idempotent and follows the enemy through combat; the
+  enemy save records its earned XP and reconstructs the modifier without
+  doubling saved health. Empowered random generation remains singleton.
+- Full Red Alert also grants the enemy initiative; partial avoidance draws
+  an unempowered local enemy with initiative, full avoidance summons none.
+  The trap replaces the ordinary corridor encounter, so it cannot stack a
+  second empowerment on `CavePath2`. Ordinary Alert is unchanged.
+- Material-source access and assumed-success projections now follow
+  the same-floor catalog and boosted XP. Historical pre-change report rows
+  remain valid for their original revisions; do not apply them to current
+  arrival-level projections.
+
+The [attrition study](CAMPAIGN_PROGRESSION_VERIFICATION.md#early-campaign-attrition-and-floor-two-readiness)
+separates the runtime change from the optional expedition-policy comparison.
+
+## Future improvement: perception and tile identification
+
+Owner direction: make identification of special locations a Wisdom/perception
+mechanic, with Inquisitors and particularly Seekers adept at recognizing
+anomalies. This is a future design gate, not an implementation in the
+same-floor danger slice.
+
+Current implementation is fragmented: `CavePath2` emits a text hint with
+Wisdom ≥13, Keen Eye or Oculus; hidden Red Alerts currently rely on
+Find Traps and Dexterity at attempted entry, with no separate visual
+pre-entry Red Alert indicator. The anti-magic field, fake walls, gathering
+nodes and special passages have their own hint paths.
+
+Future work should:
+- Define shared perception/identification tiers and Wisdom scaling;
+  distinguish detection, identification and disarm, with stronger
+  Inquisitor/Seeker anomaly recognition. Keep physical trap disarming
+  Dexterity/skill-based, and preserve other specialist niches.
+- Give detected Red Alerts, stronger corridors, anti-magic fields and
+  other special tiles distinct diegetic or UI indicators and contextual
+  text, without relying solely on color. Undetected tiles must not leak
+  hidden information; resolved traps must not retain an active warning.
+- Reconcile first-person and map presentation, remembered discoveries,
+  explicit scouting/detection tools, and save/load behavior. Decide
+  thresholds, range, uncertainty, and class/equipment bonuses before
+  implementation. Verify with low/high-Wisdom, base-class, Inquisitor
+  and Seeker playtests and regressions.

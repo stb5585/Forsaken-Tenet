@@ -235,28 +235,26 @@ def test_random_enemy_override_bypasses_encounter_bias():
     assert enemy.name == "Test"
 
 
-def test_first_floor_danger_pool_excludes_later_monsters_without_disabling_quest_bias():
+def test_empowered_local_pool_preserves_quest_bias_without_later_monsters():
     player = SimpleNamespace(
         quest_dict={"Main": {}, "Side": {}, "Bounty": {}},
         stats=SimpleNamespace(charisma=10),
         check_mod=lambda *_args, **_kwargs: 5,
     )
-    selection = ("Panther", "Twisted Dwarf", "Battle Toad", "Satyr")
+    selection = [name for name, _ in enemies.random_enemy_candidates("1")]
     rng = _BiasRng(0.0)
-    enemy = map_tiles.quest_biased_random_enemy(player, "2", rng=rng, candidate_names=selection)
+    enemy = map_tiles.quest_biased_random_enemy(player, "1", rng=rng, empowered=True)
     assert enemy.name in selection
-    assert rng.choice_names == [list(selection)]
+    assert enemy.danger_empowered
+    assert rng.choice_names == [selection]
     player.quest_dict["Side"]["Hunt"] = {"Type": "Defeat", "What": "Satyr", "Completed": False}
     rng = _BiasRng(0.0)
-    assert (
-        map_tiles.quest_biased_random_enemy(player, "2", rng=rng, candidate_names=selection).name
-        == "Satyr"
-    )
-    # A floor-two quest cannot lure a deeper monster into the opening area.
+    enemy = map_tiles.quest_biased_random_enemy(player, "1", rng=rng, empowered=True)
+    assert enemy.name == "Satyr"
+    assert enemy.danger_empowered
+    # A later-floor target still cannot lure a deeper monster into the opening area.
     player.quest_dict["Side"]["Hunt"]["What"] = "Xorn"
     rng = _BiasRng(0.0)
-    assert (
-        map_tiles.quest_biased_random_enemy(player, "2", rng=rng, candidate_names=selection).name
-        in selection
-    )
-    assert rng.choice_names == [list(selection)]
+    enemy = map_tiles.quest_biased_random_enemy(player, "1", rng=rng, empowered=True)
+    assert enemy.name in selection
+    assert rng.choice_names == [selection]
