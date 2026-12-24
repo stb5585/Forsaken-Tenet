@@ -20,6 +20,27 @@ def test_dungeon_command_from_event_ignores_non_keydown_events() -> None:
     assert dungeon_command_from_event(SimpleNamespace(type=pygame.MOUSEBUTTONDOWN)) is None
 
 
+def test_dungeon_command_from_event_ignores_missing_or_malformed_keys() -> None:
+    assert dungeon_command_from_event(SimpleNamespace(type=pygame.KEYDOWN)) is None
+    for key in (None, str(pygame.K_w), float(pygame.K_w), True, [pygame.K_w]):
+        event = pygame.event.Event(pygame.KEYDOWN, key=key)
+        assert dungeon_command_from_event(event) is None
+
+
+def test_dungeon_command_from_event_preserves_navigation_aliases() -> None:
+    for key in (pygame.K_w, pygame.K_UP):
+        event = pygame.event.Event(pygame.KEYDOWN, key=key)
+        assert dungeon_command_from_event(event) is UiCommand.DUNGEON_MOVE_FORWARD
+
+
+def test_dungeon_command_from_event_preserves_debug_gating_and_unknown_keys() -> None:
+    debug_event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_l)
+    assert dungeon_command_from_event(debug_event) is None
+    assert dungeon_command_from_event(debug_event, debug_mode=True) is UiCommand.DEBUG_LEVEL_UP
+    unknown_event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UNKNOWN)
+    assert dungeon_command_from_event(unknown_event) is None
+
+
 def test_dungeon_debug_command_is_available_only_in_debug_mode() -> None:
     assert dungeon_command_for_key(pygame.K_l) is None
     assert dungeon_command_for_key(pygame.K_l, debug_mode=True) is UiCommand.DEBUG_LEVEL_UP
