@@ -44,5 +44,7 @@
 
 - [Floor-two patrol watchpost](2026-12-23-floor-two-watchpost.md) — optional authored expansion to address early floor-three readiness.
 
+- [Floor-three and first-promotion pacing](2026-12-23-floor-three-progression.md) — existing optional quest contribution, combat readiness and proposed nature-themed expansion.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

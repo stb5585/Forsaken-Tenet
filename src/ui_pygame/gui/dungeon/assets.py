@@ -1036,6 +1036,12 @@ class TextureLibrary:
             return "floor_fire"
         if "UndergroundSpring" in tile_type:
             return "floor_spring"
+        if tile_type == "GrottoChannelTile":
+            return (
+                "floor_spring" if tile.read else self._texture_or_default("floor_debris", "floor")
+            )
+        if tile_type in ("GrottoPassage", "GrottoExit", "GrottoPoolTile"):
+            return self._texture_or_default("floor_roots", "floor")
         if "LadderDown" in tile_type:
             return "floor_pit"
         if "RootGrowthTile" in tile_type:

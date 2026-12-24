@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- Add the optional Rootbound Grotto beside the floor-three Spring approach
+  and Seraphine's staged investigation, Water Finds a Way. Restore the
+  channel through real interaction, persist its read state, and settle
+  once for 2,500 XP and two Great Health Potions. No new mandatory combat
+  or changes to the Spring lock and critical path.
+- Add grotto and combined reward projection profiles, real runtime replay,
+  explicit-interaction Locate stages and fixed instance passage reuse.
+- Prevent an indefinite Sleep status from causing an invalid random range
+  on a damaging hit, including Exploit Weakness.
+- Measure the existing Spring and draft quests' contribution to the
+  floor-three/four transition and first promotion; retain the watchpost and
+  exploration controls and record expanded Stalker and transition probes.
+- Credit actual prior visits for the two floor-three Locate quests and add
+  a real Spring passage/vial collection runtime replay. Existing rewards
+  and campaign access are unchanged.
+
 - Add the optional Abandoned Watchpost near the northern floor-two descent,
   three patrol records, two fixed encounters, and Sergeant Varr’s staged
   investigation with 11,200 XP and 2,500 gold. Preserve pre-offer evidence,

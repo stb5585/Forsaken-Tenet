@@ -158,7 +158,9 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
     assert ready() is True
 
 
-@pytest.mark.parametrize("scenario", ("keyed-door", "paired-combat", "watchpost"))
+@pytest.mark.parametrize(
+    "scenario", ("keyed-door", "paired-combat", "watchpost", "spring", "grotto")
+)
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     output = tmp_path / scenario
     assert main(["--scenario", scenario, "--output-dir", str(output)]) == 0
@@ -188,6 +190,21 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (0, 3, 2)
         assert (output / "watchpost-orders.png").is_file()
         assert (output / "watchpost-entry.png").is_file()
+    elif scenario == "spring":
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (4, 9, 3)
+        assert state["player"]["old_keys"] == 0
+        assert state["spring"] == {"vials": 0, "water": 1, "completed": True, "door_open": True}
+        assert (output / "spring-collection.png").is_file()
+    elif scenario == "grotto":
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (2, 8, 3)
+        assert state["grotto"] == {
+            "restored": True,
+            "stage": "channel",
+            "completed": True,
+            "spring_door_locked": True,
+        }
+        for name in ("grotto-basin", "grotto-blocked", "grotto-restored", "grotto-return"):
+            assert (output / f"{name}.png").is_file()
     else:
         assert state["combat"]["focus_target_id"] == "left"
         assert state["combat"]["living_slots"] == {"slot_0": True, "slot_1": False}

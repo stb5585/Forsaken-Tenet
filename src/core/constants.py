@@ -100,11 +100,19 @@ TOWN_LOCATION: tuple[int, int, int] = (5, 10, 0)
 WATCHPOST_LEVEL = 10
 WATCHPOST_ENTRANCE = (0, 3, 2)
 WATCHPOST_EXIT = (1, 7, WATCHPOST_LEVEL)
+GROTTO_LEVEL = 11
+GROTTO_ENTRANCE = (2, 8, 3)
+GROTTO_EXIT = (1, 7, GROTTO_LEVEL)
+GROTTO_POOL = (2, 3, GROTTO_LEVEL)
+GROTTO_CHANNEL = (8, 2, GROTTO_LEVEL)
 
 
 def dungeon_depth(location_z: int) -> int:
     """Resolve depth-scaled mechanics for a location ID, not a new dungeon floor."""
-    return WATCHPOST_ENTRANCE[2] if location_z == WATCHPOST_LEVEL else location_z
+    return {
+        WATCHPOST_LEVEL: WATCHPOST_ENTRANCE[2],
+        GROTTO_LEVEL: GROTTO_ENTRANCE[2],
+    }.get(location_z, location_z)
 
 
 # ── EXP scaling ─────────────────────────────────────────────────────

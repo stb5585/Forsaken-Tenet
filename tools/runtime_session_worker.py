@@ -84,9 +84,56 @@ def create_scene(scenario):
     if scenario == "watchpost":
         player.location_x, player.location_y, player.location_z = (1, 3, 2)
         player.facing = "west"
+    if scenario == "spring":
+        from src.core.data.data_loader import get_quests
+        from src.ui_pygame.gui.quest_manager import QuestManager
+
+        player.location_x, player.location_y, player.location_z = (2, 7, 3)
+        player.facing = "east"
+        player.modify_inventory(items.OldKey())
+        # The per-player trap seed is intentionally independent of the replay
+        # RNG. Keep this door/collection fixture free of ambient alert ambushes.
+        for position in ((2, 7, 3), (3, 7, 3), (4, 7, 3), (4, 8, 3), (4, 9, 3)):
+            tile = player.world_dict[position]
+            if hasattr(tile, "trap_type"):
+                tile.trap_type = None
+        # Accept the actual authored contract with a controlled menu response.
+        quest = get_quests()["Alchemist"]["Side"]["45"]["Naivete"]
+        quest_manager = QuestManager(
+            presenter,
+            player,
+            quest_text_renderer=lambda _text: None,
+            quest_choice_renderer=lambda _prompt, _options: 0,
+        )
+        if not quest_manager._offer("Alchemist", "Naivete", quest, "Side"):
+            raise RuntimeError("Could not accept the spring water quest")
+    if scenario == "grotto":
+        from src.core import quest_progress
+        from src.core.data.data_loader import get_quests
+        from src.core.progression import award_experience, cumulative_experience_for_level
+        from src.ui_pygame.gui.quest_manager import QuestManager
+
+        player.location_x, player.location_y, player.location_z = (2, 7, 3)
+        player.facing = "south"
+        player.world_dict[(2, 7, 3)].trap_type = None
+        award_experience(player, cumulative_experience_for_level(20))
+        player.health.current = player.health.max
+        player.mana.current = player.mana.max
+        name = "Water Finds a Way"
+        quest = get_quests()["Seraphine Voss"]["Side"]["18"][name]
+        quest_manager = QuestManager(
+            presenter,
+            player,
+            quest_text_renderer=lambda _text: None,
+            quest_choice_renderer=lambda _prompt, _options: 0,
+        )
+        if not quest_progress.can_offer_authored_quest(player, name, quest):
+            raise RuntimeError("The grotto quest is not available")
+        if not quest_manager._offer("Seraphine Voss", name, quest, "Side"):
+            raise RuntimeError("Could not accept the grotto quest")
     game.initialize_managers()
     manager = game.dungeon_manager
-    if scenario in ("dungeon", "keyed-door", "watchpost"):
+    if scenario in ("dungeon", "keyed-door", "watchpost", "spring", "grotto"):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
@@ -183,6 +230,25 @@ def snapshot(game, runtime, frame):
             "mana_max": player.mana.max,
             "old_keys": len(player.inventory.get("Old Key", [])),
         }
+        if "Naivete" in player.quest_dict.get("Side", {}):
+            spring_quest = player.quest_dict["Side"]["Naivete"]
+            spring_door = player.world_dict[(3, 7, 3)]
+            result["spring"] = {
+                "vials": len(player.special_inventory.get("Empty Vial", [])),
+                "water": len(player.special_inventory.get("Spring Water", [])),
+                "completed": bool(spring_quest.get("Completed")),
+                "door_open": spring_door.open,
+            }
+        if "Water Finds a Way" in player.quest_dict.get("Side", {}):
+            from src.core.constants import GROTTO_CHANNEL
+
+            grotto_quest = player.quest_dict["Side"]["Water Finds a Way"]
+            result["grotto"] = {
+                "restored": player.world_dict[GROTTO_CHANNEL].read,
+                "stage": grotto_quest.get("Stage"),
+                "completed": bool(grotto_quest.get("Completed")),
+                "spring_door_locked": player.world_dict[(3, 7, 3)].locked,
+            }
         door = player.world_dict.get(BARGHEST_DOOR)
         if door is not None:
             result["dungeon"] = {

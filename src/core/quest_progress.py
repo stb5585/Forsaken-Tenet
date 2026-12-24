@@ -49,10 +49,10 @@ def _activate_quest_stage(quest_data: dict[str, Any], stage_name: str) -> None:
     """Make one declarative quest stage the active top-level objective."""
     stage = quest_data.get("Stages", {}).get(stage_name, {})
     quest_data["Stage"] = stage_name
-    for key in ("Type", "What", "Total", "Target Position", "Help Text"):
+    for key in ("Type", "What", "Total", "Target Position", "Help Text", "Requires Read"):
         if key in stage:
             quest_data[key] = deepcopy(stage[key])
-        elif key == "Target Position":
+        elif key in ("Target Position", "Requires Read"):
             quest_data.pop(key, None)
 
 
@@ -172,6 +172,11 @@ def recover_joffrey(player, tile):
     return True
 
 
+def _location_read_requirement_met(world, position, quest_data) -> bool:
+    """A location stage can require its tile's explicit persisted interaction."""
+    return not quest_data.get("Requires Read") or getattr(world.get(position), "read", False)
+
+
 def record_location(player, position: tuple[int, int, int]) -> str:
     """Record arrival at a location for active data-driven locate quests."""
     quest_access.refresh_access(player)
@@ -179,7 +184,13 @@ def record_location(player, position: tuple[int, int, int]) -> str:
 
     def matches(quest_data: dict[str, Any]) -> bool:
         target = quest_data.get("Target Position")
-        return isinstance(target, (list, tuple)) and tuple(target) == normalized_position
+        return (
+            isinstance(target, (list, tuple))
+            and tuple(target) == normalized_position
+            and _location_read_requirement_met(
+                getattr(player, "world_dict", {}) or {}, normalized_position, quest_data
+            )
+        )
 
     message = _complete_matching_side_quests(player, "Locate", matches)
     message += sync_prior_location_progress(player)
@@ -224,6 +235,7 @@ def sync_prior_location_progress(player) -> str:
             if (
                 not isinstance(target, (tuple, list))
                 or not getattr(world.get(tuple(target)), "visited", False)
+                or not _location_read_requirement_met(world, tuple(target), quest)
                 or stage in seen_stages
             ):
                 break
