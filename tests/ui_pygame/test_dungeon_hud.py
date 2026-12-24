@@ -229,6 +229,7 @@ def test_effect_and_status_icon_helpers(monkeypatch):
 
 
 def test_status_icons_compact_overflow_in_combat_hud(monkeypatch):
+    monkeypatch.setattr(dungeon_hud, "load_status_icon_surface", lambda *_args: None)
     bundle = _make_hud(monkeypatch)
     hud = bundle.hud
     font = RecordingFont()
@@ -320,6 +321,7 @@ def test_counted_art_status_icons_render_badge_over_icon_in_hud(monkeypatch):
 
 
 def test_dense_combat_hud_status_icons_keep_urgent_counts_and_overflow(monkeypatch):
+    monkeypatch.setattr(dungeon_hud, "load_status_icon_surface", lambda *_args: None)
     bundle = _make_hud(monkeypatch)
     hud = bundle.hud
     font = RecordingFont()

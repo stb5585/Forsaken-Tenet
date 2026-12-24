@@ -509,21 +509,28 @@ class PygameGame:
         changed = False
         while True:
             dialogue_cps = int(getattr(self.presenter, "story_dialogue_cps", 35))
-            labels = [choice[0] for choice in choices]
-            labels.extend([f"Dialogue Speed: {dialogue_speed_label(dialogue_cps)}", "Back"])
             selection = yield ChoicePopup(
                 self.presenter,
                 "Settings",
-                labels,
-                "Choose display behavior or how quickly storyline dialogue appears.",
+                ["Window Size", f"Dialogue Speed: {dialogue_speed_label(dialogue_cps)}", "Back"],
+                "Choose a setting to change.",
             ).configure(background_draw_func=background_draw_func)
-            if selection is None or selection == len(labels) - 1:
+            if selection is None or selection == 2:
                 return changed
-            if selection < len(choices):
-                _label, fullscreen, resolution = choices[selection]
-                self.presenter.apply_display_mode(fullscreen=fullscreen, resolution=resolution)
-                self.fullscreen = fullscreen
-                changed = True
+            if selection == 0:
+                while True:
+                    display_selection = yield ChoicePopup(
+                        self.presenter,
+                        "Window Size",
+                        [choice[0] for choice in choices] + ["Back"],
+                        "Choose a window size or fullscreen display.",
+                    ).configure(background_draw_func=background_draw_func)
+                    if display_selection is None or display_selection == len(choices):
+                        break
+                    _label, fullscreen, resolution = choices[display_selection]
+                    self.presenter.apply_display_mode(fullscreen=fullscreen, resolution=resolution)
+                    self.fullscreen = fullscreen
+                    changed = True
                 continue
 
             speed_labels = list(DIALOGUE_SPEEDS)
@@ -1195,8 +1202,6 @@ class PygameGame:
         else:
             options.append("Old Warehouse")
 
-        options.append("Quit to Main Menu")
-
         # Create and use the new town menu screen
         town_screen = TownMenuScreen(self.presenter)
 
@@ -1249,19 +1254,7 @@ class PygameGame:
                     return "quit"
                 continue
 
-            if choice_idx is None or choice_idx == len(options) - 1:  # Quit
-                popup = ConfirmationPopup(self.presenter, "Return to the main menu?")
-                if (
-                    yield popup.configure(
-                        **self._popup_show_kwargs(
-                            lambda town_screen=town_screen, options=options: (
-                                town_screen.draw_background(),
-                                town_screen.draw_menu_panel(options),
-                            )
-                        )
-                    )
-                ):
-                    return "quit"
+            if choice_idx is None:
                 continue
             choice_label = options[choice_idx]
 

@@ -107,6 +107,8 @@ class OverlayRenderer:
         divider = pygame.Surface((6, height), pygame.SRCALPHA)
         for offset, alpha in ((0, 72), (1, 54), (2, 36), (3, 24), (4, 12)):
             pygame.draw.rect(divider, (6, 6, 10, alpha), pygame.Rect(offset, 0, 1, height))
+        # Vignette pixels stay unchanged; RLE speeds repeated alpha blits at large sizes.
+        vignette.set_alpha(255, pygame.RLEACCEL)
         self._vignette_cache[(width, height)] = (vignette, divider)
         self.screen.blit(divider, (width - divider.get_width(), 0))
 

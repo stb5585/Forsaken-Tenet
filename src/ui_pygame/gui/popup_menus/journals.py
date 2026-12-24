@@ -344,6 +344,13 @@ class QuestPopupMenu(BasePopupMenu):
         if not isinstance(quest_data, dict):
             return
 
+        giver = quest_data.get("Who")
+        if giver:
+            y = self._render_wrapped_attribute(
+                "Quest giver", str(giver), x, y, self.quest_description_width()
+            )
+            y += self.line_height // 2
+
         # Quest type
         quest_type = quest_data.get("Type", "Unknown")
         text = self.normal_font.render(f"Type: {quest_type}", True, self.WHITE)

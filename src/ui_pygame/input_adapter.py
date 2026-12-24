@@ -42,4 +42,7 @@ def dungeon_command_from_event(event: Any, *, debug_mode: bool = False) -> UiCom
     """Return a dungeon command for a Pygame key-down event, if one is bound."""
     if getattr(event, "type", None) != pygame.KEYDOWN:
         return None
-    return dungeon_command_for_key(getattr(event, "key", None), debug_mode=debug_mode)
+    key = getattr(event, "key", None)
+    if type(key) is not int:
+        return None
+    return dungeon_command_for_key(key, debug_mode=debug_mode)

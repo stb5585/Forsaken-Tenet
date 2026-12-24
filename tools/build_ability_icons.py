@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from functools import lru_cache
 from html import escape
 from io import BytesIO
@@ -162,7 +163,12 @@ def portrait_metadata(key: str, ability: Any) -> dict[str, str]:
     """Describe the semantic subject and numbered tier of an ability."""
     name = ability.name.lower()
     subject = next(
-        (motif for words, motif in SUBJECTS if any(word in name for word in words.split())), "rune"
+        (
+            motif
+            for words, motif in SUBJECTS
+            if any(re.search(r"\b" + re.escape(word), name) for word in words.split())
+        ),
+        "rune",
     )
     if subject == "rune":
         book = "Spells" if isinstance(ability, abilities.Spell) else "Skills"
@@ -198,6 +204,8 @@ def portrait_metadata(key: str, ability: Any) -> dict[str, str]:
             "spell_movement": "portal",
         }.get(category, "rune")
     subject = {
+        "Adrenaline": "cross",
+        "Bullionaire": "coin",
         "Conjure Blade": "sword",
         "Conjure Potion": "potion",
         "Conjure Elixir": "potion",
@@ -272,10 +280,14 @@ def portrait_badges(rank):
 def portrait_art(metadata):
     """Compose a dominant subject with a smaller painted identity accent."""
     variant = int(metadata["variant"])
-    x, y = ((0, 38), (38, 38), (0, 0), (38, 0))[variant // len(MOTIFS) % 4]
+    width = 18 + (variant % 6) * 2
+    height = 18 + (variant // 6 % 6) * 2
+    corner = variant // 36 % 4
+    x = 0 if corner % 2 == 0 else 64 - width
+    y = 0 if corner < 2 else 64 - height
     return [
         (metadata["subject"], 2, 2, 60, 60),
-        (metadata["accent"], x, y, 26, 26),
+        (metadata["accent"], x, y, width, height),
     ]
 
 
@@ -322,7 +334,7 @@ def render_all() -> tuple[str, dict[str, Any]]:
         if variant >= len(MOTIFS) * 4:
             raise ValueError(f"Too many portraits for painted subject {subject}")
         metadata["variant"] = str(variant)
-        metadata["accent"] = MOTIFS[variant % len(MOTIFS)]
+        metadata["accent"] = subject
         art = "".join(painted_image_svg(*layer) for layer in portrait_art(metadata))
         art += portrait_badges(int(metadata["rank"]))
         x, y = index % COLUMNS * CELL, index // COLUMNS * CELL

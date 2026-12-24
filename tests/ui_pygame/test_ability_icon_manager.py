@@ -115,3 +115,12 @@ def test_scaled_icon_eviction_rebuilds_identical_display_art(monkeypatch):
     regenerated = manager.get_scaled_icon("skill_offense", (32, 32))
     assert regenerated is not first
     assert pygame.image.tobytes(regenerated, "RGBA") == pygame.image.tobytes(first, "RGBA")
+
+
+def test_portrait_accents_are_related_and_adrenaline_is_healing():
+    _, manifest = render_all()
+    assert all(entry["accent"] == entry["subject"] for entry in manifest.values())
+    adrenaline = next(entry for entry in manifest.values() if entry["name"] == "Adrenaline")
+    assert adrenaline["subject"] == "cross"
+    bullionaire = next(entry for entry in manifest.values() if entry["name"] == "Bullionaire")
+    assert bullionaire["subject"] == "coin"

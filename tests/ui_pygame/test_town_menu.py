@@ -38,6 +38,9 @@ class RecordingFont:
         self.render_calls.append(text)
         return DummySurface((max(8, len(text) * 8), self._height), text=text)
 
+    def size(self, text):
+        return max(8, len(text) * 8), self._height
+
 
 class RecordingScreen:
     def __init__(self):

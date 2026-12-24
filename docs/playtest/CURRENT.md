@@ -658,3 +658,46 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Test the Iron Golem at 50 with different classes and genuinely earned
   equipment; investigate the remaining ordinary enemy defeats on floors
   three and five. Reaching Domingo does not establish late-game readiness.
+
+### Large-display menu follow-up
+
+- On a 4K monitor, open Settings in fullscreen and switch between fullscreen and
+  windowed sizes while the menu is open. Check title, message, options, footer,
+  close control, keyboard and mouse selection for overlap and correct placement.
+- Open shop and storage buy/sell lists with long names, descriptions, tabs and
+  enough items to scroll. Check column separation, descriptions, selection and
+  transactions at 1024×768 and 4K.
+- Enter the tavern patron room, change window size or fullscreen mode, and
+  return from a patron conversation. Check that the room fills the viewport and
+  the patron hotspots and Back button still work.
+- Exercise confirmation, reward, inventory and equipment popups at 4K; record
+  any remaining specialized popup whose text or controls do not fit. Headless
+  captures do not establish physical monitor or OS scaling acceptance.
+
+### Dungeon fullscreen follow-up
+
+- At 4K, descend into a dungeon and inspect the character name, class, level,
+  XP and resource bars, compass and map for overlap, including with temporary
+  status, encumbrance and combat HUD elements. Check minimap interaction.
+- Open Settings from both title and dungeon menus. Use Window Size to switch
+  between fullscreen and windowed modes, return to Settings, and change
+  Dialogue Speed. Check back/cancel and navigation in each submenu.
+- On the affected monitor and computer, compare fullscreen and windowed
+  navigation, combat responsiveness and exit-from-fullscreen latency. Note
+  resolution, hardware, OS and visible stutter; dummy SDL rendering timings do
+  not establish actual presentation or display-mode transition performance.
+
+## Large-display playtest follow-up
+
+- At windowed and 4K fullscreen sizes, inspect Character actions, the quest
+  journal (including the giver), town details, chest loot and locked-chest
+  choices. Verify keyboard and mouse selection after resizing.
+- Finish a battle at fullscreen and confirm the dim overlay reaches all edges;
+  repeat after switching display modes. Check that the Escape menu remains the
+  route from town to the main menu.
+- Review ability icons against ability effects, including Adrenaline and
+  Bullionaire, at quick-slot and progression-screen sizes. The generated atlas
+  still uses broad subject categories and needs human semantic review.
+- Open a locked chest before accepting Mara's Loose Ends; the recovered Chest
+  Lock should use neutral wording and make the existing quest offer available.
+  Confirm that accepting and completing it still works with existing saves.

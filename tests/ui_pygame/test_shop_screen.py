@@ -231,7 +231,7 @@ def test_update_item_list_keeps_preserved_selection_visible_after_shrink(monkeyp
     screen.scroll_offset = 99
     screen._keep_current_item_visible()
 
-    assert screen.scroll_offset == 26
+    assert screen.scroll_offset == len(screen.item_list) - screen._visible_item_count()
 
 
 def test_shop_screen_draws_main_menu_shopkeeper_portrait(monkeypatch):
@@ -352,7 +352,7 @@ def test_draw_helpers_render_empty_lists_descriptions_gold_and_all(monkeypatch):
     assert "wrapped description" in "".join(screen.normal_font.render_calls)
     assert render_calls == [("Steel Sword", (185, 92))]
     assert "250G" in screen.normal_font.render_calls
-    assert "3-21 / 25" in screen.small_font.render_calls
+    assert f"3-{2 + screen._visible_item_count()} / 25" in screen.small_font.render_calls
     assert called == [
         "background",
         "top",
@@ -544,7 +544,7 @@ def test_navigation_helpers_support_selection_wrapping_and_scroll(monkeypatch):
 
     assert choice[0] == "Item 20"
     assert screen.current_item == 20
-    assert screen.scroll_offset == 2
+    assert screen.scroll_offset == 21 - screen._visible_item_count()
 
     screen.item_list = []
     assert screen.navigate_items() is None

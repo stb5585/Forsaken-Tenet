@@ -2,8 +2,6 @@
 Town Menu screen for Pygame GUI with background image.
 """
 
-import textwrap
-
 import pygame
 
 from src.ui_common.input import UiCommand
@@ -11,7 +9,7 @@ from src.ui_common.input import UiCommand
 from .menu_layout import menu_unit, menu_viewport_size, touch_target_height
 from .mouse_helpers import hit_index
 from .shared_flow import run_screen, selection_screen
-from .town_base import TownScreenBase
+from .town_base import TownScreenBase, wrap_text_to_pixel_width
 
 _TOWN_MENU_POINTER_COOLDOWN_MS = 180
 
@@ -44,7 +42,6 @@ class TownMenuScreen(TownScreenBase):
         "Warp Point": (
             "Two field scientists watch the brass-ringed platform, hands never far from the lever bank."
         ),
-        "Quit to Main Menu": ("Step away from Silvana and return to the main menu."),
     }
 
     def __init__(self, presenter):
@@ -93,7 +90,9 @@ class TownMenuScreen(TownScreenBase):
 
         # Title
         title_text = self.title_font.render("Town of Silvana", True, self.colors.GOLD)
-        title_rect = title_text.get_rect(centerx=panel_x + panel_width // 2, top=40)
+        title_rect = title_text.get_rect(
+            centerx=panel_x + panel_width // 2, top=menu_unit(self.presenter, 40)
+        )
         self.screen.blit(title_text, title_rect)
 
         # Options list
@@ -123,12 +122,12 @@ class TownMenuScreen(TownScreenBase):
         instructions = ["UP/DOWN: Navigate", "ENTER: Select", "C: Character Menu", "ESC: Menu"]
         if getattr(self.presenter, "debug_mode", False):
             instructions.append("L: Debug Level Up")
-        instructions_y = self.height - 120
+        instructions_y = self.height - menu_unit(self.presenter, 120)
         for instruction in instructions:
             instr_text = self.small_font.render(instruction, True, self.colors.GRAY)
             instr_rect = instr_text.get_rect(centerx=panel_x + panel_width // 2, top=instructions_y)
             self.screen.blit(instr_text, instr_rect)
-            instructions_y += 25
+            instructions_y += menu_unit(self.presenter, 25)
 
     def draw_location_detail(self, options):
         """Draw contextual flavor for the currently selected town location."""
@@ -154,13 +153,18 @@ class TownMenuScreen(TownScreenBase):
         pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, detail_rect, 2)
 
         title_surface = self.normal_font.render(selected, True, self.colors.GOLD)
-        self.screen.blit(title_surface, (detail_rect.left + 16, detail_rect.top + 12))
+        inset = menu_unit(self.presenter, 16)
+        self.screen.blit(
+            title_surface,
+            (detail_rect.left + inset, detail_rect.top + menu_unit(self.presenter, 12)),
+        )
 
-        text_y = detail_rect.top + 42
-        for line in textwrap.wrap(detail, width=58)[:3]:
+        text_y = detail_rect.top + menu_unit(self.presenter, 42)
+        lines = wrap_text_to_pixel_width(detail, self.small_font, detail_rect.width - inset * 2)
+        for line in lines[:3]:
             line_surface = self.small_font.render(line, True, self.colors.WHITE)
-            self.screen.blit(line_surface, (detail_rect.left + 16, text_y))
-            text_y += 20
+            self.screen.blit(line_surface, (detail_rect.left + inset, text_y))
+            text_y += menu_unit(self.presenter, 20)
 
     def configure(self, options, flush_events=False, require_key_release=False):
         """Build a town selector on the shared runtime."""

@@ -1423,6 +1423,7 @@ def test_quest_popup_build_and_details_cover_main_side_and_bounty(monkeypatch):
         "Main": {
             "Main Quest": {
                 "Type": "Defeat",
+                "Who": "Mara Vale",
                 "What": "Dragon",
                 "Completed": False,
                 "Turned In": False,
@@ -1464,6 +1465,8 @@ def test_quest_popup_build_and_details_cover_main_side_and_bounty(monkeypatch):
     popup.draw_list()
     popup.selected_index = 1
     popup.draw_details(player)
+    assert any("Quest giver:" in call for call in presenter.normal_font.render_calls)
+    assert any("Mara Vale" in call for call in presenter.normal_font.render_calls)
     assert "Description:" in presenter.normal_font.render_calls
     assert any("dragon has returned" in call for call in presenter.normal_font.render_calls)
     assert "Defeated: 0/1" in presenter.normal_font.render_calls

@@ -138,11 +138,15 @@ def test_menu_settings_children_apply_resize_and_return_without_nested_runtime(u
     runtime.current.view.current_selection = runtime.current.view.options.index("Settings")
     frame(runtime, key(pygame.K_RETURN))
     assert runtime.current.view.title == "Settings"
+    runtime.current.view.current_selection = 0
+    frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_RETURN))
+    assert runtime.current.view.title == "Window Size"
     runtime.current.view.current_selection = 1
     frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_RETURN))
     assert applied == [{"fullscreen": False, "resolution": (1366, 768)}]
     assert runtime.current.view.width == 1366
     frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_ESCAPE))
+    frame(runtime, key(pygame.K_ESCAPE, False), key(pygame.K_ESCAPE))
     frame(runtime)
     assert not runtime.running and state.display_changed
 
@@ -164,13 +168,16 @@ def test_main_menu_settings_preserves_artwork_during_and_after_display_change(ui
     flow = game._display_settings_flow(background_draw_func=menu.draw_background)
     runtime = app(presenter, FlowState(menu, flow, next(flow)))
     frame(runtime)
-    runtime.current.view.current_selection = 1
+    runtime.current.view.current_selection = 0
     frame(runtime, key(pygame.K_RETURN))
+    runtime.current.view.current_selection = 1
+    frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_RETURN))
     assert presenter.screen.get_size() == (1366, 768)
     # The new Settings modal must repaint title art across the entire new surface.
     # Settings deliberately dims the artwork, but must not replace it with black.
     assert presenter.screen.get_at((1300, 700))[:3] == (20, 28, 37)
     frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_ESCAPE))
+    frame(runtime, key(pygame.K_ESCAPE, False), key(pygame.K_ESCAPE))
     frame(runtime)
     menu.configure(["New Game", "Settings", "Exit"])
     menu.render(presenter.screen)

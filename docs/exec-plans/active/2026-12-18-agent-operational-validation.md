@@ -73,3 +73,20 @@ Pilot acceptance is deferred until a supported pairing passes its probes.
 - Live pilot's preparation and fail-closed preflight were measured as above.
 - No player-facing changes in this PR; manual acceptance is a real pilot run,
   not a gameplay playtest.
+
+## December 24 pilot candidate reconciliation
+
+The owner requested a review and integration of the changes retained in pilot
+branches. The command-serialization candidate `1b40039d` already reached master
+through PR #118. The atlas candidates `b53541b2`, `ada71f82`, and `da41ac7a`
+were overlapping documentation variants. Their useful source-input and migration
+clarifications were reconciled against the current builder and its non-runtime
+`unused_assets` paths. The input candidate `c4bf21de` now rejects malformed
+non-integer keydown payloads and retains the normal key bindings and debug gate.
+The earlier pilot review abstention and its replay-traceability limitation remain
+part of the original evidence; this reconciliation does not change that verdict.
+The original worktrees were absent but their Git commits were available.
+
+- `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy FORSAKEN_TENET_DATA_DIR=/tmp/forsaken-pilot-reconcile-20261224 ./.venv/bin/python -m pytest tests/ui_pygame/test_input_adapter.py tests/ui_common/test_input.py tests/tools/test_dungeon_asset_sources.py -q --no-cov`: 10 passed.
+- `./.venv/bin/python -m tools.runtime_session --scenario dungeon --seed 42 --output-dir /tmp/forsaken-pilot-dungeon-20261224`: passed on dirty `91d31af4`; inspected `turned.png` and the report records the turn to south and map opening. This headless replay does not replace hardware playtesting.
+- `./.venv/bin/python -m ruff check src`, `./.venv/bin/python -m isort --check-only src tests tools game_pygame.py`, `./.venv/bin/python tools/check_dependencies.py`, and `./.venv/bin/python tools/check_agent_context.py` passed.

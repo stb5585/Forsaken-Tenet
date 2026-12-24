@@ -11,6 +11,10 @@ Prefer adding new renderer assets to that manifest instead of hard-coding new pa
 - Transparent floor and wall decorations live under `src/ui_pygame/assets/dungeon_tiles/special_tiles/`.
 - Optional organic source atlases can be placed under the ignored, non-runtime `unused_assets/dungeon_tiles/source/ai/` when the approved root/fungus variants need to be regenerated. The optional `dungeon_asset_board.png` belongs in `unused_assets/dungeon_tiles/source/`.
 
+The production PNGs are tracked runtime art; the organic atlases are optional
+regeneration inputs. A normal checkout need not contain the optional atlas
+source directory or its files to use the checked-in art.
+
 The organic root/fungus production assets are `256x256` RGBA PNGs. They are intentionally smaller than the older projected-plane assets; the texture library scales them for projected dungeon surfaces.
 
 ## Current Organic Texture Keys
@@ -62,14 +66,22 @@ Rebuild dungeon render assets with:
 ./.venv/bin/python tools/build_dungeon_render_assets.py
 ```
 
-When `unused_assets/dungeon_tiles/source/ai/roots_fungus_floor_atlas.png` and `unused_assets/dungeon_tiles/source/ai/roots_fungus_overlay_chromakey_atlas.png` are present, the builder regenerates the approved organic `256x256` variants and aliases them to the existing in-game keys. When those source atlases are absent, the builder preserves the checked-in production root/fungus PNGs instead of overwriting them with procedural fallback art.
+The builder checks `unused_assets/dungeon_tiles/source/ai/roots_fungus_floor_atlas.png`
+and `unused_assets/dungeon_tiles/source/ai/roots_fungus_overlay_chromakey_atlas.png`
+independently and regenerates each corresponding set of approved organic
+`256x256` variants and aliases when its input exists. Without an atlas, the
+procedural save helpers preserve existing PNGs for that set and write missing
+outputs. The separate optional `unused_assets/dungeon_tiles/source/dungeon_asset_board.png`
+uses a different generation path and can rewrite its mapped assets before the
+organic atlas pass.
 
-Existing local copies under `src/ui_pygame/assets/dungeon_tiles/source/`
-must be moved to the matching paths in `unused_assets/dungeon_tiles/source/`
-before regeneration. Compare any duplicate files before moving them; the
-builder refuses to run while legacy source files remain so they cannot be
-silently ignored or replaced. No approved runtime tiles have been regenerated
-in this migration.
+The legacy directory `src/ui_pygame/assets/dungeon_tiles/source/` is expected
+to be absent in a normal checkout. It is a migration reference, not a missing
+input; do not recreate or populate it. If local files remain there, compare any
+duplicates before moving them to matching paths under the optional, non-runtime
+`unused_assets/dungeon_tiles/source/` directory. The builder checks for legacy
+files before writing and refuses to regenerate until they are moved. No approved
+runtime tiles have been regenerated in this migration.
 
 Rebuild the Tiled tileset after adding or changing authoring icons:
 

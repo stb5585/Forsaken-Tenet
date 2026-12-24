@@ -575,9 +575,13 @@ restoration, incremental prewarming, visible-field fallback and manager opt-in.
 
 Dedicated ability icons should share the original generic atlas's ornate pixel-art
 materials, magical glow, and isolated silhouettes. Modern outline button frames
-are replaced with retained painted motifs; per-ability painted secondary motifs
-and tier numerals preserve recognition in small quick slots. Generic
-category/stat/promotion artwork uses the same retained painted source. The 724-entry atlas is rebuilt locally from committed
+are replaced with retained painted motifs; secondary marks repeat the selected
+subject instead of assigning unrelated symbols by catalog order. Composition
+variants and tier numerals preserve distinct frames in small quick slots.
+Subject matching starts at word boundaries, with explicit overrides for known
+exceptions such as Adrenaline and Bullionaire. These broad visual categories
+still require human review against individual ability effects. Generic
+category/stat/promotion artwork uses the same retained painted source. The 729-entry atlas is rebuilt locally from committed
 painted source art and recipes, with frame/pixel uniqueness and coverage checks.
 Inspect closely related spells at 32/44/64 px and in learned, blocked, and disabled
 states during manual acceptance. Keep runtime output inside the existing budget.

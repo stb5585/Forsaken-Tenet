@@ -214,3 +214,22 @@ Dedicated ability portraits now use the retained painted motif sheet, with metal
 surfaces and magical glow shared with category, stat, and promotion icons. The builder
 composes painted secondary motifs and rank badges without name abbreviations; source assets
 stay under `tools/artwork/`, outside the runtime asset payload.
+
+### Large-display layout follow-up
+
+Choice and confirmation dialogs, reward selectors, and the shared character
+popup use display-scaled spacing and font-measured row heights. Shop and storage
+browsers place columns from scaled padding and measured labels, wrap descriptions
+by rendered width, and derive the visible row count from available height. The
+tavern patron room refreshes its cached background when the viewport changes.
+Settings separates Window Size and Dialogue Speed into child selectors. The
+dungeon HUD scales its character rows, bars and compass with the fonts, and
+keeps the minimap below the compass. Other specialized popups still require
+individual large-display review; do not
+assume these fixes cover every modal.
+
+Chest loot and key-use dialogs scale their panel geometry, type and hit targets
+with display metrics. Fullscreen dimming uses the actual surface extent and
+restores any caller clip. Character action rows and town detail spacing use the
+same display metrics as their fonts. Quest details expose the authored giver;
+the town's Escape menu owns the route to the main menu.
