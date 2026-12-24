@@ -148,7 +148,10 @@ The seed and script make inputs repeatable; real time-based animations,
 native font rendering, machine load, and generated encounter IDs mean that
 captures and frame counts are not bit-identical golden references. Built-in
 assertions are verified at the default seed (42); a different combat seed can
-change the outcome. A passing replay establishes the explicit assertions and
+change the outcome. The single-rat combat replay restarts its seeded gameplay
+random stream after fixture construction so reward-table or world generation
+changes cannot shift its one-action attack result. It still uses the full-health
+rat and production combat resolution. A passing replay establishes the explicit assertions and
 successful execution/rendering only, not pixel correctness, campaign completeness,
 hardware input/audio fidelity or performance thresholds. Headless screenshots
 are for inspection and should not replace manual display acceptance. Extend the

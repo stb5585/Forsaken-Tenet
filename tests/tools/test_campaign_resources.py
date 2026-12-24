@@ -243,3 +243,49 @@ def test_collection_target_cache_does_not_disturb_matched_runs():
     )
     assert first_events[:common] == second_events[:common]
     assert common
+
+
+def test_shapeshifting_boss_failure_retains_authored_encounter_identity():
+    from src.core.combat.action_queue import ActionPriority
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        tile = run.world[run.rooms["Barghest"][0]]
+        run.player.change_location(tile.x, tile.y, tile.z)
+        run.player.health.current = 1
+        run.player.mana.current = 0
+        enemy = enemies.Barghest()
+        enemy.single_use_abilities.add("Shapeshift")
+        enemy.action_stack = [
+            {"ability": "Shapeshift", "priority": ActionPriority.HIGH, "opening": True},
+            {"ability": "Attack", "priority": ActionPriority.NORMAL},
+        ]
+        with pytest.raises(resources.RouteStopped, match="defeat: Barghest"):
+            run.battle(tile, enemy, "named", 42)
+        event = run.events[-1]
+        assert event["label"] == "Barghest"
+        assert event["roster"] == ["Barghest"]
+        assert event["terminal_form"] in {"Goblin", "Direwolf"}
+        assert not run.completed
+
+
+def test_linked_locker_grants_existing_butcher_supplies_exactly_once():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        run.accept("The Butcher")
+        before = resources.snapshot(run.player)
+        with resources.headless_settlement(run):
+            run.claim_milestone_storage()
+            assert resources.snapshot(run.player) == before
+            run.player.quest_dict["Progression"]["The Butcher"]["Turned In"] = True
+            run.claim_milestone_storage()
+            run.claim_milestone_storage()
+        events = [event for event in run.events if event["kind"] == "storage"]
+        assert len(events) == 1
+        assert events[0]["before"]["storage"] == before["storage"]
+        assert (
+            events[0]["after"]["storage"]["Health Potion"] == before["storage"]["Health Potion"] + 3
+        )
+        assert events[0]["after"]["storage"]["Mana Potion"] == before["storage"]["Mana Potion"] + 1
+        assert events[0]["before"]["gold"] == events[0]["after"]["gold"]
+        assert events[0]["before"]["xp"] == events[0]["after"]["xp"]

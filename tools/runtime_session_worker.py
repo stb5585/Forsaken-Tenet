@@ -352,9 +352,14 @@ def execute(output: Path) -> int:
                 raise RuntimeError("game data path was initialized outside the session")
             seed = report["seed"]
             random.seed(seed)
-            with using_random_source(random.Random(seed)):
+            gameplay_rng = random.Random(seed)
+            with using_random_source(gameplay_rng):
                 record(event="initializing", scenario=document["scenario"])
                 game, root = create_scene(document["scenario"])
+                if document["scenario"] == "combat":
+                    # Keep this single-action smoke replay independent of world
+                    # and enemy reward construction RNG draws.
+                    gameplay_rng.seed(seed)
                 runtime = ScreenRuntime(game.presenter.screen, root, presenter=game.presenter)
                 tick()
                 for index, step in enumerate(document["steps"], 1):

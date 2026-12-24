@@ -154,6 +154,7 @@ from .enemy import (
     Howl,
     Lick,
     MaelstromVortex,
+    MinotaurRush,
     NightmareFuel,
     Oblivion,
     PetrifyingGaze,

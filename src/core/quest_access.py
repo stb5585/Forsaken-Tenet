@@ -6,7 +6,7 @@ import random
 from dataclasses import dataclass
 
 from . import items, main_story, town_services
-from .enemies.catalog import RANDOM_ENEMY_SPECS
+from .enemies.catalog import FLOOR_ONE_DANGER_ENEMIES, RANDOM_ENEMY_SPECS
 from .identity import ITEM_TYPES
 
 # Reviewed against enemy inventories. Bands come from the live encounter catalog,
@@ -154,12 +154,17 @@ def refresh_access(player) -> dict[str, bool]:
         ):
             access[f"floor_{floor}_route"] = True
     bands = {"0"}
+    accessible_enemies = set()
     for pos, tile in visited:
         kind = type(tile).__name__
         if kind == "CavePath1" and 1 <= pos[2] <= 6:
             bands.add(str(pos[2]))
         elif kind == "CavePath2" and 1 <= pos[2] <= 6:
-            bands.add(str(pos[2] + 1))
+            if pos[2] == 1:
+                accessible_enemies.update(FLOOR_ONE_DANGER_ENEMIES)
+                access["outer_paths"] = True
+            else:
+                bands.add(str(pos[2] + 1))
     for floor in range(2, 7):
         if access.get(f"floor_{floor}_route"):
             bands.add(str(floor))
@@ -170,8 +175,11 @@ def refresh_access(player) -> dict[str, bool]:
     # Fixed-route bosses may drop materials absent from random encounter tables.
     if access.get("floor_4_route") or _defeated(player, "Iron Golem"):
         access["material:power_core"] = True
+    accessible_enemies.update(
+        name for band in bands for name, _ in RANDOM_ENEMY_SPECS.get(band, ())
+    )
     for material, sources in MATERIAL_ENEMIES.items():
-        if any(name in sources for band in bands for name, _ in RANDOM_ENEMY_SPECS.get(band, ())):
+        if sources & accessible_enemies:
             access[f"material:{material}"] = True
     for inventory in ("inventory", "special_inventory", "storage"):
         for stack in getattr(player, inventory, {}).values():

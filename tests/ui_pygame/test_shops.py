@@ -277,7 +277,7 @@ def _manager(monkeypatch, *, level=12, in_town=True, gold=500):
 
 
 def test_visit_blacksmith_and_jeweler_closed_show_popup(monkeypatch):
-    manager = _manager(monkeypatch, level=3)
+    manager = _manager(monkeypatch, level=2)
     monkeypatch.setattr(shops, "ConfirmationPopup", FakePopup)
 
     manager.visit_blacksmith()

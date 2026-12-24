@@ -855,3 +855,117 @@ be evaluated as a continuous route. Do not lower Minotaur automatically,
 raise mandatory rewards blindly, or require the optional instances.
 No conclusions about second promotion or endgame resource viability
 can be drawn from these stopped routes.
+
+## Opening-floor progression and combat balance
+
+The owner directed this slice after merging PR #137. The target is a playable
+start with meaningful preparation and readable first-boss pressure; no
+change to story order, optional instances, global XP curve, later boss
+rewards or shared combat cadence. The exact authored adjustments are in the
+[combat gate](COMBAT_BALANCE_DESIGN_GATES.md#opening-floor-progression-and-combat-balance--december-24-2026),
+[starter economy gate](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026),
+and world/quest-access contracts.
+
+### Independent opening encounter diagnosis
+
+Before choosing coefficients, compare real fights at explicitly assigned
+levels, against the same encounter and seed. Five Human class routes, seeds
+42 and 1337, real character creation, earned-point allocation from assigned
+XP, actual public stock, and independent rested HP/MP are used. Additional
+gold is assigned, not earned: 0/300/600/1,200/1,500 at levels 1/3/5/6/8.
+These **110 matched observations per revision are not linked campaign wins**.
+
+| Opponent | Level | Baseline wins | Revised wins |
+| --- | ---: | ---: | ---: |
+| Scarecrow | 1 | 9/10 | 9/10 |
+| Battle Toad | 3 | 0/10 | 10/10 |
+| Twisted Dwarf | 3 | 10/10 | 9/10 |
+| Minotaur | 3 | 0/10 | 2/10 |
+| Minotaur | 5 | 0/10 | 9/10 |
+| Minotaur | 6 | 0/10 (one invalid capped run) | 9/10 |
+| Barghest | 6 | 0/10 | 5/10 |
+| Barghest | 8 | 0/10 | 9/10 |
+
+Full paired [rested probe rows](../reports/campaign_progression/2026-12-24-opening-floor-rested.csv)
+include the assigned budget, remaining enemy HP, incoming damage and turns.
+The first-boss revision aims at a prepared level-five character, not a
+guaranteed level-three victory. Barghest retains 153 HP and its original
+forms and rewards; the original level-15 damage inputs and transformed
+weapon spikes were inappropriate for actual opening-floor arrival.
+
+```bash
+./.venv/bin/python -m tools.opening_floor_readiness --output tmp/opening-rested.json
+./.venv/bin/python -m tools.campaign_resources \
+  --profile ordinary --profile instances \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --output tmp/opening-linked.json --summary tmp/opening-linked.csv
+```
+
+Two latent verification limitations became visible after longer progression:
+
+- A cancelled weapon charge is a forfeited opportunity in the Pygame combat
+  manager. The prior simulator submitted a new invalid `Cancelled` intent
+  and could repeat indefinitely; it now follows the existing production
+  behavior and records the cancelled opportunity without committing an
+  action or granting another turn. The #137 baseline had zero invalid
+  intents, so it did not exercise that blocker. One of the old independent
+  level-six Minotaur probes did: it was capped after repeated cancellations,
+  and is retained as an invalid non-win rather than a combat defeat.
+- A defeated player can face a transformed Barghest. Named encounters now
+  log the pre-battle defeat-credit identity and original roster, plus the
+  terminal form rather than mislabeling the guardian as a Direwolf. The
+  route now also retrieves the existing one-time barracks milestone supplies
+  through the real BarracksManager grant logic after eligible quest
+  settlement. Neither correction grants fabricated win credit, XP, gold
+  or supplies. The #137 routes did not defeat Minotaur or settle The Butcher.
+
+### Continuous opening-floor comparison
+
+Repeat the same 60 routes from #137 (five Human starting classes, two seeds,
+three exploration policies and two later itinerary profiles). The two
+profiles have identical opening-floor paths; report both the full matched
+matrix and the 30 distinct ordinary routes. Purchases still use earned gold;
+no assigned probe budget, free refills, granted quest XP or forced victories
+are used here.
+
+| Milestone | #137 baseline (60) | Revised (60) |
+| --- | ---: | ---: |
+| Minotaur attempts | 20 | 50 |
+| Minotaur victories | 0 | 44 |
+| Barghest attempts | 0 | 30 |
+| Barghest victories | 0 | 20 |
+| Reached floor two | 0 | 16 |
+| Nightmare attempts / victories | 0 / 0 | 3 / 0 |
+| Reached floor three | 0 | 0 |
+| Battle victories / total | 404 / 464 | 2,121 / 2,181 |
+
+All revised routes terminated in defeat, with no invalid combat intents or
+timeouts. The actual one-time Butcher locker supplies were retrieved in 44
+runs. Four routes won Barghest but died before reaching floor two; eight
+instance-profile routes entered the floor-two watchpost. None reached the
+grotto. These are matched two-seed observations, not difficulty or win-rate
+estimates for the broader player population.
+
+| Ordinary opening policy (10 routes each) | Minotaur wins | Barghest wins | Entered floor two |
+| --- | ---: | ---: | ---: |
+| Weak-first | 7 | 2 | 1 |
+| Broad | 6 | 2 | 2 |
+| Contracts | 9 | 6 | 5 |
+| Total | 22 | 10 | 8 |
+
+All five class routes have at least one Barghest victory, but only four
+reach floor two in this sample (Ninja-target routes do not). Preparation
+through ordinary contracts is materially beneficial; do not make optional
+instances a requirement. The first-floor return path and floor-two pressure
+are now measurable bottlenecks. The floor-two Nightmare and later campaign
+through Luna still lack a successful fresh-character linked route.
+
+- [Matched route summaries](../reports/campaign_progression/2026-12-24-opening-floor-linked.csv)
+- [Named encounters, instance events, terminal battles and settlements](../reports/campaign_progression/2026-12-24-opening-floor-milestones.csv)
+
+**Next:** examine attrition approaching and returning from Barghest,
+the first floor-two expedition, and actual Nightmare arrival conditions.
+Compare earned gold, equipment, class tactics and recovery opportunities
+before further tuning; keep the existing optional content and storyline.
+Continue the same linked matrix after that work. Independent rested wins
+are not completion evidence, and the manual playtest remains outstanding.

@@ -1,0 +1,111 @@
+route,level,enemy,seed,additional_gold,before_won,before_enemy_hp_left,before_damage_taken,before_turns,before_timeout,before_invalid_intents,after_won,after_enemy_hp_left,after_damage_taken,after_turns,after_timeout,after_invalid_intents
+Ninja,1,Scarecrow,42,0,True,0,10,5,,,True,0,10,5,False,0
+Ninja,1,Scarecrow,1337,0,True,0,0,1,,,True,0,0,1,False,0
+Ninja,3,Scarecrow,42,300,True,0,0,2,,,True,0,0,2,False,0
+Ninja,3,BattleToad,42,300,False,29,49,3,,,True,0,0,4,False,0
+Ninja,3,TwistedDwarf,42,300,True,0,119,13,,,True,0,119,13,False,0
+Ninja,3,Minotaur,42,300,False,99,143,7,False,0,False,62,182,27,False,0
+Ninja,3,Scarecrow,1337,300,True,0,0,1,,,True,0,0,1,False,0
+Ninja,3,BattleToad,1337,300,False,26,63,5,,,True,0,0,2,False,0
+Ninja,3,TwistedDwarf,1337,300,True,0,148,13,,,True,0,145,14,False,0
+Ninja,3,Minotaur,1337,300,False,82,107,3,False,0,True,0,147,24,False,0
+Ninja,5,BattleToad,42,600,False,29,111,9,,,True,0,0,4,False,0
+Ninja,5,TwistedDwarf,42,600,True,0,25,3,,,True,0,25,3,False,0
+Ninja,5,Minotaur,42,600,False,98,105,6,False,0,True,0,77,15,False,0
+Ninja,5,BattleToad,1337,600,False,26,196,16,,,True,0,0,2,False,0
+Ninja,5,TwistedDwarf,1337,600,True,0,24,3,,,True,0,24,3,False,0
+Ninja,5,Minotaur,1337,600,False,46,99,4,False,0,True,0,78,17,False,0
+Ninja,6,Minotaur,42,1200,False,98,104,6,False,0,True,0,86,20,False,0
+Ninja,6,Barghest,42,1200,False,153,79,3,False,0,True,0,221,32,False,0
+Ninja,6,Minotaur,1337,1200,False,42,94,4,False,0,True,0,40,12,False,0
+Ninja,6,Barghest,1337,1200,False,135,137,5,False,0,False,33,233,25,False,0
+Ninja,8,Barghest,42,1500,False,153,159,5,False,0,True,0,89,19,False,0
+Ninja,8,Barghest,1337,1500,False,133,129,5,False,0,True,0,136,21,False,0
+Templar,1,Scarecrow,42,0,True,0,9,4,,,True,0,9,4,False,0
+Templar,1,Scarecrow,1337,0,True,0,8,4,,,True,0,8,4,False,0
+Templar,3,Scarecrow,42,300,True,0,7,4,,,True,0,7,4,False,0
+Templar,3,BattleToad,42,300,False,29,68,6,,,True,0,0,4,False,0
+Templar,3,TwistedDwarf,42,300,True,0,151,16,,,True,0,165,18,False,0
+Templar,3,Minotaur,42,300,False,100,83,3,False,0,False,61,187,33,False,0
+Templar,3,Scarecrow,1337,300,True,0,7,4,,,True,0,7,4,False,0
+Templar,3,BattleToad,1337,300,False,26,45,6,,,True,0,13,6,False,0
+Templar,3,TwistedDwarf,1337,300,True,0,146,16,,,True,0,166,18,False,0
+Templar,3,Minotaur,1337,300,False,91,92,3,False,0,False,38,215,31,False,0
+Templar,5,BattleToad,42,600,False,27,132,11,,,True,0,0,4,False,0
+Templar,5,TwistedDwarf,42,600,True,0,21,2,,,True,0,21,2,False,0
+Templar,5,Minotaur,42,600,False,62,142,7,False,0,True,0,177,34,False,0
+Templar,5,BattleToad,1337,600,False,27,176,16,,,True,0,0,4,False,0
+Templar,5,TwistedDwarf,1337,600,True,0,70,10,,,True,0,70,10,False,0
+Templar,5,Minotaur,1337,600,False,87,82,3,False,0,True,0,276,47,False,0
+Templar,6,Minotaur,42,1200,False,68,251,11,False,0,True,0,103,26,False,0
+Templar,6,Barghest,42,1200,False,153,171,5,False,0,True,0,464,54,False,0
+Templar,6,Minotaur,1337,1200,False,82,152,5,False,0,True,0,60,19,False,0
+Templar,6,Barghest,1337,1200,False,141,161,6,False,0,True,0,547,61,False,0
+Templar,8,Barghest,42,1500,False,153,216,6,False,0,True,0,191,27,False,0
+Templar,8,Barghest,1337,1500,False,140,181,6,False,0,True,0,336,43,False,0
+Wizard,1,Scarecrow,42,0,True,0,0,2,,,True,0,0,2,False,0
+Wizard,1,Scarecrow,1337,0,True,0,0,1,,,True,0,0,1,False,0
+Wizard,3,Scarecrow,42,300,True,0,0,2,,,True,0,0,2,False,0
+Wizard,3,BattleToad,42,300,False,29,50,5,,,True,0,0,4,False,0
+Wizard,3,TwistedDwarf,42,300,True,0,145,14,,,True,0,142,16,False,0
+Wizard,3,Minotaur,42,300,False,100,47,1,False,0,False,39,171,27,False,0
+Wizard,3,Scarecrow,1337,300,True,0,0,1,,,True,0,0,1,False,0
+Wizard,3,BattleToad,1337,300,False,26,54,6,,,True,0,15,6,False,0
+Wizard,3,TwistedDwarf,1337,300,True,0,82,10,,,True,0,82,10,False,0
+Wizard,3,Minotaur,1337,300,False,86,128,3,False,0,False,36,190,25,False,0
+Wizard,5,BattleToad,42,600,False,27,72,6,,,True,0,0,2,False,0
+Wizard,5,TwistedDwarf,42,600,True,0,25,2,,,True,0,25,2,False,0
+Wizard,5,Minotaur,42,600,False,100,89,3,False,0,True,0,151,24,False,0
+Wizard,5,BattleToad,1337,600,False,26,105,10,,,True,0,0,4,False,0
+Wizard,5,TwistedDwarf,1337,600,True,0,76,10,,,True,0,76,10,False,0
+Wizard,5,Minotaur,1337,600,False,81,114,3,False,0,True,0,192,28,False,0
+Wizard,6,Minotaur,42,1200,False,100,205,7,False,0,True,0,100,17,False,0
+Wizard,6,Barghest,42,1200,False,115,82,3,False,0,True,0,199,22,False,0
+Wizard,6,Minotaur,1337,1200,False,68,108,3,False,0,True,0,125,21,False,0
+Wizard,6,Barghest,1337,1200,False,125,71,3,False,0,False,75,225,21,False,0
+Wizard,8,Barghest,42,1500,False,109,148,5,False,0,True,0,127,17,False,0
+Wizard,8,Barghest,1337,1500,False,120,127,5,False,0,True,0,236,25,False,0
+Beast Master,1,Scarecrow,42,0,True,0,19,8,,,True,0,19,8,False,0
+Beast Master,1,Scarecrow,1337,0,True,0,20,9,,,True,0,20,9,False,0
+Beast Master,3,Scarecrow,42,300,True,0,0,4,,,True,0,0,4,False,0
+Beast Master,3,BattleToad,42,300,False,29,48,3,,,True,0,12,6,False,0
+Beast Master,3,TwistedDwarf,42,300,True,0,134,19,,,True,0,131,21,False,0
+Beast Master,3,Minotaur,42,300,False,100,138,7,False,0,False,95,193,32,False,0
+Beast Master,3,Scarecrow,1337,300,True,0,0,3,,,True,0,0,3,False,0
+Beast Master,3,BattleToad,1337,300,False,26,60,5,,,True,0,16,6,False,0
+Beast Master,3,TwistedDwarf,1337,300,True,0,145,15,,,False,9,188,16,False,0
+Beast Master,3,Minotaur,1337,300,False,91,121,3,False,0,False,15,196,33,False,0
+Beast Master,5,BattleToad,42,600,False,29,115,10,,,True,0,0,4,False,0
+Beast Master,5,TwistedDwarf,42,600,True,0,119,15,,,True,0,119,15,False,0
+Beast Master,5,Minotaur,42,600,False,100,123,7,False,0,True,0,152,43,False,0
+Beast Master,5,BattleToad,1337,600,False,26,101,8,,,True,0,0,4,False,0
+Beast Master,5,TwistedDwarf,1337,600,True,0,24,3,,,True,0,24,3,False,0
+Beast Master,5,Minotaur,1337,600,False,87,108,3,False,0,True,0,74,25,False,0
+Beast Master,6,Minotaur,42,1200,False,100,205,9,False,0,True,0,19,16,False,0
+Beast Master,6,Barghest,42,1200,False,153,179,5,False,0,False,61,231,31,False,0
+Beast Master,6,Minotaur,1337,1200,False,78,104,3,False,0,True,0,40,20,False,0
+Beast Master,6,Barghest,1337,1200,False,139,127,5,False,0,False,53,232,26,False,0
+Beast Master,8,Barghest,42,1500,False,153,126,5,False,0,False,12,259,31,False,0
+Beast Master,8,Barghest,1337,1500,False,130,140,5,False,0,True,0,226,28,False,0
+Grandmaster of Arms,1,Scarecrow,42,0,False,15,26,5,,,False,15,26,5,False,0
+Grandmaster of Arms,1,Scarecrow,1337,0,True,0,0,3,,,True,0,0,3,False,0
+Grandmaster of Arms,3,Scarecrow,42,300,True,0,0,2,,,True,0,0,2,False,0
+Grandmaster of Arms,3,BattleToad,42,300,False,29,48,3,,,True,0,0,4,False,0
+Grandmaster of Arms,3,TwistedDwarf,42,300,True,0,109,11,,,True,0,103,11,False,0
+Grandmaster of Arms,3,Minotaur,42,300,False,99,141,7,False,0,False,84,201,30,False,0
+Grandmaster of Arms,3,Scarecrow,1337,300,True,0,0,1,,,True,0,0,1,False,0
+Grandmaster of Arms,3,BattleToad,1337,300,False,26,60,5,,,True,0,0,4,False,0
+Grandmaster of Arms,3,TwistedDwarf,1337,300,True,0,104,13,,,True,0,102,13,False,0
+Grandmaster of Arms,3,Minotaur,1337,300,False,84,115,3,False,0,True,0,137,25,False,0
+Grandmaster of Arms,5,BattleToad,42,600,False,27,174,14,,,True,0,13,4,False,0
+Grandmaster of Arms,5,TwistedDwarf,42,600,True,0,43,4,,,True,0,43,4,False,0
+Grandmaster of Arms,5,Minotaur,42,600,False,99,121,7,False,0,False,44,234,39,False,0
+Grandmaster of Arms,5,BattleToad,1337,600,True,0,14,4,,,True,0,20,4,False,0
+Grandmaster of Arms,5,TwistedDwarf,1337,600,True,0,23,3,,,True,0,23,3,False,0
+Grandmaster of Arms,5,Minotaur,1337,600,False,100,85,3,False,0,True,0,211,40,False,0
+Grandmaster of Arms,6,Minotaur,42,1200,False,100,204,9,False,0,False,34,240,44,False,0
+Grandmaster of Arms,6,Barghest,42,1200,False,153,91,3,False,0,False,16,252,29,False,0
+Grandmaster of Arms,6,Minotaur,1337,1200,False,100,81,200,True,195,True,0,198,43,False,0
+Grandmaster of Arms,6,Barghest,1337,1200,False,120,133,5,False,0,True,0,175,23,False,0
+Grandmaster of Arms,8,Barghest,42,1500,False,113,152,5,False,0,True,0,170,25,False,0
+Grandmaster of Arms,8,Barghest,1337,1500,False,112,129,5,False,0,True,0,143,19,False,0

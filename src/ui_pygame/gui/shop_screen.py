@@ -703,7 +703,7 @@ class ShopScreen(TownScreenBase):
             # Check rarity for town shops
             if self.player_char.in_town() and not self.ignore_rarity_filter:
                 min_rarity = max(0.4, (1.0 - (0.02 * self.player_char.player_level())))
-                if item.rarity < min_rarity:
+                if item.name != "Mana Potion" and item.rarity < min_rarity:
                     continue
             elif self.background_image == "dungeon.png":
                 # Secret shop: strictly mid-rare items

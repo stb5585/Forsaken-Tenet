@@ -756,3 +756,14 @@ def test_option_memory_follows_label_and_clamps_removed_actions(monkeypatch):
     assert screen.current_option == 3
     screen.set_options(["Buy", "Sell", "Leave"], reset_cursor=False)
     assert screen.current_option == 2
+
+
+def test_basic_potions_are_visible_at_level_one_without_revealing_other_rare_stock(monkeypatch):
+    screen = _make_shop(monkeypatch, in_town=True, level=1)
+    rows = screen._build_buy_rows(
+        [items.HealthPotion, items.ManaPotion, items.GreatManaPotion, items.GreatHealthPotion]
+    )
+    assert [(name, cost) for name, _, cost, _ in rows] == [
+        ("Health Potion", 72),
+        ("Mana Potion", 120),
+    ]

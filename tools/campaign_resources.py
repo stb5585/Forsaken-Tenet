@@ -30,9 +30,10 @@ from src.core.constants import (
     WATCHPOST_ENTRANCE,
     WATCHPOST_LEVEL,
 )
+from src.core.enemies.identity import defeat_credit_name
 from src.core.events import event_bus
 from src.core.map_tiles.rules import active_random_encounter_quest_targets
-from src.ui_pygame.gui import quest_manager
+from src.ui_pygame.gui import barracks, quest_manager
 from src.ui_pygame.gui.shop_screen import ShopScreen
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
@@ -287,6 +288,16 @@ class CampaignRun:
             if existing and existing.get("Completed") and not existing.get("Turned In"):
                 self.settle(name)
 
+    def claim_milestone_storage(self):
+        """Visit the existing barracks locker and record only eligible supplies."""
+        before = snapshot(self.player)
+        manager = barracks.BarracksManager.__new__(barracks.BarracksManager)
+        manager.player_char = self.player
+        manager.presenter = self.game.presenter
+        granted = manager._grant_milestone_storage_rewards()
+        if granted:
+            self.log("storage", "quartermaster milestone supplies", before, rewards=granted)
+
     def town(self, next_enemy, quests=()):
         p = self.player
         if not p.in_town():
@@ -299,6 +310,7 @@ class CampaignRun:
             self.settle(name)
         if self.exploration == "contracts":
             self.early_contracts()
+        self.claim_milestone_storage()
         self.sell_supplies()
         before = snapshot(p)
         self.build()
@@ -351,6 +363,8 @@ class CampaignRun:
             paired_policy=len(encounter.members) > 1,
             room=room,
         )
+        original_name = defeat_credit_name(enemy)
+        roster = [defeat_credit_name(member.enemy) for member in encounter.members]
         previous_bus = event_bus._global_event_bus
         try:
             with readiness.seeded(seed):
@@ -366,10 +380,11 @@ class CampaignRun:
         won = result.winner == p.name and not result.max_turns_reached
         self.log(
             "battle",
-            enemy.name,
+            original_name,
             before,
             encounter=kind,
-            roster=[member.enemy.name for member in encounter.members],
+            roster=roster,
+            terminal_form=enemy.name,
             won=won,
             timeout=result.max_turns_reached,
             turns=result.turns,
@@ -380,17 +395,17 @@ class CampaignRun:
             consumables=result.consumables_used,
         )
         if result.invalid_intents:
-            raise RouteStopped(f"invalid intent: {enemy.name}")
+            raise RouteStopped(f"invalid intent: {original_name}")
         if not won:
             raise RouteStopped(
-                f"{'timeout' if result.max_turns_reached else 'defeat'}: {enemy.name}"
+                f"{'timeout' if result.max_turns_reached else 'defeat'}: {original_name}"
             )
         if kind in ("named", "instance"):
-            self.completed.append(enemy.name)
+            self.completed.append(original_name)
         before = snapshot(p)
         self.build()
         if snapshot(p) != before:
-            self.log("build", enemy.name, before)
+            self.log("build", original_name, before)
 
     def field_recovery(self):
         """Use only owned, legal consumables, without granting free dungeon rest."""
@@ -701,6 +716,7 @@ def headless_settlement(run):
         patch.object(quest_manager, "LevelUpScreen", presentation),
         patch.object(quest_manager, "StorySceneScreen", presentation),
         patch.object(quest_manager, "ConfirmationPopup", presentation),
+        patch.object(barracks, "ConfirmationPopup", presentation),
         patch.object(
             quest_manager, "RewardSelectionPopup", partial(presentation, reward_choice=True)
         ),

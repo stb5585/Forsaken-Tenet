@@ -160,7 +160,7 @@ class GreenSlime(Slime):
             defense=7,
             magic=8,
             magic_def=99,
-            exp=random.randint(1, 20),
+            exp=random.randint(28, 38),
         )
         self.equipment = {
             "Weapon": items.NoWeapon(),
@@ -201,7 +201,7 @@ class GiantRat(Animal):
             defense=5,
             magic=2,
             magic_def=6,
-            exp=random.randint(7, 14),
+            exp=random.randint(25, 35),
         )
         self.equipment = {
             "Weapon": items.Bite(),
@@ -219,7 +219,7 @@ class GiantRat(Animal):
 
 class Goblin(Humanoid):
 
-    def __init__(self):
+    def __init__(self, *, experience_range=(28, 38)):
         super().__init__(
             name="Goblin",
             health=random.randint(3, 7),
@@ -234,7 +234,7 @@ class Goblin(Humanoid):
             defense=6,
             magic=5,
             magic_def=7,
-            exp=random.randint(7, 16),
+            exp=random.randint(*experience_range),
         )
         self.equipment = {
             "Weapon": items.Rapier(),
@@ -263,9 +263,9 @@ class Goblin2(Goblin):
     """
 
     def __init__(self):
-        super().__init__()
-        self.stats = Stats(22, 16, 10, 17, 19, 14)
-        self.combat = Combat(35, 18, 12, 22)
+        super().__init__(experience_range=(7, 16))
+        self.stats = Stats(16, 16, 10, 17, 19, 12)
+        self.combat = Combat(10, 18, 12, 18)
         self.equipment = {
             "Weapon": items.Jian(),
             "Armor": items.LeatherArmor(),
@@ -273,6 +273,8 @@ class Goblin2(Goblin):
             "Ring": items.NoRing(),
             "Pendant": items.NoPendant(),
         }
+        self.equipment["Weapon"].damage = 10
+        self.equipment["OffHand"].damage = 6
         self.transform = [Barghest]
         self.spellbook["Spells"]["Mirror Image"] = abilities.MirrorImage()
         self.spellbook["Skills"]["Parry"] = abilities.Parry()
@@ -295,7 +297,7 @@ class Goblin2(Goblin):
 
 class Bandit(Humanoid):
 
-    def __init__(self):
+    def __init__(self, *, experience_range=(30, 40)):
         super().__init__(
             name="Bandit",
             health=random.randint(4, 8),
@@ -310,7 +312,7 @@ class Bandit(Humanoid):
             defense=5,
             magic=3,
             magic_def=5,
-            exp=random.randint(8, 18),
+            exp=random.randint(*experience_range),
         )
         self.equipment = {
             "Weapon": items.Dirk(),
@@ -400,7 +402,7 @@ class Skeleton(Undead):
             defense=8,
             magic=5,
             magic_def=6,
-            exp=random.randint(11, 20),
+            exp=random.randint(30, 42),
         )
         self.equipment = {
             "Weapon": items.Rapier(),
@@ -424,7 +426,7 @@ class Scarecrow(Construct):
             name="Scarecrow",
             health=random.randint(5, 7),
             mana=10,
-            strength=12,
+            strength=8,
             intel=3,
             wisdom=6,
             con=10,
@@ -434,7 +436,7 @@ class Scarecrow(Construct):
             defense=5,
             magic=7,
             magic_def=5,
-            exp=random.randint(13, 21),
+            exp=random.randint(30, 42),
         )
         self.equipment = {
             "Weapon": items.Claw(),
@@ -447,6 +449,7 @@ class Scarecrow(Construct):
         self.spellbook = {"Spells": {}, "Skills": {"Sleeping Powder": abilities.SleepingPowder()}}
         self.resistance["Fire"] = -1.0
         self.resistance["Physical"] = 0.0
+        self.single_use_abilities = {"Sleeping Powder"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Sleeping Powder", "priority": ActionPriority.NORMAL},
@@ -473,7 +476,7 @@ class GiantCentipede(Animal):
             defense=9,
             magic=5,
             magic_def=7,
-            exp=random.randint(13, 24),
+            exp=random.randint(22, 34),
         )
         self.equipment = {
             "Weapon": items.Pincers(),
@@ -506,7 +509,7 @@ class GiantHornet(Animal):
             defense=8,
             magic=6,
             magic_def=9,
-            exp=random.randint(13, 24),
+            exp=random.randint(22, 34),
         )
         self.equipment = {
             "Weapon": items.Stinger(),
@@ -543,7 +546,7 @@ class ElectricBat(Animal):
             defense=6,
             magic=14,
             magic_def=11,
-            exp=random.randint(17, 31),
+            exp=random.randint(25, 40),
         )
         self.equipment = {
             "Weapon": items.Bite(),
@@ -594,7 +597,7 @@ class Zombie(Undead):
             defense=10,
             magic=4,
             magic_def=8,
-            exp=random.randint(11, 22),
+            exp=random.randint(22, 34),
         )
         self.equipment = {
             "Weapon": items.Bite(),
@@ -633,7 +636,7 @@ class Imp(Fiend):
             defense=11,
             magic=16,
             magic_def=14,
-            exp=random.randint(15, 24),
+            exp=random.randint(24, 36),
         )
         self.equipment = {
             "Weapon": items.DemonClaw(),
@@ -682,7 +685,7 @@ class GiantSpider(Animal):
             defense=13,
             magic=8,
             magic_def=10,
-            exp=random.randint(15, 24),
+            exp=random.randint(24, 36),
         )
         self.equipment = {
             "Weapon": items.Stinger(),
@@ -722,7 +725,7 @@ class Quasit(Fiend):
             defense=11,
             magic=10,
             magic_def=13,
-            exp=random.randint(25, 44),
+            exp=random.randint(34, 50),
         )
         self.equipment = {
             "Weapon": items.DemonClaw(),
@@ -761,7 +764,7 @@ class Quasit(Fiend):
 
 class Panther(Animal):
 
-    def __init__(self):
+    def __init__(self, *, experience_range=(28, 42)):
         super().__init__(
             name="Panther",
             health=random.randint(10, 14),
@@ -772,11 +775,11 @@ class Panther(Animal):
             con=10,
             charisma=10,
             dex=13,
-            attack=13,
+            attack=10,
             defense=10,
             magic=8,
             magic_def=7,
-            exp=random.randint(19, 28),
+            exp=random.randint(*experience_range),
         )
         self.equipment = {
             "Weapon": items.Claw(),
@@ -796,6 +799,7 @@ class Panther(Animal):
             },
         }
         self.resistance["Physical"] = 0.25
+        self.single_use_abilities = {"Kidney Punch", "Disarm", "Backstab"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {
@@ -807,13 +811,13 @@ class Panther(Animal):
                     "else": ActionPriority.LOW,
                 },
             },
-            {"ability": "Kidney Punch", "priority": ActionPriority.HIGH},
+            {"ability": "Kidney Punch", "priority": ActionPriority.LOW},
             {
                 "ability": "Disarm",
                 "priority": ActionPriority.LOW,
                 "priority_if": {
                     "target_has_weapon": True,
-                    "priority": ActionPriority.HIGH,
+                    "priority": ActionPriority.LOW,
                     "else": ActionPriority.SKIP,
                 },
             },
@@ -828,7 +832,7 @@ class Panther2(Panther):
     """
 
     def __init__(self):
-        super().__init__()
+        super().__init__(experience_range=(19, 28))
         self.stats = Stats(0, 0, 0, 0, 0, 0)
         self.combat = Combat(0, 0, 0, 0)
 
@@ -850,7 +854,7 @@ class TwistedDwarf(Humanoid):
             defense=14,
             magic=11,
             magic_def=11,
-            exp=random.randint(25, 44),
+            exp=random.randint(34, 50),
         )
         self.equipment = {
             "Weapon": items.Mattock(),
@@ -876,17 +880,17 @@ class BattleToad(Animal):
             name="Battle Toad",
             health=random.randint(15, 19),
             mana=20,
-            strength=10,
+            strength=8,
             intel=9,
             wisdom=10,
             con=10,
             charisma=8,
-            dex=15,
-            attack=11,
+            dex=12,
+            attack=6,
             defense=10,
             magic=12,
             magic_def=9,
-            exp=random.randint(30, 48),
+            exp=random.randint(36, 52),
         )
         self.equipment = {
             "Weapon": items.BrassKnuckles(),
@@ -896,14 +900,17 @@ class BattleToad(Animal):
             "Pendant": items.NoPendant(),
         }
         self.gold = random.randint(31, 47)
+        # Retain the leap without an opening stun-to-leap lockout.
+        self.equipment["Weapon"].damage = 6
+        self.equipment["OffHand"].damage = 6
+        self.single_use_abilities = {"Jump"}
         self.spellbook = {
             "Spells": {},
-            "Skills": {"Kidney Punch": abilities.KidneyPunch(), "Jump": abilities.Jump()},
+            "Skills": {"Jump": abilities.Jump()},
         }
         self.resistance["Water"] = 0.75
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
-            {"ability": "Kidney Punch", "priority": ActionPriority.NORMAL},
             {"ability": "Jump", "priority": ActionPriority.NORMAL},
         ]
         self.level.pro_level = 1
@@ -927,7 +934,7 @@ class Satyr(Fey):
             defense=14,
             magic=12,
             magic_def=18,
-            exp=random.randint(28, 44),
+            exp=random.randint(34, 50),
         )
         self.equipment = {
             "Weapon": items.Rapier(),
@@ -965,16 +972,16 @@ class Minotaur(Monster):
             name="Minotaur",
             health=86,
             mana=60,
-            strength=18,
+            strength=14,
             intel=8,
             wisdom=10,
             con=14,
             charisma=14,
-            dex=12,
-            attack=24,
-            defense=15,
+            dex=9,
+            attack=10,
+            defense=10,
             magic=12,
-            magic_def=17,
+            magic_def=12,
             exp=250,
         )
         self.equipment = {
@@ -984,29 +991,30 @@ class Minotaur(Monster):
             "Ring": items.NoRing(),
             "Pendant": items.NoPendant(),
         }
+        # This early boss wields a worn axe, not a shop-grade Broadaxe.
+        self.equipment["Weapon"].damage = 14
         self.gold = 200
         self.inventory["Weapon"] = [items.random_item(2)]
         self.inventory["Leather"] = [items.Leather]
         self.spellbook = {
             "Spells": {},
             "Skills": {
-                "Mortal Strike": abilities.MortalStrike(),
-                "Charge": abilities.Charge(),
+                "Minotaur Rush": abilities.MinotaurRush(),
                 "Disarm": abilities.Disarm(),
                 "Parry": abilities.Parry(),
             },
         }
         self.status_immunity = ["Death", "Disarm"]
+        self.single_use_abilities = {"Minotaur Rush", "Disarm"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
-            {"ability": "Mortal Strike", "priority": ActionPriority.NORMAL},
-            {"ability": "Charge", "priority": ActionPriority.NORMAL},
+            {"ability": "Minotaur Rush", "priority": ActionPriority.HIGH, "opening": True},
             {
                 "ability": "Disarm",
                 "priority": ActionPriority.LOW,
                 "priority_if": {
                     "target_has_weapon": True,
-                    "priority": ActionPriority.NORMAL,
+                    "priority": ActionPriority.LOW,
                     "else": ActionPriority.SKIP,
                 },
             },
@@ -1027,26 +1035,29 @@ class Barghest(Fiend):
             name="Barghest",
             health=135,
             mana=120,
-            strength=22,
+            strength=16,
             intel=15,
             wisdom=14,
             con=18,
             charisma=14,
             dex=12,
-            attack=34,
-            defense=30,
+            attack=10,
+            defense=18,
             magic=21,
-            magic_def=32,
+            magic_def=18,
             exp=500,
         )
         self.gold = 600
         self.equipment = {
-            "Weapon": items.Claw2(),
+            "Weapon": items.Claw(),
             "Armor": items.AnimalHide(),
-            "OffHand": items.Claw2(),
+            "OffHand": items.Claw(),
             "Ring": items.NoRing(),
             "Pendant": items.NoPendant(),
         }
+        # Keep the relic guardian an endurance fight, not two full-damage
+        # strikes every enemy opportunity.
+        self.equipment["OffHand"].damage = 4
         self.inventory["Old Key"] = [items.OldKey]
         self.spellbook = {
             "Spells": {"Enfeeble": abilities.Enfeeble()},
@@ -1058,6 +1069,7 @@ class Barghest(Fiend):
         }
         self.resistance["Physical"] = 0.25
         self.transform = [Barghest, Goblin2, Direwolf2]
+        self.single_use_abilities = {"Kidney Punch", "Enfeeble"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {
@@ -1069,7 +1081,7 @@ class Barghest(Fiend):
                     "else": ActionPriority.LOW,
                 },
             },
-            {"ability": "Kidney Punch", "priority": ActionPriority.NORMAL},
+            {"ability": "Kidney Punch", "priority": ActionPriority.LOW},
             {
                 "ability": "Shapeshift",
                 "priority": ActionPriority.NORMAL,
@@ -1081,7 +1093,7 @@ class Barghest(Fiend):
             },
             {"ability": "Enfeeble", "priority": ActionPriority.LOW},
         ]
-        self.level.pro_level = 2
+        self.level.pro_level = 1
         self.sight = True
         self.picture = "barghest.txt"
 
@@ -1410,15 +1422,16 @@ class Direwolf2(Direwolf):
 
     def __init__(self):
         super().__init__()
-        self.stats = Stats(28, 10, 9, 20, 12, 20)
-        self.combat = Combat(36, 38, 24, 33)
+        self.stats = Stats(16, 10, 9, 20, 12, 13)
+        self.combat = Combat(10, 18, 24, 18)
         self.equipment = {
-            "Weapon": items.Claw2(),
-            "Armor": items.AnimalHide2(),
-            "OffHand": items.Claw2(),
+            "Weapon": items.Claw(),
+            "Armor": items.AnimalHide(),
+            "OffHand": items.Claw(),
             "Ring": items.NoRing(),
             "Pendant": items.NoPendant(),
         }
+        self.equipment["OffHand"].damage = 4
         self.transform = [Barghest]
         self.spellbook["Skills"]["Jump"] = abilities.Jump()
         self.action_stack = [
@@ -1490,7 +1503,7 @@ class Bandit2(Bandit):
     """
 
     def __init__(self):
-        super().__init__()
+        super().__init__(experience_range=(8, 18))
         self.stats = Stats(28, 10, 9, 20, 12, 20)
         self.combat = Combat(36, 38, 24, 33)
         self.equipment = {

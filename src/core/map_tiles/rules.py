@@ -428,7 +428,7 @@ def random_encounter_quest_bias_chance(player_char) -> float:
     return min(0.15, 0.05 + (luck_mod * 0.005) + (charisma * 0.0025))
 
 
-def quest_biased_random_enemy(player_char, level: str, rng=random):
+def quest_biased_random_enemy(player_char, level: str, rng=random, *, candidate_names=None):
     """Return a random enemy with a soft active-quest target nudge."""
     from ..classes import bard
 
@@ -446,6 +446,8 @@ def quest_biased_random_enemy(player_char, level: str, rng=random):
         # A live quest keeps its encounter source singleton, even when its
         # random-selection bias did not win this particular roll.
         allow_pilot3_rollout=not preferred_targets,
+        # Explicit class mechanics that shift bands override the local subset.
+        candidate_names=candidate_names if shifted_level == level else None,
     )
 
 

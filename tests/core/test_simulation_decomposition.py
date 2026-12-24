@@ -1,4 +1,4 @@
-"""Regression for exact pre-decomposition simulator output and façade semantics."""
+"""Regression for the current seeded simulator output and façade semantics."""
 
 import hashlib
 import random
@@ -71,7 +71,7 @@ def _capture():
     }
 
 
-def test_seeded_simulation_matches_pr125_reference():
+def test_seeded_simulation_matches_opening_floor_reference():
     """Stable UUIDs and both random sources make the full payload comparable."""
     # Balance runs use a fresh process: the runtime has shared class and
     # configuration state that other tests intentionally mutate.
@@ -86,7 +86,7 @@ def test_seeded_simulation_matches_pr125_reference():
         text=True,
     ).strip()
     assert hashlib.sha256(payload.encode()).hexdigest() == (
-        "8265df884412ad80dc677ee16abe3febda5c3807a8d098c3725841a3d9b2f4d9"
+        "69364bd1f7e956468c189c14231d2c82c1d0239507ac094ee309a616e61de6c2"
     )
 
 
