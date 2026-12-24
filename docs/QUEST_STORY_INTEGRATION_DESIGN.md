@@ -753,4 +753,21 @@ the ordinary conclusion depend on an unapproved level-90 grind.
 The owner also raised changing the XP scale where requirements become
 excessive. The [floor-three study](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
 compares marginal post-30 compression while preserving early thresholds.
-No new curve or reward amount is approved/shipped by that comparison.
+The subsequent approved post-promotion pacing slice applies the staged curve:
+preserve every level 1–30 threshold, charge 35% of the original rounded
+marginal XP for levels 30–59, 75% for 60–79, and 100% for 80–99.
+Promotion eligibility, level cap and points are unchanged. New campaigns
+should start with a fresh character; no old-curve save migration is added.
+
+Existing one-time quest XP is redistributed and the overall XP scale reduced.
+No quest requirements, item rewards, gold, enemy XP, or narrative outcomes
+change. The early reports remain unchanged. In particular, settlement of
+The Holy Relics is still required after all six relics; its reward is now
+165,000 XP rather than 452,000. See the
+[revised XP budget](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing)
+for individual values, route evidence, and the remaining optional-world and
+combat gaps. The modeled optional route reaches 35–50 benchmarks without
+requiring additional late quests and reaches about 60 before Merzhin or
+Domingo if Cambion/Chalice rewards are accessible. A minimal named-only
+route remains under target; expanded exploration should offer alternatives
+to any particular optional boss. No new story gate is introduced.

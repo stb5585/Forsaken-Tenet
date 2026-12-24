@@ -17,9 +17,9 @@ from pathlib import Path
 from src.core import enemies
 from src.core.progression import (
     MAX_PLAYER_LEVEL,
+    XP_CURVE_COEFFICIENT,
     award_experience,
     cumulative_experience_for_level,
-    experience_for_level,
 )
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
@@ -38,7 +38,7 @@ PROFILES = ("ordinary", "optional")
 SEEDS = (42, 1337)
 SHOP_ALLOWANCE = 5000
 VARIANTS = {"Jester": "single-toss", "Iron Golem": "no-turtle"}
-CURVES = ("current", "half-post30", "35pct-post30", "staged")
+CURVES = ("pre-revision", "half-post30", "35pct-post30", "staged", "live")
 OPTIONAL_QUESTS = (
     "The Spring's Reflection",
     "A Breath Between Stones",
@@ -105,6 +105,8 @@ def curve_xp(level, curve):
     """Compare marginal XP after level 30 without modifying the runtime curve."""
     if curve not in CURVES:
         raise ValueError(f"Unknown curve {curve}")
+    if curve == "live":
+        return cumulative_experience_for_level(level)
     total = 0
     for prior_level in range(1, level):
         factor = 1.0
@@ -115,7 +117,9 @@ def curve_xp(level, curve):
                 factor = 0.35
             elif curve == "staged":
                 factor = 0.35 if prior_level < 60 else 0.75 if prior_level < 80 else 1.0
-        total += max(1, round(experience_for_level(prior_level) * factor))
+        # Historical analytical baseline, not a runtime compatibility path.
+        base = round(25 + XP_CURVE_COEFFICIENT * ((prior_level - 1) ** 2))
+        total += max(1, round(base * factor))
     return total
 
 
@@ -124,13 +128,17 @@ def implied_level(xp, curve):
     return max(level for level in range(1, MAX_PLAYER_LEVEL + 1) if curve_xp(level, curve) <= xp)
 
 
-def late_reward_projection(early_rows, profile):
+def late_reward_projection(early_rows, profile, *, merzhin_order="before-domingo"):
     """Illustrative named-only late ledger, not a proof of late route access.
 
     The optional case assumes Incubus and the floor-six Chalice are obtained
     after Iron Golem, then Merzhin defeated before Domingo. No random combat
     income is credited. The normal case skips all three optional quests.
+    Optional sensitivity can defer Merzhin until after Red Dragon or omit
+    his settlement entirely, without removing the Incubus/Chalice rewards.
     """
+    if merzhin_order not in ("before-domingo", "after-red-dragon", "skip"):
+        raise ValueError(f"Unknown Merzhin order: {merzhin_order}")
     catalog = campaign.quest_catalog()
     xp = early_rows[-1]["xp"]
     points = [(row["enemy"], row["target_level"], row["xp"], row["included"]) for row in early_rows]
@@ -147,14 +155,18 @@ def late_reward_projection(early_rows, profile):
     if profile == "optional":
         victory(enemies.Incubus, "Oedipal Complex")
         xp += catalog["The Holy Grail of Quests"]["Experience"]
-        points.append(("Merzhin", 60, xp, True))
-        victory(enemies.Merzhin, "The Wizard's Folly")
+        if merzhin_order == "before-domingo":
+            points.append(("Merzhin", 60, xp, True))
+            victory(enemies.Merzhin, "The Wizard's Folly")
     points.append(("Domingo", 60, xp, True))
     victory(enemies.Domingo, "In the Day of Our Lord")
     for _ in range(4):
         victory(enemies.Golem)
     points.append(("Red Dragon", 60, xp, True))
     victory(enemies.RedDragon, "Dracarys")
+    if profile == "optional" and merzhin_order == "after-red-dragon":
+        points.append(("Merzhin", 60, xp, True))
+        victory(enemies.Merzhin, "The Wizard's Folly")
     points.append(("Cerberus", 70, xp, True))
     victory(enemies.Cerberus, "Hotter Than Hades")
     xp += catalog["The Holy Relics"]["Experience"]
@@ -187,6 +199,41 @@ def curve_comparison(route, seed):
                             "implied_level": implied_level(earned, curve),
                             "gap": max(0, target - earned),
                             "surplus": max(0, earned - target),
+                        }
+                    )
+    return rows
+
+
+def pacing_projection(route, seed):
+    """Compare live named XP on ordinary and three optional itineraries."""
+    rows = []
+    with readiness.seeded(seed):
+        for profile in PROFILES:
+            early_rows = budget(route, profile, seed)
+            orders = (
+                ("skip",)
+                if profile == "ordinary"
+                else ("skip", "before-domingo", "after-red-dragon")
+            )
+            for order in orders:
+                for name, target, earned, included in late_reward_projection(
+                    early_rows, profile, merzhin_order=order
+                ):
+                    threshold = cumulative_experience_for_level(target)
+                    rows.append(
+                        {
+                            "route": route[-1],
+                            "seed": seed,
+                            "profile": profile,
+                            "merzhin_order": order,
+                            "enemy": name,
+                            "included": included,
+                            "target_level": target,
+                            "target_xp": threshold,
+                            "named_xp": earned,
+                            "level": implied_level(earned, "live"),
+                            "gap": max(0, threshold - earned),
+                            "surplus": max(0, earned - threshold),
                         }
                     )
     return rows
@@ -286,6 +333,10 @@ def main():
     write_rows(args.output_dir / "budget.csv", rows)
     write_rows(args.output_dir / "curve.csv", curve_comparison(routes[0], SEEDS[0]))
     if args.budget_only:
+        write_rows(
+            args.output_dir / "pacing.csv",
+            [row for route in routes for seed in SEEDS for row in pacing_projection(route, seed)],
+        )
         return
     cases = [
         (route, name, level, seed, allowance, variant)

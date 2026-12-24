@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Preserve levels 1–30, then scale marginal XP at 35% through level 60,
+  75% through level 80 and 100% thereafter. Redistribute existing one-time
+  quest XP to middle-game settlements and reduce late XP concentration;
+  Holy Relics now awards 165,000 XP. Promotion gates, points, items,
+  gold, enemy XP, and the narrative remain unchanged.
+- Compare post-promotion named budgets across all 24 class paths and two
+  seeds; replay 31 linked paths with the new curve, including optional
+  Cockatrice, Watchpost and Grotto. Correct the assumed-success projection
+  order so Iron Golem precedes Joffrey/Liora/Domingo.
+
 - Add a linked campaign resource verification tool and matched early-route
   evidence. Carry real combat settlement, travel, keys, chest loot, earned
   progression, supplies and town transactions on the same player; stop at

@@ -34,7 +34,7 @@ Liora survives. Return the key to Tavin first, then unlock Joffrey’s locker
 once and visit the recovering Liora before continuing with the remaining
 relics. At the sixth-floor threshold,
 verify missing scene/reward guidance and the ability to retreat. Claim the
-452,000 XP reward, watch the final tavern gathering, descend again and verify
+165,000 XP reward, watch the final tavern gathering, descend again and verify
 the gate opens. Save/reload between visits and test the journal after resize.
 Finish the Liminal Gap, true final and epilogue. Record any mandatory objective
 that cannot be followed or any optional detour that appears required.
@@ -620,3 +620,22 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Plan the optional Spring/Chalice/Cambion route and the actual floor-six
   approach before depending on its rewards for a level-60 second
   promotion. Retain Joffrey, Liora and Tavin continuity.
+
+## Post-promotion pacing acceptance
+
+- Start a fresh character. Check level 30 at 71,587 XP and the faster
+  level-31 requirement; the level-60 and level-80 cumulative thresholds
+  are 261,590 and 913,105. Level 100 remains the cap. Verify award,
+  level-up display, points, and save/reload after both promotions.
+- Settle Ignis Equus, Lapidation and the Wendigo report on two routes:
+  one with the Spring/Grotto and Cockatrice, the other without those
+  detours. Check actual earned levels, strategy, storage/keys and gold.
+  Verify a completed quest awards XP once and the new rewards are shown.
+- Enter the Funhouse before Iron Golem; verify four token encounters,
+  retreat/recovery, the Jester reward and a viable return. Test a path
+  without that boss; later optional expansion should supply alternatives.
+- Measure actual access and readiness through the Realm of Cambion and
+  Golden Chalice before Domingo or Merzhin, second-promotion purchases,
+  Red Dragon and Cerberus. Then claim the revised Holy Relics reward and
+  observe the normal finale around level 80. The optional empowered
+  encounter at 90–95 is not implemented in this slice.

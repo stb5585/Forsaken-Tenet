@@ -1,6 +1,6 @@
 # Floor-three progression and readiness investigation
 
-Status: review-ready; curve choice, encounter design and manual acceptance open.
+Status: merged in PR 143; curve follow-up implemented separately, encounter design and manual acceptance open.
 
 ## Goal and scope
 
@@ -18,16 +18,17 @@ final at 90–95 is exploratory, not a new required ending.
   the Wendigo report; replay the exact Templar contracts route.
 - [x] Compare post-30 marginal XP curves; preserve current early thresholds.
 - [x] Record the owner's later benchmarks and separate optional final proposal.
-- [ ] Owner-selected curve / authored XP budget and later combat design.
+- [x] Owner-selected curve / authored XP budget: see [post-promotion pacing](2026-12-24-post-promotion-xp-pacing.md).
+- [ ] Later combat design.
 - [ ] Manual verification and late continuous route.
 
 ## Evidence and handoff
 
 See [budget, rested and linked results](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation),
 [owner targets](../../QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-optional-progression-targets),
-and [playtest queue](../../playtest/CURRENT.md). The staged curve is
-illustrative only. No battle stats, quest XP, promotion gates, narrative
-requirements or current runtime XP curve are changed. The key claim
+and [playtest queue](../../playtest/CURRENT.md). The staged curve was
+illustrative in PR 143; the follow-up applies it. No battle stats, quest XP,
+promotion gates, narrative requirements or runtime XP curve changed in PR 143. The key claim
 uses existing milestone storage state with one extra key and no migration.
 Corrected status tick outcomes are transient. Jester and Iron Golem
 remain blockers at the intended levels; the next phase needs earned gear

@@ -62,5 +62,7 @@
 
 - [Floor-three progression and readiness](2026-12-24-floor-three-readiness.md) — owner benchmarks, key recovery, combat correctness and counterfactual XP curves.
 
+- [Post-promotion XP curve and reward pacing](2026-12-24-post-promotion-xp-pacing.md) — staged XP scale, one-time reward redistribution, linked and assumed-success verification.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

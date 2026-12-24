@@ -1,0 +1,2017 @@
+route,seed,profile,merzhin_order,enemy,included,target_level,target_xp,named_xp,level,gap,surplus
+Ninja,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Ninja,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Ninja,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Ninja,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Ninja,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Ninja,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Ninja,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Ninja,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Ninja,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Ninja,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Ninja,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Ninja,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Ninja,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Ninja,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Ninja,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Ninja,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Ninja,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Ninja,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Ninja,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Ninja,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Ninja,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Ninja,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Ninja,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Ninja,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Ninja,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Ninja,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Ninja,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Ninja,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Ninja,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Ninja,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Ninja,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Ninja,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Ninja,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Ninja,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Ninja,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Ninja,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Ninja,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Ninja,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Ninja,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Ninja,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Ninja,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Ninja,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Ninja,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Ninja,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Ninja,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Ninja,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Ninja,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Ninja,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Ninja,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Ninja,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Ninja,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Ninja,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Ninja,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Ninja,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Ninja,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Ninja,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Ninja,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Ninja,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Ninja,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Ninja,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Ninja,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Ninja,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Ninja,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Ninja,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Ninja,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Ninja,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Ninja,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Ninja,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Ninja,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Ninja,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Ninja,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Ninja,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Ninja,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Ninja,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Seeker,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Seeker,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Seeker,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Seeker,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Seeker,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Seeker,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Seeker,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Seeker,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Seeker,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Seeker,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Seeker,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Seeker,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Seeker,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Seeker,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Seeker,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Seeker,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Seeker,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Seeker,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Seeker,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Seeker,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Seeker,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Seeker,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Seeker,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Seeker,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Seeker,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Seeker,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Seeker,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Seeker,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Seeker,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Seeker,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Seeker,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Seeker,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Seeker,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Seeker,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Seeker,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Seeker,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Seeker,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Seeker,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Seeker,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Seeker,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Seeker,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Seeker,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Seeker,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Seeker,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Seeker,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Seeker,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Seeker,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Seeker,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Seeker,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Seeker,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Seeker,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Seeker,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Seeker,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Seeker,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Seeker,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Seeker,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Seeker,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Seeker,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Seeker,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Seeker,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Seeker,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Seeker,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Seeker,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Seeker,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Seeker,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Seeker,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Seeker,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Seeker,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Seeker,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Seeker,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Seeker,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Seeker,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Seeker,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Seeker,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Arcane Trickster,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Arcane Trickster,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Arcane Trickster,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Arcane Trickster,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Arcane Trickster,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Arcane Trickster,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Arcane Trickster,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Arcane Trickster,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Arcane Trickster,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Arcane Trickster,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Arcane Trickster,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Arcane Trickster,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Arcane Trickster,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Arcane Trickster,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Arcane Trickster,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Arcane Trickster,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Arcane Trickster,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Arcane Trickster,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Arcane Trickster,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Arcane Trickster,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Arcane Trickster,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Arcane Trickster,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Arcane Trickster,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Arcane Trickster,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Arcane Trickster,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Arcane Trickster,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Arcane Trickster,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Arcane Trickster,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Arcane Trickster,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Arcane Trickster,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Arcane Trickster,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Arcane Trickster,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Arcane Trickster,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Arcane Trickster,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Arcane Trickster,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Arcane Trickster,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Arcane Trickster,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Arcane Trickster,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Arcane Trickster,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Arcane Trickster,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Arcane Trickster,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Arcane Trickster,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Arcane Trickster,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Arcane Trickster,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Arcane Trickster,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Arcane Trickster,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Arcane Trickster,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Arcane Trickster,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Arcane Trickster,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Arcane Trickster,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Arcane Trickster,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Arcane Trickster,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Arcane Trickster,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Arcane Trickster,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Arcane Trickster,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Arcane Trickster,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Arcane Trickster,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Arcane Trickster,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Arcane Trickster,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Arcane Trickster,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Arcane Trickster,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Arcane Trickster,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Arcane Trickster,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Arcane Trickster,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Rogue,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Rogue,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Rogue,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Rogue,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Rogue,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Rogue,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Rogue,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Rogue,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Rogue,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Rogue,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Rogue,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Rogue,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Rogue,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Rogue,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Rogue,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Rogue,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Rogue,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Rogue,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Rogue,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Rogue,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Rogue,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Rogue,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Rogue,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Rogue,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Rogue,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Rogue,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Rogue,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Rogue,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Rogue,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Rogue,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Rogue,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Rogue,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Rogue,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Rogue,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Rogue,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Rogue,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Rogue,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Rogue,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Rogue,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Rogue,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Rogue,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Rogue,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Rogue,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Rogue,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Rogue,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Rogue,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Rogue,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Rogue,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Rogue,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Rogue,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Rogue,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Rogue,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Rogue,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Rogue,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Rogue,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Rogue,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Rogue,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Rogue,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Rogue,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Rogue,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Rogue,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Rogue,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Rogue,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Rogue,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Rogue,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Rogue,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Rogue,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Rogue,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Rogue,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Rogue,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Rogue,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Rogue,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Rogue,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Rogue,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Troubadour,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Troubadour,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Troubadour,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Troubadour,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Troubadour,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Troubadour,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Troubadour,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Troubadour,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Troubadour,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Troubadour,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Troubadour,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Troubadour,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Troubadour,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Troubadour,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Troubadour,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Troubadour,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Troubadour,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Troubadour,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Troubadour,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Troubadour,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Troubadour,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Troubadour,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Troubadour,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Troubadour,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Troubadour,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Troubadour,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Troubadour,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Troubadour,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Troubadour,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Troubadour,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Troubadour,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Troubadour,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Troubadour,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Troubadour,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Troubadour,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Troubadour,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Troubadour,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Troubadour,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Troubadour,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Troubadour,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Troubadour,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Troubadour,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Troubadour,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Troubadour,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Troubadour,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Troubadour,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Troubadour,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Troubadour,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Troubadour,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Troubadour,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Troubadour,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Troubadour,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Troubadour,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Troubadour,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Troubadour,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Troubadour,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Troubadour,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Troubadour,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Troubadour,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Troubadour,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Troubadour,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Troubadour,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Troubadour,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Troubadour,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Troubadour,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Troubadour,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Troubadour,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Troubadour,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Troubadour,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Hierophant,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Hierophant,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Hierophant,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Hierophant,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Hierophant,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Hierophant,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Hierophant,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Hierophant,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Hierophant,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Hierophant,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Hierophant,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Hierophant,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Hierophant,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Hierophant,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Hierophant,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Hierophant,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Hierophant,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Hierophant,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Hierophant,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Hierophant,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Hierophant,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Hierophant,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Hierophant,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Hierophant,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Hierophant,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Hierophant,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Hierophant,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Hierophant,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Hierophant,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Hierophant,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Hierophant,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Hierophant,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Hierophant,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Hierophant,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Hierophant,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Hierophant,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Hierophant,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Hierophant,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Hierophant,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Hierophant,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Hierophant,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Hierophant,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Hierophant,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Hierophant,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Hierophant,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Hierophant,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Hierophant,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Hierophant,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Hierophant,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Hierophant,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Hierophant,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Hierophant,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Hierophant,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Hierophant,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Hierophant,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Hierophant,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Hierophant,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Hierophant,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Hierophant,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Hierophant,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Hierophant,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Hierophant,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Hierophant,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Hierophant,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Hierophant,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Hierophant,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Hierophant,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Hierophant,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Hierophant,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Templar,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Templar,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Templar,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Templar,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Templar,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Templar,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Templar,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Templar,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Templar,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Templar,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Templar,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Templar,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Templar,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Templar,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Templar,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Templar,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Templar,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Templar,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Templar,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Templar,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Templar,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Templar,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Templar,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Templar,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Templar,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Templar,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Templar,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Templar,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Templar,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Templar,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Templar,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Templar,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Templar,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Templar,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Templar,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Templar,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Templar,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Templar,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Templar,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Templar,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Templar,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Templar,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Templar,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Templar,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Templar,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Templar,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Templar,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Templar,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Templar,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Templar,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Templar,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Templar,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Templar,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Templar,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Templar,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Templar,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Templar,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Templar,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Templar,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Templar,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Templar,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Templar,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Templar,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Templar,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Templar,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Templar,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Templar,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Templar,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Templar,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Templar,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Templar,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Templar,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Templar,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Templar,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Master Monk,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Master Monk,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Master Monk,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Master Monk,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Master Monk,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Master Monk,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Master Monk,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Master Monk,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Master Monk,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Master Monk,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Master Monk,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Master Monk,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Master Monk,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Master Monk,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Master Monk,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Master Monk,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Master Monk,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Master Monk,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Master Monk,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Master Monk,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Master Monk,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Master Monk,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Master Monk,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Master Monk,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Master Monk,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Master Monk,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Master Monk,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Master Monk,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Master Monk,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Master Monk,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Master Monk,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Master Monk,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Master Monk,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Master Monk,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Master Monk,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Master Monk,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Master Monk,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Master Monk,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Master Monk,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Master Monk,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Master Monk,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Master Monk,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Master Monk,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Master Monk,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Master Monk,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Master Monk,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Master Monk,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Master Monk,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Master Monk,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Master Monk,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Master Monk,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Master Monk,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Master Monk,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Master Monk,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Master Monk,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Master Monk,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Master Monk,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Master Monk,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Master Monk,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Master Monk,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Master Monk,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Master Monk,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Master Monk,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Master Monk,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Master Monk,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Master Monk,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Master Monk,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Master Monk,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Master Monk,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archbishop,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Archbishop,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Archbishop,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Archbishop,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Archbishop,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Archbishop,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Archbishop,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Archbishop,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Archbishop,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Archbishop,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Archbishop,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Archbishop,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Archbishop,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Archbishop,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Archbishop,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Archbishop,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Archbishop,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Archbishop,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Archbishop,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Archbishop,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Archbishop,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Archbishop,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Archbishop,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archbishop,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archbishop,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archbishop,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Archbishop,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Archbishop,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Archbishop,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Archbishop,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Archbishop,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archbishop,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archbishop,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archbishop,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Archbishop,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Archbishop,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Archbishop,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Archbishop,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Archbishop,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Archbishop,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Archbishop,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Archbishop,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Archbishop,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Archbishop,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Archbishop,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Archbishop,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Archbishop,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Archbishop,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Archbishop,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Archbishop,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Archbishop,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Archbishop,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Archbishop,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Archbishop,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Archbishop,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Archbishop,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archbishop,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archbishop,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archbishop,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Archbishop,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Archbishop,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Archbishop,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Archbishop,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Archbishop,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Archbishop,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Archbishop,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Archbishop,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archbishop,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archbishop,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Thaumaturgist,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Thaumaturgist,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Thaumaturgist,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Thaumaturgist,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Thaumaturgist,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Thaumaturgist,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Thaumaturgist,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Thaumaturgist,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Thaumaturgist,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Thaumaturgist,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Thaumaturgist,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Thaumaturgist,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Thaumaturgist,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Thaumaturgist,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Thaumaturgist,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Thaumaturgist,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Thaumaturgist,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Thaumaturgist,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Thaumaturgist,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Thaumaturgist,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Thaumaturgist,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Thaumaturgist,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Thaumaturgist,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Thaumaturgist,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Thaumaturgist,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Thaumaturgist,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Thaumaturgist,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Thaumaturgist,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Thaumaturgist,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Thaumaturgist,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Thaumaturgist,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Thaumaturgist,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Thaumaturgist,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Thaumaturgist,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Thaumaturgist,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Thaumaturgist,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Thaumaturgist,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Thaumaturgist,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Thaumaturgist,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Thaumaturgist,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Thaumaturgist,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Thaumaturgist,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Thaumaturgist,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Thaumaturgist,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Thaumaturgist,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Thaumaturgist,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Thaumaturgist,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Thaumaturgist,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Thaumaturgist,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Thaumaturgist,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Thaumaturgist,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Thaumaturgist,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Thaumaturgist,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Thaumaturgist,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Thaumaturgist,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Thaumaturgist,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Thaumaturgist,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Thaumaturgist,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Thaumaturgist,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Thaumaturgist,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Thaumaturgist,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Thaumaturgist,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Thaumaturgist,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Thaumaturgist,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Wizard,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Wizard,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Wizard,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Wizard,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Wizard,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Wizard,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Wizard,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Wizard,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Wizard,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Wizard,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Wizard,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Wizard,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Wizard,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Wizard,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Wizard,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Wizard,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Wizard,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Wizard,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Wizard,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Wizard,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Wizard,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Wizard,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Wizard,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Wizard,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Wizard,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Wizard,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Wizard,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Wizard,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Wizard,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Wizard,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Wizard,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Wizard,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Wizard,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Wizard,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Wizard,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Wizard,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Wizard,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Wizard,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Wizard,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Wizard,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Wizard,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Wizard,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Wizard,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Wizard,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Wizard,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Wizard,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Wizard,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Wizard,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Wizard,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Wizard,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Wizard,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Wizard,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Wizard,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Wizard,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Wizard,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Wizard,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Wizard,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Wizard,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Wizard,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Wizard,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Wizard,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Wizard,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Wizard,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Wizard,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Wizard,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Wizard,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Wizard,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Wizard,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Wizard,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Wizard,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Wizard,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Wizard,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Wizard,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Wizard,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Knight Enchanter,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Knight Enchanter,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Knight Enchanter,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Knight Enchanter,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Knight Enchanter,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Knight Enchanter,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Knight Enchanter,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Knight Enchanter,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Knight Enchanter,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Knight Enchanter,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Knight Enchanter,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Knight Enchanter,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Knight Enchanter,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Knight Enchanter,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Knight Enchanter,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Knight Enchanter,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Knight Enchanter,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Knight Enchanter,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Knight Enchanter,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Knight Enchanter,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Knight Enchanter,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Knight Enchanter,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Knight Enchanter,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Knight Enchanter,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Knight Enchanter,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Knight Enchanter,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Knight Enchanter,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Knight Enchanter,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Knight Enchanter,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Knight Enchanter,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Knight Enchanter,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Knight Enchanter,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Knight Enchanter,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Knight Enchanter,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Knight Enchanter,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Knight Enchanter,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Knight Enchanter,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Knight Enchanter,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Knight Enchanter,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Knight Enchanter,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Knight Enchanter,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Knight Enchanter,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Knight Enchanter,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Knight Enchanter,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Knight Enchanter,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Knight Enchanter,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Knight Enchanter,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Knight Enchanter,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Knight Enchanter,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Knight Enchanter,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Knight Enchanter,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Knight Enchanter,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Knight Enchanter,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Knight Enchanter,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Knight Enchanter,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Knight Enchanter,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Knight Enchanter,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Knight Enchanter,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Knight Enchanter,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Knight Enchanter,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Knight Enchanter,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Knight Enchanter,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Knight Enchanter,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Knight Enchanter,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Demonologist,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Demonologist,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Demonologist,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Demonologist,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Demonologist,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Demonologist,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Demonologist,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Demonologist,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Demonologist,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Demonologist,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Demonologist,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Demonologist,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Demonologist,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Demonologist,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Demonologist,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Demonologist,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Demonologist,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Demonologist,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Demonologist,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Demonologist,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Demonologist,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Demonologist,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Demonologist,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Demonologist,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Demonologist,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Demonologist,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Demonologist,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Demonologist,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Demonologist,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Demonologist,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Demonologist,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Demonologist,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Demonologist,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Demonologist,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Demonologist,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Demonologist,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Demonologist,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Demonologist,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Demonologist,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Demonologist,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Demonologist,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Demonologist,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Demonologist,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Demonologist,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Demonologist,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Demonologist,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Demonologist,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Demonologist,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Demonologist,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Demonologist,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Demonologist,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Demonologist,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Demonologist,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Demonologist,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Demonologist,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Demonologist,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Demonologist,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Demonologist,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Demonologist,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Demonologist,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Demonologist,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Demonologist,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Demonologist,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Demonologist,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Demonologist,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Demonologist,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Demonologist,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Demonologist,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Demonologist,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Shadowcaster,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Shadowcaster,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Shadowcaster,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Shadowcaster,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Shadowcaster,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Shadowcaster,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Shadowcaster,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Shadowcaster,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Shadowcaster,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Shadowcaster,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Shadowcaster,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Shadowcaster,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Shadowcaster,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Shadowcaster,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Shadowcaster,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Shadowcaster,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Shadowcaster,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Shadowcaster,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Shadowcaster,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Shadowcaster,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Shadowcaster,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Shadowcaster,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Shadowcaster,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Shadowcaster,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Shadowcaster,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Shadowcaster,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Shadowcaster,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Shadowcaster,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Shadowcaster,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Shadowcaster,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Shadowcaster,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Shadowcaster,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Shadowcaster,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Shadowcaster,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Shadowcaster,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Shadowcaster,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Shadowcaster,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Shadowcaster,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Shadowcaster,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Shadowcaster,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Shadowcaster,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Shadowcaster,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Shadowcaster,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Shadowcaster,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Shadowcaster,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Shadowcaster,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Shadowcaster,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Shadowcaster,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Shadowcaster,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Shadowcaster,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Shadowcaster,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Shadowcaster,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Shadowcaster,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Shadowcaster,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Shadowcaster,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Shadowcaster,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Shadowcaster,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Shadowcaster,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Shadowcaster,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Shadowcaster,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Shadowcaster,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Shadowcaster,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Shadowcaster,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Shadowcaster,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Astromancer,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Astromancer,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Astromancer,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Astromancer,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Astromancer,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Astromancer,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Astromancer,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Astromancer,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Astromancer,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Astromancer,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Astromancer,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Astromancer,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Astromancer,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Astromancer,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Astromancer,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Astromancer,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Astromancer,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Astromancer,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Astromancer,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Astromancer,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Astromancer,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Astromancer,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Astromancer,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Astromancer,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Astromancer,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Astromancer,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Astromancer,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Astromancer,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Astromancer,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Astromancer,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Astromancer,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Astromancer,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Astromancer,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Astromancer,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Astromancer,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Astromancer,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Astromancer,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Astromancer,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Astromancer,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Astromancer,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Astromancer,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Astromancer,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Astromancer,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Astromancer,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Astromancer,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Astromancer,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Astromancer,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Astromancer,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Astromancer,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Astromancer,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Astromancer,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Astromancer,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Astromancer,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Astromancer,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Astromancer,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Astromancer,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Astromancer,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Astromancer,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Astromancer,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Astromancer,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Astromancer,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Astromancer,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Astromancer,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Astromancer,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Astromancer,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Astromancer,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Astromancer,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Astromancer,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Astromancer,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archdruid,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Archdruid,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Archdruid,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Archdruid,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Archdruid,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Archdruid,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Archdruid,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Archdruid,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Archdruid,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Archdruid,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Archdruid,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Archdruid,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Archdruid,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Archdruid,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Archdruid,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Archdruid,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Archdruid,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Archdruid,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Archdruid,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Archdruid,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Archdruid,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Archdruid,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Archdruid,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archdruid,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archdruid,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archdruid,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Archdruid,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Archdruid,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Archdruid,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Archdruid,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Archdruid,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archdruid,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archdruid,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archdruid,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Archdruid,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Archdruid,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Archdruid,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Archdruid,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Archdruid,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Archdruid,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Archdruid,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Archdruid,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Archdruid,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Archdruid,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Archdruid,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Archdruid,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Archdruid,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Archdruid,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Archdruid,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Archdruid,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Archdruid,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Archdruid,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Archdruid,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Archdruid,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Archdruid,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Archdruid,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archdruid,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archdruid,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Archdruid,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Archdruid,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Archdruid,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Archdruid,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Archdruid,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Archdruid,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Archdruid,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Archdruid,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Archdruid,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Archdruid,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Archdruid,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Lycan,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Lycan,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Lycan,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Lycan,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Lycan,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Lycan,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Lycan,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Lycan,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Lycan,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Lycan,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Lycan,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Lycan,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Lycan,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Lycan,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Lycan,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Lycan,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Lycan,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Lycan,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Lycan,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Lycan,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Lycan,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Lycan,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Lycan,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Lycan,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Lycan,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Lycan,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Lycan,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Lycan,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Lycan,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Lycan,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Lycan,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Lycan,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Lycan,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Lycan,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Lycan,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Lycan,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Lycan,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Lycan,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Lycan,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Lycan,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Lycan,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Lycan,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Lycan,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Lycan,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Lycan,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Lycan,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Lycan,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Lycan,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Lycan,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Lycan,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Lycan,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Lycan,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Lycan,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Lycan,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Lycan,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Lycan,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Lycan,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Lycan,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Lycan,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Lycan,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Lycan,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Lycan,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Lycan,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Lycan,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Lycan,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Lycan,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Lycan,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Lycan,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Lycan,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Lycan,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Lycan,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Lycan,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Lycan,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Lycan,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Beast Master,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Beast Master,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Beast Master,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Beast Master,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Beast Master,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Beast Master,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Beast Master,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Beast Master,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Beast Master,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Beast Master,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Beast Master,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Beast Master,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Beast Master,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Beast Master,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Beast Master,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Beast Master,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Beast Master,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Beast Master,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Beast Master,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Beast Master,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Beast Master,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Beast Master,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Beast Master,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Beast Master,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Beast Master,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Beast Master,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Beast Master,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Beast Master,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Beast Master,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Beast Master,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Beast Master,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Beast Master,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Beast Master,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Beast Master,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Beast Master,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Beast Master,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Beast Master,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Beast Master,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Beast Master,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Beast Master,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Beast Master,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Beast Master,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Beast Master,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Beast Master,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Beast Master,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Beast Master,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Beast Master,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Beast Master,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Beast Master,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Beast Master,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Beast Master,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Beast Master,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Beast Master,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Beast Master,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Beast Master,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Beast Master,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Beast Master,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Beast Master,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Beast Master,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Beast Master,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Beast Master,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Beast Master,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Beast Master,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Beast Master,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Beast Master,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Beast Master,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Beast Master,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Beast Master,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Beast Master,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Soulcatcher,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Soulcatcher,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Soulcatcher,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Soulcatcher,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Soulcatcher,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Soulcatcher,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Soulcatcher,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Soulcatcher,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Soulcatcher,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Soulcatcher,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Soulcatcher,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Soulcatcher,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Soulcatcher,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Soulcatcher,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Soulcatcher,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Soulcatcher,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Soulcatcher,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Soulcatcher,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Soulcatcher,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Soulcatcher,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Soulcatcher,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Soulcatcher,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Soulcatcher,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Soulcatcher,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Soulcatcher,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Soulcatcher,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Soulcatcher,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Soulcatcher,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Soulcatcher,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Soulcatcher,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Soulcatcher,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Soulcatcher,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Soulcatcher,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Soulcatcher,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Soulcatcher,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Soulcatcher,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Soulcatcher,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Soulcatcher,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Soulcatcher,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Soulcatcher,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Soulcatcher,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Soulcatcher,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Soulcatcher,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Soulcatcher,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Soulcatcher,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Soulcatcher,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Soulcatcher,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Soulcatcher,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Soulcatcher,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Soulcatcher,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Soulcatcher,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Soulcatcher,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Soulcatcher,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Soulcatcher,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Soulcatcher,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Soulcatcher,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Soulcatcher,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Soulcatcher,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Soulcatcher,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Soulcatcher,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Soulcatcher,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Soulcatcher,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Soulcatcher,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Soulcatcher,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Dragoon,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Dragoon,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Dragoon,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Dragoon,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Dragoon,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Dragoon,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Dragoon,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Dragoon,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Dragoon,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Dragoon,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Dragoon,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Dragoon,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Dragoon,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Dragoon,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Dragoon,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Dragoon,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Dragoon,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Dragoon,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Dragoon,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Dragoon,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Dragoon,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Dragoon,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Dragoon,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Dragoon,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Dragoon,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Dragoon,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Dragoon,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Dragoon,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Dragoon,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Dragoon,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Dragoon,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Dragoon,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Dragoon,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Dragoon,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Dragoon,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Dragoon,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Dragoon,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Dragoon,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Dragoon,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Dragoon,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Dragoon,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Dragoon,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Dragoon,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Dragoon,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Dragoon,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Dragoon,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Dragoon,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Dragoon,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Dragoon,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Dragoon,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Dragoon,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Dragoon,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Dragoon,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Dragoon,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Dragoon,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Dragoon,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Dragoon,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Dragoon,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Dragoon,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Dragoon,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Dragoon,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Dragoon,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Dragoon,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Dragoon,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Dragoon,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Dragoon,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Dragoon,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Dragoon,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Dragoon,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Crusader,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Crusader,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Crusader,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Crusader,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Crusader,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Crusader,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Crusader,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Crusader,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Crusader,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Crusader,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Crusader,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Crusader,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Crusader,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Crusader,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Crusader,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Crusader,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Crusader,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Crusader,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Crusader,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Crusader,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Crusader,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Crusader,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Crusader,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Crusader,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Crusader,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Crusader,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Crusader,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Crusader,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Crusader,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Crusader,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Crusader,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Crusader,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Crusader,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Crusader,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Crusader,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Crusader,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Crusader,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Crusader,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Crusader,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Crusader,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Crusader,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Crusader,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Crusader,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Crusader,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Crusader,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Crusader,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Crusader,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Crusader,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Crusader,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Crusader,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Crusader,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Crusader,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Crusader,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Crusader,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Crusader,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Crusader,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Crusader,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Crusader,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Crusader,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Crusader,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Crusader,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Crusader,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Crusader,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Crusader,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Crusader,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Crusader,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Crusader,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Crusader,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Crusader,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Crusader,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Crusader,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Crusader,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Crusader,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Crusader,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Stalwart Defender,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Stalwart Defender,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Stalwart Defender,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Stalwart Defender,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Stalwart Defender,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Stalwart Defender,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Stalwart Defender,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Stalwart Defender,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Stalwart Defender,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Stalwart Defender,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Stalwart Defender,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Stalwart Defender,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Stalwart Defender,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Stalwart Defender,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Stalwart Defender,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Stalwart Defender,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Stalwart Defender,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Stalwart Defender,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Stalwart Defender,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Stalwart Defender,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Stalwart Defender,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Stalwart Defender,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Stalwart Defender,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Stalwart Defender,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Stalwart Defender,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Stalwart Defender,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Stalwart Defender,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Stalwart Defender,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Stalwart Defender,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Stalwart Defender,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Stalwart Defender,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Stalwart Defender,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Stalwart Defender,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Stalwart Defender,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Stalwart Defender,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Stalwart Defender,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Stalwart Defender,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Stalwart Defender,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Stalwart Defender,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Stalwart Defender,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Stalwart Defender,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Stalwart Defender,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Stalwart Defender,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Stalwart Defender,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Stalwart Defender,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Stalwart Defender,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Stalwart Defender,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Stalwart Defender,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Stalwart Defender,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Stalwart Defender,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Stalwart Defender,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Stalwart Defender,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Stalwart Defender,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Stalwart Defender,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Stalwart Defender,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Stalwart Defender,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Stalwart Defender,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Stalwart Defender,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Stalwart Defender,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Stalwart Defender,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Stalwart Defender,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Stalwart Defender,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Stalwart Defender,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Stalwart Defender,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Berserker,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Berserker,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Berserker,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Berserker,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Berserker,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Berserker,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Berserker,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Berserker,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Berserker,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Berserker,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Berserker,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Berserker,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Berserker,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Berserker,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Berserker,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Berserker,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Berserker,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Berserker,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Berserker,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Berserker,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Berserker,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Berserker,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Berserker,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Berserker,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Berserker,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Berserker,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Berserker,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Berserker,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Berserker,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Berserker,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Berserker,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Berserker,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Berserker,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Berserker,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Berserker,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Berserker,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Berserker,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Berserker,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Berserker,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Berserker,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Berserker,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Berserker,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Berserker,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Berserker,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Berserker,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Berserker,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Berserker,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Berserker,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Berserker,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Berserker,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Berserker,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Berserker,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Berserker,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Berserker,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Berserker,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Berserker,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Berserker,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Berserker,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Berserker,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Berserker,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Berserker,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Berserker,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Berserker,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Berserker,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Berserker,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Berserker,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Berserker,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Berserker,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Berserker,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Berserker,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Berserker,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Berserker,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Berserker,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Berserker,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Grandmaster of Arms,42,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Grandmaster of Arms,42,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Grandmaster of Arms,42,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Grandmaster of Arms,42,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Grandmaster of Arms,42,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Grandmaster of Arms,42,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Grandmaster of Arms,42,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Grandmaster of Arms,42,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Grandmaster of Arms,42,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Grandmaster of Arms,42,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Grandmaster of Arms,42,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,42,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,42,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,42,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,42,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,42,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Grandmaster of Arms,42,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Grandmaster of Arms,42,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Grandmaster of Arms,42,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Grandmaster of Arms,42,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Grandmaster of Arms,42,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,42,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,42,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,42,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,42,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,42,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Grandmaster of Arms,42,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Grandmaster of Arms,42,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Grandmaster of Arms,42,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Grandmaster of Arms,42,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Grandmaster of Arms,42,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Grandmaster of Arms,42,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,42,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,42,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,42,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,42,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,42,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Grandmaster of Arms,42,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Grandmaster of Arms,42,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Grandmaster of Arms,42,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Grandmaster of Arms,42,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Grandmaster of Arms,42,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Grandmaster of Arms,1337,ordinary,skip,Cockatrice,False,35,87113,82475,33,4638,0
+Grandmaster of Arms,1337,ordinary,skip,Wendigo,True,40,108023,82475,33,25548,0
+Grandmaster of Arms,1337,ordinary,skip,Jester,False,45,135122,111075,40,24047,0
+Grandmaster of Arms,1337,ordinary,skip,Iron Golem,True,50,169213,111075,40,58138,0
+Grandmaster of Arms,1337,ordinary,skip,Domingo,True,60,261590,204075,54,57515,0
+Grandmaster of Arms,1337,ordinary,skip,Red Dragon,True,60,261590,291075,61,0,29485
+Grandmaster of Arms,1337,ordinary,skip,Cerberus,True,70,540154,431075,66,109079,0
+Grandmaster of Arms,1337,ordinary,skip,Vesperion (reference),True,80,913105,816075,77,97030,0
+Grandmaster of Arms,1337,ordinary,skip,Empowered final (proposed),False,90,1554595,816075,77,738520,0
+Grandmaster of Arms,1337,ordinary,skip,Empowered final (proposed),False,95,1935166,816075,77,1119091,0
+Grandmaster of Arms,1337,optional,skip,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,1337,optional,skip,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,1337,optional,skip,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,1337,optional,skip,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,1337,optional,skip,Domingo,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,1337,optional,skip,Red Dragon,True,60,261590,403075,65,0,141485
+Grandmaster of Arms,1337,optional,skip,Cerberus,True,70,540154,543075,70,0,2921
+Grandmaster of Arms,1337,optional,skip,Vesperion (reference),True,80,913105,928075,80,0,14970
+Grandmaster of Arms,1337,optional,skip,Empowered final (proposed),False,90,1554595,928075,80,626520,0
+Grandmaster of Arms,1337,optional,skip,Empowered final (proposed),False,95,1935166,928075,80,1007091,0
+Grandmaster of Arms,1337,optional,before-domingo,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,1337,optional,before-domingo,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,1337,optional,before-domingo,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,1337,optional,before-domingo,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,1337,optional,before-domingo,Merzhin,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,1337,optional,before-domingo,Domingo,True,60,261590,431075,66,0,169485
+Grandmaster of Arms,1337,optional,before-domingo,Red Dragon,True,60,261590,518075,69,0,256485
+Grandmaster of Arms,1337,optional,before-domingo,Cerberus,True,70,540154,658075,73,0,117921
+Grandmaster of Arms,1337,optional,before-domingo,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Grandmaster of Arms,1337,optional,before-domingo,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Grandmaster of Arms,1337,optional,before-domingo,Empowered final (proposed),False,95,1935166,1043075,82,892091,0
+Grandmaster of Arms,1337,optional,after-red-dragon,Cockatrice,True,35,87113,94425,36,0,7312
+Grandmaster of Arms,1337,optional,after-red-dragon,Wendigo,True,40,108023,108275,40,0,252
+Grandmaster of Arms,1337,optional,after-red-dragon,Jester,True,45,135122,136875,45,0,1753
+Grandmaster of Arms,1337,optional,after-red-dragon,Iron Golem,True,50,169213,176075,50,0,6862
+Grandmaster of Arms,1337,optional,after-red-dragon,Domingo,True,60,261590,316075,62,0,54485
+Grandmaster of Arms,1337,optional,after-red-dragon,Red Dragon,True,60,261590,403075,65,0,141485
+Grandmaster of Arms,1337,optional,after-red-dragon,Merzhin,True,60,261590,543075,70,0,281485
+Grandmaster of Arms,1337,optional,after-red-dragon,Cerberus,True,70,540154,658075,73,0,117921
+Grandmaster of Arms,1337,optional,after-red-dragon,Vesperion (reference),True,80,913105,1043075,82,0,129970
+Grandmaster of Arms,1337,optional,after-red-dragon,Empowered final (proposed),False,90,1554595,1043075,82,511520,0
+Grandmaster of Arms,1337,optional,after-red-dragon,Empowered final (proposed),False,95,1935166,1043075,82,892091,0

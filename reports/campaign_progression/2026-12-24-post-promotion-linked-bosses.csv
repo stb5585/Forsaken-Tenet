@@ -1,0 +1,164 @@
+case,route,profile,pacing,seed,encounter,enemy,class,level,xp,gold,hp,hp_max,mp,mp_max,old_keys,won,turns,terminal_hp,terminal_mp,enemy_hp,timeout,invalid,consumables
+ordinary,Ninja,ordinary,patrols,1337,named,Minotaur,Footpad,10,2277,504,121,121,104,110,0,True,13,81,104,0,False,0,1
+ordinary,Ninja,ordinary,patrols,1337,named,Barghest,Footpad,20,21326,894,185,231,132,210,1,True,9,167,62,0,False,0,0
+ordinary,Ninja,ordinary,patrols,1337,named,Nightmare,Assassin,31,74795,813,332,352,212,320,1,True,17,254,100,0,False,0,2
+ordinary,Ninja,ordinary,patrols,1337,named,Wendigo,Assassin,35,90007,2892,350,396,177,360,1,True,11,323,135,0,False,0,0
+ordinary,Ninja,ordinary,patrols,1337,named,Iron Golem,Assassin,43,124232,6825,439,484,235,440,1,False,37,0,109,901,False,0,3
+ordinary,Ninja,ordinary,patrols,42,named,Minotaur,Footpad,10,2217,506,114,121,110,110,0,True,11,94,110,0,False,0,0
+ordinary,Ninja,ordinary,patrols,42,named,Barghest,Footpad,20,21418,961,191,231,109,210,1,True,9,191,39,0,False,0,0
+ordinary,Ninja,ordinary,patrols,42,named,Nightmare,Assassin,31,74453,1113,352,352,170,320,1,True,20,249,30,0,False,0,2
+ordinary,Templar,ordinary,patrols,1337,named,Minotaur,Healer,10,2243,83,146,146,113,121,0,True,15,116,55,0,False,0,0
+ordinary,Templar,ordinary,patrols,1337,named,Barghest,Healer,20,21783,534,212,256,146,256,1,True,37,218,148,0,False,0,1
+ordinary,Templar,ordinary,patrols,1337,named,Nightmare,Cleric,31,74887,541,366,405,245,394,1,True,79,339,286,0,False,0,3
+ordinary,Templar,ordinary,patrols,1337,named,Wendigo,Cleric,35,90149,838,457,465,424,446,1,True,24,465,332,0,False,0,0
+ordinary,Templar,ordinary,patrols,1337,named,Iron Golem,Cleric,43,124631,9714,511,592,314,550,1,False,23,0,274,1150,False,0,0
+ordinary,Templar,ordinary,patrols,42,named,Minotaur,Healer,10,2259,92,139,146,111,121,0,True,15,130,53,0,False,0,0
+ordinary,Templar,ordinary,patrols,42,named,Barghest,Healer,20,21460,940,249,256,99,256,1,True,20,219,17,0,False,0,0
+ordinary,Templar,ordinary,patrols,42,named,Nightmare,Cleric,31,74449,1060,372,405,207,394,1,True,26,352,107,0,False,0,0
+ordinary,Templar,ordinary,patrols,42,named,Wendigo,Cleric,35,90326,2109,412,465,241,446,1,False,64,0,191,124,False,0,0
+ordinary,Wizard,ordinary,patrols,1337,named,Minotaur,Mage,10,2277,237,110,110,141,143,0,True,13,72,133,0,False,0,1
+ordinary,Wizard,ordinary,patrols,1337,named,Barghest,Mage,20,21282,1254,210,210,261,293,1,True,15,128,247,0,False,0,0
+ordinary,Wizard,ordinary,patrols,1337,named,Nightmare,Sorcerer,31,74751,715,301,320,440,484,1,False,30,0,416,189,False,0,5
+ordinary,Wizard,ordinary,patrols,42,named,Minotaur,Mage,10,2259,242,102,110,141,143,0,True,15,68,133,0,False,0,2
+ordinary,Wizard,ordinary,patrols,42,named,Barghest,Mage,20,21460,1390,199,210,251,293,1,True,9,183,243,0,False,0,0
+ordinary,Wizard,ordinary,patrols,42,named,Nightmare,Sorcerer,30,74149,524,261,310,440,464,1,False,32,0,420,47,False,0,6
+ordinary,Beast Master,ordinary,patrols,1337,named,Minotaur,Pathfinder,10,2243,543,121,121,116,121,0,True,12,85,91,0,False,0,0
+ordinary,Beast Master,ordinary,patrols,1337,named,Barghest,Pathfinder,20,21292,376,225,231,151,231,1,True,13,209,116,0,False,0,0
+ordinary,Beast Master,ordinary,patrols,1337,named,Nightmare,Ranger,31,74761,664,355,355,286,352,1,True,26,207,231,0,False,0,1
+ordinary,Beast Master,ordinary,patrols,1337,named,Wendigo,Ranger,35,89973,6609,369,403,235,396,1,True,23,294,185,0,False,0,0
+ordinary,Beast Master,ordinary,patrols,1337,named,Iron Golem,Ranger,43,124198,6672,438,499,253,484,1,False,29,0,213,1055,False,0,1
+ordinary,Beast Master,ordinary,patrols,42,named,Minotaur,Pathfinder,10,2217,549,113,121,116,121,0,True,12,97,101,0,False,0,2
+ordinary,Beast Master,ordinary,patrols,42,named,Barghest,Pathfinder,20,21418,987,195,231,116,231,1,True,17,195,81,0,False,0,0
+ordinary,Beast Master,ordinary,patrols,42,named,Nightmare,Ranger,30,74153,987,339,343,286,341,1,False,47,0,226,88,False,0,5
+ordinary,Grandmaster of Arms,ordinary,patrols,1337,named,Minotaur,Warrior,10,2277,382,127,132,100,110,0,True,9,94,80,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,1337,named,Barghest,Warrior,20,21326,1015,240,252,115,210,1,True,11,218,85,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,1337,named,Nightmare,Weapon Master,31,74795,1678,337,387,202,335,1,True,29,223,142,0,False,0,1
+ordinary,Grandmaster of Arms,ordinary,patrols,1337,named,Wendigo,Weapon Master,35,90007,2279,405,439,237,387,1,True,12,366,217,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,1337,named,Iron Golem,Weapon Master,43,124498,4056,474,542,295,491,1,False,56,0,145,980,False,0,1
+ordinary,Grandmaster of Arms,ordinary,patrols,42,named,Minotaur,Warrior,10,2259,387,125,132,100,110,0,True,7,125,80,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,42,named,Barghest,Warrior,20,21460,1585,210,252,137,210,1,True,16,201,107,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,42,named,Nightmare,Weapon Master,30,74149,1321,302,374,222,322,1,True,29,157,162,0,False,0,3
+ordinary,Grandmaster of Arms,ordinary,patrols,42,named,Wendigo,Weapon Master,35,89990,1980,368,439,219,387,1,True,8,356,199,0,False,0,0
+ordinary,Grandmaster of Arms,ordinary,patrols,42,named,Iron Golem,Weapon Master,42,122280,5484,459,530,328,478,1,False,85,0,228,736,False,0,4
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Minotaur,Footpad,10,2277,504,121,121,104,110,0,True,13,81,104,0,False,0,1
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Barghest,Footpad,20,21326,894,185,231,132,210,1,True,9,167,62,0,False,0,0
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Nightmare,Assassin,31,74795,813,332,352,212,320,1,True,17,254,100,0,False,0,2
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Cockatrice,Assassin,35,90801,2764,348,396,234,360,2,True,22,271,150,0,False,0,2
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Wendigo,Assassin,39,105397,2853,440,440,400,400,2,True,11,415,358,0,False,0,0
+cockatrice,Ninja,ordinary,patrols-cockatrice,1337,named,Iron Golem,Assassin,45,136318,3324,439,506,296,460,4,False,58,0,58,573,False,0,5
+cockatrice,Ninja,ordinary,patrols-cockatrice,42,named,Minotaur,Footpad,10,2217,506,114,121,110,110,0,True,11,94,110,0,False,0,0
+cockatrice,Ninja,ordinary,patrols-cockatrice,42,named,Barghest,Footpad,20,21418,961,191,231,109,210,1,True,9,191,39,0,False,0,0
+cockatrice,Ninja,ordinary,patrols-cockatrice,42,named,Nightmare,Assassin,31,74453,1113,352,352,170,320,1,True,20,249,30,0,False,0,2
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Minotaur,Healer,10,2243,83,146,146,113,121,0,True,15,116,55,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Barghest,Healer,20,21783,534,212,256,146,256,1,True,37,218,148,0,False,0,1
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Nightmare,Cleric,31,74887,541,366,405,245,394,1,True,79,339,286,0,False,0,3
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Cockatrice,Cleric,36,90893,1038,426,480,330,459,2,True,20,480,270,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Wendigo,Cleric,39,105489,5955,528,528,498,498,2,True,21,423,414,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,1337,named,Iron Golem,Cleric,45,136676,14217,568,630,343,576,4,False,200,417,371,231,True,0,4
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Minotaur,Healer,10,2259,92,139,146,111,121,0,True,15,130,53,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Barghest,Healer,20,21460,940,249,256,99,256,1,True,20,219,17,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Nightmare,Cleric,31,74449,1060,372,405,207,394,1,True,26,352,107,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Cockatrice,Cleric,36,90911,258,455,480,366,459,2,True,26,358,284,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Wendigo,Cleric,39,105183,2982,520,528,476,498,2,True,10,469,434,0,False,0,0
+cockatrice,Templar,ordinary,patrols-cockatrice,42,named,Iron Golem,Cleric,45,137252,1619,608,630,335,576,4,False,200,469,387,385,True,0,7
+cockatrice,Wizard,ordinary,patrols-cockatrice,1337,named,Minotaur,Mage,10,2277,237,110,110,141,143,0,True,13,72,133,0,False,0,1
+cockatrice,Wizard,ordinary,patrols-cockatrice,1337,named,Barghest,Mage,20,21282,1254,210,210,261,293,1,True,15,128,247,0,False,0,0
+cockatrice,Wizard,ordinary,patrols-cockatrice,1337,named,Nightmare,Sorcerer,31,74751,715,301,320,440,484,1,False,30,0,416,189,False,0,5
+cockatrice,Wizard,ordinary,patrols-cockatrice,42,named,Minotaur,Mage,10,2259,242,102,110,141,143,0,True,15,68,133,0,False,0,2
+cockatrice,Wizard,ordinary,patrols-cockatrice,42,named,Barghest,Mage,20,21460,1390,199,210,251,293,1,True,9,183,243,0,False,0,0
+cockatrice,Wizard,ordinary,patrols-cockatrice,42,named,Nightmare,Sorcerer,30,74149,524,261,310,440,464,1,False,32,0,420,47,False,0,6
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Minotaur,Pathfinder,10,2243,543,121,121,116,121,0,True,12,85,91,0,False,0,0
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Barghest,Pathfinder,20,21292,376,225,231,151,231,1,True,13,209,116,0,False,0,0
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Nightmare,Ranger,31,74761,664,355,355,286,352,1,True,26,207,231,0,False,0,1
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Cockatrice,Ranger,35,90767,6757,329,403,351,396,2,True,24,250,316,0,False,0,2
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Wendigo,Ranger,39,105363,2025,451,451,440,440,2,True,15,429,410,0,False,0,0
+cockatrice,Beast Master,ordinary,patrols-cockatrice,1337,named,Iron Golem,Ranger,45,136284,10287,471,523,420,506,4,False,39,0,375,1073,False,0,5
+cockatrice,Beast Master,ordinary,patrols-cockatrice,42,named,Minotaur,Pathfinder,10,2217,549,113,121,116,121,0,True,12,97,101,0,False,0,2
+cockatrice,Beast Master,ordinary,patrols-cockatrice,42,named,Barghest,Pathfinder,20,21418,987,195,231,116,231,1,True,17,195,81,0,False,0,0
+cockatrice,Beast Master,ordinary,patrols-cockatrice,42,named,Nightmare,Ranger,30,74153,987,339,343,286,341,1,False,47,0,226,88,False,0,5
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Minotaur,Warrior,10,2277,382,127,132,100,110,0,True,9,94,80,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Barghest,Warrior,20,21326,1015,240,252,115,210,1,True,11,218,85,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Nightmare,Weapon Master,31,74795,1678,337,387,202,335,1,True,29,223,142,0,False,0,1
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Cockatrice,Weapon Master,35,90801,2323,405,439,337,387,2,True,14,339,317,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Wendigo,Weapon Master,39,105397,492,491,491,439,439,2,True,12,454,419,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,1337,named,Iron Golem,Weapon Master,45,136584,8754,546,569,364,517,4,False,98,0,114,1001,False,0,4
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,42,named,Minotaur,Warrior,10,2259,387,125,132,100,110,0,True,7,125,80,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,42,named,Barghest,Warrior,20,21460,1585,210,252,137,210,1,True,16,201,107,0,False,0,0
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,42,named,Nightmare,Weapon Master,30,74149,1321,302,374,222,322,1,True,29,157,162,0,False,0,3
+cockatrice,Grandmaster of Arms,ordinary,patrols-cockatrice,42,named,Cockatrice,Weapon Master,35,90606,1847,439,439,337,387,2,True,12,391,317,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,named,Minotaur,Footpad,10,2277,504,121,121,104,110,0,True,13,81,104,0,False,0,1
+instances,Ninja,instances,patrols-cockatrice,1337,named,Barghest,Footpad,20,21326,894,185,231,132,210,1,True,9,167,62,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,instance,Zombie,Assassin,31,74572,726,344,352,170,320,2,True,1,344,156,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,instance,Twisted Dwarf,Assassin,31,74603,752,344,352,234,320,2,True,1,344,220,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,named,Nightmare,Assassin,34,86079,1852,373,385,322,350,1,True,17,301,210,0,False,0,2
+instances,Ninja,instances,patrols-cockatrice,1337,named,Cockatrice,Assassin,39,104830,4408,406,440,288,400,2,True,14,279,218,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,named,Wendigo,Assassin,42,119426,4698,473,473,430,430,2,True,9,449,402,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,1337,named,Iron Golem,Assassin,47,149891,5040,427,528,382,480,4,False,67,0,88,385,False,0,6
+instances,Ninja,instances,patrols-cockatrice,42,named,Minotaur,Footpad,10,2217,506,114,121,110,110,0,True,11,94,110,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,42,named,Barghest,Footpad,20,21418,961,191,231,109,210,1,True,9,191,39,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,42,instance,Zombie,Assassin,31,74550,1192,352,352,222,320,2,True,1,352,208,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,42,instance,Twisted Dwarf,Assassin,31,74584,1210,352,352,208,320,2,True,1,352,194,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,42,named,Nightmare,Assassin,34,86060,969,385,385,308,350,1,True,19,312,182,0,False,0,2
+instances,Ninja,instances,patrols-cockatrice,42,named,Cockatrice,Assassin,39,104854,6000,376,440,358,400,2,True,18,417,274,0,False,0,1
+instances,Ninja,instances,patrols-cockatrice,42,named,Wendigo,Assassin,42,119161,3338,473,473,416,430,2,True,8,442,388,0,False,0,0
+instances,Ninja,instances,patrols-cockatrice,42,named,Iron Golem,Assassin,47,151230,4787,462,528,302,480,4,False,43,0,106,735,False,0,5
+instances,Templar,instances,patrols-cockatrice,1337,named,Minotaur,Healer,10,2243,83,146,146,113,121,0,True,15,116,55,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,1337,named,Barghest,Healer,20,21783,534,212,256,146,256,1,True,37,218,148,0,False,0,1
+instances,Templar,instances,patrols-cockatrice,1337,instance,Zombie,Cleric,31,74664,454,391,405,277,394,2,True,3,391,257,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,1337,instance,Twisted Dwarf,Cleric,31,74695,480,391,405,257,394,2,True,3,384,235,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,1337,named,Nightmare,Cleric,34,86171,664,426,450,401,433,1,True,39,370,291,0,False,0,1
+instances,Templar,instances,patrols-cockatrice,1337,named,Cockatrice,Cleric,39,104588,1031,454,527,424,498,2,True,34,527,314,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,1337,named,Wendigo,Cleric,42,119184,4321,577,577,537,537,2,True,17,511,475,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,1337,named,Iron Golem,Cleric,47,149915,12454,540,663,393,602,4,False,200,631,470,42,True,0,5
+instances,Templar,instances,patrols-cockatrice,42,named,Minotaur,Healer,10,2259,92,139,146,111,121,0,True,15,130,53,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,named,Barghest,Healer,20,21460,940,249,256,99,256,1,True,20,219,17,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,instance,Zombie,Cleric,31,74546,1139,348,405,290,394,2,True,3,337,270,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,instance,Twisted Dwarf,Cleric,31,74580,1157,337,405,270,394,2,True,3,327,258,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,named,Nightmare,Cleric,34,86056,1525,433,450,397,433,1,True,26,413,297,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,named,Cockatrice,Cleric,39,104850,431,478,527,464,498,2,True,20,527,404,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,named,Wendigo,Cleric,42,119122,5596,568,577,515,537,2,True,10,514,473,0,False,0,0
+instances,Templar,instances,patrols-cockatrice,42,named,Iron Golem,Cleric,47,151191,4233,639,663,322,602,4,False,179,0,2,204,False,0,6
+instances,Wizard,instances,patrols-cockatrice,1337,named,Minotaur,Mage,10,2277,237,110,110,141,143,0,True,13,72,133,0,False,0,1
+instances,Wizard,instances,patrols-cockatrice,1337,named,Barghest,Mage,20,21282,1254,210,210,261,293,1,True,15,128,247,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,1337,instance,Zombie,Sorcerer,31,74528,628,313,320,442,484,2,True,1,313,440,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,1337,instance,Twisted Dwarf,Sorcerer,31,74559,654,313,320,440,484,2,True,1,313,438,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,1337,named,Nightmare,Sorcerer,34,86035,1264,339,350,542,544,1,True,29,227,522,0,False,0,6
+instances,Wizard,instances,patrols-cockatrice,42,named,Minotaur,Mage,10,2259,242,102,110,141,143,0,True,15,68,133,0,False,0,2
+instances,Wizard,instances,patrols-cockatrice,42,named,Barghest,Mage,20,21460,1390,199,210,251,293,1,True,9,183,243,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,42,instance,Zombie,Sorcerer,30,74246,603,310,310,438,464,2,True,1,310,436,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,42,instance,Twisted Dwarf,Sorcerer,30,74280,621,310,310,436,464,2,True,1,310,434,0,False,0,0
+instances,Wizard,instances,patrols-cockatrice,42,named,Nightmare,Sorcerer,34,85756,1319,350,350,538,544,1,True,34,35,518,0,False,0,6
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Minotaur,Pathfinder,10,2243,543,121,121,116,121,0,True,12,85,91,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Barghest,Pathfinder,20,21292,376,225,231,151,231,1,True,13,209,116,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,1337,instance,Zombie,Ranger,31,74538,577,293,355,296,352,2,True,1,293,291,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,1337,instance,Twisted Dwarf,Ranger,31,74569,603,293,355,291,352,2,True,1,293,286,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Nightmare,Ranger,34,86045,1465,381,391,375,385,1,True,26,255,320,0,False,0,1
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Cockatrice,Ranger,39,104796,9573,383,451,400,440,2,True,18,406,375,0,False,0,1
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Wendigo,Ranger,42,119392,5441,487,487,473,473,2,True,10,467,458,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,1337,named,Iron Golem,Ranger,47,149857,4163,472,547,488,528,4,False,84,0,328,592,False,0,6
+instances,Beast Master,instances,patrols-cockatrice,42,named,Minotaur,Pathfinder,10,2217,549,113,121,116,121,0,True,12,97,101,0,False,0,2
+instances,Beast Master,instances,patrols-cockatrice,42,named,Barghest,Pathfinder,20,21418,987,195,231,116,231,1,True,17,195,81,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,42,instance,Zombie,Ranger,30,74250,1066,320,343,271,341,2,True,1,320,266,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,42,instance,Twisted Dwarf,Ranger,30,74284,1084,320,343,266,341,2,True,1,320,261,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,42,named,Nightmare,Ranger,34,85760,1782,380,391,365,385,1,True,52,98,295,0,False,0,6
+instances,Beast Master,instances,patrols-cockatrice,42,named,Cockatrice,Ranger,39,104687,2435,451,451,425,440,2,True,17,331,395,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,42,named,Wendigo,Ranger,42,119000,7451,467,487,468,473,2,True,10,448,448,0,False,0,0
+instances,Beast Master,instances,patrols-cockatrice,42,named,Iron Golem,Ranger,47,151084,6485,547,547,447,528,4,False,89,0,272,136,False,0,5
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Minotaur,Warrior,10,2277,382,127,132,100,110,0,True,9,94,80,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Barghest,Warrior,20,21326,1015,240,252,115,210,1,True,11,218,85,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,instance,Zombie,Weapon Master,31,74572,1591,361,387,222,335,2,True,3,361,212,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,instance,Twisted Dwarf,Weapon Master,31,74603,1617,361,387,212,335,2,True,3,355,202,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Nightmare,Weapon Master,34,86079,222,405,426,354,374,1,True,19,291,304,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Cockatrice,Weapon Master,39,104830,3627,456,491,379,439,2,True,13,421,359,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Wendigo,Weapon Master,42,119426,3196,530,530,478,478,2,True,13,498,458,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,1337,named,Iron Golem,Weapon Master,47,150157,1329,554,595,453,543,4,False,123,0,133,194,False,0,5
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,named,Minotaur,Warrior,10,2259,387,125,132,100,110,0,True,7,125,80,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,named,Barghest,Warrior,20,21460,1585,210,252,137,210,1,True,16,201,107,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,instance,Zombie,Weapon Master,30,74246,1400,364,374,212,322,2,True,3,354,202,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,instance,Twisted Dwarf,Weapon Master,30,74280,1418,354,374,202,322,2,True,3,352,192,0,False,0,0
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,named,Nightmare,Weapon Master,34,85720,1636,422,426,344,374,1,True,28,243,274,0,False,0,1
+instances,Grandmaster of Arms,instances,patrols-cockatrice,42,named,Cockatrice,Weapon Master,39,104545,5625,447,491,409,439,2,True,13,402,389,0,False,0,0
+contracts,Templar,ordinary,patrols,42,named,Minotaur,Healer,10,2755,597,137,146,101,121,0,True,15,130,43,0,False,0,0
+contracts,Templar,ordinary,patrols,42,named,Barghest,Healer,20,21991,1793,252,256,67,256,1,True,25,256,5,0,False,0,0
+contracts,Templar,ordinary,patrols,42,named,Nightmare,Cleric,31,75144,1148,325,403,224,394,0,True,46,265,90,0,False,0,2
+contracts,Templar,ordinary,patrols,42,named,Wendigo,Cleric,35,90826,1784,409,463,304,446,0,False,60,0,254,172,False,0,0
