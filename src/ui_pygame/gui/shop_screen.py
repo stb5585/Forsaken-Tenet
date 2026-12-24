@@ -6,8 +6,6 @@ Layout structure:
 - Bottom: Large item list box (left), stat comparison box (right top), gold box (right bottom)
 """
 
-from textwrap import wrap
-
 import pygame
 
 from src.core import items as items_module
@@ -21,7 +19,7 @@ from .input_guards import (
 from .mouse_helpers import hit_index
 from .popup_menus.selections import EquipmentSelectionPopup
 from .shared_flow import SharedScreen, run_screen, selection_screen
-from .town_base import TownScreenBase
+from .town_base import TownScreenBase, wrap_text_to_pixel_width
 
 
 class ShopScreen(TownScreenBase):
@@ -248,10 +246,11 @@ class ShopScreen(TownScreenBase):
 
             if item and hasattr(item, "description") and item.description:
                 # Word wrap the description to fit
-                wrap_width = max(24, text_width // 8)
-                lines = wrap(item.description, wrap_width, break_on_hyphens=False)
+                lines = wrap_text_to_pixel_width(item.description, self.normal_font, text_width)
                 for metadata_line in items_module.item_metadata_lines(item):
-                    lines.extend(wrap(metadata_line, wrap_width, break_on_hyphens=False))
+                    lines.extend(
+                        wrap_text_to_pixel_width(metadata_line, self.normal_font, text_width)
+                    )
 
                 # Draw description lines centered vertically
                 line_height = self.normal_font.get_height() + 2
@@ -290,17 +289,12 @@ class ShopScreen(TownScreenBase):
             self.screen.blit(no_items_text, text_rect)
             return
 
-        # Define fixed column positions (in pixels from left edge)
-        base_x = self.list_rect.left + 10
-        type_col_x = base_x
-        item_col_x = base_x + 120  # After "Type" column
-        cost_col_x = self.list_rect.right - 180  # Fixed position for Cost
-        owned_col_x = self.list_rect.right - 60  # Fixed position for Owned
+        type_col_x, item_col_x, cost_col_x, owned_col_x = self._item_column_positions()
 
         self.draw_item_tabs()
 
         # Draw header row at fixed positions
-        header_y = self.list_rect.top + (38 if self.tab_labels else 10)
+        header_y = self._item_header_y()
 
         type_header = self.small_font.render("Type", True, self.colors.GOLD)
         self.screen.blit(type_header, (type_col_x, header_y))
@@ -317,7 +311,7 @@ class ShopScreen(TownScreenBase):
 
         # Draw items (scrollable)
         max_visible = self._visible_item_count()
-        line_height = (self.list_rect.height - 40) // max_visible
+        line_height = self._item_row_height()
 
         visible_start = self.scroll_offset
         visible_end = min(self.scroll_offset + max_visible, len(self.item_list))
@@ -335,7 +329,7 @@ class ShopScreen(TownScreenBase):
         for i in range(visible_start, visible_end):
             display_str, item, cost, owned = self.item_list[i]
 
-            y = header_y + 25 + (i - visible_start) * line_height
+            y = header_y + self._item_header_height() + (i - visible_start) * line_height
 
             # Highlight selected item
             if i == self.current_item:
@@ -357,11 +351,20 @@ class ShopScreen(TownScreenBase):
             # Parse the item data
             if item:
                 # Type column
-                type_text = self.normal_font.render(item.typ, True, color)
+                type_text = self.normal_font.render(
+                    self._fit_shop_text(item.typ, item_col_x - type_col_x - self._unit(8)),
+                    True,
+                    color,
+                )
                 self.screen.blit(type_text, (type_col_x, y))
 
                 # Item name column
-                item_text = self.normal_font.render(item.name, True, color)
+                name_end = cost_col_x if self.buy_or_sell == "Buy" else owned_col_x
+                item_text = self.normal_font.render(
+                    self._fit_shop_text(item.name, name_end - item_col_x - self._unit(8)),
+                    True,
+                    color,
+                )
                 self.screen.blit(item_text, (item_col_x, y))
 
                 # Cost column (buy mode only)
@@ -553,17 +556,59 @@ class ShopScreen(TownScreenBase):
             require_key_release=require_key_release,
         )
 
-    @staticmethod
-    def _visible_item_count() -> int:
-        """Return the number of item rows visible in the shop list."""
-        return 19
+    def _unit(self, value: int) -> int:
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        return metrics.unit(value) if metrics is not None else value
+
+    def _item_column_positions(self) -> tuple[int, int, int, int]:
+        """Place shop columns using rendered text and scaled padding."""
+        padding = self._unit(10)
+        type_x = self.list_rect.left + padding
+        item_x = type_x + max(self._unit(120), self.normal_font.size("Weapon")[0] + padding)
+        owned_width = max(self.small_font.size("Owned")[0], self.normal_font.size("x 999")[0])
+        owned_x = self.list_rect.right - padding - owned_width
+        cost_width = max(self.small_font.size("Cost")[0], self.normal_font.size("999999")[0])
+        cost_x = owned_x - padding - cost_width
+        return type_x, item_x, cost_x, owned_x
+
+    def _item_header_y(self) -> int:
+        return self.list_rect.top + self._unit(38 if self.tab_labels else 10)
+
+    def _item_header_height(self) -> int:
+        return max(self._unit(25), self.small_font.get_height() + self._unit(4))
+
+    def _fit_shop_text(self, text: str, width: int) -> str:
+        """Keep column text within its allotted width."""
+        if self.normal_font.size(text)[0] <= width:
+            return text
+        while text and self.normal_font.size(text + "...")[0] > width:
+            text = text[:-1]
+        return text + "..." if text else ""
+
+    def _available_item_height(self) -> int:
+        return max(
+            1,
+            self.list_rect.bottom
+            - self._unit(24)
+            - self._item_header_y()
+            - self._item_header_height(),
+        )
+
+    def _item_row_height(self) -> int:
+        return max(
+            self.normal_font.get_height() + self._unit(4), self._available_item_height() // 19
+        )
+
+    def _visible_item_count(self) -> int:
+        """Return the number of rows that fit below the header."""
+        return max(1, min(19, self._available_item_height() // self._item_row_height()))
 
     def item_tab_rects(self) -> list[pygame.Rect]:
         """Return clickable rectangles for buy-list subtype tabs."""
         if not self.tab_labels:
             return []
-        tab_y = self.list_rect.top + 6
-        tab_height = 26
+        tab_y = self.list_rect.top + self._unit(6)
+        tab_height = max(self._unit(26), self.small_font.get_height() + self._unit(4))
         available_width = self.list_rect.width - 20
         tab_width = max(1, available_width // len(self.tab_labels))
         rects: list[pygame.Rect] = []
@@ -578,8 +623,8 @@ class ShopScreen(TownScreenBase):
         if not self.item_list:
             return []
         max_visible = self._visible_item_count()
-        header_y = self.list_rect.top + (38 if self.tab_labels else 10)
-        line_height = (self.list_rect.height - 40) // max_visible
+        header_y = self._item_header_y()
+        line_height = self._item_row_height()
         visible_start = self.scroll_offset
         visible_end = min(self.scroll_offset + max_visible, len(self.item_list))
         return [
@@ -587,7 +632,10 @@ class ShopScreen(TownScreenBase):
                 index,
                 pygame.Rect(
                     self.list_rect.left + 5,
-                    header_y + 25 + (index - visible_start) * line_height - 2,
+                    header_y
+                    + self._item_header_height()
+                    + (index - visible_start) * line_height
+                    - 2,
                     self.list_rect.width - 10,
                     line_height - 2,
                 ),

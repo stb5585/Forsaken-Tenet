@@ -73,6 +73,11 @@ class DungeonHUD:
         if callable(set_bold):
             set_bold(True)
 
+    def _unit(self, value: int) -> int:
+        """Scale HUD dimensions with the display while preserving baseline layouts."""
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        return max(value, metrics.unit(value)) if metrics is not None else value
+
     def render_hud(
         self,
         player_char,
@@ -96,33 +101,33 @@ class DungeonHUD:
             self.screen, self.border_color, (self.hud_x, 0), (self.hud_x, self.height), 3
         )
 
-        y_offset = 20
+        y_offset = self._unit(20)
 
         # Combat mode indicator (if in combat)
         if combat_mode:
             self._combat_indicator_player_char = player_char
             y_offset = self._render_combat_indicator(enemy, y_offset)
-            y_offset += 15
+            y_offset += self._unit(15)
 
         # Character name and level
         y_offset = self._render_character_info(player_char, y_offset)
-        y_offset += 20
+        y_offset += self._unit(20)
 
         if not combat_mode:
             y_offset = self._render_location_label(player_char, y_offset)
-            y_offset += 12
+            y_offset += self._unit(12)
 
         y_offset = self._render_environmental_effects(player_char, y_offset)
         y_offset = self._render_encumbrance_warning(player_char, y_offset)
 
         # Health and Mana bars
         y_offset = self._render_resource_bars(player_char, y_offset)
-        y_offset += 20
+        y_offset += self._unit(20)
 
         # Status icons (combat only)
         if combat_mode:
             y_offset = self._render_status_icons(player_char, y_offset)
-            y_offset += 15
+            y_offset += self._unit(15)
 
         if combat_mode:
             feature_height = self._combat_feature_height()
@@ -146,11 +151,14 @@ class DungeonHUD:
         # Compass - hide during combat and keep it above the anchored minimap.
         if not combat_mode:
             y_offset = self._render_compass(player_char, y_offset)
-            y_offset += 20
+            y_offset += self._unit(20)
 
         # Minimap stays pinned low in the HUD during exploration.
-        minimap_size = self._minimap_size(combat_mode=False)
-        minimap_y = self._minimap_title_y(minimap_size)
+        minimap_size = min(
+            self._minimap_size(combat_mode=False),
+            max(1, self.height - y_offset - self._unit(52)),
+        )
+        minimap_y = max(y_offset, self._minimap_title_y(minimap_size))
         self._render_minimap(player_char, minimap_y, minimap_size=minimap_size)
 
     @staticmethod
@@ -382,12 +390,12 @@ class DungeonHUD:
 
     def _render_character_info(self, player_char, y_offset):
         """Render character name, race, class, and level."""
-        x_margin = self.hud_x + 20
+        x_margin = self.hud_x + self._unit(20)
 
         # Name
         name_text = self.title_font.render(player_char.name, True, (255, 215, 0))
         self.screen.blit(name_text, (x_margin, y_offset))
-        y_offset += 35
+        y_offset += max(self._unit(35), name_text.get_height())
 
         # Race and Class
         race_name = player_char.race.name if getattr(player_char, "race", None) else "Unknown"
@@ -395,16 +403,16 @@ class DungeonHUD:
         info_text = f"{race_name} {class_name}"
         info_surface = self.stat_font.render(info_text, True, self.text_color)
         self.screen.blit(info_surface, (x_margin, y_offset))
-        y_offset += 30
+        y_offset += max(self._unit(30), info_surface.get_height())
 
         # Level and XP
         level_text = f"Level {player_char.level.level}"
         level_surface = self.stat_font.render(level_text, True, self.exp_color)
         self.screen.blit(level_surface, (x_margin, y_offset))
-        y_offset += 25
+        y_offset += max(self._unit(25), level_surface.get_height())
 
         # XP Bar
-        xp_width = self.hud_width - 40
+        xp_width = self.hud_width - self._unit(40)
 
         # Check if player is at max level
         if isinstance(player_char.level.exp_to_gain, str):
@@ -422,23 +430,30 @@ class DungeonHUD:
             xp_text = f"{current_progress}/{total_xp_for_level} XP"
 
         # XP bar background
-        pygame.draw.rect(self.screen, (40, 40, 45), pygame.Rect(x_margin, y_offset, xp_width, 15))
+        pygame.draw.rect(
+            self.screen, (40, 40, 45), pygame.Rect(x_margin, y_offset, xp_width, self._unit(15))
+        )
         # XP bar fill
         pygame.draw.rect(
             self.screen,
             self.exp_color,
-            pygame.Rect(x_margin, y_offset, int(xp_width * xp_percent), 15),
+            pygame.Rect(x_margin, y_offset, int(xp_width * xp_percent), self._unit(15)),
         )
         # XP bar border
         pygame.draw.rect(
-            self.screen, self.border_color, pygame.Rect(x_margin, y_offset, xp_width, 15), 1
+            self.screen,
+            self.border_color,
+            pygame.Rect(x_margin, y_offset, xp_width, self._unit(15)),
+            1,
         )
 
         # XP text - show progress toward next level
         xp_surface = self.small_font.render(xp_text, True, self.text_color)
         text_x = x_margin + (xp_width - xp_surface.get_width()) // 2
-        self.screen.blit(xp_surface, (text_x, y_offset - 1))
-        y_offset += 20
+        self.screen.blit(
+            xp_surface, (text_x, y_offset + max(0, (self._unit(15) - xp_surface.get_height()) // 2))
+        )
+        y_offset += max(self._unit(20), xp_surface.get_height())
 
         return y_offset
 
@@ -525,9 +540,9 @@ class DungeonHUD:
 
     def _render_resource_bars(self, player_char, y_offset, active_summon=None):
         """Render player HP/MP bars."""
-        x_margin = self.hud_x + 20
-        bar_width = self.hud_width - 40
-        bar_height = 25
+        x_margin = self.hud_x + self._unit(20)
+        bar_width = self.hud_width - self._unit(40)
+        bar_height = self._unit(25)
 
         y_offset = self._render_resource_pair(
             player_char,
@@ -536,9 +551,9 @@ class DungeonHUD:
             bar_height=bar_height,
             x_margin=x_margin,
             font=self.stat_font,
-            row_gap=10,
+            row_gap=self._unit(10),
         )
-        y_offset += 5
+        y_offset += self._unit(5)
 
         return y_offset
 
@@ -577,13 +592,13 @@ class DungeonHUD:
         return y_offset
 
     def _minimap_size(self, combat_mode: bool = False) -> int:
-        max_size = max(80, self.hud_width - 40)
+        max_size = max(80, self.hud_width - self._unit(40))
         if combat_mode:
             return min(max_size, max(220, self.height - 420))
         return min(max_size, max(220, self.height - 450))
 
     def _minimap_title_y(self, minimap_size: int) -> int:
-        return max(20, self.height - minimap_size - 52)
+        return max(self._unit(20), self.height - minimap_size - self._unit(52))
 
     def _combat_feature_height(self) -> int:
         return min(max(190, self.height - 420), 260)
@@ -1177,7 +1192,7 @@ class DungeonHUD:
         full_level: bool = False,
     ):
         """Render minimap showing nearby explored areas."""
-        x_margin = self.hud_x + 20 if x_margin is None else x_margin
+        x_margin = self.hud_x + self._unit(20) if x_margin is None else x_margin
         minimap_size = minimap_size or min(200, self.hud_width - 40)
         visible_adjacent = self._get_visible_adjacent_positions(player_char)
 
@@ -1185,7 +1200,7 @@ class DungeonHUD:
         if title:
             map_title = self.stat_font.render(title, True, (150, 150, 255))
             self.screen.blit(map_title, (x_margin, y_offset))
-            y_offset += 28
+            y_offset += max(self._unit(28), map_title.get_height())
 
         # Minimap background
         minimap_rect = pygame.Rect(x_margin, y_offset, minimap_size, minimap_size)
@@ -1781,8 +1796,8 @@ class DungeonHUD:
 
     def _render_compass(self, player_char, y_offset):
         """Render compass showing current facing direction."""
-        x_margin = self.hud_x + 20
-        compass_size = 60
+        x_margin = self.hud_x + self._unit(20)
+        compass_size = self._unit(60)
         compass_center_x = x_margin + compass_size
         compass_center_y = y_offset + compass_size
 
@@ -1796,10 +1811,10 @@ class DungeonHUD:
 
         # Cardinal directions
         directions = {
-            "N": (0, -compass_size + 15),
-            "E": (compass_size - 15, 0),
-            "S": (0, compass_size - 15),
-            "W": (-compass_size + 15, 0),
+            "N": (0, -compass_size + self._unit(15)),
+            "E": (compass_size - self._unit(15), 0),
+            "S": (0, compass_size - self._unit(15)),
+            "W": (-compass_size + self._unit(15), 0),
         }
 
         for direction, (dx, dy) in directions.items():
@@ -1819,7 +1834,7 @@ class DungeonHUD:
         import math
 
         rad = math.radians(angle - 90)  # -90 to point upward at 0 degrees
-        arrow_length = compass_size - 20
+        arrow_length = compass_size - self._unit(20)
 
         end_x = compass_center_x + int(arrow_length * math.cos(rad))
         end_y = compass_center_y + int(arrow_length * math.sin(rad))
@@ -1829,7 +1844,7 @@ class DungeonHUD:
         )
         pygame.draw.circle(self.screen, (255, 50, 50), (end_x, end_y), 5)
 
-        y_offset += compass_size * 2 + 10
+        y_offset += compass_size * 2 + self._unit(10)
         return y_offset
 
     def _render_quick_info(self, player_char, y_offset):

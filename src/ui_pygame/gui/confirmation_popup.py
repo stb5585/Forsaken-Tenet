@@ -38,6 +38,26 @@ def popup_close_rect(popup_rect: pygame.Rect) -> pygame.Rect:
     return pygame.Rect(popup_rect.right - 30, popup_rect.top + 8, 20, 20)
 
 
+def draw_fullscreen_overlay(screen, alpha):
+    """Dim the actual surface, including areas outside a caller's clip."""
+    size = (
+        screen.get_size()
+        if hasattr(screen, "get_size")
+        else (screen.get_width(), screen.get_height())
+    )
+    overlay = pygame.Surface(size)
+    overlay.set_alpha(alpha)
+    overlay.fill((0, 0, 0))
+    clip = screen.get_clip() if hasattr(screen, "get_clip") else None
+    if hasattr(screen, "set_clip"):
+        screen.set_clip(None)
+    try:
+        screen.blit(overlay, (0, 0))
+    finally:
+        if hasattr(screen, "set_clip"):
+            screen.set_clip(clip)
+
+
 def draw_popup_close_button(
     screen, popup_rect: pygame.Rect, font, *, hovered: bool = False
 ) -> pygame.Rect:
@@ -100,7 +120,7 @@ class ConfirmationPopup:
         # Calculate popup size based on message content
         self.popup_width = 500
         # First, wrap text to calculate required height
-        wrapped_lines = self._wrap_text(message, self.popup_width - 40)
+        wrapped_lines = self._wrap_text(message, self.popup_width - self._unit(40))
         self._wrapped_lines = wrapped_lines
         self._full_text = "\n".join(wrapped_lines)
         # Each line takes approximately 30 pixels in height, plus padding
@@ -116,16 +136,19 @@ class ConfirmationPopup:
 
     def button_rects(self) -> list[pygame.Rect]:
         """Return clickable Yes/No button rectangles."""
-        center_y = self.popup_y + self.popup_height - 60
+        center_y = self.popup_y + self.popup_height - self._unit(60)
         return [
             pygame.Rect(
-                0, 0, self.normal_font.size(option)[0] + 24, self.normal_font.get_height() + 12
+                0,
+                0,
+                self.normal_font.size(option)[0] + self._unit(24),
+                self.normal_font.get_height() + self._unit(12),
             ).move(
                 self.popup_x
                 + self.popup_width // 4
                 + i * (self.popup_width // 2)
-                - (self.normal_font.size(option)[0] + 24) // 2,
-                center_y - (self.normal_font.get_height() + 12) // 2,
+                - (self.normal_font.size(option)[0] + self._unit(24)) // 2,
+                center_y - (self.normal_font.get_height() + self._unit(12)) // 2,
             )
             for i, option in enumerate(self.options)
         ]
@@ -148,10 +171,7 @@ class ConfirmationPopup:
     def draw_popup(self):
         """Draw the confirmation popup over the current screen."""
         # Draw semi-transparent overlay
-        overlay = pygame.Surface((self.width, self.height))
-        overlay.set_alpha(180)
-        overlay.fill((0, 0, 0))
-        self.screen.blit(overlay, (0, 0))
+        draw_fullscreen_overlay(self.screen, 180)
 
         # Draw popup background
         pygame.draw.rect(self.screen, self.POPUP_BG, self.popup_rect)
@@ -159,10 +179,12 @@ class ConfirmationPopup:
         draw_popup_close_button(self.screen, self.popup_rect, self.small_font)
 
         # Original compact confirmation layout
-        y = self.popup_y + 30
+        y = self.popup_y + self._unit(30)
         message_lines = self._get_visible_lines()
         line_height = getattr(self, "_line_height", 30)
-        page = max(1, (self.popup_height - (110 if self.show_buttons else 100)) // line_height)
+        page = max(
+            1, (self.popup_height - self._unit(110 if self.show_buttons else 100)) // line_height
+        )
         scroll = min(getattr(self, "text_scroll", 0), max(0, len(message_lines) - page))
         for line in message_lines[scroll : scroll + page]:
             text = self.normal_font.render(line, True, self.WHITE)
@@ -176,8 +198,8 @@ class ConfirmationPopup:
             self.screen.blit(
                 hint,
                 (
-                    self.popup_x + 20,
-                    self.popup_y + self.popup_height - (24 if self.show_buttons else 52),
+                    self.popup_x + self._unit(20),
+                    self.popup_y + self.popup_height - self._unit(24 if self.show_buttons else 52),
                 ),
             )
         if self.show_buttons:
@@ -197,7 +219,7 @@ class ConfirmationPopup:
             instr_text = self.small_font.render("Press any key to continue...", True, self.GRAY)
             instr_rect = instr_text.get_rect(
                 centerx=self.popup_x + self.popup_width // 2,
-                bottom=self.popup_y + self.popup_height - 10,
+                bottom=self.popup_y + self.popup_height - self._unit(10),
             )
             self.screen.blit(instr_text, instr_rect)
 
@@ -251,6 +273,10 @@ class ConfirmationPopup:
         self.text_scroll = 0
         return self
 
+    def _unit(self, value: int) -> int:
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        return max(value, metrics.unit(value)) if metrics is not None else value
+
     def _sync_display(self):
         self.screen = self.presenter.screen
         self.width, self.height = self.presenter.width, self.presenter.height
@@ -260,15 +286,16 @@ class ConfirmationPopup:
         if getattr(self, "_layout_key", None) == layout_key:
             return
         self._layout_key = layout_key
-        self._line_height = max(30, self.normal_font.get_height() + 4)
-        self.popup_width = min(500, max(1, self.width - 32))
-        self._wrapped_lines = self._wrap_text(self.message, self.popup_width - 40)
+        self._line_height = max(self._unit(30), self.normal_font.get_height() + self._unit(4))
+        self.popup_width = min(self._unit(500), max(1, self.width - self._unit(32)))
+        self._wrapped_lines = self._wrap_text(self.message, self.popup_width - self._unit(40))
         self._full_text = "\n".join(self._wrapped_lines)
         self.popup_height = min(
-            max(1, self.height - 24),
+            max(1, self.height - self._unit(24)),
             max(
-                150 if self.show_buttons else 180,
-                len(self._wrapped_lines) * self._line_height + (110 if self.show_buttons else 100),
+                self._unit(150 if self.show_buttons else 180),
+                len(self._wrapped_lines) * self._line_height
+                + self._unit(110 if self.show_buttons else 100),
             ),
         )
         self.popup_x = (self.width - self.popup_width) // 2
@@ -315,7 +342,9 @@ class ConfirmationPopup:
         if pygame.time.get_ticks() - self._start_ms < self._min_display_ms:
             return None
         page = max(
-            1, (self.popup_height - (110 if self.show_buttons else 100)) // self._line_height
+            1,
+            (self.popup_height - self._unit(110 if self.show_buttons else 100))
+            // self._line_height,
         )
         if event.scroll or (
             event.pressed and event.command in (UiCommand.PAGE_PREVIOUS, UiCommand.PAGE_NEXT)
@@ -440,9 +469,14 @@ class ChoicePopup:
 
     def option_rects(self) -> list[pygame.Rect]:
         """Return clickable option rectangles."""
-        y = self.popup_y + 80 + (28 * len(self._header_lines))
+        y = self._options_top
         return [
-            pygame.Rect(self.popup_x + 60, y + (i * 30) - 4, self.popup_width - 120, 28)
+            pygame.Rect(
+                self.popup_x + self._padding,
+                y + i * self._row_height,
+                self.popup_width - 2 * self._padding,
+                self._row_height,
+            )
             for i, _option in enumerate(self.options)
         ]
 
@@ -480,18 +514,17 @@ class ChoicePopup:
         draw_popup_close_button(self.screen, self.popup_rect, self.small_font)
 
         title_text = self.title_font.render(self.title, True, self.GOLD)
-        title_rect = title_text.get_rect(centerx=self.popup_rect.centerx, top=self.popup_y + 20)
+        title_rect = title_text.get_rect(centerx=self.popup_rect.centerx, top=self._title_top)
         self.screen.blit(title_text, title_rect)
 
-        y = self.popup_y + 70
+        y = self._header_top
         for line in self._header_lines:
             text = self.normal_font.render(line, True, self.WHITE)
             text_rect = text.get_rect(centerx=self.popup_rect.centerx)
             text_rect.y = y
             self.screen.blit(text, text_rect)
-            y += 28
+            y += self._header_line_height
 
-        y += 10
         for i, option in enumerate(self.options):
             if i == self.current_selection:
                 option_rect = self.option_rects()[i]
@@ -501,15 +534,13 @@ class ChoicePopup:
             else:
                 color = self.WHITE
             text = self.normal_font.render(option, True, color)
-            text_rect = text.get_rect(centerx=self.popup_rect.centerx)
-            text_rect.y = y
+            text_rect = text.get_rect(center=self.option_rects()[i].center)
             self.screen.blit(text, text_rect)
-            y += 30
 
         instr = "UP/DOWN: Navigate  ENTER: Select  ESC: Cancel"
         instr_text = self.small_font.render(instr, True, self.GRAY)
         instr_rect = instr_text.get_rect(
-            centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - 10
+            centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - self._padding // 2
         )
         self.screen.blit(instr_text, instr_rect)
 
@@ -566,20 +597,37 @@ class ChoicePopup:
 
     def _layout(self):
         """Reflow modal geometry on the active display."""
-        self.popup_width = 520
-        max_content_width = self.popup_width - 60
-        header_lines = (
-            self._wrap_text(self.header_message, max_content_width) if self.header_message else []
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        unit = metrics.unit if metrics is not None else int
+        self._padding = unit(20)
+        self.popup_width = min(unit(520), self.width - 2 * unit(8))
+        self._header_lines = self._wrap_text(
+            self.header_message, self.popup_width - 2 * self._padding
         )
-        self._header_lines = header_lines
-        line_height = 30
-        min_height = 220
-        content_height = (len(header_lines) + len(self.options)) * line_height + 120
-        self.popup_height = max(min_height, content_height)
+        self._header_line_height = max(unit(28), self.normal_font.get_height() + unit(4))
+        self._row_height = max(unit(30), self.normal_font.get_height() + unit(6))
+        title_height = self.title_font.get_height()
+        footer_height = self.small_font.get_height()
+        content_height = (
+            2 * self._padding
+            + title_height
+            + unit(10)
+            + len(self._header_lines) * self._header_line_height
+            + unit(10)
+            + len(self.options) * self._row_height
+            + unit(10)
+            + footer_height
+        )
+        self.popup_height = min(self.height - 2 * unit(8), max(unit(220), content_height))
         self.popup_x = (self.width - self.popup_width) // 2
         self.popup_y = (self.height - self.popup_height) // 2
         self.popup_rect = pygame.Rect(
             self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        )
+        self._title_top = self.popup_y + self._padding
+        self._header_top = self._title_top + title_height + unit(10)
+        self._options_top = (
+            self._header_top + len(self._header_lines) * self._header_line_height + unit(10)
         )
 
 
@@ -771,22 +819,24 @@ class RewardSelectionPopup:
 
     def _layout(self):
         """Reflow modal geometry on the active display."""
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        unit = metrics.unit if metrics is not None else int
         self.popup_rect = pygame.Rect(
             self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
         )
         self.list_rect = pygame.Rect(
-            self.popup_rect.left + 24,
-            self.popup_rect.top + 72,
+            self.popup_rect.left + unit(24),
+            self.popup_rect.top + unit(72),
             self.popup_rect.width * 2 // 5,
-            self.popup_rect.height - 120,
+            self.popup_rect.height - unit(120),
         )
         self.details_rect = pygame.Rect(
-            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 3 // 5 - 64,
-            self.popup_rect.height - 160,
+            self.popup_rect.left + self.popup_rect.width * 2 // 5 + unit(40),
+            self.popup_rect.top + unit(72),
+            self.popup_rect.width * 3 // 5 - unit(64),
+            self.popup_rect.height - unit(160),
         )
-        self.line_height = 24
+        self.line_height = max(unit(24), self.normal_font.get_height() + unit(4))
 
 
 def confirm_yes_no(presenter, message) -> bool:

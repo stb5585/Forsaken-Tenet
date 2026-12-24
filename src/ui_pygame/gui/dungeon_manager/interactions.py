@@ -301,7 +301,7 @@ class DungeonInteractionMixin:
         if isinstance(chest_tile, map_tiles.LockedChestRoom):
             lock = chest_tile.recover_lock(self.player_char)
             if lock is not None:
-                self.add_message(f"Recovered {lock.name} for Mara's records.")
+                self.add_message(f"Recovered {lock.name} from the opened chest.")
         self._cached_frame = None
         self._mark_view_dirty()
         self._refresh_cached_frame()

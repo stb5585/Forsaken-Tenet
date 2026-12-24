@@ -251,13 +251,24 @@ class CharacterEquipmentMixin:
         self._draw_equipment_paper_doll(slots, layout_rect, selected_slot)
 
     def action_rects(self) -> list[pygame.Rect]:
-        """Return clickable rectangles for the bottom action menu."""
-        y = self.actions_rect.top + 14 + self.large_font.get_height() + 10
-        x = self.actions_rect.left + 16
-        option_width = max(130, (self.actions_rect.width - 32) // max(1, len(self.menu_options)))
+        """Return action hitboxes below the scaled panel heading."""
+        metrics = self.presenter.layout_metrics
+        y = (
+            self.actions_rect.top
+            + metrics.unit(14)
+            + self.large_font.get_height()
+            + metrics.unit(10)
+        )
+        x = self.actions_rect.left + metrics.unit(16)
+        width = max(
+            1, (self.actions_rect.width - metrics.unit(32)) // max(1, len(self.menu_options))
+        )
         return [
             pygame.Rect(
-                x + index * option_width, y, option_width - 8, self.actions_rect.bottom - y - 12
+                x + index * width,
+                y,
+                max(1, width - metrics.unit(8)),
+                max(1, self.actions_rect.bottom - y - metrics.unit(12)),
             )
             for index, _option in enumerate(self.menu_options)
         ]

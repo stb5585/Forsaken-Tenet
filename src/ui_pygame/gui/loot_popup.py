@@ -8,6 +8,8 @@ import pygame
 from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 
+from .confirmation_popup import draw_fullscreen_overlay
+from .menu_layout import menu_unit
 from .shared_flow import SharedScreen, run_screen, selection_screen
 
 
@@ -45,6 +47,18 @@ class LootPopup:
         # Animation
         self.animation_time = 0
         self.max_animation_time = 30  # frames
+
+    def _unit(self, value):
+        if not hasattr(self.presenter, "layout_metrics"):
+            return value
+        return menu_unit(self.presenter, value)
+
+    def _layout(self):
+        # SharedScreen refreshes presenter fonts on display changes.
+        if hasattr(self.presenter, "large_font"):
+            self.item_font = self.presenter.large_font
+        if hasattr(self.presenter, "normal_font"):
+            self.desc_font = self.presenter.normal_font
 
     def configure_loot(
         self,
@@ -90,6 +104,7 @@ class LootPopup:
             draw,
             handle,
             update=update,
+            layout=self._layout,
             frames_per_second=60,
             flush_events=flush_events,
             require_key_release=require_key_release,
@@ -121,13 +136,11 @@ class LootPopup:
     def _render_loot_popup(self, items, chest_type):
         """Render the loot popup with items."""
         # Create semi-transparent overlay
-        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        overlay.fill(self.bg_overlay)
-        self.screen.blit(overlay, (0, 0))
+        draw_fullscreen_overlay(self.screen, 180)
 
         # Calculate popup size based on number of items
-        popup_width = 600
-        popup_height = min(500, 200 + len(items) * 150)
+        popup_width = self._unit(600)
+        popup_height = self._unit(min(500, 200 + len(items) * 150))
         popup_x = (self.width - popup_width) // 2
         popup_y = (self.height - popup_height) // 2
 
@@ -144,10 +157,15 @@ class LootPopup:
             current_height = popup_height
 
         # Draw popup panel with border
-        border_rect = pygame.Rect(popup_x - 5, popup_y - 5, current_width + 10, current_height + 10)
-        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=10)
+        border_rect = pygame.Rect(
+            popup_x - self._unit(5),
+            popup_y - self._unit(5),
+            current_width + self._unit(10),
+            current_height + self._unit(10),
+        )
+        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=self._unit(10))
         panel_rect = pygame.Rect(popup_x, popup_y, current_width, current_height)
-        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=8)
+        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=self._unit(8))
 
         if self.animation_time < self.max_animation_time:
             return  # Don't draw contents during animation
@@ -156,20 +174,23 @@ class LootPopup:
         title_text = self.title_font.render(
             self._format_loot_title(chest_type), True, self.gold_color
         )
-        title_rect = title_text.get_rect(centerx=popup_x + current_width // 2, top=popup_y + 20)
+        title_rect = title_text.get_rect(
+            centerx=popup_x + current_width // 2, top=popup_y + self._unit(20)
+        )
         self.screen.blit(title_text, title_rect)
 
         # Draw items
-        y = popup_y + 80
+        y = popup_y + self._unit(80)
         for item in items:
             y = self._render_item(item, popup_x, y, current_width)
-            y += 20  # Spacing between items
+            y += self._unit(20)  # Spacing between items
 
         # Footer instruction
         if self.animation_time >= self.max_animation_time:
             footer = self.small_font.render("Press any key to continue...", True, self.text_color)
             footer_rect = footer.get_rect(
-                centerx=popup_x + current_width // 2, bottom=popup_y + current_height - 15
+                centerx=popup_x + current_width // 2,
+                bottom=popup_y + current_height - self._unit(15),
             )
             self.screen.blit(footer, footer_rect)
 
@@ -190,27 +211,34 @@ class LootPopup:
             else:
                 rarity_color = self.rarity_colors["common"]
 
-        art_rect = pygame.Rect(x + 30, y, 82, 118)
+        art_rect = pygame.Rect(x + self._unit(30), y, self._unit(82), self._unit(118))
         render = self.item_render_manager.get_scaled_render(item, art_rect.size)
         self.screen.blit(render, art_rect)
-        text_left = art_rect.right + 16
-        text_width = panel_width - (text_left - x) - 30
+        text_left = art_rect.right + self._unit(16)
+        text_width = panel_width - (text_left - x) - self._unit(30)
         text_center_x = text_left + max(0, text_width // 2)
 
         # Item name
         name_text = self.item_font.render(item.name, True, rarity_color)
         name_rect = name_text.get_rect(centerx=text_center_x, top=y)
         self.screen.blit(name_text, name_rect)
-        y += 40
+        y += self._unit(40)
 
         # Item description (wrapped)
         if hasattr(item, "description") and item.description:
-            desc_lines = item.description.split("\n")
+            from src.ui_common.text import wrap_text_to_width
+
+            if hasattr(self.desc_font, "size"):
+                desc_lines = wrap_text_to_width(
+                    item.description, lambda text: self.desc_font.size(text)[0], text_width
+                )
+            else:
+                desc_lines = item.description.split("\n")
             for line in desc_lines[:4]:
                 desc_text = self.desc_font.render(line.strip(), True, self.text_color)
                 desc_rect = desc_text.get_rect(centerx=text_center_x, top=y)
                 self.screen.blit(desc_text, desc_rect)
-                y += 25
+                y += self._unit(25)
 
         # Item stats
         stats = []
@@ -225,12 +253,12 @@ class LootPopup:
             stats.append(f"Type: {item.subtyp}")
 
         if stats:
-            y += 5
+            y += self._unit(5)
             stats_text = " | ".join(stats)
             stats_render = self.small_font.render(stats_text, True, self.gold_color)
             stats_rect = stats_render.get_rect(centerx=text_center_x, top=y)
             self.screen.blit(stats_render, stats_rect)
-            y += 25
+            y += self._unit(25)
 
         return max(y, art_rect.bottom)
 
@@ -243,37 +271,44 @@ class LootPopup:
     def _render_empty_chest(self, chest_type):
         """Render empty chest message."""
         # Semi-transparent overlay
-        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        overlay.fill(self.bg_overlay)
-        self.screen.blit(overlay, (0, 0))
+        draw_fullscreen_overlay(self.screen, 180)
 
         # Popup panel
-        popup_width = 400
-        popup_height = 200
+        popup_width = self._unit(400)
+        popup_height = self._unit(200)
         popup_x = (self.width - popup_width) // 2
         popup_y = (self.height - popup_height) // 2
 
-        border_rect = pygame.Rect(popup_x - 5, popup_y - 5, popup_width + 10, popup_height + 10)
-        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=10)
+        border_rect = pygame.Rect(
+            popup_x - self._unit(5),
+            popup_y - self._unit(5),
+            popup_width + self._unit(10),
+            popup_height + self._unit(10),
+        )
+        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=self._unit(10))
         panel_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
-        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=8)
+        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=self._unit(8))
 
         # Title
         title_text = self.title_font.render("Empty Chest", True, (150, 150, 150))
-        title_rect = title_text.get_rect(centerx=popup_x + popup_width // 2, top=popup_y + 40)
+        title_rect = title_text.get_rect(
+            centerx=popup_x + popup_width // 2, top=popup_y + self._unit(40)
+        )
         self.screen.blit(title_text, title_rect)
 
         # Message
         msg_text = self.desc_font.render(
             "The chest contains nothing of value.", True, self.text_color
         )
-        msg_rect = msg_text.get_rect(centerx=popup_x + popup_width // 2, top=popup_y + 90)
+        msg_rect = msg_text.get_rect(
+            centerx=popup_x + popup_width // 2, top=popup_y + self._unit(90)
+        )
         self.screen.blit(msg_text, msg_rect)
 
         # Footer
         footer = self.small_font.render("Press any key to continue...", True, self.text_color)
         footer_rect = footer.get_rect(
-            centerx=popup_x + popup_width // 2, bottom=popup_y + popup_height - 20
+            centerx=popup_x + popup_width // 2, bottom=popup_y + popup_height - self._unit(20)
         )
         self.screen.blit(footer, footer_rect)
 
@@ -310,7 +345,10 @@ class LootPopup:
         def rows():
             return [
                 pygame.Rect(
-                    (self.width - 400) // 2 + 50, (self.height - 250) // 2 + 130 + i * 40, 300, 35
+                    (self.width - self._unit(400)) // 2 + self._unit(50),
+                    (self.height - self._unit(250)) // 2 + self._unit(130) + i * self._unit(45),
+                    self._unit(300),
+                    self._unit(35),
                 )
                 for i in range(2)
             ]
@@ -319,6 +357,7 @@ class LootPopup:
             self,
             draw,
             count=lambda: 2,
+            layout=self._layout,
             index_name="current_selection",
             rows=rows,
             select=lambda index: index == 0,
@@ -355,55 +394,69 @@ class LootPopup:
     def _render_unlock_prompt(self, locked_type, options, selected):
         """Render the unlock prompt."""
         # Semi-transparent overlay
-        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        overlay.fill(self.bg_overlay)
-        self.screen.blit(overlay, (0, 0))
+        draw_fullscreen_overlay(self.screen, 180)
 
         # Popup panel
-        popup_width = 400
-        popup_height = 250
+        popup_width = self._unit(400)
+        popup_height = self._unit(250)
         popup_x = (self.width - popup_width) // 2
         popup_y = (self.height - popup_height) // 2
 
-        border_rect = pygame.Rect(popup_x - 5, popup_y - 5, popup_width + 10, popup_height + 10)
-        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=10)
+        border_rect = pygame.Rect(
+            popup_x - self._unit(5),
+            popup_y - self._unit(5),
+            popup_width + self._unit(10),
+            popup_height + self._unit(10),
+        )
+        pygame.draw.rect(self.screen, self.panel_border, border_rect, border_radius=self._unit(10))
         panel_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
-        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=8)
+        pygame.draw.rect(self.screen, self.panel_bg, panel_rect, border_radius=self._unit(8))
 
         # Title
         title_text = self.title_font.render("Locked!", True, (255, 100, 100))
-        title_rect = title_text.get_rect(centerx=popup_x + popup_width // 2, top=popup_y + 20)
+        title_rect = title_text.get_rect(
+            centerx=popup_x + popup_width // 2, top=popup_y + self._unit(20)
+        )
         self.screen.blit(title_text, title_rect)
 
         # Message
         msg = f"This {locked_type} is locked."
         msg_text = self.desc_font.render(msg, True, self.text_color)
-        msg_rect = msg_text.get_rect(centerx=popup_x + popup_width // 2, top=popup_y + 70)
+        msg_rect = msg_text.get_rect(
+            centerx=popup_x + popup_width // 2, top=popup_y + self._unit(70)
+        )
         self.screen.blit(msg_text, msg_rect)
 
         msg2_text = self.desc_font.render("Use a Key to unlock it?", True, self.text_color)
-        msg2_rect = msg2_text.get_rect(centerx=popup_x + popup_width // 2, top=popup_y + 95)
+        msg2_rect = msg2_text.get_rect(
+            centerx=popup_x + popup_width // 2, top=popup_y + self._unit(95)
+        )
         self.screen.blit(msg2_text, msg2_rect)
 
         # Options
-        y = popup_y + 135
+        y = popup_y + self._unit(135)
         for i, option in enumerate(options):
             if i == selected:
                 # Highlight
-                highlight_rect = pygame.Rect(popup_x + 50, y - 5, popup_width - 100, 35)
+                highlight_rect = pygame.Rect(
+                    popup_x + self._unit(50),
+                    y - self._unit(5),
+                    popup_width - self._unit(100),
+                    self._unit(35),
+                )
                 pygame.draw.rect(self.screen, self.panel_border, highlight_rect)
                 pygame.draw.rect(self.screen, self.gold_color, highlight_rect, 2)
 
             option_text = self.item_font.render(option, True, self.text_color)
             option_rect = option_text.get_rect(centerx=popup_x + popup_width // 2, top=y)
             self.screen.blit(option_text, option_rect)
-            y += 45
+            y += self._unit(45)
 
         # Instructions
         footer = self.small_font.render(
             "Arrow Keys: Navigate | Enter: Select | ESC: Cancel", True, self.text_color
         )
         footer_rect = footer.get_rect(
-            centerx=popup_x + popup_width // 2, bottom=popup_y + popup_height - 10
+            centerx=popup_x + popup_width // 2, bottom=popup_y + popup_height - self._unit(10)
         )
         self.screen.blit(footer, footer_rect)

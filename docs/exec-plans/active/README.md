@@ -1,5 +1,9 @@
 # Active execution plans
 
+- [Manual playtest follow-up](2026-12-21-manual-playtest-followup.md) — large-display presentation, icons and quest feedback.
+
+- [Large-display playtest layout fixes](2026-12-20-large-display-layout.md) — shared dialogs, shop and tavern presentation.
+
 - [Manual playtest follow-up](2026-12-18-playtest-followup.md) — character, equipment, and dungeon feedback.
 
 - [Operational validation and agent performance measurement](2026-12-18-agent-operational-validation.md)

@@ -3441,11 +3441,14 @@ def test_real_locked_chest_recovers_one_lock_through_each_unlock_method(monkeypa
     )
     manager._refresh_cached_frame = lambda: None
     manager._mark_view_dirty = lambda: None
+    messages = []
+    manager.add_message = messages.append
     chest = map_tiles.LockedChestRoom(1, 1, 1)
     chest.mimic_outcome = False
     manager._interact_chest(chest, "LockedChestRoom")
     assert chest.open and chest.lock_recovered
     assert len(player.special_inventory["Chest Lock"]) == 1
+    assert "Recovered Chest Lock from the opened chest." in messages
     manager._interact_chest(chest, "LockedChestRoom")
     assert len(player.special_inventory["Chest Lock"]) == 1
 

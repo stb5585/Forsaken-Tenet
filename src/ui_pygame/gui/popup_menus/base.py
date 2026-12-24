@@ -62,7 +62,6 @@ class BasePopupMenu:
         self.items = []  # list of displayable items (objects or strings)
         self.selected_index = 0
         self.scroll_offset = 0
-        self.line_height = 24
         self.quick_scroll_delay = 10
         self._quick_scroll_frame = 0
 
@@ -738,18 +737,21 @@ class BasePopupMenu:
 
     def _layout(self):
         """Reflow modal geometry on the active display."""
+        metrics = getattr(self.presenter, "layout_metrics", None)
+        unit = metrics.unit if metrics is not None else int
+        self.line_height = max(unit(24), self.normal_font.get_height() + unit(4))
         self.popup_rect = pygame.Rect(
             self.width // 10, self.height // 8, self.width * 8 // 10, self.height * 3 // 4
         )
         self.list_rect = pygame.Rect(
-            self.popup_rect.left + 24,
-            self.popup_rect.top + 72,
+            self.popup_rect.left + unit(24),
+            self.popup_rect.top + unit(72),
             self.popup_rect.width * 2 // 5,
-            self.popup_rect.height - 120,
+            self.popup_rect.height - unit(120),
         )
         self.details_rect = pygame.Rect(
-            self.popup_rect.left + self.popup_rect.width * 2 // 5 + 40,
-            self.popup_rect.top + 72,
-            self.popup_rect.width * 3 // 5 - 64,
-            self.popup_rect.height - 120,
+            self.popup_rect.left + self.popup_rect.width * 2 // 5 + unit(40),
+            self.popup_rect.top + unit(72),
+            self.popup_rect.width * 3 // 5 - unit(64),
+            self.popup_rect.height - unit(120),
         )

@@ -154,6 +154,10 @@ class TavernPatronScreen(LocationMenuScreen):
         """Draw the room and only those patrons currently available for conversation."""
         self.screen.fill((15, 11, 9))
         room = self.room_rect()
+        if self.background is not None and (
+            self._room_background is None or self._room_background.get_size() != room.size
+        ):
+            self._room_background = pygame.transform.smoothscale(self.background, room.size)
         if self._room_background is not None:
             self.screen.blit(self._room_background, room)
         # Draw farther patrons first to keep foreground figures in front.

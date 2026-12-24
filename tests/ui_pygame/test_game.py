@@ -340,7 +340,7 @@ def test_display_settings_uses_popup_and_applies_selected_native_mode(monkeypatc
         story_dialogue_cps=35,
     )
     game.fullscreen = False
-    selections = iter([1, 5])
+    selections = iter([0, 1, 4, 2])
     popup_calls = []
 
     class FakeChoicePopup:
@@ -359,7 +359,9 @@ def test_display_settings_uses_popup_and_applies_selected_native_mode(monkeypatc
     assert applied == [{"fullscreen": False, "resolution": (1366, 768)}]
     assert game.fullscreen is False
     assert popup_calls[0][0] == "Settings"
-    assert popup_calls[0][1][-1] == "Back"
+    assert popup_calls[0][1] == ("Window Size", "Dialogue Speed: Normal", "Back")
+    assert popup_calls[1][0] == "Window Size"
+    assert popup_calls[1][1][-1] == "Back"
 
 
 def test_settings_updates_and_persists_story_dialogue_speed(monkeypatch):
@@ -369,7 +371,7 @@ def test_settings_updates_and_persists_story_dialogue_speed(monkeypatch):
         story_dialogue_cps=35,
     )
     game.fullscreen = False
-    selections = iter([4, 2, 5])
+    selections = iter([1, 2, 2])
     saved = []
 
     class FakeChoicePopup:
@@ -1270,7 +1272,7 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
                 return "character"
             if self.calls == 2:
                 return "menu"
-            return len(options) - 1
+            return "menu"
 
         def configure(self, *args, **kwargs):
             return CompletedScreen(self.navigate(*args, **kwargs))
@@ -1288,6 +1290,8 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
         "GameMenuState",
         lambda view, game, player, **kwargs: CompletedScreen(
             game.show_gameplay_statistics(background_draw_func=kwargs["background_draw"])
+            if not stats_calls
+            else "quit"
         ),
     )
     assert game.town_menu() == "quit"
@@ -1299,6 +1303,7 @@ def test_gameplay_statistics_popup_and_town_menu_entry(monkeypatch):
         for options in options_seen
     )
     assert all("Menu" not in options for options in options_seen)
+    assert all("Quit to Main Menu" not in options for options in options_seen)
     assert all("Progression" not in options for options in options_seen)
     assert all("Explore Town" not in options for options in options_seen)
     assert popup_kwargs[-1]["flush_events"] is True
@@ -1362,7 +1367,7 @@ def test_post_descent_route_review_moves_from_courtyard_to_barracks(monkeypatch,
             return None
 
         def navigate(self, options, **_kwargs):
-            return len(options) - 1
+            return "menu"
 
         def configure(self, *args, **kwargs):
             return CompletedScreen(self.navigate(*args, **kwargs))
@@ -1384,6 +1389,10 @@ def test_post_descent_route_review_moves_from_courtyard_to_barracks(monkeypatch,
     monkeypatch.setattr(pygame_game, "StorySceneScreen", FakeStoryScene)
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
+
+    monkeypatch.setattr(
+        pygame_game, "GameMenuState", lambda *args, **kwargs: CompletedScreen("quit")
+    )
 
     assert game.town_menu() == "quit"
 
@@ -1740,7 +1749,7 @@ def test_town_menu_keeps_thieves_guild_under_shops_after_level_10(monkeypatch):
         def navigate(self, options, **_kwargs):
             options_seen.append(tuple(options))
             self.calls += 1
-            return len(options) - 1
+            return "menu"
 
         def configure(self, *args, **kwargs):
             return CompletedScreen(self.navigate(*args, **kwargs))
@@ -1757,6 +1766,10 @@ def test_town_menu_keeps_thieves_guild_under_shops_after_level_10(monkeypatch):
 
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
+
+    monkeypatch.setattr(
+        pygame_game, "GameMenuState", lambda *args, **kwargs: CompletedScreen("quit")
+    )
 
     assert game.town_menu() == "quit"
     assert any("Warp Point" in options for options in options_seen)
@@ -1796,7 +1809,7 @@ def test_town_menu_keeps_base_footpad_thieves_guild_under_shops(monkeypatch):
 
         def navigate(self, options, **_kwargs):
             options_seen.append(tuple(options))
-            return len(options) - 1
+            return "menu"
 
         def configure(self, *args, **kwargs):
             return CompletedScreen(self.navigate(*args, **kwargs))
@@ -1813,6 +1826,10 @@ def test_town_menu_keeps_base_footpad_thieves_guild_under_shops(monkeypatch):
 
     monkeypatch.setattr(pygame_game, "TownMenuScreen", FakeTownMenu)
     monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
+
+    monkeypatch.setattr(
+        pygame_game, "GameMenuState", lambda *args, **kwargs: CompletedScreen("quit")
+    )
 
     assert game.town_menu() == "quit"
     assert any("Warp Point" in options for options in options_seen)
@@ -2020,7 +2037,7 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
 
         def navigate(self, options, **_kwargs):
             assert game.player_char.quest_dict["Side"]["Bring Him Home"]["Turned In"]
-            return len(options) - 1
+            return "menu"
 
         def configure(self, *args, **kwargs):
             return CompletedScreen(self.navigate(*args, **kwargs))
@@ -2030,6 +2047,10 @@ def test_town_menu_auto_turns_in_rookie_body_before_menu(monkeypatch):
     monkeypatch.setattr(
         "src.ui_pygame.gui.quest_manager.QuestManager",
         FakeQuestManager,
+    )
+
+    monkeypatch.setattr(
+        pygame_game, "GameMenuState", lambda *args, **kwargs: CompletedScreen("quit")
     )
 
     assert game.town_menu() == "quit"
