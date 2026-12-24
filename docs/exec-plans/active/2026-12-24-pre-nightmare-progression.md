@@ -1,6 +1,6 @@
 # Execution plan: first promotion before Nightmare
 
-Status: Owner direction approved; design and implementation after PR #139
+Status: Authored progression implemented after PR #140; linked combat acceptance remains open
 
 ## Goal and scope
 
@@ -78,14 +78,14 @@ promotion and post-relic finale to avoid creating a new late-game gap.
 
 - [x] Diagnose the pre-encounter gap; obtain owner approval for normal-path
   promotion, authored expansion and chapter XP redistribution.
-- [ ] Establish quantitative checkpoint budgets across all 24 promotion
+- [x] Establish quantitative checkpoint budgets across all 24 promotion
   paths/two seeds, including alternative first-relic access, the existing
   offer delay, optional-free normal route, and earlier survival.
-- [ ] Draft concrete early quest/story/map packet, including names, offers,
+- [x] Draft concrete early quest/story/map packet, including names, offers,
   repeat-safe objective and settlement rules, accessibility, and reward
   transfer ledger. Confirm any new narrative locations and gates before
   implementation.
-- [ ] Implement staged story rewards and authored early-content slices on
+- [x] Implement staged story rewards and authored early-content slices on
   a feature branch; validate one-time grants after save/load, out-of-order
   discovery and repeat interactions, no legacy migration or fabricated XP.
 - [ ] Exercise actual paid preparation and chosen first promotions before
@@ -104,3 +104,16 @@ promotion and post-relic finale to avoid creating a new late-game gap.
 Manual playtest remains required: check coherent early story, meaningful
 level pacing and choices, clear promotion availability, and visible
 progression on both the normal and optional exploration routes.
+
+
+## Implemented slice and outstanding acceptance
+
+See the [reward ledger and measured evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
+The four investigations and transfer are implemented with no new hard gate;
+all 24 paths meet the quantitative budget for both seeds. Eight of ten
+linked optional-free paths reached Nightmare at level 30 and promoted;
+one of eight won. Footpad and optional Pseudodragon failures remain,
+and Barghest's 48/48 rested victories warrant review. Broader linked
+exploration policies, encounter tuning, subsequent resource progression
+and manual narrative acceptance remain open. Existing maps use ten safe
+record tiles; separate instance art and layout expansion remain possible.

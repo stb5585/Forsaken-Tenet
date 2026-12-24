@@ -104,7 +104,7 @@ class DungeonInteractionMixin:
                 yield from action_result(self._check_tile_effects_flow())
             else:
                 self.add_message("The passage is blocked.")
-        elif isinstance(current_tile, map_tiles.WatchpostRecordTile):
+        elif isinstance(current_tile, map_tiles.PatrolRecordTile):
             yield from action_result(
                 self._show_dungeon_dialogue_flow(current_tile.record_text(), title="Patrol Record")
             )

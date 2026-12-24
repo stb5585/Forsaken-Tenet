@@ -1166,6 +1166,7 @@ class RendererSpecialTileMixin:
                 "WatchpostPassage",
                 "WatchpostExit",
                 "WatchpostRecordTile",
+                "PatrolEvidenceTile",
                 "GrottoPassage",
                 "GrottoExit",
                 "GrottoPoolTile",

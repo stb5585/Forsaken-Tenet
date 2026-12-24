@@ -236,8 +236,24 @@ class WatchpostExit(WatchpostPassage):
         return "The passage leads back to the second floor. Press O to leave the watchpost."
 
 
-class WatchpostRecordTile(SpecialTile):
+class PatrolRecordTile(SpecialTile):
     """Recoverable narrative evidence; its normal read/visited flags persist."""
+
+    def intro_text(self, game):
+        return "A patrol record lies here. Press O to read it again."
+
+    def record_text(self):
+        raise NotImplementedError
+
+    def special_text(self, game):
+        if self.read:
+            return ""
+        self.read = True
+        return self.record_text()
+
+
+class WatchpostRecordTile(PatrolRecordTile):
+    """Records inside the optional watchpost."""
 
     RECORDS = {
         (2, 2): (
@@ -255,17 +271,68 @@ class WatchpostRecordTile(SpecialTile):
         ),
     }
 
-    def intro_text(self, game):
-        return "A patrol record lies here. Press O to read it again."
-
     def record_text(self):
         return self.RECORDS[(self.x, self.y)]
 
-    def special_text(self, game):
-        if self.read:
-            return ""
-        self.read = True
-        return self.record_text()
+
+class PatrolEvidenceTile(PatrolRecordTile):
+    """Early patrol investigations use the existing repeatable record interaction."""
+
+    RECORDS = {
+        (
+            6,
+            10,
+            1,
+        ): "A half-empty supply crate bears the patrol tally. The last issue lists rope, lamp oil and spare bandages for three patrols; the returning column is blank.",
+        (
+            6,
+            9,
+            1,
+        ): "A slate beside the crate reads: 'Keep the return lantern lit. If anyone is late, leave their supplies here.' Someone has set an empty lamp beneath it.",
+        (
+            3,
+            13,
+            1,
+        ): "A bent checkpoint sign lists the south and east routes. The line for the sealed chamber has been rubbed away and redrawn twice.",
+        (
+            3,
+            17,
+            1,
+        ): "A waterlogged patrol sheet describes a hound whose shape changed between watches. The last note reads: 'Eyes unchanged. Watch the eyes.'",
+        (
+            10,
+            18,
+            1,
+        ): "The checkpoint ledger says the patrol withdrew west of the locked door. A margin note requests a new route survey before anyone pursues the creature.",
+        (
+            3,
+            3,
+            2,
+        ): "A shallow refuge is marked with the same patrol crest seen above. There are bedrolls, and a tally of people sheltering here rather than marching onward.",
+        (
+            3,
+            5,
+            2,
+        ): "The refuge ledger records that a patrol was ordered onward, while two exhausted members remained behind. The keeper has written: 'A route is only useful if it gets people home.'",
+        (
+            2,
+            7,
+            2,
+        ): "Scorch marks cross the wall at shoulder height. The patrol's chalk line turns south; the next mark is blackened.",
+        (
+            1,
+            9,
+            2,
+        ): "A scrap of the field report records a horse-shaped flame. One scout was sure his companion had caught fire, though his companion stood unharmed.",
+        (
+            3,
+            12,
+            2,
+        ): "A burned satchel holds the last leg of the survey: the horse was seen beyond the southern passage. The report urges the next traveler to return with provisions before attempting pursuit.",
+    }
+
+    def record_text(self):
+        return self.RECORDS[(self.x, self.y, self.z)]
 
 
 class GrottoPassage(InstancePassage):

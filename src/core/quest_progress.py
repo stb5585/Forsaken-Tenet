@@ -56,10 +56,13 @@ def _activate_quest_stage(quest_data: dict[str, Any], stage_name: str) -> None:
             quest_data.pop(key, None)
 
 
-def _complete_matching_side_quests(player, quest_type: str, predicate) -> str:
-    """Advance active side quests of ``quest_type`` accepted by ``player``."""
+def _complete_matching_quests(player, quest_type: str, predicate, *, categories=("Side",)) -> str:
+    """Advance matching accepted objectives in the selected categories."""
     messages: list[str] = []
-    for quest_name, quest_data in ensure_quest_categories(player)["Side"].items():
+    quests = ensure_quest_categories(player)
+    for quest_name, quest_data in (
+        entry for category in categories for entry in quests[category].items()
+    ):
         if (
             isinstance(quest_data, dict)
             and quest_data.get("Type") == quest_type
@@ -203,7 +206,9 @@ def record_location(player, position: tuple[int, int, int]) -> str:
             )
         )
 
-    message = _complete_matching_side_quests(player, "Locate", matches)
+    message = _complete_matching_quests(
+        player, "Locate", matches, categories=("Progression", "Side")
+    )
     message += sync_prior_location_progress(player)
     ensure_story = getattr(player, "ensure_main_story_state", None)
     if callable(ensure_story):
@@ -232,7 +237,10 @@ def sync_prior_location_progress(player) -> str:
     """
     world = getattr(player, "world_dict", {}) or {}
     messages = []
-    for name, quest in ensure_quest_categories(player)["Side"].items():
+    quests = ensure_quest_categories(player)
+    for name, quest in (
+        entry for category in ("Progression", "Side") for entry in quests[category].items()
+    ):
         if not isinstance(quest, dict) or not quest.get("Credit Prior Visits"):
             continue
         seen_stages = set()
@@ -259,7 +267,7 @@ def sync_prior_location_progress(player) -> str:
 
 def record_conversation(player, npc_name: str) -> str:
     """Record a conversation for active data-driven town dialogue quests."""
-    return _complete_matching_side_quests(
+    return _complete_matching_quests(
         player,
         "Talk",
         lambda quest_data: quest_data.get("What") == npc_name,

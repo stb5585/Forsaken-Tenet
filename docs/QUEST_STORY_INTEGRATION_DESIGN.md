@@ -484,10 +484,21 @@ Watchpost, Spring and Grotto as optional.
 
 The [linked readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#pre-nightmare-promotion-target)
 and [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
-establish the scale and acceptance criteria. Specific authored locations,
-reward totals, and placement are to be designed and validated in the
-following content slice, rather than changing the attrition PR's runtime
-balance or lowering Nightmare's stats.
+establish the scale and acceptance criteria. The approved implementation uses four patrol investigations with Caedmon.
+After the opening ledger, A Lantern Kept Lit leads to the abandoned supply
+station (floor one, 6,10 and 6,9), before Minotaur. The Broken Patrol Line
+continues through the damaged checkpoint (3,13; 3,17; 10,18) before the
+Barghest door. After Triangulus and access to floor two, A Place to Rest
+uses the patrol refuge (3,3; 3,5), followed by The Scorched Survey (2,7;
+1,9; 3,12) before Nightmare. Their evidence explores supply shortages,
+fractured discipline, shelter and the signs of a dangerous presence without
+revealing Joffrey's fate. Each has staged readings and a one-time town
+report; revisiting old evidence never pays twice. The map uses existing
+record marker art on ten previously walkable tiles, safe from ambient
+encounters on those exact tiles, not separate instance maps. The reports
+do not lock access to bosses or force promotion. The optional expansion
+locations retain their independent identity. See the [implemented reward
+ledger and verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
 
 ### First slice: Abandoned Watchpost (floor two)
 

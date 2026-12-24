@@ -34,13 +34,34 @@ Liora survives. Return the key to Tavin first, then unlock Joffrey’s locker
 once and visit the recovering Liora before continuing with the remaining
 relics. At the sixth-floor threshold,
 verify missing scene/reward guidance and the ability to retreat. Claim the
-500,000 XP reward, watch the final tavern gathering, descend again and verify
+452,000 XP reward, watch the final tavern gathering, descend again and verify
 the gate opens. Save/reload between visits and test the journal after resize.
 Finish the Liminal Gap, true final and epilogue. Record any mandatory objective
 that cannot be followed or any optional detour that appears required.
 The synthetic checkpoint harness covers transitions, not a complete
 manual travel/combat playthrough.
 
+
+## Early patrol progression acceptance
+
+- After the opening ledger, accept A Lantern Kept Lit, read the supply
+  tally and lantern note, and return to Caedmon before Minotaur (level 10).
+  Continue The Broken Patrol Line through its three records and return
+  before Barghest (about level 20).
+- Report Triangulus, follow the existing dialogue delay, and enter floor
+  two. Read the refuge records in A Place to Rest, return to town, and
+  check level-25 readiness before optional Pseudodragon. Finish The
+  Scorched Survey and return before Nightmare; check level-30 eligibility,
+  actual first promotion choice, shop resources and unspent ability points.
+- Verify markers and popup dismissal, repeat reading with O, out-of-order
+  discovery, save/load and repeated Sergeant visits. No reading alone
+  should grant XP or repeat a settled reward. Skip all optional instances
+  on one path and compare with a path that explores them.
+- Record whether the reward sizes feel earned, returns to town feel
+  natural, and early bosses retain their identities. The four reports
+  are existing-map investigations, not fully differentiated instance maps.
+  Check Footpad/Minotaur and promoted Nightmare specifically, since
+  automated arrival at the benchmark does not establish combat readiness.
 
 ## Authored combat readiness acceptance
 

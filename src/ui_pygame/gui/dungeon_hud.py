@@ -1460,6 +1460,7 @@ class DungeonHUD:
                 "WatchpostPassage",
                 "WatchpostExit",
                 "WatchpostRecordTile",
+                "PatrolEvidenceTile",
                 "GrottoPassage",
                 "GrottoExit",
                 "GrottoPoolTile",

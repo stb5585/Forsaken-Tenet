@@ -1,0 +1,33 @@
+route,seed,boss,level,xp,class_name,gold,hp,hp_max,mp,mp_max,won,timeout,invalid,failure,pacing,preparation
+Grandmaster of Arms,42,Minotaur,10,2259,Warrior,387,125,132,100,110,True,False,0,defeat: Nightmare,patrols,expedition
+Grandmaster of Arms,42,Barghest,20,21460,Warrior,1585,210,252,137,210,True,False,0,defeat: Nightmare,patrols,expedition
+Grandmaster of Arms,42,Nightmare,30,74149,Weapon Master,1321,302,374,222,322,False,False,0,defeat: Nightmare,patrols,expedition
+Beast Master,1337,Minotaur,10,2243,Pathfinder,543,121,121,116,121,True,False,0,defeat: Storm Myrmidon,patrols,expedition
+Beast Master,1337,Barghest,20,21292,Pathfinder,376,225,231,151,231,True,False,0,defeat: Storm Myrmidon,patrols,expedition
+Beast Master,1337,Nightmare,30,74761,Ranger,664,282,343,286,341,True,False,0,defeat: Storm Myrmidon,patrols,expedition
+Beast Master,42,Minotaur,10,2217,Pathfinder,549,113,121,116,121,True,False,0,defeat: Nightmare,patrols,expedition
+Beast Master,42,Barghest,20,21418,Pathfinder,987,195,231,116,231,True,False,0,defeat: Nightmare,patrols,expedition
+Beast Master,42,Nightmare,30,74153,Ranger,927,338,343,286,341,False,False,0,defeat: Nightmare,patrols,expedition
+Grandmaster of Arms,1337,Minotaur,10,2277,Warrior,382,127,132,100,110,True,False,0,defeat: Nightmare,patrols,expedition
+Grandmaster of Arms,1337,Barghest,20,21326,Warrior,1015,240,252,115,210,True,False,0,defeat: Nightmare,patrols,expedition
+Grandmaster of Arms,1337,Nightmare,30,74795,Weapon Master,1678,344,374,202,322,False,False,0,defeat: Nightmare,patrols,expedition
+Ninja,1337,Minotaur,10,2202,Footpad,479,121,121,104,110,False,False,0,defeat: Minotaur,patrols,expedition
+Ninja,42,Minotaur,10,2100,Footpad,394,114,121,110,110,False,False,0,defeat: Minotaur,patrols,expedition
+Templar,1337,Minotaur,10,2243,Healer,83,146,146,113,121,True,False,0,defeat: Nightmare,patrols,expedition
+Templar,1337,Barghest,20,21783,Healer,534,212,256,146,256,True,False,0,defeat: Nightmare,patrols,expedition
+Templar,1337,Nightmare,30,74887,Cleric,867,356,390,242,381,False,False,0,defeat: Nightmare,patrols,expedition
+Templar,42,Minotaur,10,2259,Healer,92,139,146,111,121,True,False,0,timeout: Nightmare,patrols,expedition
+Templar,42,Barghest,20,21460,Healer,940,249,256,109,256,True,False,0,timeout: Nightmare,patrols,expedition
+Templar,42,Nightmare,30,74101,Cleric,537,376,390,262,381,False,True,0,timeout: Nightmare,patrols,expedition
+Wizard,1337,Minotaur,10,2277,Mage,237,110,110,141,143,True,False,0,defeat: Nightmare,patrols,expedition
+Wizard,1337,Barghest,20,21282,Mage,1254,210,210,261,293,True,False,0,defeat: Nightmare,patrols,expedition
+Wizard,1337,Nightmare,30,74751,Sorcerer,715,298,310,440,464,False,False,0,defeat: Nightmare,patrols,expedition
+Wizard,42,Minotaur,10,2259,Mage,242,102,110,141,143,True,False,0,defeat: Nightmare,patrols,expedition
+Wizard,42,Barghest,20,21460,Mage,1390,199,210,251,293,True,False,0,defeat: Nightmare,patrols,expedition
+Wizard,42,Nightmare,30,74149,Sorcerer,524,261,310,440,464,False,False,0,defeat: Nightmare,patrols,expedition
+Wizard,42,Minotaur,10,2259,Mage,242,102,110,141,143,True,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition
+Wizard,42,Barghest,20,21460,Mage,1390,199,210,251,293,True,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition
+Wizard,42,Pseudodragon,25,42123,Mage,1418,221,260,371,373,False,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition
+Grandmaster of Arms,42,Minotaur,10,2259,Warrior,387,125,132,100,110,True,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition
+Grandmaster of Arms,42,Barghest,20,21460,Warrior,1585,210,252,137,210,True,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition
+Grandmaster of Arms,42,Pseudodragon,25,42123,Warrior,1373,281,312,255,265,False,False,0,defeat: Pseudodragon,patrols-pseudodragon,expedition

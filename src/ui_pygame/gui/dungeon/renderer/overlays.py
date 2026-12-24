@@ -212,6 +212,7 @@ class RendererOverlayMixin:
             "WatchpostPassage": "rubble",
             "WatchpostExit": "rubble",
             "WatchpostRecordTile": "broken_gear",
+            "PatrolEvidenceTile": "broken_gear",
             "GrottoPassage": "root_growth",
             "GrottoExit": "root_growth",
             "GrottoPoolTile": "root_growth",

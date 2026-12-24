@@ -56,6 +56,7 @@ with campaign checkpoints for recurring, model-free verification.
 | `combat` | Actual Giant Rat encounter on adjacent authored cave path (6,10,1), using the production battle engine; attack and capture the result. |
 | `spring` | Start on floor three beside the actual locked Spring passage with the accepted Alchemist quest and a key; unlock, walk to the Spring, collect one vial of water, and repeat the interaction without duplicate credit. |
 | `grotto` | Start beside the actual floor-three grotto entrance, with the accepted Seraphine quest but no key. Enter, inspect the basin, explicitly restore the channel, repeat the interaction and return; assert completion and the original Spring door still locked. |
+| `patrol-report` | Read the two actual supply-station records, assert ordered quest updates and popup dismissal, then verify navigation re-arms for the return to town. |
 | `watchpost` | Start adjacent to the actual floor-two watchpost alcove; walk onto it, interact, inspect the first patrol record, dismiss its popup, and walk back to the paired return passage. Assert the original dungeon position and capture the area. |
 | `keyed-door` | Start west of the authored Barghest door with one Old Key. Movement is blocked before opening; cancel unlock without spending the key, confirm unlock, consume the last key, and move into the door tile. |
 | `paired-combat` | Two actual Giant Rats on (6,10,1), with stable fixture IDs and one HP each. Cycle focus in both directions, attack the right target, verify only that target is defeated and focus returns to the survivor. |
@@ -129,7 +130,7 @@ In `DungeonExplorationState`, `view.ready` indicates loading completion, not
 necessarily acceptance of movement commands. `view.navigation_ready` observes
 the runtime input release guard and the production dungeon navigation cooldown
 and held-key guards. Wait for this boolean before sending movement or turn keys;
-the `dungeon`, `keyed-door`, `watchpost`, `spring` and `grotto` scenarios do so, including after the unlock modal.
+the `dungeon`, `keyed-door`, `patrol-report`, `watchpost`, `spring` and `grotto` scenarios do so, including after the unlock modal.
 This prevents a suppressed key from being mistaken for a locked-door collision.
 The observation does not bypass input guards, retry a key, or guarantee a legal
 move through a tile.

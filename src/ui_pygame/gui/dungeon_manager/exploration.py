@@ -38,7 +38,7 @@ class DungeonExplorationMixin:
                 current_tile,
                 (
                     map_tiles.InstancePassage,
-                    map_tiles.WatchpostRecordTile,
+                    map_tiles.PatrolRecordTile,
                     map_tiles.GrottoPoolTile,
                     map_tiles.GrottoChannelTile,
                 ),
@@ -148,7 +148,7 @@ class DungeonExplorationMixin:
                 messages.append("A shallow basin lies ahead.")
             elif isinstance(ahead_tile, map_tiles.GrottoChannelTile):
                 messages.append("A narrow watercourse lies ahead.")
-            elif isinstance(ahead_tile, map_tiles.WatchpostRecordTile):
+            elif isinstance(ahead_tile, map_tiles.PatrolRecordTile):
                 messages.append("A patrol record lies ahead.")
             elif "Chest" in tile_type:
                 if hasattr(ahead_tile, "open") and ahead_tile.open:
@@ -304,6 +304,12 @@ class DungeonExplorationMixin:
                 special_text = yield LegacyCallState(self, tile_notice)
             else:
                 special_text = tile_notice()
+            if special_text and isinstance(current_tile, map_tiles.PatrolEvidenceTile):
+                progress = quest_progress.record_location(
+                    self.player_char, (current_tile.x, current_tile.y, current_tile.z)
+                )
+                if progress:
+                    self.add_message(progress.rstrip())
             if special_text:
                 from ..confirmation_popup import ConfirmationPopup
 

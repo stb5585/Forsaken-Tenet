@@ -166,3 +166,15 @@ def test_probe_policy_does_not_repeat_unavailable_helper(monkeypatch):
     )
     assert progression.probe_intent(engine, player) == ("Cast Spell", "Firebolt")
     assert player.spellbook["Spells"] is spells
+
+
+def test_first_relic_report_redistribution_preserves_aggregate_experience():
+    quests = progression.quest_catalog()
+    assert quests["Uncertain Reports"]["Experience"] == 8500
+    assert quests["The Holy Relics"]["Experience"] == 452000
+    assert (
+        quests["Uncertain Reports"]["Experience"]
+        + quests["The Holy Relics"]["Experience"]
+        + sum(quests[name]["Experience"] for name in progression.PATROL_REPORTS)
+        == 522550
+    )

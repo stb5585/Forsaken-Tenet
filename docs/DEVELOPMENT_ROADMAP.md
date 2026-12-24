@@ -489,25 +489,20 @@ than drawing from the next floor. Matched Minotaur and Barghest wins remain
 The experimental preparation policy does not improve overall survival and
 remains opt-in for investigation. Nightmare defeats every linked and rested
 challenger sampled at levels 13 and 19.
-**Next (owner clarified):** close the first-promotion pacing gap before
-Nightmare. Nightmare is a tier-three boss guarding Quadrata on dungeon floor
-two; its intended challenger is at least eligible for and able to complete
-first promotion (level 30). The owner also clarified the earlier readiness
-references: Minotaur historically level 10 or higher (reassess with the
-recent balance), Barghest about level 20, and optional Pseudodragon about
-level 25. These are pacing targets, not new level gates. Normal first-time
-story progression must supply
-sufficient XP without bounties or mandatory optional instances; optional
-content may accelerate promotion. Expand authored early areas and quest arcs,
-and redistribute part of the late 500,000-XP Holy Relics settlement to
-earlier chapter milestones. See the
-[pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
-and [owner pacing contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
-Preserve Nightmare's authored difficulty and the Liora/Tavin storyline.
-Review all four encounters at attained target levels and earned equipment
-after establishing this route; the recent opening-boss reductions may
-need reassessment if those encounters become trivial. Only then consider
-specific balance changes.
+**Early progression implemented:** the four owner-approved patrol reports
+and staged reward redistribution establish the level 10/20/25/30 benchmarks
+on the named-only budget across 24 routes and two seeds, without requiring
+optional zones or bounties. The final Holy Relics reward is now 452,000 XP.
+Eight of ten fresh linked ordinary runs reached Nightmare with a first
+promotion; only one defeated it. See the [authored patrol
+evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression)
+and [pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md).
+**Next:** review Footpad versus Minotaur, possible Barghest triviality,
+optional Pseudodragon and Nightmare counterplay at the intended earned
+levels and resources. Repeat linked progression with broader exploration
+and class coverage; preserve encounter identity and the Liora/Tavin
+storyline. Verify subsequent floor-three and later progression before
+changing the late-game schedule.
 Second-promotion/endgame resource pacing remains deferred until actual
 early progression is demonstrated.
 These automated screens are not completed playtests.

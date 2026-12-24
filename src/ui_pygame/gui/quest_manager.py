@@ -303,6 +303,12 @@ class QuestManager:
                     "Caedmon",
                     "Could be. If you find anything else that fits these marks, bring it back. We'll lay it beside this one.",
                 ),
+                StoryBeat(
+                    "Caedmon",
+                    "Before searching the lower chambers, ask me about the refuge and the "
+                    "scorched survey. Bring both accounts back and prepare before you pursue "
+                    "the thing the scouts saw.",
+                ),
             )
         )
 

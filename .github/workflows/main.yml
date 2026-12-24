@@ -42,7 +42,7 @@ jobs:
         id: runtime-smoke
         run: |
           status=0
-          for scene in title naming town character story dungeon combat keyed-door paired-combat watchpost spring grotto application application-load; do
+          for scene in title naming town character story dungeon combat keyed-door paired-combat patrol-report watchpost spring grotto application application-load; do
             python -m tools.runtime_session --scenario "$scene" \
               --output-dir "$RUNNER_TEMP/runtime-sessions/$scene" || status=1
           done

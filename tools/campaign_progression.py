@@ -51,6 +51,12 @@ WATCHPOST_PROFILES = {"watchpost", "spring", "grotto", "spring-grotto"}
 GROTTO_QUEST = "Water Finds a Way"
 SPRING_QUESTS = ("The Spring's Reflection", "Naivete", "A Breath Between Stones")
 WATCHPOST_QUEST = "The Watch That Would Not End"
+PATROL_REPORTS = (
+    "A Lantern Kept Lit",
+    "The Broken Patrol Line",
+    "A Place to Rest",
+    "The Scorched Survey",
+)
 
 
 # This authored sequence models a conventional route with named contracts
@@ -629,6 +635,18 @@ def project(
                 left = len(sweep) * index // len(selected)
                 right = len(sweep) * (index + 1) // len(selected)
                 income = []
+                # These ordinary authored reports precede the readiness fight;
+                # named routes skip optional bosses but not their preparation.
+                if floor == 1:
+                    income.append(credit_quest(player, PATROL_REPORTS[index], quests))
+                    advance_build(player, route)
+                if floor == 2:
+                    if index == 0:
+                        income.append(credit_quest(player, PATROL_REPORTS[2], quests))
+                        advance_build(player, route)
+                    if milestone.enemy == "Nightmare":
+                        income.append(credit_quest(player, PATROL_REPORTS[3], quests))
+                        advance_build(player, route)
                 if floor == 4 and milestone.enemy == "Mad Waitress":
                     income.append(credit_quest(player, "A Bad Dream", quests))
                 for factory in sweep[left:right]:

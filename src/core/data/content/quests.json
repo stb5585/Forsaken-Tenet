@@ -547,7 +547,7 @@
           "Help Text": "Follow the leads into the dungeon and watch for sealed chambers, old symbols, or anything the patrol ledgers cannot explain.",
           "Reward": [],
           "Reward Number": 1,
-          "Experience": 500,
+          "Experience": 8500,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -601,7 +601,7 @@
             "AardBeing"
           ],
           "Reward Number": 1,
-          "Experience": 500000,
+          "Experience": 452000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -766,6 +766,282 @@
       }
     },
     "Progression": {
+      "1": {
+        "A Lantern Kept Lit": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Locate",
+          "What": "Supply tally",
+          "Total": 1,
+          "Stage": "tally",
+          "Target Position": [
+            6,
+            10,
+            1
+          ],
+          "Requires Read": true,
+          "Credit Prior Visits": true,
+          "Stages": {
+            "tally": {
+              "Title": "Read the supply tally",
+              "Type": "Locate",
+              "What": "Supply tally",
+              "Total": 1,
+              "Target Position": [
+                6,
+                10,
+                1
+              ],
+              "Requires Read": true,
+              "Help Text": "From the town stairs, take the first step east and examine the supply tally.",
+              "Next Stage": "lantern",
+              "Progress Text": "Turn north from the crate and read the lantern slate. Return to Sergeant Varr."
+            },
+            "lantern": {
+              "Title": "Read the lantern slate",
+              "Type": "Locate",
+              "What": "Lantern slate",
+              "Total": 1,
+              "Target Position": [
+                6,
+                9,
+                1
+              ],
+              "Requires Read": true,
+              "Help Text": "Turn north from the crate and read the lantern slate. Return to Sergeant Varr.",
+              "Completion Text": "The patrol account is complete. Return to Sergeant Varr."
+            }
+          },
+          "Start Text": "The entry patrol has not resupplied. Look just beyond the town stairs, then along the northern branch. Copy the supply tally and the lantern slate before following the patrol any farther.",
+          "End Text": "They left supplies for the stragglers. Good. We can restock the station before sending another patrol. Take the expedition stipend.",
+          "Help Text": "From the town stairs, take the first step east and examine the supply tally.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 600,
+          "Experience": 2100,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "town",
+          "Requires Story Flag": "opening_ledger_seen",
+          "Town Lead": "Sergeant Varr has a patrol investigation: A Lantern Kept Lit. Ask him at the barracks."
+        }
+      },
+      "10": {
+        "The Broken Patrol Line": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Locate",
+          "What": "Checkpoint sign",
+          "Total": 1,
+          "Stage": "sign",
+          "Target Position": [
+            3,
+            13,
+            1
+          ],
+          "Requires Read": true,
+          "Credit Prior Visits": true,
+          "Stages": {
+            "sign": {
+              "Title": "Read the checkpoint sign",
+              "Type": "Locate",
+              "What": "Checkpoint sign",
+              "Total": 1,
+              "Target Position": [
+                3,
+                13,
+                1
+              ],
+              "Requires Read": true,
+              "Help Text": "From town head south, then west along the passage at the first bend. Read the sign at the western bend of the southern corridor.",
+              "Next Stage": "sheet",
+              "Progress Text": "Follow the southern corridor to the watch sheet, one step north of the eastward turn."
+            },
+            "sheet": {
+              "Title": "Read the torn watch sheet",
+              "Type": "Locate",
+              "What": "Torn watch sheet",
+              "Total": 1,
+              "Target Position": [
+                3,
+                17,
+                1
+              ],
+              "Requires Read": true,
+              "Help Text": "Follow the southern corridor to the watch sheet, one step north of the eastward turn.",
+              "Next Stage": "ledger",
+              "Progress Text": "Follow the southern corridor east to the ledger immediately west of the locked door, then report to Sergeant Varr."
+            },
+            "ledger": {
+              "Title": "Read the checkpoint ledger",
+              "Type": "Locate",
+              "What": "Checkpoint ledger",
+              "Total": 1,
+              "Target Position": [
+                10,
+                18,
+                1
+              ],
+              "Requires Read": true,
+              "Help Text": "Follow the southern corridor east to the ledger immediately west of the locked door, then report to Sergeant Varr.",
+              "Completion Text": "The patrol account is complete. Return to Sergeant Varr."
+            }
+          },
+          "Start Text": "There is a damaged checkpoint on the southern approach to the sealed chamber. Copy the route sign, the torn watch sheet and the checkpoint ledger. You need not open the locked door yet. Bring me the whole account before pursuing the hound.",
+          "End Text": "The watch sheet confirms the scout's account: it is the same beast, even when its shape changes. I'll keep those routes marked. Take these funds and prepare before passing the door.",
+          "Help Text": "From town head south, then west along the passage at the first bend. Read the sign at the western bend of the southern corridor.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 1500,
+          "Experience": 17750,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "town",
+          "Requires Story Flag": "opening_ledger_seen",
+          "Town Lead": "Sergeant Varr has a patrol investigation: The Broken Patrol Line. Ask him at the barracks."
+        }
+      },
+      "21": {
+        "A Place to Rest": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Locate",
+          "What": "Refuge tally",
+          "Total": 1,
+          "Stage": "tally",
+          "Target Position": [
+            3,
+            3,
+            2
+          ],
+          "Requires Read": true,
+          "Credit Prior Visits": true,
+          "Stages": {
+            "tally": {
+              "Title": "Read the refuge tally",
+              "Type": "Locate",
+              "What": "Refuge tally",
+              "Total": 1,
+              "Target Position": [
+                3,
+                3,
+                2
+              ],
+              "Requires Read": true,
+              "Help Text": "Descend the northern stairs to floor two and follow the corridor south to the refuge tally.",
+              "Next Stage": "register",
+              "Progress Text": "Continue south to the keeper's register, then bring both records to Sergeant Varr."
+            },
+            "register": {
+              "Title": "Read the keeper's register",
+              "Type": "Locate",
+              "What": "Keeper's register",
+              "Total": 1,
+              "Target Position": [
+                3,
+                5,
+                2
+              ],
+              "Requires Read": true,
+              "Help Text": "Continue south to the keeper's register, then bring both records to Sergeant Varr.",
+              "Completion Text": "The patrol account is complete. Return to Sergeant Varr."
+            }
+          },
+          "Start Text": "The northern descent leads past an old patrol refuge. Find its tally and keeper's register. I want to know whether another patrol could shelter there before we send them deeper.",
+          "End Text": "They understood that a refuge is for the people inside it, not the orders outside it. The register is useful. Take this stipend before you explore farther.",
+          "Help Text": "Descend the northern stairs to floor two and follow the corridor south to the refuge tally.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 2500,
+          "Experience": 11000,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Requires Story Flag": "opening_ledger_seen",
+          "Town Lead": "Sergeant Varr has a patrol investigation: A Place to Rest. Ask him at the barracks.",
+          "Requires Relic": "Triangulus"
+        }
+      },
+      "25": {
+        "The Scorched Survey": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Locate",
+          "What": "Scorched chalk mark",
+          "Total": 1,
+          "Stage": "chalk",
+          "Target Position": [
+            2,
+            7,
+            2
+          ],
+          "Requires Read": true,
+          "Credit Prior Visits": true,
+          "Stages": {
+            "chalk": {
+              "Title": "Read the scorched chalk mark",
+              "Type": "Locate",
+              "What": "Scorched chalk mark",
+              "Total": 1,
+              "Target Position": [
+                2,
+                7,
+                2
+              ],
+              "Requires Read": true,
+              "Help Text": "From the northern stairs, follow the refuge corridor south and turn west at the junction; inspect the scorched chalk mark.",
+              "Next Stage": "report",
+              "Progress Text": "Continue west to the bend and south to the torn field report."
+            },
+            "report": {
+              "Title": "Read the torn field report",
+              "Type": "Locate",
+              "What": "Torn field report",
+              "Total": 1,
+              "Target Position": [
+                1,
+                9,
+                2
+              ],
+              "Requires Read": true,
+              "Help Text": "Continue west to the bend and south to the torn field report.",
+              "Next Stage": "satchel",
+              "Progress Text": "Follow the corridor east and south to the burned satchel before the locked door. Return to Sergeant Varr to prepare for the encounter."
+            },
+            "satchel": {
+              "Title": "Read the burned survey satchel",
+              "Type": "Locate",
+              "What": "Burned survey satchel",
+              "Total": 1,
+              "Target Position": [
+                3,
+                12,
+                2
+              ],
+              "Requires Read": true,
+              "Help Text": "Follow the corridor east and south to the burned satchel before the locked door. Return to Sergeant Varr to prepare for the encounter.",
+              "Completion Text": "The patrol account is complete. Return to Sergeant Varr."
+            }
+          },
+          "Start Text": "The refuge account mentions a chalk survey heading west, then south. Two scouts returned shaken. Trace their marks, recover their torn report and burned satchel, then come back to prepare before pursuing what they saw.",
+          "End Text": "The two scouts saw something they could not agree on, but their route matches. We can mark the approach without sending someone blindly into the fire. Use this stipend. Review your abilities and choose your first promotion if you are ready before you go back.",
+          "Help Text": "From the northern stairs, follow the refuge corridor south and turn west at the junction; inspect the scorched chalk mark.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 3500,
+          "Experience": 31200,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Requires Story Flag": "opening_ledger_seen",
+          "Town Lead": "Sergeant Varr has a patrol investigation: The Scorched Survey. Ask him at the barracks.",
+          "Requires Relic": "Triangulus"
+        }
+      },
       "50": {
         "Immovable Object": {
           "Level Gated": false,

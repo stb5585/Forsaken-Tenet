@@ -434,3 +434,17 @@ feature.
 --output PATH` joins matched linked route keys and validates contiguous
 resource snapshots before writing terminal stages, resources, attempts,
 milestones and expenses. A terminal defeat remains a failure.
+
+
+### Authored patrol progression
+
+Use `tools.early_campaign_budget --output PATH` for a conservative
+named-only XP ledger including the alternate key and optional Pseudodragon
+controls. `--without-reports` omits the four new reports while retaining
+current reward data; it is not a historical catalog replay.
+Use `tools.opening_floor_readiness --profile intended --output PATH --csv PATH`
+for independently rested target-level probes. In the linked simulator,
+`--pacing patrols` adds the four actual report settlements, and
+`--pacing patrols-pseudodragon` additionally attempts the optional boss
+before the last report. The default historical itinerary uses current data.
+See [patrol evidence and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
