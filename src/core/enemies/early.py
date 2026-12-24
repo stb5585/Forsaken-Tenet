@@ -1033,7 +1033,7 @@ class Barghest(Fiend):
     def __init__(self):
         super().__init__(
             name="Barghest",
-            health=135,
+            health=267,
             mana=120,
             strength=16,
             intel=15,
@@ -1069,6 +1069,7 @@ class Barghest(Fiend):
         }
         self.resistance["Physical"] = 0.25
         self.transform = [Barghest, Goblin2, Direwolf2]
+        self.use_form_action_stack = True
         self.single_use_abilities = {"Kidney Punch", "Enfeeble"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
@@ -2048,6 +2049,7 @@ class Pseudodragon(Dragon):
                 "Goad": abilities.Goad(),
             },
         }
+        self.single_use_abilities = {"Gold Toss"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Fireball", "priority": ActionPriority.NORMAL},
@@ -2072,7 +2074,7 @@ class Pseudodragon(Dragon):
 
 class Nightmare(Fiend):
     """
-    Level 2 Extra Boss - guards second of six relics (QUADRATA) required to beat the final boss
+    Tier 3 Boss - guards second of six relics (QUADRATA) required to beat the final boss
     """
 
     def __init__(self):
@@ -2133,6 +2135,60 @@ class Nightmare(Fiend):
         self.level.pro_level = 3
         self.sight = True
         self.picture = "nightmare.txt"
+        self.use_flight_phases = True
+        self.flight_phase = "airborne"
+        self._flight_turns = 0
+        self._all_flight_actions = self.action_stack
+
+    def prepare_encounter_turn(self) -> tuple[bool, str]:
+        """Advance on an active owner opportunity; transitions forfeit the action."""
+        if not self.use_flight_phases:
+            return True, ""
+        self._flight_turns += 1
+        airborne = self.flight_phase == "airborne"
+        duration = 2 if airborne else 3
+        if self._flight_turns > duration:
+            self._flight_turns = 0
+            self.flight_phase = "grounded" if airborne else "airborne"
+            self.flying = not airborne
+            self.resistance["Physical"] = 0.25 if airborne else 0.5
+            self._set_flight_actions()
+            if airborne:
+                return (
+                    False,
+                    "Nightmare lands; its hooves touch stone and its physical resistance weakens.\n",
+                )
+            return False, "Nightmare takes flight, rising beyond ground-shaking attacks.\n"
+        self._set_flight_actions()
+        if self._flight_turns == duration:
+            if airborne:
+                return (
+                    True,
+                    "Nightmare folds its wings, preparing to land on its next active turn.\n",
+                )
+            return (
+                True,
+                "Nightmare spreads its wings, preparing to take flight on its next active turn.\n",
+            )
+        return True, ""
+
+    def _set_flight_actions(self):
+        # Sleep and dream attacks are aerial threats; the grounded window
+        # retains melee and fire attacks but does not initiate new sleep.
+        excluded = {"Stomp"} if self.flight_phase == "airborne" else {"Sleep", "Nightmare Fuel"}
+        self.action_stack = [
+            row for row in self._all_flight_actions if row["ability"] not in excluded
+        ]
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end and self.use_flight_phases:
+            self.flight_phase = "airborne"
+            self._flight_turns = 0
+            self.flying = True
+            self.resistance["Physical"] = 0.5
+            self.action_stack = self._all_flight_actions
+        return result
 
     def special_attack(self, target: Character) -> str:
         return super().special_attack(target)

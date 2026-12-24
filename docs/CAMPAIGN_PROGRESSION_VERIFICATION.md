@@ -1284,3 +1284,60 @@ and the promoted Nightmare and optional Pseudodragon fights, then repeat
 continuous routes across wider exploration policies and class choices.
 Manual acceptance is still needed for narrative pacing, the substantial
 report XP awards, environmental distinctiveness and town-return frequency.
+
+## Intended-tier encounter review
+
+The owner-approved level benchmarks remain 10/20/25/30. This slice uses
+matched rested probes and fresh, earned-resource linked routes, not new XP
+or gold grants. The opt-in review policy rejects ineffective airborne Earth
+attacks and immune Cripple/Maim disarms, accounts for physical resistance,
+and slightly favors Ice against an Ice weakness. Historical policies remain
+available. Minotaur's runtime stats are unchanged.
+
+| Rested comparison | Player wins | Median winning turns |
+| --- | ---: | ---: |
+| Minotaur, historical → reviewed policy | 45 → 48 / 48 | — |
+| Barghest, original form AI/153 HP | 48/48 | 8 |
+| Barghest, corrected form AI/153 HP | 48/48 | 8 |
+| Barghest, corrected form AI/285 HP | 48/48 | 15 |
+| Pseudodragon, reviewed → one Gold Toss | 32 → 35 / 48 | 24 → 26 |
+| Nightmare, reviewed → flight phases | 8 → 28 / 48 | 74 → 37.5 |
+| Nightmare, staged ability acquisition → flight phases | 10 → 38 / 48 | — → 35.5 |
+
+Barghest uses the active form's actions (and reverts on suppressed
+shapeshifting); its rewards, identity and three forms remain intact.
+Pseudodragon can spend its own loot on one Gold Toss per encounter; no
+claw nerf. Nightmare consumes an active enemy opportunity to land or
+take off, with advance warnings; two attacks airborne and three grounded
+between transitions. Grounded physical resistance decreases from 50% to
+25%; ground-only Earth attacks become viable. Sleep/Nightmare Fuel are
+airborne-only and Stomp is grounded-only. No global spell, damage or
+status nerf. Quest descriptions communicate counterplay.
+
+The 768 rested trials had no timeouts or invalid intents. Staged builds
+simulate acquisition at levels 10, 20, 25 and 30 using legal ability points;
+they still use assigned rested gold, not earned inventory. Counterfactuals
+are not additional shipped gameplay variants. The compact CSV omits raw
+action/status histograms (the tool can regenerate them).
+
+| Fresh linked profile (five lineages × two seeds) | Minotaur | Barghest | Pseudodragon | Nightmare | Floor 3 reached | Wendigo | Relic 3 acquired |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary, weak-first | 10/10 | 10/10 | skipped | 8/10 | 8 | 7/7 | 7 |
+| Ordinary, broad | 10/10 | 10/10 | skipped | 8/10 | 8 | 7/7 | 7 |
+| Ordinary, contracts | 10/10 | 10/10 | skipped | 9/10 | 8 | 6/6 | 6 |
+| Optional Pseudodragon, weak-first | 10/10 | 10/10 | 7/10 | 7/7 | 7 | 6/7 | 6 |
+
+These are 40 linked routes, 32/37 Nightmare victories and 31 floor-three
+arrivals. All ten optional-free weak-first runs arrived at Nightmare
+promoted at level 30. Across the 40, Iron Golem wins against every one
+of its 17 challengers; ordinary enemies, and one unmodeled floor-four
+path, also block continuation. No complete campaign is established.
+The optional Pseudodragon remains risky; Mage/Sorcerer Nightmare
+readiness still varies by seed. These deterministic policies and seeds
+do not establish population win rates or substitute for manual play.
+
+Evidence: [rested rows](../reports/campaign_progression/2026-12-24-encounter-review-rested.csv),
+[linked boss rows](../reports/campaign_progression/2026-12-24-encounter-review-linked-bosses.csv),
+[linked route rows](../reports/campaign_progression/2026-12-24-encounter-review-linked-routes.csv).
+See the [review tool](../tools/encounter_balance_review.py) and
+[manual queue](playtest/CURRENT.md).

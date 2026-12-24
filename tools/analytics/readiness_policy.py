@@ -82,6 +82,12 @@ class ReadinessPolicy:
         self.last_support = {}
         self.turn = 0
 
+    def damage_score(self, actor, enemy, ability, action):
+        return _damage_score(actor, enemy, ability, action)
+
+    def attack_score(self, actor, enemy):
+        return actor.check_mod("weapon")
+
     def __call__(self, engine):
         actor, enemy = engine.attacker, engine.defender
         self.turn += 1
@@ -175,12 +181,12 @@ class ReadinessPolicy:
                 TargetScope.ALL_OPPONENTS,
             ):
                 continue
-            score = _damage_score(actor, enemy, ability, entry.engine_action)
+            score = self.damage_score(actor, enemy, ability, entry.engine_action)
             if score > 0:
                 scores.append((score, name))
         if scores:
             score, name = max(scores)
-            if score >= actor.check_mod("weapon") * 0.85:
+            if score >= self.attack_score(actor, enemy) * 0.85:
                 return intent(name)
         return engine.prepare_intent("Attack")
 
@@ -216,7 +222,7 @@ class ExpeditionPolicy(ReadinessPolicy):
                 # reduced weapon rating even after the charge is cancelled.
                 if not any(
                     getattr(spell, "cost", 0) <= actor.mana.current
-                    and _damage_score(actor, enemy, spell, "Cast Spell") > 0
+                    and self.damage_score(actor, enemy, spell, "Cast Spell") > 0
                     for spell in actor.spellbook.get("Spells", {}).values()
                 ):
                     return engine.prepare_intent("Pickup Weapon")
@@ -231,3 +237,34 @@ class ExpeditionPolicy(ReadinessPolicy):
                 if supply:
                     return engine.prepare_intent("Use Item", supply)
         return super().__call__(engine)
+
+
+class EncounterReviewPolicy(ExpeditionPolicy):
+    """Opt-in target-aware diagnostic, preserving the historical comparison.
+
+    This is a heuristic, not an estimate of exact damage or optimal play.
+    The actual engine continues to decide damage, contact and legality.
+    """
+
+    def attack_score(self, actor, enemy):
+        return super().attack_score(actor, enemy) * max(0, 1 - enemy.resistance.get("Physical", 0))
+
+    def damage_score(self, actor, enemy, ability, action):
+        if getattr(ability, "_grounded_damage", False) and enemy.flying:
+            return 0.0
+        if ability.name in {"Cripple", "Maim"} and not enemy.can_be_disarmed():
+            return 0.0
+        score = super().damage_score(actor, enemy, ability, action)
+        if score <= 0:
+            return score
+        if ability.name == "Shield Slam":
+            # The actual effect deals STR + shield weight, not weapon rating.
+            return (actor.stats.strength + actor.equipment["OffHand"].weight) / (
+                1 + ability.cost / max(20, actor.mana.current)
+            )
+        if action == "Use Skill":
+            score *= max(0, 1 - enemy.resistance.get("Physical", 0))
+        if ability.name == "Ice Lance" and enemy.resistance.get("Ice", 0) < 0:
+            # Account for its on-hit extra-damage potential conservatively.
+            score *= 1.25
+        return score

@@ -1,0 +1,769 @@
+enemy,route,class_name,seed,variant,level,additional_gold,hp_max,won,turns,hp_left,enemy_hp_left,enemy_hp_max,timeout,invalid_intents,consumables
+Minotaur,Ninja,Footpad,42,historical-policy,10,600,121,True,46,79,0,100,False,0,6
+Minotaur,Ninja,Footpad,42,review,10,600,121,True,16,95,0,100,False,0,1
+Minotaur,Ninja,Footpad,1337,historical-policy,10,600,121,False,60,0,100,100,False,0,6
+Minotaur,Ninja,Footpad,1337,review,10,600,121,True,18,80,0,100,False,0,1
+Minotaur,Seeker,Footpad,42,historical-policy,10,600,121,True,23,77,0,100,False,0,3
+Minotaur,Seeker,Footpad,42,review,10,600,121,True,10,98,0,100,False,0,0
+Minotaur,Seeker,Footpad,1337,historical-policy,10,600,121,True,9,84,0,100,False,0,0
+Minotaur,Seeker,Footpad,1337,review,10,600,121,True,9,84,0,100,False,0,0
+Minotaur,Arcane Trickster,Footpad,42,historical-policy,10,600,121,True,19,81,0,100,False,0,1
+Minotaur,Arcane Trickster,Footpad,42,review,10,600,121,True,16,78,0,100,False,0,1
+Minotaur,Arcane Trickster,Footpad,1337,historical-policy,10,600,121,True,10,86,0,100,False,0,0
+Minotaur,Arcane Trickster,Footpad,1337,review,10,600,121,True,10,86,0,100,False,0,0
+Minotaur,Rogue,Footpad,42,historical-policy,10,600,121,True,11,98,0,100,False,0,0
+Minotaur,Rogue,Footpad,42,review,10,600,121,True,11,98,0,100,False,0,0
+Minotaur,Rogue,Footpad,1337,historical-policy,10,600,121,True,11,101,0,100,False,0,0
+Minotaur,Rogue,Footpad,1337,review,10,600,121,True,11,101,0,100,False,0,0
+Minotaur,Troubadour,Healer,42,historical-policy,10,600,121,False,48,0,23,100,False,0,6
+Minotaur,Troubadour,Healer,42,review,10,600,121,True,24,94,0,100,False,0,3
+Minotaur,Troubadour,Healer,1337,historical-policy,10,600,121,True,22,75,0,100,False,0,2
+Minotaur,Troubadour,Healer,1337,review,10,600,121,True,22,75,0,100,False,0,2
+Minotaur,Hierophant,Healer,42,historical-policy,10,600,146,True,26,120,0,100,False,0,0
+Minotaur,Hierophant,Healer,42,review,10,600,146,True,26,120,0,100,False,0,0
+Minotaur,Hierophant,Healer,1337,historical-policy,10,600,146,True,19,137,0,100,False,0,0
+Minotaur,Hierophant,Healer,1337,review,10,600,146,True,19,137,0,100,False,0,0
+Minotaur,Templar,Healer,42,historical-policy,10,600,146,True,26,120,0,100,False,0,0
+Minotaur,Templar,Healer,42,review,10,600,146,True,26,120,0,100,False,0,0
+Minotaur,Templar,Healer,1337,historical-policy,10,600,146,True,19,137,0,100,False,0,0
+Minotaur,Templar,Healer,1337,review,10,600,146,True,19,137,0,100,False,0,0
+Minotaur,Master Monk,Healer,42,historical-policy,10,600,121,True,26,73,0,100,False,0,1
+Minotaur,Master Monk,Healer,42,review,10,600,121,True,14,76,0,100,False,0,0
+Minotaur,Master Monk,Healer,1337,historical-policy,10,600,121,True,12,85,0,100,False,0,0
+Minotaur,Master Monk,Healer,1337,review,10,600,121,True,12,85,0,100,False,0,0
+Minotaur,Archbishop,Healer,42,historical-policy,10,600,146,True,15,120,0,100,False,0,0
+Minotaur,Archbishop,Healer,42,review,10,600,146,True,15,120,0,100,False,0,0
+Minotaur,Archbishop,Healer,1337,historical-policy,10,600,146,True,19,133,0,100,False,0,0
+Minotaur,Archbishop,Healer,1337,review,10,600,146,True,19,133,0,100,False,0,0
+Minotaur,Thaumaturgist,Mage,42,historical-policy,10,600,110,False,48,0,10,100,False,0,6
+Minotaur,Thaumaturgist,Mage,42,review,10,600,110,True,24,84,0,100,False,0,3
+Minotaur,Thaumaturgist,Mage,1337,historical-policy,10,600,110,True,19,69,0,100,False,0,1
+Minotaur,Thaumaturgist,Mage,1337,review,10,600,110,True,19,69,0,100,False,0,1
+Minotaur,Wizard,Mage,42,historical-policy,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Wizard,Mage,42,review,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Wizard,Mage,1337,historical-policy,10,600,110,True,9,87,0,100,False,0,0
+Minotaur,Wizard,Mage,1337,review,10,600,110,True,9,87,0,100,False,0,0
+Minotaur,Knight Enchanter,Mage,42,historical-policy,10,600,110,True,15,85,0,100,False,0,1
+Minotaur,Knight Enchanter,Mage,42,review,10,600,110,True,15,85,0,100,False,0,1
+Minotaur,Knight Enchanter,Mage,1337,historical-policy,10,600,110,True,19,68,0,100,False,0,2
+Minotaur,Knight Enchanter,Mage,1337,review,10,600,110,True,19,68,0,100,False,0,2
+Minotaur,Demonologist,Mage,42,historical-policy,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Demonologist,Mage,42,review,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Demonologist,Mage,1337,historical-policy,10,600,110,True,11,74,0,100,False,0,0
+Minotaur,Demonologist,Mage,1337,review,10,600,110,True,11,74,0,100,False,0,0
+Minotaur,Shadowcaster,Mage,42,historical-policy,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Shadowcaster,Mage,42,review,10,600,110,True,13,85,0,100,False,0,1
+Minotaur,Shadowcaster,Mage,1337,historical-policy,10,600,110,True,11,74,0,100,False,0,0
+Minotaur,Shadowcaster,Mage,1337,review,10,600,110,True,11,74,0,100,False,0,0
+Minotaur,Astromancer,Pathfinder,42,historical-policy,10,600,121,True,13,76,0,100,False,0,0
+Minotaur,Astromancer,Pathfinder,42,review,10,600,121,True,13,76,0,100,False,0,0
+Minotaur,Astromancer,Pathfinder,1337,historical-policy,10,600,121,True,12,86,0,100,False,0,0
+Minotaur,Astromancer,Pathfinder,1337,review,10,600,121,True,12,86,0,100,False,0,0
+Minotaur,Archdruid,Pathfinder,42,historical-policy,10,600,121,True,14,86,0,100,False,0,0
+Minotaur,Archdruid,Pathfinder,42,review,10,600,121,True,14,86,0,100,False,0,0
+Minotaur,Archdruid,Pathfinder,1337,historical-policy,10,600,121,True,18,77,0,100,False,0,1
+Minotaur,Archdruid,Pathfinder,1337,review,10,600,121,True,18,77,0,100,False,0,1
+Minotaur,Lycan,Pathfinder,42,historical-policy,10,600,121,True,14,86,0,100,False,0,0
+Minotaur,Lycan,Pathfinder,42,review,10,600,121,True,14,86,0,100,False,0,0
+Minotaur,Lycan,Pathfinder,1337,historical-policy,10,600,121,True,18,77,0,100,False,0,1
+Minotaur,Lycan,Pathfinder,1337,review,10,600,121,True,18,77,0,100,False,0,1
+Minotaur,Beast Master,Pathfinder,42,historical-policy,10,600,121,True,34,72,0,100,False,0,4
+Minotaur,Beast Master,Pathfinder,42,review,10,600,121,True,18,74,0,100,False,0,0
+Minotaur,Beast Master,Pathfinder,1337,historical-policy,10,600,121,True,11,73,0,100,False,0,0
+Minotaur,Beast Master,Pathfinder,1337,review,10,600,121,True,11,73,0,100,False,0,0
+Minotaur,Soulcatcher,Pathfinder,42,historical-policy,10,600,121,True,10,101,0,100,False,0,0
+Minotaur,Soulcatcher,Pathfinder,42,review,10,600,121,True,10,101,0,100,False,0,0
+Minotaur,Soulcatcher,Pathfinder,1337,historical-policy,10,600,121,True,10,102,0,100,False,0,0
+Minotaur,Soulcatcher,Pathfinder,1337,review,10,600,121,True,10,102,0,100,False,0,0
+Minotaur,Dragoon,Warrior,42,historical-policy,10,600,132,True,31,89,0,100,False,0,3
+Minotaur,Dragoon,Warrior,42,review,10,600,132,True,23,90,0,100,False,0,1
+Minotaur,Dragoon,Warrior,1337,historical-policy,10,600,132,True,16,87,0,100,False,0,0
+Minotaur,Dragoon,Warrior,1337,review,10,600,132,True,16,87,0,100,False,0,0
+Minotaur,Crusader,Warrior,42,historical-policy,10,600,132,True,20,89,0,100,False,0,1
+Minotaur,Crusader,Warrior,42,review,10,600,132,True,18,91,0,100,False,0,1
+Minotaur,Crusader,Warrior,1337,historical-policy,10,600,132,True,23,81,0,100,False,0,1
+Minotaur,Crusader,Warrior,1337,review,10,600,132,True,12,86,0,100,False,0,0
+Minotaur,Stalwart Defender,Warrior,42,historical-policy,10,600,132,True,18,77,0,100,False,0,0
+Minotaur,Stalwart Defender,Warrior,42,review,10,600,132,True,20,88,0,100,False,0,1
+Minotaur,Stalwart Defender,Warrior,1337,historical-policy,10,600,132,True,23,95,0,100,False,0,1
+Minotaur,Stalwart Defender,Warrior,1337,review,10,600,132,True,12,93,0,100,False,0,0
+Minotaur,Berserker,Warrior,42,historical-policy,10,600,132,True,34,92,0,100,False,0,4
+Minotaur,Berserker,Warrior,42,review,10,600,132,True,18,69,0,100,False,0,0
+Minotaur,Berserker,Warrior,1337,historical-policy,10,600,132,True,12,101,0,100,False,0,0
+Minotaur,Berserker,Warrior,1337,review,10,600,132,True,12,101,0,100,False,0,0
+Minotaur,Grandmaster of Arms,Warrior,42,historical-policy,10,600,132,True,34,92,0,100,False,0,4
+Minotaur,Grandmaster of Arms,Warrior,42,review,10,600,132,True,18,69,0,100,False,0,0
+Minotaur,Grandmaster of Arms,Warrior,1337,historical-policy,10,600,132,True,12,101,0,100,False,0,0
+Minotaur,Grandmaster of Arms,Warrior,1337,review,10,600,132,True,12,101,0,100,False,0,0
+Barghest,Ninja,Footpad,42,old-form-ai,20,1500,231,True,5,210,0,153,False,0,0
+Barghest,Ninja,Footpad,42,review,20,1500,231,True,5,210,0,153,False,0,0
+Barghest,Ninja,Footpad,42,endurance,20,1500,231,True,9,199,0,285,False,0,0
+Barghest,Ninja,Footpad,1337,old-form-ai,20,1500,231,True,3,231,0,153,False,0,0
+Barghest,Ninja,Footpad,1337,review,20,1500,231,True,3,231,0,153,False,0,0
+Barghest,Ninja,Footpad,1337,endurance,20,1500,231,True,7,216,0,285,False,0,0
+Barghest,Seeker,Footpad,42,old-form-ai,20,1500,231,True,8,203,0,153,False,0,0
+Barghest,Seeker,Footpad,42,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Seeker,Footpad,42,endurance,20,1500,231,True,16,215,0,285,False,0,0
+Barghest,Seeker,Footpad,1337,old-form-ai,20,1500,231,True,8,192,0,153,False,0,0
+Barghest,Seeker,Footpad,1337,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Seeker,Footpad,1337,endurance,20,1500,231,True,14,231,0,285,False,0,0
+Barghest,Arcane Trickster,Footpad,42,old-form-ai,20,1500,231,True,8,214,0,153,False,0,0
+Barghest,Arcane Trickster,Footpad,42,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Arcane Trickster,Footpad,42,endurance,20,1500,231,True,16,215,0,285,False,0,0
+Barghest,Arcane Trickster,Footpad,1337,old-form-ai,20,1500,231,True,8,192,0,153,False,0,0
+Barghest,Arcane Trickster,Footpad,1337,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Arcane Trickster,Footpad,1337,endurance,20,1500,231,True,14,231,0,285,False,0,0
+Barghest,Rogue,Footpad,42,old-form-ai,20,1500,231,True,9,210,0,153,False,0,0
+Barghest,Rogue,Footpad,42,review,20,1500,231,True,9,210,0,153,False,0,0
+Barghest,Rogue,Footpad,42,endurance,20,1500,231,True,14,197,0,285,False,0,0
+Barghest,Rogue,Footpad,1337,old-form-ai,20,1500,231,True,11,215,0,153,False,0,0
+Barghest,Rogue,Footpad,1337,review,20,1500,231,True,11,231,0,153,False,0,0
+Barghest,Rogue,Footpad,1337,endurance,20,1500,231,True,18,231,0,285,False,0,0
+Barghest,Troubadour,Healer,42,old-form-ai,20,1500,231,True,12,186,0,153,False,0,0
+Barghest,Troubadour,Healer,42,review,20,1500,231,True,12,211,0,153,False,0,0
+Barghest,Troubadour,Healer,42,endurance,20,1500,231,True,22,195,0,285,False,0,0
+Barghest,Troubadour,Healer,1337,old-form-ai,20,1500,231,True,10,174,0,153,False,0,0
+Barghest,Troubadour,Healer,1337,review,20,1500,231,True,10,231,0,153,False,0,0
+Barghest,Troubadour,Healer,1337,endurance,20,1500,231,True,16,216,0,285,False,0,0
+Barghest,Hierophant,Healer,42,old-form-ai,20,1500,256,True,11,207,0,153,False,0,0
+Barghest,Hierophant,Healer,42,review,20,1500,256,True,11,256,0,153,False,0,0
+Barghest,Hierophant,Healer,42,endurance,20,1500,256,True,18,242,0,285,False,0,0
+Barghest,Hierophant,Healer,1337,old-form-ai,20,1500,256,True,11,209,0,153,False,0,0
+Barghest,Hierophant,Healer,1337,review,20,1500,256,True,11,248,0,153,False,0,0
+Barghest,Hierophant,Healer,1337,endurance,20,1500,256,True,27,237,0,285,False,0,0
+Barghest,Templar,Healer,42,old-form-ai,20,1500,256,True,11,207,0,153,False,0,0
+Barghest,Templar,Healer,42,review,20,1500,256,True,11,256,0,153,False,0,0
+Barghest,Templar,Healer,42,endurance,20,1500,256,True,18,242,0,285,False,0,0
+Barghest,Templar,Healer,1337,old-form-ai,20,1500,256,True,11,209,0,153,False,0,0
+Barghest,Templar,Healer,1337,review,20,1500,256,True,11,248,0,153,False,0,0
+Barghest,Templar,Healer,1337,endurance,20,1500,256,True,27,237,0,285,False,0,0
+Barghest,Master Monk,Healer,42,old-form-ai,20,1500,231,True,6,218,0,153,False,0,0
+Barghest,Master Monk,Healer,42,review,20,1500,231,True,6,231,0,153,False,0,0
+Barghest,Master Monk,Healer,42,endurance,20,1500,231,True,14,225,0,285,False,0,0
+Barghest,Master Monk,Healer,1337,old-form-ai,20,1500,231,True,8,193,0,153,False,0,0
+Barghest,Master Monk,Healer,1337,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Master Monk,Healer,1337,endurance,20,1500,231,True,14,231,0,285,False,0,0
+Barghest,Archbishop,Healer,42,old-form-ai,20,1500,256,True,6,235,0,153,False,0,0
+Barghest,Archbishop,Healer,42,review,20,1500,256,True,6,235,0,153,False,0,0
+Barghest,Archbishop,Healer,42,endurance,20,1500,256,True,10,235,0,285,False,0,0
+Barghest,Archbishop,Healer,1337,old-form-ai,20,1500,256,True,6,220,0,153,False,0,0
+Barghest,Archbishop,Healer,1337,review,20,1500,256,True,8,256,0,153,False,0,0
+Barghest,Archbishop,Healer,1337,endurance,20,1500,256,True,20,223,0,285,False,0,0
+Barghest,Thaumaturgist,Mage,42,old-form-ai,20,1500,210,True,8,168,0,153,False,0,0
+Barghest,Thaumaturgist,Mage,42,review,20,1500,210,True,8,168,0,153,False,0,0
+Barghest,Thaumaturgist,Mage,42,endurance,20,1500,210,True,13,124,0,285,False,0,0
+Barghest,Thaumaturgist,Mage,1337,old-form-ai,20,1500,210,True,8,168,0,153,False,0,0
+Barghest,Thaumaturgist,Mage,1337,review,20,1500,210,True,6,210,0,153,False,0,0
+Barghest,Thaumaturgist,Mage,1337,endurance,20,1500,210,True,15,190,0,285,False,0,0
+Barghest,Wizard,Mage,42,old-form-ai,20,1500,210,True,8,165,0,153,False,0,0
+Barghest,Wizard,Mage,42,review,20,1500,210,True,8,165,0,153,False,0,0
+Barghest,Wizard,Mage,42,endurance,20,1500,210,True,15,152,0,285,False,0,0
+Barghest,Wizard,Mage,1337,old-form-ai,20,1500,210,True,6,190,0,153,False,0,0
+Barghest,Wizard,Mage,1337,review,20,1500,210,True,6,195,0,153,False,0,0
+Barghest,Wizard,Mage,1337,endurance,20,1500,210,True,13,182,0,285,False,0,0
+Barghest,Knight Enchanter,Mage,42,old-form-ai,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Knight Enchanter,Mage,42,review,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Knight Enchanter,Mage,42,endurance,20,1500,210,True,15,152,0,285,False,0,0
+Barghest,Knight Enchanter,Mage,1337,old-form-ai,20,1500,210,True,8,166,0,153,False,0,0
+Barghest,Knight Enchanter,Mage,1337,review,20,1500,210,True,11,189,0,153,False,0,0
+Barghest,Knight Enchanter,Mage,1337,endurance,20,1500,210,True,25,137,0,285,False,0,0
+Barghest,Demonologist,Mage,42,old-form-ai,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Demonologist,Mage,42,review,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Demonologist,Mage,42,endurance,20,1500,210,True,15,152,0,285,False,0,0
+Barghest,Demonologist,Mage,1337,old-form-ai,20,1500,210,True,6,181,0,153,False,0,0
+Barghest,Demonologist,Mage,1337,review,20,1500,210,True,6,210,0,153,False,0,0
+Barghest,Demonologist,Mage,1337,endurance,20,1500,210,True,20,164,0,285,False,0,0
+Barghest,Shadowcaster,Mage,42,old-form-ai,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Shadowcaster,Mage,42,review,20,1500,210,True,10,152,0,153,False,0,0
+Barghest,Shadowcaster,Mage,42,endurance,20,1500,210,True,15,152,0,285,False,0,0
+Barghest,Shadowcaster,Mage,1337,old-form-ai,20,1500,210,True,6,181,0,153,False,0,0
+Barghest,Shadowcaster,Mage,1337,review,20,1500,210,True,6,210,0,153,False,0,0
+Barghest,Shadowcaster,Mage,1337,endurance,20,1500,210,True,20,164,0,285,False,0,0
+Barghest,Astromancer,Pathfinder,42,old-form-ai,20,1500,231,True,8,206,0,153,False,0,0
+Barghest,Astromancer,Pathfinder,42,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Astromancer,Pathfinder,42,endurance,20,1500,231,True,12,231,0,285,False,0,0
+Barghest,Astromancer,Pathfinder,1337,old-form-ai,20,1500,231,True,6,204,0,153,False,0,0
+Barghest,Astromancer,Pathfinder,1337,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Astromancer,Pathfinder,1337,endurance,20,1500,231,True,21,178,0,285,False,0,0
+Barghest,Archdruid,Pathfinder,42,old-form-ai,20,1500,231,True,10,192,0,153,False,0,0
+Barghest,Archdruid,Pathfinder,42,review,20,1500,231,True,11,231,0,153,False,0,0
+Barghest,Archdruid,Pathfinder,42,endurance,20,1500,231,True,23,189,0,285,False,0,0
+Barghest,Archdruid,Pathfinder,1337,old-form-ai,20,1500,231,True,10,179,0,153,False,0,0
+Barghest,Archdruid,Pathfinder,1337,review,20,1500,231,True,10,231,0,153,False,0,0
+Barghest,Archdruid,Pathfinder,1337,endurance,20,1500,231,True,18,226,0,285,False,0,0
+Barghest,Lycan,Pathfinder,42,old-form-ai,20,1500,231,True,10,192,0,153,False,0,0
+Barghest,Lycan,Pathfinder,42,review,20,1500,231,True,11,231,0,153,False,0,0
+Barghest,Lycan,Pathfinder,42,endurance,20,1500,231,True,23,189,0,285,False,0,0
+Barghest,Lycan,Pathfinder,1337,old-form-ai,20,1500,231,True,10,179,0,153,False,0,0
+Barghest,Lycan,Pathfinder,1337,review,20,1500,231,True,10,231,0,153,False,0,0
+Barghest,Lycan,Pathfinder,1337,endurance,20,1500,231,True,18,226,0,285,False,0,0
+Barghest,Beast Master,Pathfinder,42,old-form-ai,20,1500,231,True,9,215,0,153,False,0,0
+Barghest,Beast Master,Pathfinder,42,review,20,1500,231,True,9,226,0,153,False,0,0
+Barghest,Beast Master,Pathfinder,42,endurance,20,1500,231,True,13,226,0,285,False,0,0
+Barghest,Beast Master,Pathfinder,1337,old-form-ai,20,1500,231,True,6,214,0,153,False,0,0
+Barghest,Beast Master,Pathfinder,1337,review,20,1500,231,True,8,231,0,153,False,0,0
+Barghest,Beast Master,Pathfinder,1337,endurance,20,1500,231,True,14,231,0,285,False,0,0
+Barghest,Soulcatcher,Pathfinder,42,old-form-ai,20,1500,231,True,9,197,0,153,False,0,0
+Barghest,Soulcatcher,Pathfinder,42,review,20,1500,231,True,9,197,0,153,False,0,0
+Barghest,Soulcatcher,Pathfinder,42,endurance,20,1500,231,True,15,176,0,285,False,0,0
+Barghest,Soulcatcher,Pathfinder,1337,old-form-ai,20,1500,231,True,9,185,0,153,False,0,0
+Barghest,Soulcatcher,Pathfinder,1337,review,20,1500,231,True,9,231,0,153,False,0,0
+Barghest,Soulcatcher,Pathfinder,1337,endurance,20,1500,231,True,15,231,0,285,False,0,0
+Barghest,Dragoon,Warrior,42,old-form-ai,20,1500,252,True,8,228,0,153,False,0,0
+Barghest,Dragoon,Warrior,42,review,20,1500,252,True,8,241,0,153,False,0,0
+Barghest,Dragoon,Warrior,42,endurance,20,1500,252,True,14,219,0,285,False,0,0
+Barghest,Dragoon,Warrior,1337,old-form-ai,20,1500,252,True,8,225,0,153,False,0,0
+Barghest,Dragoon,Warrior,1337,review,20,1500,252,True,10,225,0,153,False,0,0
+Barghest,Dragoon,Warrior,1337,endurance,20,1500,252,True,14,225,0,285,False,0,0
+Barghest,Crusader,Warrior,42,old-form-ai,20,1500,252,True,8,224,0,153,False,0,0
+Barghest,Crusader,Warrior,42,review,20,1500,252,True,8,239,0,153,False,0,0
+Barghest,Crusader,Warrior,42,endurance,20,1500,252,True,12,227,0,285,False,0,0
+Barghest,Crusader,Warrior,1337,old-form-ai,20,1500,252,True,8,220,0,153,False,0,0
+Barghest,Crusader,Warrior,1337,review,20,1500,252,True,8,238,0,153,False,0,0
+Barghest,Crusader,Warrior,1337,endurance,20,1500,252,True,12,214,0,285,False,0,0
+Barghest,Stalwart Defender,Warrior,42,old-form-ai,20,1500,252,True,8,228,0,153,False,0,0
+Barghest,Stalwart Defender,Warrior,42,review,20,1500,252,True,8,241,0,153,False,0,0
+Barghest,Stalwart Defender,Warrior,42,endurance,20,1500,252,True,12,230,0,285,False,0,0
+Barghest,Stalwart Defender,Warrior,1337,old-form-ai,20,1500,252,True,8,225,0,153,False,0,0
+Barghest,Stalwart Defender,Warrior,1337,review,20,1500,252,True,10,225,0,153,False,0,0
+Barghest,Stalwart Defender,Warrior,1337,endurance,20,1500,252,True,15,207,0,285,False,0,0
+Barghest,Berserker,Warrior,42,old-form-ai,20,1500,252,True,8,224,0,153,False,0,0
+Barghest,Berserker,Warrior,42,review,20,1500,252,True,8,239,0,153,False,0,0
+Barghest,Berserker,Warrior,42,endurance,20,1500,252,True,8,239,0,285,False,0,0
+Barghest,Berserker,Warrior,1337,old-form-ai,20,1500,252,True,8,220,0,153,False,0,0
+Barghest,Berserker,Warrior,1337,review,20,1500,252,True,10,223,0,153,False,0,0
+Barghest,Berserker,Warrior,1337,endurance,20,1500,252,True,10,223,0,285,False,0,0
+Barghest,Grandmaster of Arms,Warrior,42,old-form-ai,20,1500,252,True,8,224,0,153,False,0,0
+Barghest,Grandmaster of Arms,Warrior,42,review,20,1500,252,True,8,239,0,153,False,0,0
+Barghest,Grandmaster of Arms,Warrior,42,endurance,20,1500,252,True,8,239,0,285,False,0,0
+Barghest,Grandmaster of Arms,Warrior,1337,old-form-ai,20,1500,252,True,8,220,0,153,False,0,0
+Barghest,Grandmaster of Arms,Warrior,1337,review,20,1500,252,True,10,223,0,153,False,0,0
+Barghest,Grandmaster of Arms,Warrior,1337,endurance,20,1500,252,True,10,223,0,285,False,0,0
+Pseudodragon,Ninja,Footpad,42,review,25,3000,286,True,10,169,0,270,False,0,0
+Pseudodragon,Ninja,Footpad,42,single-toss,25,3000,286,True,8,236,0,270,False,0,0
+Pseudodragon,Ninja,Footpad,42,single-toss-claw,25,3000,286,True,8,236,0,270,False,0,0
+Pseudodragon,Ninja,Footpad,1337,review,25,3000,286,True,19,166,0,270,False,0,1
+Pseudodragon,Ninja,Footpad,1337,single-toss,25,3000,286,True,23,80,0,270,False,0,1
+Pseudodragon,Ninja,Footpad,1337,single-toss-claw,25,3000,286,True,23,90,0,270,False,0,1
+Pseudodragon,Seeker,Footpad,42,review,25,3000,286,True,24,161,0,270,False,0,3
+Pseudodragon,Seeker,Footpad,42,single-toss,25,3000,286,True,24,161,0,270,False,0,3
+Pseudodragon,Seeker,Footpad,42,single-toss-claw,25,3000,286,True,24,175,0,270,False,0,3
+Pseudodragon,Seeker,Footpad,1337,review,25,3000,286,True,32,58,0,270,False,0,4
+Pseudodragon,Seeker,Footpad,1337,single-toss,25,3000,286,True,32,19,0,270,False,0,3
+Pseudodragon,Seeker,Footpad,1337,single-toss-claw,25,3000,286,False,21,0,101,270,False,0,1
+Pseudodragon,Arcane Trickster,Footpad,42,review,25,3000,286,True,18,223,0,270,False,0,2
+Pseudodragon,Arcane Trickster,Footpad,42,single-toss,25,3000,286,True,18,223,0,270,False,0,2
+Pseudodragon,Arcane Trickster,Footpad,42,single-toss-claw,25,3000,286,True,18,231,0,270,False,0,2
+Pseudodragon,Arcane Trickster,Footpad,1337,review,25,3000,286,False,43,0,14,270,False,0,6
+Pseudodragon,Arcane Trickster,Footpad,1337,single-toss,25,3000,286,True,35,119,0,270,False,0,6
+Pseudodragon,Arcane Trickster,Footpad,1337,single-toss-claw,25,3000,286,True,35,135,0,270,False,0,6
+Pseudodragon,Rogue,Footpad,42,review,25,3000,286,True,35,159,0,270,False,0,6
+Pseudodragon,Rogue,Footpad,42,single-toss,25,3000,286,True,30,189,0,270,False,0,5
+Pseudodragon,Rogue,Footpad,42,single-toss-claw,25,3000,286,True,26,184,0,270,False,0,3
+Pseudodragon,Rogue,Footpad,1337,review,25,3000,286,False,42,0,52,270,False,0,6
+Pseudodragon,Rogue,Footpad,1337,single-toss,25,3000,286,True,46,77,0,270,False,0,6
+Pseudodragon,Rogue,Footpad,1337,single-toss-claw,25,3000,286,True,28,105,0,270,False,0,3
+Pseudodragon,Troubadour,Healer,42,review,25,3000,286,True,34,212,0,270,False,0,5
+Pseudodragon,Troubadour,Healer,42,single-toss,25,3000,286,True,34,165,0,270,False,0,6
+Pseudodragon,Troubadour,Healer,42,single-toss-claw,25,3000,286,True,32,176,0,270,False,0,5
+Pseudodragon,Troubadour,Healer,1337,review,25,3000,286,True,34,82,0,270,False,0,6
+Pseudodragon,Troubadour,Healer,1337,single-toss,25,3000,286,False,26,0,46,270,False,0,3
+Pseudodragon,Troubadour,Healer,1337,single-toss-claw,25,3000,286,True,47,72,0,270,False,0,6
+Pseudodragon,Hierophant,Healer,42,review,25,3000,311,True,72,252,0,270,False,0,1
+Pseudodragon,Hierophant,Healer,42,single-toss,25,3000,311,True,48,311,0,270,False,0,1
+Pseudodragon,Hierophant,Healer,42,single-toss-claw,25,3000,311,True,48,281,0,270,False,0,1
+Pseudodragon,Hierophant,Healer,1337,review,25,3000,311,True,42,248,0,270,False,0,0
+Pseudodragon,Hierophant,Healer,1337,single-toss,25,3000,311,True,50,276,0,270,False,0,1
+Pseudodragon,Hierophant,Healer,1337,single-toss-claw,25,3000,311,True,50,193,0,270,False,0,2
+Pseudodragon,Templar,Healer,42,review,25,3000,311,True,72,252,0,270,False,0,1
+Pseudodragon,Templar,Healer,42,single-toss,25,3000,311,True,48,311,0,270,False,0,1
+Pseudodragon,Templar,Healer,42,single-toss-claw,25,3000,311,True,48,281,0,270,False,0,1
+Pseudodragon,Templar,Healer,1337,review,25,3000,311,True,42,248,0,270,False,0,0
+Pseudodragon,Templar,Healer,1337,single-toss,25,3000,311,True,50,276,0,270,False,0,1
+Pseudodragon,Templar,Healer,1337,single-toss-claw,25,3000,311,True,50,193,0,270,False,0,2
+Pseudodragon,Master Monk,Healer,42,review,25,3000,286,True,21,227,0,270,False,0,0
+Pseudodragon,Master Monk,Healer,42,single-toss,25,3000,286,True,21,227,0,270,False,0,0
+Pseudodragon,Master Monk,Healer,42,single-toss-claw,25,3000,286,True,28,194,0,270,False,0,1
+Pseudodragon,Master Monk,Healer,1337,review,25,3000,286,True,23,270,0,270,False,0,0
+Pseudodragon,Master Monk,Healer,1337,single-toss,25,3000,286,True,16,208,0,270,False,0,0
+Pseudodragon,Master Monk,Healer,1337,single-toss-claw,25,3000,286,True,16,208,0,270,False,0,0
+Pseudodragon,Archbishop,Healer,42,review,25,3000,311,True,45,281,0,270,False,0,0
+Pseudodragon,Archbishop,Healer,42,single-toss,25,3000,311,True,29,178,0,270,False,0,1
+Pseudodragon,Archbishop,Healer,42,single-toss-claw,25,3000,311,True,29,187,0,270,False,0,1
+Pseudodragon,Archbishop,Healer,1337,review,25,3000,311,True,34,213,0,270,False,0,1
+Pseudodragon,Archbishop,Healer,1337,single-toss,25,3000,311,True,40,233,0,270,False,0,0
+Pseudodragon,Archbishop,Healer,1337,single-toss-claw,25,3000,311,True,40,253,0,270,False,0,0
+Pseudodragon,Thaumaturgist,Mage,42,review,25,3000,260,False,20,0,119,270,False,0,0
+Pseudodragon,Thaumaturgist,Mage,42,single-toss,25,3000,260,False,23,0,120,270,False,0,0
+Pseudodragon,Thaumaturgist,Mage,42,single-toss-claw,25,3000,260,False,25,0,120,270,False,0,1
+Pseudodragon,Thaumaturgist,Mage,1337,review,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Thaumaturgist,Mage,1337,single-toss,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Thaumaturgist,Mage,1337,single-toss-claw,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Wizard,Mage,42,review,25,3000,260,False,20,0,118,270,False,0,0
+Pseudodragon,Wizard,Mage,42,single-toss,25,3000,260,False,23,0,119,270,False,0,0
+Pseudodragon,Wizard,Mage,42,single-toss-claw,25,3000,260,False,23,0,119,270,False,0,0
+Pseudodragon,Wizard,Mage,1337,review,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Wizard,Mage,1337,single-toss,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Wizard,Mage,1337,single-toss-claw,25,3000,260,False,17,0,101,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,42,review,25,3000,260,False,20,0,78,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,42,single-toss,25,3000,260,False,23,0,120,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,42,single-toss-claw,25,3000,260,False,23,0,120,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,1337,review,25,3000,260,False,20,0,133,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,1337,single-toss,25,3000,260,False,20,0,133,270,False,0,0
+Pseudodragon,Knight Enchanter,Mage,1337,single-toss-claw,25,3000,260,False,20,0,133,270,False,0,0
+Pseudodragon,Demonologist,Mage,42,review,25,3000,260,False,43,0,55,270,False,0,6
+Pseudodragon,Demonologist,Mage,42,single-toss,25,3000,260,True,32,32,0,270,False,0,5
+Pseudodragon,Demonologist,Mage,42,single-toss-claw,25,3000,260,True,32,61,0,270,False,0,5
+Pseudodragon,Demonologist,Mage,1337,review,25,3000,260,False,27,0,46,270,False,0,0
+Pseudodragon,Demonologist,Mage,1337,single-toss,25,3000,260,False,19,0,136,270,False,0,0
+Pseudodragon,Demonologist,Mage,1337,single-toss-claw,25,3000,260,False,19,0,136,270,False,0,0
+Pseudodragon,Shadowcaster,Mage,42,review,25,3000,260,False,43,0,55,270,False,0,6
+Pseudodragon,Shadowcaster,Mage,42,single-toss,25,3000,260,True,32,32,0,270,False,0,5
+Pseudodragon,Shadowcaster,Mage,42,single-toss-claw,25,3000,260,True,32,61,0,270,False,0,5
+Pseudodragon,Shadowcaster,Mage,1337,review,25,3000,260,False,27,0,46,270,False,0,0
+Pseudodragon,Shadowcaster,Mage,1337,single-toss,25,3000,260,False,19,0,136,270,False,0,0
+Pseudodragon,Shadowcaster,Mage,1337,single-toss-claw,25,3000,260,False,19,0,136,270,False,0,0
+Pseudodragon,Astromancer,Pathfinder,42,review,25,3000,286,False,42,0,4,270,False,0,6
+Pseudodragon,Astromancer,Pathfinder,42,single-toss,25,3000,286,True,44,57,0,270,False,0,6
+Pseudodragon,Astromancer,Pathfinder,42,single-toss-claw,25,3000,286,False,42,0,120,270,False,0,6
+Pseudodragon,Astromancer,Pathfinder,1337,review,25,3000,286,True,41,164,0,270,False,0,6
+Pseudodragon,Astromancer,Pathfinder,1337,single-toss,25,3000,286,False,23,0,98,270,False,0,2
+Pseudodragon,Astromancer,Pathfinder,1337,single-toss-claw,25,3000,286,True,38,67,0,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,42,review,25,3000,286,True,36,54,0,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,42,single-toss,25,3000,286,False,32,0,59,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,42,single-toss-claw,25,3000,286,False,33,0,59,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,1337,review,25,3000,286,False,42,0,26,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,1337,single-toss,25,3000,286,True,40,231,0,270,False,0,6
+Pseudodragon,Archdruid,Pathfinder,1337,single-toss-claw,25,3000,286,True,39,166,0,270,False,0,5
+Pseudodragon,Lycan,Pathfinder,42,review,25,3000,286,True,36,54,0,270,False,0,6
+Pseudodragon,Lycan,Pathfinder,42,single-toss,25,3000,286,False,32,0,59,270,False,0,6
+Pseudodragon,Lycan,Pathfinder,42,single-toss-claw,25,3000,286,False,33,0,59,270,False,0,6
+Pseudodragon,Lycan,Pathfinder,1337,review,25,3000,286,False,42,0,26,270,False,0,6
+Pseudodragon,Lycan,Pathfinder,1337,single-toss,25,3000,286,True,40,231,0,270,False,0,6
+Pseudodragon,Lycan,Pathfinder,1337,single-toss-claw,25,3000,286,True,39,166,0,270,False,0,5
+Pseudodragon,Beast Master,Pathfinder,42,review,25,3000,286,True,21,74,0,270,False,0,1
+Pseudodragon,Beast Master,Pathfinder,42,single-toss,25,3000,286,True,28,126,0,270,False,0,6
+Pseudodragon,Beast Master,Pathfinder,42,single-toss-claw,25,3000,286,True,35,103,0,270,False,0,6
+Pseudodragon,Beast Master,Pathfinder,1337,review,25,3000,286,False,27,0,2,270,False,0,3
+Pseudodragon,Beast Master,Pathfinder,1337,single-toss,25,3000,286,True,25,226,0,270,False,0,4
+Pseudodragon,Beast Master,Pathfinder,1337,single-toss-claw,25,3000,286,True,23,173,0,270,False,0,3
+Pseudodragon,Soulcatcher,Pathfinder,42,review,25,3000,286,True,21,233,0,270,False,0,4
+Pseudodragon,Soulcatcher,Pathfinder,42,single-toss,25,3000,286,True,17,170,0,270,False,0,2
+Pseudodragon,Soulcatcher,Pathfinder,42,single-toss-claw,25,3000,286,True,17,213,0,270,False,0,2
+Pseudodragon,Soulcatcher,Pathfinder,1337,review,25,3000,286,True,39,189,0,270,False,0,6
+Pseudodragon,Soulcatcher,Pathfinder,1337,single-toss,25,3000,286,True,19,180,0,270,False,0,1
+Pseudodragon,Soulcatcher,Pathfinder,1337,single-toss-claw,25,3000,286,True,19,192,0,270,False,0,1
+Pseudodragon,Dragoon,Warrior,42,review,25,3000,312,True,24,166,0,270,False,0,3
+Pseudodragon,Dragoon,Warrior,42,single-toss,25,3000,312,True,24,185,0,270,False,0,4
+Pseudodragon,Dragoon,Warrior,42,single-toss-claw,25,3000,312,True,22,133,0,270,False,0,3
+Pseudodragon,Dragoon,Warrior,1337,review,25,3000,312,True,19,192,0,270,False,0,0
+Pseudodragon,Dragoon,Warrior,1337,single-toss,25,3000,312,True,19,192,0,270,False,0,0
+Pseudodragon,Dragoon,Warrior,1337,single-toss-claw,25,3000,312,True,19,197,0,270,False,0,0
+Pseudodragon,Crusader,Warrior,42,review,25,3000,312,True,10,219,0,270,False,0,0
+Pseudodragon,Crusader,Warrior,42,single-toss,25,3000,312,True,10,219,0,270,False,0,0
+Pseudodragon,Crusader,Warrior,42,single-toss-claw,25,3000,312,True,10,219,0,270,False,0,0
+Pseudodragon,Crusader,Warrior,1337,review,25,3000,312,True,38,228,0,270,False,0,4
+Pseudodragon,Crusader,Warrior,1337,single-toss,25,3000,312,False,30,0,34,270,False,0,2
+Pseudodragon,Crusader,Warrior,1337,single-toss-claw,25,3000,312,False,30,0,34,270,False,0,2
+Pseudodragon,Stalwart Defender,Warrior,42,review,25,3000,312,True,24,166,0,270,False,0,3
+Pseudodragon,Stalwart Defender,Warrior,42,single-toss,25,3000,312,True,24,185,0,270,False,0,4
+Pseudodragon,Stalwart Defender,Warrior,42,single-toss-claw,25,3000,312,True,22,133,0,270,False,0,3
+Pseudodragon,Stalwart Defender,Warrior,1337,review,25,3000,312,True,19,192,0,270,False,0,0
+Pseudodragon,Stalwart Defender,Warrior,1337,single-toss,25,3000,312,True,19,192,0,270,False,0,0
+Pseudodragon,Stalwart Defender,Warrior,1337,single-toss-claw,25,3000,312,True,19,197,0,270,False,0,0
+Pseudodragon,Berserker,Warrior,42,review,25,3000,312,True,16,137,0,270,False,0,1
+Pseudodragon,Berserker,Warrior,42,single-toss,25,3000,312,True,26,77,0,270,False,0,3
+Pseudodragon,Berserker,Warrior,42,single-toss-claw,25,3000,312,True,26,96,0,270,False,0,3
+Pseudodragon,Berserker,Warrior,1337,review,25,3000,312,True,18,228,0,270,False,0,0
+Pseudodragon,Berserker,Warrior,1337,single-toss,25,3000,312,True,18,169,0,270,False,0,0
+Pseudodragon,Berserker,Warrior,1337,single-toss-claw,25,3000,312,True,18,169,0,270,False,0,0
+Pseudodragon,Grandmaster of Arms,Warrior,42,review,25,3000,312,True,16,137,0,270,False,0,1
+Pseudodragon,Grandmaster of Arms,Warrior,42,single-toss,25,3000,312,True,26,77,0,270,False,0,3
+Pseudodragon,Grandmaster of Arms,Warrior,42,single-toss-claw,25,3000,312,True,26,96,0,270,False,0,3
+Pseudodragon,Grandmaster of Arms,Warrior,1337,review,25,3000,312,True,18,228,0,270,False,0,0
+Pseudodragon,Grandmaster of Arms,Warrior,1337,single-toss,25,3000,312,True,18,169,0,270,False,0,0
+Pseudodragon,Grandmaster of Arms,Warrior,1337,single-toss-claw,25,3000,312,True,18,169,0,270,False,0,0
+Nightmare,Ninja,Assassin,42,review,30,3000,341,True,32,197,0,432,False,0,6
+Nightmare,Ninja,Assassin,42,bounded-control,30,3000,341,True,39,73,0,432,False,0,6
+Nightmare,Ninja,Assassin,42,bounded-pressure,30,3000,341,True,36,96,0,432,False,0,6
+Nightmare,Ninja,Assassin,1337,review,30,3000,341,False,37,0,44,432,False,0,6
+Nightmare,Ninja,Assassin,1337,bounded-control,30,3000,341,False,40,0,107,432,False,0,6
+Nightmare,Ninja,Assassin,1337,bounded-pressure,30,3000,341,True,39,130,0,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,review,30,3000,345,False,33,0,271,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,bounded-control,30,3000,345,False,31,0,276,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,bounded-pressure,30,3000,345,False,35,0,238,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,review,30,3000,345,False,31,0,250,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,bounded-control,30,3000,345,False,33,0,340,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,bounded-pressure,30,3000,345,False,33,0,275,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,review,30,3000,341,False,45,0,78,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,bounded-control,30,3000,341,False,43,0,107,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,bounded-pressure,30,3000,341,True,44,207,0,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,review,30,3000,341,False,39,0,180,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,bounded-control,30,3000,341,False,39,0,180,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,bounded-pressure,30,3000,341,False,41,0,200,432,False,0,6
+Nightmare,Rogue,Thief,42,review,30,3000,343,False,39,0,211,432,False,0,6
+Nightmare,Rogue,Thief,42,bounded-control,30,3000,343,False,34,0,269,432,False,0,6
+Nightmare,Rogue,Thief,42,bounded-pressure,30,3000,343,False,39,0,161,432,False,0,6
+Nightmare,Rogue,Thief,1337,review,30,3000,343,False,32,0,272,432,False,0,6
+Nightmare,Rogue,Thief,1337,bounded-control,30,3000,343,False,32,0,272,432,False,0,6
+Nightmare,Rogue,Thief,1337,bounded-pressure,30,3000,343,False,34,0,250,432,False,0,6
+Nightmare,Troubadour,Bard,42,review,30,3000,343,False,39,0,234,432,False,0,6
+Nightmare,Troubadour,Bard,42,bounded-control,30,3000,343,False,39,0,261,432,False,0,6
+Nightmare,Troubadour,Bard,42,bounded-pressure,30,3000,343,False,39,0,257,432,False,0,6
+Nightmare,Troubadour,Bard,1337,review,30,3000,343,False,35,0,307,432,False,0,6
+Nightmare,Troubadour,Bard,1337,bounded-control,30,3000,343,False,35,0,259,432,False,0,6
+Nightmare,Troubadour,Bard,1337,bounded-pressure,30,3000,343,False,39,0,223,432,False,0,6
+Nightmare,Hierophant,Cleric,42,review,30,3000,370,True,79,225,0,432,False,0,1
+Nightmare,Hierophant,Cleric,42,bounded-control,30,3000,370,True,79,225,0,432,False,0,1
+Nightmare,Hierophant,Cleric,42,bounded-pressure,30,3000,370,True,102,304,0,432,False,0,4
+Nightmare,Hierophant,Cleric,1337,review,30,3000,370,True,119,218,0,432,False,0,5
+Nightmare,Hierophant,Cleric,1337,bounded-control,30,3000,370,True,119,218,0,432,False,0,5
+Nightmare,Hierophant,Cleric,1337,bounded-pressure,30,3000,370,True,132,213,0,432,False,0,7
+Nightmare,Templar,Cleric,42,review,30,3000,370,True,137,221,0,432,False,0,7
+Nightmare,Templar,Cleric,42,bounded-control,30,3000,370,True,137,221,0,432,False,0,7
+Nightmare,Templar,Cleric,42,bounded-pressure,30,3000,370,True,67,230,0,432,False,0,1
+Nightmare,Templar,Cleric,1337,review,30,3000,370,True,109,248,0,432,False,0,4
+Nightmare,Templar,Cleric,1337,bounded-control,30,3000,370,False,121,0,227,432,False,0,7
+Nightmare,Templar,Cleric,1337,bounded-pressure,30,3000,370,True,94,243,0,432,False,0,5
+Nightmare,Master Monk,Monk,42,review,30,3000,343,False,30,0,362,432,False,0,4
+Nightmare,Master Monk,Monk,42,bounded-control,30,3000,343,False,30,0,353,432,False,0,6
+Nightmare,Master Monk,Monk,42,bounded-pressure,30,3000,343,False,30,0,351,432,False,0,4
+Nightmare,Master Monk,Monk,1337,review,30,3000,343,False,30,0,198,432,False,0,6
+Nightmare,Master Monk,Monk,1337,bounded-control,30,3000,343,False,30,0,220,432,False,0,6
+Nightmare,Master Monk,Monk,1337,bounded-pressure,30,3000,343,False,34,0,285,432,False,0,6
+Nightmare,Archbishop,Priest,42,review,30,3000,366,True,59,343,0,432,False,0,2
+Nightmare,Archbishop,Priest,42,bounded-control,30,3000,366,True,79,294,0,432,False,0,5
+Nightmare,Archbishop,Priest,42,bounded-pressure,30,3000,366,True,49,294,0,432,False,0,1
+Nightmare,Archbishop,Priest,1337,review,30,3000,366,True,69,278,0,432,False,0,3
+Nightmare,Archbishop,Priest,1337,bounded-control,30,3000,366,True,69,278,0,432,False,0,3
+Nightmare,Archbishop,Priest,1337,bounded-pressure,30,3000,366,True,44,297,0,432,False,0,1
+Nightmare,Thaumaturgist,Conjurer,42,review,30,3000,310,False,24,0,403,432,False,0,4
+Nightmare,Thaumaturgist,Conjurer,42,bounded-control,30,3000,310,False,27,0,403,432,False,0,5
+Nightmare,Thaumaturgist,Conjurer,42,bounded-pressure,30,3000,310,False,31,0,397,432,False,0,6
+Nightmare,Thaumaturgist,Conjurer,1337,review,30,3000,310,False,26,0,415,432,False,0,5
+Nightmare,Thaumaturgist,Conjurer,1337,bounded-control,30,3000,310,False,29,0,398,432,False,0,6
+Nightmare,Thaumaturgist,Conjurer,1337,bounded-pressure,30,3000,310,False,33,0,415,432,False,0,6
+Nightmare,Wizard,Sorcerer,42,review,30,3000,310,False,25,0,403,432,False,0,6
+Nightmare,Wizard,Sorcerer,42,bounded-control,30,3000,310,False,25,0,403,432,False,0,6
+Nightmare,Wizard,Sorcerer,42,bounded-pressure,30,3000,310,False,26,0,432,432,False,0,5
+Nightmare,Wizard,Sorcerer,1337,review,30,3000,310,False,28,0,432,432,False,0,6
+Nightmare,Wizard,Sorcerer,1337,bounded-control,30,3000,310,False,28,0,417,432,False,0,6
+Nightmare,Wizard,Sorcerer,1337,bounded-pressure,30,3000,310,False,30,0,398,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,42,review,30,3000,314,False,21,0,382,432,False,0,4
+Nightmare,Knight Enchanter,Spellblade,42,bounded-control,30,3000,314,False,16,0,382,432,False,0,3
+Nightmare,Knight Enchanter,Spellblade,42,bounded-pressure,30,3000,314,False,25,0,342,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,review,30,3000,314,False,25,0,364,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,bounded-control,30,3000,314,False,25,0,364,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,bounded-pressure,30,3000,314,False,30,0,260,432,False,0,6
+Nightmare,Demonologist,Warlock,42,review,30,3000,312,False,10,0,234,432,False,0,0
+Nightmare,Demonologist,Warlock,42,bounded-control,30,3000,312,False,10,0,234,432,False,0,0
+Nightmare,Demonologist,Warlock,42,bounded-pressure,30,3000,312,False,11,0,234,432,False,0,0
+Nightmare,Demonologist,Warlock,1337,review,30,3000,312,False,18,0,325,432,False,0,2
+Nightmare,Demonologist,Warlock,1337,bounded-control,30,3000,312,False,15,0,325,432,False,0,2
+Nightmare,Demonologist,Warlock,1337,bounded-pressure,30,3000,312,False,18,0,325,432,False,0,2
+Nightmare,Shadowcaster,Warlock,42,review,30,3000,312,False,10,0,199,432,False,0,0
+Nightmare,Shadowcaster,Warlock,42,bounded-control,30,3000,312,False,10,0,199,432,False,0,0
+Nightmare,Shadowcaster,Warlock,42,bounded-pressure,30,3000,312,False,11,0,199,432,False,0,0
+Nightmare,Shadowcaster,Warlock,1337,review,30,3000,312,False,15,0,301,432,False,0,2
+Nightmare,Shadowcaster,Warlock,1337,bounded-control,30,3000,312,False,15,0,301,432,False,0,2
+Nightmare,Shadowcaster,Warlock,1337,bounded-pressure,30,3000,312,False,18,0,301,432,False,0,2
+Nightmare,Astromancer,Diviner,42,review,30,3000,343,False,24,0,339,432,False,0,6
+Nightmare,Astromancer,Diviner,42,bounded-control,30,3000,343,False,27,0,339,432,False,0,6
+Nightmare,Astromancer,Diviner,42,bounded-pressure,30,3000,343,False,22,0,237,432,False,0,3
+Nightmare,Astromancer,Diviner,1337,review,30,3000,343,False,8,0,236,432,False,0,0
+Nightmare,Astromancer,Diviner,1337,bounded-control,30,3000,343,False,8,0,236,432,False,0,0
+Nightmare,Astromancer,Diviner,1337,bounded-pressure,30,3000,343,False,15,0,236,432,False,0,2
+Nightmare,Archdruid,Druid,42,review,30,3000,343,True,26,211,0,432,False,0,6
+Nightmare,Archdruid,Druid,42,bounded-control,30,3000,343,False,21,0,137,432,False,0,4
+Nightmare,Archdruid,Druid,42,bounded-pressure,30,3000,343,True,21,260,0,432,False,0,5
+Nightmare,Archdruid,Druid,1337,review,30,3000,343,False,30,0,213,432,False,0,5
+Nightmare,Archdruid,Druid,1337,bounded-control,30,3000,343,False,30,0,213,432,False,0,5
+Nightmare,Archdruid,Druid,1337,bounded-pressure,30,3000,343,False,32,0,108,432,False,0,6
+Nightmare,Lycan,Druid,42,review,30,3000,343,False,26,0,222,432,False,0,5
+Nightmare,Lycan,Druid,42,bounded-control,30,3000,343,False,21,0,222,432,False,0,4
+Nightmare,Lycan,Druid,42,bounded-pressure,30,3000,343,False,30,0,169,432,False,0,6
+Nightmare,Lycan,Druid,1337,review,30,3000,343,False,30,0,165,432,False,0,6
+Nightmare,Lycan,Druid,1337,bounded-control,30,3000,343,False,30,0,165,432,False,0,6
+Nightmare,Lycan,Druid,1337,bounded-pressure,30,3000,343,False,34,0,60,432,False,0,6
+Nightmare,Beast Master,Ranger,42,review,30,3000,343,False,40,0,54,432,False,0,6
+Nightmare,Beast Master,Ranger,42,bounded-control,30,3000,343,False,40,0,41,432,False,0,6
+Nightmare,Beast Master,Ranger,42,bounded-pressure,30,3000,343,True,43,47,0,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,review,30,3000,343,False,37,0,239,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,bounded-control,30,3000,343,False,35,0,249,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,bounded-pressure,30,3000,343,False,42,0,185,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,review,30,3000,343,False,31,0,268,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,bounded-control,30,3000,343,False,31,0,268,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,bounded-pressure,30,3000,343,False,40,0,48,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,review,30,3000,343,False,31,0,161,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,bounded-control,30,3000,343,False,33,0,114,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,bounded-pressure,30,3000,343,False,36,0,93,432,False,0,6
+Nightmare,Dragoon,Lancer,42,review,30,3000,376,False,41,0,190,432,False,0,6
+Nightmare,Dragoon,Lancer,42,bounded-control,30,3000,376,False,35,0,318,432,False,0,6
+Nightmare,Dragoon,Lancer,42,bounded-pressure,30,3000,376,False,50,0,64,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,review,30,3000,376,False,39,0,177,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,bounded-control,30,3000,376,False,33,0,363,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,bounded-pressure,30,3000,376,True,42,89,0,432,False,0,6
+Nightmare,Crusader,Paladin,42,review,30,3000,376,False,19,0,324,432,False,0,2
+Nightmare,Crusader,Paladin,42,bounded-control,30,3000,376,False,19,0,324,432,False,0,2
+Nightmare,Crusader,Paladin,42,bounded-pressure,30,3000,376,False,20,0,324,432,False,0,2
+Nightmare,Crusader,Paladin,1337,review,30,3000,376,False,29,0,212,432,False,0,6
+Nightmare,Crusader,Paladin,1337,bounded-control,30,3000,376,False,29,0,212,432,False,0,6
+Nightmare,Crusader,Paladin,1337,bounded-pressure,30,3000,376,False,34,0,86,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,review,30,3000,378,False,25,0,385,432,False,0,2
+Nightmare,Stalwart Defender,Sentinel,42,bounded-control,30,3000,378,False,23,0,385,432,False,0,2
+Nightmare,Stalwart Defender,Sentinel,42,bounded-pressure,30,3000,378,False,37,0,343,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,review,30,3000,378,False,30,0,348,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,bounded-control,30,3000,378,False,30,0,348,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,bounded-pressure,30,3000,378,False,32,0,348,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,review,30,3000,374,False,45,0,102,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,bounded-control,30,3000,374,False,39,0,273,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,bounded-pressure,30,3000,374,False,37,0,432,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,review,30,3000,374,False,39,0,166,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,bounded-control,30,3000,374,True,40,31,0,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,bounded-pressure,30,3000,374,True,40,54,0,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,review,30,3000,374,False,51,0,103,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,bounded-control,30,3000,374,False,34,0,432,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,bounded-pressure,30,3000,374,False,45,0,298,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,review,30,3000,374,False,39,0,191,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,bounded-control,30,3000,374,False,39,0,141,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,bounded-pressure,30,3000,374,False,43,0,59,432,False,0,6
+Nightmare,Ninja,Assassin,42,staged-build,30,3000,341,False,37,0,93,432,False,0,6
+Nightmare,Ninja,Assassin,42,staged-pressure,30,3000,341,False,42,0,174,432,False,0,6
+Nightmare,Ninja,Assassin,42,staged-grounded,30,3000,341,False,37,0,93,432,False,0,6
+Nightmare,Ninja,Assassin,1337,staged-build,30,3000,341,True,41,11,0,432,False,0,6
+Nightmare,Ninja,Assassin,1337,staged-pressure,30,3000,341,True,39,130,0,432,False,0,6
+Nightmare,Ninja,Assassin,1337,staged-grounded,30,3000,341,True,39,21,0,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,staged-build,30,3000,365,False,33,0,264,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,staged-pressure,30,3000,365,False,18,0,328,432,False,0,1
+Nightmare,Seeker,Inquisitor,42,staged-grounded,30,3000,365,False,33,0,264,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,staged-build,30,3000,365,False,31,0,256,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,staged-pressure,30,3000,365,False,39,0,206,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,staged-grounded,30,3000,365,False,31,0,256,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,staged-build,30,3000,341,False,45,0,69,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,staged-pressure,30,3000,341,True,48,23,0,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,staged-grounded,30,3000,341,False,45,0,42,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,staged-build,30,3000,341,False,41,0,128,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,staged-pressure,30,3000,341,False,43,0,102,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,staged-grounded,30,3000,341,False,39,0,147,432,False,0,6
+Nightmare,Rogue,Thief,42,staged-build,30,3000,343,False,39,0,212,432,False,0,6
+Nightmare,Rogue,Thief,42,staged-pressure,30,3000,343,False,39,0,192,432,False,0,6
+Nightmare,Rogue,Thief,42,staged-grounded,30,3000,343,True,38,221,0,432,False,0,3
+Nightmare,Rogue,Thief,1337,staged-build,30,3000,343,False,37,0,284,432,False,0,6
+Nightmare,Rogue,Thief,1337,staged-pressure,30,3000,343,False,41,0,224,432,False,0,6
+Nightmare,Rogue,Thief,1337,staged-grounded,30,3000,343,True,58,1,0,432,False,0,6
+Nightmare,Troubadour,Bard,42,staged-build,30,3000,343,False,38,0,241,432,False,0,6
+Nightmare,Troubadour,Bard,42,staged-pressure,30,3000,343,False,41,0,252,432,False,0,6
+Nightmare,Troubadour,Bard,42,staged-grounded,30,3000,343,False,38,0,243,432,False,0,6
+Nightmare,Troubadour,Bard,1337,staged-build,30,3000,343,False,35,0,277,432,False,0,6
+Nightmare,Troubadour,Bard,1337,staged-pressure,30,3000,343,False,39,0,134,432,False,0,6
+Nightmare,Troubadour,Bard,1337,staged-grounded,30,3000,343,False,35,0,277,432,False,0,6
+Nightmare,Hierophant,Cleric,42,staged-build,30,3000,390,True,92,268,0,432,False,0,3
+Nightmare,Hierophant,Cleric,42,staged-pressure,30,3000,390,True,99,266,0,432,False,0,6
+Nightmare,Hierophant,Cleric,42,staged-grounded,30,3000,390,True,119,313,0,432,False,0,7
+Nightmare,Hierophant,Cleric,1337,staged-build,30,3000,390,True,124,233,0,432,False,0,6
+Nightmare,Hierophant,Cleric,1337,staged-pressure,30,3000,390,True,79,339,0,432,False,0,4
+Nightmare,Hierophant,Cleric,1337,staged-grounded,30,3000,390,True,124,233,0,432,False,0,6
+Nightmare,Templar,Cleric,42,staged-build,30,3000,390,True,69,377,0,432,False,0,1
+Nightmare,Templar,Cleric,42,staged-pressure,30,3000,390,True,89,336,0,432,False,0,4
+Nightmare,Templar,Cleric,42,staged-grounded,30,3000,390,True,69,377,0,432,False,0,1
+Nightmare,Templar,Cleric,1337,staged-build,30,3000,390,True,127,297,0,432,False,0,6
+Nightmare,Templar,Cleric,1337,staged-pressure,30,3000,390,True,92,215,0,432,False,0,6
+Nightmare,Templar,Cleric,1337,staged-grounded,30,3000,390,True,104,306,0,432,False,0,7
+Nightmare,Master Monk,Monk,42,staged-build,30,3000,343,False,30,0,250,432,False,0,6
+Nightmare,Master Monk,Monk,42,staged-pressure,30,3000,343,False,36,0,99,432,False,0,6
+Nightmare,Master Monk,Monk,42,staged-grounded,30,3000,343,False,32,0,201,432,False,0,6
+Nightmare,Master Monk,Monk,1337,staged-build,30,3000,343,True,28,143,0,432,False,0,6
+Nightmare,Master Monk,Monk,1337,staged-pressure,30,3000,343,False,35,0,2,432,False,0,6
+Nightmare,Master Monk,Monk,1337,staged-grounded,30,3000,343,True,28,143,0,432,False,0,6
+Nightmare,Archbishop,Priest,42,staged-build,30,3000,366,True,49,276,0,432,False,0,2
+Nightmare,Archbishop,Priest,42,staged-pressure,30,3000,366,True,54,350,0,432,False,0,2
+Nightmare,Archbishop,Priest,42,staged-grounded,30,3000,366,True,49,276,0,432,False,0,2
+Nightmare,Archbishop,Priest,1337,staged-build,30,3000,366,True,74,300,0,432,False,0,3
+Nightmare,Archbishop,Priest,1337,staged-pressure,30,3000,366,True,37,318,0,432,False,0,1
+Nightmare,Archbishop,Priest,1337,staged-grounded,30,3000,366,True,74,300,0,432,False,0,3
+Nightmare,Thaumaturgist,Conjurer,42,staged-build,30,3000,310,False,10,0,128,432,False,0,0
+Nightmare,Thaumaturgist,Conjurer,42,staged-pressure,30,3000,310,False,17,0,128,432,False,0,1
+Nightmare,Thaumaturgist,Conjurer,42,staged-grounded,30,3000,310,False,10,0,128,432,False,0,0
+Nightmare,Thaumaturgist,Conjurer,1337,staged-build,30,3000,310,False,27,0,267,432,False,0,5
+Nightmare,Thaumaturgist,Conjurer,1337,staged-pressure,30,3000,310,False,33,0,288,432,False,0,6
+Nightmare,Thaumaturgist,Conjurer,1337,staged-grounded,30,3000,310,False,27,0,267,432,False,0,5
+Nightmare,Wizard,Sorcerer,42,staged-build,30,3000,310,False,10,0,305,432,False,0,1
+Nightmare,Wizard,Sorcerer,42,staged-pressure,30,3000,310,False,16,0,305,432,False,0,2
+Nightmare,Wizard,Sorcerer,42,staged-grounded,30,3000,310,False,10,0,305,432,False,0,1
+Nightmare,Wizard,Sorcerer,1337,staged-build,30,3000,310,False,16,0,372,432,False,0,3
+Nightmare,Wizard,Sorcerer,1337,staged-pressure,30,3000,310,False,31,0,294,432,False,0,6
+Nightmare,Wizard,Sorcerer,1337,staged-grounded,30,3000,310,False,16,0,372,432,False,0,3
+Nightmare,Knight Enchanter,Spellblade,42,staged-build,30,3000,334,False,18,0,244,432,False,0,2
+Nightmare,Knight Enchanter,Spellblade,42,staged-pressure,30,3000,334,False,26,0,244,432,False,0,4
+Nightmare,Knight Enchanter,Spellblade,42,staged-grounded,30,3000,334,False,18,0,244,432,False,0,2
+Nightmare,Knight Enchanter,Spellblade,1337,staged-build,30,3000,334,False,31,0,343,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,staged-pressure,30,3000,334,False,33,0,336,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,staged-grounded,30,3000,334,False,31,0,343,432,False,0,6
+Nightmare,Demonologist,Warlock,42,staged-build,30,3000,312,False,15,0,344,432,False,0,1
+Nightmare,Demonologist,Warlock,42,staged-pressure,30,3000,312,False,16,0,344,432,False,0,1
+Nightmare,Demonologist,Warlock,42,staged-grounded,30,3000,312,False,15,0,344,432,False,0,1
+Nightmare,Demonologist,Warlock,1337,staged-build,30,3000,312,False,13,0,315,432,False,0,2
+Nightmare,Demonologist,Warlock,1337,staged-pressure,30,3000,312,False,31,0,137,432,False,0,6
+Nightmare,Demonologist,Warlock,1337,staged-grounded,30,3000,312,False,13,0,315,432,False,0,2
+Nightmare,Shadowcaster,Warlock,42,staged-build,30,3000,312,False,26,0,332,432,False,0,4
+Nightmare,Shadowcaster,Warlock,42,staged-pressure,30,3000,312,False,31,0,245,432,False,0,6
+Nightmare,Shadowcaster,Warlock,42,staged-grounded,30,3000,312,False,26,0,332,432,False,0,4
+Nightmare,Shadowcaster,Warlock,1337,staged-build,30,3000,312,False,13,0,293,432,False,0,2
+Nightmare,Shadowcaster,Warlock,1337,staged-pressure,30,3000,312,False,31,0,181,432,False,0,6
+Nightmare,Shadowcaster,Warlock,1337,staged-grounded,30,3000,312,False,13,0,293,432,False,0,2
+Nightmare,Astromancer,Diviner,42,staged-build,30,3000,343,False,26,0,309,432,False,0,6
+Nightmare,Astromancer,Diviner,42,staged-pressure,30,3000,343,False,27,0,96,432,False,0,4
+Nightmare,Astromancer,Diviner,42,staged-grounded,30,3000,343,False,15,0,314,432,False,0,0
+Nightmare,Astromancer,Diviner,1337,staged-build,30,3000,343,False,27,0,228,432,False,0,6
+Nightmare,Astromancer,Diviner,1337,staged-pressure,30,3000,343,True,30,10,0,432,False,0,6
+Nightmare,Astromancer,Diviner,1337,staged-grounded,30,3000,343,False,19,0,140,432,False,0,2
+Nightmare,Archdruid,Druid,42,staged-build,30,3000,343,False,21,0,19,432,False,0,3
+Nightmare,Archdruid,Druid,42,staged-pressure,30,3000,343,True,16,235,0,432,False,0,2
+Nightmare,Archdruid,Druid,42,staged-grounded,30,3000,343,False,21,0,19,432,False,0,3
+Nightmare,Archdruid,Druid,1337,staged-build,30,3000,343,True,31,46,0,432,False,0,6
+Nightmare,Archdruid,Druid,1337,staged-pressure,30,3000,343,True,29,234,0,432,False,0,6
+Nightmare,Archdruid,Druid,1337,staged-grounded,30,3000,343,True,31,46,0,432,False,0,6
+Nightmare,Lycan,Druid,42,staged-build,30,3000,343,False,28,0,182,432,False,0,5
+Nightmare,Lycan,Druid,42,staged-pressure,30,3000,343,True,35,46,0,432,False,0,6
+Nightmare,Lycan,Druid,42,staged-grounded,30,3000,343,False,28,0,182,432,False,0,5
+Nightmare,Lycan,Druid,1337,staged-build,30,3000,343,False,29,0,228,432,False,0,4
+Nightmare,Lycan,Druid,1337,staged-pressure,30,3000,343,False,38,0,34,432,False,0,6
+Nightmare,Lycan,Druid,1337,staged-grounded,30,3000,343,False,29,0,228,432,False,0,4
+Nightmare,Beast Master,Ranger,42,staged-build,30,3000,343,False,40,0,74,432,False,0,6
+Nightmare,Beast Master,Ranger,42,staged-pressure,30,3000,343,True,43,220,0,432,False,0,6
+Nightmare,Beast Master,Ranger,42,staged-grounded,30,3000,343,False,40,0,74,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,staged-build,30,3000,343,False,40,0,75,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,staged-pressure,30,3000,343,False,39,0,232,432,False,0,6
+Nightmare,Beast Master,Ranger,1337,staged-grounded,30,3000,343,False,40,0,75,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,staged-build,30,3000,343,False,31,0,243,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,staged-pressure,30,3000,343,False,42,0,81,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,staged-grounded,30,3000,343,False,35,0,241,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,staged-build,30,3000,343,False,31,0,165,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,staged-pressure,30,3000,343,True,37,46,0,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,staged-grounded,30,3000,343,True,32,28,0,432,False,0,6
+Nightmare,Dragoon,Lancer,42,staged-build,30,3000,406,False,48,0,123,432,False,0,6
+Nightmare,Dragoon,Lancer,42,staged-pressure,30,3000,406,False,48,0,120,432,False,0,6
+Nightmare,Dragoon,Lancer,42,staged-grounded,30,3000,406,False,48,0,123,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,staged-build,30,3000,406,False,41,0,224,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,staged-pressure,30,3000,406,False,41,0,217,432,False,0,6
+Nightmare,Dragoon,Lancer,1337,staged-grounded,30,3000,406,False,41,0,155,432,False,0,6
+Nightmare,Crusader,Paladin,42,staged-build,30,3000,416,False,20,0,368,432,False,0,1
+Nightmare,Crusader,Paladin,42,staged-pressure,30,3000,416,False,38,0,293,432,False,0,6
+Nightmare,Crusader,Paladin,42,staged-grounded,30,3000,416,False,20,0,368,432,False,0,1
+Nightmare,Crusader,Paladin,1337,staged-build,30,3000,416,False,33,0,295,432,False,0,6
+Nightmare,Crusader,Paladin,1337,staged-pressure,30,3000,416,False,22,0,224,432,False,0,1
+Nightmare,Crusader,Paladin,1337,staged-grounded,30,3000,416,False,33,0,295,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,staged-build,30,3000,428,False,36,0,169,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,staged-pressure,30,3000,428,False,43,0,223,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,staged-grounded,30,3000,428,False,36,0,169,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,staged-build,30,3000,428,False,39,0,180,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,staged-pressure,30,3000,428,False,43,0,51,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,staged-grounded,30,3000,428,False,39,0,180,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,staged-build,30,3000,374,False,31,0,349,432,False,0,3
+Nightmare,Berserker,Weapon Master,42,staged-pressure,30,3000,374,False,43,0,88,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,staged-grounded,30,3000,374,False,35,0,203,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,staged-build,30,3000,374,True,40,31,0,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,staged-pressure,30,3000,374,False,43,0,9,432,False,0,6
+Nightmare,Berserker,Weapon Master,1337,staged-grounded,30,3000,374,True,40,31,0,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,staged-build,30,3000,374,False,45,0,315,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,staged-pressure,30,3000,374,False,49,0,175,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,staged-grounded,30,3000,374,False,45,0,315,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,staged-build,30,3000,374,False,41,0,99,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,staged-pressure,30,3000,374,True,29,275,0,432,False,0,4
+Nightmare,Grandmaster of Arms,Weapon Master,1337,staged-grounded,30,3000,374,False,41,0,99,432,False,0,6
+Nightmare,Ninja,Assassin,42,phases,30,3000,341,True,44,170,0,432,False,0,6
+Nightmare,Ninja,Assassin,42,staged-phases,30,3000,341,True,44,170,0,432,False,0,6
+Nightmare,Ninja,Assassin,1337,phases,30,3000,341,True,41,223,0,432,False,0,6
+Nightmare,Ninja,Assassin,1337,staged-phases,30,3000,341,True,41,223,0,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,phases,30,3000,345,False,46,0,108,432,False,0,6
+Nightmare,Seeker,Inquisitor,42,staged-phases,30,3000,365,False,48,0,38,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,phases,30,3000,345,False,48,0,206,432,False,0,6
+Nightmare,Seeker,Inquisitor,1337,staged-phases,30,3000,365,False,46,0,117,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,42,phases,30,3000,341,True,35,199,0,432,False,0,4
+Nightmare,Arcane Trickster,Spell Stealer,42,staged-phases,30,3000,341,True,35,202,0,432,False,0,4
+Nightmare,Arcane Trickster,Spell Stealer,1337,phases,30,3000,341,True,46,54,0,432,False,0,6
+Nightmare,Arcane Trickster,Spell Stealer,1337,staged-phases,30,3000,341,True,46,65,0,432,False,0,6
+Nightmare,Rogue,Thief,42,phases,30,3000,343,True,24,242,0,432,False,0,1
+Nightmare,Rogue,Thief,42,staged-phases,30,3000,343,True,25,197,0,432,False,0,0
+Nightmare,Rogue,Thief,1337,phases,30,3000,343,True,40,254,0,432,False,0,2
+Nightmare,Rogue,Thief,1337,staged-phases,30,3000,343,True,42,272,0,432,False,0,2
+Nightmare,Troubadour,Bard,42,phases,30,3000,343,False,47,0,221,432,False,0,6
+Nightmare,Troubadour,Bard,42,staged-phases,30,3000,343,False,47,0,238,432,False,0,6
+Nightmare,Troubadour,Bard,1337,phases,30,3000,343,False,53,0,77,432,False,0,6
+Nightmare,Troubadour,Bard,1337,staged-phases,30,3000,343,True,52,34,0,432,False,0,6
+Nightmare,Hierophant,Cleric,42,phases,30,3000,370,True,54,292,0,432,False,0,0
+Nightmare,Hierophant,Cleric,42,staged-phases,30,3000,390,True,57,274,0,432,False,0,0
+Nightmare,Hierophant,Cleric,1337,phases,30,3000,370,True,29,370,0,432,False,0,0
+Nightmare,Hierophant,Cleric,1337,staged-phases,30,3000,390,True,29,390,0,432,False,0,0
+Nightmare,Templar,Cleric,42,phases,30,3000,370,True,57,225,0,432,False,0,0
+Nightmare,Templar,Cleric,42,staged-phases,30,3000,390,True,47,300,0,432,False,0,0
+Nightmare,Templar,Cleric,1337,phases,30,3000,370,True,67,320,0,432,False,0,1
+Nightmare,Templar,Cleric,1337,staged-phases,30,3000,390,True,34,260,0,432,False,0,0
+Nightmare,Master Monk,Monk,42,phases,30,3000,343,False,44,0,84,432,False,0,6
+Nightmare,Master Monk,Monk,42,staged-phases,30,3000,343,True,41,161,0,432,False,0,6
+Nightmare,Master Monk,Monk,1337,phases,30,3000,343,True,33,198,0,432,False,0,5
+Nightmare,Master Monk,Monk,1337,staged-phases,30,3000,343,True,20,233,0,432,False,0,2
+Nightmare,Archbishop,Priest,42,phases,30,3000,366,True,74,285,0,432,False,0,3
+Nightmare,Archbishop,Priest,42,staged-phases,30,3000,366,True,54,212,0,432,False,0,0
+Nightmare,Archbishop,Priest,1337,phases,30,3000,366,True,24,264,0,432,False,0,0
+Nightmare,Archbishop,Priest,1337,staged-phases,30,3000,366,True,39,305,0,432,False,0,1
+Nightmare,Thaumaturgist,Conjurer,42,phases,30,3000,310,False,22,0,388,432,False,0,3
+Nightmare,Thaumaturgist,Conjurer,42,staged-phases,30,3000,310,True,25,196,0,432,False,0,5
+Nightmare,Thaumaturgist,Conjurer,1337,phases,30,3000,310,False,47,0,280,432,False,0,6
+Nightmare,Thaumaturgist,Conjurer,1337,staged-phases,30,3000,310,True,37,91,0,432,False,0,6
+Nightmare,Wizard,Sorcerer,42,phases,30,3000,310,False,38,0,385,432,False,0,6
+Nightmare,Wizard,Sorcerer,42,staged-phases,30,3000,310,False,10,0,178,432,False,0,0
+Nightmare,Wizard,Sorcerer,1337,phases,30,3000,310,False,45,0,304,432,False,0,6
+Nightmare,Wizard,Sorcerer,1337,staged-phases,30,3000,310,False,36,0,177,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,42,phases,30,3000,314,False,30,0,330,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,42,staged-phases,30,3000,334,False,33,0,121,432,False,0,6
+Nightmare,Knight Enchanter,Spellblade,1337,phases,30,3000,314,False,26,0,414,432,False,0,3
+Nightmare,Knight Enchanter,Spellblade,1337,staged-phases,30,3000,334,False,38,0,292,432,False,0,6
+Nightmare,Demonologist,Warlock,42,phases,30,3000,312,False,31,0,148,432,False,0,6
+Nightmare,Demonologist,Warlock,42,staged-phases,30,3000,312,True,29,217,0,432,False,0,5
+Nightmare,Demonologist,Warlock,1337,phases,30,3000,312,False,31,0,158,432,False,0,6
+Nightmare,Demonologist,Warlock,1337,staged-phases,30,3000,312,False,36,0,69,432,False,0,6
+Nightmare,Shadowcaster,Warlock,42,phases,30,3000,312,False,30,0,98,432,False,0,6
+Nightmare,Shadowcaster,Warlock,42,staged-phases,30,3000,312,True,19,187,0,432,False,0,3
+Nightmare,Shadowcaster,Warlock,1337,phases,30,3000,312,False,31,0,95,432,False,0,6
+Nightmare,Shadowcaster,Warlock,1337,staged-phases,30,3000,312,True,32,124,0,432,False,0,6
+Nightmare,Astromancer,Diviner,42,phases,30,3000,343,True,25,254,0,432,False,0,5
+Nightmare,Astromancer,Diviner,42,staged-phases,30,3000,343,True,13,198,0,432,False,0,2
+Nightmare,Astromancer,Diviner,1337,phases,30,3000,343,True,32,233,0,432,False,0,5
+Nightmare,Astromancer,Diviner,1337,staged-phases,30,3000,343,True,18,200,0,432,False,0,2
+Nightmare,Archdruid,Druid,42,phases,30,3000,343,True,29,277,0,432,False,0,6
+Nightmare,Archdruid,Druid,42,staged-phases,30,3000,343,True,26,204,0,432,False,0,4
+Nightmare,Archdruid,Druid,1337,phases,30,3000,343,True,30,237,0,432,False,0,5
+Nightmare,Archdruid,Druid,1337,staged-phases,30,3000,343,True,28,247,0,432,False,0,3
+Nightmare,Lycan,Druid,42,phases,30,3000,343,False,42,0,139,432,False,0,6
+Nightmare,Lycan,Druid,42,staged-phases,30,3000,343,True,32,107,0,432,False,0,6
+Nightmare,Lycan,Druid,1337,phases,30,3000,343,True,39,30,0,432,False,0,6
+Nightmare,Lycan,Druid,1337,staged-phases,30,3000,343,True,16,198,0,432,False,0,1
+Nightmare,Beast Master,Ranger,42,phases,30,3000,343,True,29,234,0,432,False,0,4
+Nightmare,Beast Master,Ranger,42,staged-phases,30,3000,343,True,33,197,0,432,False,0,5
+Nightmare,Beast Master,Ranger,1337,phases,30,3000,343,True,38,198,0,432,False,0,5
+Nightmare,Beast Master,Ranger,1337,staged-phases,30,3000,343,True,40,227,0,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,phases,30,3000,343,True,32,8,0,432,False,0,6
+Nightmare,Soulcatcher,Shaman,42,staged-phases,30,3000,343,True,36,39,0,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,phases,30,3000,343,True,37,188,0,432,False,0,6
+Nightmare,Soulcatcher,Shaman,1337,staged-phases,30,3000,343,True,41,132,0,432,False,0,6
+Nightmare,Dragoon,Lancer,42,phases,30,3000,376,True,49,87,0,432,False,0,6
+Nightmare,Dragoon,Lancer,42,staged-phases,30,3000,406,True,32,230,0,432,False,0,4
+Nightmare,Dragoon,Lancer,1337,phases,30,3000,376,True,42,169,0,432,False,0,4
+Nightmare,Dragoon,Lancer,1337,staged-phases,30,3000,406,True,51,137,0,432,False,0,6
+Nightmare,Crusader,Paladin,42,phases,30,3000,376,True,37,159,0,432,False,0,6
+Nightmare,Crusader,Paladin,42,staged-phases,30,3000,416,True,44,147,0,432,False,0,6
+Nightmare,Crusader,Paladin,1337,phases,30,3000,376,False,34,0,227,432,False,0,3
+Nightmare,Crusader,Paladin,1337,staged-phases,30,3000,416,False,47,0,88,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,phases,30,3000,378,False,45,0,251,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,42,staged-phases,30,3000,428,False,41,0,169,432,False,0,3
+Nightmare,Stalwart Defender,Sentinel,1337,phases,30,3000,378,False,41,0,210,432,False,0,6
+Nightmare,Stalwart Defender,Sentinel,1337,staged-phases,30,3000,428,True,35,272,0,432,False,0,3
+Nightmare,Berserker,Weapon Master,42,phases,30,3000,374,True,54,143,0,432,False,0,6
+Nightmare,Berserker,Weapon Master,42,staged-phases,30,3000,374,True,40,291,0,432,False,0,5
+Nightmare,Berserker,Weapon Master,1337,phases,30,3000,374,False,33,0,211,432,False,0,2
+Nightmare,Berserker,Weapon Master,1337,staged-phases,30,3000,374,True,54,5,0,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,42,phases,30,3000,374,True,48,215,0,432,False,0,5
+Nightmare,Grandmaster of Arms,Weapon Master,42,staged-phases,30,3000,374,True,62,178,0,432,False,0,6
+Nightmare,Grandmaster of Arms,Weapon Master,1337,phases,30,3000,374,True,34,215,0,432,False,0,2
+Nightmare,Grandmaster of Arms,Weapon Master,1337,staged-phases,30,3000,374,True,23,260,0,432,False,0,1

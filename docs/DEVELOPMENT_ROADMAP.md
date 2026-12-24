@@ -497,12 +497,15 @@ Eight of ten fresh linked ordinary runs reached Nightmare with a first
 promotion; only one defeated it. See the [authored patrol
 evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression)
 and [pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md).
-**Next:** review Footpad versus Minotaur, possible Barghest triviality,
-optional Pseudodragon and Nightmare counterplay at the intended earned
-levels and resources. Repeat linked progression with broader exploration
-and class coverage; preserve encounter identity and the Liora/Tavin
-storyline. Verify subsequent floor-three and later progression before
-changing the late-game schedule.
-Second-promotion/endgame resource pacing remains deferred until actual
-early progression is demonstrated.
+**Intended-tier encounter review:** Minotaur and Barghest now pass all 40
+linked routes; Nightmare wins are 32 of 37 attempts (player perspective).
+Barghest has 285 live HP and form-specific AI; Pseudodragon uses Gold Toss
+once; Nightmare has telegraphed airborne/grounded phases. Preserve the
+Liora/Tavin storyline. See [review evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
+**Next:** investigate actual floor-three travel and resource attrition,
+Wendigo and Iron Golem readiness and the transition to floor four.
+Iron Golem defeats all 17 linked challengers; a separate modeled path
+failure needs verification. Establish later level benchmarks with the
+owner before tuning. Second-promotion/endgame resource pacing and manual
+acceptance remain open.
 These automated screens are not completed playtests.

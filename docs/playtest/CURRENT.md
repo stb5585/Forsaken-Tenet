@@ -586,3 +586,20 @@ Automated lifecycle coverage does not close these manual acceptance items:
   each starting class. Nightmare remains a distinct readiness gate.
   The perception/tile-identification redesign is separately deferred;
   current cues and Dexterity-based Find Traps are unchanged.
+
+## Intended-tier encounter review
+
+- At level 10, try Footpad versus Minotaur using non-disarm attacks; the
+  original guard and grip immunities remain. Compare survivability without
+  buying equipment or supplies unavailable on the actual route.
+- At level 20, verify Barghest's 285 live HP, bear/human/hybrid abilities,
+  moonlight shifts, reward and fight duration.
+- At level 25, optionally attack Pseudodragon; Gold Toss should occur no more
+  than once and deduct the thrown gold from loot. Other attacks remain.
+- At level 30 after first promotion, read Nightmare's landing/takeoff warnings;
+  use Tremor during the grounded window, Ice against its weakness, and
+  defense/recovery before flight. Check the opportunity cost, incapacitation
+  pause and combat log. Verify victory, relic settlement and actual floor-three
+  travel without optional content. Compare all five lineages.
+- Investigate floor-three attrition, Iron Golem and the floor-four route;
+  do not interpret the isolated flight replay as a balance acceptance test.

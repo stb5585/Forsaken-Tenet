@@ -448,3 +448,20 @@ for independently rested target-level probes. In the linked simulator,
 `--pacing patrols-pseudodragon` additionally attempts the optional boss
 before the last report. The default historical itinerary uses current data.
 See [patrol evidence and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
+
+### Intended-tier encounter review
+
+Run matched rested counterfactuals (legal builds at the intended boss
+levels, assigned gold; not an earned-resource playthrough):
+
+```bash
+./.venv/bin/python -m tools.encounter_balance_review --output tmp/progression/encounter-review.csv --workers 4
+./.venv/bin/python -m tools.encounter_balance_review --variant phases --variant staged-phases --output tmp/progression/flight.csv --workers 4
+```
+
+The review policy is opt-in. For linked runs, add
+`--preparation review` to `tools.campaign_resources` and select the
+`patrols` or `patrols-pseudodragon` pacing, desired routes and exploration.
+The per-battle trace records normalized action IDs and status counts.
+The runtime harness `--scenario nightmare-flight` verifies phase transitions
+through the production combat controller, using an isolated presentation fixture.

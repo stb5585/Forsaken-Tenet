@@ -292,12 +292,14 @@ def authored_room(player, factory, name):
     return matches[0]
 
 
-def battle(player, factory, name, seed, tactical):
+def battle(player, factory, name, seed, tactical, *, policy_factory=None, configure_enemy=None):
     """Replay an isolated rested build under the actual singleton room rules."""
     with seeded(seed):
         candidate = copy.deepcopy(player)
         room = authored_room(candidate, factory, name)
         enemy = factory()
+        if configure_enemy is not None:
+            configure_enemy(enemy)
         room.enemy = enemy
         # Isolate accidental trap placement rather than granting initiative.
         candidate.location_x, candidate.location_y, candidate.location_z = room.x, room.y, room.z
@@ -316,7 +318,7 @@ def battle(player, factory, name, seed, tactical):
         previous_bus = event_bus._global_event_bus
         try:
             policy = (
-                ReadinessPolicy()
+                (policy_factory or ReadinessPolicy)()
                 if tactical
                 else lambda engine: campaign.probe_intent(engine, candidate)
             )

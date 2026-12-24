@@ -10,7 +10,7 @@
           "Total": 1,
           "Start Text": "That stair was open a week ago. Then the Minotaur came up from the lower passages and claimed the corridor before it. Patrols reached the second level before; now no patrol, rescue party, or explorer can go deeper. Kill the Butcher and I will give you the keys carried by the last people who tried.",
           "End Text": "The stair is open again. That does not make it safe. Take the keys. Their last owners will not need them.",
-          "Help Text": "If you are having trouble finding the Minotaur, he is located north of the entrance to the town.",
+          "Help Text": "The Minotaur is north of the town entrance. His grip on that axe is too strong to disarm or cripple. Strike normally if your weapon-arm attacks fail, and defend when he lowers his head for the rush.",
           "Reward": [
             "OldKey"
           ],
@@ -315,7 +315,7 @@
           "Total": 1,
           "Start Text": "A wizard has been asking about the Pseudodragon. She wants a familiar. I've seen what becomes of the ones she takes. If you mean to face the creature, reach it before she does.",
           "End Text": "You won't have to meet that creature at the end of her leash. Here is what I promised.",
-          "Help Text": "Do not mistake the Pseudodragon's miniature size, for its power is very potent. Beware of the deadly Fireball spell, as it can be devastating.",
+          "Help Text": "Do not mistake the Pseudodragon's size for weakness. Its claws cut past armor, and its single barrage of thrown coins is dangerous. Watch for the deep breath before the fire attack; bring healing and protect against flame.",
           "Reward": [
             "Elixir"
           ],
@@ -563,7 +563,7 @@
           "Total": 1,
           "Start Text": "Scout Shaw recognized the pale eyes in Scout Joffrey's bestiary. Two other patrols saw them near the sealed chamber. Hunt the Barghest and search the chamber.",
           "End Text": "Here. The ring's yours. I'll tell the next patrol they can search that stretch again.",
-          "Help Text": "The locked door south of town leads toward the sealed chamber. Watch the eyes if it changes shape.",
+          "Help Text": "The locked door south of town leads toward the sealed chamber. Watch the eyes when it changes shape. The goblin can make illusory copies; the direwolf trips and leaps. The guardian's wounds carry over between forms.",
           "Reward": [
             "PowerRing"
           ],
@@ -619,7 +619,7 @@
           "Total": 1,
           "Start Text": "Two men followed the chalk line all the way to a patch of burned boots. One kept walking. The other dragged him back. Find the horse they saw in that hall before I send anyone else through.",
           "End Text": "Both men are here. Would you tell them yourself? One still thinks he saw his friend catch fire.",
-          "Help Text": "Subterfuge will not work on this steed, who sees and hears all. That and the whole 'made of fire' thing. Oh and it can fly, unreal.",
+          "Help Text": "The steed sees through concealment, and flame cannot harm it. Ground-shaking spells pass beneath its hooves while it flies; ice is a better choice. Watch its wings: when it lands, strike before it takes flight again. Carry healing, and beware its sleep magic: it can strike into your dreams.",
           "Reward": [
             "Gold"
           ],

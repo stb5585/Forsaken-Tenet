@@ -53,7 +53,8 @@ with campaign checkpoints for recurring, model-free verification.
 | `character` | Default character workspace; change from character to equipment tab. |
 | `story` | Three synthetic, non-canon dialogue beats in the real tavern presentation; reveal, history, resize, restore, and advance. |
 | `dungeon` | Authored floor-one entrance (5,10,1), east-facing; wait for preparation, turn south, open map. Ambient random encounters disabled for this fixture. |
-| `combat` | Actual Giant Rat encounter on adjacent authored cave path (6,10,1), using the production battle engine; attack and capture the result. |
+| `combat` | Actual Giant Rat encounter on adjacent authored cave path (7,10,1), using the production battle engine; attack and capture the result. |
+| `nightmare-flight` | Authored floor-two Nightmare room; use actual combat input to observe airborne, grounded and airborne again. A high-HP player and attack-only enemy stack isolate presentation/cadence, not balance. |
 | `spring` | Start on floor three beside the actual locked Spring passage with the accepted Alchemist quest and a key; unlock, walk to the Spring, collect one vial of water, and repeat the interaction without duplicate credit. |
 | `grotto` | Start beside the actual floor-three grotto entrance, with the accepted Seraphine quest but no key. Enter, inspect the basin, explicitly restore the channel, repeat the interaction and return; assert completion and the original Spring door still locked. |
 | `patrol-report` | Read the two actual supply-station records, assert ordered quest updates and popup dismissal, then verify navigation re-arms for the return to town. |

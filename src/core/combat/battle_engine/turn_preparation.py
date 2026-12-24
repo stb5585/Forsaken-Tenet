@@ -188,6 +188,18 @@ class TurnPreparationMixin:
         if not active:
             result.can_act = False
             result.inactive_reason = text
+        elif enemy_member is not None:
+            # Encounter-specific phases advance only after the shared control,
+            # status and death checks. A transition can spend this opportunity.
+            prepare_phase = getattr(self.attacker, "prepare_encounter_turn", None)
+            if callable(prepare_phase):
+                can_act, phase_text = prepare_phase()
+                result.can_act = can_act
+                if can_act:
+                    if phase_text:
+                        result.effects_text = f"{result.effects_text or ''}{phase_text}"
+                else:
+                    result.inactive_reason = phase_text.strip() if phase_text else text
 
         return result
 

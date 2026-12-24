@@ -117,3 +117,7 @@ and Barghest's 48/48 rested victories warrant review. Broader linked
 exploration policies, encounter tuning, subsequent resource progression
 and manual narrative acceptance remain open. Existing maps use ten safe
 record tiles; separate instance art and layout expansion remain possible.
+
+The subsequent [intended-tier review](2026-12-24-intended-tier-encounter-review.md)
+addresses the encounter and broader linked exploration checks above;
+floor-three and later readiness and manual narrative acceptance remain open.

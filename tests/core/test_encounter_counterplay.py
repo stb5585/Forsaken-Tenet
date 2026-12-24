@@ -211,3 +211,72 @@ def test_wizard_can_research_photon_sphere_even_if_focus_is_interrupted():
     assert "Quest started" in text
     focus.cancel_charge(enemy)
     assert PHOTON_SPHERE_QUEST in player.quest_dict["Side"]
+
+
+def test_nightmare_phase_cycle_uses_real_pre_turn_and_pauses_when_stunned():
+    player = TestGameState.create_player(class_name="Warrior", health=(2000, 2000))
+    player.state = "fight"
+    enemy = enemies.Nightmare()
+    room = map_tiles.NightmareBossRoom(10, 10, 2)
+    room.enemy = enemy
+    engine = BattleEngine(player, enemy, room, rng=random.Random(42))
+    engine.start_battle()
+    engine.attacker, engine.defender = enemy, player
+    assert enemy.flying and enemy.resistance["Physical"] == 0.5
+    assert engine.pre_turn().can_act
+    warning = engine.pre_turn()
+    assert warning.can_act and "preparing to land" in warning.effects_text
+    enemy.status_effects["Stun"].active = True
+    enemy.status_effects["Stun"].duration = 1
+    assert not engine.pre_turn().can_act
+    assert enemy.flying
+    before = (player.health.current, enemy.health.current, enemy.mana.current)
+    land = engine.pre_turn()
+    assert not land.can_act and "lands" in land.inactive_reason
+    assert before == (player.health.current, enemy.health.current, enemy.mana.current)
+    assert not enemy.flying
+    assert enemy.resistance["Physical"] == 0.25
+    assert {row["ability"] for row in enemy.action_stack}.isdisjoint({"Sleep", "Nightmare Fuel"})
+    assert engine.pre_turn().can_act
+    assert engine.pre_turn().can_act
+    warning = engine.pre_turn()
+    assert warning.can_act and "preparing to take flight" in warning.effects_text
+    lift = engine.pre_turn()
+    assert not lift.can_act and "takes flight" in lift.inactive_reason
+    assert enemy.flying and enemy.resistance["Physical"] == 0.5
+    assert {row["ability"] for row in enemy.action_stack} >= {"Sleep", "Nightmare Fuel"}
+    assert "Stomp" not in {row["ability"] for row in enemy.action_stack}
+    assert enemy.resistance["Fire"] == 1
+    assert enemy.resistance["Ice"] == -0.25
+    # A retreat/re-entry starts a new cycle, without changing reward or HP.
+    enemy.effects(end=True)
+    assert enemy.flight_phase == "airborne" and enemy._flight_turns == 0
+    assert enemy.health.max == 432 and enemy.experience == 2000
+
+
+def test_nightmare_landing_enables_grounded_spell():
+    player = TestGameState.create_player(class_name="Mage")
+    player.mana.current = player.mana.max = 200
+    enemy = enemies.Nightmare()
+    player.resolve_contact = lambda *_args, **_kwargs: SimpleNamespace(hit=True, attribution=None)
+    spell = abilities.Tremor()
+    airborne = spell.cast(player, enemy)
+    assert airborne.extra["no_effect_reason"] == "flying"
+    for _ in range(3):
+        enemy.prepare_encounter_turn()
+    with using_random_source(random.Random(42)):
+        grounded = spell.cast(player, enemy)
+    assert grounded.extra.get("no_effect_reason") != "flying"
+    assert grounded.damage > 0
+
+
+def test_pseudodragon_gold_toss_is_single_use_and_resets():
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Pseudodragon()
+    enemy.action_stack = [{"ability": "Gold Toss", "priority": ActionPriority.HIGH}]
+    room = map_tiles.PseudodragonBossRoom(10, 10, 2)
+    assert enemy.options(player, ["Attack"], room) == ("Use Skill", "Gold Toss")
+    # The fallback must also respect the same once-per-encounter history.
+    assert enemy.options(player, ["Attack"], room) != ("Use Skill", "Gold Toss")
+    enemy.effects(end=True)
+    assert enemy.options(player, ["Attack"], room) == ("Use Skill", "Gold Toss")

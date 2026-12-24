@@ -197,3 +197,21 @@ def test_expedition_policy_picks_up_disarmed_weapon_and_refills_martial_mana():
     assert ExpeditionPolicy()(engine) == ("Pickup Weapon",)
     player.physical_effects["Disarm"].active = False
     assert ExpeditionPolicy()(engine) == ("Use Item", "Mana Potion")
+
+
+def test_encounter_review_rejects_immune_weapon_arm_and_airborne_grounded_spell():
+    from tools.analytics.readiness_policy import EncounterReviewPolicy
+
+    policy = EncounterReviewPolicy()
+    footpad = campaign.new_player("Footpad")
+    assert policy.damage_score(footpad, enemies.Minotaur(), abilities.Cripple(), "Use Skill") == 0
+    assert policy.damage_score(footpad, enemies.Minotaur(), abilities.Maim(), "Use Skill") == 0
+    assert policy.damage_score(footpad, enemies.Goblin(), abilities.Cripple(), "Use Skill") > 0
+
+    mage = campaign.new_player("Mage")
+    nightmare = enemies.Nightmare()
+    assert policy.damage_score(mage, nightmare, abilities.Tremor(), "Cast Spell") == 0
+    assert policy.damage_score(mage, nightmare, abilities.Firebolt(), "Cast Spell") == 0
+    assert policy.damage_score(mage, nightmare, abilities.IceLance(), "Cast Spell") > 0
+    nightmare.flying = False
+    assert policy.damage_score(mage, nightmare, abilities.Tremor(), "Cast Spell") > 0

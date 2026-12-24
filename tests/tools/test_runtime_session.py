@@ -170,7 +170,16 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "scenario", ("keyed-door", "paired-combat", "patrol-report", "watchpost", "spring", "grotto")
+    "scenario",
+    (
+        "keyed-door",
+        "paired-combat",
+        "patrol-report",
+        "watchpost",
+        "spring",
+        "grotto",
+        "nightmare-flight",
+    ),
 )
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     output = tmp_path / scenario
@@ -197,6 +206,13 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         for index in moves:
             assert completed[index - 1]["view"]["navigation_ready"] is True
         assert completed[moves[0]]["player"]["x"] == 10
+    elif scenario == "nightmare-flight":
+        assert state["combat"]["nightmare_phase"] == "airborne"
+        assert state["combat"]["nightmare_flying"] is True
+        for name in ("nightmare-airborne", "nightmare-grounded", "nightmare-takeoff"):
+            assert (output / f"{name}.png").is_file()
+        grounded = json.loads((output / "nightmare-grounded.json").read_text())
+        assert grounded["combat"]["nightmare_flying"] is False
     elif scenario == "patrol-report":
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (6, 9, 1)
         assert state["patrol"]["completed"] is True

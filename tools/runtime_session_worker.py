@@ -13,7 +13,8 @@ from tools.runtime_session import MAX_FRAMES, validate_script, write_json
 
 def create_scene(scenario):
     """Initialize production controllers at a documented, isolated scenario boundary."""
-    from src.core import enemies, items
+    from src.core import enemies, items, map_tiles
+    from src.core.combat.action_queue import ActionPriority
     from src.core.combat.encounter import CombatEncounter
     from src.ui_pygame.game import PygameGame
     from src.ui_pygame.gui.character_naming import CharacterNamingScreen
@@ -156,6 +157,24 @@ def create_scene(scenario):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
+    if scenario == "nightmare-flight":
+        # Isolated visual/turn-cycle fixture: real boss, room, and engine.
+        # Large player HP and attack-only enemy selection avoid hiding the
+        # phase messages behind terminal defeat or random control actions.
+        tile = next(
+            tile
+            for tile in player.world_dict.values()
+            if isinstance(tile, map_tiles.NightmareBossRoom)
+        )
+        player.location_x, player.location_y, player.location_z = tile.x, tile.y, tile.z
+        player.health.current = player.health.max = 4000
+        player.stats.dex = 15
+        player.state = "fight"
+        enemy = enemies.Nightmare()
+        enemy._all_flight_actions = [{"ability": "Attack", "priority": ActionPriority.NORMAL}]
+        tile.enemy = enemy
+        manager.combat_manager.player_world_dict = player.world_dict
+        return game, manager.combat_manager.configure(player, enemy, tile)
     # The production dungeon entry sets this flag before calling combat.
     player.state = "fight"
     player.location_x = 7  # Ordinary cave path, beyond the safe patrol record.
@@ -303,6 +322,11 @@ def snapshot(game, runtime, frame):
                 for member in engine.encounter.members
             ],
         }
+        if getattr(engine.encounter.primary_enemy, "use_flight_phases", False):
+            enemy = engine.encounter.primary_enemy
+            result["combat"]["nightmare_phase"] = enemy.flight_phase
+            result["combat"]["nightmare_flying"] = enemy.flying
+            result["combat"]["nightmare_turns"] = enemy._flight_turns
     return result
 
 
