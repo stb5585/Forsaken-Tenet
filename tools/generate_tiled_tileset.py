@@ -105,6 +105,31 @@ TILE_MAPPING = {
     "devil_room": "FinalBossRoom",
 }
 
+# Stable authored aliases reuse existing icon files without shifting prior map GIDs.
+AUTHORED_TILE_ALIASES = (
+    (65, "WatchpostPassage", "ladder_down.png"),
+    (66, "WatchpostRecordTile", "broken_gear_tile.png"),
+    (67, "WatchpostSentryBossRoom", "boss_path.png"),
+    (68, "WatchpostKeeperBossRoom", "boss_path.png"),
+    (69, "WatchpostExit", "ladder_up.png"),
+    (70, "GrottoPassage", "root_growth_tile.png"),
+    (71, "GrottoExit", "root_growth_tile.png"),
+    (72, "GrottoPoolTile", "rubble_tile.png"),
+    (73, "GrottoChannelTile", "underground_spring.png"),
+    (74, "PatrolEvidenceTile", "broken_gear_tile.png"),
+    (75, "ConservatoryPassage", "root_growth_tile.png"),
+    (76, "ConservatoryExit", "root_growth_tile.png"),
+    (77, "ConservatoryRecordTile", "crystal_cluster_tile.png"),
+    (78, "ConservatoryBurrowBossRoom", "boss_path.png"),
+    (79, "ConservatorySeepBossRoom", "boss_path.png"),
+    (80, "FoundryPassage", "broken_gear_tile.png"),
+    (81, "FoundryExit", "ladder_up.png"),
+    (82, "FoundryRecordTile", "broken_gear_tile.png"),
+    (83, "FoundryReleaseTile", "broken_gear_tile.png"),
+    (84, "FoundrySentinelBossRoom", "boss_path.png"),
+    (85, "FoundryFurnaceBossRoom", "boss_path.png"),
+)
+
 
 def generate_tileset():
     tileset_dir = MAP_FILES_DIR / "tileset"
@@ -155,6 +180,18 @@ def generate_tileset():
             f"  </tile>"
         )
 
+    # The aliases are part of the map contract, not inferred from unique filenames.
+    for tile_id, tile_type, filename in AUTHORED_TILE_ALIASES:
+        if tile_id < len(images):
+            raise ValueError(f"Authored tile ID {tile_id} conflicts with a generated icon")
+        with Image.open(tileset_dir / filename) as image:
+            width, height = image.size
+        tiles_xml.append(
+            f'  <tile id="{tile_id}" type="{tile_type}">\n'
+            f'    <image width="{width}" height="{height}" source="tileset/{filename}"/>\n'
+            f"  </tile>"
+        )
+
     if tile_width is None:
         tile_width = tile_height = 32
 
@@ -164,7 +201,7 @@ def generate_tileset():
         f'tilewidth="{tile_width}" tileheight="{tile_height}" '
         f'tilecount="{len(tiles_xml)}" columns="0">\n'
         ' <grid orientation="orthogonal" width="1" height="1"/>\n' + "\n".join(tiles_xml) + "\n"
-        "</tileset>"
+        "</tileset>\n"
     )
 
     output_file.write_text(xml_content, encoding="utf-8")

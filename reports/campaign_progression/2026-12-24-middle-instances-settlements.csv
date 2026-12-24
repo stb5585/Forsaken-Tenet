@@ -1,0 +1,40 @@
+case,route,seed,quest,xp
+no-other,Ninja,1337,A Place for the Small,11500
+no-other,Ninja,1337,The Right to Rest,19000
+no-other,Templar,1337,A Place for the Small,11500
+no-other,Templar,1337,The Right to Rest,19000
+no-other,Templar,42,A Place for the Small,11500
+no-other,Templar,42,The Right to Rest,19000
+no-other,Beast Master,1337,A Place for the Small,11500
+no-other,Beast Master,1337,The Right to Rest,19000
+no-other,Grandmaster of Arms,1337,A Place for the Small,11500
+no-other,Grandmaster of Arms,1337,The Right to Rest,19000
+no-other,Grandmaster of Arms,42,A Place for the Small,11500
+no-other,Grandmaster of Arms,42,The Right to Rest,19000
+cockatrice,Ninja,1337,A Place for the Small,11500
+cockatrice,Ninja,1337,The Right to Rest,19000
+cockatrice,Templar,1337,A Place for the Small,11500
+cockatrice,Templar,1337,The Right to Rest,19000
+cockatrice,Templar,42,A Place for the Small,11500
+cockatrice,Templar,42,The Right to Rest,19000
+cockatrice,Beast Master,1337,A Place for the Small,11500
+cockatrice,Beast Master,1337,The Right to Rest,19000
+cockatrice,Grandmaster of Arms,1337,A Place for the Small,11500
+cockatrice,Grandmaster of Arms,1337,The Right to Rest,19000
+cockatrice,Grandmaster of Arms,42,A Place for the Small,11500
+all-instances,Ninja,1337,A Place for the Small,11500
+all-instances,Ninja,1337,The Right to Rest,19000
+all-instances,Ninja,42,A Place for the Small,11500
+all-instances,Ninja,42,The Right to Rest,19000
+all-instances,Templar,1337,A Place for the Small,11500
+all-instances,Templar,1337,The Right to Rest,19000
+all-instances,Templar,42,A Place for the Small,11500
+all-instances,Templar,42,The Right to Rest,19000
+all-instances,Beast Master,1337,A Place for the Small,11500
+all-instances,Beast Master,1337,The Right to Rest,19000
+all-instances,Beast Master,42,A Place for the Small,11500
+all-instances,Beast Master,42,The Right to Rest,19000
+all-instances,Grandmaster of Arms,1337,A Place for the Small,11500
+all-instances,Grandmaster of Arms,1337,The Right to Rest,19000
+all-instances,Grandmaster of Arms,42,A Place for the Small,11500
+all-instances,Grandmaster of Arms,42,The Right to Rest,19000

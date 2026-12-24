@@ -563,6 +563,35 @@ retain their ordinary semantics. The [grotto comparison](CAMPAIGN_PROGRESSION_VE
 shows the combined optional quests close the first-promotion timing gap
 in the measured route; boss readiness is a separate matter.
 
+### Fourth slice: Hollow Conservatory (floor three)
+
+Seraphine Voss offers **A Place for the Small** after actual floor-three
+access and her usual service opening. Three local records, separated by
+two guarded passages, reveal the naturalists' observations of cooperation
+and the displacement caused by the Wendigo. Read the evidence in order
+and report to Seraphine for 11,500 XP and two Great Health Potions.
+The local Ankheg and Black Slime provide ordinary combat rewards as well.
+This is a distinct detour from the Spring and Grotto, without a new
+required quest, relic or change to the Wendigo's story.
+
+### Fifth slice: Silent Foundry (floor four)
+
+Griswold offers **The Right to Rest** after floor-four access and his
+usual service opening. Read the maker's register and instruction plate,
+clear the two local defenders, then explicitly interact with the release
+mechanism to mend its latch and free a damaged construct from compulsory
+work. Report to Griswold for 19,000 XP and one Elixir. The Gargoyle and Fire
+Myrmidon grant their normal rewards. The quest provides a progression
+alternative to the Funhouse without replacing its tokens or boss.
+There is no combat ally, special item requirement or change to Joffrey,
+Liora, Tavin, the Iron Golem or the required relic path.
+
+Both quests use ordered Locate objectives with Credit Prior Visits and
+Requires Read, so discovery before acceptance is legitimate while merely
+visiting a tile or revealing it on a map is insufficient. Local guard
+defeats and the explicit release are prerequisites; settlement is once
+only. No new narrative scenes are required to progress the main campaign.
+
 ## Military Forms Of Address
 
 Official speaker labels, narration, and quest leads use Sergeant Varr and Scout

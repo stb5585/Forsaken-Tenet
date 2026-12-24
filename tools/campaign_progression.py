@@ -19,7 +19,7 @@ from src.core import companions, enemies, items, main_story, quest_progress, tow
 from src.core.classes import classes_dict, mage_mechanics, wizard
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
-from src.core.constants import WATCHPOST_LEVEL
+from src.core.constants import INSTANCE_NAMES, WATCHPOST_LEVEL
 from src.core.data.data_loader import load_json_data
 from src.core.events import event_bus
 from src.core.map_tiles.bosses import BossRoom, GolemBossRoom
@@ -49,6 +49,8 @@ from tools.analytics.simulation_scenario import SimulationScenario
 PROFILES = ("named", "exploration", "watchpost", "spring", "grotto", "spring-grotto")
 WATCHPOST_PROFILES = {"watchpost", "spring", "grotto", "spring-grotto"}
 GROTTO_QUEST = "Water Finds a Way"
+CONSERVATORY_QUEST = "A Place for the Small"
+FOUNDRY_QUEST = "The Right to Rest"
 SPRING_QUESTS = ("The Spring's Reflection", "Naivete", "A Breath Between Stones")
 WATCHPOST_QUEST = "The Watch That Would Not End"
 PATROL_REPORTS = (
@@ -140,7 +142,7 @@ def enemy_factories(world: dict) -> dict[tuple[int, str], object]:
         raise ValueError("The modeled Polaris guardians no longer match the authored map")
     result = {(4, "Mad Waitress"): enemies.MadWaitress}
     for (_, _, floor), tile in world.items():
-        if isinstance(tile, BossRoom) and floor != WATCHPOST_LEVEL:
+        if isinstance(tile, BossRoom) and floor not in INSTANCE_NAMES:
             factory = tile.enemy
             enemy = factory()
             result[floor, enemy.name] = factory

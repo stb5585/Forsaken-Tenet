@@ -7,7 +7,7 @@ this file should keep active, deferred, or decision-gated direction.
 
 ## Status
 
-Status: `V1 Baseline Shipped; First Optional Expansion Implemented`
+Status: `V1 Baseline Shipped; Four Optional Expansions Implemented`
 
 The first implementation slice shipped low-risk improvements that do not
 require new maps, generated art, or broad content rewrites:
@@ -29,7 +29,8 @@ local rules or encounter identity, discoverable entry, story/world-building
 purpose, and a reliable return path. Use them to reveal the dungeon's layered
 history and provide variety without making every detour mandatory to finish
 the base campaign. New maps, rewards and access gates require a separate
-design slice. The first approved slice is the Abandoned Watchpost.
+design slice. The first approved slice was the Abandoned Watchpost; three additional
+instances are now implemented.
 
 
 ### Abandoned Watchpost
@@ -76,6 +77,39 @@ Seraphine's optional investigation can be discovered independently of
 quest acceptance, and completed once for 2,500 XP and two Great Health
 Potions. See the [quest design](QUEST_STORY_INTEGRATION_DESIGN.md#third-slice-rootbound-grotto-floor-three)
 and [progression evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion).
+
+### Hollow Conservatory
+
+The floor-three root-framed entrance (2, 11, 3) leads by O to (1, 7, 12)
+in a 13 × 9 three-chamber map. Naturalist's notes at (2, 2, 12),
+(6, 2, 12) and (10, 2, 12) describe cooperation amid the Wendigo's hunger.
+An Ankheg and a Black Slime guard the passages. Neither is an ambient
+spawn or a required campaign boss. Each guard must be defeated locally
+to read the following note; ordinary kills of the same species do not
+clear the guard. Roots, fungus and crystal tiles distinguish the refuge.
+Seraphine's one-time report rewards 11,500 XP and two Great Health Potions.
+
+### Silent Foundry
+
+The soot-marked entrance (4, 0, 4) leads by O to (4, 11, 13) in a 9 × 13
+workshop map. Records at (2, 10, 13) and (6, 6, 13) explain how compulsory
+labor replaced the assistants' rest cycles. Gargoyle and Fire Myrmidon
+guard the passages. After reading both ledgers and defeating both local
+guards, stand at (4, 2, 13) and press O to repair the latch and release
+the damaged construct. This permanent local interaction is not a summon,
+equipment unlock or Funhouse-token substitute. Griswold's one-time
+report rewards 19,000 XP and an Elixir.
+
+Both additions replace exactly one wall on their parent floor, have
+fixed return endpoints, use depths three/four respectively, and grant
+no additional Seeker floor-cache reward. Neither requires a key, quest
+acceptance, a promotion, or the Jester. Escape retreats toward the entrance
+and cannot bypass a living defender. Local records, guard defeats and
+release persist using existing current-save flags; no legacy migration.
+There are no ambient fights inside the instances. Existing artwork and
+tile overlays represent the areas; dedicated conservatory and construct
+art is a later refinement. See [quest design](QUEST_STORY_INTEGRATION_DESIGN.md)
+and [earned-route evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-floor-optional-expansion).
 
 ## Dungeon Interaction V1
 

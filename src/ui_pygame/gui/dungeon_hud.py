@@ -10,7 +10,7 @@ import pygame
 from src.core import map_tiles
 from src.core.classes import mage_mechanics, promotion_kits, wizard
 from src.core.combat.action_interface import environmental_effect_presentations
-from src.core.constants import GROTTO_LEVEL, WATCHPOST_LEVEL
+from src.core.constants import INSTANCE_NAMES
 from src.core.player import LIMINAL_GAP_LEVEL, REALM_OF_CAMBION_LEVEL
 
 from .enemy_presentation import player_has_sight, presented_enemy_name
@@ -166,10 +166,8 @@ class DungeonHUD:
             return "Realm of Cambion"
         if location_z == LIMINAL_GAP_LEVEL:
             return "Liminal Gap"
-        if location_z == WATCHPOST_LEVEL:
-            return "Abandoned Watchpost"
-        if location_z == GROTTO_LEVEL:
-            return "Rootbound Grotto"
+        if location_z in INSTANCE_NAMES:
+            return INSTANCE_NAMES[location_z]
         return f"Dungeon Level {location_z}"
 
     def _render_location_label(self, player_char, y_offset):
@@ -1465,6 +1463,13 @@ class DungeonHUD:
                 "GrottoExit",
                 "GrottoPoolTile",
                 "GrottoChannelTile",
+                "ConservatoryPassage",
+                "ConservatoryExit",
+                "ConservatoryRecordTile",
+                "FoundryPassage",
+                "FoundryExit",
+                "FoundryRecordTile",
+                "FoundryReleaseTile",
             )
         ):
             return True
@@ -1589,6 +1594,13 @@ class DungeonHUD:
             "GrottoExit",
             "GrottoPoolTile",
             "GrottoChannelTile",
+            "ConservatoryPassage",
+            "ConservatoryExit",
+            "ConservatoryRecordTile",
+            "FoundryPassage",
+            "FoundryExit",
+            "FoundryRecordTile",
+            "FoundryReleaseTile",
         )
         if any(marker in tile_type for marker in special_markers):
             return True
@@ -1827,10 +1839,8 @@ class DungeonHUD:
         # Calculate depth - z=0 is town, z=1-6 are dungeon levels 1-6
         if player_char.location_z == 0:
             depth_str = "Town"
-        elif player_char.location_z == WATCHPOST_LEVEL:
-            depth_str = "Abandoned Watchpost"
-        elif player_char.location_z == GROTTO_LEVEL:
-            depth_str = "Rootbound Grotto"
+        elif player_char.location_z in INSTANCE_NAMES:
+            depth_str = INSTANCE_NAMES[player_char.location_z]
         else:
             depth_str = f"Level {player_char.location_z}"
 

@@ -1171,5 +1171,12 @@ class RendererSpecialTileMixin:
                 "GrottoExit",
                 "GrottoPoolTile",
                 "GrottoChannelTile",
+                "ConservatoryPassage",
+                "ConservatoryExit",
+                "ConservatoryRecordTile",
+                "FoundryPassage",
+                "FoundryExit",
+                "FoundryRecordTile",
+                "FoundryReleaseTile",
             )
         )

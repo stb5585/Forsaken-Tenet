@@ -41,6 +41,8 @@ class DungeonExplorationMixin:
                     map_tiles.PatrolRecordTile,
                     map_tiles.GrottoPoolTile,
                     map_tiles.GrottoChannelTile,
+                    map_tiles.InstanceRecordTile,
+                    map_tiles.FoundryReleaseTile,
                 ),
             ):
                 messages.append(intro_text)
@@ -144,6 +146,14 @@ class DungeonExplorationMixin:
                 messages.append("A marked patrol passage lies ahead.")
             elif isinstance(ahead_tile, map_tiles.GrottoPassage):
                 messages.append("A passage framed by living roots lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.ConservatoryPassage):
+                messages.append("A root-covered stone arch lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.FoundryPassage):
+                messages.append("A soot-blackened maker's crest lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.InstanceRecordTile):
+                messages.append(f"{ahead_tile.dialogue_title} lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.FoundryReleaseTile):
+                messages.append("A damaged construct lies ahead.")
             elif isinstance(ahead_tile, map_tiles.GrottoPoolTile):
                 messages.append("A shallow basin lies ahead.")
             elif isinstance(ahead_tile, map_tiles.GrottoChannelTile):
@@ -279,7 +289,13 @@ class DungeonExplorationMixin:
             yield from action_result(
                 self._show_boss_intro_dialogue_flow(current_tile, current_enemy)
             )
-        if hasattr(current_tile, "special_text") and (not is_boss_encounter):
+        # Fixed instance guards use the explicit intro above; cleared guards
+        # have no remaining story callback when crossed on the return trip.
+        if (
+            hasattr(current_tile, "special_text")
+            and not is_boss_encounter
+            and not isinstance(current_tile, map_tiles.InstanceGuardBossRoom)
+        ):
 
             def tile_notice():
                 try:
@@ -304,7 +320,9 @@ class DungeonExplorationMixin:
                 special_text = yield LegacyCallState(self, tile_notice)
             else:
                 special_text = tile_notice()
-            if special_text and isinstance(current_tile, map_tiles.PatrolEvidenceTile):
+            if special_text and isinstance(
+                current_tile, (map_tiles.PatrolEvidenceTile, map_tiles.InstanceRecordTile)
+            ):
                 progress = quest_progress.record_location(
                     self.player_char, (current_tile.x, current_tile.y, current_tile.z)
                 )
@@ -455,7 +473,7 @@ class DungeonExplorationMixin:
                 self._handle_exploration_defeat()
             else:
                 current_tile.enemy = None
-                if isinstance(current_tile, map_tiles.WatchpostGuardBossRoom):
+                if isinstance(current_tile, map_tiles.InstanceGuardBossRoom):
                     # A successful escape must not put the player past a live guard.
                     current_tile.retreat(self.player_char)
                     self._mark_view_dirty()

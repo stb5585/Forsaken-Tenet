@@ -81,8 +81,24 @@ def test_map_tile_facade_preserves_all_split_classes():
         "GrottoChannelTile",
     }
     patrol_classes = {"PatrolRecordTile", "PatrolEvidenceTile"}
-    assert watchpost_classes | grotto_classes | patrol_classes <= exports.keys()
-    assert len(exports.keys() - watchpost_classes - grotto_classes - patrol_classes) == 85
+    middle_instance_classes = {
+        "ConservatoryPassage",
+        "ConservatoryExit",
+        "ConservatoryRecordTile",
+        "ConservatoryBurrowBossRoom",
+        "ConservatorySeepBossRoom",
+        "FoundryPassage",
+        "FoundryExit",
+        "FoundryRecordTile",
+        "FoundryReleaseTile",
+        "FoundrySentinelBossRoom",
+        "FoundryFurnaceBossRoom",
+        "InstanceRecordTile",
+        "InstanceGuardBossRoom",
+    }
+    added_classes = watchpost_classes | grotto_classes | patrol_classes | middle_instance_classes
+    assert added_classes <= exports.keys()
+    assert len(exports.keys() - added_classes) == 85
     for name, implementation in exports.items():
         assert getattr(map_tiles, name) is implementation
 

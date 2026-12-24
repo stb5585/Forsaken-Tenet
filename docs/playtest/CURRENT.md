@@ -639,3 +639,22 @@ Automated lifecycle coverage does not close these manual acceptance items:
   Red Dragon and Cerberus. Then claim the revised Holy Relics reward and
   observe the normal finale around level 80. The optional empowered
   encounter at 90–95 is not implemented in this slice.
+
+## Middle-floor optional expansion acceptance
+
+- Enter Hollow Conservatory from the floor-three root-framed alcove. Inspect
+  three records, defeat the two local guards, return and settle the Seraphine
+  quest once. Attempt the route before accepting her quest; prior read
+  evidence should synchronize. Flee a living guard and verify the far passage
+  remains blocked. Save/reload after clearing a guard.
+- Enter Silent Foundry via its floor-four maker's crest, even with the
+  adjacent chest unopened. Read both ledgers and defeat both local guards.
+  Attempt release before clearing prerequisites, then repair/release the
+  construct. Revisit and reload; it must remain free. Settle with Griswold.
+- Compare travel, resource use and levels with/without both detours and
+  Cockatrice; no Funhouse token or key should be needed for either new area.
+  Verify Joffrey and Liora's sequence is unchanged. Assess readability and
+  environmental variety using the existing art; bespoke art is deferred.
+- Test the Iron Golem at 50 with different classes and genuinely earned
+  equipment; investigate the remaining ordinary enemy defeats on floors
+  three and five. Reaching Domingo does not establish late-game readiness.
