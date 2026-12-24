@@ -65,7 +65,16 @@ def test_map_tile_facade_preserves_all_split_classes():
         for name, implementation in _owned_classes(module).items()
     }
 
-    assert len(exports) == 85
+    watchpost_classes = {
+        "WatchpostPassage",
+        "WatchpostExit",
+        "WatchpostRecordTile",
+        "WatchpostGuardBossRoom",
+        "WatchpostSentryBossRoom",
+        "WatchpostKeeperBossRoom",
+    }
+    assert watchpost_classes <= exports.keys()
+    assert len(exports.keys() - watchpost_classes) == 85
     for name, implementation in exports.items():
         assert getattr(map_tiles, name) is implementation
 

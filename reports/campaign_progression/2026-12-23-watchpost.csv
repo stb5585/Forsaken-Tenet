@@ -1,0 +1,49 @@
+seed,base,first,terminal,baseline_floor3_level,baseline_floor3_xp,watchpost_floor3_level,watchpost_floor3_xp,xp_delta,quest_xp,quest_gold,zombie_outcome,zombie_turns,keeper_outcome,keeper_turns,invalid_intents
+1337,Footpad,Assassin,Ninja,18,15826,22,27068,11242,11200,2500,L,84,L,54,0
+1337,Footpad,Inquisitor,Seeker,18,15826,22,27051,11225,11200,2500,W,1,W,1,0
+1337,Footpad,Spell Stealer,Arcane Trickster,18,15819,22,27149,11330,11200,2500,W,1,W,1,0
+1337,Footpad,Thief,Rogue,18,15798,22,27060,11262,11200,2500,W,1,W,1,0
+1337,Healer,Bard,Troubadour,18,15780,22,27077,11297,11200,2500,W,1,W,3,0
+1337,Healer,Cleric,Hierophant,18,15856,22,27092,11236,11200,2500,W,1,W,1,0
+1337,Healer,Cleric,Templar,18,15856,22,27092,11236,11200,2500,W,1,W,1,0
+1337,Healer,Monk,Master Monk,18,15833,22,27082,11249,11200,2500,W,1,W,1,0
+1337,Healer,Priest,Archbishop,18,15780,22,27072,11292,11200,2500,W,1,W,1,0
+1337,Mage,Conjurer,Thaumaturgist,18,15884,22,26942,11058,11200,2500,W,3,W,3,0
+1337,Mage,Sorcerer,Wizard,18,15738,22,27034,11296,11200,2500,W,1,W,1,0
+1337,Mage,Spellblade,Knight Enchanter,18,15822,22,26944,11122,11200,2500,W,1,W,3,0
+1337,Mage,Warlock,Demonologist,18,15844,22,26966,11122,11200,2500,W,73,L,50,0
+1337,Mage,Warlock,Shadowcaster,18,15844,22,26966,11122,11200,2500,W,75,L,50,0
+1337,Pathfinder,Diviner,Astromancer,18,15789,22,27046,11257,11200,2500,W,1,W,1,0
+1337,Pathfinder,Druid,Archdruid,18,15742,21,26835,11093,11200,2500,W,3,W,2,0
+1337,Pathfinder,Druid,Lycan,18,15742,21,26835,11093,11200,2500,W,3,W,2,0
+1337,Pathfinder,Ranger,Beast Master,18,15826,22,27051,11225,11200,2500,W,1,W,3,0
+1337,Pathfinder,Shaman,Soulcatcher,18,15826,22,27030,11204,11200,2500,W,1,W,3,0
+1337,Warrior,Lancer,Dragoon,18,15741,22,26903,11162,11200,2500,W,1,W,1,0
+1337,Warrior,Paladin,Crusader,18,15741,22,26965,11224,11200,2500,W,72,L,65,0
+1337,Warrior,Sentinel,Stalwart Defender,18,15741,22,26903,11162,11200,2500,W,62,L,73,0
+1337,Warrior,Weapon Master,Berserker,18,15741,22,26903,11162,11200,2500,W,1,W,1,0
+1337,Warrior,Weapon Master,Grandmaster of Arms,18,15741,22,26903,11162,11200,2500,W,1,W,1,0
+42,Footpad,Assassin,Ninja,19,18864,22,30002,11138,11200,2500,L,86,L,54,0
+42,Footpad,Inquisitor,Seeker,19,18524,22,29953,11429,11200,2500,W,3,W,2,0
+42,Footpad,Spell Stealer,Arcane Trickster,19,18864,22,30151,11287,11200,2500,W,1,W,2,0
+42,Footpad,Thief,Rogue,19,18864,22,30190,11326,11200,2500,W,3,W,3,0
+42,Healer,Bard,Troubadour,19,18906,22,30074,11168,11200,2500,W,3,W,4,0
+42,Healer,Cleric,Hierophant,19,18906,22,30009,11103,11200,2500,W,3,W,2,0
+42,Healer,Cleric,Templar,19,18906,22,30009,11103,11200,2500,W,3,W,2,0
+42,Healer,Monk,Master Monk,19,18916,22,30068,11152,11200,2500,W,1,W,3,0
+42,Healer,Priest,Archbishop,19,18906,22,30074,11168,11200,2500,W,3,W,4,0
+42,Mage,Conjurer,Thaumaturgist,19,18895,22,30063,11168,11200,2500,W,3,W,4,0
+42,Mage,Sorcerer,Wizard,19,18853,22,30145,11292,11200,2500,W,3,W,2,0
+42,Mage,Spellblade,Knight Enchanter,19,18862,22,30204,11342,11200,2500,W,3,W,4,0
+42,Mage,Warlock,Demonologist,19,18874,22,30182,11308,11200,2500,W,68,L,37,0
+42,Mage,Warlock,Shadowcaster,19,18874,22,30182,11308,11200,2500,W,73,L,37,0
+42,Pathfinder,Diviner,Astromancer,19,18864,22,30229,11365,11200,2500,W,3,W,4,0
+42,Pathfinder,Druid,Archdruid,19,18920,22,30030,11110,11200,2500,W,5,W,3,0
+42,Pathfinder,Druid,Lycan,19,18920,22,30030,11110,11200,2500,W,4,W,3,0
+42,Pathfinder,Ranger,Beast Master,19,18524,22,29953,11429,11200,2500,W,3,W,4,0
+42,Pathfinder,Shaman,Soulcatcher,19,18864,22,29987,11123,11200,2500,W,3,W,3,0
+42,Warrior,Lancer,Dragoon,19,18769,22,30154,11385,11200,2500,W,3,W,2,0
+42,Warrior,Paladin,Crusader,19,18769,22,30207,11438,11200,2500,W,65,L,56,0
+42,Warrior,Sentinel,Stalwart Defender,19,18769,22,30154,11385,11200,2500,W,69,L,64,0
+42,Warrior,Weapon Master,Berserker,19,18769,22,30154,11385,11200,2500,W,1,W,2,0
+42,Warrior,Weapon Master,Grandmaster of Arms,19,18769,22,30154,11385,11200,2500,W,1,W,2,0

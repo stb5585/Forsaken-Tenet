@@ -1163,5 +1163,8 @@ class RendererSpecialTileMixin:
                 "CrystalClusterTile",
                 "BonePileTile",
                 "BrokenGearTile",
+                "WatchpostPassage",
+                "WatchpostExit",
+                "WatchpostRecordTile",
             )
         )

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="65" columns="0">
+<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="70" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
   <tile id="0" type="BarghestBossRoom">
     <image width="32" height="32" source="tileset/barghest_room.png"/>
@@ -195,5 +195,20 @@
   </tile>
   <tile id="64" type="FunhouseBoundaryWall">
     <image width="32" height="32" source="tileset/funhouse_boundary_wall.png"/>
+  </tile>
+  <tile id="65" type="WatchpostPassage">
+    <image width="32" height="32" source="tileset/ladder_down.png"/>
+  </tile>
+  <tile id="66" type="WatchpostRecordTile">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="67" type="WatchpostSentryBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="68" type="WatchpostKeeperBossRoom">
+    <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="69" type="WatchpostExit">
+    <image width="32" height="32" source="tileset/ladder_up.png"/>
   </tile>
 </tileset>

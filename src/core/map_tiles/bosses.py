@@ -137,6 +137,56 @@ class MinotaurBossRoom(BossRoom):
         return super().intro_text(game)
 
 
+class WatchpostGuardBossRoom(BossRoom):
+    """One-time fixed encounter with the ordinary boss-tile persistence contract."""
+
+    enemy_factory = enemies.Zombie
+    encounter_text = ""
+
+    def __init__(self, x, y, z):
+        super().__init__(x, y, z)
+        self.enemy = self.enemy_factory
+
+    def generate_enemy(self):
+        if not self.defeated and self.enemy is None:
+            self.enemy = self.enemy_factory
+        super().generate_enemy()
+
+    def intro_text(self, game):
+        return "The passage is clear." if self.defeated else self.encounter_text
+
+    def retreat(self, player):
+        """Place an escaping player on their approach side, leaving the guard live."""
+        previous = getattr(player, "previous_location", None)
+        if (
+            not isinstance(previous, (tuple, list))
+            or len(previous) != 3
+            or previous[2] != self.z
+            or abs(previous[0] - self.x) + abs(previous[1] - self.y) != 1
+            or not getattr(player.world_dict.get(tuple(previous)), "enter", False)
+        ):
+            # A loaded encounter may not retain the last step. Both authored
+            # guardrooms have safe western approaches.
+            previous = (self.x - 1, self.y, self.z)
+        player.location_x, player.location_y, player.location_z = previous
+        self.enemy = self.enemy_factory
+
+
+class WatchpostSentryBossRoom(WatchpostGuardBossRoom):
+    encounter_text = (
+        "A dead sentry stands in the doorway, still clutching a broken patrol clasp. "
+        "Its jaw moves with the rhythm of an order it can no longer speak."
+    )
+
+
+class WatchpostKeeperBossRoom(WatchpostGuardBossRoom):
+    enemy_factory = enemies.TwistedDwarf
+    encounter_text = (
+        "A twisted delver has barricaded the archive with rusted shields. "
+        "It raises a stolen mattock and rushes to defend its hoard of discarded records."
+    )
+
+
 class BarghestBossRoom(BossRoom):
     def __init__(self, x, y, z):
         super().__init__(x, y, z)

@@ -695,6 +695,74 @@
           "Requires Access": "outer_paths",
           "Town Lead": "A recruit has not returned from the outer paths. Ask Sergeant Varr at the barracks about the search."
         }
+      },
+      "18": {
+        "The Watch That Would Not End": {
+          "Level Gated": false,
+          "Who": "Sergeant",
+          "Type": "Locate",
+          "What": "Watch orders",
+          "Total": 1,
+          "Stage": "orders",
+          "Target Position": [
+            2,
+            2,
+            10
+          ],
+          "Credit Prior Visits": true,
+          "Stages": {
+            "orders": {
+              "Title": "Read the watch orders",
+              "Type": "Locate",
+              "What": "Watch orders",
+              "Target Position": [
+                2,
+                2,
+                10
+              ],
+              "Help Text": "From the northern stairs on floor two, follow the passage south and then west. Look for a worn patrol crest in the western alcove; enter the watchpost and read the orders in the first chamber.",
+              "Next Stage": "shelter",
+              "Progress Text": "The orders mention a sealed refuge. Follow the muster corridor and look for its register."
+            },
+            "shelter": {
+              "Title": "Find the refuge register",
+              "Type": "Locate",
+              "What": "Refuge register",
+              "Target Position": [
+                6,
+                2,
+                10
+              ],
+              "Help Text": "Investigate the refuge beyond the sentry. The register lies in the north of the middle chamber.",
+              "Next Stage": "archive",
+              "Progress Text": "The names in the register were crossed off before anyone had returned. Find the final watch report."
+            },
+            "archive": {
+              "Title": "Recover the final watch report",
+              "Type": "Locate",
+              "What": "Final watch report",
+              "Target Position": [
+                10,
+                2,
+                10
+              ],
+              "Help Text": "Search the archive beyond the eastern guardroom. Return to the Sergeant after reading the final watch report.",
+              "Completion Text": "You have copied the last watch report. Bring your findings to Sergeant Varr."
+            }
+          },
+          "Start Text": "Joffrey found a worn watch crest just west of the northern descent on the second floor. The old watchpost is not on any current patrol route. See whether its records survive. I want to know why they abandoned it, not just how many died.",
+          "End Text": "They were told the watch could never end, even when the people they protected begged to leave. A good order gives people a way home. I'll put this record beside our own patrol rules. Take this stipend and prepare for the next descent.",
+          "Help Text": "From the northern stairs on floor two, follow the passage south and then west. Look for a worn patrol crest in the western alcove; enter the watchpost and read the orders in the first chamber.",
+          "Reward": [
+            "Gold"
+          ],
+          "Reward Number": 2500,
+          "Experience": 11200,
+          "Completed": false,
+          "Turned In": false,
+          "Requires Access": "floor_2_route",
+          "Town Lead": "Joffrey mapped a forgotten watchpost near the northern descent on the second floor. Ask Sergeant Varr about its records."
+        }
       }
     },
     "Progression": {

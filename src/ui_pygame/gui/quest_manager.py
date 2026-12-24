@@ -911,6 +911,7 @@ class QuestManager:
             if typ not in self.player_char.quest_dict:
                 self.player_char.quest_dict[typ] = {}
             self.player_char.quest_dict[typ][quest_name] = copy.deepcopy(q)
+            quest_progress.sync_prior_location_progress(self.player_char)
 
             if (
                 quest_name == "A Bad Dream"

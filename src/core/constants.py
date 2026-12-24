@@ -97,6 +97,15 @@ LEVELUP_MDEF_LUCK_FACTOR: int = 15  # luck factor for magic defense gain
 
 # ── Town / map ──────────────────────────────────────────────────────
 TOWN_LOCATION: tuple[int, int, int] = (5, 10, 0)
+WATCHPOST_LEVEL = 10
+WATCHPOST_ENTRANCE = (0, 3, 2)
+WATCHPOST_EXIT = (1, 7, WATCHPOST_LEVEL)
+
+
+def dungeon_depth(location_z: int) -> int:
+    """Resolve depth-scaled mechanics for a location ID, not a new dungeon floor."""
+    return WATCHPOST_ENTRANCE[2] if location_z == WATCHPOST_LEVEL else location_z
+
 
 # ── EXP scaling ─────────────────────────────────────────────────────
 EXP_SCALE_BASE: int = 25

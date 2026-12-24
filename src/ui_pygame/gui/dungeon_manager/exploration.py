@@ -34,7 +34,11 @@ class DungeonExplorationMixin:
             intro_text = current_tile.intro_text(self.game).strip("\n")
             tile_type = type(current_tile).__name__
 
-            if "StairsUp" in tile_type:
+            if isinstance(
+                current_tile, (map_tiles.WatchpostPassage, map_tiles.WatchpostRecordTile)
+            ):
+                messages.append(intro_text)
+            elif "StairsUp" in tile_type:
                 messages.append("You see stairs leading upward.")
             elif "LadderUp" in tile_type:
                 messages.append("A sturdy ladder leads upward.")
@@ -130,7 +134,11 @@ class DungeonExplorationMixin:
                 messages.append(danger_message)
                 self._announced_perception_positions.add(danger_key)
 
-            if "Chest" in tile_type:
+            if isinstance(ahead_tile, map_tiles.WatchpostPassage):
+                messages.append("A marked patrol passage lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.WatchpostRecordTile):
+                messages.append("A patrol record lies ahead.")
+            elif "Chest" in tile_type:
                 if hasattr(ahead_tile, "open") and ahead_tile.open:
                     messages.append("There's an open chest ahead.")
                 elif hasattr(ahead_tile, "locked") and ahead_tile.locked:
@@ -429,6 +437,10 @@ class DungeonExplorationMixin:
                 self._handle_exploration_defeat()
             else:
                 current_tile.enemy = None
+                if isinstance(current_tile, map_tiles.WatchpostGuardBossRoom):
+                    # A successful escape must not put the player past a live guard.
+                    current_tile.retreat(self.player_char)
+                    self._mark_view_dirty()
                 self.add_message("You escaped from combat.")
         if "WarningTile" in tile_type and (not hasattr(current_tile, "_warning_shown")):
             self.add_message(

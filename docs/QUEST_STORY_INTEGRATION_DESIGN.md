@@ -377,6 +377,7 @@ remain available regardless of later changes.
 | The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
 | Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones | Third-floor route: stand on a second-floor descent or reach the destination. |
 | Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
+| The Watch That Would Not End | Floor-two route; the Sergeant offers the optional watchpost investigation, with prior record visits credited. |
 | Oedipal Complex | Nimue revealed at the Spring. |
 | The Holy Grail of Quests, The Wizard's Folly | Existing preceding quest turned in; no extra floor prerequisite. |
 | Immovable Object, He Ain't Heavy | Fourth-floor route; finding Chisolm's hidden shop is not required. |
@@ -420,7 +421,7 @@ Existing defeated-room and kill-ledger evidence still credits earlier kills;
 reward claims follow normal turn-in paths, including authored automatic arrival
 settlements. CSV exports include access rules and lead text.
 
-## World Expansion At Leveling Choke Points — Planned Content
+## World Expansion At Leveling Choke Points
 
 Add authored zones where story progress currently runs ahead of comfortable
 combat levels, using the Underground Spring on floor 3 as a reference for a
@@ -443,8 +444,36 @@ next milestone, encounter difficulty, and time spent grinding across several
 classes. Validate a first-time route without bounties, an optional-exploration
 route, and low-level early boss victories. New quest offers must appear before
 one-time objectives and retain credit if the player discovers an objective
-first. This is a content backlog entry; no new maps or XP-rate changes ship
-with the current fixes.
+first. The first approved expansion below is implemented; the remaining choke points
+are separate planned content slices, not approved global XP-rate changes.
+
+
+### First slice: Abandoned Watchpost (floor two)
+
+**The Watch That Would Not End** is an optional side investigation offered by
+Sergeant Caedmon Varr once the floor-two route is established, irrespective of
+character level or the status of the relic quest. Joffrey previously mapped a
+forgotten patrol crest; the player reads the watch orders, refuge register and
+final report, in three connected rooms. The reports show a once-protective
+institution refusing to release its own charges and a guard finally rejecting
+that order. Caedmon contrasts the record with the present patrol rules.
+This foreshadows Quadrata (Order) without identifying the later antagonist,
+changing the disappearance of Joffrey's patrol, or displacing any required
+main-story scene.
+
+The alcove at (0, 3, 2) is reached from the northern stairs before the floor-two
+bosses. Step into the alcove and press O; the counterpart always returns to the
+same alcove. The watchpost is world location 10, **not dungeon floor ten**.
+Its three evidence tiles use the standard staged Locate contract; the
+explicit `Credit Prior Visits` flag advances only from actual persisted visits,
+not map visibility. Records can be seen in either order and are readable again
+after discovery or reload. The two fixed early-band encounters gate successive
+chambers, not the campaign route. No required quest, relic or final gate
+depends on completion. The normal Sergeant turn-in grants 11,200 XP and
+2,500 gold exactly once; the existing encounters also use their normal reward
+tables. No bounty, randomized objective, respawn or new save migration is
+needed. See [world encounter rules](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md)
+and [progression comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion).
 
 ## Military Forms Of Address
 

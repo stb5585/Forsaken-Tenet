@@ -4,7 +4,7 @@ from src.core.randomness import gameplay_random as random
 from src.paths import MAP_FILES_DIR
 
 from .. import thieves_guild
-from ..constants import TOWN_LOCATION
+from ..constants import TOWN_LOCATION, WATCHPOST_LEVEL, dungeon_depth
 from .config import (
     DIRECTIONS,
     LIMINAL_GAP_ENTRY_FACING,
@@ -59,6 +59,10 @@ class PlayerExplorationMixin:
         liminal_path = map_dir / "map_liminal_gap.txt"
         if liminal_path.exists() and LIMINAL_GAP_LEVEL not in files_by_level:
             files_by_level[LIMINAL_GAP_LEVEL] = liminal_path
+
+        watchpost_path = map_dir / "map_watchpost.json"
+        if watchpost_path.exists():
+            files_by_level[WATCHPOST_LEVEL] = watchpost_path
 
         for z, map_file in sorted(files_by_level.items()):
             if map_file.suffix == ".json":
@@ -403,7 +407,7 @@ class PlayerExplorationMixin:
         form_snapshot = getattr(self, "_normal_form_snapshot", None)
         normal_stats = form_snapshot["stats"] if isinstance(form_snapshot, dict) else self.stats
         if self.level.level > 9 or self.level.pro_level > 1:
-            cost = self.level.level * self.level.pro_level * 100 * self.location_z
+            cost = self.level.level * self.level.pro_level * 100 * dungeon_depth(self.location_z)
             cost = random.randint(cost // 2, cost)
             cost = min(cost, self.gold)
             death_message += f"Resurrection costs you {cost} gold.\n"

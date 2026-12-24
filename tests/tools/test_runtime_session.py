@@ -158,7 +158,7 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
     assert ready() is True
 
 
-@pytest.mark.parametrize("scenario", ("keyed-door", "paired-combat"))
+@pytest.mark.parametrize("scenario", ("keyed-door", "paired-combat", "watchpost"))
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     output = tmp_path / scenario
     assert main(["--scenario", scenario, "--output-dir", str(output)]) == 0
@@ -184,6 +184,10 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         for index in moves:
             assert completed[index - 1]["view"]["navigation_ready"] is True
         assert completed[moves[0]]["player"]["x"] == 10
+    elif scenario == "watchpost":
+        assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (0, 3, 2)
+        assert (output / "watchpost-orders.png").is_file()
+        assert (output / "watchpost-entry.png").is_file()
     else:
         assert state["combat"]["focus_target_id"] == "left"
         assert state["combat"]["living_slots"] == {"slot_0": True, "slot_1": False}

@@ -4,6 +4,7 @@ from src.core.randomness import gameplay_random as random
 
 from .. import enemies, items, thieves_guild
 from ..combat import CombatEncounter
+from ..constants import WATCHPOST_ENTRANCE, WATCHPOST_EXIT, dungeon_depth
 from .rules import (
     _CARDINAL_DIRECTIONS,
     JESTER_TOKENS_REQUIRED,
@@ -178,6 +179,80 @@ class SpecialTile(MapTile):
         return []
 
 
+class WatchpostPassage(MapTile):
+    """The marked alcove and its fixed, bidirectional passage to the watchpost."""
+
+    def intro_text(self, game):
+        return "A battered patrol crest marks the watchpost passage. Press O to enter."
+
+    def modify_player(self, game):
+        self.visited = True
+        self.adjacent_visited(game.player_char)
+
+    def available_actions(self, player_char):
+        return []
+
+    def traverse(self, player):
+        """Move only from a real endpoint to the paired endpoint."""
+        source = (self.x, self.y, self.z)
+        if source != (player.location_x, player.location_y, player.location_z):
+            return False
+        if source == WATCHPOST_ENTRANCE:
+            destination, facing = WATCHPOST_EXIT, "north"
+        elif source == WATCHPOST_EXIT:
+            destination, facing = WATCHPOST_ENTRANCE, "east"
+        else:
+            return False
+        target = player.world_dict.get(destination)
+        if not isinstance(target, WatchpostPassage):
+            return False
+        player.previous_location = source
+        player.location_x, player.location_y, player.location_z = destination
+        player.facing = facing
+        target.visited = True
+        target.adjacent_visited(player)
+        return True
+
+
+class WatchpostExit(WatchpostPassage):
+    """Return to the original floor-two alcove, independent of quest state."""
+
+    def intro_text(self, game):
+        return "The passage leads back to the second floor. Press O to leave the watchpost."
+
+
+class WatchpostRecordTile(SpecialTile):
+    """Recoverable narrative evidence; its normal read/visited flags persist."""
+
+    RECORDS = {
+        (2, 2): (
+            "Watch orders: 'Hold until relieved. No gate is to open on a civilian's plea.' "
+            "Someone has scratched a question into the margin: 'What if relief never comes?'"
+        ),
+        (6, 2): (
+            "Refuge register: twenty-three names, including children. Beside each is the order "
+            "'Remain inside for your safety.' A later hand crossed the names out without dates."
+        ),
+        (10, 2): (
+            "Final report: 'I opened the refuge against orders. The watch is ended. "
+            "Those who could walk left with me.' The commander has struck out the signature, "
+            "but the report was never burned."
+        ),
+    }
+
+    def intro_text(self, game):
+        return "A patrol record lies here. Press O to read it again."
+
+    def record_text(self):
+        return self.RECORDS[(self.x, self.y)]
+
+    def special_text(self, game):
+        if self.read:
+            return ""
+        self.read = True
+        return self.record_text()
+
+
 class Wall(MapTile):
 
     def __init__(self, x, y, z):
@@ -265,7 +340,7 @@ class CavePath(MapTile):
                     0, int(20 - game.player_char.check_mod("luck", luck_factor=10))
                 ):
                     bonus = int("Master Locator" in game.player_char.spellbook.get("Skills", {}))
-                    rand_item = items.random_item(self.z + bonus)()
+                    rand_item = items.random_item(dungeon_depth(self.z) + bonus)()
                     game.player_char.modify_inventory(rand_item, 1)
         # Scale random encounter rate down if player greatly outlevels the area
         try:
@@ -278,7 +353,7 @@ class CavePath(MapTile):
         except Exception:
             player_level = 1
 
-        expected_level = max(1, (self.z + 1) * 10)
+        expected_level = max(1, (dungeon_depth(self.z) + 1) * 10)
         level_diff = max(0, player_level - expected_level)
 
         extra_roll = min(10, level_diff // 5)

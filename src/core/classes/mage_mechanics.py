@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from src.core.constants import dungeon_depth
 from src.core.randomness import gameplay_random as random
 
 ELEMENTAL_SCHOOLS = ("Fire", "Ice", "Electric", "Wind", "Water", "Earth")
@@ -871,7 +872,7 @@ def local_enemy_for_calling(
     preferred_types = CALLING_ENEMY_TYPE_PREFERENCES.get(str(category), ())
     if not preferred_types:
         return None
-    current_floor = max(0, int(getattr(character, "location_z", 0) or 0))
+    current_floor = max(0, dungeon_depth(int(getattr(character, "location_z", 0) or 0)))
     floor_numbers = sorted(int(floor) for floor in RANDOM_ENEMY_SPECS)
     for enemy_type in preferred_types:
         nearest_distance: int | None = None

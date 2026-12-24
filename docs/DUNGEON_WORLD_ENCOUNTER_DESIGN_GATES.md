@@ -7,7 +7,7 @@ this file should keep active, deferred, or decision-gated direction.
 
 ## Status
 
-Status: `V1 Baseline Shipped; Expansions Gated`
+Status: `V1 Baseline Shipped; First Optional Expansion Implemented`
 
 The first implementation slice shipped low-risk improvements that do not
 require new maps, generated art, or broad content rewrites:
@@ -21,7 +21,7 @@ require new maps, generated art, or broad content rewrites:
 Heavier dungeon interaction systems and deeper Realm of Cambion content remain
 deferred until their content beats are chosen.
 
-## Instance-like locations (planned)
+## Instance-like locations
 
 Expand the six-floor dungeon with discrete optional locations in the style of
 the Jester Funhouse and Realm of Cambion. Give each a distinct environment,
@@ -29,7 +29,34 @@ local rules or encounter identity, discoverable entry, story/world-building
 purpose, and a reliable return path. Use them to reveal the dungeon's layered
 history and provide variety without making every detour mandatory to finish
 the base campaign. New maps, rewards and access gates require a separate
-design slice; no instances are added by the campaign closure work.
+design slice. The first approved slice is the Abandoned Watchpost.
+
+
+### Abandoned Watchpost
+
+The early floor-two alcove (0, 3, 2), reached via the northern stairs, is an
+explicit O-interaction with a fixed counterpart at (1, 7, 10). The 13 × 9
+Tiled map (`map_watchpost.json`) consists of three chambers with patrol
+records at (2, 2, 10), (6, 2, 10) and (10, 2, 10). The two connecting guardrooms
+are one-time singleton Zombie and Twisted Dwarf encounters; they never enter
+the ambient spawn catalog or increase a subsequent floor's encounter band.
+The original map's wall is the only replaced floor-two tile. There is no
+locked door, quest-acceptance gate, promotion gate, automatic descent, extra
+Seeker floor-cache reward, or random trap/encounter requirement.
+
+The fixed passage does not need a saved return coordinate: both endpoints are
+authored, and the ordinary current-save location, tile visited/read/defeated
+state and quest stage are sufficient. On defeat, normal resurrection returns
+to town with floor-two pricing; escape cannot clear a living guard or strand
+the player past one. Depth-dependent loot and abilities likewise resolve the
+watchpost as depth two. The unique HUD and character location labels, marked
+minimap tiles, reused rubble and broken-gear props and first-visit record
+popups provide the initial visual identity without new asset payload.
+
+The Sergeant's staged side quest is optional and has a one-time 11,200 XP /
+2,500 gold settlement. See [quest integration](QUEST_STORY_INTEGRATION_DESIGN.md)
+and [readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md). Human
+acceptance still requires playing the area with normal combat and equipment.
 
 ## Dungeon Interaction V1
 
@@ -204,8 +231,8 @@ Persisted quest-access milestones follow actual traversable routes and source
 regions, including stronger encounter bands on earlier floors. Seeing a stair
 or doorway through a wall does not prove access. See
 [`QUEST_STORY_INTEGRATION_DESIGN.md`](QUEST_STORY_INTEGRATION_DESIGN.md) for the
-per-quest matrix and old-save evidence rules. New leveling zones remain planned,
-not shipped; the roadmap retains the authored expansion gate.
+per-quest matrix and evidence rules. The watchpost is the first approved
+leveling-zone implementation; the roadmap retains gates for subsequent zones.
 
 ## Future optional areas
 

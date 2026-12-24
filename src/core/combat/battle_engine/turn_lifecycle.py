@@ -467,7 +467,7 @@ class TurnLifecycleMixin:
                 self._process_defeat()
 
         # Mark boss tile defeated
-        if self.player.is_alive() and self.boss:
+        if outcome.result == "victory" and self.boss:
             self.tile.defeated = True
             self.tile.enemy = None
 

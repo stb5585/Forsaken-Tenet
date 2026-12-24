@@ -24,6 +24,9 @@ from .bosses import (
     PseudodragonBossRoom,
     RedDragonBossRoom,
     ThievesGuildTrialBossRoom,
+    WatchpostGuardBossRoom,
+    WatchpostKeeperBossRoom,
+    WatchpostSentryBossRoom,
     WendigoBossRoom,
 )
 from .chalice import update_chalice_location
@@ -89,6 +92,9 @@ from .paths import (
     StrangeDraftTile,
     ThievesGuildTrialFakeWall,
     Wall,
+    WatchpostExit,
+    WatchpostPassage,
+    WatchpostRecordTile,
 )
 from .rooms import (
     ChestRoom,
