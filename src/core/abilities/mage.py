@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from copy import deepcopy
 from typing import Any
 
 from src.core.randomness import gameplay_random as random
@@ -396,7 +395,7 @@ class PrismaticCataclysm(Spell):
             target_ids=tuple(target_id for target_id, _target in targets),
         )
         for index, (target_id, target) in enumerate(targets):
-            result = deepcopy(self.cast(caster, target, _skip_cost=index > 0))
+            result = self.cast(caster, target, _skip_cost=index > 0).snapshot()
             result.actor_id = battle_engine.current_actor_id
             result.target_id = target_id
             result.target_scope = TargetScope.ALL_OPPONENTS

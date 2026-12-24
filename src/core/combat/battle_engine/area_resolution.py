@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from ...classes import (
@@ -306,9 +305,9 @@ class AreaActionResolutionMixin:
                 finally:
                     self.defender = original_defender
                 if isinstance(raw, CombatResult):
-                    portion = deepcopy(raw)
+                    portion = raw.snapshot()
                 else:
-                    portion = deepcopy(ability.result)
+                    portion = ability.result.snapshot()
                     portion.message = str(raw)
                 portion.actor_id = self.current_actor_id
                 portion.target_id = target_id
@@ -332,7 +331,7 @@ class AreaActionResolutionMixin:
             result = self._execute_committed_action(intent.engine_action, intent.choice)
         raw_portion = getattr(self, "_last_combat_result", None)
         if isinstance(raw_portion, CombatResult):
-            portion = deepcopy(raw_portion)
+            portion = raw_portion.snapshot()
             portion.action = intent.choice or intent.engine_action
             portion.actor = self.attacker
             portion.target = self.active_player_character

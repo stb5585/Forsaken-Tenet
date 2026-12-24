@@ -263,9 +263,16 @@ def test_focus_controls_cycle_living_members_without_consuming_turn():
         engine.set_focus_target("foreign")
 
 
+class _UncopyableWorld:
+    def __deepcopy__(self, memo):
+        raise AssertionError("Combat result resolution must not copy the world")
+
+
 def test_explicit_target_updates_focus_without_enemy_compatibility_bridge(monkeypatch):
     engine, player, enemies, _tile = _engine()
     engine.start_battle()
+    player.snapshot_test_world = _UncopyableWorld()
+    enemies[1].snapshot_test_world = _UncopyableWorld()
     seen = []
 
     def weapon_damage(target, **_kwargs):
@@ -280,6 +287,8 @@ def test_explicit_target_updates_focus_without_enemy_compatibility_bridge(monkey
     assert result.combat_results.target_scope == TargetScope.SINGLE_OPPONENT
     assert result.combat_results.target_ids == ("enemy-b",)
     assert result.combat_results.results[0].target_id == "enemy-b"
+    assert result.combat_results.results[0].actor is player
+    assert result.combat_results.results[0].target is enemies[1]
     assert enemies[1].health.current == 43
     assert engine.focus_target_id == "enemy-b"
     assert seen == [enemies[1]]
@@ -351,6 +360,9 @@ def test_dead_enemy_is_skipped_without_changing_fixed_order():
 
 def test_earthquake_resolves_each_enemy_for_one_mana_cost():
     engine, player, enemies, _tile = _engine()
+    player.snapshot_test_world = _UncopyableWorld()
+    for enemy in enemies:
+        enemy.snapshot_test_world = _UncopyableWorld()
     player.spellbook["Spells"]["Earthquake"] = abilities.Earthquake()
     for enemy in enemies:
         enemy.status_effects["Sleep"].active = True
@@ -365,6 +377,9 @@ def test_earthquake_resolves_each_enemy_for_one_mana_cost():
         "enemy-b",
     ]
     assert all(portion.damage > 0 for portion in result.combat_results.results)
+    for portion, enemy in zip(result.combat_results.results, enemies, strict=True):
+        assert portion.actor is player
+        assert portion.target is enemy
     assert all(enemy.health.current < enemy.health.max for enemy in enemies)
 
 

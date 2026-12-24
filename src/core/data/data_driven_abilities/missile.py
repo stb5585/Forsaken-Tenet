@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -294,7 +293,7 @@ class DataDrivenMagicMissileSpell(Spell):
                     group.target_ids,
                 ):
                     self.cast(caster, target=target, _skip_cost=index > 0)
-                    result = deepcopy(self.result)
+                    result = self.result.snapshot()
                     result.actor_id = battle_engine.current_actor_id
                     result.target_id = target_id
                     result.target_scope = TargetScope.ALL_OPPONENTS
