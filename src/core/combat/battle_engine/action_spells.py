@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import inspect
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from src.core.randomness import gameplay_random as random
@@ -109,7 +108,7 @@ class SpellActionMixin:
         finally:
             astromancer.clear_threaded_spell(self.attacker)
         if isinstance(cast_result, CombatResult):
-            self._last_combat_result = deepcopy(cast_result)
+            self._last_combat_result = cast_result.snapshot()
         else:
             recorded_result = getattr(spell, "result", None)
             if (
@@ -117,7 +116,7 @@ class SpellActionMixin:
                 and recorded_result.actor is self.attacker
                 and recorded_result.target is self.defender
             ):
-                self._last_combat_result = deepcopy(recorded_result)
+                self._last_combat_result = recorded_result.snapshot()
         message += str(cast_result)
         if choice == "Volcano" and self.attacker == self.player:
             message += astromancer.tephra_splash(
@@ -208,7 +207,7 @@ class SpellActionMixin:
             and recorded_result.actor is self.attacker
             and recorded_result.target is self.defender
         ):
-            self._last_combat_result = deepcopy(recorded_result)
+            self._last_combat_result = recorded_result.snapshot()
         if self.attacker == self.player:
             message += promotion_kits.gain_stolen_charge(self.player, "stolen spell scroll")
         return message
@@ -346,7 +345,7 @@ class SpellActionMixin:
             )
         message += str(cast_result)
         if isinstance(cast_result, CombatResult):
-            self._last_combat_result = deepcopy(cast_result)
+            self._last_combat_result = cast_result.snapshot()
         else:
             recorded_result = getattr(spell, "result", None)
             if (
@@ -354,7 +353,7 @@ class SpellActionMixin:
                 and recorded_result.actor is self.attacker
                 and recorded_result.target is self.defender
             ):
-                self._last_combat_result = deepcopy(recorded_result)
+                self._last_combat_result = recorded_result.snapshot()
         if stolen_scroll:
             message += promotion_kits.gain_stolen_charge(
                 self.player,

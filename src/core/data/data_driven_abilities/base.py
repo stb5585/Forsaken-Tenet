@@ -13,7 +13,6 @@ works transparently with the existing battle engine code.
 
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from src.core.abilities import Spell
@@ -436,13 +435,11 @@ class DataDrivenSpell(Spell):
                     TargetScope.ALL_OPPONENTS,
                     group.target_ids,
                 ):
-                    result = deepcopy(
-                        self.cast(
-                            caster,
-                            target=target,
-                            _skip_cost=index > 0,
-                        )
-                    )
+                    result = self.cast(
+                        caster,
+                        target=target,
+                        _skip_cost=index > 0,
+                    ).snapshot()
                 result.actor_id = battle_engine.current_actor_id
                 result.target_id = target_id
                 result.extra["display_label"] = member.display_label

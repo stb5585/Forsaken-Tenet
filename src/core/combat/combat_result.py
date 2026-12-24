@@ -32,6 +32,19 @@ class CombatResult:
         """Return the display message, enabling transparent use with str()."""
         return self.message
 
+    def snapshot(self) -> CombatResult:
+        """Copy outcome data while preserving references to live combatants.
+
+        Combatants may reference the entire game world. Only the outcome's
+        mutable data belongs to this snapshot, not the combatant state.
+        """
+        memo: dict[int, Any] = {
+            id(combatant): combatant
+            for combatant in (self.actor, self.target)
+            if combatant is not None
+        }
+        return deepcopy(self, memo)
+
     def redact_target_identity(self, label: str = "a concealed opponent") -> str | None:
         """Remove a target identity from a player-facing outcome while retaining its lane ID."""
         if self.target is None:

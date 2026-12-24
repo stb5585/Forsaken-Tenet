@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from src.core.randomness import gameplay_random as random
@@ -225,7 +224,7 @@ class IntentResolutionMixin:
         )
         raw_portion = getattr(self, "_last_combat_result", None)
         if isinstance(raw_portion, CombatResult):
-            portion = deepcopy(raw_portion)
+            portion = raw_portion.snapshot()
             portion.action = intent.choice or intent.engine_action
             portion.actor = self.attacker
             portion.target = member.enemy if member else resolved_target

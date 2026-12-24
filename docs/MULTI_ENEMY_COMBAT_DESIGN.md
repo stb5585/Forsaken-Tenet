@@ -74,6 +74,11 @@ existing one-enemy game reliable.
   and schedules living combatants through virtual readiness with stable IDs.
 - Explicit actor-relative `ActionIntent` targets, `TargetScope`,
   `TargetLossPolicy`, and `CombatResultGroup` own validation and area results.
+- Use `CombatResult.snapshot()` wherever resolution retains a result for
+  subsequent aggregation or display. It isolates mutable outcome data but
+  preserves live actor and target references; copying those combatants would
+  traverse their game-world graph. Serialized results continue to use names
+  and independent payloads.
 - Invalid intents return a machine-readable validation result; committed
   actions own their scheduling and resource effects, and defeated actors are
   skipped.

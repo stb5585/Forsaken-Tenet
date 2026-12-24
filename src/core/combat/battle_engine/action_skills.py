@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from ... import items
@@ -238,7 +237,7 @@ class SkillActionMixin:
             and recorded_result.actor is self.attacker
             and recorded_result.target is self.defender
         ):
-            self._last_combat_result = deepcopy(recorded_result)
+            self._last_combat_result = recorded_result.snapshot()
 
         ki_hit = bool(getattr(recorded_result, "hit", False))
         ki_healing = max(
