@@ -37,13 +37,18 @@ from src.ui_pygame.gui import barracks, quest_manager
 from src.ui_pygame.gui.shop_screen import ShopScreen
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
-from tools.analytics.readiness_policy import ExpeditionPolicy, ReadinessPolicy, benefits_from_mana
+from tools.analytics.readiness_policy import (
+    EncounterReviewPolicy,
+    ExpeditionPolicy,
+    ReadinessPolicy,
+    benefits_from_mana,
+)
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
 
 PROFILES = ("ordinary", "instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
-PREPARATION = ("baseline", "expedition")
+PREPARATION = ("baseline", "expedition", "review")
 PACING = ("historical", "patrols", "patrols-pseudodragon")
 EARLY_CONTRACTS = (
     "Rat Trap",
@@ -61,6 +66,14 @@ MAX_RETREATS = 12
 
 class RouteStopped(Exception):
     """Expected route termination, not a swallowed engine exception."""
+
+
+def normalize_action_trace(action):
+    """Remove per-encounter UUID while retaining actor slot and action identity."""
+    actor, intent = action.split("=", 1)
+    if actor.startswith("enc-") and ":" in actor:
+        actor = actor.split(":", 1)[1]
+    return f"{actor}={intent}"
 
 
 def snapshot(player):
@@ -190,7 +203,7 @@ class CampaignRun:
         if pacing not in PACING:
             raise ValueError(f"Unknown pacing policy: {pacing}")
         self.pacing = pacing
-        self.expedition = preparation == "expedition"
+        self.expedition = preparation in ("expedition", "review")
         # Building the lazy item rarity cache instantiates item classes and may
         # consume gameplay draws. Warm it outside the paired run's seed stream.
         with readiness.seeded(0):
@@ -402,7 +415,11 @@ class CampaignRun:
                     scenario,
                     MAX_TURNS,
                     rng=random.Random(seed),
-                    char1_policy=ExpeditionPolicy() if self.expedition else ReadinessPolicy(),
+                    char1_policy={
+                        "review": EncounterReviewPolicy,
+                        "expedition": ExpeditionPolicy,
+                        "baseline": ReadinessPolicy,
+                    }[self.preparation](),
                     char2_policy=None,
                 )
         finally:
@@ -423,6 +440,16 @@ class CampaignRun:
             enemy_hp=sum(result.enemy_hp_remaining.values()),
             invalid=result.invalid_intents,
             consumables=result.consumables_used,
+            **(
+                {
+                    "actions": [
+                        normalize_action_trace(action) for action in result.action_sequence
+                    ],
+                    "statuses": result.status_effects_applied,
+                }
+                if kind in ("named", "instance")
+                else {}
+            ),
         )
         if result.invalid_intents:
             raise RouteStopped(f"invalid intent: {original_name}")

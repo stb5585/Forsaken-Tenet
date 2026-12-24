@@ -302,6 +302,8 @@ class ShapeshiftEffect(Effect):
                 "name": user.name,
                 "picture": getattr(user, "picture", None),
             }
+            if getattr(user, "use_form_action_stack", False):
+                user._shapeshift_original_state["action_stack"] = user.action_stack
 
         while True:
             s_creature = _rng.choice(user.transform)()
@@ -319,6 +321,10 @@ class ShapeshiftEffect(Effect):
         user.sight = s_creature.sight
         user.name = s_creature.name
         user.picture = s_creature.picture
+        if getattr(user, "use_form_action_stack", False):
+            # Barghest retains encounter identity, HP, rewards and single-use
+            # history while its active form selects its own authored actions.
+            user.action_stack = s_creature.action_stack
 
         # Re-add Shapeshift to new spellbook
         from src.core.abilities import Shapeshift as ShapeshiftAbility

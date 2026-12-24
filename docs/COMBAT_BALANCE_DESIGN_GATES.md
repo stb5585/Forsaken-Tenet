@@ -464,7 +464,7 @@ They are evidence requirements and intended outcomes, not approved new constants
 | Class meters | Watch if a payoff usually cannot occur within three eligible ordinary fights, stays capped, or repeats without meaningful cost. | [Class-kit thresholds](CLASS_KIT_DESIGN_GATES.md#class-kit-balance-thresholds) |
 | Rings and action economy | Preservation must smooth rather than become mandatory; watch bonus output exceeding direct actions and low-input wins. Repeatable preservation or autonomous win loops require a spec. | [Class-kit gates](CLASS_KIT_DESIGN_GATES.md) |
 | Class progression cadence | Preserve the existing track-specific milestone/cadence references; record meter, ring and event evidence rather than treating them as universal numeric targets. | [Class-kit pacing reference](CLASS_KIT_DESIGN_GATES.md) |
-| Barghest | Opening-floor slice retains the 153 HP endurance budget and reduces excessive burst; manual duration and form-specific acceptance remain open. | [Playtest findings](DEVELOPMENT_ROADMAP.md#playtest-findings) |
+| Barghest | Intended-tier review increases live HP to 285, restores form-specific actions, retains rewards and all three forms; manual duration and counterplay acceptance remain open. | [Playtest findings](DEVELOPMENT_ROADMAP.md#playtest-findings) |
 | Aboleth / caster stalls | Earlier 8-seed level-30 Crusader 8/8 versus Wizard/Warlock 0/8 needs representative reachable builds and long-fight inspection. | [Roadmap](DEVELOPMENT_ROADMAP.md) |
 | Ordinary drops and Bounty restock | Protect early consumables, quest/guaranteed sources and useful optional Steal/luck; collect drop/restock evidence before changing rates or prices. | [Economy gates](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#ordinary-drop-rate-tuning), roadmap |
 | Leveling choke points | Measure class arrival levels and XP gaps, especially early floor 3, before adding zones, quests or XP changes to reduce grinding. | [Roadmap world expansion](DEVELOPMENT_ROADMAP.md#world-expansion-at-progression-choke-points) |
@@ -582,11 +582,15 @@ spec changes them; numeric tuning remains separately gated.
 - DnD-style dice roll conversion.
 - Charisma or alternate-stat experience modifiers.
 - Silence edge cases beyond current `abilities_suppressed()` behavior.
-- Nightmare and flying creature land/takeoff behavior. Nightmare is intended
-  to challenge already first-promoted characters (owner decision, December
-  24, 2026). Underleveled tests alone do not warrant nerfing its authored
-  tier-three difficulty; first close the [pre-Nightmare promotion gap](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing),
-  then evaluate promoted builds with actually obtainable equipment.
+- Nightmare now has encounter-local, telegraphed flight phases: two active
+  airborne attack opportunities (warning on the second), a landing opportunity
+  without an attack, three grounded attack opportunities (warning on the third),
+  and a takeoff opportunity without an attack. Grounded physical resistance is
+  25% instead of 50%; Earth attacks can connect, Stomp is ground-only and
+  Sleep/Nightmare Fuel are airborne-only. Incapacitation pauses the cycle.
+  Fire immunity, ice weakness, tier and 432 live HP remain unchanged.
+  General flight behavior for other creatures remains deferred.
+  See [intended-tier review](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
 - Whether status ticks should continue after enemy defeat in any future
   multi-actor flow.
 - Ignore-defense semantics and shield/Reflect/damage-resolution order.
