@@ -54,6 +54,14 @@ are the explicit exception. An authored inherited entry may also be ungated:
 - Terminal trees: levels `60`, `65`, `70`, `75`, `80`, `85`, `90`, and `95`.
 - Promotion gates remain levels `30` and `60`.
 
+The global XP curve in `src/core/progression/models.py` preserves every
+threshold through level 30 (71,587 cumulative XP). For advances from
+levels 30–59, 60–79, and 80–99, respectively, it charges 35%, 75%, and
+100% of the rounded original marginal cost. Level 60 costs 261,590 total
+XP; level 80 costs 913,105. The level-100 cap, point cadence and growth
+are unchanged. These are level thresholds, not class or quest gates.
+See the [campaign reward budget](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing).
+
 Ability gates below the level already required to enter a promoted class are
 redundant and are suppressed universally in that promoted tree. They impose no
 runtime rule and show no `Required level` text there, while retaining their

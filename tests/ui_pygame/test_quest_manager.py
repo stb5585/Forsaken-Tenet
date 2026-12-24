@@ -532,7 +532,9 @@ def test_turn_in_handles_reward_selection(monkeypatch):
 
 
 def test_content_old_key_rewards_turn_in_through_pygame_manager(monkeypatch):
-    player = _make_player()
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    player = TestGameState.create_player(class_name="Warrior", level=1)
     player.quest_dict["Progression"] = {
         "The Butcher": _content_quest("Barkeep", "Progression", "The Butcher")
     }
@@ -543,9 +545,17 @@ def test_content_old_key_rewards_turn_in_through_pygame_manager(monkeypatch):
     monkeypatch.setattr(manager, "_handle_quest_events", lambda _quest_name: None)
 
     manager._turn_in("The Butcher", "Progression")
+    assert player.progression.total_xp == 200
+    assert len(player.inventory["Old Key"]) == 2
+    # Joffrey's report belongs after Iron Golem, not to an incomplete
+    # namespace fixture pretending to be a late-game character.
+    award_experience(player, cumulative_experience_for_level(50) - player.progression.total_xp)
+    before = player.progression.total_xp
     manager._turn_in("A Bad Dream", "Main")
 
-    assert [call[0] for call in player.inventory_calls].count("Old Key") == 5
+    assert len(player.inventory["Old Key"]) == 5
+    assert player.progression.total_xp == before + 13500
+    assert player.progression.level > 50
     assert any("Reward: Old Key x2" in text for text in rendered)
     assert any("Reward: Old Key x3" in text for text in rendered)
     assert player.quest_dict["Progression"]["The Butcher"]["Turned In"] is True

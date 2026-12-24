@@ -811,7 +811,7 @@ def test_xp_curve_multi_level_points_and_level_100_cap():
     assert progression_points_through_level(100) == 51
     assert attribute_points_through_level(4) == 1
     assert attribute_points_through_level(100) == 25
-    assert cumulative_experience_for_level(70) == pytest.approx(985875, abs=5)
+    assert cumulative_experience_for_level(70) == 540154
 
     award_experience(
         player,
@@ -821,6 +821,43 @@ def test_xp_curve_multi_level_points_and_level_100_cap():
     assert player.level.level == 100
     assert player.level.exp_to_gain == "MAX"
     assert experience_for_level(100) == 0
+
+
+def test_staged_xp_curve_preserves_opening_and_exact_promotion_boundaries():
+    from src.core.progression import XP_CURVE_COEFFICIENT
+
+    for level in range(1, 100):
+        original = round(25 + XP_CURVE_COEFFICIENT * (level - 1) ** 2)
+        scale = 0.35 if 30 <= level < 60 else 0.75 if 60 <= level < 80 else 1
+        assert experience_for_level(level) == round(original * scale)
+
+    thresholds = {
+        10: 2100,
+        30: 71587,
+        35: 87113,
+        40: 108023,
+        45: 135122,
+        50: 169213,
+        60: 261590,
+        70: 540154,
+        80: 913105,
+        90: 1554595,
+        95: 1935166,
+    }
+    for level, total in thresholds.items():
+        assert cumulative_experience_for_level(level) == total
+
+    player = _player()
+    initialize_progression(player)
+    for level in (30, 60, 80, 100):
+        remaining = cumulative_experience_for_level(level) - player.progression.total_xp
+        award_experience(player, remaining - 1, rng=random.Random(11))
+        assert player.progression.level == level - 1
+        assert player.level.exp_to_gain == 1
+        result = award_experience(player, 1, rng=random.Random(11))
+        assert result.new_level == level
+        assert player.progression.unspent_points == progression_points_through_level(level)
+        assert player.progression.unspent_attribute_points == attribute_points_through_level(level)
 
 
 def test_promotion_combat_bonuses_scale_more_for_second_promotions():

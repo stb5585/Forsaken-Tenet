@@ -492,7 +492,8 @@ challenger sampled at levels 13 and 19.
 **Early progression implemented:** the four owner-approved patrol reports
 and staged reward redistribution establish the level 10/20/25/30 benchmarks
 on the named-only budget across 24 routes and two seeds, without requiring
-optional zones or bounties. The final Holy Relics reward is now 452,000 XP.
+optional zones or bounties. The final Holy Relics reward was reduced to
+452,000 XP in that slice.
 Eight of ten fresh linked ordinary runs reached Nightmare with a first
 promotion; only one defeated it. See the [authored patrol
 evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression)
@@ -510,12 +511,15 @@ identifies substantial post-30 XP gaps, poor Jester and Iron Golem
 intended-tier outcomes, and a key supply shortfall. The one-time
 quartermaster key restores the reproduced route to Iron Golem; the
 owner-damage/shield-expiry bug is corrected.
-**Next:** choose and validate a post-30 XP curve/reward budget that preserves
-early progression and makes optional content increasingly valuable.
-The staged 35%/75%/100% marginal comparison is a candidate, not an
-approved runtime change. In parallel design earned-readiness and targeted
+**Post-promotion pacing implemented:** the staged 35%/75%/100% marginal
+curve keeps the opening requirements intact and revises existing one-time
+quest XP, including 165,000 XP for The Holy Relics. The
+[post-promotion evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing)
+shows the optional authored budget at intended levels, but actual routes
+still fail Iron Golem and the sparse named-only path is under target.
+**Next:** expand optional floor-three/four progression opportunities and
+provide exploration alternatives to the Funhouse, then design targeted
 Jester/Iron Golem counterplay. Verify Cambion access before relying on
-its rewards, second-promotion pace, late Holy Relics redistribution,
-and the ordinary ending; the proposed empowered final at 90–95 remains
-separate. Manual acceptance remains open.
+its rewards, second-promotion pace, and the ordinary ending; the proposed
+empowered final at 90–95 remains separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

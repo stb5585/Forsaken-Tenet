@@ -1502,3 +1502,133 @@ Evidence: [budget](../reports/campaign_progression/2026-12-24-floor-three-review
 [linked bosses](../reports/campaign_progression/2026-12-24-floor-three-review-linked-bosses.csv),
 [curve](../reports/campaign_progression/2026-12-24-floor-three-review-curve.csv).
 Reproduce via [tool guide](../tools/README.md#floor-three-intended-tier-and-xp-curve-review).
+
+## Post-promotion XP curve and reward pacing
+
+PR 143 is the baseline. The owner requested implementation of the next phase,
+retaining early progression and valuing optional exploration more at depth.
+The runtime now implements the previously compared staged **marginal** curve.
+The original rounded cost for each advance from levels 30–59 is multiplied
+by 0.35, from 60–79 by 0.75, and from 80–99 by 1.0, then rounded.
+All advances through level 30 remain exactly unchanged. These are intentional
+pace changes at promotion/endgame boundaries, not a smooth global multiplier.
+
+| Level | Pre-revision cumulative XP | Live XP |
+| --- | ---: | ---: |
+| 30 | 71,587 | 71,587 |
+| 35 | 115,945 | 87,113 |
+| 40 | 175,688 | 108,023 |
+| 45 | 253,114 | 135,122 |
+| 50 | 350,520 | 169,213 |
+| 60 | 614,458 | 261,590 |
+| 70 | 985,877 | 540,154 |
+| 80 | 1,483,143 | 913,105 |
+| 90 | 2,124,633 | 1,554,595 |
+| 95 | 2,505,204 | 1,935,166 |
+
+The cap, individual growth rolls, points, actual promotion purchases and
+prerequisites remain unchanged. Existing saved quest definitions and XP
+may reflect the previous economy; start a new campaign to evaluate this
+revision. No compatibility curve or save migration has been introduced.
+
+### Existing one-time quest rewards
+
+| Settlement | Previous XP | Revised XP | Purpose |
+| --- | ---: | ---: | --- |
+| Ignis Equus | 4,200 | 8,200 | After Nightmare, before floor three |
+| Lapidation | 3,000 | 10,000 | Optional Cockatrice before Wendigo |
+| The Power of Elysia Compels You! | 6,000 | 22,000 | After Wendigo, before floor four |
+| Immovable Object | 20,000 | 45,000 | After Iron Golem, toward second promotion |
+| A Bad Dream | 3,500 | 13,500 | After Joffrey's discovery |
+| Something to Cry About | 5,000 | 20,000 | Liora/Tavin rescue settled before Domingo |
+| In the Day of Our Lord | 50,000 | 15,000 | Reduce excess after Domingo |
+| Dracarys | 25,000 | 60,000 | Shift toward Cerberus readiness |
+| Hotter Than Hades | 150,000 | 100,000 | Reduce late concentration |
+| The Wizard's Folly | 50,000 | 25,000 | Optional Merzhin still has substantial boss XP |
+| The Holy Relics | 452,000 | 165,000 | Retain major reward at sixth-relic settlement |
+
+The changed quest package is 483,700 XP, down from 768,700 XP;
+this is a redistribution **and** a deliberate scale contraction, not a
+zero-sum transfer. All four patrol reports and Uncertain Reports retain
+their original rewards, all enemy XP is unchanged, and no quest,
+item, gold or narrative requirement has changed. The Jester's own
+22,000 XP and 15,000-XP settlement remain distinct optional rewards.
+
+### Named-budget projection
+
+The ordinary profile skips optional rewards altogether. The optional
+profile assumes the existing Spring quests and Grotto, Cockatrice,
+Jester, Incubus and Golden Chalice. Merzhin is either skipped, attempted
+before Domingo or deferred until after Red Dragon. No boss's own victory
+or settlement funds its pre-fight checkpoint; no random fighting,
+assigned XP, or new quest content is counted. The ordinary projection
+now places Iron Golem before Joffrey/Liora/Domingo to match the actual
+linked itinerary. The Funhouse teleporter at (11,0,4) is geometrically
+reachable from (10,0,4) without crossing Iron Golem, but its tokens,
+keys and fights are not modeled by this ledger. The Chalice/Cambion
+route remains conditional on actual accessibility.
+
+All 24 Human class routes × two seeds give identical XP amounts in the
+2,016 checkpoint rows (including skipped/empowered references).
+
+| Pre-fight checkpoint | Target | Ordinary XP / level | Optional XP / level (skip Merzhin) |
+| --- | ---: | --- | --- |
+| Cockatrice | 35 | Skipped | 94,425 / 36 |
+| Wendigo | 40 | 82,475 / 33 | 108,275 / 40 |
+| Jester | 45 | Skipped | 136,875 / 45 |
+| Iron Golem | 50 | 111,075 / 40 | 176,075 / 50 |
+| Domingo | 60 | 204,075 / 54 | 316,075 / 62 |
+| Red Dragon | 60 | 291,075 / 61 | 403,075 / 65 |
+| Cerberus | 70 | 431,075 / 66 | 543,075 / 70 |
+| Vesperion reference | 80 | 816,075 / 77 | 928,075 / 80 |
+
+Merzhin first is level 62 (316,075 XP), then Domingo 66, Red Dragon 69,
+Cerberus 73 and Vesperion 82 (1,043,075 XP).
+If Merzhin is instead deferred until after Red Dragon, its approach is
+already level 70; the final XP is the same. This is ordering sensitivity,
+not a prescribed itinerary. Prefer verifying an accessible Cambion/Chalice
+approach around the second promotion, not requiring Merzhin as a gate.
+The sparse ordinary route requires about 25,548 further XP for Wendigo,
+58,138 for Iron Golem, 57,515 for Domingo, 109,079 for Cerberus and
+97,030 for Vesperion; expansion and ordinary encounters should address
+these gaps without requiring a specific optional boss. The empowered
+90–95 final remains unimplemented. Full optional named XP leaves
+511,520 / 892,091 XP to those levels; no existing reward grants that
+power automatically.
+
+### Fresh continuous routes
+
+Same five representative Human lineages, two seeds, weak-first exploration
+and review preparation as PR 143. The third profile explores the existing
+Watchpost and Rootbound Grotto as well as optional Cockatrice. It does
+not include the Spring settlements or Funhouse. No XP was granted outside
+real earned kills/rewards; the itinerary still models known quest
+acceptance/dialogue boundaries rather than a manual run.
+
+| Route | Minotaur | Barghest | Nightmare | Cockatrice | Wendigo | Iron Golem |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary (10) | 10/10 | 10/10 | 7/10 | skipped | 5/6 | 0/5 |
+| Cockatrice (10) | 10/10 | 10/10 | 7/10 | 6/6 | 5/5 | 0/5 |
+| Instances + Cockatrice (10) | 10/10 | 10/10 | 10/10 | 8/8 | 7/7 | 0/7 |
+
+Observed levels before Wendigo: ordinary 35, Cockatrice 39,
+instances 42; Iron Golem: ordinary 42–43, Cockatrice 45, instances 47.
+The linked XP gaps to level 50 are 44,582–46,933, 31,961–32,929, and
+17,983–19,356 respectively, a practical budget for alternative authored
+progression opportunities rather than six-figure reward inflation.
+Compared with PR 143, the original two routes now approach Iron Golem
+about 9–12 levels higher but still win none. Three Iron Golem attempts
+time out, with zero invalid intents across all runs. One additional
+Templar seed-42 contracts replay reaches Wendigo at level 35 and loses;
+it does not reproduce the prior key recovery at Iron Golem. Existing
+key regression tests remain the evidence for that fix.
+Optional exploration is consequential and does not guarantee victory.
+Do not interpret these results as complete campaign verification:
+the Jester, Iron Golem and later real route require subsequent work.
+
+Evidence: [budget](../reports/campaign_progression/2026-12-24-post-promotion-budget.csv),
+[curve](../reports/campaign_progression/2026-12-24-post-promotion-curve.csv),
+[pacing](../reports/campaign_progression/2026-12-24-post-promotion-pacing.csv),
+[linked routes](../reports/campaign_progression/2026-12-24-post-promotion-linked-routes.csv),
+[linked bosses](../reports/campaign_progression/2026-12-24-post-promotion-linked-bosses.csv).
+Reproduce via the [tool guide](../tools/README.md#post-promotion-xp-pacing).

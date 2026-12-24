@@ -486,3 +486,21 @@ the actual XP thresholds. The optional key-budget argument to
 `route_path` measures how many unopened ordinary doors a known path
 requires, rather than reusing a single consumable key; historical
 default route choices are preserved.
+
+### Post-promotion XP pacing
+
+```bash
+./.venv/bin/python -m tools.floor_three_readiness --budget-only --output-dir tmp/post-promotion
+./.venv/bin/python -m tools.campaign_resources --profile ordinary --pacing patrols --preparation review --output tmp/post-promotion/ordinary.json --summary tmp/post-promotion/ordinary.csv
+./.venv/bin/python -m tools.campaign_resources --profile ordinary --pacing patrols-cockatrice --preparation review --output tmp/post-promotion/cockatrice.json --summary tmp/post-promotion/cockatrice.csv
+./.venv/bin/python -m tools.campaign_resources --profile instances --pacing patrols-cockatrice --preparation review --output tmp/post-promotion/instances.json --summary tmp/post-promotion/instances.csv
+```
+
+The budget-only output includes `pacing.csv` for all 24 routes and two
+seeds. It distinguishes ordinary, optional Cambion without Merzhin,
+Merzhin before Domingo, and Merzhin after Red Dragon. The `pre-revision`
+curve is analytical only, and `live` uses the runtime threshold directly.
+The named-only ledgers assume prior victories/settlements; they do not
+walk Funhouse/Cambion puzzles, credit random fights, or prove victory.
+The linked itineraries do not yet include Jester or Cambion and stop on
+actual defeat. All post-30 reports use the revised curve and quest XP.

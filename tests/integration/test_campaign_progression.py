@@ -69,7 +69,9 @@ def test_named_projection_reconciles_authored_xp_and_gold_and_retains_rescue():
     assert len(quests) == len(set(quests))
     assert "A Bad Dream" in quests
     assert "Something to Cry About" in quests
+    assert quests.index("Immovable Object") < quests.index("A Bad Dream")
     assert quests.index("A Bad Dream") < quests.index("Something to Cry About")
+    assert quests.index("Something to Cry About") < quests.index("In the Day of Our Lord")
     assert quests[-1] == "The Holy Relics"
     assert report["checkpoints"][-1]["class"] == route[-1]
     assert len(report["checkpoints"][-1]["relics"]) == 6
@@ -168,13 +170,30 @@ def test_probe_policy_does_not_repeat_unavailable_helper(monkeypatch):
     assert player.spellbook["Spells"] is spells
 
 
-def test_first_relic_report_redistribution_preserves_aggregate_experience():
+def test_post_promotion_redistribution_preserves_early_reports_and_reward_budget():
     quests = progression.quest_catalog()
     assert quests["Uncertain Reports"]["Experience"] == 8500
-    assert quests["The Holy Relics"]["Experience"] == 452000
-    assert (
-        quests["Uncertain Reports"]["Experience"]
-        + quests["The Holy Relics"]["Experience"]
-        + sum(quests[name]["Experience"] for name in progression.PATROL_REPORTS)
-        == 522550
-    )
+    assert [quests[name]["Experience"] for name in progression.PATROL_REPORTS] == [
+        2100,
+        17750,
+        11000,
+        31200,
+    ]
+    expected = {
+        "Ignis Equus": 8200,
+        "Lapidation": 10000,
+        "The Power of Elysia Compels You!": 22000,
+        "Immovable Object": 45000,
+        "A Bad Dream": 13500,
+        "Something to Cry About": 20000,
+        "In the Day of Our Lord": 15000,
+        "Dracarys": 60000,
+        "Hotter Than Hades": 100000,
+        "The Holy Relics": 165000,
+        "The Wizard's Folly": 25000,
+    }
+    assert {name: quests[name]["Experience"] for name in expected} == expected
+    # The early report package is untouched, while the post-30 budget is
+    # deliberately reduced with the cheaper curve (not XP-neutral).
+    assert sum(expected.values()) == 483700
+    assert all(not quests[name]["Level Gated"] for name in expected)

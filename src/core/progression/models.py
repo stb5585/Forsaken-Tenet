@@ -217,7 +217,14 @@ def experience_for_level(level: int) -> int:
     if level >= MAX_PLAYER_LEVEL:
         return 0
     normalized = max(1, int(level))
-    return round(25 + XP_CURVE_COEFFICIENT * ((normalized - 1) ** 2))
+    base = round(25 + XP_CURVE_COEFFICIENT * ((normalized - 1) ** 2))
+    # Scale marginal requirements only: levels 1–30 retain their exact cost.
+    # Post-60 rewards are much larger, so restore more of the original slope.
+    if 30 <= normalized < 60:
+        return round(base * 0.35)
+    if 60 <= normalized < 80:
+        return round(base * 0.75)
+    return base
 
 
 def cumulative_experience_for_level(level: int) -> int:

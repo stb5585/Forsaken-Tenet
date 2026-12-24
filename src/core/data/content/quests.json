@@ -84,7 +84,7 @@
             "OldKey"
           ],
           "Reward Number": 3,
-          "Experience": 3500,
+          "Experience": 13500,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -185,7 +185,7 @@
             "Megalixir"
           ],
           "Reward Number": 5,
-          "Experience": 150000,
+          "Experience": 100000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -250,7 +250,7 @@
             "GorgonPendant"
           ],
           "Reward Number": 1,
-          "Experience": 3000,
+          "Experience": 10000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "floor_3_route",
@@ -275,7 +275,7 @@
             "ClassRing"
           ],
           "Reward Number": 1,
-          "Experience": 25000,
+          "Experience": 60000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -487,7 +487,7 @@
             "AardBeing"
           ],
           "Reward Number": 1,
-          "Experience": 6000,
+          "Experience": 22000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -601,7 +601,7 @@
             "AardBeing"
           ],
           "Reward Number": 1,
-          "Experience": 452000,
+          "Experience": 165000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -624,7 +624,7 @@
             "Gold"
           ],
           "Reward Number": 8500,
-          "Experience": 4200,
+          "Experience": 8200,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -645,7 +645,7 @@
             "Warp Point"
           ],
           "Reward Number": 1,
-          "Experience": 50000,
+          "Experience": 15000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -1061,7 +1061,7 @@
             "WindAmulet"
           ],
           "Reward Number": 1,
-          "Experience": 20000,
+          "Experience": 45000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "floor_4_route",
@@ -1087,7 +1087,7 @@
             "MPPotion"
           ],
           "Reward Number": 1,
-          "Experience": 5000,
+          "Experience": 20000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -1159,7 +1159,7 @@
             "Excalibur"
           ],
           "Reward Number": 1,
-          "Experience": 50000,
+          "Experience": 25000,
           "Completed": false,
           "Turned In": false,
           "Requires": "The Holy Grail of Quests",

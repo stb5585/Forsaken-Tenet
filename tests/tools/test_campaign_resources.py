@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.core import enemies, items, map_tiles
+from src.core import enemies, items, map_tiles, quest_progress
 from src.core.constants import GROTTO_ENTRANCE, GROTTO_EXIT, WATCHPOST_ENTRANCE, WATCHPOST_EXIT
 from src.core.items import catalog
 from tools import campaign_progression as campaign
@@ -93,6 +93,28 @@ def test_uncompleted_quest_does_not_settle():
             run.settle("The Butcher")
         assert resources.snapshot(run.player) == before
         assert not run.events
+
+
+def test_revised_optional_quest_xp_is_settled_only_once():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        award_experience(run.player, cumulative_experience_for_level(35))
+        run.accept("Lapidation")
+        before = run.player.progression.total_xp
+        with resources.headless_settlement(run):
+            with pytest.raises(resources.RouteStopped, match="uncompleted quest"):
+                run.settle("Lapidation")
+            quest_progress.record_defeat(run.player, "Cockatrice")
+            run.settle("Lapidation")
+            assert run.player.progression.total_xp == before + 10000
+            assert run.player.progression.level > 35
+            assert "Gorgon Pendant" in run.player.inventory
+            with pytest.raises(resources.RouteStopped, match="uncompleted quest"):
+                run.settle("Lapidation")
+        assert run.player.progression.total_xp == before + 10000
+        assert len(run.player.inventory["Gorgon Pendant"]) == 1
 
 
 def test_actual_failed_battle_stops_before_reward_or_next_milestone():

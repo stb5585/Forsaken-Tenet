@@ -85,9 +85,9 @@ FLOORS = {
         Milestone("Wendigo", ("The Power of Elysia Compels You!",), collects_relic=True),
     ),
     4: (
+        Milestone("Iron Golem", ("Immovable Object",)),
         Milestone("Mad Waitress", ("Something to Cry About",)),
         Milestone("Domingo", ("In the Day of Our Lord",), collects_relic=True),
-        Milestone("Iron Golem", ("Immovable Object",)),
     ),
     5: (
         Milestone("Golem", label="Golem 1"),
