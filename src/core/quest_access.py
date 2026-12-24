@@ -6,7 +6,7 @@ import random
 from dataclasses import dataclass
 
 from . import items, main_story, town_services
-from .enemies.catalog import FLOOR_ONE_DANGER_ENEMIES, RANDOM_ENEMY_SPECS
+from .enemies.catalog import RANDOM_ENEMY_SPECS
 from .identity import ITEM_TYPES
 
 # Reviewed against enemy inventories. Bands come from the live encounter catalog,
@@ -157,14 +157,8 @@ def refresh_access(player) -> dict[str, bool]:
     accessible_enemies = set()
     for pos, tile in visited:
         kind = type(tile).__name__
-        if kind == "CavePath1" and 1 <= pos[2] <= 6:
+        if kind in {"CavePath1", "CavePath2"} and 1 <= pos[2] <= 6:
             bands.add(str(pos[2]))
-        elif kind == "CavePath2" and 1 <= pos[2] <= 6:
-            if pos[2] == 1:
-                accessible_enemies.update(FLOOR_ONE_DANGER_ENEMIES)
-                access["outer_paths"] = True
-            else:
-                bands.add(str(pos[2] + 1))
     for floor in range(2, 7):
         if access.get(f"floor_{floor}_route"):
             bands.add(str(floor))

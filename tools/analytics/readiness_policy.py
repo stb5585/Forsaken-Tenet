@@ -183,3 +183,51 @@ class ReadinessPolicy:
             if score >= actor.check_mod("weapon") * 0.85:
                 return intent(name)
         return engine.prepare_intent("Attack")
+
+
+def benefits_from_mana(actor):
+    """Whether an owned combat action can spend mana, including martial skills."""
+    return any(
+        getattr(ability, "cost", 0) > 0
+        and not getattr(ability, "passive", False)
+        and not getattr(ability, "exploration_cast", False)
+        and (getattr(ability, "_raw_data", {}) or {}).get("taxonomy", {}).get("primary_intent")
+        in {"damage", "control", "heal", "buff", "debuff", "support"}
+        for book in ("Skills", "Spells")
+        for ability in actor.spellbook.get(book, {}).values()
+    )
+
+
+class ExpeditionPolicy(ReadinessPolicy):
+    """Opt-in comparison: recover wielded weapons and fund martial skills.
+
+    The historical readiness policy remains unchanged for matched balance
+    studies. All choices here use the engine's currently legal actions.
+    """
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        actions = engine.available_actions
+        if actor is engine.player:
+            if "Defend" in actions and guardable_enemy_charge_active(enemy):
+                return super().__call__(engine)
+            if "Pickup Weapon" in actions and actor.is_disarmed():
+                # Weapon-dependent classes otherwise continue fighting with
+                # reduced weapon rating even after the charge is cancelled.
+                if not any(
+                    getattr(spell, "cost", 0) <= actor.mana.current
+                    and _damage_score(actor, enemy, spell, "Cast Spell") > 0
+                    for spell in actor.spellbook.get("Spells", {}).values()
+                ):
+                    return engine.prepare_intent("Pickup Weapon")
+            if (
+                "Use Item" in actions
+                and actor.health.current >= actor.health.max * 0.75
+                and actor.mana.current <= actor.mana.max * 0.18
+                and not _active(actor, "status_effects", "Silence")
+                and benefits_from_mana(actor)
+            ):
+                supply = _best_supply(actor, items.ManaPotion)
+                if supply:
+                    return engine.prepare_intent("Use Item", supply)
+        return super().__call__(engine)

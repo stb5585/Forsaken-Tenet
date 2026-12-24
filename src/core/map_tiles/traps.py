@@ -11,7 +11,6 @@ from src.core.randomness import gameplay_random as random
 from .. import enemies
 from ..classes import footpad
 from ..constants import ARMOR_SCALING_FACTOR, TOWN_LOCATION
-from ..enemies.catalog import FLOOR_ONE_DANGER_ENEMIES
 from .rules import _queue_cambion_message, quest_biased_random_enemy
 
 TRAP_CHANCE = 0.06
@@ -224,22 +223,18 @@ def _alert(tile: Any, player: Any, severity: float, *, red: bool, rng: Any) -> s
     if severity <= 0:
         return "The alarm mechanism clicks, but you disable it before it sounds."
     local_depth = max(0, int(tile.z))
-    encounter_depth = local_depth + int(red and severity >= 1.0)
     if red:
-        if local_depth == 1 and encounter_depth == 2:
-            tile.enemy = enemies.random_enemy(
-                str(encounter_depth), rng=rng, candidate_names=FLOOR_ONE_DANGER_ENEMIES
-            )
-        else:
-            tile.enemy = enemies.random_enemy(str(encounter_depth), rng=rng)
+        # A full Red Alert reinforces a local enemy, never importing the
+        # next floor's encounter table. A partial disable avoids the buff.
+        tile.enemy = enemies.random_enemy(str(local_depth), rng=rng, empowered=severity >= 1.0)
     else:
-        tile.enemy = quest_biased_random_enemy(player, str(encounter_depth), rng=rng)
+        tile.enemy = quest_biased_random_enemy(player, str(local_depth), rng=rng)
     player.state = "fight"
     tile.trap_forced_initiative = bool(red or severity >= 1.0)
     if red and severity < 1.0:
         return "You partially disable a Red Alert; it summons a local enemy, but still gives it initiative."
     label = "Red Alert" if red else "Alert"
-    difficulty = "a stronger enemy" if red else "a local enemy"
+    difficulty = "an empowered local enemy" if red else "a local enemy"
     return f"A hidden {label} sounds, drawing {difficulty}; it has the initiative."
 
 

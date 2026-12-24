@@ -194,6 +194,11 @@ bands, not a global combat-coefficient retune.
   rather than the entire floor-two catalog. Deeper danger bands are
   unchanged; ordinary alerts and forced initiative still work.
 
+The danger-pool decision above records the PR #138 baseline. It is superseded
+by the owner-approved [same-floor danger tiers](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#same-floor-danger-tiers--december-2026):
+strong corridors and full Red Alerts now empower local enemies, rather than
+importing the next band. No named boss coefficients are changed by that rule.
+
 The [opening-floor verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
 separates rested fixture results from linked resource evidence. The
 [starter economy changes](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026)

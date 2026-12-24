@@ -28,7 +28,7 @@ CASES = (
 )
 
 
-def measure(route, level, additional_gold, name, seed):
+def measure(route, level, additional_gold, name, seed, *, empowered=False):
     with readiness.seeded(seed):
         player = campaign.new_player(route[0])
         player.gold += additional_gold
@@ -38,16 +38,20 @@ def measure(route, level, additional_gold, name, seed):
         player.health.current = player.health.max
         player.mana.current = player.mana.max
         factory = getattr(enemies, name)
-        if name in ("Minotaur", "Barghest"):
+        if name in ("Minotaur", "Barghest", "Nightmare"):
             row = readiness.battle(player, factory, name, seed, True)
         else:
+            enemy = factory()
+            if empowered:
+                enemy.empower_danger()
             result = CombatSimulator().simulate_battle(
-                player, factory(), seed=seed, char1_policy=ReadinessPolicy()
+                player, enemy, seed=seed, char1_policy=ReadinessPolicy()
             )
             row = {
                 "won": result.winner == player.name,
                 "hp_left": result.player_hp_remaining,
                 "enemy_hp_left": sum(result.enemy_hp_remaining.values()),
+                "enemy_hp_max": enemy.health.max,
                 "damage_taken": result.total_damage_taken,
                 "last_actions": list(result.action_sequence),
                 "turns": result.turns,
@@ -64,6 +68,7 @@ def measure(route, level, additional_gold, name, seed):
         hp_max=player.health.max,
         gold=player.gold,
         additional_gold=additional_gold,
+        empowered=empowered,
     )
 
 

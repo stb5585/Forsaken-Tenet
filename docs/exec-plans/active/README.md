@@ -54,5 +54,7 @@
 
 - [Opening-floor progression and combat balance](2026-12-24-opening-floor-balance.md) — entry XP, early supplies, encounter pressure and matched linked verification.
 
+- [Early campaign attrition and floor-two readiness](2026-12-24-early-campaign-attrition.md) — diagnose route survival, resources and Nightmare readiness after PR #138.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

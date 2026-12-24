@@ -71,11 +71,6 @@ CURATED_PAIR_SPECS: dict[
 }
 
 
-# Floor one's stronger paths and full Red Alerts retain these shared
-# band-two enemies, without offering the later-floor material sources.
-FLOOR_ONE_DANGER_ENEMIES = ("Panther", "Twisted Dwarf", "Battle Toad", "Satyr")
-
-
 RANDOM_ENEMY_SPECS: dict[str, tuple[EnemySpec, ...]] = {
     "0": (
         ("Green Slime", "GreenSlime"),

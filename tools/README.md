@@ -415,3 +415,22 @@ The route retrieves eligible existing quartermaster locker supplies and
 records the original enemy identity even when a boss transforms. Combat
 simulation forfeits cancelled forced opportunities as the game UI does,
 instead of submitting a rejected synthetic action.
+
+### Floor-two readiness and attrition comparison
+
+`tools.floor_two_readiness` adds budget-explicit, rested probes for local
+floor-two enemies and Nightmare. Use `--compare-local` for paired ordinary
+and empowered instances; the fixture gold is assigned, not earned.
+
+`tools.campaign_resources --preparation expedition` is an opt-in alternate
+known-map strategy: prefer calmer corridors, retrieve wielded weapons,
+fund mana-consuming martial actions, use owned field potions earlier and
+retreat when low on supplies. The default baseline preserves the historical
+policy. Neither creates gold, replenishes resources away from town, grants
+victories, nor consults future RNG. It is not an in-game AI or a perception
+feature.
+
+`tools.campaign_attrition --run LABEL JSON_PATH --run LABEL JSON_PATH
+--output PATH` joins matched linked route keys and validates contiguous
+resource snapshots before writing terminal stages, resources, attempts,
+milestones and expenses. A terminal defeat remains a failure.

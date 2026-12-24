@@ -11,6 +11,7 @@ import copy
 import json
 import random
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -176,6 +177,13 @@ def watchpost_checkpoints(player, route, quests, seed, *, combat=False) -> list[
     return checkpoints
 
 
+def empowered_factory(factory):
+    """Construct the same empowered local variant used by danger corridors."""
+    enemy = factory()
+    enemy.empower_danger()
+    return enemy
+
+
 def sweep_encounters(world: dict, floor: int, seed: int) -> list:
     """One neutral 1-in-5 roll per distinct ordinary encounter tile.
 
@@ -196,7 +204,10 @@ def sweep_encounters(world: dict, floor: int, seed: int) -> list:
         else:
             continue
         if source.randrange(5) == 0:
-            candidates.append(source.choice(enemies.random_enemy_candidates(band))[1])
+            factory = source.choice(enemies.random_enemy_candidates(band))[1]
+            if isinstance(tile, CavePath2) and 1 <= floor <= 6:
+                factory = partial(empowered_factory, factory)
+            candidates.append(factory)
     source.shuffle(candidates)
     return candidates
 

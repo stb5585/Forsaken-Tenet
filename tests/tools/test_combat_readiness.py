@@ -174,3 +174,26 @@ def test_purchase_replay_keeps_bought_gear_and_counts_repeated_supplies():
     readiness.annotate_purchase_replay(rows)
     assert [r["purchase_replay_cost"] for r in rows] == [510, 510, 1030]
     assert [r["purchase_replay_balance"] for r in rows] == [90, 90, -380]
+
+
+def test_expedition_policy_picks_up_disarmed_weapon_and_refills_martial_mana():
+    from tools.analytics.readiness_policy import ExpeditionPolicy, benefits_from_mana
+
+    player = campaign.new_player("Warrior")
+    player.equipment["Weapon"] = items.Broadaxe()
+    player.spellbook["Skills"]["Charge"] = abilities.Charge()
+    player.modify_inventory(items.ManaPotion())
+    player.health.current = player.health.max
+    player.mana.current = 0
+    player.physical_effects["Disarm"].active = True
+    engine = SimpleNamespace(
+        player=player,
+        attacker=player,
+        defender=enemies.Minotaur(),
+        available_actions=["Attack", "Use Item", "Pickup Weapon", "Defend"],
+        prepare_intent=lambda *args: args,
+    )
+    assert benefits_from_mana(player)
+    assert ExpeditionPolicy()(engine) == ("Pickup Weapon",)
+    player.physical_effects["Disarm"].active = False
+    assert ExpeditionPolicy()(engine) == ("Use Item", "Mana Potion")

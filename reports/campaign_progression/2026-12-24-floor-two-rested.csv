@@ -1,0 +1,191 @@
+study,route,level,seed,enemy,empowered,additional_gold,gold,hp_max,hp_left,enemy_hp_max,enemy_hp_left,damage_taken,won,turns,consumables_used,invalid_intents,timeout
+baseline-rested,Ninja,10,42,Direwolf,,1000,56,121,0,,34,253,False,13,5,0,False
+baseline-rested,Ninja,10,42,Gnoll,,1000,56,121,0,,11,331,False,24,6,0,False
+baseline-rested,Ninja,10,1337,Direwolf,,1000,56,121,0,,32,205,False,11,3,0,False
+baseline-rested,Ninja,10,1337,Gnoll,,1000,71,121,92,,0,29,True,4,0,0,False
+baseline-rested,Ninja,13,42,Direbear,,1500,479,154,0,,80,155,False,4,0,0,False
+baseline-rested,Ninja,13,42,Disciple,,1500,548,154,107,,0,168,True,14,3,0,False
+baseline-rested,Ninja,13,42,SteelPredator,,1500,547,154,98,,0,56,True,11,0,0,False
+baseline-rested,Ninja,13,42,Nightmare,,1500,479,154,0,432,432,322,False,11,4,0,False
+baseline-rested,Ninja,13,1337,Direbear,,1500,479,154,0,,84,191,False,6,1,0,False
+baseline-rested,Ninja,13,1337,Disciple,,1500,479,154,0,,3,212,False,11,4,0,False
+baseline-rested,Ninja,13,1337,SteelPredator,,1500,479,154,0,,42,386,False,46,6,0,False
+baseline-rested,Ninja,13,1337,Nightmare,,1500,479,154,0,432,432,206,False,7,2,0,False
+baseline-rested,Ninja,19,42,Direbear,,3000,551,220,0,,84,449,False,16,4,0,False
+baseline-rested,Ninja,19,42,Disciple,,3000,635,220,178,,0,42,True,4,0,0,False
+baseline-rested,Ninja,19,42,Nightmare,,3000,551,220,0,432,432,460,False,18,6,0,False
+baseline-rested,Ninja,19,1337,Direbear,,3000,551,220,0,,83,403,False,11,2,0,False
+baseline-rested,Ninja,19,1337,Disciple,,3000,629,220,129,,0,328,True,22,5,0,False
+baseline-rested,Ninja,19,1337,Nightmare,,3000,551,220,0,432,432,362,False,13,4,0,False
+baseline-rested,Templar,10,42,Direwolf,,1000,480,146,86,,0,149,True,9,0,0,False
+baseline-rested,Templar,10,42,Gnoll,,1000,447,146,87,,0,638,True,46,4,0,False
+baseline-rested,Templar,10,1337,Direwolf,,1000,435,146,0,,14,574,False,29,0,0,False
+baseline-rested,Templar,10,1337,Gnoll,,1000,448,146,112,,0,541,True,40,3,0,False
+baseline-rested,Templar,13,42,Direbear,,1500,135,179,0,,79,298,False,9,1,0,False
+baseline-rested,Templar,13,42,Disciple,,1500,225,179,128,,0,137,True,7,0,0,False
+baseline-rested,Templar,13,42,SteelPredator,,1500,235,179,119,,0,246,True,24,0,0,False
+baseline-rested,Templar,13,42,Nightmare,,1500,135,179,0,432,432,492,False,21,1,0,False
+baseline-rested,Templar,13,1337,Direbear,,1500,135,179,0,,93,314,False,11,2,0,False
+baseline-rested,Templar,13,1337,Disciple,,1500,135,179,0,,26,584,False,24,0,0,False
+baseline-rested,Templar,13,1337,SteelPredator,,1500,241,179,161,,0,54,True,10,0,0,False
+baseline-rested,Templar,13,1337,Nightmare,,1500,135,179,0,432,392,337,False,15,0,0,False
+baseline-rested,Templar,19,42,Direbear,,3000,115,245,0,,21,257,False,10,0,0,False
+baseline-rested,Templar,19,42,Disciple,,3000,182,245,208,,0,37,True,2,0,0,False
+baseline-rested,Templar,19,42,Nightmare,,3000,115,245,0,432,432,307,False,6,2,0,False
+baseline-rested,Templar,19,1337,Direbear,,3000,115,245,0,,44,500,False,16,0,0,False
+baseline-rested,Templar,19,1337,Disciple,,3000,197,245,178,,0,698,True,35,1,0,False
+baseline-rested,Templar,19,1337,Nightmare,,3000,115,245,0,432,402,192,False,13,0,0,False
+baseline-rested,Wizard,10,42,Direwolf,,1000,183,110,110,,0,0,True,2,0,0,False
+baseline-rested,Wizard,10,42,Gnoll,,1000,129,110,110,,0,0,True,2,0,0,False
+baseline-rested,Wizard,10,1337,Direwolf,,1000,166,110,73,,0,37,True,4,0,0,False
+baseline-rested,Wizard,10,1337,Gnoll,,1000,125,110,110,,0,0,True,2,0,0,False
+baseline-rested,Wizard,13,42,Direbear,,1500,240,140,0,,32,188,False,7,1,0,False
+baseline-rested,Wizard,13,42,Disciple,,1500,295,140,95,,0,45,True,6,0,0,False
+baseline-rested,Wizard,13,42,SteelPredator,,1500,305,140,129,,0,11,True,4,0,0,False
+baseline-rested,Wizard,13,42,Nightmare,,1500,240,140,0,432,432,109,False,1,0,0,False
+baseline-rested,Wizard,13,1337,Direbear,,1500,240,140,0,,84,283,False,8,3,0,False
+baseline-rested,Wizard,13,1337,Disciple,,1500,305,140,101,,0,39,True,4,0,0,False
+baseline-rested,Wizard,13,1337,SteelPredator,,1500,315,140,116,,0,24,True,7,0,0,False
+baseline-rested,Wizard,13,1337,Nightmare,,1500,240,140,0,432,432,178,False,8,2,0,False
+baseline-rested,Wizard,19,42,Direbear,,3000,365,200,0,,18,326,False,9,2,0,False
+baseline-rested,Wizard,19,42,Disciple,,3000,454,200,160,,0,40,True,6,0,0,False
+baseline-rested,Wizard,19,42,Nightmare,,3000,365,200,0,432,432,332,False,6,2,0,False
+baseline-rested,Wizard,19,1337,Direbear,,3000,365,200,0,,11,214,False,6,0,0,False
+baseline-rested,Wizard,19,1337,Disciple,,3000,424,200,163,,0,37,True,4,0,0,False
+baseline-rested,Wizard,19,1337,Nightmare,,3000,365,200,0,432,430,124,False,10,1,0,False
+baseline-rested,Beast Master,10,42,Direwolf,,1000,642,121,76,,0,45,True,4,0,0,False
+baseline-rested,Beast Master,10,42,Gnoll,,1000,595,121,0,,17,280,False,18,5,0,False
+baseline-rested,Beast Master,10,1337,Direwolf,,1000,595,121,0,,6,227,False,12,3,0,False
+baseline-rested,Beast Master,10,1337,Gnoll,,1000,595,121,0,,8,234,False,18,4,0,False
+baseline-rested,Beast Master,13,42,Direbear,,1500,35,154,0,,19,195,False,6,0,0,False
+baseline-rested,Beast Master,13,42,Disciple,,1500,104,154,109,,0,45,True,4,0,0,False
+baseline-rested,Beast Master,13,42,SteelPredator,,1500,103,154,102,,0,152,True,23,3,0,False
+baseline-rested,Beast Master,13,42,Nightmare,,1500,35,154,0,432,432,185,False,3,1,0,False
+baseline-rested,Beast Master,13,1337,Direbear,,1500,35,154,0,,84,285,False,8,3,0,False
+baseline-rested,Beast Master,13,1337,Disciple,,1500,104,154,107,,0,85,True,6,2,0,False
+baseline-rested,Beast Master,13,1337,SteelPredator,,1500,114,154,154,,0,0,True,4,0,0,False
+baseline-rested,Beast Master,13,1337,Nightmare,,1500,35,154,0,432,416,291,False,8,2,0,False
+baseline-rested,Beast Master,19,42,Direbear,,3000,295,220,0,,38,225,False,8,0,0,False
+baseline-rested,Beast Master,19,42,Disciple,,3000,379,220,178,,0,42,True,2,0,0,False
+baseline-rested,Beast Master,19,42,Nightmare,,3000,295,220,0,432,411,357,False,10,3,0,False
+baseline-rested,Beast Master,19,1337,Direbear,,3000,295,220,0,,39,322,False,10,2,0,False
+baseline-rested,Beast Master,19,1337,Disciple,,3000,295,220,0,,2,489,False,24,6,0,False
+baseline-rested,Beast Master,19,1337,Nightmare,,3000,295,220,0,432,432,158,False,9,0,0,False
+baseline-rested,Grandmaster of Arms,10,42,Direwolf,,1000,381,132,87,,0,45,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,10,42,Gnoll,,1000,330,132,0,,16,323,False,22,6,0,False
+baseline-rested,Grandmaster of Arms,10,1337,Direwolf,,1000,396,132,104,,0,28,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,10,1337,Gnoll,,1000,347,132,108,,0,24,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,13,42,Direbear,,1500,530,168,0,,22,240,False,8,1,0,False
+baseline-rested,Grandmaster of Arms,13,42,Disciple,,1500,599,168,121,,0,47,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,13,42,SteelPredator,,1500,609,168,159,,0,9,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,13,42,Nightmare,,1500,530,168,0,432,432,172,False,3,1,0,False
+baseline-rested,Grandmaster of Arms,13,1337,Direbear,,1500,530,168,0,,1,234,False,7,0,0,False
+baseline-rested,Grandmaster of Arms,13,1337,Disciple,,1500,530,168,0,,57,240,False,8,2,0,False
+baseline-rested,Grandmaster of Arms,13,1337,SteelPredator,,1500,634,168,168,,0,0,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,13,1337,Nightmare,,1500,530,168,0,432,390,192,False,7,0,0,False
+baseline-rested,Grandmaster of Arms,19,42,Direbear,,3000,30,240,0,,7,466,False,16,4,0,False
+baseline-rested,Grandmaster of Arms,19,42,Disciple,,3000,119,240,196,,0,44,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,19,42,Nightmare,,3000,30,240,0,432,432,407,False,18,4,0,False
+baseline-rested,Grandmaster of Arms,19,1337,Direbear,,3000,93,240,184,,0,56,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,19,1337,Disciple,,3000,115,240,126,,0,78,True,4,0,0,False
+baseline-rested,Grandmaster of Arms,19,1337,Nightmare,,3000,30,240,0,432,382,250,False,9,0,0,False
+local-rested,Ninja,7,42,Satyr,False,700,690,88,53,30,0,14,True,9,1,0,False
+local-rested,Ninja,7,42,Satyr,True,700,690,88,54,34,0,13,True,9,1,0,False
+local-rested,Ninja,7,42,Quasit,False,700,682,88,68,24,0,20,True,2,0,0,False
+local-rested,Ninja,7,42,Quasit,True,700,682,88,62,29,0,52,True,9,1,0,False
+local-rested,Ninja,7,1337,Satyr,False,700,690,88,81,30,0,0,True,2,0,0,False
+local-rested,Ninja,7,1337,Satyr,True,700,690,88,81,36,0,0,True,3,0,0,False
+local-rested,Ninja,7,1337,Quasit,False,700,681,88,70,26,0,18,True,2,0,0,False
+local-rested,Ninja,7,1337,Quasit,True,700,681,88,74,32,0,40,True,6,1,0,False
+local-rested,Ninja,10,42,Direwolf,False,1000,56,121,0,31,31,206,False,11,3,0,False
+local-rested,Ninja,10,42,Direwolf,True,1000,56,121,0,38,38,263,False,13,5,0,False
+local-rested,Ninja,10,42,Gnoll,False,1000,56,121,0,27,11,331,False,24,6,0,False
+local-rested,Ninja,10,42,Gnoll,True,1000,56,121,0,33,17,300,False,22,6,0,False
+local-rested,Ninja,10,1337,Direwolf,False,1000,56,121,0,32,32,205,False,11,3,0,False
+local-rested,Ninja,10,1337,Direwolf,True,1000,56,121,0,39,39,224,False,11,3,0,False
+local-rested,Ninja,10,1337,Gnoll,False,1000,71,121,92,29,0,29,True,4,0,0,False
+local-rested,Ninja,10,1337,Gnoll,True,1000,71,121,33,35,0,270,True,19,6,0,False
+local-rested,Ninja,13,42,SteelPredator,False,1500,547,154,98,46,0,56,True,11,0,0,False
+local-rested,Ninja,13,42,SteelPredator,True,1500,547,154,31,56,0,326,True,27,6,0,False
+local-rested,Ninja,13,1337,SteelPredator,False,1500,479,154,0,42,42,386,False,46,6,0,False
+local-rested,Ninja,13,1337,SteelPredator,True,1500,479,154,0,51,51,380,False,44,6,0,False
+local-rested,Templar,7,42,Satyr,False,700,571,113,83,28,0,0,True,4,0,0,False
+local-rested,Templar,7,42,Satyr,True,700,571,113,83,34,0,0,True,4,0,0,False
+local-rested,Templar,7,42,Quasit,False,700,575,113,95,24,0,18,True,2,0,0,False
+local-rested,Templar,7,42,Quasit,True,700,575,113,94,29,0,19,True,2,0,0,False
+local-rested,Templar,7,1337,Satyr,False,700,571,113,99,33,0,0,True,4,0,0,False
+local-rested,Templar,7,1337,Satyr,True,700,571,113,89,40,0,10,True,6,0,0,False
+local-rested,Templar,7,1337,Quasit,False,700,560,113,97,24,0,16,True,2,0,0,False
+local-rested,Templar,7,1337,Quasit,True,700,560,113,96,29,0,17,True,2,0,0,False
+local-rested,Templar,10,42,Direwolf,False,1000,480,146,86,33,0,149,True,9,0,0,False
+local-rested,Templar,10,42,Direwolf,True,1000,435,146,0,40,13,444,False,19,1,0,False
+local-rested,Templar,10,42,Gnoll,False,1000,447,146,87,31,0,638,True,46,4,0,False
+local-rested,Templar,10,42,Gnoll,True,1000,447,146,123,38,0,96,True,9,0,0,False
+local-rested,Templar,10,1337,Direwolf,False,1000,435,146,0,30,14,574,False,29,0,0,False
+local-rested,Templar,10,1337,Direwolf,True,1000,435,146,0,36,20,521,False,24,0,0,False
+local-rested,Templar,10,1337,Gnoll,False,1000,448,146,112,24,0,541,True,40,3,0,False
+local-rested,Templar,10,1337,Gnoll,True,1000,435,146,0,29,6,1527,False,97,9,0,False
+local-rested,Templar,13,42,SteelPredator,False,1500,235,179,119,41,0,246,True,24,0,0,False
+local-rested,Templar,13,42,SteelPredator,True,1500,235,179,132,50,0,508,True,43,3,0,False
+local-rested,Templar,13,1337,SteelPredator,False,1500,241,179,161,44,0,54,True,10,0,0,False
+local-rested,Templar,13,1337,SteelPredator,True,1500,241,179,158,53,0,57,True,10,0,0,False
+local-rested,Wizard,7,42,Satyr,False,700,321,80,66,32,0,0,True,2,0,0,False
+local-rested,Wizard,7,42,Satyr,True,700,321,80,61,39,0,0,True,4,0,0,False
+local-rested,Wizard,7,42,Quasit,False,700,325,80,59,28,0,21,True,2,0,0,False
+local-rested,Wizard,7,42,Quasit,True,700,325,80,57,34,0,23,True,2,0,0,False
+local-rested,Wizard,7,1337,Satyr,False,700,319,80,63,31,0,0,True,4,0,0,False
+local-rested,Wizard,7,1337,Satyr,True,700,319,80,63,38,0,0,True,4,0,0,False
+local-rested,Wizard,7,1337,Quasit,False,700,320,80,62,27,0,18,True,2,0,0,False
+local-rested,Wizard,7,1337,Quasit,True,700,320,80,60,33,0,20,True,2,0,0,False
+local-rested,Wizard,10,42,Direwolf,False,1000,183,110,110,32,0,0,True,2,0,0,False
+local-rested,Wizard,10,42,Direwolf,True,1000,183,110,110,39,0,0,True,2,0,0,False
+local-rested,Wizard,10,42,Gnoll,False,1000,129,110,110,28,0,0,True,2,0,0,False
+local-rested,Wizard,10,42,Gnoll,True,1000,129,110,110,34,0,0,True,2,0,0,False
+local-rested,Wizard,10,1337,Direwolf,False,1000,166,110,73,32,0,37,True,4,0,0,False
+local-rested,Wizard,10,1337,Direwolf,True,1000,166,110,70,39,0,40,True,4,0,0,False
+local-rested,Wizard,10,1337,Gnoll,False,1000,125,110,110,29,0,0,True,2,0,0,False
+local-rested,Wizard,10,1337,Gnoll,True,1000,125,110,110,35,0,0,True,2,0,0,False
+local-rested,Wizard,13,42,SteelPredator,False,1500,305,140,129,45,0,11,True,4,0,0,False
+local-rested,Wizard,13,42,SteelPredator,True,1500,240,140,0,54,3,265,False,17,3,0,False
+local-rested,Wizard,13,1337,SteelPredator,False,1500,315,140,116,42,0,24,True,7,0,0,False
+local-rested,Wizard,13,1337,SteelPredator,True,1500,315,140,114,51,0,26,True,7,0,0,False
+local-rested,Beast Master,7,42,Satyr,False,700,737,88,62,28,0,12,True,4,0,0,False
+local-rested,Beast Master,7,42,Satyr,True,700,737,88,61,34,0,13,True,5,0,0,False
+local-rested,Beast Master,7,42,Quasit,False,700,729,88,51,24,0,59,True,6,1,0,False
+local-rested,Beast Master,7,42,Quasit,True,700,729,88,70,29,0,64,True,8,2,0,False
+local-rested,Beast Master,7,1337,Satyr,False,700,737,88,74,30,0,0,True,4,0,0,False
+local-rested,Beast Master,7,1337,Satyr,True,700,737,88,67,36,0,0,True,6,0,0,False
+local-rested,Beast Master,7,1337,Quasit,False,700,728,88,52,26,0,36,True,4,0,0,False
+local-rested,Beast Master,7,1337,Quasit,True,700,728,88,59,32,0,148,True,23,5,0,False
+local-rested,Beast Master,10,42,Direwolf,False,1000,642,121,76,31,0,45,True,4,0,0,False
+local-rested,Beast Master,10,42,Direwolf,True,1000,642,121,72,38,0,49,True,4,0,0,False
+local-rested,Beast Master,10,42,Gnoll,False,1000,595,121,0,27,17,280,False,18,5,0,False
+local-rested,Beast Master,10,42,Gnoll,True,1000,595,121,0,33,23,213,False,13,3,0,False
+local-rested,Beast Master,10,1337,Direwolf,False,1000,595,121,0,32,6,227,False,12,3,0,False
+local-rested,Beast Master,10,1337,Direwolf,True,1000,595,121,0,39,13,186,False,10,2,0,False
+local-rested,Beast Master,10,1337,Gnoll,False,1000,595,121,0,29,8,234,False,18,4,0,False
+local-rested,Beast Master,10,1337,Gnoll,True,1000,595,121,0,35,14,276,False,18,5,0,False
+local-rested,Beast Master,13,42,SteelPredator,False,1500,103,154,102,46,0,152,True,23,3,0,False
+local-rested,Beast Master,13,42,SteelPredator,True,1500,103,154,89,56,0,165,True,23,3,0,False
+local-rested,Beast Master,13,1337,SteelPredator,False,1500,114,154,154,42,0,0,True,4,0,0,False
+local-rested,Beast Master,13,1337,SteelPredator,True,1500,35,154,0,51,9,160,False,8,0,0,False
+local-rested,Grandmaster of Arms,7,42,Satyr,False,700,566,96,65,32,0,17,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,42,Satyr,True,700,566,96,64,39,0,18,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,42,Quasit,False,700,570,96,56,28,0,40,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,42,Quasit,True,700,570,96,54,34,0,42,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,1337,Satyr,False,700,566,96,79,33,0,10,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,1337,Satyr,True,700,566,96,79,40,0,10,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,1337,Quasit,False,700,555,96,62,24,0,34,True,4,0,0,False
+local-rested,Grandmaster of Arms,7,1337,Quasit,True,700,555,96,60,29,0,36,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,42,Direwolf,False,1000,381,132,87,34,0,45,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,42,Direwolf,True,1000,381,132,83,41,0,49,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,42,Gnoll,False,1000,330,132,0,32,16,323,False,22,6,0,False
+local-rested,Grandmaster of Arms,10,42,Gnoll,True,1000,330,132,0,39,23,323,False,20,6,0,False
+local-rested,Grandmaster of Arms,10,1337,Direwolf,False,1000,396,132,104,32,0,28,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,1337,Direwolf,True,1000,396,132,102,39,0,30,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,1337,Gnoll,False,1000,347,132,108,28,0,24,True,4,0,0,False
+local-rested,Grandmaster of Arms,10,1337,Gnoll,True,1000,347,132,11,34,0,307,True,24,6,0,False
+local-rested,Grandmaster of Arms,13,42,SteelPredator,False,1500,609,168,159,45,0,9,True,4,0,0,False
+local-rested,Grandmaster of Arms,13,42,SteelPredator,True,1500,609,168,73,54,0,95,True,12,0,0,False
+local-rested,Grandmaster of Arms,13,1337,SteelPredator,False,1500,634,168,168,41,0,0,True,4,0,0,False
+local-rested,Grandmaster of Arms,13,1337,SteelPredator,True,1500,634,168,141,50,0,27,True,9,0,0,False

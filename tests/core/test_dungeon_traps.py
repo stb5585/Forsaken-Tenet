@@ -3,6 +3,8 @@
 import random
 from types import SimpleNamespace
 
+import pytest
+
 from src.core import abilities, enemies, map_tiles
 from src.core.combat.battle_engine import BattleEngine
 from src.core.save_system import TileStateSerializer
@@ -200,23 +202,23 @@ def test_alert_forces_enemy_initiative(monkeypatch):
     assert map_tiles.pop_trap_feedback(player) == []
 
 
-def test_red_alert_uses_the_next_depth_enemy_pool(monkeypatch):
+def test_full_red_alert_uses_the_local_empowered_pool(monkeypatch):
     player = _player()
     tile = map_tiles.EmptyCavePath(1, 1, 2)
     tile.trap_type = "Red Alert"
     requested = []
     enemy = enemies.Goblin()
 
-    def fake_random_enemy(level, **_kwargs):
-        requested.append(level)
+    def fake_random_enemy(level, **kwargs):
+        requested.append((level, kwargs["empowered"]))
         return enemy
 
     monkeypatch.setattr("src.core.map_tiles.traps.enemies.random_enemy", fake_random_enemy)
     message = map_tiles.trigger_tile_trap(tile, player, rng=random.Random(1))
 
-    assert requested == ["3"]
+    assert requested == [("2", True)]
     assert tile.enemy is enemy
-    assert "stronger enemy" in message
+    assert "empowered local enemy" in message
 
 
 def test_trap_type_and_triggered_state_round_trip_through_saves():
@@ -294,18 +296,21 @@ def test_starter_band_and_town_approach_never_receive_or_restore_traps():
     assert all(tile.trap_type is None and not tile.trap_warned for tile in protected)
 
 
-def test_full_floor_one_red_alert_draws_from_opening_danger_pool(monkeypatch):
+@pytest.mark.parametrize("depth", range(1, 7))
+def test_full_red_alert_empowers_same_floor_without_enhancing_partial_alert(depth):
+    from src.core.map_tiles.traps import _alert
+
     player = _player()
-    tile = map_tiles.EmptyCavePath(1, 1, 1)
-    tile.trap_type = "Red Alert"
-    requested = []
-
-    def fake_random_enemy(level, **kwargs):
-        requested.append((level, kwargs["candidate_names"]))
-        return enemies.Panther()
-
-    monkeypatch.setattr("src.core.map_tiles.traps.enemies.random_enemy", fake_random_enemy)
-    message = map_tiles.trigger_tile_trap(tile, player, rng=random.Random(1))
-    assert requested == [("2", ("Panther", "Twisted Dwarf", "Battle Toad", "Satyr"))]
+    # A trap on the harder corridor still creates one, not two, empowerments.
+    tile = map_tiles.CavePath2(1, 1, depth)
+    local_names = {name for name, _ in enemies.random_enemy_candidates(str(depth))}
+    _alert(tile, player, 1.0, red=True, rng=random.Random(42))
+    assert tile.enemy.name in local_names
+    assert tile.enemy.danger_empowered
     assert tile.trap_forced_initiative
-    assert "stronger enemy" in message
+    tile = map_tiles.CavePath2(1, 1, depth)
+    message = _alert(tile, player, 0.5, red=True, rng=random.Random(42))
+    assert tile.enemy.name in local_names
+    assert not tile.enemy.danger_empowered
+    assert tile.trap_forced_initiative
+    assert "partially disable" in message

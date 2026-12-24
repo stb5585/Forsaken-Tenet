@@ -425,6 +425,16 @@ needs before changing shop availability.
   Priest retaining Cleanse until it has an actual removable ailment. Record
   further reproducible wasted-action cases against the shared selection checks.
 
+## Future Perception And Tile Identification
+
+Unify the exploration perception cues with Wisdom and class-specific
+recognition (especially Inquisitor and Seeker). Define concealed, sensed,
+identified and resolved tile states, and distinctive visual and textual
+indicators for Red Alerts, stronger corridors, anti-magic fields and other
+anomalies. Keep trap disarming distinct from detection. See the
+[future perception design gate](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#future-improvement-perception-and-tile-identification).
+This is future work; no current detection thresholds or assets change.
+
 ## World Expansion At Progression Choke Points
 
 Plan small authored zones and quest arcs at measured leveling gaps, following
@@ -472,10 +482,19 @@ revises starter XP, preparation access, local enemy pressure and first-boss
 counterplay, and corrects two verification limitations. In the same 60
 routes, 44 defeat Minotaur, 20 defeat Barghest, and 16 reach floor two.
 Three attempt Nightmare without victory; none reach floor three.
-**Next:** diagnose the remaining floor-one attrition (including return
-travel), actual floor-two arrival resources, and Nightmare readiness.
-Preserve optional instances and the Liora/Tavin storyline; continue the
-linked comparison before beginning floor-three/floor-four tuning.
+The [early attrition comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#early-campaign-attrition-and-floor-two-readiness)
+retains two difficulty tiers per floor but empowers same-floor enemies rather
+than drawing from the next floor. Matched Minotaur and Barghest wins remain
+44 and 20; floor-two arrivals fall to 14, but Nightmare attempts rise to ten.
+The experimental preparation policy does not improve overall survival and
+remains opt-in for investigation. Nightmare defeats every linked and rested
+challenger sampled at levels 13 and 19.
+**Next:** give Nightmare targeted, observable counterplay and review its
+physical damage mitigation and burst pressure against actual arrival builds;
+continue investigating floor-one return attrition and class-specific
+preparation (without mandatory optional instances). Repeat the matched
+linked matrix before advancing to floor-three/floor-four tuning. Preserve
+the Liora/Tavin storyline.
 Second-promotion/endgame resource pacing remains deferred until actual
 early progression is demonstrated.
 These automated screens are not completed playtests.

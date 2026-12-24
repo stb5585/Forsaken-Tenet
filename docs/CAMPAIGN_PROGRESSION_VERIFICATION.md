@@ -969,3 +969,124 @@ Compare earned gold, equipment, class tactics and recovery opportunities
 before further tuning; keep the existing optional content and storyline.
 Continue the same linked matrix after that work. Independent rested wins
 are not completion evidence, and the manual playtest remains outstanding.
+
+## Early campaign attrition and floor-two readiness
+
+Starting from PR #138, retain the owner's two difficulty tiers per dungeon
+floor without importing the next floor's enemies. Both CavePath2 and full
+Red Alert use the local catalog, with an instance-local 20% maximum HP,
+10% weapon/offhand/spell rating and 25% XP bonus (integer HP and XP round up).
+Red Alert retains initiative and partial/full disarm behavior. Ordinary
+paths, bosses, other alerts and the existing protected approach remain
+unchanged. This replaces the temporary first-floor danger subset and
+next-floor bands. The world gate documents the separate future
+[perception and tile identification improvement](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#future-improvement-perception-and-tile-identification);
+current perception and disarm thresholds are unchanged.
+
+### Linked comparison
+
+Five established class paths, two seeds, three exploration policies, two
+later itinerary profiles (30 distinct opening paths per 60-route matrix).
+The original PR #138 report is the baseline; both new runs use production
+combat, earned XP/gold, real loot and town transactions. No fixture budgets,
+free heals, forced outcomes or new equipment are added. The experimental
+expedition policy independently explores known-map calmer paths, earlier
+field recovery/retreat, modestly larger purchased stocks, and disarm/mana
+tactics; it has no knowledge of hidden traps or future random outcomes.
+
+| Milestone | PR #138 | Local danger, original policy | Local danger, expedition policy |
+| --- | ---: | ---: | ---: |
+| Minotaur victories / attempts | 44 / 50 | 44 / 50 | 40 / 50 |
+| Barghest victories / attempts | 20 / 30 | 20 / 30 | 18 / 26 |
+| Floor two arrivals | 16 | 14 | 10 |
+| Watchpost entries | 8 | 7 | 4 |
+| Nightmare victories / attempts | 0 / 3 | 0 / 10 | 0 / 9 |
+| Floor three arrivals | 0 | 0 | 0 |
+| Battle victories / total | 2,121 / 2,181 | 2,087 / 2,147 | 1,960 / 2,020 |
+| Field / combat consumables | 594 / 598 | 609 / 597 | 1,005 / 371 |
+| Invalid intents / timeouts | 0 / 0 | 0 / 0 | 0 / 0 |
+
+All 180 terminal states are defeats, not campaign completions; the matched
+route comparison validates ledger continuity and nonnegative gold. Full
+results are in the [route evidence](../reports/campaign_progression/2026-12-24-early-attrition-routes.csv).
+The same-floor change removes six terminal Direbear deaths and three
+Disciple deaths from the linked distribution and reduces losses on floor
+two before Nightmare from 13 to four. It does not improve first-floor
+survival: six victors die returning from Barghest versus four in PR #138.
+Templar-target routes reach floor two eight times versus six, Grandmaster
+four in both, Wizard twice versus four, Beast Master zero versus two, and
+Ninja zero in both. This is a small, paired two-seed investigation, not
+a general player win-rate estimate; changed RNG trajectories do not imply
+that every changed outcome was caused directly by a single enemy buff.
+
+The lower-tier encounter catalog also reduces some projected ordinary XP:
+the seed-1337 Warrior assumed-success watchpost projection now reaches
+floor three at 25,747 XP (level 21), versus 14,256 XP (level 18) without
+the watchpost. The historical 26,890 XP reference remains a pacing goal,
+not a runtime gate. The regression verifies increased arrival level and
+the unchanged exact 11,200 XP one-time quest settlement, rather than
+asserting an absolute total based on superseded encounter bands. Revisit
+the broader optional-content projections after linked floor-three access
+is demonstrated; do not silently raise quest rewards to offset this.
+For the same seed/route, floor-four arrival is level 27 (56,375 XP) with
+watchpost only, level 29 (65,620 XP) with Spring, and level 29 (68,274 XP)
+with Spring and Grotto. None reaches the level-30 promotion gate yet;
+the earlier 48/48 projection is historical, not current proof. The Spring
+regression now verifies the exact 9,450 quest XP, the level improvement
+and the real promotion condition, rather than unconditional promotion.
+
+The expedition experiment moves more consumable use out of combat but
+does not improve the overall campaign. Four fewer Minotaur wins and four
+fewer floor-two arrivals make it inappropriate as a new default. Retain
+the ordinary policy for continuity; isolate preparation variables in
+subsequent experiments rather than treating the combined policy as a
+successful game-balance change.
+
+### Independent rested probes (not earned campaign resources)
+
+Five class paths and two seeds per cell, with independently assigned
+additional shopping budgets of 700 gold at level 7, 1,000 at level 10,
+1,500 at level 13 and 3,000 at level 19. The first-floor pair and floor-two
+ordinary/empowered probes use the same budget/build policy and base species.
+
+| Enemy | Level | Ordinary wins | Empowered wins |
+| --- | ---: | ---: | ---: |
+| Satyr | 7 | 10/10 | 10/10 |
+| Quasit | 7 | 10/10 | 10/10 |
+| Direwolf | 10 | 6/10 | 5/10 |
+| Gnoll | 10 | 6/10 | 5/10 |
+| Steel Predator | 13 | 9/10 | 7/10 |
+
+The separate PR #138 ceiling probes found Direbear 0/10 at level 13 and
+1/10 at level 19; Disciple 7/10 and 9/10 respectively. Neither is now
+drawn from floor two. Nightmare remains an authored encounter, unchanged
+by the local empowerment; it won all 20 rested probes at levels 13 and
+19. Thirteen of those retained all 432 enemy HP at defeat. These findings
+justify encounter-specific counterplay investigation, not simply a
+larger supply budget. All 190 rested rows have zero invalid intents and
+timeouts; see the [individual results](../reports/campaign_progression/2026-12-24-floor-two-rested.csv).
+
+Reproduction (the PR #138 comparison requires its original report):
+
+```bash
+./.venv/bin/python -m tools.floor_two_readiness --output tmp/floor-two-rested.json
+./.venv/bin/python -m tools.floor_two_readiness --compare-local --output tmp/local-rested.json
+./.venv/bin/python -m tools.campaign_resources \
+  --profile ordinary --profile instances \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --output tmp/local-linked.json --summary tmp/local-linked.csv
+./.venv/bin/python -m tools.campaign_resources \
+  --profile ordinary --profile instances \
+  --exploration weak-first --exploration broad --exploration contracts \
+  --preparation expedition --output tmp/expedition-linked.json --summary tmp/expedition-linked.csv
+./.venv/bin/python -m tools.campaign_attrition \
+  --run pr138 tmp/pr138-linked.json --run same-floor tmp/local-linked.json \
+  --run expedition tmp/expedition-linked.json --output tmp/attrition-routes.csv
+```
+
+**Next:** examine Nightmare's physical mitigation, mobility, and warned,
+defendable burst attacks at attainable levels with earned equipment; do not
+remove its distinct vulnerabilities or simply increase XP. Separately address
+the first-floor return and class-specific depletion patterns, then rerun the
+linked comparison before later floor tuning. No manual playtest or successful
+linked floor-three/campaign finish has yet been demonstrated.

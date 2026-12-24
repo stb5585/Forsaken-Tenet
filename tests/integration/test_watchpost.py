@@ -216,7 +216,10 @@ def test_watchpost_profile_credits_only_one_authored_settlement():
     )
     assert arrival(exploration, 2) == arrival(result, 2)
     assert arrival(result, 3)["xp"] - arrival(exploration, 3)["xp"] >= 11000
-    assert arrival(result, 3)["xp"] >= 26800
+    # The absolute old arrival XP assumed next-floor danger enemies. Local
+    # empowerment deliberately revises random XP; assert actual leveling
+    # benefit and exact one-time settlement below instead.
+    assert arrival(result, 3)["level"] > arrival(exploration, 3)["level"]
     rooms = [c for c in result["checkpoints"] if c.get("location") == "Abandoned Watchpost"]
     assert [c["enemy"] for c in rooms] == ["Zombie", "Twisted Dwarf"]
     assert (

@@ -546,3 +546,22 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Compare optional paths with actual class choices, purchased/earned gear,
   consumables and travel time. The projection and replay are not a manual
   continuous playthrough or boss-readiness sign-off.
+
+## Same-floor danger tier and attrition follow-up
+
+- On a regular corridor and a stronger corridor in each ordinary dungeon
+  floor, identify the encountered species and verify it belongs to that
+  floor. Verify the empowered instance has higher HP and damage ratings,
+  rewards its XP premium once, and uses unchanged equipment and drops.
+- Trigger a full Red Alert on both corridor types. The summoned local
+  enemy should have one empowerment and the first opportunity. Compare
+  partial avoidance (local, no empowerment, initiative retained) and full
+  avoidance (no encounter). Flee/save/load where available; verify the
+  same empowered enemy retains its HP, reward and pressure.
+- Verify material contracts for Treant/Golden Eagle and deeper enemies
+  stay unavailable until the actual source floor or obtained material.
+  Walk to the floor-two Nightmare corridor without requiring the watchpost.
+- Manually assess resource consumption and the Barghest return trip for
+  each starting class. Nightmare remains a distinct readiness gate.
+  The perception/tile-identification redesign is separately deferred;
+  current cues and Dexterity-based Find Traps are unchanged.

@@ -37,12 +37,13 @@ from src.ui_pygame.gui import barracks, quest_manager
 from src.ui_pygame.gui.shop_screen import ShopScreen
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
-from tools.analytics.readiness_policy import ReadinessPolicy
+from tools.analytics.readiness_policy import ExpeditionPolicy, ReadinessPolicy, benefits_from_mana
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
 
 PROFILES = ("ordinary", "instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
+PREPARATION = ("baseline", "expedition")
 EARLY_CONTRACTS = (
     "Rat Trap",
     "Where's the Beef?",
@@ -97,7 +98,7 @@ def unlock_method(player, tile, *, chest=False):
     return key if key in player.inventory else None
 
 
-def route_path(world, start, target, max_floor, player=None):
+def route_path(world, start, target, max_floor, player=None, *, risk_aware=False):
     """Shortest weighted map path, not a proof of puzzle or door eligibility.
 
     Prefer ordinary corridors to locked doors; skip impassable walls and unneeded
@@ -152,7 +153,15 @@ def route_path(world, start, target, max_floor, player=None):
                 and unlock_method(player, nxt) is None
             ):
                 continue
-            candidate = cost + (12 if isinstance(nxt, map_tiles.LockedDoor) else 1)
+            # The known-map benchmark can prefer calmer corridors without
+            # consulting hidden trap locations or future encounter rolls.
+            weight = 12 if isinstance(nxt, map_tiles.LockedDoor) else 1
+            if risk_aware:
+                if isinstance(nxt, map_tiles.CavePath2):
+                    weight += 3
+                elif isinstance(nxt, map_tiles.CavePath1):
+                    weight += 1
+            candidate = cost + weight
             if candidate < costs.get(neighbor, float("inf")):
                 costs[neighbor] = candidate
                 previous[neighbor] = pos
@@ -161,11 +170,15 @@ def route_path(world, start, target, max_floor, player=None):
 
 
 class CampaignRun:
-    def __init__(self, route, profile, seed, exploration="weak-first"):
+    def __init__(self, route, profile, seed, exploration="weak-first", preparation="baseline"):
         self.route = route
         self.profile = profile
         self.seed = seed
         self.exploration = exploration
+        if preparation not in PREPARATION:
+            raise ValueError(f"Unknown preparation policy: {preparation}")
+        self.preparation = preparation
+        self.expedition = preparation == "expedition"
         # Building the lazy item rarity cache instantiates item classes and may
         # consume gameplay draws. Warm it outside the paired run's seed stream.
         with readiness.seeded(0):
@@ -322,7 +335,12 @@ class CampaignRun:
         purchases = []
         rows = campaign.public_shop_rows(p)
         # Cheap early supplies are legal even when they exceed 12% of starting gold.
-        for kind, desired in ((items.HealthPotion, 5), (items.ManaPotion, 2)):
+        supply_targets = (
+            ((items.HealthPotion, 6), (items.ManaPotion, 3))
+            if self.expedition
+            else ((items.HealthPotion, 5), (items.ManaPotion, 2))
+        )
+        for kind, desired in supply_targets:
             candidates = [row for row in rows if isinstance(row[1], kind)]
             if not candidates:
                 continue
@@ -372,7 +390,7 @@ class CampaignRun:
                     scenario,
                     MAX_TURNS,
                     rng=random.Random(seed),
-                    char1_policy=ReadinessPolicy(),
+                    char1_policy=ExpeditionPolicy() if self.expedition else ReadinessPolicy(),
                     char2_policy=None,
                 )
         finally:
@@ -411,18 +429,45 @@ class CampaignRun:
         """Use only owned, legal consumables, without granting free dungeon rest."""
         p = self.player
         for kind, resource in ((items.HealthPotion, p.health), (items.ManaPotion, p.mana)):
-            if resource.current >= resource.max * (0.65 if kind is items.HealthPotion else 0.20):
-                continue
-            candidates = [
-                stack[0]
-                for stack in p.inventory.values()
-                if stack and isinstance(stack[0], kind) and p.usable_item(stack[0])
-            ]
-            if candidates:
+            threshold = (
+                (0.80 if kind is items.HealthPotion else 0.50)
+                if self.expedition
+                else (0.65 if kind is items.HealthPotion else 0.20)
+            )
+            while resource.current < resource.max * threshold:
+                candidates = [
+                    stack[0]
+                    for stack in p.inventory.values()
+                    if stack and isinstance(stack[0], kind) and p.usable_item(stack[0])
+                ]
+                if not candidates:
+                    break
                 item = min(candidates, key=lambda value: (value.percent, value.name))
                 before = snapshot(p)
                 item.use(p)
                 self.log("consumable", item.name, before)
+                if (
+                    not self.expedition
+                    or resource.current <= before["hp" if kind is items.HealthPotion else "mp"]
+                ):
+                    break
+
+    def need_retreat(self):
+        """Decide before another exposed step, without using future RNG."""
+        p = self.player
+        if not self.expedition:
+            return p.health.current < p.health.max * 0.45 or (
+                readiness.is_caster(p) and p.mana.current < p.mana.max * 0.12
+            )
+        owned_health = any(
+            stack and isinstance(stack[0], items.HealthPotion) for stack in p.inventory.values()
+        )
+        owned_mana = any(
+            stack and isinstance(stack[0], items.ManaPotion) for stack in p.inventory.values()
+        )
+        return p.health.current < p.health.max * (0.45 if owned_health else 0.70) or (
+            benefits_from_mana(p) and p.mana.current < p.mana.max * (0.12 if owned_mana else 0.25)
+        )
 
     def unlock(self, tile, *, chest=False):
         p = self.player
@@ -528,18 +573,21 @@ class CampaignRun:
         # exposed to encounters, and failure aborts instead of granting healing.
         retreated = False
         while position(self.player) != target:
-            path = route_path(self.world, position(self.player), target, self.floor, self.player)
+            path = route_path(
+                self.world,
+                position(self.player),
+                target,
+                self.floor,
+                self.player,
+                risk_aware=self.expedition,
+            )
             self.step(path[0], search_chests=recovery)
-            p = self.player
             if (
                 recovery
                 and not retreated
                 and self.recoveries < MAX_RETREATS
-                and position(p) != target
-                and (
-                    p.health.current < p.health.max * 0.45
-                    or (readiness.is_caster(p) and p.mana.current < p.mana.max * 0.12)
-                )
+                and position(self.player) != target
+                and self.need_retreat()
             ):
                 retreated = True
                 self.recoveries += 1
@@ -724,9 +772,9 @@ def headless_settlement(run):
         yield
 
 
-def measure(route, profile, seed, exploration="weak-first"):
+def measure(route, profile, seed, exploration="weak-first", preparation="baseline"):
     with readiness.seeded(seed):
-        run = CampaignRun(route, profile, seed, exploration)
+        run = CampaignRun(route, profile, seed, exploration, preparation)
         with headless_settlement(run):
             try:
                 run.run()
@@ -738,6 +786,7 @@ def measure(route, profile, seed, exploration="weak-first"):
             "profile": profile,
             "seed": seed,
             "exploration": exploration,
+            "preparation": preparation,
             "failure": failure,
             "completed_bosses": run.completed,
             "retreats": run.recoveries,
@@ -872,6 +921,7 @@ def main():
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--exploration", choices=EXPLORATION, action="append")
     parser.add_argument("--route", choices=readiness.ROUTES, action="append")
+    parser.add_argument("--preparation", choices=PREPARATION, default="baseline")
     parser.add_argument("--seed", type=int, action="append")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path)
@@ -884,7 +934,7 @@ def main():
         for seed in args.seed or [1337, 42]:
             for exploration in args.exploration or ["weak-first"]:
                 for profile in args.profile or PROFILES:
-                    row = measure(route, profile, seed, exploration)
+                    row = measure(route, profile, seed, exploration, args.preparation)
                     rows.append(row)
                     print(
                         route[-1],

@@ -289,3 +289,49 @@ def test_linked_locker_grants_existing_butcher_supplies_exactly_once():
         assert events[0]["after"]["storage"]["Mana Potion"] == before["storage"]["Mana Potion"] + 1
         assert events[0]["before"]["gold"] == events[0]["after"]["gold"]
         assert events[0]["before"]["xp"] == events[0]["after"]["xp"]
+
+
+def test_expedition_prefers_calmer_known_route_without_changing_default():
+    world = {
+        (0, 0, 1): map_tiles.EmptyCavePath(0, 0, 1),
+        (1, 0, 1): map_tiles.CavePath2(1, 0, 1),
+        (2, 0, 1): map_tiles.EmptyCavePath(2, 0, 1),
+        (0, 1, 1): map_tiles.EmptyCavePath(0, 1, 1),
+        (1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1),
+        (2, 1, 1): map_tiles.EmptyCavePath(2, 1, 1),
+    }
+    start, target = (0, 0, 1), (2, 0, 1)
+    assert resources.route_path(world, start, target, 1) == [(1, 0, 1), target]
+    assert resources.route_path(world, start, target, 1, risk_aware=True) == [
+        (0, 1, 1),
+        (1, 1, 1),
+        (2, 1, 1),
+        target,
+    ]
+
+
+def test_expedition_recovery_uses_only_held_supplies_and_earlier_retreat():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42, preparation="expedition")
+        player = run.player
+        player.change_location(5, 10, 1)
+        player.health.max = 100
+        player.health.current = 30
+        player.mana.max = 100
+        player.mana.current = 0
+        player.modify_inventory(items.HealthPotion(), 3)
+        player.modify_inventory(items.ManaPotion(), 3)
+        before_gold = player.gold
+        run.field_recovery()
+        assert player.health.current >= 80
+        assert player.mana.current >= 50
+        assert player.gold == before_gold
+        assert len(run.events) == sum(
+            -event["after"]["inventory"].get(event["label"], 0)
+            + event["before"]["inventory"].get(event["label"], 0)
+            for event in run.events
+        )
+        player.inventory.clear()
+        player.health.current = 65
+        assert run.need_retreat()
+        assert not resources.CampaignRun(ROUTE, "ordinary", 42).expedition

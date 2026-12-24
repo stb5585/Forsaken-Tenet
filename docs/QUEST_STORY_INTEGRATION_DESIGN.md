@@ -373,10 +373,10 @@ remain available regardless of later changes.
 | Rookie Mistake | First-floor outer encounter paths. |
 | Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
 | Payback | Second-floor route: Minotaur defeated, descent reached, or destination evidence. |
-| I'm Molting!, Metalingus | Actual snake-skin/scrap-metal encounter regions beginning with floor-two access, or the materials already acquired. Stronger first-floor paths no longer contain those sources. |
-| The Iron Ledger | Acorn-source access: Treants in stronger second-floor encounter paths, or already acquired Acorns. |
+| I'm Molting!, Metalingus | Actual snake-skin/scrap-metal encounter regions beginning with floor-two access, or the materials already acquired. Danger tiers do not introduce next-floor sources. |
+| The Iron Ledger | Acorn-source access: Treants on floor three or later where authored, or already acquired Acorns. |
 | Lapidation, Naivete, The Spring's Reflection, A Breath Between Stones, Water Finds a Way | Third-floor route: stand on a second-floor descent or reach the destination. |
-| Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions, including stronger second-floor paths. |
+| Knock Back a Couple Brewskis, The Shocker | Treant/Golden Eagle source regions beginning on floor three, or acquired materials. |
 | The Watch That Would Not End | Floor-two route; the Sergeant offers the optional watchpost investigation, with prior record visits credited. |
 | Oedipal Complex | Nimue revealed at the Spring. |
 | The Holy Grail of Quests, The Wizard's Folly | Existing preceding quest turned in; no extra floor prerequisite. |
