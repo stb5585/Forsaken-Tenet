@@ -139,6 +139,13 @@ interactive play on the supported display/input configurations:
 
 ## World And Story Regression
 
+The [progression verification baseline](../CAMPAIGN_PROGRESSION_VERIFICATION.md)
+measures assumed-success XP/gold supply and class unlocks. Record actual
+arrival levels, resource/gear state, and any leveling gaps in the fresh-game
+manual route, particularly floor three, Liora, Cerberus, and the second
+promotion before the final threshold. Its rested combat probes do not close
+these playtests.
+
 The [automated checkpoint harness](../CAMPAIGN_CHECKPOINT_HARNESS.md) covers bounded
 quest, promotion, and boss loss/retry sequences with disk reloads. Its synthetic
 fixtures do not close any manual playtest item or establish balance and pacing.

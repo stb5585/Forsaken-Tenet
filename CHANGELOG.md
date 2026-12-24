@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add campaign progression verification across all 24 terminal class paths,
+  authored reward and shop budgets, promotion gates, and independent boss/
+  endgame probes; record the measured leveling gaps without balance changes.
+- Fix Magic Missile class checks for valid classless combatants.
+
 - Close the canonical campaign path: required fourth-floor Liora rescue, Tavin’s misleading key request, sole Liora quest ownership, approved Main/Progression/Side
   categories, current campaign objective, and final threshold gated on
   mandatory reports, relic reward settlement and the Closing Circle.

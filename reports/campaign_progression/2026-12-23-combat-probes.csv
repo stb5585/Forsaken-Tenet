@@ -1,0 +1,25 @@
+seed,profile,base,first,terminal,threshold_class,Minotaur,Barghest,Pseudodragon,Nightmare,Cockatrice,Wendigo,Mad Waitress,Domingo,Iron Golem,Golem 1,Golem 2,Golem 3,Golem 4,Red Dragon,Cerberus,Triangulus,Infinitas,Reflection,Vesperion,wins,turn_limit,invalid_intents
+1337,exploration,Footpad,Assassin,Ninja,Ninja,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,T,T,T,L,0,3,0
+1337,exploration,Footpad,Inquisitor,Seeker,Seeker,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,T,T,T,L,4,3,0
+1337,exploration,Footpad,Spell Stealer,Arcane Trickster,Arcane Trickster,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,L,L,L,L,4,0,0
+1337,exploration,Footpad,Thief,Rogue,Rogue,W,L,L,L,L,L,L,L,L,W,W,W,W,L,L,L,T,T,L,5,2,0
+1337,exploration,Healer,Bard,Troubadour,Troubadour,L,L,L,L,L,L,L,L,L,L,L,W,L,L,L,T,T,L,L,1,2,0
+1337,exploration,Healer,Cleric,Hierophant,Hierophant,L,L,L,L,L,L,W,L,T,W,W,W,W,L,L,T,T,T,L,5,4,0
+1337,exploration,Healer,Cleric,Templar,Templar,L,L,L,L,L,L,W,L,L,L,W,W,W,L,L,T,T,T,L,4,3,0
+1337,exploration,Healer,Monk,Master Monk,Master Monk,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,T,T,T,L,4,3,0
+1337,exploration,Healer,Priest,Archbishop,Archbishop,L,L,L,L,L,L,L,L,L,W,W,W,L,L,L,T,T,L,L,3,2,0
+1337,exploration,Mage,Conjurer,Thaumaturgist,Thaumaturgist,L,L,L,L,L,L,W,L,L,W,W,W,W,L,L,T,T,L,L,5,2,0
+1337,exploration,Mage,Sorcerer,Wizard,Sorcerer,L,L,L,L,L,L,L,L,L,L,L,L,W,L,L,T,L,L,L,1,1,0
+1337,exploration,Mage,Spellblade,Knight Enchanter,Knight Enchanter,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,W,W,T,L,2,1,0
+1337,exploration,Mage,Warlock,Demonologist,Demonologist,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,T,L,L,0,1,0
+1337,exploration,Mage,Warlock,Shadowcaster,Shadowcaster,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,L,T,W,L,1,1,0
+1337,exploration,Pathfinder,Diviner,Astromancer,Astromancer,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,T,L,L,L,4,1,0
+1337,exploration,Pathfinder,Druid,Archdruid,Archdruid,L,L,L,L,L,L,L,L,L,T,T,T,T,L,L,T,T,L,L,0,6,0
+1337,exploration,Pathfinder,Druid,Lycan,Lycan,L,L,L,L,L,L,L,L,T,T,T,T,T,L,L,W,T,T,L,1,7,0
+1337,exploration,Pathfinder,Ranger,Beast Master,Beast Master,L,L,L,L,L,L,L,L,L,L,L,T,T,L,L,L,T,T,L,0,4,0
+1337,exploration,Pathfinder,Shaman,Soulcatcher,Soulcatcher,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,W,W,L,L,6,0,0
+1337,exploration,Warrior,Lancer,Dragoon,Dragoon,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,T,T,T,L,4,3,0
+1337,exploration,Warrior,Paladin,Crusader,Crusader,L,L,L,L,L,L,L,L,L,L,W,W,W,L,L,T,T,T,L,3,3,0
+1337,exploration,Warrior,Sentinel,Stalwart Defender,Stalwart Defender,L,L,L,L,L,L,L,L,L,W,W,W,W,L,L,T,T,T,L,4,3,0
+1337,exploration,Warrior,Weapon Master,Berserker,Berserker,L,L,L,L,L,L,L,L,T,W,W,W,W,L,L,T,T,T,L,4,4,0
+1337,exploration,Warrior,Weapon Master,Grandmaster of Arms,Grandmaster of Arms,L,L,L,L,L,L,L,L,T,W,W,W,W,L,L,T,L,T,L,4,3,0

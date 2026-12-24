@@ -64,6 +64,8 @@ class DataDrivenMagicMissileSpell(Spell):
         cast_message = ""
         damage_instances: list[int] = []
         highest_crit = 1
+        caster_class = getattr(caster.cls, "name", None)
+        target_class = getattr(target.cls, "name", None)
 
         # ── 1. Mana cost (free with Wizard Power Up) ────────────────
         from ...classes import mage_mechanics
@@ -75,9 +77,7 @@ class DataDrivenMagicMissileSpell(Spell):
 
             cast_message += wizard.observe_photon_sphere(target, caster)
         if not _kwargs.get("_skip_cost", False) and not (
-            special
-            or fam
-            or (caster.cls.name == "Wizard" and caster.class_effects["Power Up"].active)
+            special or fam or (caster_class == "Wizard" and caster.class_effects["Power Up"].active)
         ):
             caster.mana.current -= effective_cost
 
@@ -157,7 +157,7 @@ class DataDrivenMagicMissileSpell(Spell):
                         hits[i] = not absorbed
                         cast_message += message
                     elif (
-                        target.cls.name == "Crusader"
+                        target_class == "Crusader"
                         and target.power_up
                         and target.class_effects["Power Up"].active
                     ):
@@ -237,7 +237,7 @@ class DataDrivenMagicMissileSpell(Spell):
 
                 # Wizard mana regen
                 if (
-                    caster.cls.name == "Wizard"
+                    caster_class == "Wizard"
                     and caster.class_effects["Power Up"].active
                     and damage > 0
                 ):

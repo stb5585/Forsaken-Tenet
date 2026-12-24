@@ -435,3 +435,7 @@ story-required branches with quests available before one-time objectives.
 The detailed candidate audit and acceptance routes live in
 `QUEST_STORY_INTEGRATION_DESIGN.md` under World Expansion At Leveling Choke
 Points. New zones and XP tuning remain future content work.
+The [progression verification baseline](CAMPAIGN_PROGRESSION_VERIFICATION.md)
+now measures 24 class paths across two seeds and two no-bounty reward projections.
+It identifies early-floor-three arrival gaps and the late concentration of
+second-promotion XP; these are content-design inputs, not completed playtests.

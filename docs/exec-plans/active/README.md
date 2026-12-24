@@ -40,5 +40,7 @@
 
 - [Campaign continuity and critical-path closure](2026-12-23-campaign-continuity.md) — canonical campaign, no legacy saves, journal guidance, final gate.
 
+- [Campaign progression verification](2026-12-23-campaign-progression-verification.md) — reward supply, all class paths, and independent combat readiness evidence.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

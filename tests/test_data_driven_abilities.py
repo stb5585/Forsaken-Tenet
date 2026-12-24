@@ -1153,7 +1153,10 @@ class TestBatch1CombatIntegration:
 
     def test_sandstorm_can_blind(self):
         """Sandstorm should sometimes apply Blind."""
+        from random import Random
+
         from src.core.data.ability_loader import AbilityFactory
+        from src.core.randomness import using_random_source
 
         filepath = (
             Path(__file__).parent.parent / "src" / "core" / "data" / "abilities" / "sandstorm.yaml"
@@ -1161,14 +1164,17 @@ class TestBatch1CombatIntegration:
         spell = AbilityFactory.create_from_yaml(filepath)
 
         blind_applied = False
-        for _ in range(80):
-            caster, target = self._make_combatants()
-            caster.stats.intel = 100
-            target.stats.con = 5
-            result = spell.cast(caster, target)
-            if target.status_effects["Blind"].active:
-                blind_applied = True
-                break
+        # Exercise real probability rolls, without depending on the global
+        # RNG history or occasionally failing an otherwise correct CI run.
+        with using_random_source(Random(1337)):
+            for _ in range(80):
+                caster, target = self._make_combatants()
+                caster.stats.intel = 100
+                target.stats.con = 5
+                spell.cast(caster, target)
+                if target.status_effects["Blind"].active:
+                    blind_applied = True
+                    break
 
         assert blind_applied, "Blind should have triggered at least once in 80 casts"
 
@@ -8941,6 +8947,37 @@ class TestBatch15MagicMissile:
         assert len(result) > 0
         assert mm.result.damage == sum(mm.result.extra["damage_instances"])
         assert mm.result.damage > 0
+
+    @pytest.mark.parametrize("classless", ["caster", "target"])
+    def test_magic_missile_handles_classless_combatant(self, monkeypatch, classless):
+        from types import SimpleNamespace
+
+        from src.core import abilities
+        from src.core.character import Character
+
+        caster, target = self._make_combatants()
+        original = caster if classless == "caster" else target
+        # Character itself supports classless combatants; Player has a
+        # separate mandatory-class contract and is not a valid fixture here.
+        combatant = Character(
+            original.name, original.health, original.mana, original.stats, original.combat
+        )
+        combatant.equipment = original.equipment
+        assert combatant.cls is None
+        if classless == "caster":
+            caster = combatant
+        else:
+            target = combatant
+        monkeypatch.setattr(
+            caster,
+            "resolve_contact",
+            lambda *_args, **_kwargs: SimpleNamespace(hit=True, attribution=None),
+        )
+        missile = abilities.MagicMissile()
+        before = target.health.current
+        missile.cast(caster, target)
+        assert missile.result.damage > 0
+        assert target.health.current < before
 
     def test_magic_missile_ice_block_immunity(self):
         from src.core import abilities
