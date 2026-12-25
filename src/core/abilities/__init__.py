@@ -147,6 +147,7 @@ from .enemy import (
     DragonBreathWater,
     DragonBreathWind,
     Eruption,
+    FocusedDisintegrate,
     FocusedPhotonSphere,
     GoblinPunch,
     Gore,

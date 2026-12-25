@@ -227,6 +227,18 @@ SCENARIOS = {
         {"op": "wait_for", "path": "combat.golem_phase", "equals": "venting", "frames": 170},
         {"op": "capture", "name": "golem-venting"},
     ],
+    "beholder-ray": [
+        {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 170},
+        {"op": "expect", "path": "combat.ray_charging", "equals": True},
+        {"op": "expect", "path": "combat.ray_warning", "equals": True},
+        {"op": "capture", "name": "ray-warning"},
+        {"op": "key", "key": "right"},
+        {"op": "key", "key": "return"},
+        {"op": "wait_for", "path": "combat.ray_guarded", "equals": True, "frames": 170},
+        {"op": "expect", "path": "combat.ray_charging", "equals": False},
+        {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 170},
+        {"op": "capture", "name": "ray-guarded"},
+    ],
     "keyed-door": [
         {"op": "wait_for", "path": "view.ready", "equals": True, "frames": 180},
         {"op": "wait_for", "path": "view.navigation_ready", "equals": True, "frames": 60},

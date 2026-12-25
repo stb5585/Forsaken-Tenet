@@ -751,3 +751,25 @@ Automated lifecycle coverage does not close these manual acceptance items:
   direct-lethal branch currently exits before the generic post-turn
   flow; reconcile and validate that execution-path parity separately.
   No player-facing acceptance is claimed for this slice.
+
+### Ordinary floor-five counterplay acceptance
+
+- Approach Brain Gorger at normal floor-five readiness; inspect Fear expiry
+  after two forfeited opportunities, including a successful dispel of Mana
+  Shield. Confirm its ward does not recur, and that its magic/resource
+  pressure remains consequential.
+- Observe Beholder's ray warning and persistent countdown; exercise Defend,
+  a legal interrupt and an unguarded release in separate fights. Defend
+  prevents disintegration but still incurs damage. Verify that one guard
+  response remains possible even on a fast enemy turn sequence. The Pygame
+  smoke replay confirms the guarded release in the controlled fixture,
+  not normal-level player survivability or every interruption.
+- Fight Lich with a physical and a magical build; observe the two-tick
+  Reforming phase, finite recovery, ice resistance and Desoul's desperation
+  window. Desoul remains an untelegraphed death contest, so exercise
+  legitimate protection and resource preparation. Verify the Phylactery
+  remains available through normal victory settlement.
+- Retest Fear duration on earlier enemies and player abilities, including
+  the last forfeited owner opportunity. The lifecycle correction is shared.
+  Preserve the optional four-token Funhouse, required-path level pacing,
+  and manual Behemoth lethal-reaction parity check above.

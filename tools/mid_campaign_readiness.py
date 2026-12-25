@@ -95,7 +95,23 @@ ORDINARY_BLOCKERS = (
 )
 
 
-def ordinary_probe(case):
+class AttackThroughRayPolicy(EncounterReviewPolicy):
+    """Sensitivity probe: replace a ray-response Defend with a legal Attack."""
+
+    def __call__(self, engine):
+        intent = super().__call__(engine)
+        ray = engine.defender.spellbook.get("Skills", {}).get("Focused Disintegrate")
+        if (
+            engine.attacker is engine.player
+            and getattr(ray, "charging", False)
+            and intent.engine_action == "Defend"
+            and "Attack" in engine.available_actions
+        ):
+            return engine.prepare_intent("Attack")
+        return intent
+
+
+def ordinary_probe(case, policies=(EncounterReviewPolicy, PreparedReviewPolicy)):
     """Isolated floor-five matched policy probes with fixed-budget staged builds."""
     route, level, seed, name, factory = case
     with readiness.seeded(seed):
@@ -117,7 +133,7 @@ def ordinary_probe(case):
             if pos[2] == 5 and isinstance(tile, resources.ORDINARY_TILES)
         )
     rows = []
-    for policy in (EncounterReviewPolicy, PreparedReviewPolicy):
+    for policy in policies:
         result = readiness.battle(
             player, factory, name, seed, True, policy_factory=policy, room_position=pos
         )
@@ -228,6 +244,11 @@ def main():
         help="Matched prepared/review floor-five blockers across all class paths",
     )
     parser.add_argument(
+        "--beholder-response",
+        action="store_true",
+        help="Matched ordinary Beholder probes, guarding versus attacking through the ray",
+    )
+    parser.add_argument(
         "--tactical-subset", action="store_true", help="Repeat selected linked blocker cases"
     )
     parser.add_argument(
@@ -271,20 +292,33 @@ def main():
             rows = list(pool.map(linked_probe, cases))
             (out / "routes.json").write_text(json.dumps(rows) + "\n", encoding="utf-8")
             resources.write_csv(out / "summary.csv", (resources.summarize(row) for row in rows))
-        elif args.ordinary_rested:
+        elif args.ordinary_rested or args.beholder_response:
+            enemies_to_probe = (
+                (("Beholder", enemies.Beholder),) if args.beholder_response else ORDINARY_BLOCKERS
+            )
+            policies = (
+                (EncounterReviewPolicy, AttackThroughRayPolicy)
+                if args.beholder_response
+                else (EncounterReviewPolicy, PreparedReviewPolicy)
+            )
             cases = [
                 (route, level, seed, name, factory)
                 for route in campaign.class_routes()
                 if not args.ordinary_route or route[-1] in args.ordinary_route
                 for level in (55, 60)
                 for seed in (args.ordinary_seed or (42, 1337))
-                for name, factory in ORDINARY_BLOCKERS
+                for name, factory in enemies_to_probe
             ]
-            rows = [row for pair in pool.map(ordinary_probe, cases) for row in pair]
-            resources.write_csv(out / "ordinary-rested.csv", rows)
-            for name, _ in ORDINARY_BLOCKERS:
+            rows = [
+                row
+                for pair in pool.map(partial(ordinary_probe, policies=policies), cases)
+                for row in pair
+            ]
+            filename = "beholder-response.csv" if args.beholder_response else "ordinary-rested.csv"
+            resources.write_csv(out / filename, rows)
+            for name, _ in enemies_to_probe:
                 for level in (55, 60):
-                    for policy in (EncounterReviewPolicy, PreparedReviewPolicy):
+                    for policy in policies:
                         subset = [
                             row
                             for row in rows

@@ -3131,8 +3131,20 @@
     "variant": "22",
     "accent": "crown"
   },
-  "ability:focused_photon_sphere": {
+  "ability:focused_disintegrate": {
     "x": 320,
+    "y": 1024,
+    "w": 64,
+    "h": 64,
+    "name": "Focused Disintegrate",
+    "subject": "fist",
+    "rank": "1",
+    "delivery": "single",
+    "variant": "25",
+    "accent": "fist"
+  },
+  "ability:focused_photon_sphere": {
+    "x": 384,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3140,11 +3152,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "orb",
-    "variant": "25",
+    "variant": "26",
     "accent": "fist"
   },
   "ability:for_good_measure": {
-    "x": 384,
+    "x": 448,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3156,7 +3168,7 @@
     "accent": "star"
   },
   "ability:force_multiplier": {
-    "x": 448,
+    "x": 512,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3168,7 +3180,7 @@
     "accent": "star"
   },
   "ability:foregone_conclusion": {
-    "x": 512,
+    "x": 576,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3180,7 +3192,7 @@
     "accent": "crown"
   },
   "ability:foretell": {
-    "x": 576,
+    "x": 640,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3192,7 +3204,7 @@
     "accent": "clock"
   },
   "ability:fourfold_surge": {
-    "x": 640,
+    "x": 704,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3204,7 +3216,7 @@
     "accent": "crown"
   },
   "ability:fragmentation": {
-    "x": 704,
+    "x": 768,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3216,7 +3228,7 @@
     "accent": "star"
   },
   "ability:frenzy": {
-    "x": 768,
+    "x": 832,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3228,7 +3240,7 @@
     "accent": "crown"
   },
   "ability:frozen_armor": {
-    "x": 832,
+    "x": 896,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3240,7 +3252,7 @@
     "accent": "crystal"
   },
   "ability:fundamental_harmony": {
-    "x": 896,
+    "x": 960,
     "y": 1024,
     "w": 64,
     "h": 64,
@@ -3252,8 +3264,8 @@
     "accent": "star"
   },
   "ability:generator_shield": {
-    "x": 960,
-    "y": 1024,
+    "x": 0,
+    "y": 1088,
     "w": 64,
     "h": 64,
     "name": "Generator Shield",
@@ -3264,7 +3276,7 @@
     "accent": "shield"
   },
   "ability:geomancy": {
-    "x": 0,
+    "x": 64,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3276,7 +3288,7 @@
     "accent": "book"
   },
   "ability:get_even": {
-    "x": 64,
+    "x": 128,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3288,7 +3300,7 @@
     "accent": "star"
   },
   "ability:ghost_step": {
-    "x": 128,
+    "x": 192,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3300,7 +3312,7 @@
     "accent": "dagger"
   },
   "ability:goad": {
-    "x": 192,
+    "x": 256,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3312,7 +3324,7 @@
     "accent": "chain"
   },
   "ability:goblin_punch": {
-    "x": 256,
+    "x": 320,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3320,11 +3332,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "26",
+    "variant": "27",
     "accent": "fist"
   },
   "ability:gold_toss": {
-    "x": 320,
+    "x": 384,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3336,7 +3348,7 @@
     "accent": "coin"
   },
   "ability:gore": {
-    "x": 384,
+    "x": 448,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3344,11 +3356,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "27",
+    "variant": "28",
     "accent": "fist"
   },
   "ability:graceful_intercession": {
-    "x": 448,
+    "x": 512,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3356,11 +3368,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "28",
+    "variant": "29",
     "accent": "fist"
   },
   "ability:grand_finale": {
-    "x": 512,
+    "x": 576,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3372,7 +3384,7 @@
     "accent": "crown"
   },
   "ability:grand_heist": {
-    "x": 576,
+    "x": 640,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3380,11 +3392,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "29",
+    "variant": "30",
     "accent": "fist"
   },
   "ability:gravitational_pull": {
-    "x": 640,
+    "x": 704,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3396,7 +3408,7 @@
     "accent": "book"
   },
   "ability:grease_missile": {
-    "x": 704,
+    "x": 768,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3408,7 +3420,7 @@
     "accent": "bow"
   },
   "ability:great_benediction": {
-    "x": 768,
+    "x": 832,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3420,7 +3432,7 @@
     "accent": "crown"
   },
   "ability:great_gospel": {
-    "x": 832,
+    "x": 896,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3432,7 +3444,7 @@
     "accent": "sun"
   },
   "ability:grove_pulse": {
-    "x": 896,
+    "x": 960,
     "y": 1088,
     "w": 64,
     "h": 64,
@@ -3444,8 +3456,8 @@
     "accent": "mountain"
   },
   "ability:guard_cleaver": {
-    "x": 960,
-    "y": 1088,
+    "x": 0,
+    "y": 1152,
     "w": 64,
     "h": 64,
     "name": "Guard Cleaver",
@@ -3456,7 +3468,7 @@
     "accent": "shield"
   },
   "ability:guard_cleaver_2": {
-    "x": 0,
+    "x": 64,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3468,7 +3480,7 @@
     "accent": "shield"
   },
   "ability:guard_cleaver_3": {
-    "x": 64,
+    "x": 128,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3480,7 +3492,7 @@
     "accent": "shield"
   },
   "ability:guard_partner": {
-    "x": 128,
+    "x": 192,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3492,7 +3504,7 @@
     "accent": "shield"
   },
   "ability:gust": {
-    "x": 192,
+    "x": 256,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3504,7 +3516,7 @@
     "accent": "wind"
   },
   "ability:hadouken": {
-    "x": 256,
+    "x": 320,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3512,11 +3524,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "30",
+    "variant": "31",
     "accent": "fist"
   },
   "ability:hallowed_ground": {
-    "x": 320,
+    "x": 384,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3528,7 +3540,7 @@
     "accent": "sun"
   },
   "ability:hallowed_readiness": {
-    "x": 384,
+    "x": 448,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3540,7 +3552,7 @@
     "accent": "sun"
   },
   "ability:harry_prey": {
-    "x": 448,
+    "x": 512,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3552,7 +3564,7 @@
     "accent": "crown"
   },
   "ability:haste": {
-    "x": 512,
+    "x": 576,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3564,7 +3576,7 @@
     "accent": "clock"
   },
   "ability:headbutt": {
-    "x": 576,
+    "x": 640,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3572,11 +3584,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "31",
+    "variant": "32",
     "accent": "fist"
   },
   "ability:heal": {
-    "x": 640,
+    "x": 704,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3588,7 +3600,7 @@
     "accent": "cross"
   },
   "ability:heal_2": {
-    "x": 704,
+    "x": 768,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3600,7 +3612,7 @@
     "accent": "cross"
   },
   "ability:heal_3": {
-    "x": 768,
+    "x": 832,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3612,7 +3624,7 @@
     "accent": "cross"
   },
   "ability:heal_summon": {
-    "x": 832,
+    "x": 896,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3624,7 +3636,7 @@
     "accent": "paw"
   },
   "ability:health_drain": {
-    "x": 896,
+    "x": 960,
     "y": 1152,
     "w": 64,
     "h": 64,
@@ -3636,8 +3648,8 @@
     "accent": "cross"
   },
   "ability:health_mana_drain": {
-    "x": 960,
-    "y": 1152,
+    "x": 0,
+    "y": 1216,
     "w": 64,
     "h": 64,
     "name": "Health/Mana Drain",
@@ -3648,7 +3660,7 @@
     "accent": "cross"
   },
   "ability:hellfire": {
-    "x": 0,
+    "x": 64,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3660,7 +3672,7 @@
     "accent": "book"
   },
   "ability:hemorrhage": {
-    "x": 64,
+    "x": 128,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3672,7 +3684,7 @@
     "accent": "crown"
   },
   "ability:hemorrhage_2": {
-    "x": 128,
+    "x": 192,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3684,7 +3696,7 @@
     "accent": "crown"
   },
   "ability:hemorrhage_3": {
-    "x": 192,
+    "x": 256,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3696,7 +3708,7 @@
     "accent": "crown"
   },
   "ability:hemorrhage_thirst": {
-    "x": 256,
+    "x": 320,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3708,7 +3720,7 @@
     "accent": "star"
   },
   "ability:hemorrhaging_curse": {
-    "x": 320,
+    "x": 384,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3720,7 +3732,7 @@
     "accent": "skull"
   },
   "ability:hex": {
-    "x": 384,
+    "x": 448,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3732,7 +3744,7 @@
     "accent": "chain"
   },
   "ability:hidden_blade": {
-    "x": 448,
+    "x": 512,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3744,7 +3756,7 @@
     "accent": "sword"
   },
   "ability:hold_the_line": {
-    "x": 512,
+    "x": 576,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3756,7 +3768,7 @@
     "accent": "crown"
   },
   "ability:holy": {
-    "x": 576,
+    "x": 640,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3768,7 +3780,7 @@
     "accent": "sun"
   },
   "ability:holy_2": {
-    "x": 640,
+    "x": 704,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3780,7 +3792,7 @@
     "accent": "sun"
   },
   "ability:holy_3": {
-    "x": 704,
+    "x": 768,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3792,7 +3804,7 @@
     "accent": "sun"
   },
   "ability:holy_retribution": {
-    "x": 768,
+    "x": 832,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3804,7 +3816,7 @@
     "accent": "sun"
   },
   "ability:honed_attack": {
-    "x": 832,
+    "x": 896,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3816,7 +3828,7 @@
     "accent": "star"
   },
   "ability:howl": {
-    "x": 896,
+    "x": 960,
     "y": 1216,
     "w": 64,
     "h": 64,
@@ -3824,12 +3836,12 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "32",
+    "variant": "33",
     "accent": "fist"
   },
   "ability:hunter_s_snare": {
-    "x": 960,
-    "y": 1216,
+    "x": 0,
+    "y": 1280,
     "w": 64,
     "h": 64,
     "name": "Hunter's Snare",
@@ -3840,7 +3852,7 @@
     "accent": "chain"
   },
   "ability:hurricane": {
-    "x": 0,
+    "x": 64,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3852,7 +3864,7 @@
     "accent": "wind"
   },
   "ability:hyakuretsukyaku": {
-    "x": 64,
+    "x": 128,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3860,11 +3872,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "33",
+    "variant": "34",
     "accent": "fist"
   },
   "ability:hydration": {
-    "x": 128,
+    "x": 192,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3876,7 +3888,7 @@
     "accent": "cross"
   },
   "ability:ice_block": {
-    "x": 192,
+    "x": 256,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3888,7 +3900,7 @@
     "accent": "crystal"
   },
   "ability:ice_lance": {
-    "x": 256,
+    "x": 320,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3900,7 +3912,7 @@
     "accent": "crystal"
   },
   "ability:icicle": {
-    "x": 320,
+    "x": 384,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3912,7 +3924,7 @@
     "accent": "crystal"
   },
   "ability:illusory_link": {
-    "x": 384,
+    "x": 448,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3924,7 +3936,7 @@
     "accent": "star"
   },
   "ability:imbue_weapon": {
-    "x": 448,
+    "x": 512,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3936,7 +3948,7 @@
     "accent": "sword"
   },
   "ability:impending_demise": {
-    "x": 512,
+    "x": 576,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3948,7 +3960,7 @@
     "accent": "star"
   },
   "ability:improved_defend": {
-    "x": 576,
+    "x": 640,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3960,7 +3972,7 @@
     "accent": "star"
   },
   "ability:incantation_comprehension": {
-    "x": 640,
+    "x": 704,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3972,7 +3984,7 @@
     "accent": "star"
   },
   "ability:incite_panic": {
-    "x": 704,
+    "x": 768,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3984,7 +3996,7 @@
     "accent": "chain"
   },
   "ability:indiscriminate_provocation": {
-    "x": 768,
+    "x": 832,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -3996,7 +4008,7 @@
     "accent": "star"
   },
   "ability:inferno": {
-    "x": 832,
+    "x": 896,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -4008,7 +4020,7 @@
     "accent": "flame"
   },
   "ability:inflate_health": {
-    "x": 896,
+    "x": 960,
     "y": 1280,
     "w": 64,
     "h": 64,
@@ -4020,8 +4032,8 @@
     "accent": "cross"
   },
   "ability:inspect": {
-    "x": 960,
-    "y": 1280,
+    "x": 0,
+    "y": 1344,
     "w": 64,
     "h": 64,
     "name": "Inspect",
@@ -4032,7 +4044,7 @@
     "accent": "eye"
   },
   "ability:inspiring_verse": {
-    "x": 0,
+    "x": 64,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4044,7 +4056,7 @@
     "accent": "music"
   },
   "ability:insult_to_injury": {
-    "x": 64,
+    "x": 128,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4056,7 +4068,7 @@
     "accent": "star"
   },
   "ability:intensify_elements": {
-    "x": 128,
+    "x": 192,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4068,7 +4080,7 @@
     "accent": "star"
   },
   "ability:interpose": {
-    "x": 192,
+    "x": 256,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4080,7 +4092,7 @@
     "accent": "crown"
   },
   "ability:invisibility": {
-    "x": 256,
+    "x": 320,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4092,7 +4104,7 @@
     "accent": "mask"
   },
   "ability:invoke_agloolik": {
-    "x": 320,
+    "x": 384,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4104,7 +4116,7 @@
     "accent": "paw"
   },
   "ability:invoke_bardi": {
-    "x": 384,
+    "x": 448,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4116,7 +4128,7 @@
     "accent": "music"
   },
   "ability:invoke_cacus": {
-    "x": 448,
+    "x": 512,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4128,7 +4140,7 @@
     "accent": "dragon"
   },
   "ability:invoke_caladrius": {
-    "x": 512,
+    "x": 576,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4140,7 +4152,7 @@
     "accent": "paw"
   },
   "ability:invoke_dilong": {
-    "x": 576,
+    "x": 640,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4152,7 +4164,7 @@
     "accent": "dragon"
   },
   "ability:invoke_hala": {
-    "x": 640,
+    "x": 704,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4164,7 +4176,7 @@
     "accent": "paw"
   },
   "ability:invoke_hodag": {
-    "x": 704,
+    "x": 768,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4176,7 +4188,7 @@
     "accent": "paw"
   },
   "ability:invoke_izulu": {
-    "x": 768,
+    "x": 832,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4188,7 +4200,7 @@
     "accent": "paw"
   },
   "ability:invoke_kobalos": {
-    "x": 832,
+    "x": 896,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4200,7 +4212,7 @@
     "accent": "paw"
   },
   "ability:invoke_lamashtu": {
-    "x": 896,
+    "x": 960,
     "y": 1344,
     "w": 64,
     "h": 64,
@@ -4212,8 +4224,8 @@
     "accent": "paw"
   },
   "ability:invoke_patagon": {
-    "x": 960,
-    "y": 1344,
+    "x": 0,
+    "y": 1408,
     "w": 64,
     "h": 64,
     "name": "Invoke Patagon",
@@ -4224,7 +4236,7 @@
     "accent": "paw"
   },
   "ability:invoke_seraphim": {
-    "x": 0,
+    "x": 64,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4236,7 +4248,7 @@
     "accent": "paw"
   },
   "ability:invoke_tiamat": {
-    "x": 64,
+    "x": 128,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4248,7 +4260,7 @@
     "accent": "dragon"
   },
   "ability:invoke_zahhak": {
-    "x": 128,
+    "x": 192,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4260,7 +4272,7 @@
     "accent": "dragon"
   },
   "ability:iron_maiden": {
-    "x": 192,
+    "x": 256,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4272,7 +4284,7 @@
     "accent": "star"
   },
   "ability:iron_palm": {
-    "x": 256,
+    "x": 320,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4284,7 +4296,7 @@
     "accent": "crown"
   },
   "ability:iron_palm_2": {
-    "x": 320,
+    "x": 384,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4296,7 +4308,7 @@
     "accent": "crown"
   },
   "ability:iron_palm_3": {
-    "x": 384,
+    "x": 448,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4308,7 +4320,7 @@
     "accent": "crown"
   },
   "ability:ironwall_revenge": {
-    "x": 448,
+    "x": 512,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4320,7 +4332,7 @@
     "accent": "crown"
   },
   "ability:judgment_riposte": {
-    "x": 512,
+    "x": 576,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4332,7 +4344,7 @@
     "accent": "crown"
   },
   "ability:jump": {
-    "x": 576,
+    "x": 640,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4344,7 +4356,7 @@
     "accent": "wings"
   },
   "ability:kaleidoscope": {
-    "x": 640,
+    "x": 704,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4356,7 +4368,7 @@
     "accent": "book"
   },
   "ability:keen_eye": {
-    "x": 704,
+    "x": 768,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4368,7 +4380,7 @@
     "accent": "eye"
   },
   "ability:kidney_punch": {
-    "x": 768,
+    "x": 832,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4376,11 +4388,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "34",
+    "variant": "35",
     "accent": "fist"
   },
   "ability:kinetic_explosion": {
-    "x": 832,
+    "x": 896,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4392,7 +4404,7 @@
     "accent": "burst"
   },
   "ability:lance_sweep": {
-    "x": 896,
+    "x": 960,
     "y": 1408,
     "w": 64,
     "h": 64,
@@ -4400,12 +4412,12 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "35",
+    "variant": "36",
     "accent": "fist"
   },
   "ability:last_bastion": {
-    "x": 960,
-    "y": 1408,
+    "x": 0,
+    "y": 1472,
     "w": 64,
     "h": 64,
     "name": "Last Bastion",
@@ -4416,7 +4428,7 @@
     "accent": "shield"
   },
   "ability:last_stand": {
-    "x": 0,
+    "x": 64,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4428,7 +4440,7 @@
     "accent": "star"
   },
   "ability:learn_spell": {
-    "x": 64,
+    "x": 128,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4440,7 +4452,7 @@
     "accent": "book"
   },
   "ability:leg_sweep": {
-    "x": 128,
+    "x": 192,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4448,11 +4460,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "36",
+    "variant": "37",
     "accent": "fist"
   },
   "ability:lick": {
-    "x": 192,
+    "x": 256,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4460,11 +4472,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "37",
+    "variant": "38",
     "accent": "fist"
   },
   "ability:life_tap": {
-    "x": 256,
+    "x": 320,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4476,7 +4488,7 @@
     "accent": "cross"
   },
   "ability:lightning": {
-    "x": 320,
+    "x": 384,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4488,7 +4500,7 @@
     "accent": "bolt"
   },
   "ability:lingering_venom": {
-    "x": 384,
+    "x": 448,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4500,7 +4512,7 @@
     "accent": "potion"
   },
   "ability:live_and_learn": {
-    "x": 448,
+    "x": 512,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4512,7 +4524,7 @@
     "accent": "star"
   },
   "ability:lockpick": {
-    "x": 512,
+    "x": 576,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4524,7 +4536,7 @@
     "accent": "dagger"
   },
   "ability:low_sweep": {
-    "x": 576,
+    "x": 640,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4536,7 +4548,7 @@
     "accent": "crown"
   },
   "ability:low_sweep_2": {
-    "x": 640,
+    "x": 704,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4548,7 +4560,7 @@
     "accent": "crown"
   },
   "ability:low_sweep_3": {
-    "x": 704,
+    "x": 768,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4560,7 +4572,7 @@
     "accent": "crown"
   },
   "ability:lullaby": {
-    "x": 768,
+    "x": 832,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4568,11 +4580,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "38",
+    "variant": "39",
     "accent": "fist"
   },
   "ability:lunar_frenzy": {
-    "x": 832,
+    "x": 896,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4584,7 +4596,7 @@
     "accent": "star"
   },
   "ability:lunar_rend": {
-    "x": 896,
+    "x": 960,
     "y": 1472,
     "w": 64,
     "h": 64,
@@ -4592,12 +4604,12 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "39",
+    "variant": "40",
     "accent": "fist"
   },
   "ability:maelstrom": {
-    "x": 960,
-    "y": 1472,
+    "x": 0,
+    "y": 1536,
     "w": 64,
     "h": 64,
     "name": "Maelstrom",
@@ -4608,7 +4620,7 @@
     "accent": "book"
   },
   "ability:maelstrom_vortex": {
-    "x": 0,
+    "x": 64,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4620,7 +4632,7 @@
     "accent": "wave"
   },
   "ability:maelstrom_weapon": {
-    "x": 64,
+    "x": 128,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4632,7 +4644,7 @@
     "accent": "sword"
   },
   "ability:magic_missile": {
-    "x": 128,
+    "x": 192,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4644,7 +4656,7 @@
     "accent": "rune"
   },
   "ability:magic_missile_2": {
-    "x": 192,
+    "x": 256,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4656,7 +4668,7 @@
     "accent": "rune"
   },
   "ability:magic_missile_3": {
-    "x": 256,
+    "x": 320,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4668,7 +4680,7 @@
     "accent": "rune"
   },
   "ability:magical_invigoration": {
-    "x": 320,
+    "x": 384,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4680,7 +4692,7 @@
     "accent": "book"
   },
   "ability:maim": {
-    "x": 384,
+    "x": 448,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4692,7 +4704,7 @@
     "accent": "chain"
   },
   "ability:main_gauche": {
-    "x": 448,
+    "x": 512,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4704,7 +4716,7 @@
     "accent": "star"
   },
   "ability:make_toxin": {
-    "x": 512,
+    "x": 576,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4716,7 +4728,7 @@
     "accent": "potion"
   },
   "ability:mana_barbs": {
-    "x": 576,
+    "x": 640,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4728,7 +4740,7 @@
     "accent": "book"
   },
   "ability:mana_depletion": {
-    "x": 640,
+    "x": 704,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4740,7 +4752,7 @@
     "accent": "star"
   },
   "ability:mana_drain": {
-    "x": 704,
+    "x": 768,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4752,7 +4764,7 @@
     "accent": "skull"
   },
   "ability:mana_leak": {
-    "x": 768,
+    "x": 832,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4764,7 +4776,7 @@
     "accent": "star"
   },
   "ability:mana_rupture": {
-    "x": 832,
+    "x": 896,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4776,7 +4788,7 @@
     "accent": "book"
   },
   "ability:mana_shield": {
-    "x": 896,
+    "x": 960,
     "y": 1536,
     "w": 64,
     "h": 64,
@@ -4788,8 +4800,8 @@
     "accent": "shield"
   },
   "ability:mana_shield_2": {
-    "x": 960,
-    "y": 1536,
+    "x": 0,
+    "y": 1600,
     "w": 64,
     "h": 64,
     "name": "Mana Shield 2",
@@ -4800,7 +4812,7 @@
     "accent": "shield"
   },
   "ability:mana_slice": {
-    "x": 0,
+    "x": 64,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4812,7 +4824,7 @@
     "accent": "crown"
   },
   "ability:mana_slice_2": {
-    "x": 64,
+    "x": 128,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4824,7 +4836,7 @@
     "accent": "crown"
   },
   "ability:mana_splinters": {
-    "x": 128,
+    "x": 192,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4836,7 +4848,7 @@
     "accent": "star"
   },
   "ability:mana_tap": {
-    "x": 192,
+    "x": 256,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4848,7 +4860,7 @@
     "accent": "skull"
   },
   "ability:marked_shuriken": {
-    "x": 256,
+    "x": 320,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4860,7 +4872,7 @@
     "accent": "sword"
   },
   "ability:martial_mastery": {
-    "x": 320,
+    "x": 384,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4868,11 +4880,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "passive",
-    "variant": "40",
+    "variant": "41",
     "accent": "fist"
   },
   "ability:master_locator": {
-    "x": 384,
+    "x": 448,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4884,7 +4896,7 @@
     "accent": "crown"
   },
   "ability:master_lockpick": {
-    "x": 448,
+    "x": 512,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4896,7 +4908,7 @@
     "accent": "crown"
   },
   "ability:meditation": {
-    "x": 512,
+    "x": 576,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4908,7 +4920,7 @@
     "accent": "crown"
   },
   "ability:melody_of_inspiration": {
-    "x": 576,
+    "x": 640,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4920,7 +4932,7 @@
     "accent": "music"
   },
   "ability:mend_wounds": {
-    "x": 640,
+    "x": 704,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4932,7 +4944,7 @@
     "accent": "cross"
   },
   "ability:mental_shard": {
-    "x": 704,
+    "x": 768,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4940,11 +4952,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "41",
+    "variant": "42",
     "accent": "fist"
   },
   "ability:meteor": {
-    "x": 768,
+    "x": 832,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4956,7 +4968,7 @@
     "accent": "book"
   },
   "ability:minotaur_rush": {
-    "x": 832,
+    "x": 896,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4964,11 +4976,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "42",
+    "variant": "43",
     "accent": "fist"
   },
   "ability:miracle_blade": {
-    "x": 896,
+    "x": 960,
     "y": 1600,
     "w": 64,
     "h": 64,
@@ -4980,8 +4992,8 @@
     "accent": "sword"
   },
   "ability:miracle_crystal": {
-    "x": 960,
-    "y": 1600,
+    "x": 0,
+    "y": 1664,
     "w": 64,
     "h": 64,
     "name": "Miracle Crystal",
@@ -4992,7 +5004,7 @@
     "accent": "book"
   },
   "ability:miracle_potion": {
-    "x": 0,
+    "x": 64,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5004,7 +5016,7 @@
     "accent": "potion"
   },
   "ability:miracle_shackles": {
-    "x": 64,
+    "x": 128,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5016,7 +5028,7 @@
     "accent": "chain"
   },
   "ability:mirror_breath": {
-    "x": 128,
+    "x": 192,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5028,7 +5040,7 @@
     "accent": "mask"
   },
   "ability:mirror_image": {
-    "x": 192,
+    "x": 256,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5040,7 +5052,7 @@
     "accent": "mask"
   },
   "ability:mirror_image_2": {
-    "x": 256,
+    "x": 320,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5052,7 +5064,7 @@
     "accent": "mask"
   },
   "ability:molten_rock": {
-    "x": 320,
+    "x": 384,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5064,7 +5076,7 @@
     "accent": "mountain"
   },
   "ability:momentum": {
-    "x": 384,
+    "x": 448,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5072,11 +5084,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "43",
+    "variant": "44",
     "accent": "fist"
   },
   "ability:monkey_grip": {
-    "x": 448,
+    "x": 512,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5088,7 +5100,7 @@
     "accent": "chain"
   },
   "ability:monkey_grip_2": {
-    "x": 512,
+    "x": 576,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5100,7 +5112,7 @@
     "accent": "chain"
   },
   "ability:monkey_s_paw": {
-    "x": 576,
+    "x": 640,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5112,7 +5124,7 @@
     "accent": "star"
   },
   "ability:mortal_shackles": {
-    "x": 640,
+    "x": 704,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5124,7 +5136,7 @@
     "accent": "chain"
   },
   "ability:mortal_strike": {
-    "x": 704,
+    "x": 768,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5136,7 +5148,7 @@
     "accent": "sword"
   },
   "ability:mortal_strike_2": {
-    "x": 768,
+    "x": 832,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5148,7 +5160,7 @@
     "accent": "sword"
   },
   "ability:mudslide": {
-    "x": 832,
+    "x": 896,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5160,7 +5172,7 @@
     "accent": "mountain"
   },
   "ability:mug": {
-    "x": 896,
+    "x": 960,
     "y": 1664,
     "w": 64,
     "h": 64,
@@ -5172,8 +5184,8 @@
     "accent": "dagger"
   },
   "ability:multiplicity": {
-    "x": 960,
-    "y": 1664,
+    "x": 0,
+    "y": 1728,
     "w": 64,
     "h": 64,
     "name": "Multiplicity",
@@ -5184,7 +5196,7 @@
     "accent": "star"
   },
   "ability:mystical_evasion": {
-    "x": 0,
+    "x": 64,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5196,7 +5208,7 @@
     "accent": "star"
   },
   "ability:mystical_vitality": {
-    "x": 64,
+    "x": 128,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5208,7 +5220,7 @@
     "accent": "cross"
   },
   "ability:napalm": {
-    "x": 128,
+    "x": 192,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5220,7 +5232,7 @@
     "accent": "flame"
   },
   "ability:natural_attunement": {
-    "x": 192,
+    "x": 256,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5232,7 +5244,7 @@
     "accent": "crown"
   },
   "ability:nature_shield": {
-    "x": 256,
+    "x": 320,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5244,7 +5256,7 @@
     "accent": "shield"
   },
   "ability:netherchar": {
-    "x": 320,
+    "x": 384,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5256,7 +5268,7 @@
     "accent": "flame"
   },
   "ability:night_moves": {
-    "x": 384,
+    "x": 448,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5268,7 +5280,7 @@
     "accent": "portal"
   },
   "ability:night_terror": {
-    "x": 448,
+    "x": 512,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5280,7 +5292,7 @@
     "accent": "star"
   },
   "ability:nightmare": {
-    "x": 512,
+    "x": 576,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5292,7 +5304,7 @@
     "accent": "mask"
   },
   "ability:nightmare_fuel": {
-    "x": 576,
+    "x": 640,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5304,7 +5316,7 @@
     "accent": "mask"
   },
   "ability:novel_shielding": {
-    "x": 640,
+    "x": 704,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5316,7 +5328,7 @@
     "accent": "shield"
   },
   "ability:noxious_mist": {
-    "x": 704,
+    "x": 768,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5328,7 +5340,7 @@
     "accent": "potion"
   },
   "ability:nullify_poison": {
-    "x": 768,
+    "x": 832,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5340,7 +5352,7 @@
     "accent": "potion"
   },
   "ability:oath_s_judgment": {
-    "x": 832,
+    "x": 896,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5352,7 +5364,7 @@
     "accent": "crown"
   },
   "ability:oath_s_shelter": {
-    "x": 896,
+    "x": 960,
     "y": 1728,
     "w": 64,
     "h": 64,
@@ -5364,8 +5376,8 @@
     "accent": "crown"
   },
   "ability:oblivion": {
-    "x": 960,
-    "y": 1728,
+    "x": 0,
+    "y": 1792,
     "w": 64,
     "h": 64,
     "name": "Oblivion",
@@ -5376,7 +5388,7 @@
     "accent": "moon"
   },
   "ability:obscuration": {
-    "x": 0,
+    "x": 64,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5388,7 +5400,7 @@
     "accent": "dagger"
   },
   "ability:offhand_excellence": {
-    "x": 64,
+    "x": 128,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5400,7 +5412,7 @@
     "accent": "star"
   },
   "ability:omen_strike": {
-    "x": 128,
+    "x": 192,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5412,7 +5424,7 @@
     "accent": "sword"
   },
   "ability:pack_bond": {
-    "x": 192,
+    "x": 256,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5424,7 +5436,7 @@
     "accent": "star"
   },
   "ability:pack_strike": {
-    "x": 256,
+    "x": 320,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5436,7 +5448,7 @@
     "accent": "sword"
   },
   "ability:pain_tolerance": {
-    "x": 320,
+    "x": 384,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5448,7 +5460,7 @@
     "accent": "star"
   },
   "ability:paralyzer": {
-    "x": 384,
+    "x": 448,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5460,7 +5472,7 @@
     "accent": "bolt"
   },
   "ability:parry": {
-    "x": 448,
+    "x": 512,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5472,7 +5484,7 @@
     "accent": "shield"
   },
   "ability:patronage": {
-    "x": 512,
+    "x": 576,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5484,7 +5496,7 @@
     "accent": "star"
   },
   "ability:penalization": {
-    "x": 576,
+    "x": 640,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5496,7 +5508,7 @@
     "accent": "star"
   },
   "ability:penny_dreadful": {
-    "x": 640,
+    "x": 704,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5508,7 +5520,7 @@
     "accent": "star"
   },
   "ability:persistent_corruption": {
-    "x": 704,
+    "x": 768,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5520,7 +5532,7 @@
     "accent": "star"
   },
   "ability:petrify": {
-    "x": 768,
+    "x": 832,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5532,7 +5544,7 @@
     "accent": "moon"
   },
   "ability:petrifying_gaze": {
-    "x": 832,
+    "x": 896,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5540,11 +5552,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "44",
+    "variant": "45",
     "accent": "fist"
   },
   "ability:phalanx": {
-    "x": 896,
+    "x": 960,
     "y": 1792,
     "w": 64,
     "h": 64,
@@ -5556,8 +5568,8 @@
     "accent": "star"
   },
   "ability:piercing_bolt": {
-    "x": 960,
-    "y": 1792,
+    "x": 0,
+    "y": 1856,
     "w": 64,
     "h": 64,
     "name": "Piercing Bolt",
@@ -5568,7 +5580,7 @@
     "accent": "bow"
   },
   "ability:piercing_screech": {
-    "x": 0,
+    "x": 64,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5576,11 +5588,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "45",
+    "variant": "46",
     "accent": "fist"
   },
   "ability:piercing_strike": {
-    "x": 64,
+    "x": 128,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5592,7 +5604,7 @@
     "accent": "sword"
   },
   "ability:pilfering_strike": {
-    "x": 128,
+    "x": 192,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5604,7 +5616,7 @@
     "accent": "sword"
   },
   "ability:pious_bounty": {
-    "x": 192,
+    "x": 256,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5616,7 +5628,7 @@
     "accent": "coin"
   },
   "ability:plant_seeds": {
-    "x": 256,
+    "x": 320,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5628,7 +5640,7 @@
     "accent": "leaf"
   },
   "ability:plural_conjuration": {
-    "x": 320,
+    "x": 384,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5640,7 +5652,7 @@
     "accent": "person"
   },
   "ability:pocket_sand": {
-    "x": 384,
+    "x": 448,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5652,7 +5664,7 @@
     "accent": "dagger"
   },
   "ability:poison_breath": {
-    "x": 448,
+    "x": 512,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5664,7 +5676,7 @@
     "accent": "potion"
   },
   "ability:poison_dart": {
-    "x": 512,
+    "x": 576,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5676,7 +5688,7 @@
     "accent": "potion"
   },
   "ability:poison_strike": {
-    "x": 576,
+    "x": 640,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5688,7 +5700,7 @@
     "accent": "potion"
   },
   "ability:polearm_excellence": {
-    "x": 640,
+    "x": 704,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5700,7 +5712,7 @@
     "accent": "star"
   },
   "ability:polearm_mastery": {
-    "x": 704,
+    "x": 768,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5712,7 +5724,7 @@
     "accent": "crown"
   },
   "ability:polearm_proficiency": {
-    "x": 768,
+    "x": 832,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5724,7 +5736,7 @@
     "accent": "star"
   },
   "ability:polymorph": {
-    "x": 832,
+    "x": 896,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5736,7 +5748,7 @@
     "accent": "book"
   },
   "ability:posturing": {
-    "x": 896,
+    "x": 960,
     "y": 1856,
     "w": 64,
     "h": 64,
@@ -5748,8 +5760,8 @@
     "accent": "shield"
   },
   "ability:potentiation": {
-    "x": 960,
-    "y": 1856,
+    "x": 0,
+    "y": 1920,
     "w": 64,
     "h": 64,
     "name": "Potentiation",
@@ -5760,7 +5772,7 @@
     "accent": "star"
   },
   "ability:prayer_of_faith": {
-    "x": 0,
+    "x": 64,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5772,7 +5784,7 @@
     "accent": "crown"
   },
   "ability:primal_ascendance": {
-    "x": 64,
+    "x": 128,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5784,7 +5796,7 @@
     "accent": "star"
   },
   "ability:primal_practice": {
-    "x": 128,
+    "x": 192,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5796,7 +5808,7 @@
     "accent": "crown"
   },
   "ability:primal_trance": {
-    "x": 192,
+    "x": 256,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5808,7 +5820,7 @@
     "accent": "crown"
   },
   "ability:prismatic_cataclysm": {
-    "x": 256,
+    "x": 320,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5820,7 +5832,7 @@
     "accent": "book"
   },
   "ability:prismatic_finale": {
-    "x": 320,
+    "x": 384,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5832,7 +5844,7 @@
     "accent": "book"
   },
   "ability:prismatic_ray": {
-    "x": 384,
+    "x": 448,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5844,7 +5856,7 @@
     "accent": "book"
   },
   "ability:purge_weakness": {
-    "x": 448,
+    "x": 512,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5856,7 +5868,7 @@
     "accent": "crown"
   },
   "ability:purging_kata": {
-    "x": 512,
+    "x": 576,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5868,18 +5880,6 @@
     "accent": "crown"
   },
   "ability:purity_body": {
-    "x": 576,
-    "y": 1920,
-    "w": 64,
-    "h": 64,
-    "name": "Purity of Body",
-    "subject": "fist",
-    "rank": "1",
-    "delivery": "passive",
-    "variant": "46",
-    "accent": "fist"
-  },
-  "ability:purity_body2": {
     "x": 640,
     "y": 1920,
     "w": 64,
@@ -5891,8 +5891,20 @@
     "variant": "47",
     "accent": "fist"
   },
-  "ability:quarry_cleave": {
+  "ability:purity_body2": {
     "x": 704,
+    "y": 1920,
+    "w": 64,
+    "h": 64,
+    "name": "Purity of Body",
+    "subject": "fist",
+    "rank": "1",
+    "delivery": "passive",
+    "variant": "48",
+    "accent": "fist"
+  },
+  "ability:quarry_cleave": {
+    "x": 768,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5900,11 +5912,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "48",
+    "variant": "49",
     "accent": "fist"
   },
   "ability:quick_recharge": {
-    "x": 768,
+    "x": 832,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5916,7 +5928,7 @@
     "accent": "star"
   },
   "ability:quickstep": {
-    "x": 832,
+    "x": 896,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5928,7 +5940,7 @@
     "accent": "shield"
   },
   "ability:radiant_healing": {
-    "x": 896,
+    "x": 960,
     "y": 1920,
     "w": 64,
     "h": 64,
@@ -5940,8 +5952,8 @@
     "accent": "cross"
   },
   "ability:raise_dead": {
-    "x": 960,
-    "y": 1920,
+    "x": 0,
+    "y": 1984,
     "w": 64,
     "h": 64,
     "name": "Raise Dead",
@@ -5952,7 +5964,7 @@
     "accent": "moon"
   },
   "ability:raise_summon": {
-    "x": 0,
+    "x": 64,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -5964,7 +5976,7 @@
     "accent": "paw"
   },
   "ability:rally": {
-    "x": 64,
+    "x": 128,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -5976,7 +5988,7 @@
     "accent": "crown"
   },
   "ability:rally_partner": {
-    "x": 128,
+    "x": 192,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -5988,7 +6000,7 @@
     "accent": "crown"
   },
   "ability:rallying_chorus": {
-    "x": 192,
+    "x": 256,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6000,7 +6012,7 @@
     "accent": "music"
   },
   "ability:ray_of_moonlight": {
-    "x": 256,
+    "x": 320,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6012,7 +6024,7 @@
     "accent": "mountain"
   },
   "ability:razor_talons": {
-    "x": 320,
+    "x": 384,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6024,7 +6036,7 @@
     "accent": "star"
   },
   "ability:re_debuff": {
-    "x": 384,
+    "x": 448,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6036,7 +6048,7 @@
     "accent": "star"
   },
   "ability:reaver_s_mark": {
-    "x": 448,
+    "x": 512,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6048,7 +6060,7 @@
     "accent": "crown"
   },
   "ability:reaver_s_mark_2": {
-    "x": 512,
+    "x": 576,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6060,7 +6072,7 @@
     "accent": "crown"
   },
   "ability:reaver_s_mark_3": {
-    "x": 576,
+    "x": 640,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6072,7 +6084,7 @@
     "accent": "crown"
   },
   "ability:reckless_onslaught": {
-    "x": 640,
+    "x": 704,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6080,11 +6092,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "49",
+    "variant": "50",
     "accent": "fist"
   },
   "ability:redeem": {
-    "x": 704,
+    "x": 768,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6096,7 +6108,7 @@
     "accent": "crown"
   },
   "ability:reflect": {
-    "x": 768,
+    "x": 832,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6108,7 +6120,7 @@
     "accent": "wings"
   },
   "ability:refreshment": {
-    "x": 832,
+    "x": 896,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6120,7 +6132,7 @@
     "accent": "wave"
   },
   "ability:refueling": {
-    "x": 896,
+    "x": 960,
     "y": 1984,
     "w": 64,
     "h": 64,
@@ -6132,8 +6144,8 @@
     "accent": "wings"
   },
   "ability:regen": {
-    "x": 960,
-    "y": 1984,
+    "x": 0,
+    "y": 2048,
     "w": 64,
     "h": 64,
     "name": "Regen",
@@ -6144,7 +6156,7 @@
     "accent": "cross"
   },
   "ability:regen_2": {
-    "x": 0,
+    "x": 64,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6156,7 +6168,7 @@
     "accent": "cross"
   },
   "ability:regen_3": {
-    "x": 64,
+    "x": 128,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6168,7 +6180,7 @@
     "accent": "cross"
   },
   "ability:regrowth": {
-    "x": 128,
+    "x": 192,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6180,7 +6192,7 @@
     "accent": "cross"
   },
   "ability:relic_aegis": {
-    "x": 192,
+    "x": 256,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6192,7 +6204,7 @@
     "accent": "crown"
   },
   "ability:repel_the_wicked": {
-    "x": 256,
+    "x": 320,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6204,7 +6216,7 @@
     "accent": "sun"
   },
   "ability:repercussion": {
-    "x": 320,
+    "x": 384,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6216,7 +6228,7 @@
     "accent": "crown"
   },
   "ability:resist_all": {
-    "x": 384,
+    "x": 448,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6228,7 +6240,7 @@
     "accent": "wings"
   },
   "ability:resist_death": {
-    "x": 448,
+    "x": 512,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6240,7 +6252,7 @@
     "accent": "skull"
   },
   "ability:resist_earth": {
-    "x": 512,
+    "x": 576,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6252,7 +6264,7 @@
     "accent": "mountain"
   },
   "ability:resist_electric": {
-    "x": 576,
+    "x": 640,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6264,7 +6276,7 @@
     "accent": "bolt"
   },
   "ability:resist_fire": {
-    "x": 640,
+    "x": 704,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6276,7 +6288,7 @@
     "accent": "flame"
   },
   "ability:resist_holy": {
-    "x": 704,
+    "x": 768,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6288,7 +6300,7 @@
     "accent": "sun"
   },
   "ability:resist_ice": {
-    "x": 768,
+    "x": 832,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6300,7 +6312,7 @@
     "accent": "crystal"
   },
   "ability:resist_poison": {
-    "x": 832,
+    "x": 896,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6312,7 +6324,7 @@
     "accent": "potion"
   },
   "ability:resist_shadow": {
-    "x": 896,
+    "x": 960,
     "y": 2048,
     "w": 64,
     "h": 64,
@@ -6324,8 +6336,8 @@
     "accent": "skull"
   },
   "ability:resist_water": {
-    "x": 960,
-    "y": 2048,
+    "x": 0,
+    "y": 2112,
     "w": 64,
     "h": 64,
     "name": "Resist Water",
@@ -6336,7 +6348,7 @@
     "accent": "wave"
   },
   "ability:resist_wind": {
-    "x": 0,
+    "x": 64,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6348,7 +6360,7 @@
     "accent": "wind"
   },
   "ability:resonant_strike": {
-    "x": 64,
+    "x": 128,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6360,7 +6372,7 @@
     "accent": "sword"
   },
   "ability:resonant_ward": {
-    "x": 128,
+    "x": 192,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6372,7 +6384,7 @@
     "accent": "shield"
   },
   "ability:resonant_wave": {
-    "x": 192,
+    "x": 256,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6384,7 +6396,7 @@
     "accent": "wave"
   },
   "ability:resource_abuse": {
-    "x": 256,
+    "x": 320,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6396,7 +6408,7 @@
     "accent": "star"
   },
   "ability:restorative_barrier": {
-    "x": 320,
+    "x": 384,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6408,7 +6420,7 @@
     "accent": "shield"
   },
   "ability:restoring_boon": {
-    "x": 384,
+    "x": 448,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6420,7 +6432,7 @@
     "accent": "cross"
   },
   "ability:resurrection": {
-    "x": 448,
+    "x": 512,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6432,7 +6444,7 @@
     "accent": "wings"
   },
   "ability:retaliate": {
-    "x": 512,
+    "x": 576,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6444,7 +6456,7 @@
     "accent": "shield"
   },
   "ability:retort": {
-    "x": 576,
+    "x": 640,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6456,7 +6468,7 @@
     "accent": "star"
   },
   "ability:retract": {
-    "x": 640,
+    "x": 704,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6464,11 +6476,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "50",
+    "variant": "51",
     "accent": "fist"
   },
   "ability:reveal": {
-    "x": 704,
+    "x": 768,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6480,7 +6492,7 @@
     "accent": "eye"
   },
   "ability:rewind": {
-    "x": 768,
+    "x": 832,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6492,7 +6504,7 @@
     "accent": "clock"
   },
   "ability:rhythmic_strike": {
-    "x": 832,
+    "x": 896,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6504,7 +6516,7 @@
     "accent": "sword"
   },
   "ability:riposte": {
-    "x": 896,
+    "x": 960,
     "y": 2112,
     "w": 64,
     "h": 64,
@@ -6516,8 +6528,8 @@
     "accent": "shield"
   },
   "ability:riposte_line": {
-    "x": 960,
-    "y": 2112,
+    "x": 0,
+    "y": 2176,
     "w": 64,
     "h": 64,
     "name": "Riposte Line",
@@ -6528,7 +6540,7 @@
     "accent": "crown"
   },
   "ability:riposte_line_2": {
-    "x": 0,
+    "x": 64,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6540,7 +6552,7 @@
     "accent": "crown"
   },
   "ability:riposte_line_3": {
-    "x": 64,
+    "x": 128,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6552,7 +6564,7 @@
     "accent": "crown"
   },
   "ability:rope_a_dope": {
-    "x": 128,
+    "x": 192,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6564,7 +6576,7 @@
     "accent": "shield"
   },
   "ability:ruin": {
-    "x": 192,
+    "x": 256,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6576,7 +6588,7 @@
     "accent": "chain"
   },
   "ability:sacred_mending": {
-    "x": 256,
+    "x": 320,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6588,7 +6600,7 @@
     "accent": "cross"
   },
   "ability:sacred_overchannel": {
-    "x": 320,
+    "x": 384,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6600,7 +6612,7 @@
     "accent": "sun"
   },
   "ability:safe_passage": {
-    "x": 384,
+    "x": 448,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6612,7 +6624,7 @@
     "accent": "crown"
   },
   "ability:safeguarding": {
-    "x": 448,
+    "x": 512,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6624,7 +6636,7 @@
     "accent": "star"
   },
   "ability:sanctification": {
-    "x": 512,
+    "x": 576,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6636,7 +6648,7 @@
     "accent": "star"
   },
   "ability:sanctuary": {
-    "x": 576,
+    "x": 640,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6648,7 +6660,7 @@
     "accent": "portal"
   },
   "ability:sanctuary_ward": {
-    "x": 640,
+    "x": 704,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6660,7 +6672,7 @@
     "accent": "shield"
   },
   "ability:sandstorm": {
-    "x": 704,
+    "x": 768,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6672,7 +6684,7 @@
     "accent": "mountain"
   },
   "ability:scavenger_s_eye": {
-    "x": 768,
+    "x": 832,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6684,7 +6696,7 @@
     "accent": "star"
   },
   "ability:sciophobia": {
-    "x": 832,
+    "x": 896,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6696,7 +6708,7 @@
     "accent": "star"
   },
   "ability:scorch": {
-    "x": 896,
+    "x": 960,
     "y": 2176,
     "w": 64,
     "h": 64,
@@ -6708,19 +6720,19 @@
     "accent": "flame"
   },
   "ability:screech": {
-    "x": 960,
-    "y": 2176,
+    "x": 0,
+    "y": 2240,
     "w": 64,
     "h": 64,
     "name": "Screech",
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "51",
+    "variant": "52",
     "accent": "fist"
   },
   "ability:serendipity": {
-    "x": 0,
+    "x": 64,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6732,7 +6744,7 @@
     "accent": "star"
   },
   "ability:shade_of_ahool": {
-    "x": 64,
+    "x": 128,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6744,7 +6756,7 @@
     "accent": "crown"
   },
   "ability:shadow_bolt": {
-    "x": 128,
+    "x": 192,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6756,7 +6768,7 @@
     "accent": "skull"
   },
   "ability:shadow_bolt_2": {
-    "x": 192,
+    "x": 256,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6768,7 +6780,7 @@
     "accent": "skull"
   },
   "ability:shadow_bolt_3": {
-    "x": 256,
+    "x": 320,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6780,7 +6792,7 @@
     "accent": "skull"
   },
   "ability:shadow_counter": {
-    "x": 320,
+    "x": 384,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6792,7 +6804,7 @@
     "accent": "skull"
   },
   "ability:shadow_curtain": {
-    "x": 384,
+    "x": 448,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6804,7 +6816,7 @@
     "accent": "skull"
   },
   "ability:shadow_evasion": {
-    "x": 448,
+    "x": 512,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6816,7 +6828,7 @@
     "accent": "skull"
   },
   "ability:shadow_strike": {
-    "x": 512,
+    "x": 576,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6828,7 +6840,7 @@
     "accent": "skull"
   },
   "ability:shapeshift": {
-    "x": 576,
+    "x": 640,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6840,7 +6852,7 @@
     "accent": "person"
   },
   "ability:shell": {
-    "x": 640,
+    "x": 704,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6852,7 +6864,7 @@
     "accent": "wings"
   },
   "ability:shield_block": {
-    "x": 704,
+    "x": 768,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6864,7 +6876,7 @@
     "accent": "shield"
   },
   "ability:shield_mastery": {
-    "x": 768,
+    "x": 832,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6876,7 +6888,7 @@
     "accent": "shield"
   },
   "ability:shield_ricochet": {
-    "x": 832,
+    "x": 896,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6888,7 +6900,7 @@
     "accent": "shield"
   },
   "ability:shield_riposte": {
-    "x": 896,
+    "x": 960,
     "y": 2240,
     "w": 64,
     "h": 64,
@@ -6900,8 +6912,8 @@
     "accent": "shield"
   },
   "ability:shield_slam": {
-    "x": 960,
-    "y": 2240,
+    "x": 0,
+    "y": 2304,
     "w": 64,
     "h": 64,
     "name": "Shield Slam",
@@ -6912,7 +6924,7 @@
     "accent": "shield"
   },
   "ability:shielding_ward": {
-    "x": 0,
+    "x": 64,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6924,7 +6936,7 @@
     "accent": "shield"
   },
   "ability:shock": {
-    "x": 64,
+    "x": 128,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6936,7 +6948,7 @@
     "accent": "bolt"
   },
   "ability:silence": {
-    "x": 128,
+    "x": 192,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6948,7 +6960,7 @@
     "accent": "chain"
   },
   "ability:silent_lucidity": {
-    "x": 192,
+    "x": 256,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6960,7 +6972,7 @@
     "accent": "dagger"
   },
   "ability:silent_walking": {
-    "x": 256,
+    "x": 320,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6972,7 +6984,7 @@
     "accent": "dagger"
   },
   "ability:slam": {
-    "x": 320,
+    "x": 384,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6980,11 +6992,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "52",
+    "variant": "53",
     "accent": "fist"
   },
   "ability:sleep": {
-    "x": 384,
+    "x": 448,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -6996,7 +7008,7 @@
     "accent": "mask"
   },
   "ability:sleeping_powder": {
-    "x": 448,
+    "x": 512,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7008,7 +7020,7 @@
     "accent": "mask"
   },
   "ability:slot_machine": {
-    "x": 512,
+    "x": 576,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7020,7 +7032,7 @@
     "accent": "coin"
   },
   "ability:slow": {
-    "x": 576,
+    "x": 640,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7032,7 +7044,7 @@
     "accent": "clock"
   },
   "ability:smash_and_grab": {
-    "x": 640,
+    "x": 704,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7044,7 +7056,7 @@
     "accent": "burst"
   },
   "ability:smite": {
-    "x": 704,
+    "x": 768,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7056,7 +7068,7 @@
     "accent": "sun"
   },
   "ability:smite_2": {
-    "x": 768,
+    "x": 832,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7068,7 +7080,7 @@
     "accent": "sun"
   },
   "ability:smite_3": {
-    "x": 832,
+    "x": 896,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7080,7 +7092,7 @@
     "accent": "sun"
   },
   "ability:smoke_screen": {
-    "x": 896,
+    "x": 960,
     "y": 2304,
     "w": 64,
     "h": 64,
@@ -7092,19 +7104,19 @@
     "accent": "dagger"
   },
   "ability:snake_eyes": {
-    "x": 960,
-    "y": 2304,
+    "x": 0,
+    "y": 2368,
     "w": 64,
     "h": 64,
     "name": "Snake Eyes",
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "53",
+    "variant": "54",
     "accent": "fist"
   },
   "ability:sneak_attack": {
-    "x": 0,
+    "x": 64,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7116,7 +7128,7 @@
     "accent": "dagger"
   },
   "ability:snowpiercer": {
-    "x": 64,
+    "x": 128,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7128,7 +7140,7 @@
     "accent": "crystal"
   },
   "ability:song_of_renewal": {
-    "x": 128,
+    "x": 192,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7140,7 +7152,7 @@
     "accent": "music"
   },
   "ability:song_of_shelter": {
-    "x": 192,
+    "x": 256,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7152,7 +7164,7 @@
     "accent": "music"
   },
   "ability:song_of_valor": {
-    "x": 256,
+    "x": 320,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7164,7 +7176,7 @@
     "accent": "music"
   },
   "ability:soul_asylum": {
-    "x": 320,
+    "x": 384,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7176,7 +7188,7 @@
     "accent": "skull"
   },
   "ability:soul_binding": {
-    "x": 384,
+    "x": 448,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7188,7 +7200,7 @@
     "accent": "skull"
   },
   "ability:soul_drain": {
-    "x": 448,
+    "x": 512,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7200,7 +7212,7 @@
     "accent": "skull"
   },
   "ability:soul_harvest": {
-    "x": 512,
+    "x": 576,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7212,7 +7224,7 @@
     "accent": "skull"
   },
   "ability:soul_rend": {
-    "x": 576,
+    "x": 640,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7224,7 +7236,7 @@
     "accent": "skull"
   },
   "ability:soul_siphon": {
-    "x": 640,
+    "x": 704,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7236,7 +7248,7 @@
     "accent": "skull"
   },
   "ability:soul_vessel": {
-    "x": 704,
+    "x": 768,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7248,7 +7260,7 @@
     "accent": "skull"
   },
   "ability:soulstorm": {
-    "x": 768,
+    "x": 832,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7260,7 +7272,7 @@
     "accent": "skull"
   },
   "ability:spaghettification": {
-    "x": 832,
+    "x": 896,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7272,7 +7284,7 @@
     "accent": "star"
   },
   "ability:spell_block": {
-    "x": 896,
+    "x": 960,
     "y": 2368,
     "w": 64,
     "h": 64,
@@ -7284,8 +7296,8 @@
     "accent": "shield"
   },
   "ability:spell_mastery": {
-    "x": 960,
-    "y": 2368,
+    "x": 0,
+    "y": 2432,
     "w": 64,
     "h": 64,
     "name": "Spell Mastery",
@@ -7296,7 +7308,7 @@
     "accent": "book"
   },
   "ability:spell_reflection": {
-    "x": 0,
+    "x": 64,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7308,7 +7320,7 @@
     "accent": "book"
   },
   "ability:spellbind": {
-    "x": 64,
+    "x": 128,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7320,7 +7332,7 @@
     "accent": "book"
   },
   "ability:spellbreaker_s_cut": {
-    "x": 128,
+    "x": 192,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7332,7 +7344,7 @@
     "accent": "sword"
   },
   "ability:spinning_back_elbow": {
-    "x": 192,
+    "x": 256,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7340,11 +7352,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "54",
+    "variant": "55",
     "accent": "fist"
   },
   "ability:spirit_animal": {
-    "x": 256,
+    "x": 320,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7356,7 +7368,7 @@
     "accent": "paw"
   },
   "ability:spirit_claw": {
-    "x": 320,
+    "x": 384,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7368,7 +7380,7 @@
     "accent": "totem"
   },
   "ability:spirit_mend": {
-    "x": 384,
+    "x": 448,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7380,7 +7392,7 @@
     "accent": "cross"
   },
   "ability:spirit_strike": {
-    "x": 448,
+    "x": 512,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7392,7 +7404,7 @@
     "accent": "sword"
   },
   "ability:staff_conduit": {
-    "x": 512,
+    "x": 576,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7404,7 +7416,7 @@
     "accent": "star"
   },
   "ability:staff_proficiency": {
-    "x": 576,
+    "x": 640,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7416,7 +7428,7 @@
     "accent": "star"
   },
   "ability:starfall": {
-    "x": 640,
+    "x": 704,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7428,7 +7440,7 @@
     "accent": "mountain"
   },
   "ability:steal": {
-    "x": 704,
+    "x": 768,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7440,7 +7452,7 @@
     "accent": "dagger"
   },
   "ability:steal_as_well": {
-    "x": 768,
+    "x": 832,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7452,7 +7464,7 @@
     "accent": "dagger"
   },
   "ability:steal_spell": {
-    "x": 832,
+    "x": 896,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7464,7 +7476,7 @@
     "accent": "dagger"
   },
   "ability:steal_spell_2": {
-    "x": 896,
+    "x": 960,
     "y": 2432,
     "w": 64,
     "h": 64,
@@ -7476,19 +7488,19 @@
     "accent": "dagger"
   },
   "ability:stomp": {
-    "x": 960,
-    "y": 2432,
+    "x": 0,
+    "y": 2496,
     "w": 64,
     "h": 64,
     "name": "Stomp",
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "55",
+    "variant": "56",
     "accent": "fist"
   },
   "ability:stone_skin": {
-    "x": 0,
+    "x": 64,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7500,7 +7512,7 @@
     "accent": "mountain"
   },
   "ability:storage_capacity": {
-    "x": 64,
+    "x": 128,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7512,7 +7524,7 @@
     "accent": "star"
   },
   "ability:storage_capacity_ii": {
-    "x": 128,
+    "x": 192,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7524,7 +7536,7 @@
     "accent": "star"
   },
   "ability:stroke_of_luck": {
-    "x": 192,
+    "x": 256,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7536,7 +7548,7 @@
     "accent": "coin"
   },
   "ability:stronghold": {
-    "x": 256,
+    "x": 320,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7548,7 +7560,7 @@
     "accent": "crown"
   },
   "ability:stumble_upon": {
-    "x": 320,
+    "x": 384,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7556,11 +7568,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "56",
+    "variant": "57",
     "accent": "fist"
   },
   "ability:stupefy": {
-    "x": 384,
+    "x": 448,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7572,7 +7584,7 @@
     "accent": "chain"
   },
   "ability:subzero": {
-    "x": 448,
+    "x": 512,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7584,7 +7596,7 @@
     "accent": "crystal"
   },
   "ability:suplex": {
-    "x": 512,
+    "x": 576,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7592,11 +7604,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "57",
+    "variant": "58",
     "accent": "fist"
   },
   "ability:supplication": {
-    "x": 576,
+    "x": 640,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7608,7 +7620,7 @@
     "accent": "crown"
   },
   "ability:surface": {
-    "x": 640,
+    "x": 704,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7616,11 +7628,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "58",
+    "variant": "59",
     "accent": "fist"
   },
   "ability:surprise": {
-    "x": 704,
+    "x": 768,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7632,7 +7644,7 @@
     "accent": "star"
   },
   "ability:surveyor_s_step": {
-    "x": 768,
+    "x": 832,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7644,7 +7656,7 @@
     "accent": "portal"
   },
   "ability:swing_bash": {
-    "x": 832,
+    "x": 896,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7652,11 +7664,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "59",
+    "variant": "60",
     "accent": "fist"
   },
   "ability:sword_board": {
-    "x": 896,
+    "x": 960,
     "y": 2496,
     "w": 64,
     "h": 64,
@@ -7668,8 +7680,8 @@
     "accent": "sword"
   },
   "ability:syncopated_strike": {
-    "x": 960,
-    "y": 2496,
+    "x": 0,
+    "y": 2560,
     "w": 64,
     "h": 64,
     "name": "Syncopated Strike",
@@ -7680,7 +7692,7 @@
     "accent": "sword"
   },
   "ability:take_it_on_the_run": {
-    "x": 0,
+    "x": 64,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7692,7 +7704,7 @@
     "accent": "star"
   },
   "ability:take_notes": {
-    "x": 64,
+    "x": 128,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7704,7 +7716,7 @@
     "accent": "crown"
   },
   "ability:tame": {
-    "x": 128,
+    "x": 192,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7716,7 +7728,7 @@
     "accent": "paw"
   },
   "ability:tectonic_rift": {
-    "x": 192,
+    "x": 256,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7728,7 +7740,7 @@
     "accent": "mountain"
   },
   "ability:teleport": {
-    "x": 256,
+    "x": 320,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7740,7 +7752,7 @@
     "accent": "portal"
   },
   "ability:temporary_stasis": {
-    "x": 320,
+    "x": 384,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7752,7 +7764,7 @@
     "accent": "clock"
   },
   "ability:tephra": {
-    "x": 384,
+    "x": 448,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7764,7 +7776,7 @@
     "accent": "star"
   },
   "ability:terra_firma": {
-    "x": 448,
+    "x": 512,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7776,7 +7788,7 @@
     "accent": "star"
   },
   "ability:terrify": {
-    "x": 512,
+    "x": 576,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7788,7 +7800,7 @@
     "accent": "moon"
   },
   "ability:third_eye": {
-    "x": 576,
+    "x": 640,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7800,7 +7812,7 @@
     "accent": "eye"
   },
   "ability:thorn_by_my_side": {
-    "x": 640,
+    "x": 704,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7812,7 +7824,7 @@
     "accent": "leaf"
   },
   "ability:thorny_vine": {
-    "x": 704,
+    "x": 768,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7824,7 +7836,7 @@
     "accent": "leaf"
   },
   "ability:thousand_cuts": {
-    "x": 768,
+    "x": 832,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7836,7 +7848,7 @@
     "accent": "sword"
   },
   "ability:threaded_cast": {
-    "x": 832,
+    "x": 896,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7848,7 +7860,7 @@
     "accent": "crown"
   },
   "ability:throw_rock": {
-    "x": 896,
+    "x": 960,
     "y": 2560,
     "w": 64,
     "h": 64,
@@ -7860,8 +7872,8 @@
     "accent": "mountain"
   },
   "ability:thunderous_vault": {
-    "x": 960,
-    "y": 2560,
+    "x": 0,
+    "y": 2624,
     "w": 64,
     "h": 64,
     "name": "Thunderous Vault",
@@ -7872,7 +7884,7 @@
     "accent": "bolt"
   },
   "ability:thunderstrike": {
-    "x": 0,
+    "x": 64,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7884,7 +7896,7 @@
     "accent": "bolt"
   },
   "ability:titanic_slam": {
-    "x": 64,
+    "x": 128,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7892,11 +7904,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "60",
+    "variant": "61",
     "accent": "fist"
   },
   "ability:top_off": {
-    "x": 128,
+    "x": 192,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7908,7 +7920,7 @@
     "accent": "star"
   },
   "ability:torchlight": {
-    "x": 192,
+    "x": 256,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7920,7 +7932,7 @@
     "accent": "book"
   },
   "ability:tornado": {
-    "x": 256,
+    "x": 320,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7932,7 +7944,7 @@
     "accent": "wind"
   },
   "ability:totem": {
-    "x": 320,
+    "x": 384,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7944,7 +7956,7 @@
     "accent": "totem"
   },
   "ability:totem_surge": {
-    "x": 384,
+    "x": 448,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7956,7 +7968,7 @@
     "accent": "totem"
   },
   "ability:tower_offense": {
-    "x": 448,
+    "x": 512,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7968,7 +7980,7 @@
     "accent": "star"
   },
   "ability:toxic_precision": {
-    "x": 512,
+    "x": 576,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7980,7 +7992,7 @@
     "accent": "potion"
   },
   "ability:tranquility": {
-    "x": 576,
+    "x": 640,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -7992,7 +8004,7 @@
     "accent": "wings"
   },
   "ability:transform": {
-    "x": 640,
+    "x": 704,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -8004,7 +8016,7 @@
     "accent": "person"
   },
   "ability:transform2": {
-    "x": 704,
+    "x": 768,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -8016,7 +8028,7 @@
     "accent": "person"
   },
   "ability:transform3": {
-    "x": 768,
+    "x": 832,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -8028,7 +8040,7 @@
     "accent": "person"
   },
   "ability:transform4": {
-    "x": 832,
+    "x": 896,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -8040,7 +8052,7 @@
     "accent": "person"
   },
   "ability:tree_of_life": {
-    "x": 896,
+    "x": 960,
     "y": 2624,
     "w": 64,
     "h": 64,
@@ -8052,8 +8064,8 @@
     "accent": "cross"
   },
   "ability:tremor": {
-    "x": 960,
-    "y": 2624,
+    "x": 0,
+    "y": 2688,
     "w": 64,
     "h": 64,
     "name": "Tremor",
@@ -8064,7 +8076,7 @@
     "accent": "mountain"
   },
   "ability:tricksters_gambit": {
-    "x": 0,
+    "x": 64,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8076,7 +8088,7 @@
     "accent": "star"
   },
   "ability:trip": {
-    "x": 64,
+    "x": 128,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8084,11 +8096,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "61",
+    "variant": "62",
     "accent": "fist"
   },
   "ability:triple_strike": {
-    "x": 128,
+    "x": 192,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8100,7 +8112,7 @@
     "accent": "sword"
   },
   "ability:triplecast": {
-    "x": 192,
+    "x": 256,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8108,11 +8120,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "62",
+    "variant": "63",
     "accent": "fist"
   },
   "ability:true_piercing_strike": {
-    "x": 256,
+    "x": 320,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8124,7 +8136,7 @@
     "accent": "sword"
   },
   "ability:true_strike": {
-    "x": 320,
+    "x": 384,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8136,7 +8148,7 @@
     "accent": "sword"
   },
   "ability:tsunami": {
-    "x": 384,
+    "x": 448,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8148,7 +8160,7 @@
     "accent": "wave"
   },
   "ability:tunnel": {
-    "x": 448,
+    "x": 512,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8156,11 +8168,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "63",
+    "variant": "64",
     "accent": "fist"
   },
   "ability:turn_the_tables": {
-    "x": 512,
+    "x": 576,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8172,7 +8184,7 @@
     "accent": "crown"
   },
   "ability:turn_undead": {
-    "x": 576,
+    "x": 640,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8184,7 +8196,7 @@
     "accent": "skull"
   },
   "ability:turn_undead_2": {
-    "x": 640,
+    "x": 704,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8196,7 +8208,7 @@
     "accent": "skull"
   },
   "ability:turtle": {
-    "x": 704,
+    "x": 768,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8208,7 +8220,7 @@
     "accent": "star"
   },
   "ability:tutelary": {
-    "x": 768,
+    "x": 832,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8220,7 +8232,7 @@
     "accent": "wings"
   },
   "ability:twist_fate": {
-    "x": 832,
+    "x": 896,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8232,7 +8244,7 @@
     "accent": "clock"
   },
   "ability:twist_the_knife": {
-    "x": 896,
+    "x": 960,
     "y": 2688,
     "w": 64,
     "h": 64,
@@ -8244,8 +8256,8 @@
     "accent": "sword"
   },
   "ability:two_handed_weapon_proficiency": {
-    "x": 960,
-    "y": 2688,
+    "x": 0,
+    "y": 2752,
     "w": 64,
     "h": 64,
     "name": "Two-Handed Weapon Proficiency",
@@ -8256,7 +8268,7 @@
     "accent": "sword"
   },
   "ability:ultima": {
-    "x": 0,
+    "x": 64,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8268,7 +8280,7 @@
     "accent": "book"
   },
   "ability:unarmed_proficiency": {
-    "x": 64,
+    "x": 128,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8280,7 +8292,7 @@
     "accent": "star"
   },
   "ability:uncanny_volley": {
-    "x": 128,
+    "x": 192,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8292,7 +8304,7 @@
     "accent": "bow"
   },
   "ability:undead_hunter": {
-    "x": 192,
+    "x": 256,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8304,7 +8316,7 @@
     "accent": "skull"
   },
   "ability:unleash_instinct": {
-    "x": 256,
+    "x": 320,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8316,7 +8328,7 @@
     "accent": "crown"
   },
   "ability:unnatural_purge": {
-    "x": 320,
+    "x": 384,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8324,11 +8336,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "64",
+    "variant": "65",
     "accent": "fist"
   },
   "ability:uno_reverse_card": {
-    "x": 384,
+    "x": 448,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8340,7 +8352,7 @@
     "accent": "star"
   },
   "ability:unrelenting_waves": {
-    "x": 448,
+    "x": 512,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8352,7 +8364,7 @@
     "accent": "wave"
   },
   "ability:unsteady_ground": {
-    "x": 512,
+    "x": 576,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8364,7 +8376,7 @@
     "accent": "star"
   },
   "ability:untouchable": {
-    "x": 576,
+    "x": 640,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8376,7 +8388,7 @@
     "accent": "star"
   },
   "ability:uppercut": {
-    "x": 640,
+    "x": 704,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8384,11 +8396,11 @@
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "65",
+    "variant": "66",
     "accent": "fist"
   },
   "ability:upsurge": {
-    "x": 704,
+    "x": 768,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8400,7 +8412,7 @@
     "accent": "crown"
   },
   "ability:vanishing_act": {
-    "x": 768,
+    "x": 832,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8412,7 +8424,7 @@
     "accent": "shield"
   },
   "ability:veil_of_shadows": {
-    "x": 832,
+    "x": 896,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8424,7 +8436,7 @@
     "accent": "skull"
   },
   "ability:very_superstitious": {
-    "x": 896,
+    "x": 960,
     "y": 2752,
     "w": 64,
     "h": 64,
@@ -8436,19 +8448,19 @@
     "accent": "star"
   },
   "ability:vesperion_choose_fate": {
-    "x": 960,
-    "y": 2752,
+    "x": 0,
+    "y": 2816,
     "w": 64,
     "h": 64,
     "name": "Choose Fate",
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "66",
+    "variant": "67",
     "accent": "fist"
   },
   "ability:vigilant_landing": {
-    "x": 0,
+    "x": 64,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8460,7 +8472,7 @@
     "accent": "star"
   },
   "ability:vile_potion": {
-    "x": 64,
+    "x": 128,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8472,7 +8484,7 @@
     "accent": "potion"
   },
   "ability:vim_and_rigor": {
-    "x": 128,
+    "x": 192,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8484,7 +8496,7 @@
     "accent": "star"
   },
   "ability:vision": {
-    "x": 192,
+    "x": 256,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8496,7 +8508,7 @@
     "accent": "eye"
   },
   "ability:volcano": {
-    "x": 256,
+    "x": 320,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8508,7 +8520,7 @@
     "accent": "flame"
   },
   "ability:volitation": {
-    "x": 320,
+    "x": 384,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8520,7 +8532,7 @@
     "accent": "portal"
   },
   "ability:vulcanize": {
-    "x": 384,
+    "x": 448,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8532,7 +8544,7 @@
     "accent": "book"
   },
   "ability:water_jet": {
-    "x": 448,
+    "x": 512,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8544,7 +8556,7 @@
     "accent": "wave"
   },
   "ability:wayfinding": {
-    "x": 512,
+    "x": 576,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8556,7 +8568,7 @@
     "accent": "star"
   },
   "ability:weaken_mind": {
-    "x": 576,
+    "x": 640,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8568,7 +8580,7 @@
     "accent": "chain"
   },
   "ability:weapon_focus": {
-    "x": 640,
+    "x": 704,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8580,7 +8592,7 @@
     "accent": "sword"
   },
   "ability:weapon_swap": {
-    "x": 704,
+    "x": 768,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8592,7 +8604,7 @@
     "accent": "sword"
   },
   "ability:weave_reservoir": {
-    "x": 768,
+    "x": 832,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8604,7 +8616,7 @@
     "accent": "star"
   },
   "ability:web": {
-    "x": 832,
+    "x": 896,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8616,7 +8628,7 @@
     "accent": "chain"
   },
   "ability:wendigo_crushing_blow": {
-    "x": 896,
+    "x": 960,
     "y": 2816,
     "w": 64,
     "h": 64,
@@ -8628,19 +8640,19 @@
     "accent": "burst"
   },
   "ability:widows_wail": {
-    "x": 960,
-    "y": 2816,
+    "x": 0,
+    "y": 2880,
     "w": 64,
     "h": 64,
     "name": "Widow's Wail",
     "subject": "fist",
     "rank": "1",
     "delivery": "single",
-    "variant": "67",
+    "variant": "68",
     "accent": "fist"
   },
   "ability:wild_sense": {
-    "x": 0,
+    "x": 64,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8652,7 +8664,7 @@
     "accent": "crown"
   },
   "ability:wind_currents": {
-    "x": 64,
+    "x": 128,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8664,7 +8676,7 @@
     "accent": "wind"
   },
   "ability:wind_shrapnel": {
-    "x": 128,
+    "x": 192,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8676,7 +8688,7 @@
     "accent": "wind"
   },
   "ability:wind_speed": {
-    "x": 192,
+    "x": 256,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8688,7 +8700,7 @@
     "accent": "wind"
   },
   "ability:windswept": {
-    "x": 256,
+    "x": 320,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8700,7 +8712,7 @@
     "accent": "wind"
   },
   "ability:winged_pounce": {
-    "x": 320,
+    "x": 384,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8712,7 +8724,7 @@
     "accent": "wings"
   },
   "ability:wormhole": {
-    "x": 384,
+    "x": 448,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8724,7 +8736,7 @@
     "accent": "clock"
   },
   "ability:zen_accuracy": {
-    "x": 448,
+    "x": 512,
     "y": 2880,
     "w": 64,
     "h": 64,
@@ -8736,7 +8748,7 @@
     "accent": "star"
   },
   "ability:zephyrstrike": {
-    "x": 512,
+    "x": 576,
     "y": 2880,
     "w": 64,
     "h": 64,

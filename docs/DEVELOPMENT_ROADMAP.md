@@ -540,11 +540,20 @@ prepared routes settle Domingo versus 10/44 control, with weaker Jester
 and Iron Golem results. Broad rested wins remain 85/288 for each policy.
 Keep the preparation modes opt-in. Behemoth death-reaction and terminal
 turn correctness are fixed in core.
-**Next:** encounter-specific Brain Gorger, Beholder and Lich counterplay,
-including first-action lethality and control cadence; verify Pygame
-lethal-turn parity separately.
-Extend linked travel and resource verification through Cambion access,
-second-promotion pace, the remaining
-relic bosses and the ordinary ending. The proposed empowered final at 90–95
+**Mid-campaign encounter counterplay implemented:** the independent Fear
+expiry correction plus finite Brain Gorger control/ward, Beholder's guarded
+focused ray and Lich's bounded recovery/desperation improve rested review
+victories from 85/288 to 261/288. The [matched evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay)
+records 20/44 review and 21/44 prepared Domingo settlements, including one
+post-settlement travel-budget stop per cohort. All four tokens and the
+level curve remain unchanged. Remaining attrition is concentrated in
+Nightmare, Behemoth, ordinary encounters and optional Jester; keep the
+preparation modes opt-in and do not infer human readiness.
+
+**Next:** extend linked travel and resource verification through Cambion
+access, second-promotion pace, the remaining relic bosses and the ordinary
+ending. Distinguish the travel-budget limit from actual progression blockers;
+investigate remaining ordinary failures with copied rested/earned replays.
+Resolve Pygame Behemoth lethal-turn parity separately before acceptance. The proposed empowered final at 90–95
 remains separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

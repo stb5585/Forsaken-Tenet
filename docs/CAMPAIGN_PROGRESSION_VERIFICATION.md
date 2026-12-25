@@ -2124,3 +2124,233 @@ report size; raw runner JSON retains full events.
 Validation: 191 focused integration/analytics/tool tests and all 38
 extended gameplay verification scenarios passed. The full coverage
 suite and manual player acceptance remain outstanding.
+
+## Mid-campaign encounter-specific counterplay
+
+The control is merged PR 149 (`5d146a6`): all 44 repeated historical review
+route summaries match the prior composite of 14 corrected-core and 30
+unchanged historical cases, including outcomes, resource receipts, travel,
+XP and gold. Keep the existing 44 itineraries, seeds, exploration, authored
+rewards, progression thresholds and preparation modes. No additional gold,
+XP, equipment or HP/MP is injected into linked routes. In particular, the
+four-token Funhouse remains optional.
+
+### Correctness and authored changes
+
+A positive Fear duration was never decremented by the status lifecycle.
+This made one successful application capable of permanently denying owner
+actions for the rest of combat. The first commit (`e45d371`) independently corrects
+expiration: the last active owner tick still forfeits the action; expiration
+uses the normal status event, including when Fear arises during start-of-turn
+processing. Indefinite Fear remains indefinite. This shared fix affects other
+enemies and player-applied Fear; do not attribute changes in earlier battles
+solely to the three floor-five profiles.
+
+- **Brain Gorger:** one Terrify attempt, set to two owner ticks instead of the shared one-tick-plus-critical
+  duration, no critical extension or refresh of an existing Fear; one Mana Shield
+  attempt. Dispel or mana depletion permanently removes this ward for
+  the current fight. Its Brain Gorge, ordinary attacks, Weaken Mind,
+  elemental resistance, mana pool and shield redirection remain intact.
+- **Beholder:** replace its immediate 65-MP Disintegrate with a one-attempt
+  Focused Disintegrate (same cost). It commits, locks a target and warns,
+  then advances on two later active enemy opportunities. A legal interrupt
+  can cancel it; the scheduler interleaves player owner opportunities
+  before release even against a faster Beholder. Fear can still consume
+  those opportunities; see the residual linked cases below. Defend prevents the death contest and
+  halves fallback damage; the blast can still kill a vulnerable character.
+  Unguarded death resistance, luck and the original contest remain.
+  Terrify is likewise finite; the normal Disintegrate and Terrify factories
+  are unchanged for other users.
+- **Lich:** one two-tick Terrify and one Ice Block recovery attempt. Ice
+  Block requires HP below 35% or MP below 15%, high priority below 10%,
+  and caps restoration to 15% of maximum HP and MP per owner tick (before
+  the usual healing-received modifier). The persistent Reforming countdown
+  signals the window. Limit Desoul to one low-priority desperation attempt
+  below 35% HP; it is still an untelegraphed ordinary death contest.
+  Preserve ice resistance, Phylactery, stats and reward.
+- A first prepared linked repeat exposed an existing contextual-skill
+  dispatch mismatch: a CombatResult was concatenated as text, aborting
+  the run. Normalize the return presentation to text while preserving the
+  structured result. Regression tests exercise Disruption and Upsurge;
+  the aborted matrix is discarded, and the full prepared matrix is rerun.
+  Neither correction is a change to automated combat-policy decisions.
+
+### Matched rested probes
+
+Both policies use 24 class paths, seeds 42 and 1337 and levels 55/60.
+Identical staged legal builds, 5,000 added gold, purchases, gear, HP/MP
+and fixed-budget setup across the three revisions are verified row by row.
+This is an isolated readiness experiment, not earned-resource proof.
+Each cell is victories out of 48 at that level; total per policy is 288.
+
+| Encounter / level | Master review | Fear-only review | Candidate review | Master prepared | Fear-only prepared | Candidate prepared |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Brain Gorger 55 | 10 | 40 | 45 | 11 | 37 | 43 |
+| Brain Gorger 60 | 20 | 47 | 48 | 21 | 45 | 47 |
+| Beholder 55 | 10 | 16 | 47 | 9 | 14 | 47 |
+| Beholder 60 | 17 | 18 | 46 | 16 | 17 | 46 |
+| Lich 55 | 11 | 26 | 34 | 11 | 18 | 33 |
+| Lich 60 | 17 | 39 | 41 | 17 | 39 | 41 |
+| **Total / 288** | **85** | **186** | **261** | **85** | **170** | **257** |
+
+The isolated lifetime fix materially improves Brain Gorger and Lich;
+Beholder remains a clear mechanical blocker until its dedicated ray
+counterplay. Five familiar class paths at four supplementary seeds
+(7, 17, 101, 2026), at both levels, give 120 cases per policy:
+
+| Encounter / 40 per policy | Master review | Candidate review | Master prepared | Candidate prepared |
+| --- | ---: | ---: | ---: | ---: |
+| Brain Gorger | 18 | 37 | 16 | 38 |
+| Beholder | 11 | 40 | 10 | 40 |
+| Lich | 16 | 33 | 15 | 34 |
+| Total / 120 | 45 | 110 | 41 | 112 |
+
+To avoid interpreting Beholder's high victory rate as proof the fight is
+trivial, repeat its 96 primary ordinary review probes with only one
+decision changed: Attack when that policy would Defend an active ray,
+when legal. This is not a candidate default policy. All 96 setup rows
+match; the review repeat matches all original outcomes and action counts
+(one terminal HP differs by one point).
+
+| Response | Level 55 / 48 | Level 60 / 48 | Total / 96 |
+| --- | ---: | ---: | ---: |
+| Historical warning-aware review | 47 | 46 | 93 |
+| Attack through the ray | 19 | 26 | 45 |
+
+There are no invalid intents. The review policy Defends 166 times in the
+repeat and the attack-through sensitivity never Defends. The focused ray
+reaches its third use (release) in 90 review and 74 attack-through fights;
+early victory, interrupted charge and death can prevent release. This
+demonstrates the importance of responding to the mechanic, not proof of
+human ease or universal class readiness.
+
+### Continuous earned-route repeat
+
+Compare the fresh repeated 44 review control and the 44 prepared
+results recorded for PR 149 separately; the prepared mode remains opt-in. Receipts record entry level / actual HP/MP,
+gear, earned funds and actual outcomes. All victories in the ordinary
+encounter table are battle receipts, not distinct characters or independent
+trials; different survival changes later exposure.
+
+| Encounter | Master review | Candidate review | Master prepared | Candidate prepared |
+| --- | ---: | ---: | ---: | ---: |
+| Brain Gorger | 15/23 | 26/27 | 15/22 | 28/28 |
+| Beholder | 11/13 | 24/26 | 9/10 | 26/27 |
+| Lich | 6/7 | 8/9 | 8/8 | 9/9 |
+| Nightmare | 38/44 | 38/44 | 38/44 | 38/44 |
+| Wendigo | 30/30 | 30/30 | 32/34 | 34/34 |
+| Jester (optional) | 6/11 | 10/11 | 4/12 | 10/13 |
+| Iron Golem | 25/25 | 29/29 | 23/24 | 30/31 |
+| Domingo settlements | 10 | 20 | 12 | 21 |
+| Completed itinerary (including return) | 10 | 19 | 12 | 20 |
+| Timeouts | 4 | 3 | 1 | 0 |
+| Invalid intents | 0 | 0 | 0 | 0 |
+
+All 11 historical/candidate review and all 13 candidate prepared Funhouse
+entrants collect exactly four tokens; three prepared encounters still lose
+to Jester. One route per candidate cohort settles Domingo but exhausts the
+travel budget on the return, distinct from combat defeat. Nine review
+itineraries newly complete with no lost completions; nine prepared routes
+newly complete, one former completion stops after Domingo. Domingo
+arrival levels remain 60–63, Iron Golem 48–57, Jester 47–52 (review
+48–52), Wendigo 38–44 and Nightmare 30–34. There is no XP or
+level-curve change; these ranges describe reached routes, not proof that
+all paths arrive at the ideal benchmark.
+
+Terminal stops:
+
+| Stop | Master review | Candidate review | Master prepared | Candidate prepared |
+| --- | ---: | ---: | ---: | ---: |
+| Brain Gorger | 8 | 1 | 7 | 0 |
+| Beholder | 2 | 2 | 1 | 1 |
+| Lich | 1 | 1 | 0 | 0 |
+| Nightmare | 6 | 6 | 6 | 6 |
+| Jester | 5 | 1 | 8 | 3 |
+| Wendigo | 0 | 0 | 2 | 0 |
+| Iron Golem | 0 | 0 | 1 | 1 |
+| War Turtle | 4 | 4 | 2 | 2 |
+| Antlion | 2 | 2 | 2 | 2 |
+| Behemoth | 1 | 3 | 2 | 4 |
+| Warforged (including timeout) | 2 | 1 | 0 | 3 |
+| Xorn (timeout) | 2 | 2 | 0 | 0 |
+| Earth Myrmidon (including timeout) | 1 | 1 | 0 | 1 |
+| Giant | 0 | 0 | 1 | 0 |
+| Travel budget exhausted after Domingo | 0 | 1 | 0 | 1 |
+
+Copied, rested terminal-battle replays (no gear changes) using the actual
+route's policy all defeat War Turtle (4/4 review, 2/2 prepared), Antlion
+(2/2 each) and Behemoth (3/3 review, 4/4 prepared). They also defeat the
+one review Brain Gorger and Lich. Beholder remains 0/2 review and 0/1
+prepared, prepared Warforged 1/3, and Earth Myrmidon 0/1 each. Review Xorn
+remains 0/2. These copied fights do not advance the route or grant rewards.
+All three remaining linked Beholder defeats are Templar cases at the same
+battle seed (3528940623), including the same itinerary under two policies.
+The action traces contain Terrify, then all three ray actions, with no
+intervening successful player action: Fear can consume the scheduled
+response opportunities. An alternate already-owned Gorgon Pendant defeats
+the two Cockatrice-route copies without restoring HP/MP (also when
+rested); they kill the enemy before the ray, not by guarding it. The
+remaining copy has no such eligible equipment switch. This is evidence
+of a correlated control/preparation interaction, not the policy deliberately
+ignoring a warning or a guarantee of an actionable response under Fear.
+The three remaining primary rested Beholder losses per policy are all
+Lycan paths; Lich also has class-specific outliers. Retain those cases for
+targeted manual assessment instead of another general stat reduction.
+Resource exhaustion, actual death-reaction mechanics and available weapon
+choices must be separated from AI limitations before altering remaining
+enemies. The additional Behemoth exposure occurs on deeper-travel routes without
+an authored Behemoth change. Separate Pygame singleton lethal-turn parity
+remains open.
+
+### Verification and reproducibility
+
+- [Primary rested matrix](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-rested.csv),
+  including master, Fear-only and candidate.
+- [Additional-seed rested matrix](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-rested-additional.csv)
+  and [Beholder response sensitivity](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-ray-response.csv).
+- [Linked routes](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-linked-routes.csv)
+  include the original prepared cohort; [selected candidate and repeated
+  control battle receipts](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-linked-battles.csv)
+  and [terminal copied replays](../reports/campaign_progression/2026-12-24-mid-campaign-counterplay-linked-replays.csv)
+  contain earned levels/resources and results. Original prepared receipts
+  are in the prior phase's linked-battles CSV. Action counts are condensed
+  to encounter-specific actions in rested rows, and omitted for most
+  linked victories; raw runner files retain the full events. Only diagnostic
+  battles record their replay seed directly.
+
+```bash
+# Run the primary probes on master 5d146a6, the first commit of this
+# counterplay PR (Fear-only), and then the full candidate.
+./.venv/bin/python -m tools.mid_campaign_readiness --ordinary-rested --workers 5 --output-dir tmp/counterplay/rested
+# On full candidate, repeat the original supplementary seeds and sensitivity:
+./.venv/bin/python -m tools.mid_campaign_readiness --ordinary-rested --ordinary-route Ninja --ordinary-route Templar --ordinary-route Wizard --ordinary-route "Beast Master" --ordinary-route "Grandmaster of Arms" --ordinary-seed 7 --ordinary-seed 17 --ordinary-seed 101 --ordinary-seed 2026 --workers 4 --output-dir tmp/counterplay/rested-more
+./.venv/bin/python -m tools.mid_campaign_readiness --beholder-response --workers 5 --output-dir tmp/counterplay/ray
+# On master and full candidate, matched earned routes:
+./.venv/bin/python -m tools.mid_campaign_readiness --linked --preparation review --workers 5 --output-dir tmp/counterplay/review
+./.venv/bin/python -m tools.mid_campaign_readiness --linked --preparation prepared --workers 5 --output-dir tmp/counterplay/prepared
+./.venv/bin/python -m tools.runtime_session --scenario beholder-ray --output-dir tmp/counterplay/runtime
+```
+
+The last command replays the actual Pygame combat screen using real input.
+In the controlled fixture the release log says the guard prevented
+disintegration; the high-HP player survives with 3,490/4,000 HP.
+This confirms warning, phase, scheduler opportunity and guarded release
+presentation, not ordinary-level survivability. All quantitative results
+are automated and correlated; manual acceptance and the campaign after
+Domingo remain unverified.
+
+All 39 extended gameplay scenarios pass, including the focused-ray
+runtime script. The source-wide formatting, import-order, Ruff,
+architecture, asset-budget, taxonomy, deterministic-contact, documentation
+and strict-typing checks pass.
+
+The full 4,822-test coverage run reached **85.58%** (80% gate), with
+4,818 passing and four generated-catalog assertions initially failing
+after the added typed ability. Regenerate the source catalog CSVs and
+deterministic 730-portrait icon atlas and update the exact façade export
+count; all four exact failed tests then pass on the final tree. All
+seven catalog/export tests, eleven icon-manager tests and 27 final focused
+counterplay/UI/runtime regressions pass. The complete coverage run was
+not repeated after these snapshot corrections; independent PR CI is
+required for a clean full-suite run. The asset budget passes after atlas
+regeneration.

@@ -789,3 +789,36 @@ The current Pygame singleton lethal-action branch can exit before generic
 post-turn processing. This execution-path parity question is separate
 from the core correction and remains a manual/runtime follow-up; do not
 interpret the headless death-reaction evidence as UI acceptance.
+
+### Ordinary floor-five counterplay
+
+Fear's positive duration expires on owner turns, including the final
+forfeited opportunity; indefinite Fear is not implicitly shortened. This is
+a shared lifecycle correction, not an encounter stat adjustment. The three
+ordinary encounters use instance-local Terrify (one attempt, two owner ticks,
+no critical duration extension and no refresh of active Fear). The ordinary
+Terrify factory and other users retain their authored duration and contests.
+
+- **Brain Gorger:** one Mana Shield attempt per encounter. Dispel or depleting
+  the shield's mana ends the ward for the remainder of that encounter. Keep
+  its activation cost, redirection, Brain Gorge and elemental defenses.
+- **Beholder:** one Focused Disintegrate attempt, with an initial commitment
+  and two later active enemy opportunities. The charge locks its target,
+  warns and exposes a persistent phase/countdown; legal interrupts can
+  cancel it. Scheduled player opportunities before release can still be
+  consumed by existing Fear; retain this residual control/gear interaction
+  for targeted human acceptance. Defend protects against instant death and halves fallback
+  damage, not all damage. Ice Block, Death immunity and the unguarded
+  disintegration contest remain meaningful. Ordinary Disintegrate is
+  unchanged; a canceled attempt is spent.
+- **Lich:** Desoul is a single, low-priority desperation attempt below 35%
+  HP (not a charged skill); Ice Block is a single two-owner-tick recovery
+  attempt available below 35% HP or 15% MP, with higher priority below
+  10%. Each tick caps restoration to 15% of maximum HP and MP before
+  ordinary healing modifiers. The reforming phase remains visible, and
+  normal Ice Block users are unchanged. Preserve the Phylactery reward.
+
+Keep the encounters dangerous through ordinary attacks, resource pressure,
+status contests and resistances. Do not change enemy HP, damage stats, XP
+or rewards to force a route completion. In particular, the optional
+four-token Funhouse and level benchmarks are not changed by this slice.

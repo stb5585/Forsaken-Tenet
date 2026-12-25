@@ -58,6 +58,16 @@ def tick_control_expiry(character: Any, hooks: StatusTickHooks) -> str:
         if not character.status_effects["Sleep"].duration:
             status_text += f"{character.name} is no longer asleep.\n"
             hooks.clear_effect(character, "Sleep")
+    fear = character.status_effects["Fear"]
+    if fear.active and fear.duration > 0:
+        fear.duration -= 1
+        if not fear.duration:
+            # Fear may have been inflicted by a turn-start hazard, after
+            # the engine captured activity. Its last tick still costs this
+            # opportunity, including fresh one-tick Fear from that hazard.
+            character._fear_expired_this_turn = True
+            status_text += f"{character.name}'s fear fades after costing this turn.\n"
+            hooks.clear_effect(character, "Fear")
     if (
         character.status_effects["Silence"].active
         and character.status_effects["Silence"].duration > 0

@@ -282,6 +282,7 @@ class CharacterStatusMixin:
         from . import status_lifecycle, status_turn
 
         self._last_bleed_tick_damage = 0
+        self._fear_expired_this_turn = False
         # Encounter-only outcome of this specific tick; never recover from log text.
         self._pending_shield_explosion_damage = 0
         if end:

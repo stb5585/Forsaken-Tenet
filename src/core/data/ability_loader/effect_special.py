@@ -106,7 +106,7 @@ class SpecialEffectFactoryMixin:
 
     @staticmethod
     def _create_disintegrate(data: dict) -> DisintegrateEffect:
-        return DisintegrateEffect()
+        return DisintegrateEffect(guardable=data.get("guardable", False))
 
     @staticmethod
     def _create_inspect(data: dict) -> InspectEffect:
