@@ -2149,6 +2149,9 @@ def test_disabled_shortcut_is_dark_without_an_inline_requirement(monkeypatch):
         ("Beholder", "Beholder · Ray focusing (2)"),
         ("Lich", "Lich · Reforming (2)"),
         ("GuardianTrialEcho", "Triangulus Echo · Fractured identity — exposed"),
+        ("InfinitasEcho", "Infinitas Echo · Broken loop — exposed"),
+        ("ReflectionPsychopomp", "Reflection Psychopomp · Unwritten self — exposed"),
+        ("Vesperion", "Vesperion · Mercy — exposed"),
     ],
 )
 def test_encounter_phase_label_drawn_in_both_combat_renderers(monkeypatch, boss, expected):
@@ -2156,19 +2159,18 @@ def test_encounter_phase_label_drawn_in_both_combat_renderers(monkeypatch, boss,
 
     view = _make_view()
     player = _make_character()
-    enemy = (
-        enemies.GuardianTrialEcho("Triangulus")
-        if boss == "GuardianTrialEcho"
-        else getattr(enemies, boss)()
-    )
+    if boss in {"GuardianTrialEcho", "InfinitasEcho"}:
+        enemy = enemies.GuardianTrialEcho("Infinitas" if boss == "InfinitasEcho" else "Triangulus")
+    else:
+        enemy = getattr(enemies, boss)()
     if boss == "Jester":
         enemy._apply_jester_form("amber")
     elif boss == "IronGolem":
         enemy._set_armor_phase("venting")
     elif boss == "Beholder":
         enemy.spellbook["Skills"]["Focused Disintegrate"].start_charge(enemy, player)
-    elif boss == "GuardianTrialEcho":
-        for _ in range(3):
+    elif boss in {"GuardianTrialEcho", "InfinitasEcho", "ReflectionPsychopomp", "Vesperion"}:
+        for _ in range(4 if boss == "InfinitasEcho" else 3):
             enemy.prepare_encounter_turn()
     else:
         enemy.magic_effects["Ice Block"].active = True

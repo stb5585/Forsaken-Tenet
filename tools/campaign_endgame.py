@@ -21,6 +21,7 @@ from unittest.mock import patch
 from src.core import enemies, main_story, map_tiles, opening_story, quest_progress
 from src.core.combat.encounter import CombatEncounter
 from src.core.events import event_bus
+from src.core.save_system import PlayerDataSerializer
 from src.ui_pygame.gui import barracks, confirmation_popup, inn, quest_manager
 from src.ui_pygame.gui.combat_manager.constants import VESPERION_FALSE_FINAL_ENEMY_TURNS
 from src.ui_pygame.gui.combat_manager.core import CombatManagerCoreMixin
@@ -445,12 +446,31 @@ class EndgameRun(resources.CampaignRun):
                 raise resources.RouteStopped("Liminal return gate unavailable")
             self.floor = 6
             self.stage_checkpoint("True Vesperion")
-            drive(self.scenes._interact_final_room_flow(threshold_tile))
+            ending_saves = []
+
+            def save_ending():
+                ending_saves.append(PlayerDataSerializer.serialize(self.player))
+                return True
+
+            with patch.object(self.game, "save_game", save_ending, create=True):
+                drive(self.scenes._interact_final_room_flow(threshold_tile))
+        story = self.player.main_story
         if (
-            not self.player.main_story["main_story_complete"]
-            or not self.player.main_story["epilogue_choice"]
+            not story["vesperion_true_final_defeated"]
+            or not story["main_story_complete"]
+            or not story["epilogue_choice"]
+            or not self.player.in_town()
+            or self.player.state != "normal"
         ):
             raise resources.RouteStopped("ending incomplete")
+        if len(ending_saves) != 1:
+            raise resources.RouteStopped("ending save was not requested exactly once")
+        loaded = PlayerDataSerializer.deserialize(ending_saves[0])
+        if loaded.main_story != story or resources.snapshot(loaded) != resources.snapshot(
+            self.player
+        ):
+            raise resources.RouteStopped("ending save round-trip changed story or resources")
+        self.log("story", "Epilogue save round-trip", resources.snapshot(self.player))
         self.stage_checkpoint("Ending complete")
 
 

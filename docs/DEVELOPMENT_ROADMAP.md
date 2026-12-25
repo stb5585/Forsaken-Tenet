@@ -575,11 +575,20 @@ from 1/20 to 20/20 victories; Infinitas remains 2/20. The continuous comparison
 retains earned resources: all eight Liminal arrivals settle the first five
 trials, one settles Infinitas and reaches Reflection (timeout), and no route
 completes the ending.
-**Next:** investigate Infinitas Echo as the subsequent finale blocker, then
-extend through Reflection and ordinary Vesperion. Preserve second-promotion
-and character-level targets and the optional Funhouse. Investigate remaining
-ordinary attrition and resolve the Chalice reward decision before earned
-Cambion traversal. Resolve Pygame Behemoth lethal-turn parity separately
+**Infinitas through the ordinary ending:** the
+[post-PR 153 review](CAMPAIGN_PROGRESSION_VERIFICATION.md#infinitas-reflection-and-ordinary-finale-counterplay-post-pr-153)
+adds encounter-local response windows, finite Silence and true-final
+counterplay while preserving the scripted first confrontation and six
+Guardian counters. The first full 22-route comparison now completes all
+eight Liminal arrivals through the ordinary ending, and a hardened replay
+verifies their epilogue save/load. The final rested screen is 20/20
+Infinitas, 20/20 Reflection and 16/20 true Vesperion (four unpromoted
+Sorcerer timeouts). The final targeted earned replay also completes
+all eight routes with unchanged entry resources, levels 80–81 and
+successful epilogue serialization.
+**Next:** investigate remaining ordinary attrition, actual Wizard promotion
+and class-sensitive readiness across the full 88-route matrix. Resolve the
+Chalice reward decision before earned Cambion traversal. Resolve Pygame Behemoth lethal-turn parity separately
 before acceptance. The proposed empowered final at 90–95 remains separate.
 Manual acceptance remains open.
 These automated screens are not completed playtests.

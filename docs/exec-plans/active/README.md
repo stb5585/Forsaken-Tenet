@@ -84,5 +84,7 @@
 
 - [Guardian trial settlement and Triangulus counterplay](2026-12-25-guardian-trial-settlement.md) — production story persistence, matched finale verification and encounter-local response windows.
 
+- [Infinitas, Reflection and ordinary finale counterplay](2026-12-25-finale-counterplay.md) — matched earned finale, active-turn windows and epilogue recovery.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

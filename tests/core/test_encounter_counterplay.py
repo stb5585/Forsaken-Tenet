@@ -725,3 +725,53 @@ def test_triangulus_identity_transition_uses_real_active_enemy_opportunities():
         assert engine.pre_turn().can_act
     assert not engine.pre_turn().can_act
     assert echo.identity_phase == "fixed"
+
+
+@pytest.mark.parametrize(
+    "factory,room_factory,active_turns,counter,label",
+    [
+        (
+            lambda: enemies.GuardianTrialEcho("Infinitas"),
+            map_tiles.InfinitasGate,
+            3,
+            "_endurance_turns",
+            "Broken loop",
+        ),
+        (
+            enemies.ReflectionPsychopomp,
+            map_tiles.LiminalReflection,
+            2,
+            "_reflection_turns",
+            "Unwritten self",
+        ),
+        (enemies.Vesperion, map_tiles.FinalRoom, 2, "_pattern_turns", "Mercy — exposed"),
+    ],
+)
+def test_finale_windows_advance_only_on_active_enemy_opportunities(
+    factory, room_factory, active_turns, counter, label
+):
+    player = TestGameState.create_player(class_name="Warrior", health=(2500, 2500))
+    player.main_story["true_final_unlocked"] = True
+    player.state = "fight"
+    enemy = factory()
+    engine = BattleEngine(player, enemy, room_factory(6, 1, 9), rng=random.Random(42))
+    engine.start_battle()
+    engine.attacker, engine.defender = enemy, player
+    for _ in range(active_turns):
+        assert engine.pre_turn().can_act
+    assert not engine.pre_turn().can_act
+    assert label in enemy.encounter_phase_label
+    enemy.status_effects["Stun"].active = True
+    enemy.status_effects["Stun"].duration = 1
+    assert not engine.pre_turn().can_act
+    assert getattr(enemy, counter) == 0
+
+
+def test_true_final_room_keeps_existing_flee_and_adds_standard_defend():
+    player = TestGameState.create_player(class_name="Warrior")
+    player.state = "fight"
+    room = map_tiles.FinalRoom(15, 11, 6)
+    assert "Flee" in room.available_actions(player)
+    assert "Defend" not in room.available_actions(player)
+    player.main_story["true_final_unlocked"] = True
+    assert {"Attack", "Defend", "Use Item", "Flee"} <= set(room.available_actions(player))

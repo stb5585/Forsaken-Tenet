@@ -801,3 +801,24 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Proceed through the other four dialogue trials, Infinitas, the Seventh
   Seat, Acolyte and Reflection; do not interpret fixture success as earned
   completion of the finale.
+
+
+### Infinitas, Reflection, Vesperion and epilogue
+
+- From an earned Liminal entry, verify the three-opportunity enduring /
+  five-opportunity broken loop, recovery warnings, no automatic refill,
+  and pause under stun. Lose and retry; ensure the previous Guardian clues
+  persist and the new clue is awarded once.
+- In Reflection, verify martial, mystic and hybrid response windows at
+  earned equipment and level; confirm the chosen profile and voluntary
+  story answer are preserved on retry and save/load.
+- Complete all six trials, return from the Liminal Gap, and inspect all
+  three Vesperion health bands. Check imposing/exposed nameplates, one
+  phase-specific Fate prompt per band, the six Guardian counters, defensive
+  and class actions, and no renewed Fate when Regen crosses a threshold.
+  Exercise the remaining Sorcerer timeout concern and fully promoted Wizard.
+- Complete the epilogue with chair, bread and coat across separate saves;
+  verify town return, save result, and no replay of either combat or choice
+  on a completed-chamber revisit. Check recovery of an interrupted victory.
+- Automated controlled fixtures do not establish visual acceptance,
+  enjoyment, or reasonable difficulty across all 24 class paths.

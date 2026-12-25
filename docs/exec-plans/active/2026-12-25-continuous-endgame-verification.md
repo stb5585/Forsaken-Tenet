@@ -22,7 +22,7 @@ Starting revision: PR 150 merge (ca899e6). Branch:
   probes, and next blockers.
 - [x] Exercise real endgame story-flow and combat-settlement fixtures.
 - [x] Implement the approved Golem key replenishment and rerun affected pairs.
-- [ ] Earn a continuous finale completion; blocked upstream by combat.
+- [x] Earn a continuous finale completion: post-PR 153 eight of eight known Liminal arrivals complete and persist the ordinary ending (see [finale counterplay](2026-12-25-finale-counterplay.md)).
 
 ## Decisions and blockers
 

@@ -86,8 +86,11 @@ vignettes: incomplete trials play deeper threshold and choice prose, completed
 older trials can recall unseen deeper prose without re-awards, and the Hooded
 Figure can review witnessed trial depths.
 
-Larger bespoke rooms, mini-bosses, stronger trial consequences, new rewards,
-and final-battle tuning remain deferred behind per-trial specs.
+Larger bespoke rooms, mini-bosses, stronger trial consequences and new rewards
+remain deferred behind per-trial specs. The matched campaign verification
+slices now give Triangulus fixed/fractured identity and Infinitas enduring/
+broken-loop combat windows; choices, consequences, no-reward retries and
+clue settlement remain unchanged. See [combat gates](COMBAT_BALANCE_DESIGN_GATES.md).
 
 ### Reflection/Psychopomp Polish
 
@@ -95,8 +98,10 @@ Profile-aware Reflection presentation has shipped for martial, mystic, and
 hybrid paths without numeric tuning. V2 adds a one-time Voluntas answer choice,
 retry copy, and victory echo without mechanical effect. V3 adds a one-time path
 mirror that summarizes the recorded class, Guardian, and Reflection answers
-before combat, plus a victory echo. Deeper self-copy mechanics, retry tuning,
-and combat balance remain deferred. Every legitimate player build should remain
+before combat, plus a victory echo. The subsequent combat slice preserves
+the profile and scaling while bounding mirrored ratings and introducing
+mirrored/unwritten response windows. Deeper self-copy mechanics remain
+deferred. Every legitimate player build should remain
 narratively valid; Reflection victory proves chosen selfhood rather than a
 single correct build.
 
@@ -105,10 +110,13 @@ single correct build.
 Story/log polish has shipped for phase pressure, Guardian counter messaging,
 true-final victory. V3 adds a one-time true-final Vesperion argument and
 tragedy reframing before combat, using the recorded Voluntas path as message
-log context. Phase tuning, bespoke relic-counter interactions beyond
-`Choose Fate` and phase pressure, audio/visual presentation, and final battle
-balance require a promoted spec. Numeric combat changes should wait for
-simulator or playtest evidence where relevant.
+log context. The ordinary true-final counterplay slice now bounds each
+health band's `Choose Fate`, adds imposing/exposed response windows and
+retains all existing Guardian counters and the original scripted false-final
+fight. The final room exposes the shared defensive/class commands on rematch.
+Bespoke relic-counter interactions beyond `Choose Fate` and phase pressure,
+the empowered finale, and further audio/visual presentation remain gated.
+Numeric combat changes require simulator or playtest evidence.
 
 Safe presentation-only follow-up can be promoted before numeric tuning if it
 does all of the following:
@@ -360,6 +368,12 @@ do not use the ordinary town death flow.
 
 The first implementation should use mixed trial structure: two combat-heavy
 trials, two exploration/puzzle trials, and two choice/sacrifice trials.
+
+A saved true-final victory without a recorded tavern choice can resume the
+ending at the final chamber without replaying combat or granting rewards.
+The three original choices are preserved; a recorded choice is never replayed
+on a completed-chamber revisit. The ending still returns the player to town
+and requests a save after the choice.
 
 ## Vesperion Boss Concept
 

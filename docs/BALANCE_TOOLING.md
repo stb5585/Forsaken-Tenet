@@ -149,3 +149,12 @@ See [methods, commands and results](CAMPAIGN_PROGRESSION_VERIFICATION.md#continu
 probes and a fixed set of continuous earned routes. `tools.late_boss_report`
 compares identical baseline/candidate setups and rejects changed Dragon entry
 snapshots. See [matched results and reproduction](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151).
+
+
+The post-PR 153 finale slice extends `tools.campaign_endgame_benchmarks --finale`
+to both legal policies for Infinitas, Reflection and true Vesperion (60 rested
+cases). `tools.late_boss_readiness --mode linked --finale-subset` replays
+the eight known Liminal arrivals with original 22-route receipt IDs.
+`tools.late_boss_report --finale` requires matching staged setup, exact
+Dragon/Triangulus/Infinitas earned entry snapshots and the expected subset;
+it reports completion, all six clues and the epilogue serializer receipt.

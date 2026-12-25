@@ -2722,3 +2722,121 @@ The next slice should address Infinitas and then Reflection, repeating
 rested and earned probes without changing the level curve or awarding
 resources. The full 88-route matrix and human difficulty/visual acceptance
 remain open.
+
+
+## Infinitas, Reflection and ordinary finale counterplay (post-PR 153)
+
+Baseline master `500a2a542f9d19001efe18980bc17e3ae215e3d9`.
+Keep the established 60/70/80 milestones, promotion pacing, optional
+Funhouse and Golem keys. No new rewards, XP, shared combat coefficient,
+first-confrontation or optional Cambion changes.
+
+### Independent rested combat
+
+The same five class trajectories, two seeds (42/1337) and review/prepared
+policies build up to level 80 using 5,000 extra shop gold, matched gear
+and promotion attempts. The Wizard-target fixture is still Sorcerer,
+not an earned Wizard promotion. Infinitas is an isolated Endure trial;
+Reflection mirrors the staged character, and Vesperion uses the actual
+final room, the six fixture-completed counters and true-final settlement.
+These are not earned route completions.
+
+| Encounter | Baseline wins | Final candidate wins | Baseline timeouts | Candidate timeouts |
+|---|---:|---:|---:|---:|
+| Infinitas Echo | 1/20 | 20/20 | 4/20 | 0 |
+| Reflection Psychopomp | 0/20 | 20/20 | 4/20 | 0 |
+| Vesperion (ordinary) | 0/20 | 16/20 | 0 | 4/20 |
+
+There were zero invalid intents and identical stated purchase/gear setups
+in the 60 matched pairs. The guardian/Reflection benchmark uses the
+finale settlement scenario rather than PR 153's generic readiness
+settlement, so the new baseline is the matched comparison (1/20, rather
+than the earlier 2/20 Infinitas result). Candidate wins span 9–50,
+10–41, and 55–155 actor opportunities respectively.
+
+Infinitas's original 38 proficiency and sustained defenses left no
+meaningful response window. Reflection's 40 proficiency, high minimum
+defenses, and raw 75% mirroring compounded that problem. Vesperion's 99
+proficiency and 165/170 raw defenses were even more severe. The local
+counterplay rules are recorded in [combat gates](COMBAT_BALANCE_DESIGN_GATES.md#infinitas-reflection-and-ordinary-true-final-vesperion-post-pr-153).
+No HP/MP reduction or reward was required.
+
+The first candidate won 16/20 Vesperion probes, with four Sorcerer
+timeouts. The ordinary Silence spell had indefinite duration even though
+it was used once, leaving those probes with substantial MP but using
+basic attacks. Bound Silence locally in the Reflection and rematch to
+three target ticks, retaining the shared indefinite spell and false
+fight. Restoring spellcasting alone left 2,816–2,969 enemy HP at the
+timeout; the final exposed Wisdom/Charisma and magic-defense adjustment
+improved this to 812–1,639 HP. All four still timed out while casting
+Firebolt. Do not call this an all-class balance pass or lower the finale
+HP to accommodate the unpromoted fixture: a real Wizard route and its
+appropriate spell kit need separate progression verification.
+
+[60 matched final rested receipts](../reports/campaign_progression/2026-12-25-finale-rested.csv).
+
+### Continuous earned-resource comparison
+
+The initial encounter candidate replayed all 22 PR 153 itineraries:
+all 14 upstream failure labels, all 14 Red Dragon entry snapshots,
+and all eight Triangulus and Infinitas entry snapshots match baseline.
+All eight Liminal arrivals completed the first five trials, Infinitas,
+Reflection, ordinary true Vesperion and the tavern epilogue. No invalid
+intents or injected resources. The separate hardened replay of those
+eight full itineraries, with the rematch action menu and epilogue
+serializer verification, also completed all eight with save round-trips.
+These two intermediate cohorts preceded the finite Silence/exposed-will
+changes; their receipts are not substituted for the final candidate.
+
+- [22 matched prefix receipts](../reports/campaign_progression/2026-12-25-finale-prefix.csv)
+- [8 intermediate earned ending receipts](../reports/campaign_progression/2026-12-25-finale-intermediate-linked.csv)
+
+The strengthened verifier requires true-final defeat, story completion,
+recorded epilogue choice, normal town state and exactly one requested save.
+The save payload is deserialized and its story and earned-resource snapshot
+checked. Existing three epilogue choices remain unchanged. A victory save
+with no choice can resume the epilogue at the completed final chamber;
+after any choice is stored, revisiting cannot re-award or restart combat
+or replay the choice. All three recovered answers have serializer coverage.
+
+Commands (use the same probe on the detached PR 153 baseline with the
+new benchmark module copied into it, and fresh isolated writable state):
+
+```bash
+python -m tools.campaign_endgame_benchmarks --finale --workers 4 --output tmp/finale/rested.csv
+python -m tools.late_boss_readiness --mode linked --workers 8 --output-dir tmp/finale/prefix
+python -m tools.late_boss_readiness --mode linked --finale-subset --workers 8 --output-dir tmp/finale/linked
+python -m tools.late_boss_report --finale --baseline-rested tmp/baseline/rested.csv \
+  --candidate-rested tmp/finale/rested.csv --baseline-linked tmp/baseline/prefix \
+  --candidate-linked tmp/finale/linked --prefix-linked tmp/intermediate/prefix \
+  --output-dir tmp/finale/compare
+```
+
+The final finite-control/exposed-will candidate retained exact entry
+snapshots for Red Dragon, Triangulus and Infinitas in all eight targeted
+replays. Every route reached the ordinary ending at level 80 or 81,
+with zero invalid intents, the authored false-final transition, all
+six Guardian trials/clues, the Seventh Seat, Acolyte, Reflection victory,
+return gate, true-final victory, town return and one successful
+serializer round-trip after the epilogue choice.
+
+| Earned finale milestone | Baseline | Final candidate |
+|---|---:|---:|
+| Infinitas victory and settlement | 1/8 | 8/8 |
+| Reflection victory and unlock | 0/8 | 8/8 |
+| True Vesperion victory | 0/8 | 8/8 |
+| Epilogue choice and town return | 0/8 | 8/8 |
+| Epilogue save round-trip | 0/8 | 8/8 |
+
+Candidate opportunities span 12–29 for Infinitas, 11–27 for Reflection
+and 65–113 for Vesperion; Vesperion wins leave 640–1,320 HP at the
+combat boundary. The known-route presenter selects chair, so all three
+choices are separately tested as recovery fixtures, not counted as
+different earned route completions.
+
+- [8 final matched earned routes](../reports/campaign_progression/2026-12-25-finale-linked.csv)
+- [56 matched battle receipts](../reports/campaign_progression/2026-12-25-finale-battles.csv)
+
+The full 88-route campaign, fully promoted Wizard, remaining early/ordinary
+attrition, optional Cambion/Chalice and Behemoth runtime parity, and manual
+gameplay acceptance remain separate.
