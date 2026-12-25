@@ -268,3 +268,84 @@ class EncounterReviewPolicy(ExpeditionPolicy):
             # Account for its on-hit extra-damage potential conservatively.
             score *= 1.25
         return score
+
+
+class StatusReviewPolicy(EncounterReviewPolicy):
+    """Counterfactual policy: use already-owned cures for visible disabling statuses."""
+
+    def __call__(self, engine):
+        actor = engine.attacker
+        if actor is engine.player:
+            active = [
+                name
+                for name in ("Doom", "Blind", "Silence", "Poison")
+                if _active(actor, "status_effects", name)
+            ]
+            if active:
+                actions = engine.available_actions
+                if "Use Item" in actions:
+                    cures = {
+                        "Doom": "Phoenix Down",
+                        "Blind": "Eye Drop",
+                        "Silence": "Echo Screen",
+                        "Poison": "Antidote",
+                    }
+                    # Prefer the specific cure over consuming a multi-status remedy.
+                    for name in (cures[active[0]], "Remedy", "Cleanse Scroll"):
+                        if actor.inventory.get(name):
+                            return engine.prepare_intent("Use Item", name)
+                for entry in learned_action_presentations(actor, engine=engine):
+                    if (
+                        entry.choice == "Cleanse"
+                        and entry.enabled
+                        and entry.engine_action in actions
+                    ):
+                        return engine.prepare_intent(entry.engine_action, entry.choice)
+        return super().__call__(engine)
+
+
+class ActionEconomyReviewPolicy(StatusReviewPolicy):
+    """Test visible reflected casts, charge opportunity cost and dispel options."""
+
+    def damage_score(self, actor, enemy, ability, action):
+        score = super().damage_score(actor, enemy, ability, action)
+        raw = getattr(ability, "_raw_data", {}) or {}
+        if (
+            action == "Cast Spell"
+            and raw.get("type") == "Spell"
+            and _active(enemy, "magic_effects", "Reflect")
+        ):
+            return 0.0
+        if raw.get("type") == "WeaponSpell":
+            # Smite is a weapon hit followed by a holy effect, not a pure
+            # spell-rating attack. Score the weapon portion as a lower bound.
+            score = max(score, self.attack_score(actor, enemy)) / (
+                1 + ability.cost / max(20, actor.mana.current)
+            )
+        return score / (1 + max(0, raw.get("charge_time") or 0))
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if actor is engine.player:
+            actions = engine.available_actions
+            if guardable_enemy_charge_active(enemy):
+                return super().__call__(engine)
+            if actor.health.current >= 0.57 * actor.health.max:
+                shielded = any(
+                    _active(enemy, "magic_effects", name)
+                    for name in ("Reflect", "Mana Shield", "Ice Block")
+                )
+                if shielded and self.turn - self.last_support.get("Dispel", -10) >= 3:
+                    for entry in learned_action_presentations(actor, engine=engine):
+                        if (
+                            entry.choice == "Dispel"
+                            and entry.enabled
+                            and entry.engine_action in actions
+                        ):
+                            self.last_support["Dispel"] = self.turn
+                            self.turn += 1
+                            return engine.prepare_intent(entry.engine_action, entry.choice)
+                if "Defend" in actions and _active(enemy, "magic_effects", "Ice Block"):
+                    self.turn += 1
+                    return engine.prepare_intent("Defend")
+        return super().__call__(engine)

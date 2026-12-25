@@ -831,7 +831,8 @@ def test_interact_chest_covers_unlock_mimic_loot_and_empty_cases(monkeypatch):
     manager._refresh_cached_frame = lambda: manager.messages.append("refresh")
 
     class MimicEnemy:
-        def __init__(self, level, player_level=None):
+        def __init__(self, level, player_level=None, *, funhouse=False):
+            self.funhouse_mimic = funhouse
             self.level = level
             self.player_level = player_level
             self.anti_magic_active = False
@@ -880,6 +881,7 @@ def test_interact_chest_covers_unlock_mimic_loot_and_empty_cases(monkeypatch):
         generate_loot=lambda: None,
     )
     manager._interact_chest(funhouse, "FunhouseMimicChest")
+    assert funhouse.open
     assert any(
         call[0] == "Jester Token" and call[1].get("rare") is True for call in player.inventory_calls
     )
@@ -888,6 +890,17 @@ def test_interact_chest_covers_unlock_mimic_loot_and_empty_cases(monkeypatch):
     assert loot_calls[-1][2]["flush_events"] is True
     assert loot_calls[-1][2]["require_key_release"] is True
     assert callable(loot_calls[-1][2]["background_draw_func"])
+
+    # A token belongs to the victory, not to the optional random loot roll.
+    empty_token = SimpleNamespace(
+        open=False, locked=False, loot=None, enemy=None, generate_loot=lambda: None
+    )
+    previous_tokens = sum(name == "Jester Token" for name, _ in player.inventory_calls)
+    manager._interact_chest(empty_token, "FunhouseMimicChest")
+    assert empty_token.open
+    assert sum(name == "Jester Token" for name, _ in player.inventory_calls) == previous_tokens + 1
+    manager._interact_chest(empty_token, "FunhouseMimicChest")
+    assert sum(name == "Jester Token" for name, _ in player.inventory_calls) == previous_tokens + 1
 
     empty = SimpleNamespace(open=False, locked=False, loot=None, generate_loot=lambda: None)
     manager._interact_chest(empty, "Chest")

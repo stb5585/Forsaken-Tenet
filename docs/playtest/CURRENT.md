@@ -659,6 +659,23 @@ Automated lifecycle coverage does not close these manual acceptance items:
   equipment; investigate the remaining ordinary enemy defeats on floors
   three and five. Reaching Domingo does not establish late-game readiness.
 
+## Funhouse attrition and ordinary blocker acceptance
+
+- At level 45, prepare using genuinely earned funds and owned healing and
+  status cures. Enter the Funhouse, verify the four unique token chests
+  and unchanged gate and exit. Compare late entry above level 50: token
+  Mimics must not scale beyond tier five. Ordinary chest Mimics must still
+  scale with player progression.
+- Observe Lick and Slot Machine control expiry, the six-tick Doom warning
+  window, and actual status cure usage. Confirm each special is attempted
+  at most once per fight, no token on defeat/flee, and no duplicate token
+  after revisiting an opened chest. No free recovery inside the detour.
+- With martial, caster, healer and companion builds, compare arriving at
+  ordinary floor-three/five enemies rested vs after travel on the same
+  build, with the same owned consumables. Try appropriate cures, equipment,
+  elements and control; record action and status history rather than
+  assuming a heuristic failure establishes an overtuned enemy.
+
 ## Jester and Iron Golem counterplay acceptance
 
 - At approximately level 45, enter the Funhouse with earned resources;

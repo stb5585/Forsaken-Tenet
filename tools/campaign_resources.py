@@ -46,9 +46,11 @@ from src.ui_pygame.gui.shop_screen import ShopScreen
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import (
+    ActionEconomyReviewPolicy,
     EncounterReviewPolicy,
     ExpeditionPolicy,
     ReadinessPolicy,
+    StatusReviewPolicy,
     benefits_from_mana,
 )
 from tools.analytics.simulation_runner import run_battle
@@ -78,6 +80,21 @@ ORDINARY_TILES = (map_tiles.CavePath0, map_tiles.CavePath1, map_tiles.CavePath2)
 MAX_TURNS = 200
 MAX_TRAVEL = 2500
 MAX_RETREATS = 12
+MID_CAMPAIGN_BLOCKERS = frozenset(
+    {
+        "War Turtle",
+        "Antlion",
+        "Brain Gorger",
+        "Warforged",
+        "Xorn",
+        "Unicorn",
+        "Giant",
+        "Behemoth",
+        "Beholder",
+        "Lich",
+        "Earth Myrmidon",
+    }
+)
 
 
 class RouteStopped(Exception):
@@ -226,7 +243,10 @@ class CampaignRun:
         exploration="weak-first",
         preparation="baseline",
         pacing="historical",
+        *,
+        diagnose=False,
     ):
+        self.diagnose = diagnose
         self.route = route
         self.profile = profile
         self.seed = seed
@@ -458,6 +478,11 @@ class CampaignRun:
         )
         original_name = defeat_credit_name(enemy)
         roster = [defeat_credit_name(member.enemy) for member in encounter.members]
+        diagnose = self.diagnose and (
+            isinstance(room, map_tiles.FunhouseMimicChest)
+            or (kind == "ordinary" and original_name in MID_CAMPAIGN_BLOCKERS)
+        )
+        diagnostic_input = copy.deepcopy(scenario) if diagnose else None
         previous_bus = event_bus._global_event_bus
         try:
             with readiness.seeded(seed):
@@ -475,6 +500,16 @@ class CampaignRun:
         finally:
             event_bus._global_event_bus = previous_bus
         won = result.winner == p.name and not result.max_turns_reached
+        diagnostics = {}
+        if diagnostic_input is not None and (
+            not won or isinstance(room, map_tiles.FunhouseMimicChest)
+        ):
+            diagnostics = {
+                "matched_replays": diagnostic_replays(
+                    diagnostic_input, seed, tactics=kind == "ordinary"
+                ),
+                "battle_seed": seed,
+            }
         self.log(
             "battle",
             original_name,
@@ -490,6 +525,7 @@ class CampaignRun:
             enemy_hp=sum(result.enemy_hp_remaining.values()),
             invalid=result.invalid_intents,
             consumables=result.consumables_used,
+            **diagnostics,
             **(
                 {
                     "actions": [
@@ -497,7 +533,7 @@ class CampaignRun:
                     ],
                     "statuses": result.status_effects_applied,
                 }
-                if kind in ("named", "instance")
+                if kind in ("named", "instance") or diagnose
                 else {}
             ),
         )
@@ -760,7 +796,7 @@ class CampaignRun:
             tile = self.world[pos]
             seed = random.Random(f"{self.seed}:funhouse:{pos}").randrange(2**32)
             with readiness.seeded(seed):
-                mimic = enemies.Mimic(4, player_level=p.player_level())
+                mimic = enemies.Mimic(4, player_level=p.player_level(), funhouse=True)
             self.battle(tile, mimic, "chest", seed)
             before = snapshot(p)
             tile.open = True
@@ -769,7 +805,7 @@ class CampaignRun:
                 tile.generate_loot()
                 if tile.loot:
                     p.modify_inventory(tile.loot())
-                    p.modify_inventory(items.JesterToken(), rare=True)
+                p.modify_inventory(items.JesterToken(), rare=True)
             self.log("chest", str(pos), before, mimic=True)
         self.walk(self.rooms["Jester"][0], recovery=False)
         tile = self.world[self.rooms["Jester"][0]]
@@ -1035,11 +1071,111 @@ def headless_settlement(run):
         yield
 
 
+def owned_counterplay_gear(scenario):
+    """Select only already-owned, class-legal equipment for a prebattle sensitivity test.
+
+    This is an informed counterfactual, not a route preparation or mid-fight swap.
+    """
+    player, enemy = scenario.player, scenario.primary_enemy
+    owned = [stack[0] for stack in player.inventory.values() if stack]
+    changes = {}
+    weapon = player.equipment["Weapon"]
+    if weapon.element and enemy.resistance.get(weapon.element, 0) >= 1:
+        alternatives = [
+            item
+            for item in owned
+            if isinstance(item, items.Weapon)
+            and player.can_equip_item(item, "Weapon")
+            and enemy.resistance.get(item.element or "Physical", 0) < 1
+        ]
+        if alternatives:
+            best = max(
+                alternatives,
+                key=lambda item: (
+                    item.damage * (1 - enemy.resistance.get(item.element or "Physical", 0)),
+                    item.name,
+                ),
+            )
+            if player.equip("Weapon", best):
+                changes["Weapon"] = best.name
+    if enemy.equipment["Weapon"].name == "Gaze":
+        pendant = next(
+            (
+                item
+                for item in owned
+                if isinstance(item, items.GorgonPendant) and player.can_equip_item(item, "Pendant")
+            ),
+            None,
+        )
+        if pendant and player.equip("Pendant", pendant):
+            changes["Pendant"] = pendant.name
+    return changes
+
+
+def diagnostic_replays(scenario, seed, *, tactics=False):
+    """Replay a copied earned build; never return rewards/resources to the linked run."""
+    rows = []
+    modes = (
+        (True, EncounterReviewPolicy),
+        (False, StatusReviewPolicy),
+        (True, StatusReviewPolicy),
+    )
+    if tactics:
+        modes += ((False, ActionEconomyReviewPolicy), (True, ActionEconomyReviewPolicy))
+    modes = [(rested, policy, False) for rested, policy in modes]
+    if tactics:
+        modes += [(rested, ActionEconomyReviewPolicy, True) for rested in (False, True)]
+    for rested, policy, gear in modes:
+        previous_bus = event_bus._global_event_bus
+        try:
+            with readiness.seeded(seed):
+                candidate = copy.deepcopy(scenario)
+                changes = owned_counterplay_gear(candidate) if gear else {}
+                if gear and not changes:
+                    continue
+                if rested:
+                    candidate.player.health.current = candidate.player.health.max
+                    candidate.player.mana.current = candidate.player.mana.max
+                result = run_battle(
+                    candidate,
+                    MAX_TURNS,
+                    rng=random.Random(seed),
+                    char1_policy=policy(),
+                    char2_policy=None,
+                )
+        finally:
+            event_bus._global_event_bus = previous_bus
+        rows.append(
+            {
+                "rested": rested,
+                "policy": policy.__name__,
+                "gear_changes": changes,
+                "won": result.winner == candidate.player.name and not result.max_turns_reached,
+                "timeout": result.max_turns_reached,
+                "invalid": result.invalid_intents,
+                "turns": result.turns,
+                "hp_left": result.player_hp_remaining,
+                "mp_left": result.player_mana_remaining,
+                "enemy_hp": sum(result.enemy_hp_remaining.values()),
+                "statuses": result.status_effects_applied,
+                "actions": [normalize_action_trace(action) for action in result.action_sequence],
+            }
+        )
+    return rows
+
+
 def measure(
-    route, profile, seed, exploration="weak-first", preparation="baseline", pacing="historical"
+    route,
+    profile,
+    seed,
+    exploration="weak-first",
+    preparation="baseline",
+    pacing="historical",
+    *,
+    diagnose=False,
 ):
     with readiness.seeded(seed):
-        run = CampaignRun(route, profile, seed, exploration, preparation, pacing)
+        run = CampaignRun(route, profile, seed, exploration, preparation, pacing, diagnose=diagnose)
         with headless_settlement(run):
             try:
                 run.run()
@@ -1197,6 +1333,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--summary", type=Path)
     parser.add_argument("--ledger", type=Path)
+    parser.add_argument(
+        "--diagnose",
+        action="store_true",
+        help="Replay isolated copies of selected mid-campaign battles",
+    )
     args = parser.parse_args()
     rows = []
     for route in campaign.class_routes():
@@ -1205,7 +1346,15 @@ def main():
         for seed in args.seed or [1337, 42]:
             for exploration in args.exploration or ["weak-first"]:
                 for profile in args.profile or ("ordinary", "instances"):
-                    row = measure(route, profile, seed, exploration, args.preparation, args.pacing)
+                    row = measure(
+                        route,
+                        profile,
+                        seed,
+                        exploration,
+                        args.preparation,
+                        args.pacing,
+                        diagnose=args.diagnose,
+                    )
                     rows.append(row)
                     print(
                         route[-1],

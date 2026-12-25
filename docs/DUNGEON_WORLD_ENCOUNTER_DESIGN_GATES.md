@@ -150,7 +150,9 @@ authored behavior remains the compatibility baseline:
 - mimic chance for ordinary chests, currently an explicit bounded chance for
   level 5+ players with higher odds on locked/enhanced chests and a modest Luck
   reduction;
-- guaranteed Funhouse Mimic Chest behavior;
+- guaranteed Funhouse Mimic Chest behavior: the distinct capped token
+  encounter always grants one token on victory, independently of random
+  loot; four unique chests remain necessary for the Jester gate;
 - loot popup presentation;
 - inventory grant timing;
 - empty chest fallback.

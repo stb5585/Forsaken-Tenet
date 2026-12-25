@@ -1807,3 +1807,129 @@ Evidence: [rested](../reports/campaign_progression/2026-12-24-jester-iron-rested
 Next investigate Funhouse Mimic and ordinary floor-three/five attrition,
 then extend the linked route through Cambion, second promotion and the
 remaining campaign. The optional empowered finale remains deferred.
+
+## Funhouse token Mimic attrition and ordinary encounter diagnosis
+
+Baseline: PR 147, `63e6d3d08bc39da51d05ff1134ef6ba24fc53f39`.
+The token-chest variant now has a floor-four minimum, tier-five maximum,
+one attempt at each special, and bounded Lick/Slot Machine pair effects
+(see the [combat contract](COMBAT_BALANCE_DESIGN_GATES.md#funhouse-token-mimics)).
+The token is guaranteed on a genuine victory even if random chest loot is
+empty. The four distinct chests, gate, navigation, no-free-rest requirement,
+Jester's mechanics, rewards and progression targets are unchanged.
+
+### Matched results
+
+Rested probes stage each of the 24 three-class paths at levels 45 and 52
+with the same 5,000-gold shopping allowance and preparation, actual
+Funhouse location, and two battle seeds (42 and 1337); only the Mimic
+profile changes. This is an isolated fight, not an earned build or a
+complete Funhouse clear.
+
+| Level | Former token profile | New token profile |
+| --- | ---: | ---: |
+| 45 | 31/48 | 46/48 |
+| 52 | 28/48 | 46/48 |
+
+The linked comparison instead uses the same 44 itineraries, review
+policy, route seeds, real inventory/XP/reward settlement and actual
+dungeon geometry as the PR 147 repeat: Ninja, Templar, Wizard, Beast
+Master, Grandmaster of Arms; two seeds; three non-Funhouse profiles;
+ten all-instances Funhouse cases and four early-instances Funhouse
+cases (Ninja/Grandmaster). No injected resources, free dungeon healing,
+boss completion, or diagnostic wins can advance the original run.
+
+| Optional profile | Entered (before / after) | Mimic wins / attempts (before → after) | Jester wins / attempts (before → after) | Iron Golem wins (before → after) | Domingo settlements (before → after) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Expanded instances | 8 / 8 | 21/25 → 32/32 | 3/4 → 6/8 | 3 → 6 | 1 → 3 |
+| Early instances | 3 / 3 | 4/7 → 12/12 | 0/0 → 0/3 | 0 → 0 | 0 → 0 |
+| Total | 11 / 11 | 25/32 → 44/44 | 3/4 → 6/11 | 3 → 6 | 1 → 3 |
+
+All 30 non-Funhouse route summary records are identical across the two
+runs, including XP/gold/level, settlement, final resource state fields,
+wins, failure, invalid intents and timeouts. Overall Domingo settlements
+increase from 8/44 to 10/44. All eleven entrants earn four tokens and
+reach Jester; only six defeat him. The early-instances group reaches
+Jester at level 48 and all three lose, so a level-45 full-detour victory
+is **not** established. No benchmark, mandatory progression XP or
+ordinary enemy profile was retuned. There is no evidence yet for the
+ordinary ending, nor for all classes in the linked detour.
+
+### Matched ordinary failures
+
+For selected terminal ordinary fights, the original prebattle build,
+equipment, inventory, enemy and battle seed are copied. Restore only HP
+and MP in the rested replay; independently probe legal, owned status cures
+and learned Cleanse. A separate action-economy policy avoids reflected
+spells when practical, prices charged attacks by turn cost, compares
+weapon-scaled spells using weapon damage, and considers dispelling or
+waiting out Ice Block. These are opt-in diagnostics, not the production
+enemy AI or linked-route policy. An informed prebattle gear sensitivity
+uses only class-legal carried alternatives against immunity/absorption
+or petrifying gaze. It is not evidence that the player can swap gear
+midfight or that the linked preparation policy discovers the counter.
+
+| Ordinary terminal enemy | Full-HP/MP wins / sampled failures |
+| --- | ---: |
+| Antlion | 2/2 |
+| Behemoth | 1/1 |
+| Beholder | 0/2 |
+| Brain Gorger | 0/7 |
+| Giant | 1/1 |
+| Lich | 0/1 |
+| Unicorn | 1/1 |
+| War Turtle | 4/4 |
+| Warforged | 1/1 |
+| Xorn | 0/2 |
+| Earth Myrmidon (separate tactical repeat) | 0/1 |
+
+Status telemetry reflects recorded effects, not a complete audit of every
+status tick. These are **observations**, not independent samples: route forks may
+repeat the same encounter/build/seed. Ten of the 22 original failure
+observations turn into victories with HP/MP alone. Cures alone do not
+resolve the terminal failures. In representative exact-resource repeats:
+
+- Wizard, War Turtle: the action-economy policy wins without additional
+  resources, principally by avoiding reflected spells. Resting also wins
+  with the original policy; both resource and decision limitations matter.
+- Grandmaster, Xorn: Earth Hammer versus Earth immunity stalls even
+  rested. Equipping the already-owned Spike Maul before the copied
+  battle wins, with 517/517 HP. Templar, Earth Myrmidon: Earth Hammer
+  versus Earth absorption stalls; owned Mace wins with 844/920 HP.
+  Do not reduce these enemies' elemental identity to fix gear selection.
+- Templar, Warforged and Wizard, Antlion: rested review wins, but the
+  exact-resource tactical replay does not. This is evidence for examining
+  expedition preparation/attrition, not proof that the enemy needs a nerf.
+- Beast Master, Beholder: owned Gorgon Pendant does not resolve the
+  defeat (enemy has 12 HP left). Templar also loses when rested.
+  Brain Gorger remains a blocker across seven linked observations; a
+  Grandmaster action-economy replay reduces its remaining HP from 443
+  to 248 without winning. Lich resists the single rested replay.
+  These warrant targeted broader rested/earned tests and counterplay
+  investigation, not a blanket HP/damage reduction.
+
+### Reproduction and evidence
+
+```bash
+./.venv/bin/python -m tools.mid_campaign_readiness --workers 4 --output-dir tmp/mid/rested
+./.venv/bin/python -m tools.mid_campaign_readiness --linked --workers 4 --output-dir tmp/mid/linked
+./.venv/bin/python -m tools.mid_campaign_readiness --tactical-subset --workers 4 --output-dir tmp/mid/tactics
+./.venv/bin/python -m tools.mid_campaign_readiness --gear-subset --workers 3 --output-dir tmp/mid/gear
+```
+
+Baseline linked evidence was reproduced on PR 147 runtime with diagnostic
+instrumentation only, before the token profile was changed; the rested
+control uses the original ordinary Mimic profile. The candidate's
+44-case comparison was captured before adding the optional action-economy
+and gear replays; these were measured in separate selected repeat runs
+and never feed rewards back into any linked run. JSON reports contain
+full receipts and traces; the compact committed evidence includes
+[rested](../reports/campaign_progression/2026-12-24-funhouse-mimic-rested.csv),
+[linked routes](../reports/campaign_progression/2026-12-24-funhouse-mimic-linked-routes.csv),
+[linked battles](../reports/campaign_progression/2026-12-24-funhouse-mimic-linked-battles.csv),
+[token and settlement receipts](../reports/campaign_progression/2026-12-24-funhouse-mimic-settlements.csv),
+and [copied-battle replays](../reports/campaign_progression/2026-12-24-funhouse-mimic-matched-replays.csv).
+Next: improve review-policy gear/counterplay preparation through earned
+routes, then investigate Brain Gorger, Beholder and Lich against broader
+class/seed coverage. Extend the linked itinerary through Cambion, second
+promotion and the ordinary ending. Manual Funhouse playtest remains open.

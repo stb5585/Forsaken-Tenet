@@ -529,8 +529,15 @@ bounded control and recovery. The [matched review](CAMPAIGN_PROGRESSION_VERIFICA
 measures 21/48 optional Jester and 38/48 required Iron Golem rested
 victories; all 19 reached Iron Golems are defeated in the repeat linked
 profiles. Manual acceptance and class-specific outliers remain open.
-**Next:** investigate Funhouse token Mimics and ordinary floor-three/five attrition. Extend linked travel and resource
-verification through Cambion access, second-promotion pace, the remaining
+**Funhouse attrition implemented:** the four token Mimics have finite tricks
+and bounded tier/status effects; all eleven sampled entrants reach Jester
+(versus four), but only six win. The [matched diagnostics](CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis)
+identify resource, action-policy and loadout-sensitive ordinary failures
+without changing ordinary enemy stats or the established progression targets.
+**Next:** improve earned-route equipment and counterplay preparation, then
+investigate Brain Gorger, Beholder and Lich with broader matched probes.
+Extend linked travel and resource verification through Cambion access,
+second-promotion pace, the remaining
 relic bosses and the ordinary ending. The proposed empowered final at 90–95
 remains separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

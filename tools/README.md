@@ -519,3 +519,13 @@ inclusion and excludes its reward on the no-Jester route.
 ./.venv/bin/python -m tools.campaign_resources --profile expanded --pacing patrols-cockatrice --preparation review --output tmp/optional-expansion/cockatrice.json --summary tmp/optional-expansion/cockatrice.csv
 ./.venv/bin/python -m tools.campaign_resources --profile expanded-instances --pacing patrols-cockatrice --preparation review --output tmp/optional-expansion/all-instances.json --summary tmp/optional-expansion/all-instances.csv
 ```
+
+### Funhouse and ordinary encounter sensitivity
+
+`tools.mid_campaign_readiness` compares the former and token-specific
+Mimic profiles at levels 45/52, then runs matched 44-case earned-route
+comparisons. It keeps the existing review policy in the linked run.
+Optional copied diagnostics restore only HP/MP or test legal owned cures,
+action choices and prebattle equipment; their outcomes and rewards never
+advance the original route. See the
+[results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).

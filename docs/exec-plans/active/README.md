@@ -72,5 +72,7 @@
 
 - [Jester and Iron Golem intended-tier counterplay](2026-12-24-jester-iron-golem-counterplay.md) — optional adaptive forms, mandatory construct recovery windows and earned readiness.
 
+- [Funhouse attrition and mid-campaign blockers](2026-12-24-funhouse-mimic-attrition.md) — matched earned-route and rested counterplay diagnostics.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.
