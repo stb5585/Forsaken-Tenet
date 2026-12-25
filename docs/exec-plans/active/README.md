@@ -78,5 +78,7 @@
 
 - [Mid-campaign encounter counterplay](2026-12-24-mid-campaign-counterplay.md) — Fear lifecycle, ordinary floor-five counterplay and matched campaign verification.
 
+- [Continuous campaign endgame verification](2026-12-25-continuous-endgame-verification.md) — earned travel, remaining relic bosses, optional Cambion access and the ordinary ending.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -1,0 +1,9 @@
+route,profile,seed,preparation,pacing,baseline_stop,candidate_stop,baseline_golem_wins,candidate_golem_wins,old_key_deltas,final_old_keys,polaris_recovered,red_dragon_won,cerberus_won,rested_review_won,rested_prepared_won,invalid_intents
+Footpad/Assassin/Ninja,expanded,1337,review,patrols,"no reachable waypoint: [(17, 14, 5)]",defeat: Basilisk,3,3,1;1;1,3,False,False,False,True,,0
+Healer/Cleric/Templar,expanded,42,review,patrols,"no reachable waypoint: [(17, 14, 5)]",timeout: Red Dragon,3,4,1;1;1;1,3,True,False,False,False,,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,review,patrols,defeat: Behemoth,defeat: Behemoth,0,0,,2,False,False,False,True,,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,review,patrols,"no reachable waypoint: [(17, 14, 5)]",defeat: Cerberus,3,4,1;1;1;1,3,True,True,False,False,,0
+Footpad/Assassin/Ninja,expanded,1337,prepared,patrols,"no reachable waypoint: [(17, 14, 5)]",defeat: Basilisk,3,4,1;1;1;1,3,True,False,False,True,True,0
+Healer/Cleric/Templar,expanded,42,prepared,patrols,defeat: Warforged,defeat: Warforged,0,0,,2,False,False,False,False,False,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,prepared,patrols,"no reachable waypoint: [(17, 14, 5)]",defeat: Cerberus,3,4,1;1;1;1,3,True,True,False,False,,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,prepared,patrols,"no reachable waypoint: [(17, 14, 5)]",defeat: Cerberus,3,4,1;1;1;1,3,True,True,False,False,,0

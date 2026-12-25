@@ -1,0 +1,5 @@
+route,profile,seed,preparation,pacing,stage,failure,level,old_keys,nimue_met,fuath_defeated,incubus_defeated,oedipal_settled,chalice_map_revealed,chalice_collected,cambion_entered,invalid,travel
+Footpad/Assassin/Ninja,expanded,1337,review,patrols,Nimue and Incubus,"no modeled path from (4, 9, 3) to (2, 16, 3)",63,0,True,True,False,False,False,False,False,0,2462
+Footpad/Assassin/Ninja,expanded,1337,review,patrols-cockatrice,Polaris guardians,defeat: Golem,65,0,True,True,True,True,True,False,False,0,2682
+Footpad/Assassin/Ninja,expanded,1337,prepared,patrols,Nimue and Incubus,"no modeled path from (4, 9, 3) to (2, 16, 3)",63,0,True,True,False,False,False,False,False,0,2462
+Footpad/Assassin/Ninja,expanded,1337,prepared,patrols-cockatrice,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",65,0,True,True,True,True,True,False,False,0,2682

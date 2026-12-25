@@ -1,0 +1,151 @@
+"""Independent fixed-budget rested probes; never counted as linked route success."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import random
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+from src.core import enemies, main_story, map_tiles
+from src.core.combat.encounter import CombatEncounter
+from src.core.progression import award_experience, cumulative_experience_for_level
+from tools import campaign_progression as campaign
+from tools import combat_readiness as readiness
+from tools.analytics.readiness_policy import EncounterReviewPolicy
+from tools.analytics.simulation_runner import run_battle
+from tools.campaign_endgame import FinaleScenario
+from tools.mid_campaign_readiness import ROUTES
+
+BENCHMARKS = (("Merzhin", 60), ("Vesperion", 80))
+
+
+def measure(case):
+    route, seed, target, level = case
+    with readiness.seeded(seed):
+        player = campaign.new_player(route[0])
+        player.gold += 5000
+        for milestone in (10, 20, 25, 30, *range(35, level, 5), level):
+            award_experience(
+                player, cumulative_experience_for_level(milestone) - player.progression.total_xp
+            )
+            campaign.advance_build(player, route)
+            campaign.spend_spare_combat_points(
+                player, route, preferred=("Ice Lance", "Smite", "Piercing Strike", "Cripple")
+            )
+        setup = readiness.prepare(player, route, [], {}, target)
+        player.health.current = player.health.max
+        player.mana.current = player.mana.max
+        player.state = "fight"
+        gear = {slot: item.name for slot, item in player.equipment.items()}
+        if target == "Vesperion":
+            # Independent ordinary true-final fixture: no empowered variant,
+            # no earned claims, and all six authored Guardian counters enabled.
+            story = player.ensure_main_story_state()
+            for guardian in main_story.GUARDIAN_TRIALS:
+                main_story.record_guardian_trial_completion(
+                    story, guardian, main_story.guardian_trial_choices(guardian)[0]
+                )
+            story["true_final_unlocked"] = True
+            tile = next(
+                tile for tile in player.world_dict.values() if isinstance(tile, map_tiles.FinalRoom)
+            )
+            player.change_location(tile.x, tile.y - 2, tile.z)
+            enemy = enemies.Vesperion()
+            scenario = FinaleScenario(
+                player=player,
+                encounter=CombatEncounter.singleton(enemy),
+                primary_enemy=enemy,
+                using_legacy_enemy=False,
+                include_flee=False,
+                paired_policy=False,
+                room=tile,
+                mode="true-final",
+            )
+        else:
+            # Assume the authored terminal was solved in this isolated probe;
+            # the earned-access route never disables the lock by assertion.
+            map_tiles.enter_realm_of_cambion(player)
+            map_tiles.disable_cambion_anti_magic(player)
+            tile = next(
+                tile
+                for tile in player.world_dict.values()
+                if isinstance(tile, map_tiles.MerzhinBossRoom)
+            )
+            player.change_location(tile.x, tile.y, tile.z)
+            enemy = enemies.Merzhin()
+            tile.enemy = enemy
+            tile.enter_combat(player)
+            scenario = readiness.ReadinessScenario(
+                player=player,
+                encounter=CombatEncounter.singleton(enemy),
+                primary_enemy=enemy,
+                using_legacy_enemy=False,
+                include_flee=False,
+                paired_policy=False,
+                room=tile,
+            )
+        result = run_battle(
+            scenario,
+            200,
+            rng=random.Random(seed),
+            char1_policy=EncounterReviewPolicy(),
+            char2_policy=None,
+        )
+        return {
+            "route": "/".join(route),
+            "class": player.cls.name,
+            "seed": seed,
+            "target": target,
+            "level": level,
+            "fixture": (
+                "MP Lock disabled"
+                if target == "Merzhin"
+                else "six Guardian clues, ordinary true final"
+            ),
+            "initial_extra_gold": 5000,
+            "purchase_cost": sum(p["price"] for p in setup["purchases"]),
+            "gear": json.dumps(gear, sort_keys=True),
+            "won": result.winner == player.name and not result.max_turns_reached,
+            "timeout": result.max_turns_reached,
+            "invalid": result.invalid_intents,
+            "turns": result.turns,
+            "hp_left": result.player_hp_remaining,
+            "mp_left": result.player_mana_remaining,
+            "enemy_hp_left": sum(result.enemy_hp_remaining.values()),
+            "actions": json.dumps(list(result.action_sequence)),
+            "statuses": json.dumps(result.status_effects_applied, sort_keys=True),
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--workers", type=int, default=1)
+    args = parser.parse_args()
+    cases = [
+        (route, seed, target, level)
+        for route in campaign.class_routes()
+        if route[-1] in ROUTES
+        for seed in (1337, 42)
+        for target, level in BENCHMARKS
+    ]
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with (
+        ProcessPoolExecutor(max_workers=args.workers) as pool,
+        args.output.open("x", newline="") as stream,
+    ):
+        writer = None
+        for row in pool.map(measure, cases):
+            if writer is None:
+                writer = csv.DictWriter(stream, fieldnames=list(row), lineterminator="\n")
+                writer.writeheader()
+            writer.writerow(row)
+            stream.flush()
+            print(row["route"], row["target"], row["seed"], row["won"], flush=True)
+
+
+if __name__ == "__main__":
+    main()

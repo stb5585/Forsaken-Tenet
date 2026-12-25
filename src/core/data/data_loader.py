@@ -77,6 +77,7 @@ def get_quests() -> dict[str, Any]:
         "PowerRing": items.PowerRing,
         "ClassRing": items.ClassRing,
         "GorgonPendant": items.GorgonPendant,
+        "MagicPendant": items.MagicPendant,
         "ElementalChain": items.ElementalChain,
         "FireAmulet": items.FireAmulet,
         "IceAmulet": items.IceAmulet,
@@ -91,6 +92,7 @@ def get_quests() -> dict[str, Any]:
         # Unique Items
         "MedusaShield": items.MedusaShield,
         "Magus": items.Magus,
+        "Excalibur": items.Excalibur,
         "RainbowRod": items.RainbowRod,
         # Special items (resolved as strings, not classes)
         "Gold": "Gold",

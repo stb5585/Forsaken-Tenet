@@ -550,10 +550,24 @@ level curve remain unchanged. Remaining attrition is concentrated in
 Nightmare, Behemoth, ordinary encounters and optional Jester; keep the
 preparation modes opt-in and do not infer human readiness.
 
-**Next:** extend linked travel and resource verification through Cambion
-access, second-promotion pace, the remaining relic bosses and the ordinary
-ending. Distinguish the travel-budget limit from actual progression blockers;
-investigate remaining ordinary failures with copied rested/earned replays.
-Resolve Pygame Behemoth lethal-turn parity separately before acceptance. The proposed empowered final at 90–95
+The [continuous endgame extension](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up)
+preserves the PR 150 Domingo counts (20/44 review, 21/44 prepared), reaches
+four Golems in 15/44 and 17/44, Red Dragon wins in 8/13 and 8/15 attempts,
+and one Cerberus win/Infinitas recovery. No route settles Holy Relics or
+reaches Vesperion. There are no new travel-cap stops or invalid intents.
+Six zero-Old-Key approaches could not reach the fourth Golem in the pre-drop
+baseline. The approved one-Old-Key-per-Golem drop removes all six key stops
+in the targeted eight matched reruns: five recover Polaris, one loses to
+Basilisk with keys held. All 23 Golem victories return one key. The separate
+Cambion-access pilot reaches the Chalice map in two runs; an undefined
+AbilityUpgrade reward prevents valid Chalice settlement and needs a design
+decision. Headless finale story fixtures are not earned victories.
+
+**Next:** investigate Red Dragon and Cerberus encounter-specific counterplay
+and the Chalice reward decision. Preserve second-promotion and character-level
+targets and the optional Funhouse.
+Repeat the matched continuous/rested verification, then extend earned
+Cambion traversal and the ordinary ending. Resolve Pygame Behemoth lethal-turn
+parity separately before acceptance. The proposed empowered final at 90–95
 remains separate. Manual acceptance remains open.
 These automated screens are not completed playtests.

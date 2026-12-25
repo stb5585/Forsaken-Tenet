@@ -82,6 +82,22 @@ class SimulationScenario:
             len(encounter.members) > 1,
         )
 
+    def before_action(self, engine: BattleEngine) -> bool:
+        """Allow an opt-in scripted pre-action effect to end an opportunity."""
+        return True
+
+    def resolve_scripted_post_turn(self, engine: BattleEngine) -> bool:
+        """Check scripted transitions after companion and end-turn effects."""
+        return False
+
+    def is_non_victory_transition(self) -> bool:
+        """Whether a scripted stop is neither a win nor a loss."""
+        return False
+
+    def settle_battle(self, engine: BattleEngine) -> object:
+        """Settle combat through the ordinary engine unless explicitly overridden."""
+        return engine.end_battle()
+
     def resolve_scripted_threshold(self, engine: BattleEngine) -> bool:
         """Ordinary balance battles have no scripted surrender threshold."""
         return False
