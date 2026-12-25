@@ -84,7 +84,7 @@ class Mimic(Aberration):
     gold:
     """
 
-    def __init__(self, z, player_level: int | None = None):
+    def __init__(self, z, player_level: int | None = None, *, funhouse: bool = False):
         # Keep dungeon-depth baseline, but prevent chest mimics from becoming trivial
         # when encountered on lower floors later in progression.
         progression_tier = 0
@@ -95,6 +95,11 @@ class Mimic(Aberration):
             #
             # Tiering: 1 @ 1-10, 2 @ 11-20, ... 5 @ 41-50.
             progression_tier = max(1, min(12, (int(player_level) + 9) // 10))
+        # Four consecutive token encounters are a fixed floor-four challenge.
+        # Progression above the intended Jester tier should not escalate them.
+        self.funhouse_mimic = funhouse
+        if funhouse:
+            progression_tier = min(5, progression_tier)
         effective_level = max(int(z), progression_tier)
 
         super().__init__(
@@ -137,6 +142,14 @@ class Mimic(Aberration):
             {"ability": "Gold Toss", "priority": ActionPriority.HIGH},
             {"ability": "Slot Machine", "priority": ActionPriority.NORMAL},
         ]
+        if funhouse:
+            self.single_use_abilities = {"Lick", "Gold Toss", "Slot Machine"}
+            self.action_stack = [
+                {"ability": "Attack", "priority": ActionPriority.NORMAL},
+                {"ability": "Lick", "priority": ActionPriority.NORMAL},
+                {"ability": "Gold Toss", "priority": ActionPriority.NORMAL},
+                {"ability": "Slot Machine", "priority": ActionPriority.NORMAL},
+            ]
         self.level.pro_level = effective_level
         self.sight = True
         self.picture = "mimic.txt"

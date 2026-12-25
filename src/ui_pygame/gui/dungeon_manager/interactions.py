@@ -286,10 +286,18 @@ class DungeonInteractionMixin:
             from src.core import enemies
 
             mimic_level = 4 if is_funhouse_mimic else self.player_char.location_z + locked + plus
-            enemy = enemies.Mimic(mimic_level, player_level=self.player_char.player_level())
+            enemy = enemies.Mimic(
+                mimic_level,
+                player_level=self.player_char.player_level(),
+                funhouse=is_funhouse_mimic,
+            )
             enemy.anti_magic_active = self.player_char.anti_magic_active
             chest_tile.enemy = enemy
             self.add_message("There is a Mimic in the chest!")
+            if is_funhouse_mimic:
+                self.add_message(
+                    "Its tricks are finite; watch for Doom and use cures before the countdown ends."
+                )
             self.player_char.state = "fight"
             self._refresh_cached_frame()
             victory = yield self.combat_manager.configure(self.player_char, enemy, chest_tile)
@@ -320,20 +328,6 @@ class DungeonInteractionMixin:
             )
             self.player_char.modify_inventory(loot_item)
             self.add_message(f"Obtained {loot_item.name}!")
-            if is_funhouse_mimic:
-                from src.core import items as items_module
-
-                token = items_module.JesterToken()
-                self._refresh_cached_frame()
-                yield self.loot_popup.configure_loot(
-                    token,
-                    "Mimic Reward",
-                    background_draw_func=self._draw_cached_popup_background,
-                    flush_events=True,
-                    require_key_release=True,
-                )
-                self.player_char.modify_inventory(token, rare=True)
-                self.add_message(f"A shimmering {token.name} manifests as the Mimic dissolves!")
         else:
             self._refresh_cached_frame()
             yield self.loot_popup.configure_loot(
@@ -343,6 +337,21 @@ class DungeonInteractionMixin:
                 flush_events=True,
                 require_key_release=True,
             )
+
+        if is_funhouse_mimic:
+            from src.core import items as items_module
+
+            token = items_module.JesterToken()
+            self._refresh_cached_frame()
+            yield self.loot_popup.configure_loot(
+                token,
+                "Mimic Reward",
+                background_draw_func=self._draw_cached_popup_background,
+                flush_events=True,
+                require_key_release=True,
+            )
+            self.player_char.modify_inventory(token, rare=True)
+            self.add_message(f"A shimmering {token.name} manifests as the Mimic dissolves!")
 
     def _interact_door(self, door_tile):
         return run_flow(self, self._interact_door_flow(door_tile))

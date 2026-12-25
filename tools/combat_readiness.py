@@ -292,11 +292,25 @@ def authored_room(player, factory, name):
     return matches[0]
 
 
-def battle(player, factory, name, seed, tactical, *, policy_factory=None, configure_enemy=None):
+def battle(
+    player,
+    factory,
+    name,
+    seed,
+    tactical,
+    *,
+    policy_factory=None,
+    configure_enemy=None,
+    room_position=None,
+):
     """Replay an isolated rested build under the actual singleton room rules."""
     with seeded(seed):
         candidate = copy.deepcopy(player)
-        room = authored_room(candidate, factory, name)
+        room = (
+            authored_room(candidate, factory, name)
+            if room_position is None
+            else candidate.world_dict[room_position]
+        )
         enemy = factory()
         if configure_enemy is not None:
             configure_enemy(enemy)

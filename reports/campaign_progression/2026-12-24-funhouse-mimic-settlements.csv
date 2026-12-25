@@ -1,0 +1,106 @@
+variant,route,profile,seed,pacing,event,kind,label,tokens_before,tokens_after,level_before,level_after,xp_gained,gold_gained
+before,Ninja,expanded,1337,patrols,2628,quest,In the Day of Our Lord,0,0,62,63,15000,0
+before,Ninja,expanded-instances,1337,patrols-cockatrice,2568,quest,In the Day of Our Lord,0,0,63,64,15000,0
+before,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1590,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1597,chest,"(1, 4, 7)",1,2,51,51,0,0
+before,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1603,chest,"(4, 5, 7)",2,3,51,51,0,0
+before,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1612,chest,"(5, 4, 7)",3,4,52,52,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice,2669,quest,In the Day of Our Lord,0,0,63,64,15000,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1693,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1703,chest,"(1, 4, 7)",1,2,52,52,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1710,chest,"(4, 5, 7)",2,3,52,52,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1718,chest,"(5, 4, 7)",3,4,52,52,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1731,interaction,Funhouse victory exit,4,4,55,55,0,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,1801,quest,No Laughing Matter,4,4,55,57,15000,0
+before,Ninja,expanded-instances,42,patrols-cockatrice-jester,2846,quest,In the Day of Our Lord,4,4,65,65,15000,0
+before,Ninja,instances,42,patrols-cockatrice-jester,1507,chest,"(1, 9, 7)",0,1,47,47,0,0
+before,Ninja,instances,42,patrols-cockatrice-jester,1517,chest,"(1, 4, 7)",1,2,47,47,0,0
+before,Templar,expanded,1337,patrols-cockatrice,2516,quest,In the Day of Our Lord,0,0,62,63,15000,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1679,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1687,chest,"(1, 4, 7)",1,2,51,51,0,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1693,chest,"(4, 5, 7)",2,3,51,51,0,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1704,chest,"(5, 4, 7)",3,4,52,52,0,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1713,interaction,Funhouse victory exit,4,4,55,55,0,0
+before,Templar,expanded-instances,1337,patrols-cockatrice-jester,1780,quest,No Laughing Matter,4,4,55,56,15000,0
+before,Templar,expanded-instances,42,patrols-cockatrice-jester,1684,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1580,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Beast Master,expanded-instances,42,patrols-cockatrice,2664,quest,In the Day of Our Lord,0,0,63,64,15000,0
+before,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1698,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1588,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1595,chest,"(1, 4, 7)",1,2,51,51,0,0
+before,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1405,chest,"(1, 9, 7)",0,1,47,47,0,0
+before,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1412,chest,"(1, 4, 7)",1,2,47,47,0,0
+before,Grandmaster of Arms,expanded,42,patrols,2603,quest,In the Day of Our Lord,0,0,62,63,15000,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice,2558,quest,In the Day of Our Lord,0,0,63,64,15000,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1590,chest,"(1, 9, 7)",0,1,51,51,0,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1600,chest,"(1, 4, 7)",1,2,52,52,0,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1607,chest,"(4, 5, 7)",2,3,52,52,0,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1614,chest,"(5, 4, 7)",3,4,52,52,0,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1623,interaction,Funhouse victory exit,4,4,55,55,0,0
+before,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1693,quest,No Laughing Matter,4,4,55,57,15000,0
+after,Ninja,expanded,1337,patrols,2628,quest,In the Day of Our Lord,0,0,62,63,15000,0
+after,Ninja,expanded-instances,1337,patrols-cockatrice,2568,quest,In the Day of Our Lord,0,0,63,64,15000,0
+after,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1590,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1597,chest,"(1, 4, 7)",1,2,51,51,0,0
+after,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1604,chest,"(4, 5, 7)",2,3,51,51,0,0
+after,Ninja,expanded-instances,1337,patrols-cockatrice-jester,1614,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Ninja,instances,1337,patrols-cockatrice-jester,1410,chest,"(1, 9, 7)",0,1,47,47,0,0
+after,Ninja,instances,1337,patrols-cockatrice-jester,1418,chest,"(1, 4, 7)",1,2,47,47,0,0
+after,Ninja,instances,1337,patrols-cockatrice-jester,1424,chest,"(4, 5, 7)",2,3,47,47,0,0
+after,Ninja,instances,1337,patrols-cockatrice-jester,1435,chest,"(5, 4, 7)",3,4,48,48,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice,2669,quest,In the Day of Our Lord,0,0,63,64,15000,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1693,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1703,chest,"(1, 4, 7)",1,2,52,52,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1710,chest,"(4, 5, 7)",2,3,52,52,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1719,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1730,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,1800,quest,No Laughing Matter,4,4,55,57,15000,0
+after,Ninja,expanded-instances,42,patrols-cockatrice-jester,2846,quest,In the Day of Our Lord,4,4,65,65,15000,0
+after,Ninja,instances,42,patrols-cockatrice-jester,1507,chest,"(1, 9, 7)",0,1,47,47,0,0
+after,Ninja,instances,42,patrols-cockatrice-jester,1517,chest,"(1, 4, 7)",1,2,47,47,0,0
+after,Ninja,instances,42,patrols-cockatrice-jester,1523,chest,"(4, 5, 7)",2,3,47,47,0,0
+after,Ninja,instances,42,patrols-cockatrice-jester,1534,chest,"(5, 4, 7)",3,4,48,48,0,0
+after,Templar,expanded,1337,patrols-cockatrice,2516,quest,In the Day of Our Lord,0,0,62,63,15000,0
+after,Templar,expanded-instances,1337,patrols-cockatrice-jester,1679,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Templar,expanded-instances,1337,patrols-cockatrice-jester,1686,chest,"(1, 4, 7)",1,2,51,51,0,0
+after,Templar,expanded-instances,1337,patrols-cockatrice-jester,1692,chest,"(4, 5, 7)",2,3,51,51,0,0
+after,Templar,expanded-instances,1337,patrols-cockatrice-jester,1703,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1684,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1695,chest,"(1, 4, 7)",1,2,52,52,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1701,chest,"(4, 5, 7)",2,3,52,52,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1709,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1719,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Templar,expanded-instances,42,patrols-cockatrice-jester,1789,quest,No Laughing Matter,4,4,55,57,15000,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1580,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1587,chest,"(1, 4, 7)",1,2,51,51,0,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1593,chest,"(4, 5, 7)",2,3,51,51,0,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1603,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1612,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Beast Master,expanded-instances,1337,patrols-cockatrice-jester,1680,quest,No Laughing Matter,4,4,55,56,15000,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice,2664,quest,In the Day of Our Lord,0,0,63,64,15000,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1698,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1708,chest,"(1, 4, 7)",1,2,52,52,0,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1715,chest,"(4, 5, 7)",2,3,52,52,0,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1722,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1732,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,1802,quest,No Laughing Matter,4,4,55,57,15000,0
+after,Beast Master,expanded-instances,42,patrols-cockatrice-jester,2833,quest,In the Day of Our Lord,4,4,65,65,15000,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1588,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1596,chest,"(1, 4, 7)",1,2,51,51,0,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1602,chest,"(4, 5, 7)",2,3,51,51,0,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1611,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1619,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,1688,quest,No Laughing Matter,4,4,55,56,15000,0
+after,Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice-jester,2724,quest,In the Day of Our Lord,4,4,65,65,15000,0
+after,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1405,chest,"(1, 9, 7)",0,1,47,47,0,0
+after,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1413,chest,"(1, 4, 7)",1,2,47,47,0,0
+after,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1420,chest,"(4, 5, 7)",2,3,47,47,0,0
+after,Grandmaster of Arms,instances,1337,patrols-cockatrice-jester,1431,chest,"(5, 4, 7)",3,4,48,48,0,0
+after,Grandmaster of Arms,expanded,42,patrols,2603,quest,In the Day of Our Lord,0,0,62,63,15000,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice,2558,quest,In the Day of Our Lord,0,0,63,64,15000,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1590,chest,"(1, 9, 7)",0,1,51,51,0,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1601,chest,"(1, 4, 7)",1,2,52,52,0,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1608,chest,"(4, 5, 7)",2,3,52,52,0,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1615,chest,"(5, 4, 7)",3,4,52,52,0,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1625,interaction,Funhouse victory exit,4,4,55,55,0,0
+after,Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1694,quest,No Laughing Matter,4,4,55,57,15000,0

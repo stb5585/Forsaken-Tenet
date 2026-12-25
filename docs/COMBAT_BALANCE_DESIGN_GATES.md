@@ -757,3 +757,18 @@ A separate correctness regression fixes owner-turn damage text being
 misinterpreted as Crusader shield expiration. The status tick now
 records the specific transient damage amount, and pre-turn consumes it
 once; unrelated owner damage must not hurt an opponent.
+
+
+### Funhouse token Mimics
+
+Token chests use a distinct encounter profile: floor-four baseline and at
+most progression tier five (level 41–50). Delaying the optional detour beyond
+50 does not make its four required fights scale indefinitely. Each can attempt
+Lick, Gold Toss and Slot Machine once per encounter; the remainder of its
+opportunities are normal attacks. Lick's control is three ticks, except Doom
+(six ticks); poison remains 5% maximum HP per tick. Modern Slot Machine pair
+outcomes are limited to three ticks (six for Doom), at most 8% maximum HP
+per damage-over-time tick and at most 50% of base stat for stat increases.
+Existing longer effects are not shortened. The card draw, luck reversals,
+immunities, countermeasures and rewards remain live. The ordinary chest
+Mimic and other users of Lick/Slot Machine keep their original rules.

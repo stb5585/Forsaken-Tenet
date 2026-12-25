@@ -768,6 +768,8 @@ class SlotMachineEffect(Effect):
         rng,
         messages: list[str],
         result: CombatResult,
+        *,
+        bounded: bool = False,
     ) -> None:
         effects = [
             "Berserk",
@@ -814,12 +816,21 @@ class SlotMachineEffect(Effect):
 
         messages.append(f"{effect} has been randomly selected to affect " f"{target.name}.\n")
         effect_dict = target.effect_handler(effect)
+        already_permanent = effect_dict[effect].active and effect_dict[effect].duration == -1
         effect_dict[effect].active = True
-        if effect in ["Blind", "Disarm", "Silence"]:
+        if bounded:
+            # Token Mimics are a repeated optional challenge. Bound the pair
+            # lottery without changing shared player/Jester Slot Machine.
+            duration = 6 if effect == "Doom" else min(duration, 3)
+            if not already_permanent:
+                effect_dict[effect].duration = max(duration, effect_dict[effect].duration)
+        elif effect in ["Blind", "Disarm", "Silence"]:
             effect_dict[effect].duration = -1
         else:
             effect_dict[effect].duration = max(duration, effect_dict[effect].duration)
         if effect in ["Poison", "Bleed", "DOT"]:
+            if bounded:
+                amount = min(amount, 8)
             amount *= int(target.health.max * 0.01)
             effect_dict[effect].extra = amount
             if effect == "DOT":
@@ -829,7 +840,7 @@ class SlotMachineEffect(Effect):
             base_stat = (
                 target.stats.dex if effect == "Speed" else getattr(target.combat, combat_effect)
             )
-            amount *= base_stat // 10
+            amount = min(amount, 5) * (base_stat // 10) if bounded else amount * (base_stat // 10)
             messages.append(
                 f"{target.name}'s {effect.lower()} is " f"temporarily increased by {amount}.\n"
             )
@@ -931,7 +942,15 @@ class SlotMachineEffect(Effect):
             if not rng.randint(0, 1):
                 target = actor
             result.extra["luck_success"] = target is not actor
-            self._apply_random_pair_effect(target, duration, amount**2, rng, messages, result)
+            self._apply_random_pair_effect(
+                target,
+                duration,
+                amount**2,
+                rng,
+                messages,
+                result,
+                bounded=bool(getattr(actor, "funhouse_mimic", False)),
+            )
             return
 
         mod = max(1, score // 3) / 10

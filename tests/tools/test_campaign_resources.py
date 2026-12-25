@@ -435,3 +435,68 @@ def test_funhouse_route_earns_tokens_and_uses_victory_exit():
         assert resources.position(run.player) == entry
         assert not run.world[entry].active
         assert run.player.quest_dict["Side"]["No Laughing Matter"]["Turned In"]
+
+
+def test_matched_replays_do_not_credit_or_restore_the_earned_run():
+    from src.core.combat.encounter import CombatEncounter
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42, preparation="review")
+        player = run.player
+        player.health.current = 1
+        player.mana.current = 0
+        room = next(tile for tile in run.world.values() if isinstance(tile, map_tiles.CavePath0))
+        enemy = enemies.WarTurtle()
+        room.enemy = enemy
+        player.state = "fight"
+        scenario = readiness.ReadinessScenario(
+            player=player,
+            encounter=CombatEncounter.singleton(enemy),
+            using_legacy_enemy=False,
+            include_flee=False,
+            primary_enemy=enemy,
+            paired_policy=False,
+            room=room,
+        )
+        before = resources.snapshot(player)
+        enemy_hp = enemy.health.current
+        results = resources.diagnostic_replays(scenario, 42, tactics=True)
+        assert len(results) == 5
+        assert {(r["rested"], r["policy"]) for r in results} == {
+            (True, "EncounterReviewPolicy"),
+            (True, "StatusReviewPolicy"),
+            (False, "StatusReviewPolicy"),
+            (True, "ActionEconomyReviewPolicy"),
+            (False, "ActionEconomyReviewPolicy"),
+        }
+        assert resources.snapshot(player) == before
+        assert enemy.health.current == enemy_hp
+        assert room.enemy is enemy
+        assert not run.events
+
+
+def test_owned_counterplay_gear_uses_only_legal_inventory():
+    from copy import deepcopy
+    from types import SimpleNamespace
+
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        award_experience(run.player, cumulative_experience_for_level(65))
+        run.build()
+        player = run.player
+        hammer = items.EarthHammer()
+        spare = items.Sledgehammer()
+        for item in (hammer, spare):
+            player.modify_inventory(item)
+        assert player.equip("Weapon", hammer)
+        original = resources.snapshot(player)
+        copied = deepcopy(player)
+        scenario = SimpleNamespace(player=copied, primary_enemy=enemies.Xorn())
+        assert resources.owned_counterplay_gear(scenario) == {"Weapon": spare.name}
+        assert copied.equipment["Weapon"].name == spare.name
+        assert spare.name not in copied.inventory
+        assert hammer.name in copied.inventory
+        assert resources.snapshot(player) == original
+        assert resources.owned_counterplay_gear(scenario) == {}

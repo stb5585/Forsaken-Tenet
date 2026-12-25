@@ -480,7 +480,18 @@ class LickEffect(Effect):
             ):
                 if not target.status_effects[random_effect].active:
                     target.status_effects[random_effect].active = True
-                    if random_effect in ["Silence", "Blind"]:
+                    if getattr(actor, "funhouse_mimic", False):
+                        # The token run requires four wins without a town rest.
+                        # Preserve Doom as a visible countdown with a response window;
+                        # other control now expires rather than locking out a build.
+                        target.status_effects[random_effect].duration = (
+                            6 if random_effect == "Doom" else 3
+                        )
+                        if random_effect == "Poison":
+                            target.status_effects[random_effect].extra = int(
+                                target.health.max * 0.05
+                            )
+                    elif random_effect in ["Silence", "Blind"]:
                         target.status_effects[random_effect].duration = -1
                     else:
                         target.status_effects[random_effect].duration = _rng.randint(
@@ -490,6 +501,7 @@ class LickEffect(Effect):
                             target.status_effects[random_effect].extra = int(
                                 target.health.max * 0.05
                             )
+                    result.effects_applied.setdefault("Status", []).append(random_effect)
                     messages.append(f"{target.name} is affected by {random_effect.lower()}.\n")
 
 

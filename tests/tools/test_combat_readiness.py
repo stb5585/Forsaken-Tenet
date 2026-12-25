@@ -215,3 +215,40 @@ def test_encounter_review_rejects_immune_weapon_arm_and_airborne_grounded_spell(
     assert policy.damage_score(mage, nightmare, abilities.IceLance(), "Cast Spell") > 0
     nightmare.flying = False
     assert policy.damage_score(mage, nightmare, abilities.Tremor(), "Cast Spell") > 0
+
+
+def test_status_review_policy_only_uses_owned_cures():
+    from tools.analytics.readiness_policy import StatusReviewPolicy
+
+    player = campaign.new_player("Warrior")
+    player.modify_inventory(items.PhoenixDown())
+    engine = SimpleNamespace(
+        attacker=player,
+        player=player,
+        defender=enemies.Mimic(4, player_level=45, funhouse=True),
+        available_actions=["Attack", "Use Item", "Defend"],
+        prepare_intent=lambda *args: args,
+    )
+    policy = StatusReviewPolicy()
+    player.status_effects["Doom"].active = True
+    assert policy(engine) == ("Use Item", "Phoenix Down")
+    player.status_effects["Doom"].active = False
+    assert policy(engine) == ("Attack",)
+    assert len(player.inventory["Phoenix Down"]) == 1
+
+
+def test_action_economy_review_penalizes_charging_and_reflected_spells():
+    from tools.analytics.readiness_policy import ActionEconomyReviewPolicy, EncounterReviewPolicy
+
+    actor = campaign.new_player("Warrior")
+    enemy = enemies.WarTurtle()
+    baseline = EncounterReviewPolicy()
+    tactics = ActionEconomyReviewPolicy()
+    charge = abilities.Charge()
+    assert tactics.damage_score(actor, enemy, charge, "Use Skill") == pytest.approx(
+        baseline.damage_score(actor, enemy, charge, "Use Skill") / 2
+    )
+    enemy.magic_effects["Reflect"].active = True
+    spell = abilities.Fireball()
+    assert baseline.damage_score(actor, enemy, spell, "Cast Spell") > 0
+    assert tactics.damage_score(actor, enemy, spell, "Cast Spell") == 0
