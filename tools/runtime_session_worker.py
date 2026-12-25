@@ -207,7 +207,14 @@ def create_scene(scenario):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
-    if scenario in ("nightmare-flight", "jester-masks", "iron-golem-vents", "beholder-ray"):
+    if scenario in (
+        "nightmare-flight",
+        "jester-masks",
+        "iron-golem-vents",
+        "beholder-ray",
+        "red-dragon-breath",
+        "cerberus-maul",
+    ):
         # Isolated visual/turn-cycle fixture: real boss, room, and engine.
         # Large player HP and attack-only enemy selection avoid hiding the
         # phase messages behind terminal defeat or random control actions.
@@ -216,6 +223,8 @@ def create_scene(scenario):
             "jester-masks": (map_tiles.JesterBossRoom, enemies.Jester),
             "iron-golem-vents": (map_tiles.IronGolemBossRoom, enemies.IronGolem),
             "beholder-ray": (map_tiles.CavePath, enemies.Beholder),
+            "red-dragon-breath": (map_tiles.RedDragonBossRoom, enemies.RedDragon),
+            "cerberus-maul": (map_tiles.CerberusBossRoom, enemies.Cerberus),
         }[scenario]
         tile = next(
             tile
@@ -246,6 +255,17 @@ def create_scene(scenario):
                     "opening": True,
                 },
                 *attack_only,
+            ]
+        elif scenario in ("red-dragon-breath", "cerberus-maul"):
+            # Actual authored opening and guard release; isolate the exposed
+            # window from unrelated control or burst spells in this UI fixture.
+            player.stats.dex = 5
+            enemy.stats.dex = 40
+            charge = (
+                "Dragon Breath (Fire)" if scenario == "red-dragon-breath" else "Three-Headed Maul"
+            )
+            enemy._all_boss_actions = enemy.action_stack = [
+                row for row in enemy.action_stack if row["ability"] in {"Attack", charge}
             ]
         else:
             enemy._sealed_actions = enemy.action_stack = attack_only
@@ -435,6 +455,22 @@ def snapshot(game, runtime, frame):
             )
             result["combat"]["ray_guarded"] = any(
                 "guard prevents disintegration" in line for line in combat.combat_view.combat_log
+            )
+        if getattr(enemy, "use_boss_phases", False) or hasattr(enemy, "maul_phase"):
+            is_dragon = getattr(enemy, "use_boss_phases", False)
+            charge = enemy.spellbook["Skills"][
+                "Dragon Breath (Fire)" if is_dragon else "Three-Headed Maul"
+            ]
+            result["combat"]["late_phase"] = enemy.flight_phase if is_dragon else enemy.maul_phase
+            result["combat"]["phase_label"] = enemy.encounter_phase_label
+            result["combat"]["late_charge_active"] = charge.charging
+            result["combat"]["late_charge_warning"] = any(
+                ("inhaling deeply" if is_dragon else "rearing all three heads") in line
+                for line in combat.combat_view.combat_log
+            )
+            result["combat"]["late_charge_guarded"] = any(
+                ("guard dampens the breath" if is_dragon else "avoids the stun") in line
+                for line in combat.combat_view.combat_log
             )
     return result
 

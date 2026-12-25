@@ -122,6 +122,13 @@ class MinotaurRush:
         return _load_yaml_ability("minotaur_rush.yaml", cls_name="MinotaurRush")
 
 
+class CerberusMaul:
+    """Cerberus's telegraphed coordinated lunge."""
+
+    def __new__(cls):
+        return _load_yaml_ability("cerberus_maul.yaml", cls_name="CerberusMaul")
+
+
 class WendigoCrushingBlow:
     """Wendigo-only crushing attack with a brace response."""
 

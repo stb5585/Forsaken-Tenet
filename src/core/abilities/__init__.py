@@ -133,6 +133,7 @@ from .enemy import (
     BrainGorge,
     BreatheFire,
     Cataclysm,
+    CerberusMaul,
     ChooseFate,
     ConsumeItem,
     Counterspell,

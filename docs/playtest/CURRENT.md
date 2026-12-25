@@ -773,3 +773,15 @@ Automated lifecycle coverage does not close these manual acceptance items:
   the last forfeited owner opportunity. The lifecycle correction is shared.
   Preserve the optional four-token Funhouse, required-path level pacing,
   and manual Behemoth lethal-reaction parity check above.
+
+### Red Dragon and Cerberus counterplay
+
+- At earned level/gear near 60 and 70, confirm the charge warning, Defend
+  mitigation and legal interrupt; check the grounded dragon and cooled
+  Cerberus labels, vulnerabilities, five active opportunities, warning and
+  recovery transition. Check that stun pauses the active opportunity count.
+- Verify fire remains dangerous outside the exposed windows, healing and
+  control cannot loop, and the Dragoon transformation is unchanged.
+- Complete both fights without fixture resources, verify relic/quest
+  settlement and then inspect the Guardian trial completion issue separately.
+  Automated readiness and isolated runtime scenes are not manual acceptance.

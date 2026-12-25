@@ -21,6 +21,8 @@ from tests.test_framework import TestGameState
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze", "shields their eyes"),
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow", "avoids the stun"),
         (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush", "avoids the stun"),
+        (enemies.RedDragon, map_tiles.RedDragonBossRoom, "Dragon Breath (Fire)", "guard dampens"),
+        (enemies.Cerberus, map_tiles.CerberusBossRoom, "Three-Headed Maul", "avoids the stun"),
         (
             enemies.Beholder,
             map_tiles.CavePath,
@@ -574,3 +576,130 @@ def test_iron_golem_repair_is_one_bounded_enemy_opportunity_not_player_reaction(
     assert golem.health.current == 100
     assert golem.resistance["Physical"] == 0.5
     assert items.Laser2().damage == 70 and enemies.Golem().resistance["Physical"] == 0.5
+
+
+@pytest.mark.parametrize(
+    "factory,room_factory,charge,phase_attr,initial,exposed,warning",
+    [
+        (
+            enemies.RedDragon,
+            map_tiles.RedDragonBossRoom,
+            "Dragon Breath (Fire)",
+            "flight_phase",
+            "airborne",
+            "grounded",
+            "lands",
+        ),
+        (
+            enemies.Cerberus,
+            map_tiles.CerberusBossRoom,
+            "Three-Headed Maul",
+            "maul_phase",
+            "guarding",
+            "recovering",
+            "hide cools",
+        ),
+    ],
+)
+def test_late_boss_interruption_opens_finite_vulnerability_window(
+    factory, room_factory, charge, phase_attr, initial, exposed, warning
+):
+    player = TestGameState.create_player(class_name="Warrior", health=(2000, 2000))
+    player.state = "fight"
+    enemy = factory()
+    room = room_factory(10, 10, 5)
+    room.enemy = enemy
+    engine = BattleEngine(player, enemy, room, rng=random.Random(42))
+    engine.start_battle()
+    engine.attacker, engine.defender = enemy, player
+    old_defense, old_mdef = enemy.combat.defense, enemy.combat.magic_def
+    with using_random_source(random.Random(42)):
+        assert engine.pre_turn().can_act
+        assert enemy.options(player, [], room) == ("Use Skill", charge)
+        engine._execute_skill(charge)
+        assert guardable_enemy_charge_active(enemy)
+        assert "charging" in enemy.encounter_phase_label.lower()
+        enemy.status_effects["Stun"].active = True
+        enemy.status_effects["Stun"].duration = 1
+        stopped = engine.pre_turn()
+        assert not stopped.can_act and "interrupted" in stopped.effects_text
+        assert not guardable_enemy_charge_active(enemy)
+        assert getattr(enemy, phase_attr) == initial
+        assert charge in enemy._used_single_use_abilities
+        transition = engine.pre_turn()
+        assert not transition.can_act and warning in transition.inactive_reason
+        assert getattr(enemy, phase_attr) == exposed
+        assert enemy.resistance["Physical"] == 0
+        assert enemy.combat.defense < old_defense
+        assert enemy.combat.magic_def < old_mdef
+        if isinstance(enemy, enemies.RedDragon):
+            assert not enemy.flying
+            assert enemy.resistance["Ice"] < 0 and enemy.resistance["Water"] < 0
+        else:
+            assert not enemy.equipment["Armor"].special
+            assert enemy.resistance["Ice"] < 0
+        assert charge not in {entry["ability"] for entry in enemy.action_stack}
+        # A finite recovery window has five active actions; skipping a stunned
+        # opportunity cannot consume one of them.
+        enemy.status_effects["Stun"].active = True
+        enemy.status_effects["Stun"].duration = 1
+        assert not engine.pre_turn().can_act
+        assert enemy._phase_turns == 0
+        for _ in range(5):
+            assert engine.pre_turn().can_act
+        assert not engine.pre_turn().can_act
+        assert getattr(enemy, phase_attr) == initial
+        assert charge not in enemy._used_single_use_abilities
+        assert enemy.combat.defense == old_defense
+        assert enemy.combat.magic_def == old_mdef
+        enemy._used_single_use_abilities.add("Regen")
+        enemy.effects(end=True)
+        assert not enemy._used_single_use_abilities
+        assert getattr(enemy, phase_attr) == initial
+
+
+def test_late_boss_sustain_and_equipment_changes_are_instance_local():
+    dragon = enemies.RedDragon()
+    transformed = enemies.RedDragon2()
+    cerberus = enemies.Cerberus()
+    assert dragon.spellbook["Spells"]["Regen"].heal == 0.06
+    assert cerberus.spellbook["Spells"]["Regen"].heal == 0.05
+    assert (
+        dragon.spellbook["Spells"]["Regen"].turns
+        == cerberus.spellbook["Spells"]["Regen"].turns
+        == 2
+    )
+    assert "Regen" in dragon.spellbook["Skills"]["Doublecast"]._effects[0].exclude_spells
+    assert "Regen" not in abilities.Doublecast()._effects[0].exclude_spells
+    assert "Regen" in dragon.single_use_abilities
+    assert {"Regen", "Shell", "Trip"} <= cerberus.single_use_abilities
+    assert cerberus.spellbook["Skills"]["Trip"]._duration == 1
+    assert cerberus.spellbook["Skills"]["Trip"]._duration_stat is None
+    assert abilities.Trip()._duration_stat == "strength"
+    assert abilities.Regen2().heal == 0.3 and abilities.Regen3().heal == 0.4
+    assert not dragon.equipment["Weapon"].special
+    assert items.DragonTail2().special
+    assert items.CerberusHide().fire_damage == 50 and items.CerberusHide().special
+    assert dragon.spellbook["Skills"]["Dragon Breath (Fire)"]._effects[0].guardable
+    assert not abilities.DragonBreathFire()._effects[0].guardable
+    assert not transformed.use_boss_phases
+    assert transformed.flying and transformed.health.max == 1952
+    assert transformed.encounter_phase_label is None
+    assert transformed.spellbook["Spells"]["Regen"].heal == 0.3
+    assert not transformed.spellbook["Skills"]["Dragon Breath (Fire)"]._effects[0].guardable
+
+
+def test_red_dragon_breath_guard_reduces_damage(monkeypatch):
+    monkeypatch.setattr(random, "uniform", lambda lo, hi: 1.0)
+    damage = []
+    for guarded in (False, True):
+        player = TestGameState.create_player(class_name="Warrior", health=(2000, 2000))
+        dragon = enemies.RedDragon()
+        if guarded:
+            player.enter_defensive_stance()
+        skill = dragon.spellbook["Skills"]["Dragon Breath (Fire)"]
+        before = player.health.current
+        for _ in range(3):
+            skill.use(dragon, player)
+        damage.append(before - player.health.current)
+    assert 0 < damage[1] <= damage[0] / 2 + 1

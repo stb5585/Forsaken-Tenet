@@ -10,12 +10,12 @@ from tools.characterize_foundational_contract import (
 def test_ability_inventory_captures_current_legacy_metadata_shape():
     inventory = ability_inventory()
 
-    assert inventory["ability_count"] == 204
+    assert inventory["ability_count"] == 205
     assert inventory["filename_slugs_unique"] is True
     assert inventory["legacy_value_counts"]["type"]["Skill"] == 83
     assert inventory["legacy_value_counts"]["type"]["Spell"] == 47
     assert inventory["missing_legacy_fields"]["subtype"] == 13
-    assert inventory["missing_legacy_fields"]["school"] == 165
+    assert inventory["missing_legacy_fields"]["school"] == 166
 
 
 def test_contact_matrix_is_seeded_and_records_both_legacy_rolls():

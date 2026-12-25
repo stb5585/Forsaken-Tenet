@@ -563,9 +563,14 @@ Cambion-access pilot reaches the Chalice map in two runs; an undefined
 AbilityUpgrade reward prevents valid Chalice settlement and needs a design
 decision. Headless finale story fixtures are not earned victories.
 
-**Next:** investigate Red Dragon and Cerberus encounter-specific counterplay
-and the Chalice reward decision. Preserve second-promotion and character-level
-targets and the optional Funhouse.
+The [late-boss counterplay follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151)
+raises matched rested wins to 16/20 and 12/20 at level 60/70, and earned
+wins to 13/14 and 9/11, respectively. Eight routes enter the Liminal Gap;
+five Echo victories do not settle their Guardian trial and three time out.
+**Next:** isolate the Guardian trial settlement defect before further finale
+balance, investigate the remaining ordinary attrition and Triangulus Echo
+timeouts, and resolve the Chalice reward decision. Preserve second-promotion
+and character-level targets and the optional Funhouse.
 Repeat the matched continuous/rested verification, then extend earned
 Cambion traversal and the ordinary ending. Resolve Pygame Behemoth lethal-turn
 parity separately before acceptance. The proposed empowered final at 90–95

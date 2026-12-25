@@ -466,12 +466,14 @@ class BreathDamageEffect:
         announce_message: str = "{actor} unleashes a breath of {element} energy!\n",
         damage_message: str = "{target} takes {damage} damage from the breath weapon.\n",
         no_effect_message: str = "The breath weapon has no effect on {target}.\n",
+        guardable: bool = False,
     ):
         self.multiplier = multiplier
         self.element = element
         self.announce_message = announce_message
         self.damage_message = damage_message
         self.no_effect_message = no_effect_message
+        self.guardable = guardable
 
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         import random as _rng
@@ -487,12 +489,19 @@ class BreathDamageEffect:
         variance = _rng.uniform(DAMAGE_VARIANCE_LOW, DAMAGE_VARIANCE_HIGH)
         damage = int(base_damage * variance)
 
+        guarded = self.guardable and target.status_effects["Defend"].active
+        if guarded:
+            damage //= 2
         hit, defense_msg, damage = target.handle_defenses(actor, damage, typ=typ)
         reduction_msg = ""
         if hit:
             _, reduction_msg, damage = target.damage_reduction(damage, actor, typ=typ)
 
         messages.append(self.announce_message.format(actor=actor.name, element=typ))
+        if guarded:
+            messages.append(
+                f"{target.name} braces against the flames; the guard dampens the breath.\n"
+            )
         if defense_msg:
             messages.append(defense_msg)
         if reduction_msg:

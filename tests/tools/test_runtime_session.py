@@ -184,6 +184,8 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
         "jester-masks",
         "iron-golem-vents",
         "beholder-ray",
+        "red-dragon-breath",
+        "cerberus-maul",
     ),
 )
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
@@ -242,6 +244,18 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert warning["combat"]["ray_warning"] is True
         assert "Ray focusing" in warning["combat"]["phase_label"]
         for name in ("ray-warning", "ray-guarded"):
+            assert (output / f"{name}.png").is_file()
+    elif scenario in ("red-dragon-breath", "cerberus-maul"):
+        assert state["combat"]["late_phase"] == (
+            "grounded" if scenario == "red-dragon-breath" else "recovering"
+        )
+        assert state["combat"]["late_charge_guarded"] is True
+        assert state["combat"]["late_charge_active"] is False
+        assert 0 < state["player"]["health"] < state["player"]["health_max"]
+        warning = json.loads((output / "charge-warning.json").read_text())
+        assert warning["combat"]["late_charge_warning"] is True
+        assert "charging" in warning["combat"]["phase_label"]
+        for name in ("charge-warning", "guarded-release", "exposed-window"):
             assert (output / f"{name}.png").is_file()
     elif scenario == "patrol-report":
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (6, 9, 1)
