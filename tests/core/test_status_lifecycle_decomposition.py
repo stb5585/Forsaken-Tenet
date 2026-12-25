@@ -130,3 +130,44 @@ def test_early_stop_leaves_later_effects_unticked(gate, monkeypatch):
         assert text.index("melts") < text.index("poison damages") < text.index("regenerated")
         assert character.status_effects["Poison"].duration == 1
         assert character.magic_effects["Regen"].duration == 1
+
+
+def test_fear_duration_expires_without_shortening_other_effects(monkeypatch):
+    character = _player()
+    events = _observe(character, monkeypatch)
+    character.status_effects["Fear"] = StatusEffect(True, 2, 0, "Terrify")
+    character.status_effects["Silence"] = StatusEffect(True, -1)
+    character.effects()
+    assert character.status_effects["Fear"].active
+    assert character.status_effects["Fear"].duration == 1
+    assert character.effects() == "Patient's fear fades after costing this turn.\n"
+    assert character.status_effects["Fear"] == StatusEffect()
+    assert character.status_effects["Silence"].duration == -1
+    assert events == [("removed", "Fear", "Duration Expired", True, 0)]
+    character.effects()
+    assert not character._fear_expired_this_turn
+
+
+@pytest.mark.parametrize("haunted", [False, True])
+def test_expiring_fear_costs_exactly_one_owner_opportunity(haunted, monkeypatch):
+    from src.core import enemies, map_tiles
+    from src.core.combat.battle_engine import BattleEngine
+
+    character = _player()
+    enemy = enemies.Goblin()
+    room = map_tiles.CavePath(10, 10, 5)
+    room.enemy = enemy
+    character.state = "fight"
+    engine = BattleEngine(character, enemy, room)
+    engine.start_battle()
+    engine.attacker, engine.defender = character, enemy
+    if haunted:
+        character.haunted_turns = 1
+        monkeypatch.setattr(gameplay_random, "randint", lambda low, high: high)
+    else:
+        character.status_effects["Fear"] = StatusEffect(True, 1, 0, "Terrify")
+    first = engine.pre_turn()
+    assert not first.can_act
+    assert not character.status_effects["Fear"].active
+    assert "fear fades" in first.effects_text
+    assert engine.pre_turn().can_act

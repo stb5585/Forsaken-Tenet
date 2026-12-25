@@ -185,6 +185,13 @@ class TurnPreparationMixin:
             )
             return result
 
+        if getattr(self.attacker, "_fear_expired_this_turn", False):
+            # A turn-start affliction can apply and expire Fear within this
+            # very tick. Do not offer an action on its forfeited opportunity.
+            result.can_act = False
+            result.inactive_reason = ""
+            return result
+
         detection_text = self._automatic_detection_text()
         if detection_text:
             result.effects_text = f"{result.effects_text or ''}{detection_text}"
@@ -237,6 +244,7 @@ class TurnPreparationMixin:
             "is no longer stunned",
             "is no longer asleep",
             "is no longer prone",
+            "fear fades after costing this turn",
             "returns to their true form",
         )
         effects_lower = (effects_text or "").lower()
