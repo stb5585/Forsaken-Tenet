@@ -662,24 +662,19 @@ class DungeonInteractionMixin:
                 qm = QuestManager(
                     self.presenter,
                     self.player_char,
-                    quest_text_renderer=lambda text: (
-                        yield from action_result(
-                            self._show_dungeon_dialogue_flow(
-                                text, title="Nimue", image_path=nimue_image_path
-                            )
-                        )
+                    quest_text_renderer=lambda text: self._show_dungeon_dialogue(
+                        text, title="Nimue", image_path=nimue_image_path
                     ),
-                    quest_choice_renderer=lambda prompt, options: (
-                        yield from action_result(
-                            self._show_dungeon_choice_flow(
-                                prompt, options, image_path=nimue_image_path
-                            )
-                        )
+                    quest_choice_renderer=lambda prompt, options: self._show_dungeon_choice(
+                        prompt, options, image_path=nimue_image_path
                     ),
                     renderer_preserve_formatting=True,
                 )
-                did_action, showed_message = qm.check_and_offer(
-                    "Nimue", show_help=False, suppress_no_quests_message=True
+                did_action, showed_message = yield LegacyCallState(
+                    self,
+                    lambda: qm.check_and_offer(
+                        "Nimue", show_help=False, suppress_no_quests_message=True
+                    ),
                 )
                 if not did_action and (not showed_message):
                     hint = qm.get_random_help_hint("Nimue")

@@ -1203,10 +1203,10 @@
           "What": "Golden Chalice",
           "Total": 1,
           "Start Text": "Your strength and courage have both been tested. Now you must seek that which was lost—the Golden Chalice, a sacred vessel imbued with ancient power. It lies hidden somewhere in the depths below, guarded by trials and riddles. Many have sought it; few have found it. If you can locate this relic and bring it to me, you will have proven yourself worthy of Merzhin's defeat. The chalice will amplify your spirit and prepare you for the trials ahead.",
-          "End Text": "You have found the Golden Chalice! Its holy radiance fills my spring, and I can feel the balance of power shifting in your favor. You are truly ready now. When you wish to enter the Realm of Cambion and face Merzhin, return to me. The chalice's blessing will guide you through his illusions.",
+          "End Text": "You have found the Golden Chalice! Its holy radiance fills my spring, and I can feel the balance of power shifting in your favor. You are truly ready now. When you wish to enter the Realm of Cambion and face Merzhin, return to me. Choose one family of abilities to receive the chalice's permanent blessing: ten percent greater damage. Its power will guide you through his illusions.",
           "Help Text": "The Golden Chalice was lost in the deepest levels long ago. Speak with the travelers and keepers of knowledge throughout the dungeon—they may provide clues to its location. Search wisely.",
           "Reward": [
-            "AbilityUpgrade"
+            "Chalice Blessing"
           ],
           "Reward Number": 1,
           "Experience": 15000,

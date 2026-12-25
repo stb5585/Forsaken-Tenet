@@ -640,6 +640,20 @@ Automated lifecycle coverage does not close these manual acceptance items:
   observe the normal finale around level 80. The optional empowered
   encounter at 90–95 is not implemented in this slice.
 
+## Optional Chalice and Cambion acceptance
+
+- Claim the Chalice through actual travel; decline the blessing and confirm
+  no XP, reward or turn-in, then select one elemental, Arcane, Divine or
+  Physical family. Verify qualifying direct combat damage and no bonus
+  to basic attacks, unrelated abilities, healing or companions. Reload
+  without granting a second blessing or bypassing a promotion.
+- Navigate all portal pairs and rotators to four clues; unlock the MP Lock
+  at the terminal. Save/load before and after the switch. Test incorrect
+  codes and alarm encounters, then reach Merzhin through the connected
+  sector. Observe its telegraph; Defend or interrupt, win, and check the
+  return to Nimue and final reward exactly once. Try a non-Grandmaster
+  route at the intended tier. The ordinary finale must not require it.
+
 ## Middle-floor optional expansion acceptance
 
 - Enter Hollow Conservatory from the floor-three root-framed alcove. Inspect

@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from src.core import enemies, items, main_story, map_tiles, quest_progress
+from src.core import chalice, enemies, items, main_story, map_tiles, quest_progress
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
 from tests.campaign_helpers import reach_final_threshold
@@ -150,25 +150,38 @@ def test_nimue_item_reward_identifiers_resolve_to_existing_item_classes():
     quests = get_quests()["Nimue"]["Side"]
     assert quests["55"]["Oedipal Complex"]["Reward"] == [items.MagicPendant]
     assert quests["65"]["The Wizard's Folly"]["Reward"] == [items.Excalibur]
-    # No invented ability upgrade mechanics or substitute reward.
-    assert quests["60"]["The Holy Grail of Quests"]["Reward"] == ["AbilityUpgrade"]
+    assert quests["60"]["The Holy Grail of Quests"]["Reward"] == [chalice.REWARD]
 
 
-def test_chalice_undefined_reward_reports_blocker_without_granting_resources():
+@pytest.mark.parametrize("reward", [chalice.REWARD, chalice.LEGACY_REWARD])
+def test_chalice_reward_choice_save_and_load_once(reward):
+    from src.core.save_system import PlayerDataSerializer
+
     with readiness.seeded(42):
         run = endgame.CambionAccessRun(*linked_cases()[0])
-        run.player.change_location(*map_tiles.UNDERGROUND_SPRING_POS)
-        run.accept("The Holy Grail of Quests")  # Independent quest-settlement fixture.
-        quest = run.player.quest_dict["Side"]["The Holy Grail of Quests"]
-        quest["Completed"] = True
-        before = resources.snapshot(run.player)
-        with pytest.raises(
-            resources.RouteStopped, match="undefined authored reward: AbilityUpgrade"
-        ):
-            run.spring()
-        assert resources.snapshot(run.player) == before
-        assert not quest["Turned In"]
-        assert run.player.location_z == 3
+        p = run.player
+        run.accept(chalice.QUEST)
+        quest = p.quest_dict["Side"][chalice.QUEST]
+        quest.update(Completed=True, Reward=[reward])
+        before = resources.snapshot(p)
+        run.manager.quest_choice_renderer = lambda *_: None
+        with resources.headless_settlement(run):
+            assert not run.manager.turn_in_completed_quest(
+                chalice.QUEST, "Side", show_end_text=False
+            )
+            assert resources.snapshot(p) == before
+            assert chalice.selected_family(p) is None
+            answers = iter((3, 1))
+            run.manager.quest_choice_renderer = lambda *_: next(answers)
+            assert run.manager.turn_in_completed_quest(chalice.QUEST, "Side", show_end_text=False)
+            assert not run.manager.turn_in_completed_quest(
+                chalice.QUEST, "Side", show_end_text=False
+            )
+        assert p.progression.total_xp == before["xp"] + 15000
+        assert chalice.selected_family(p) == "Ice"
+        loaded = PlayerDataSerializer.deserialize(PlayerDataSerializer.serialize(p))
+        assert chalice.selected_family(loaded) == "Ice"
+        assert loaded.quest_dict["Side"][chalice.QUEST]["Reward"] == [chalice.REWARD]
 
 
 def test_cambion_access_uses_real_nimue_entry_and_mp_lock():
@@ -404,3 +417,97 @@ def test_interrupted_ending_recovers_choice_once_after_save(monkeypatch, answer,
         endgame.drive(run.scenes._interact_final_room_flow(tile))
         assert len(saved) == 1
         assert restored.main_story["epilogue_choice"] == value
+
+
+def test_cambion_clues_and_terminal_use_actual_portal_and_rotator_moves():
+    with readiness.seeded(42):
+        run = endgame.CambionAccessRun(*linked_cases()[0])
+        p = run.player
+        p.change_location(*map_tiles.UNDERGROUND_SPRING_POS)
+        map_tiles.enter_realm_of_cambion(p)
+        run.game._random_combat = False  # Navigation fixture only; not earned readiness.
+        messages = []
+        for target in map_tiles.CAMBION_CODE_CLUES:
+            if not p.cambion_state["clues_found"].get(f"{target[0]},{target[1]},{target[2]}"):
+                messages.extend(run.cambion_waypoint(target))
+        assert len(p.cambion_state["clues_found"]) == 4
+        assert len([m for m in messages if "digit" in m]) == 4
+        assert p.anti_magic_active
+        run.cambion_waypoint(map_tiles.CAMBION_SWITCH_POS)
+        terminal = run.world[map_tiles.CAMBION_SWITCH_POS]
+        assert terminal.attempt_disable(run.game, "2749")
+        assert not p.anti_magic_active
+        assert run.travel_steps > 4
+
+
+def test_cambion_save_restores_clues_lock_and_return():
+    from src.core.save_system import PlayerDataSerializer
+
+    p = run_fixture().player
+    p.change_location(*map_tiles.UNDERGROUND_SPRING_POS)
+    map_tiles.enter_realm_of_cambion(p)
+    map_tiles.reveal_cambion_code_clue(p, next(iter(map_tiles.CAMBION_CODE_CLUES)))
+    map_tiles.disable_cambion_anti_magic(p)
+    payload = PlayerDataSerializer.serialize(p)
+    restored = PlayerDataSerializer.deserialize(payload)
+    assert restored.cambion_state == p.cambion_state
+    assert not map_tiles.cambion_anti_magic_active(restored)
+    restored.exit_realm_of_cambion()
+    assert resources.position(restored) == map_tiles.UNDERGROUND_SPRING_POS
+    payload.pop("cambion_return")
+    payload.pop("cambion_state")
+    restored = PlayerDataSerializer.deserialize(payload)
+    assert map_tiles.cambion_anti_magic_active(restored)
+    restored.exit_realm_of_cambion()
+    assert resources.position(restored) == map_tiles.UNDERGROUND_SPRING_POS
+
+
+def test_spring_real_quest_manager_receives_synchronous_choice(monkeypatch):
+    from functools import partial
+    from types import SimpleNamespace
+
+    from src.ui_pygame.gui import confirmation_popup
+    from src.ui_pygame.gui.dungeon_manager import interactions
+
+    run = endgame.CambionAccessRun(*linked_cases()[0])
+    p = run.player
+    p.change_location(*map_tiles.UNDERGROUND_SPRING_POS)
+    spring = run.world[map_tiles.UNDERGROUND_SPRING_POS]
+    spring.drink = spring.nimue = spring.nimue_met_before = True
+    run.accept(chalice.QUEST)
+    p.quest_dict["Side"][chalice.QUEST]["Completed"] = True
+    run.scenes.presenter = SimpleNamespace(screen=None)
+    answers = iter((3, 2))
+    monkeypatch.setattr(run.scenes, "_show_dungeon_choice", lambda *a, **k: next(answers))
+    monkeypatch.setattr(
+        confirmation_popup, "ConfirmationPopup", partial(endgame.EndingPresentation, run.transcript)
+    )
+    monkeypatch.setattr(
+        interactions, "get_npc_art_manager", lambda: SimpleNamespace(get_image_path=lambda _: None)
+    )
+    with resources.headless_settlement(run):
+        # No QuestManager factory patch: production passes the real synchronous
+        # renderer into its real settlement boundary.
+        endgame.drive(run.scenes._interact_underground_spring_flow(spring))
+    assert chalice.selected_family(p) == "Electric"
+
+
+def test_class_ready_reserve_uses_only_gold_and_real_shop_stock():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    run = endgame.ClassReadyRun(*linked_cases()[0])
+    p = run.player
+    assert run.additional_supplies() == []
+    run.completed.append("Nightmare")
+    award_experience(p, cumulative_experience_for_level(65))
+    p.gold = 100000
+    before = p.gold
+    purchases = run.additional_supplies()
+    assert purchases
+    assert before - p.gold == sum(row["price"] for row in purchases) <= before // 5
+    for row in purchases:
+        item = p.inventory[row["item"]][0]
+        assert isinstance(item, (items.HealthPotion, items.ManaPotion))
+        assert item.percent >= 0.5
+    # Once stocked, the reserve does not continue buying.
+    assert run.additional_supplies() == []

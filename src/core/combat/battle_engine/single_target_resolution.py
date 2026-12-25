@@ -130,7 +130,12 @@ class SingleTargetActionResolutionMixin:
         elif action == "Steal As Well":
             result.message = self._execute_steal_as_well(choice)
         elif action == "Use Skill":
-            result.message = self._execute_skill(choice, slot_machine_callback)
+            from ... import chalice
+
+            with chalice.ability_context(
+                self.attacker, self._ability_for_action(action, choice), skill=True
+            ):
+                result.message = self._execute_skill(choice, slot_machine_callback)
             result.fled = bool(self.flee)
         elif action == "Tame":
             result.message = self._execute_skill("Tame", slot_machine_callback)

@@ -332,6 +332,10 @@ class CharacterDefenseMixin:
 
         msg = ""
 
+        from .. import chalice
+
+        damage = chalice.boosted_damage(self, damage, "Physical", weapon=True)
+
         # Elemental + physical resistance
         e_resist = 0
         if self.equipment[att].element:
@@ -666,6 +670,9 @@ class CharacterDefenseMixin:
         Returns:
             tuple: (hit: bool, message: str, final_damage: int)
         """
+        from .. import chalice
+
+        damage = chalice.boosted_damage(attacker, damage, typ)
         if typ != "Physical" and damage > 0:
             from ..classes import ability_mechanics
 

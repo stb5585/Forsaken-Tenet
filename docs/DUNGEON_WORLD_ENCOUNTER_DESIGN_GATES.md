@@ -184,7 +184,14 @@ The current Realm of Cambion compatibility baseline is:
 - portal pairs and portal flavor;
 - MP Lock switch and clue code (legacy `anti_magic_active` state);
 - alarm enemies;
-- Merzhin encounter and return handling.
+- Merzhin encounter and return handling;
+- one corridor connecting the (16,4,8) portal to the previously isolated
+  clue/boss sector; preserve all four clues and portal pairs;
+- save/load of MP Lock state, discovered clues, alarms and spring return
+  location (legacy missing return falls back to the spring);
+- the Golden Chalice remains optional: Nimue grants one permanent chosen
+  ability-family +10% direct damage blessing, 15,000 XP and access to her
+  follow-up without promotion bypass.
 
 Deeper Cambion rooms, rewards, special tiles, and encounter variants are
 deferred until a concrete content beat is chosen. That future beat should define

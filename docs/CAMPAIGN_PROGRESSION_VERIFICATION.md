@@ -2840,3 +2840,146 @@ different earned route completions.
 The full 88-route campaign, fully promoted Wizard, remaining early/ordinary
 attrition, optional Cambion/Chalice and Behemoth runtime parity, and manual
 gameplay acceptance remain separate.
+
+## Full 88-route readiness and optional Cambion progression (post-PR 154)
+
+Baseline: master merge `26a10824164d71a1399f0241297b349d9a0c5012`
+(tree identical to PR 154's head). All 88 normal continuous earned-resource
+cases ran, 44 review and 44 prepared, without the optional Chalice or
+new readiness policy. The following are intended promotion paths, not
+claims that their final classes were actually acquired.
+
+| Intended path | Routes | Ending completed | Actual final promotion reached |
+| --- | ---: | ---: | ---: |
+| Assassin / Ninja | 20 | 1 | 14 |
+| Cleric / Templar | 16 | 1 | 7 |
+| Sorcerer / Wizard | 16 | 0 | 0 |
+| Ranger / Beast Master | 16 | 3 | 6 |
+| Weapon Master / Grandmaster of Arms | 20 | 15 | 16 |
+| Total | 88 | 20 | 43 |
+
+Eleven review and nine prepared cases complete the ordinary epilogue and
+save round-trip. Twenty-one routes reach the true final; twenty settle it.
+All 88 have zero invalid intents. Forty-seven stop in the Domingo prefix,
+eight at Polaris guardians, two in the Red Dragon segment, ten in the
+Cerberus segment, one at true Vesperion. These are stage labels, not
+necessarily the enemy that defeated the player.
+
+Top terminal encounters: Nightmare (12), Basilisk (8), Behemoth (7),
+War Turtle (6), Antlion/Jester/Warforged/Cerberus (4 each). The existing
+matched copied rested failure diagnostics win at least once for all
+eight Basilisk, seven Behemoth and six War Turtle failures. Four Ninja
+War Turtle failures enter around 20% HP / 34% MP; three Ninja Basilisk
+failures enter at 16–21% MP despite high HP. One Templar Behemoth failure
+enters at 2% MP. Conversely, all twelve Nightmare failures start at
+84–99% HP and 84–95% MP; eight are Sorcerer-path and four Ranger-path.
+That is evidence to prioritize early class toolkit/counterplay separately
+from upstream attrition rather than applying a global enemy-stat cut.
+
+### Class-specific preparedness
+
+The opt-in `--class-ready` policy purchases up to two half-or-better
+health and mana potions per type using at most 20% of gold remaining
+after the normal shopping budget, at real shop prices. It uses existing
+PreparedReviewPolicy for ordinary midcampaign battles and Sorcerer/Wizard
+actions. This is a diagnostic, not a runtime change or a free rest.
+Twenty matched cases (indices 0, 2, 10, 12, 18, 20, 22, 24, 26, 28 and
+their prepared counterparts +44) were replayed. Three advance to a
+later campaign stage (0, 12, 70); other stop stages are unchanged.
+None completes the campaign. Case 20 clears its original War Turtle
+stop but reaches Iron Golem instead; several terminal opponents change
+within the same stage. All twenty stop before the finale. The harness
+driver was corrected during the investigation; those outcomes precede
+its affected finale presentation code and are not evidence of finale parity.
+
+All sixteen ordinary intended Wizard routes stop as Sorcerers, not
+Wizards. A separate staged level-80 fixture records 15 simulated
+successful fire casts through the affinity hook before promoting; no
+earned progression is claimed. With the real Wizard class, twelve
+probes (two seeds, two policies, three enemies) yield 4/4 Infinitas,
+4/4 Reflection, and 2/4 ordinary Vesperion (both seed-1337 policies).
+The seed-42 copies time out at the 150-action limit. The passive
+Counterspell entry was erroneously eligible as a spell to cast; the
+real runtime now excludes passive/non-castable entries. The staged
+training events do not replace the promotion requirement. Real earned
+affinity progression, resource-aware cast selection and seed-42 final
+damage throughput remain follow-ups.
+
+### Optional Cambion, separate from the ordinary ending
+
+The authorized Chalice reward is one permanent, chosen family, +10%
+qualifying ability damage before standard mitigation (integer rounding).
+Choose Physical offensive skills, Divine (Holy), Arcane, or one of Fire,
+Ice, Electric, Water, Earth and Wind. The selection is irrevocable after
+settlement; declining defers turn-in without XP or reward. No ability is
+learned or promotion bypassed. The chosen family is persisted as part
+of the existing quest record; legacy outstanding `AbilityUpgrade`
+records are accepted and converted to the new reward when settled.
+The 15,000 XP and optional Cambion access are unchanged. Basic attacks,
+healing, consumables and independently acting companions do not inherit
+the blessing. Direct common damage/weapon/missile and selected bespoke
+physical effect paths are covered. Unclassified bespoke damage,
+percentage drains and periodic effects have not been comprehensively
+audited and are not claimed as boosted.
+
+Nimue's synchronous QuestManager was receiving coroutine renderers from
+the spring interactions: it could discard dialogue and fail to accept
+quest offers. The spring now uses the synchronous compatibility
+callbacks via a LegacyCallState, outside the active screen stack. The
+harness driver executes this state. The Cambion map also had a disconnected
+portal sector: the second clue and Merzhin could not be reached. One
+existing corridor tile at (16,5,8) now joins that sector; portal pairs,
+rotators, traps, lock code, and maze identity are preserved.
+
+Six optional pilot routes, before the corridor repair, produced two
+real Chalice settlements/entries, two no-modeled-path stops to Incubus
+(with no Old Keys), and two Polaris guardian failures. The two matched
+Grandmaster seed-1337 runs (indices 36 and 80) were replayed after the
+map repair: both reach all four clues, disable MP Lock without alarms,
+and arrive at Merzhin at level 72 using earned supplies. Both die on
+the first action, immediate Disintegrate, including all their matched
+rested copies. Merzhin now uses existing Focused Disintegrate, with two
+charge turns and a single attempt; a visible phase label and the established
+Defend/interrupt/Death-resistance response rule apply. The ordinary
+Disintegrate spell and Beholder mechanics are unchanged. No Merzhin
+stat, reward, promotion pacing, Golem key, Funhouse token or normal
+finale changes. Saving in Cambion retains discovered clue state, lock,
+alarms and the return location; old saves without return metadata fall
+back to the spring.
+
+Receipts:
+- [88 ordinary baseline rows](../reports/campaign_progression/2026-12-25-full-88-route-baseline.csv)
+- [20 matched readiness rows](../reports/campaign_progression/2026-12-25-class-readiness-linked.csv)
+- [12 staged trained Wizard probes](../reports/campaign_progression/2026-12-25-trained-wizard-rested.csv)
+- [Optional Cambion pilot and matched comparisons](../reports/campaign_progression/2026-12-25-cambion-linked.csv)
+
+Reproduction (unique output paths; run the baseline on PR 154):
+```sh
+python -m tools.campaign_endgame --workers 8 --output-dir tmp/full-88
+python -m tools.campaign_endgame --class-ready --workers 8 \
+  --case-index 0 --case-index 2 --case-index 10 --case-index 12 \
+  --case-index 18 --case-index 20 --case-index 22 --case-index 24 \
+  --case-index 26 --case-index 28 --case-index 44 --case-index 46 \
+  --case-index 54 --case-index 56 --case-index 62 --case-index 64 \
+  --case-index 66 --case-index 68 --case-index 70 --case-index 72 \
+  --output-dir tmp/class-ready
+python -m tools.campaign_endgame --cambion --workers 2 \
+  --case-index 36 --case-index 80 --output-dir tmp/cambion
+python -m tools.campaign_endgame_benchmarks --finale --trained-wizard \
+  --workers 4 --output tmp/trained-wizard.csv
+```
+
+Replaying both earned indices with the focused Merzhin variant clears the
+optional branch 2/2: both Defend twice while the ray charges, defeat Merzhin
+in 82 (review) and 56 (prepared) actions, return to the spring, settle
+The Wizard's Folly, and round-trip the blessing and quest state. Both
+finish at level 76, with zero invalid intents. The pre/post Merzhin
+arrival snapshots are matched; the readiness policy, route and stage
+are unchanged. Later direct physical effect coverage was expanded; the
+recorded player actions do not exercise the newly covered bespoke
+effects. These are two matched Grandmaster routes, not proof of other
+class readiness or the optional route's level-60 target.
+
+Manual acceptance remains open; neither this sample nor staged fixtures
+prove all classes can complete the campaign. Merzhin is optional and
+should not become an ordinary ending prerequisite.

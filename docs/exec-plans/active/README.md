@@ -86,5 +86,7 @@
 
 - [Infinitas, Reflection and ordinary finale counterplay](2026-12-25-finale-counterplay.md) — matched earned finale, active-turn windows and epilogue recovery.
 
+- [Full campaign readiness and Cambion progression](2026-12-25-full-campaign-readiness.md) — full 88-route evidence, class preparedness, Chalice and optional realm counterplay.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

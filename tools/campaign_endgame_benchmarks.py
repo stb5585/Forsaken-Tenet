@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from src.core import enemies, main_story, map_tiles
+from src.core.classes import wizard
 from src.core.combat.encounter import CombatEncounter
 from src.core.progression import award_experience, cumulative_experience_for_level
 from tools import campaign_progression as campaign
@@ -26,6 +27,8 @@ FINALE_BENCHMARKS = (("Infinitas Echo", 80), ("Reflection Psychopomp", 80), ("Ve
 def measure(case):
     route, seed, target, level, *policies = case
     policy = policies[0] if policies else EncounterReviewPolicy
+    trained = len(policies) > 1 and policies[1]
+    training_casts = 0
     with readiness.seeded(seed):
         player = campaign.new_player(route[0])
         player.gold += 5000
@@ -34,6 +37,19 @@ def measure(case):
                 player, cumulative_experience_for_level(milestone) - player.progression.total_xp
             )
             campaign.advance_build(player, route)
+            if (
+                trained
+                and route[-1] == "Wizard"
+                and player.cls.name == "Sorcerer"
+                and not training_casts
+            ):
+                # Independent staged training fixture: model the real completed-cast
+                # progression hook without pretending these were earned fights.
+                spell = player.spellbook["Spells"]["Firebolt"]
+                while wizard.ensure_affinity(player)["Fire"] < wizard.SORCERER_UNLOCK_THRESHOLD:
+                    wizard.process_cast(player, spell)
+                    training_casts += 1
+                campaign.advance_build(player, route)
             campaign.spend_spare_combat_points(
                 player, route, preferred=("Ice Lance", "Smite", "Piercing Strike", "Cripple")
             )
@@ -121,6 +137,7 @@ def measure(case):
         return {
             "route": "/".join(route),
             "class": player.cls.name,
+            **({"training_cast_events": training_casts} if trained else {}),
             "seed": seed,
             "target": target,
             "level": level,
@@ -151,11 +168,16 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--finale", action="store_true", help="Matched level-80 finale probes")
+    parser.add_argument(
+        "--trained-wizard",
+        action="store_true",
+        help="Only Wizard path; explicit focused-affinity fixture",
+    )
     args = parser.parse_args()
     cases = [
-        (route, seed, target, level, policy)
+        (route, seed, target, level, policy, args.trained_wizard)
         for route in campaign.class_routes()
-        if route[-1] in ROUTES
+        if route[-1] in ({"Wizard"} if args.trained_wizard else ROUTES)
         for seed in (1337, 42)
         for target, level in (FINALE_BENCHMARKS if args.finale else BENCHMARKS)
         for policy in (

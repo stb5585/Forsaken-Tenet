@@ -811,6 +811,13 @@ Terrify factory and other users retain their authored duration and contests.
   damage, not all damage. Ice Block, Death immunity and the unguarded
   disintegration contest remain meaningful. Ordinary Disintegrate is
   unchanged; a canceled attempt is spent.
+- **Merzhin (optional Cambion):** one Focused Disintegrate attempt with the
+  same guard, interruption and two active-opportunity charge as the Beholder.
+  The phase label identifies the forming spell. Retain the arcane spell kit,
+  Mana Shield, reward, stats and maze MP Lock. Immediate unguardable
+  Disintegrate was lethal on the first action even with rested resources;
+  two matched earned routes now win, return and settle. This is not
+  evidence of all classes being ready at the level-60 target.
 - **Lich:** Desoul is a single, low-priority desperation attempt below 35%
   HP (not a charged skill); Ice Block is a single two-owner-tick recovery
   attempt available below 35% HP or 15% MP, with higher priority below

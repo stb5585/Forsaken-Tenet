@@ -11,6 +11,7 @@ import copy
 import csv
 import json
 import random
+import re
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
@@ -18,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.core import enemies, main_story, map_tiles, opening_story, quest_progress
+from src.core import chalice, enemies, items, main_story, map_tiles, opening_story, quest_progress
 from src.core.combat.encounter import CombatEncounter
 from src.core.events import event_bus
 from src.core.save_system import PlayerDataSerializer
@@ -27,8 +28,12 @@ from src.ui_pygame.gui.combat_manager.constants import VESPERION_FALSE_FINAL_ENE
 from src.ui_pygame.gui.combat_manager.core import CombatManagerCoreMixin
 from src.ui_pygame.gui.dungeon_manager import interactions
 from src.ui_pygame.gui.dungeon_manager.story import DungeonStoryMixin
+from src.ui_pygame.gui.runtime_state import LegacyCallState
+from tools import cambion_navigation
+from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
+from tools.analytics.readiness_policy import PreparedReviewPolicy
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
 from tools.mid_campaign_readiness import linked_cases
@@ -52,7 +57,8 @@ def drive(flow):
     value = None
     while True:
         try:
-            value = flow.send(value)
+            child = flow.send(value)
+            value = child.execute() if isinstance(child, LegacyCallState) else child
         except StopIteration as done:
             return done.value
 
@@ -157,6 +163,12 @@ class DungeonScenes(DungeonStoryMixin, interactions.DungeonInteractionMixin):
 
     def _show_dungeon_dialogue_flow(self, beats, **kwargs):
         self.run.transcript.extend(str(beat) for beat in beats)
+
+    def _show_dungeon_dialogue(self, beats, **kwargs):
+        self._show_dungeon_dialogue_flow(beats, **kwargs)
+
+    def _show_dungeon_choice(self, prompt, options, **kwargs):
+        return self._show_dungeon_choice_flow(prompt, options, **kwargs)
 
     def _popup_menu_flow(self, prompt, options, **kwargs):
         return options.index("Leave") if prompt == "The Hooded Figure" else 0
@@ -374,7 +386,7 @@ class EndgameRun(resources.CampaignRun):
         self.town("Cerberus", ("Dracarys",))
         self.floor = 6
         self.optional_after_dragon()
-        if self.stage == "Cambion access":
+        if self.stage == "Cambion settled":
             return
         self.stage_checkpoint("Cerberus")
         self.boss("Cerberus")
@@ -474,6 +486,49 @@ class EndgameRun(resources.CampaignRun):
         self.stage_checkpoint("Ending complete")
 
 
+class ClassReadyRun(EndgameRun):
+    """Opt-in earned-resource preparation comparison, not runtime balance tuning."""
+
+    def additional_supplies(self):
+        p = self.player
+        if not self.mid_campaign() and not (
+            self.route[-1] == "Wizard" and p.cls.name == "Sorcerer"
+        ):
+            return []
+        # Keep ordinary gear spending unchanged. Invest at most one fifth of
+        # remaining gold in high-potency emergency supplies sold by actual shops.
+        budget = p.gold // 5
+        rows = campaign.public_shop_rows(p)
+        purchases = []
+        for kind in (items.HealthPotion, items.ManaPotion):
+            owned = sum(
+                len(stack)
+                for stack in p.inventory.values()
+                if stack and isinstance(stack[0], kind) and stack[0].percent >= 0.5
+            )
+            for _ in range(max(0, 2 - owned)):
+                choices = [
+                    row
+                    for row in rows
+                    if isinstance(row[1], kind) and row[1].percent >= 0.5 and row[2] <= budget
+                ]
+                if not choices:
+                    break
+                name, item, cost, _ = max(choices, key=lambda row: (row[1].percent, -row[2]))
+                p.gold -= cost
+                budget -= cost
+                p.modify_inventory(type(item)())
+                purchases.append({"item": name, "price": cost, "purpose": "emergency reserve"})
+        return purchases
+
+    def battle_policy(self, kind="ordinary"):
+        if self.mid_campaign() and kind == "ordinary":
+            return PreparedReviewPolicy
+        if self.route[-1] == "Wizard" and self.player.cls.name in {"Sorcerer", "Wizard"}:
+            return PreparedReviewPolicy
+        return super().battle_policy(kind)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -491,17 +546,6 @@ class CambionAccessRun(EndgameRun):
         self.walk(map_tiles.UNDERGROUND_SPRING_POS)
         tile = self.world[map_tiles.UNDERGROUND_SPRING_POS]
         before = resources.snapshot(self.player)
-        # The Chalice reward is an undefined design identifier, not an item.
-        # Stop before the current turn-in path constructs a string as an item.
-        grail = self.player.quest_dict["Side"].get("The Holy Grail of Quests", {})
-        if (
-            grail.get("Completed")
-            and not grail.get("Turned In")
-            and grail.get("Reward") == ["AbilityUpgrade"]
-        ):
-            raise resources.RouteStopped(
-                "undefined authored reward: AbilityUpgrade (The Holy Grail of Quests)"
-            )
         old_combat = self.scenes.combat_manager
 
         def fight(player, enemy, room):
@@ -621,13 +665,115 @@ class CambionAccessRun(EndgameRun):
         if self.player.location_z != 8 or not map_tiles.cambion_anti_magic_active(self.player):
             raise resources.RouteStopped("Cambion entry not established")
         self.stage_checkpoint("Cambion access")
-        # Optional access is a separate verified endpoint. Portal navigation,
-        # the override-code route, and Merzhin settlement need a later slice.
+        self.traverse_cambion()
+
+    def cambion_step(self, destination):
+        """Perform one real movement and local tile action inside the realm."""
+        p = self.player
+        old = resources.position(p)
+        self.field_recovery()
+        before = resources.snapshot(p)
+        self.travel_steps += 1
+        if self.travel_steps > self.travel_limit:
+            raise resources.RouteStopped("travel budget exhausted")
+        self.visits[destination] += 1
+        seed = random.Random(f"{self.seed}:{destination}:{self.visits[destination]}").randrange(
+            2**32
+        )
+        tile = self.world[destination]
+        with readiness.seeded(seed):
+            dx, dy = destination[0] - old[0], destination[1] - old[1]
+            p.facing = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[
+                (dx, dy)
+            ]
+            if not p.move(dx, dy) and not p.move(dx, dy):
+                raise resources.RouteStopped(f"Cambion movement blocked: {destination}")
+            tile.modify_player(self.game)
+            quest_progress.record_location(p, destination)
+        messages = map_tiles.pop_cambion_messages(p)
+        self.log("interaction", f"Cambion tile {destination}", before, messages=messages)
+        if not p.is_alive():
+            raise resources.RouteStopped(f"Cambion trap defeat: {destination}")
+        if p.location_z != 8:
+            raise resources.RouteStopped("Cambion exited before Merzhin")
+        if getattr(tile, "enemy", None) is not None and p.state == "fight":
+            self.battle(
+                tile,
+                tile.enemy,
+                "named" if isinstance(tile, map_tiles.BossRoom) else "ordinary",
+                seed,
+            )
+        return messages
+
+    def cambion_waypoint(self, target):
+        """Replan after every random rotator or portal landing, never teleport directly."""
+        messages = []
+        for _ in range(350):
+            destination = cambion_navigation.next_step(
+                self.world, resources.position(self.player), target
+            )
+            messages.extend(self.cambion_step(destination))
+            if destination == target:
+                return messages
+        raise resources.RouteStopped(f"Cambion waypoint budget exhausted: {target}")
+
+    def traverse_cambion(self):
+        p = self.player
+        self.stage_checkpoint("Cambion clues")
+        digits = {}
+        ordinals = {"first": 0, "second": 1, "third": 2, "last": 3}
+        for target in map_tiles.CAMBION_CODE_CLUES:
+            key = f"{target[0]},{target[1]},{target[2]}"
+            if not p.cambion_state["clues_found"].get(key):
+                self.cambion_waypoint(target)
+        for event in self.events:
+            for message in event.get("messages", []):
+                match = re.search(r"(first|second|third|last) digit(?: is)?:? (\d)", message)
+                if match:
+                    digits[ordinals[match[1]]] = match[2]
+        if len(digits) != 4 or len(p.cambion_state["clues_found"]) != 4:
+            raise resources.RouteStopped("Cambion code clues incomplete")
+        self.stage_checkpoint("Cambion terminal")
+        self.cambion_waypoint(map_tiles.CAMBION_SWITCH_POS)
+        terminal = self.world[map_tiles.CAMBION_SWITCH_POS]
+        before = resources.snapshot(p)
+        if not terminal.attempt_disable(self.game, "".join(digits[i] for i in range(4))):
+            raise resources.RouteStopped("Cambion terminal rejected discovered code")
+        if map_tiles.cambion_anti_magic_active(p):
+            raise resources.RouteStopped("Cambion MP Lock still active")
+        self.log(
+            "interaction",
+            "Cambion terminal unlocked",
+            before,
+            messages=map_tiles.pop_cambion_messages(p),
+        )
+        self.stage_checkpoint("Merzhin")
+        self.cambion_waypoint(self.rooms["Merzhin"][0])
+        if not self.world[self.rooms["Merzhin"][0]].defeated:
+            raise resources.RouteStopped("Merzhin not settled")
+        # This is the production exploration victory transition, after real combat.
+        before = resources.snapshot(p)
+        p.exit_realm_of_cambion()
+        self.log("interaction", "Merzhin victory return", before)
+        if resources.position(p) != map_tiles.UNDERGROUND_SPRING_POS or p.anti_magic_active:
+            raise resources.RouteStopped("Cambion return failed")
+        self.spring()
+        if not p.quest_dict["Side"]["The Wizard's Folly"].get("Turned In"):
+            raise resources.RouteStopped("Merzhin quest not settled")
+        from src.core.save_system import PlayerDataSerializer
+
+        restored = PlayerDataSerializer.deserialize(PlayerDataSerializer.serialize(p))
+        if chalice.selected_family(restored) != chalice.selected_family(
+            p
+        ) or not restored.quest_dict["Side"]["The Wizard's Folly"].get("Turned In"):
+            raise resources.RouteStopped("Cambion reward persistence failed")
+        self.stage_checkpoint("Cambion settled")
 
 
-def measure(case, *, cambion=False):
+def measure(case, *, cambion=False, class_ready=False):
     with readiness.seeded(case[2]):
-        run = (CambionAccessRun if cambion else EndgameRun)(*case, diagnose=True)
+        run_type = CambionAccessRun if cambion else ClassReadyRun if class_ready else EndgameRun
+        run = run_type(*case, diagnose=True)
         with resources.headless_settlement(run):
             try:
                 run.run()
@@ -654,6 +800,15 @@ def measure(case, *, cambion=False):
             "completed_bosses": ";".join(run.completed),
             "invalid_intents": sum(event["invalid"] for event in battles),
             "optional_cambion_access": cambion,
+            **({"class_ready": True} if class_ready else {}),
+            **(
+                {
+                    "cambion_state": getattr(run.player, "cambion_state", None),
+                    "chalice_family": chalice.selected_family(run.player),
+                }
+                if cambion
+                else {}
+            ),
             "milestones": [{"name": e["label"], "state": e["after"]} for e in milestones],
             "battle_evidence": [
                 e for e in battles if e["before"]["position"][2] >= 5 or not e["won"]
@@ -674,6 +829,9 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--limit", type=int)
     parser.add_argument(
+        "--case-index", type=int, action="append", help="Replay specific full-matrix indices"
+    )
+    parser.add_argument(
         "--cambion", action="store_true", help="Separate optional earned Cambion-access cohort"
     )
     parser.add_argument(
@@ -681,7 +839,12 @@ def main():
         action="store_true",
         help="Matched itineraries affected by the pre-drop Polaris key constraint",
     )
+    parser.add_argument(
+        "--class-ready", action="store_true", help="Opt-in emergency reserve and tactical policy"
+    )
     args = parser.parse_args()
+    if args.class_ready and args.cambion:
+        parser.error("class-ready and cambion cohorts are separate")
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
     if args.workers <= 0:
@@ -697,11 +860,26 @@ def main():
             ("Grandmaster of Arms", "expanded", 1337, "patrols"),
         }
         cases = [case for case in cases if (case[0][-1], case[1], case[2], case[-1]) in affected]
+    selected = list(enumerate(cases))
+    if args.case_index:
+        if args.limit is not None or args.golem_key_subset:
+            parser.error("--case-index cannot be combined with --limit or --golem-key-subset")
+        if len(set(args.case_index)) != len(args.case_index) or not set(args.case_index) <= set(
+            range(len(cases))
+        ):
+            parser.error("invalid or duplicated case index")
+        selected = [(i, case) for i, case in selected if i in args.case_index]
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         rows = []
-        for index, row in enumerate(pool.map(partial(measure, cambion=args.cambion), cases)):
+        for (index, _), row in zip(
+            selected,
+            pool.map(
+                partial(measure, cambion=args.cambion, class_ready=args.class_ready),
+                (case for _, case in selected),
+            ),
+        ):
             print(
                 row["route"],
                 row["seed"],

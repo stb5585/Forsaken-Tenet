@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
@@ -295,6 +296,8 @@ class PlayerDataSerializer:
             "main_story": main_story.normalize_state(getattr(player, "main_story", None)),
             "thieves_guild": thieves_guild.normalize_state(getattr(player, "thieves_guild", None)),
             "liminal_gap_return": getattr(player, "liminal_gap_return", None),
+            "cambion_return": getattr(player, "cambion_return", None),
+            "cambion_state": deepcopy(getattr(player, "cambion_state", None)),
             "dungeon_trap_seed": int(getattr(player, "dungeon_trap_seed", 0) or 0),
             "resist_death_steps": int(getattr(player, "resist_death_steps", 0) or 0),
             "applied_toxin": getattr(player, "_applied_toxin", None),
@@ -673,6 +676,17 @@ class PlayerDataSerializer:
         else:
             liminal_gap_return = None
         player.liminal_gap_return = liminal_gap_return
+        cambion_return = data.get("cambion_return")
+        player.cambion_return = (
+            tuple(cambion_return)
+            if isinstance(cambion_return, (list, tuple)) and len(cambion_return) == 4
+            else None
+        )
+        raw_cambion = data.get("cambion_state")
+        player.cambion_state = deepcopy(raw_cambion) if isinstance(raw_cambion, dict) else {}
+        player.anti_magic_active = player.in_realm_of_cambion() and bool(
+            player.cambion_state.get("anti_magic_active", True)
+        )
         player.dungeon_trap_seed = int(
             data.get("dungeon_trap_seed", getattr(player, "dungeon_trap_seed", 0)) or 0
         )
