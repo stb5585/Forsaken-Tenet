@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from src.core import enemies, map_tiles
@@ -34,6 +35,22 @@ LATE_CASES = {
 BENCHMARKS = (
     ("Red Dragon", 60, enemies.RedDragon, map_tiles.RedDragonBossRoom),
     ("Cerberus", 70, enemies.Cerberus, map_tiles.CerberusBossRoom),
+)
+
+
+GUARDIAN_BENCHMARKS = (
+    (
+        "Triangulus Echo",
+        80,
+        partial(enemies.GuardianTrialEcho, "Triangulus", "Name"),
+        map_tiles.TriangulusGate,
+    ),
+    (
+        "Infinitas Echo",
+        80,
+        partial(enemies.GuardianTrialEcho, "Infinitas", "Endure"),
+        map_tiles.InfinitasGate,
+    ),
 )
 
 
@@ -95,17 +112,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--mode", choices=("rested", "linked"), required=True)
+    parser.add_argument("--mode", choices=("rested", "guardian-rested", "linked"), required=True)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        if args.mode == "rested":
+        if args.mode in ("rested", "guardian-rested"):
             probes = [
                 (route, seed, *benchmark)
                 for route in campaign.class_routes()
                 if route[-1] in ROUTES
                 for seed in (1337, 42)
-                for benchmark in BENCHMARKS
+                for benchmark in (
+                    GUARDIAN_BENCHMARKS if args.mode == "guardian-rested" else BENCHMARKS
+                )
             ]
             with (args.output_dir / "rested.csv").open("w", newline="") as stream:
                 writer = None

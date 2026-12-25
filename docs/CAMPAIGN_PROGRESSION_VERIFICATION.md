@@ -2596,3 +2596,129 @@ Real-input headless runtime scenes verify charge warnings, guard release and
 exposed phase presentation with deliberately high-HP fixtures. Manual
 acceptance at earned gear and level remains outstanding. The targeted cohort
 does not replace the full 88-route verification.
+
+## Guardian trial settlement and Triangulus counterplay (post-PR 152)
+
+Baseline: merged master `23869bc16e8ff9314d5d4410d3b9ebd44414d432`.
+The prior 22-route cohort had eight Liminal arrivals, five Echo victories
+with no trial completion and three combat timeouts.
+
+### Production settlement
+
+A Guardian gate holds the live story mapping over its suspended combat
+child. A health potion invokes `CharacterUtilityMixin.modify_inventory`,
+which calls `quest_access.refresh_access` before subtracting the item.
+That refresh normalizes story state via `main_story.ensure_state` and
+previously replaced the dictionary. The gate then committed the choice,
+vignette, completion and clue to the detached object, marked the gate
+read and applied its one-time consequence to the player. The harness
+uses the same production gate and combat settlement functions; this was
+not an analytics-only bug. Reflection also normalizes in its combat
+settlement handler, so retaining the live mapping protects its
+continuation without changing its authored rules.
+
+Both Triangulus and Infinitas regressions failed before the fix and
+passed after it. The tests consume a real potion, force only the
+combat's terminal outcome, call production combat settlement and resume
+the gate flow. They verify resource consumption, no XP/gold reward,
+all five recorded story fields, the gate read flag, full player/world
+serializer round-trip and no second combat or consequence on revisit.
+A separate defeat fixture verifies hub return, no clue, persistence
+and an alternate answer on retry. No save schema or migration changes;
+an already-lost completion cannot be inferred safely from the old
+read flag alone, so affected saves can retry the incomplete gate.
+
+### Matched independent rested probes
+
+Same staged character level 80, five class routes, seeds 1337/42,
+review/prepared legal action policies, +5,000-gold shop budget and
+identical purchases/gear per pair. The Wizard-target fixture remains
+Sorcerer; this is not proof of completed Wizard promotion. The
+encounter uses the actual Liminal tile legal actions and core engine;
+these isolated combat probes use standard readiness settlement, not
+earned Guardian story completion.
+
+| Screen | Settlement-only baseline | Candidate |
+|---|---:|---:|
+| Triangulus rested victories | 1/20 | 20/20 |
+| Triangulus rested timeouts | 8/20 | 0/20 |
+| Infinitas rested victories | 2/20 | 2/20 |
+| Infinitas rested timeouts | 7/20 | 7/20 |
+| Invalid intents, either target | 0 | 0 |
+
+Unchanged Infinitas provides a paired control. Triangulus's original
+38 proficiency multiplies magic rating; its sustained defenses and
+repeated Ruin provide no readable opening. Lower encounter proficiency
+to 7; use two active fixed opportunities, one transition, five active
+fractured opportunities and one return transition, with lower exposed
+physical/magic defenses and all non-poison resistances. Ruin is limited
+to one use, rather than altered globally. HP/MP, profile answers,
+immunities, zero gold/XP, and all previous bosses stay unchanged.
+Candidate victories range from 9 to 54 actor opportunities; the fastest
+martial cases remain a manual difficulty concern rather than evidence
+of universal balance. [Matched rested receipts](../reports/campaign_progression/2026-12-25-guardian-rested.csv).
+
+The continuous route now checks not only completion but also the clue,
+answer, vignette, start and gate read state, plus Seventh Seat and Acolyte
+settlement. The comparison report can include every Guardian outcome
+and downstream finale combat, and rejects mismatched Echo entry
+snapshots in the two continuous cohorts.
+
+Commands (separate output directories; baseline uses the settlement
+fix but not the encounter changes):
+
+```bash
+python -m tools.late_boss_readiness --mode guardian-rested --workers 8 --output-dir tmp/guardian/rested
+python -m tools.late_boss_readiness --mode linked --workers 8 --output-dir tmp/guardian/linked
+python -m tools.late_boss_report --guardian --baseline-rested tmp/baseline/rested \
+  --candidate-rested tmp/candidate/rested --baseline-linked tmp/baseline/linked \
+  --candidate-linked tmp/candidate/linked --output-dir tmp/guardian/compare
+```
+
+### Continuous earned-resource evidence
+
+Both 22-route cohorts preserve the PR 152 Liminal arrival identities and
+the 14 pre-Liminal failure labels. All 14 Red Dragon and all eight
+Triangulus entry snapshots match exactly; Red Dragon remains 13/14 and
+Cerberus 9/11 in both cohorts. No invalid intents. The settlement-only
+run is the corrected mechanical baseline, without encounter stat changes.
+
+| Continuous milestone | PR 152 | Settlement-only | Candidate |
+|---|---:|---:|---:|
+| Liminal Gap arrivals | 8/22 | 8/22 | 8/22 |
+| Triangulus Echo won | 5/8 | 5/8 | 8/8 |
+| Triangulus settled | 0/8 | 5/8 | 8/8 |
+| Each other dialogue trial settled | 0/8 | 5/8 | 8/8 |
+| Infinitas won and settled | 0 attempts | 0/5 | 1/8 |
+| All six clues and Voluntas revealed | 0 | 0 | 1 |
+| Reflection reached | 0 | 0 | 1 |
+| Ordinary ending complete | 0/22 | 0/22 | 0/22 |
+
+The five previously unregistered victories now each complete the first
+five trials with no fight tuning. The candidate's eight earned Triangulus
+wins take 11–18 opportunities compared with 85–143 for the five prior
+wins. All eight settle Triangulus, Quadrata, Hexagonum, Luna and Polaris.
+Infinitas is the next blocker: five defeats, two timeouts and one win.
+The Grandmaster review route (expanded, seed 42, patrols) wins Infinitas
+in 121 opportunities, completes the Seventh Seat and Acolyte, and reaches
+Reflection. Reflection times out after 200 opportunities with player
+603 HP/844 MP and enemy 907 HP; even fully rested and status-aware matched
+replays time out. This is an observed subsequent blocker, not evidence
+of a settled true finale. No earned route unlocks the return or reaches
+true Vesperion; the earlier isolated true-final and Cambion concerns
+remain open.
+
+The stronger verifier settlement assertions were added while the full
+cohort was already running; the stored story receipts were checked
+afterward for each completed trial's start, choice, clue and vignette.
+The separate full-flow fixture exercises the additional gate-read and
+Seventh Seat/Acolyte assertions. Neither fixture nor rested evidence is
+counted as earned completion.
+
+- [22 matched earned route receipts](../reports/campaign_progression/2026-12-25-guardian-linked.csv)
+- [50 matched late encounter receipts](../reports/campaign_progression/2026-12-25-guardian-battles.csv)
+
+The next slice should address Infinitas and then Reflection, repeating
+rested and earned probes without changing the level curve or awarding
+resources. The full 88-route matrix and human difficulty/visual acceptance
+remain open.

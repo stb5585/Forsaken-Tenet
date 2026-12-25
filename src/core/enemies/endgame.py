@@ -1422,13 +1422,62 @@ class GuardianTrialEcho(Humanoid):
         if self.liminal_trial_guardian == "Triangulus":
             self.action_stack[0]["priority"] = ActionPriority.HIGH
             self.resistance["Physical"] = 0.25
+            self.single_use_abilities = {"Ruin"}
+            self.identity_phase = "fixed"
+            self._identity_turns = 0
+            self._fixed_resistance = dict(self.resistance)
+            self._set_identity_phase("fixed")
         elif self.liminal_trial_guardian == "Infinitas":
             self.health.max = 1100
             self.health.current = 1100
             self.resistance["Holy"] = 0.25
-        self.level.pro_level = 38
+        self.level.pro_level = 7 if self.liminal_trial_guardian == "Triangulus" else 38
         self.sight = True
         self.picture = "vesperion.txt"
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        if self.liminal_trial_guardian != "Triangulus":
+            return None
+        return (
+            "Fixed identity" if self.identity_phase == "fixed" else "Fractured identity — exposed"
+        )
+
+    def _set_identity_phase(self, phase: str) -> None:
+        self.identity_phase = phase
+        self._identity_turns = 0
+        fixed = phase == "fixed"
+        self.combat.attack = 74 if fixed else 56
+        self.combat.defense = 68 if fixed else 35
+        self.combat.magic = 72 if fixed else 54
+        self.combat.magic_def = 68 if fixed else 35
+        self.resistance.update(self._fixed_resistance)
+        if not fixed:
+            # Every damage path has a response window; poison immunity remains.
+            for element in self.resistance:
+                if element != "Poison":
+                    self.resistance[element] = -0.15
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        if self.liminal_trial_guardian != "Triangulus":
+            return True, ""
+        self._identity_turns += 1
+        if self.identity_phase == "fixed" and self._identity_turns > 2:
+            self._set_identity_phase("fractured")
+            return (
+                False,
+                "The Echo's imposed identity fractures. Strike while its defenses are exposed.\n",
+            )
+        if self.identity_phase == "fractured" and self._identity_turns > 5:
+            self._set_identity_phase("fixed")
+            return False, "The Echo gathers its fixed identity again; its defenses return.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end and self.liminal_trial_guardian == "Triangulus":
+            self._set_identity_phase("fixed")
+        return result
 
 
 class BrainGorger(Aberration):

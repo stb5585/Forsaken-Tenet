@@ -567,12 +567,19 @@ The [late-boss counterplay follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-d
 raises matched rested wins to 16/20 and 12/20 at level 60/70, and earned
 wins to 13/14 and 9/11, respectively. Eight routes enter the Liminal Gap;
 five Echo victories do not settle their Guardian trial and three time out.
-**Next:** isolate the Guardian trial settlement defect before further finale
-balance, investigate the remaining ordinary attrition and Triangulus Echo
-timeouts, and resolve the Chalice reward decision. Preserve second-promotion
-and character-level targets and the optional Funhouse.
-Repeat the matched continuous/rested verification, then extend earned
-Cambion traversal and the ordinary ending. Resolve Pygame Behemoth lethal-turn
-parity separately before acceptance. The proposed empowered final at 90–95
-remains separate. Manual acceptance remains open.
+**Guardian settlement and Triangulus counterplay:** the
+[post-PR 152 review](CAMPAIGN_PROGRESSION_VERIFICATION.md#guardian-trial-settlement-and-triangulus-counterplay-post-pr-152)
+fixes production story-state detachment during inventory transactions, with
+save/load and retry coverage. The Triangulus level-80 rested screen rises
+from 1/20 to 20/20 victories; Infinitas remains 2/20. The continuous comparison
+retains earned resources: all eight Liminal arrivals settle the first five
+trials, one settles Infinitas and reaches Reflection (timeout), and no route
+completes the ending.
+**Next:** investigate Infinitas Echo as the subsequent finale blocker, then
+extend through Reflection and ordinary Vesperion. Preserve second-promotion
+and character-level targets and the optional Funhouse. Investigate remaining
+ordinary attrition and resolve the Chalice reward decision before earned
+Cambion traversal. Resolve Pygame Behemoth lethal-turn parity separately
+before acceptance. The proposed empowered final at 90–95 remains separate.
+Manual acceptance remains open.
 These automated screens are not completed playtests.

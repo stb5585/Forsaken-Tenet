@@ -237,3 +237,116 @@ def test_polaris_guardians_return_one_old_key_per_real_victory():
             assert len(player.inventory["Old Key"]) == starting_keys + index
         run.sell_supplies()
         assert len(player.inventory["Old Key"]) == starting_keys + 4
+
+
+@pytest.mark.parametrize("guardian", ["Triangulus", "Infinitas"])
+def test_guardian_victory_with_consumable_settles_and_survives_save(monkeypatch, guardian):
+    """A legal potion refreshes quest access while the real story flow is suspended."""
+    from src.core.save_system import PlayerDataSerializer
+
+    with readiness.seeded(42):
+        run = run_fixture()
+        p = run.player
+        p.main_story["liminal_gap_guide_revealed"] = True
+        position, gate = next(
+            (pos, tile)
+            for pos, tile in run.world.items()
+            if isinstance(tile, map_tiles.LiminalGuardianGate) and tile.guardian_name == guardian
+        )
+        p.change_location(*position)
+        potion = items.HealthPotion()
+        p.modify_inventory(potion)
+        p.health.current = max(1, p.health.max // 4)
+        p.mana.current = 0
+        before = resources.snapshot(p)
+        calls = []
+
+        def fight(player, enemy, tile):
+            calls.append(enemy.name)
+            potion.use(player)
+            enemy.health.current = 0  # Outcome fixture; production settlement is real.
+            return endgame.settlement_adapter()._handle_guardian_trial_echo_end(player, enemy)
+
+        monkeypatch.setattr(run.scenes.combat_manager, "configure", fight)
+        endgame.drive(run.scenes._interact_guardian_trial_flow(gate, guardian))
+        answer = main_story.guardian_trial_choices(guardian)[0]
+        for flag in (
+            "guardian_trials_started",
+            "guardian_trials_completed",
+            "guardian_trial_vignettes_seen",
+            "voluntas_clues_found",
+        ):
+            assert p.main_story[flag][guardian] is True
+        assert p.main_story["guardian_trial_choices"][guardian] == answer
+        assert gate.read
+        assert len(p.inventory.get(potion.name, [])) == before["inventory"][potion.name] - 1
+        assert p.gold == before["gold"]
+        assert p.progression.total_xp == before["xp"]
+        assert p.mana.current > 0
+
+        loaded = PlayerDataSerializer.deserialize(PlayerDataSerializer.serialize(p))
+        assert loaded.main_story == p.main_story
+        assert loaded.world_dict[position].read
+        run.scenes.player_char = loaded
+        settled = resources.snapshot(loaded)
+        endgame.drive(
+            run.scenes._interact_guardian_trial_flow(loaded.world_dict[position], guardian)
+        )
+        assert resources.snapshot(loaded) == settled
+        assert calls == [f"{guardian} Echo"]
+
+
+def test_guardian_failed_consumable_attempt_survives_load_and_can_retry(monkeypatch):
+    from src.core.save_system import PlayerDataSerializer
+
+    with readiness.seeded(42):
+        run = run_fixture()
+        p = run.player
+        p.main_story["liminal_gap_guide_revealed"] = True
+        position = next(
+            pos for pos, tile in run.world.items() if isinstance(tile, map_tiles.TriangulusGate)
+        )
+        gate = run.world[position]
+        p.change_location(*position)
+        potion = items.HealthPotion()
+        p.modify_inventory(potion)
+        p.health.current = max(1, p.health.max // 4)
+        before = resources.snapshot(p)
+
+        def lose(player, enemy, tile):
+            potion.use(player)
+            player.health.current = 0
+            return endgame.settlement_adapter()._handle_guardian_trial_echo_end(player, enemy)
+
+        monkeypatch.setattr(run.scenes.combat_manager, "configure", lose)
+        endgame.drive(run.scenes._interact_guardian_trial_flow(gate, "Triangulus"))
+        assert resources.position(p) == (5, 7, 9)
+        assert p.gold == before["gold"] and p.progression.total_xp == before["xp"]
+        loaded = PlayerDataSerializer.deserialize(PlayerDataSerializer.serialize(p))
+        assert loaded.main_story["guardian_trials_started"]["Triangulus"]
+        assert loaded.main_story["guardian_trial_choices"]["Triangulus"] is None
+        assert not loaded.main_story["guardian_trials_completed"]["Triangulus"]
+        assert not loaded.main_story["voluntas_clues_found"]["Triangulus"]
+        assert not loaded.main_story["guardian_trial_vignettes_seen"]["Triangulus"]
+        assert not loaded.world_dict[position].read
+
+        def win(player, enemy, tile):
+            assert enemy.liminal_trial_profile == "Memory"
+            enemy.health.current = 0
+            return endgame.settlement_adapter()._handle_guardian_trial_echo_end(player, enemy)
+
+        run.scenes.player_char = loaded
+        loaded.change_location(*position)
+        monkeypatch.setattr(run.scenes.combat_manager, "configure", win)
+        monkeypatch.setattr(
+            run.scenes,
+            "_popup_menu_flow",
+            lambda prompt, options, **kwargs: 0 if "Begin Trial" in options else 2,
+        )
+        endgame.drive(
+            run.scenes._interact_guardian_trial_flow(loaded.world_dict[position], "Triangulus")
+        )
+        assert loaded.main_story["guardian_trials_completed"]["Triangulus"]
+        assert loaded.main_story["guardian_trial_choices"]["Triangulus"] == "Memory"
+        assert loaded.main_story["voluntas_clues_found"]["Triangulus"]
+        assert loaded.world_dict[position].read

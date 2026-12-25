@@ -847,3 +847,17 @@ four-token Funhouse and level benchmarks are not changed by this slice.
 Keep the stated level 60/70 targets and all encounter rewards intact.
 These values apply only to the named bosses; earlier encounter tuning gates
 and shared skills are unchanged.
+
+### Triangulus Echo (post-PR 152)
+
+Preserve the choice, no-reward/retry semantics, base HP 900, MP 260 and
+poison immunity. The fixed identity has two active enemy opportunities,
+followed by a telegraphed transition (no attack) to five active fractured
+opportunities; the return transition also forfeits the attack. Stun does
+not advance the counter. Fixed attack/defense/magic/magic defense are
+74/68/72/68; fractured values are 56/35/54/35. Every non-poison damage type
+has -15% resistance during exposure (fixed physical 25%, other elements
+15%). Set encounter proficiency to 7 rather than 38 and limit Ruin to one
+use per fight. No shared spell, Infinitas Echo or ordinary boss changes.
+Keep manual acceptance open, especially faster martial wins and
+cross-class resource pressure.

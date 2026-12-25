@@ -354,8 +354,19 @@ def normalize_state(state: object = None) -> dict[str, object]:
 
 
 def ensure_state(player) -> dict[str, object]:
-    """Attach normalized main-story state to a player and return it."""
-    player.main_story = normalize_state(getattr(player, "main_story", None))
+    """Normalize the live story mapping without detaching active story flows.
+
+    Inventory transactions can normalize quest access during a suspended story
+    interaction. Keep the outer mapping authoritative for those continuations;
+    nested values are still normalized and should be read when needed.
+    """
+    state = getattr(player, "main_story", None)
+    normalized = normalize_state(state)
+    if isinstance(state, dict):
+        state.clear()
+        state.update(normalized)
+    else:
+        player.main_story = normalized
     return player.main_story
 
 

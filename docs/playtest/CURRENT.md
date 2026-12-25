@@ -785,3 +785,19 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Complete both fights without fixture resources, verify relic/quest
   settlement and then inspect the Guardian trial completion issue separately.
   Automated readiness and isolated runtime scenes are not manual acceptance.
+
+### Guardian trial settlement and Triangulus counterplay
+
+- On a fresh earned Liminal arrival, consume a health/mana potion during
+  either combat trial. Win and verify the answer, clue, vignette, gate
+  read state and one-time consequence. Save with the Hooded Figure, reload,
+  and revisit the gate: no combat replay or repeated reward.
+- Lose a combat trial and retry with a different answer. Verify the hub
+  return, no death penalty and no premature clue or completion.
+- Read the fixed/fractured identity labels in both combat presentations.
+  Confirm the two active fixed opportunities, five exposed opportunities,
+  transition warnings, pause under stun and physical/magical response window.
+  Exercise multiple earned class paths, including the fast martial wins.
+- Proceed through the other four dialogue trials, Infinitas, the Seventh
+  Seat, Acolyte and Reflection; do not interpret fixture success as earned
+  completion of the finale.
