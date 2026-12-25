@@ -739,3 +739,15 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Open a locked chest before accepting Mara's Loose Ends; the recovered Chest
   Lock should use neutral wording and make the existing quest offer available.
   Confirm that accepting and completing it still works with existing saves.
+
+### Behemoth lethal-hit and death-reaction parity
+
+- Confirm a direct lethal hit on Behemoth in the actual Pygame combat
+  loop, then the delayed/companion lethal path. The authored reaction is
+  a single 60% Meteor opportunity, not two; a lethal death reaction must
+  settle defeat without a scheduler exception or victory reward. The
+  headless engine has explicit regressions for both early and late death
+  and simultaneous terminal settlement. The singleton Pygame
+  direct-lethal branch currently exits before the generic post-turn
+  flow; reconcile and validate that execution-path parity separately.
+  No player-facing acceptance is claimed for this slice.

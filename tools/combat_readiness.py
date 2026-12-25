@@ -169,7 +169,16 @@ def _equip(player, slot, item, price, purchases):
         raise ValueError(f"Cannot equip {item.name} in {slot}")
 
 
-def prepare(player, route, names, catalog, enemy):
+# Known mixed-region risks, not the next random enemy draw. Xorn occur on
+# floor two; six elemental Myrmidons occur on floors four/five.
+REGIONAL_WEAPON_RISKS = {
+    2: frozenset({"Earth"}),
+    4: frozenset({"Fire", "Ice", "Electric", "Water", "Earth", "Wind"}),
+    5: frozenset({"Fire", "Ice", "Electric", "Water", "Earth", "Wind"}),
+}
+
+
+def prepare(player, route, names, catalog, enemy, *, mixed_region=False):
     """Use earned points, reward inventory and real public shop prices."""
     player.to_town()
     campaign.spend_spare_combat_points(
@@ -253,6 +262,13 @@ def prepare(player, route, names, catalog, enemy):
                 (score, -(wp + op), weapon.name, offhand.name, weapon, wp, offhand, op)
             )
     if candidates:
+        if mixed_region and not caster:
+            risks = REGIONAL_WEAPON_RISKS[4]
+            # Only prefer safe configurations that are actually affordable and
+            # class-legal. Keep the existing option when no fallback is available.
+            safe = [row for row in candidates if row[4].damage > 0 and row[4].element not in risks]
+            if safe:
+                candidates = safe
         _, _, _, _, weapon, wp, offhand, op = max(candidates, key=lambda row: row[:4])
         _equip(player, "Weapon", weapon, wp, purchases)
         if weapon.handed != 2:

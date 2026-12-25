@@ -334,6 +334,25 @@ def public_shop_rows(player) -> list[tuple]:
         player.location_x, player.location_y, player.location_z = position
 
 
+def counterplay_shop_rows(player) -> list[tuple]:
+    """Visible alchemist status items and magic-shop scrolls at an actual town visit."""
+    if not player.in_town():
+        raise ValueError("Counterplay supplies require a town visit")
+    screen = SimpleNamespace(
+        player_char=player,
+        price_multiplier=1.0,
+        ignore_rarity_filter=False,
+        background_image="town.png",
+    )
+    manager = SimpleNamespace(player_char=player)
+    groups = [ShopManager._status_item_classes(manager)]
+    if town_services.magic_shop_is_open(player):
+        groups.append(
+            [cls for cls in items.items_dict["Misc"]["Scroll"] if cls is not items.BlankScroll]
+        )
+    return [row for group in groups for row in ShopScreen._build_buy_rows(screen, group)]
+
+
 def state(player, build: dict) -> dict:
     with using_random_source(random.Random(0)):
         rows = public_shop_rows(player)

@@ -1933,3 +1933,194 @@ Next: improve review-policy gear/counterplay preparation through earned
 routes, then investigate Brain Gorger, Beholder and Lich against broader
 class/seed coverage. Extend the linked itinerary through Cambion, second
 promotion and the ordinary ending. Manual Funhouse playtest remains open.
+
+## Earned mid-campaign equipment and tactical preparation
+
+Baseline: merged PR 148, master `3825c06`. The freshly reproduced 44
+historical review itineraries match every field in the previously
+committed route summaries. The same initial class paths, seeds,
+travel budgets, settlement rules, optional profiles and benchmarks
+are retained. No levels, XP rewards, ordinary enemy health/damage,
+Funhouse tokens, keys, or recovery were injected into the linked run.
+
+### Preparation policy and scope
+
+The previous review mode remains the comparison policy. The new modes
+are intentionally **opt-in**, not production player automation:
+
+- `tactical`: after actual Nightmare victory, ordinary random encounters
+  use the prepared review policy. Named encounters, instances and chest
+  battles keep their historical action policy.
+- `equipment`: retains historical actions, using carried class-legal
+  regional fallbacks before a travel step in known mixed regions. The
+  floor-two Xorn makes Earth risky; floors four and five have the six
+  elemental Myrmidons. The gear selection does not see the next random
+  enemy or exploit its seed. For a known authored encounter the carried
+  town loadout may be restored when legal and not element-immune. Caster
+  spell-rating equipment is preserved by the existing caster rubric.
+  Town preparation for ordinary exploration can prefer affordable
+  non-risky weapon configurations.
+- `prepared`: both of the above plus one each of useful visible
+  status cures and (where appropriate and affordable) a Dispel Scroll
+  from real public stock. Additional spending is capped at 20% of
+  remaining earned gold after normal preparation; no dungeon purchases
+  or forced rest.
+
+The new tactical policy retains the previous reflection, charge-cost,
+weapon-spell, Dispel and Ice Block diagnostic decisions, accounts for
+elemental weapon immunity/absorption separately from physical resistance,
+prioritizes an openly guardable attack except an imminent Doom countdown,
+and may use an already-owned Dispel Scroll against a visible shield.
+The policy selects intents; the game owns all resolution, legal actions,
+item charges, rewards and recovery. These scores are heuristics.
+An initial pilot activated at character level 30 and across named
+battles; it produced regressions (including Nightmare). It was discarded
+in favor of the post-Nightmare ordinary-only boundary, not presented as
+a readiness improvement.
+
+### Broad rested ordinary encounters
+
+Each of 24 promotion paths is independently staged at levels 55 and
+60, using identical fixed 5,000-gold additional shopping allowances,
+legal build and equipment, an actual floor-five ordinary tile, and
+seeds 42 and 1337. Only the action policy changes within each pair.
+These are **fixed-budget probes**, not continuous earned builds. Neither
+mode's copied rewards or consumables enter linked routes.
+
+| Enemy | Level | Historical review | Prepared review |
+| --- | ---: | ---: | ---: |
+| Brain Gorger | 55 | 10/48 | 11/48 |
+| Brain Gorger | 60 | 20/48 | 21/48 |
+| Beholder | 55 | 10/48 | 9/48 |
+| Beholder | 60 | 17/48 | 16/48 |
+| Lich | 55 | 11/48 | 11/48 |
+| Lich | 60 | 17/48 | 17/48 |
+| All | | 85/288 | 85/288 |
+
+All 576 primary probes record zero invalid intents. Shared seeds correlate
+the paths strongly: every Beholder probe at seed 42 (24 paths × two
+levels, per policy) ends before the player can act, with the enemy's
+first Disintegrate. Full-health/MP preparation and a better action
+heuristic cannot intervene before that action. Disintegrate's existing
+instant-death contest bypasses Reflect and Mana Shield; Death resistance
+protects against the instant-death portion, not the fallback damage.
+Dharma Pendant is below the 0.4 rarity floor of public stock (see the
+earlier equipment/quest investigation); it cannot be assumed available
+through ordinary shopping. This is not a recommendation to inject it.
+Gorgon Pendant targets Stone, not instant death.
+
+For Brain Gorger, all 64 prepared-policy losses record Fear and the
+median remaining enemy HP on losses is 66% at level 55 and 58.8% at
+level 60. Fear forfeits player opportunities, and Brain Gorge plus
+Mana Shield adds pressure. For Lich, all 68 prepared-policy losses
+record Fear and 57 record Ice Block; the historical and prepared
+policies both fail all 48 seed-1337 Lich fights. These are correlated
+observations, not independent probabilities. Action traces and recorded effects do not by themselves establish the
+cause of every death.
+This supports investigating control cadence and meaningful counterplay,
+not indiscriminately reducing health/damage.
+
+The supplementary study uses four preselected additional seeds (7,
+17, 101, 2026), two levels, the five linked class paths and all three
+enemies. Review wins 45/120; prepared review wins 41/120. Thus the
+new action heuristic is not a general win-rate improvement. It remains
+an opt-in screen to test concrete policy limitations.
+
+### Combat lifecycle defect discovered by the earned pilot
+
+The first and narrowed linked pilots reached an unhandled
+`RuntimeError: Actor cycle has no valid actors` at post-turn advancement.
+A focused reproduction verifies two independent correctness failures:
+Behemoth's death Meteor was evaluated twice (generic post-action
+special and explicit death-special paths), and simultaneous terminal
+death could still ask the scheduler for a new opportunity. Both
+regressions fail on master and pass with the correction. The late-death
+path still receives its one death reaction. The 60% chance and authored
+damage remain unchanged; no victory rewards are granted on defeat.
+The empty-actors invariant still raises in a live battle. Pygame's
+singleton direct-lethal branch can bypass post-turn processing entirely;
+that parity issue is tracked separately in the manual queue, not
+claimed resolved by the headless correction.
+
+
+### Continuous earned-resource comparison
+
+The 44-case prepared run uses the corrected core, with zero invalid
+intents. For attribution, replayed the 14 historical itineraries
+which fought Behemoth; the other 30 retain their original control
+results (no Behemoth reaction or terminal scheduler failure). This
+combined corrected-review benchmark is not a fresh 44-case core-only
+run. Four of those 14 change their stopping point, but aggregate
+milestone, timeout and completion counts remain the same.
+
+| Metric | PR 148 control | Combined corrected review | Prepared |
+| --- | ---: | ---: | ---: |
+| Nightmare wins | 38 | 38 | 38 |
+| Wendigo wins | 30 | 30 | 32 |
+| Iron Golem wins | 25 | 25 | 23 |
+| Four-token Mimic wins | 44 | 44 | 48 |
+| Jester reaches / wins | 11 / 6 | 11 / 6 | 12 / 4 |
+| Domingo settlements | 10 | 10 | 12 |
+| Timeouts | 4 | 4 | 1 |
+| Invalid intents | 0 | 0 | 0 |
+
+The new route policy eliminates the two historical Xorn timeouts.
+It also introduces two Wendigo defeats and one Iron Golem defeat;
+overall downstream survival is not uniform. All 12 Funhouse entrants
+collect four tokens; eight lose to Jester. The Funhouse remains a
+challenge, not a mandatory success condition. The 12 settlements
+demonstrate progress through Domingo, not completion of the campaign.
+
+To isolate the gear contribution, the three previously flagged routes
+were replayed with historical combat actions and earned equipment only:
+
+| Path / seed / itinerary | Combined corrected review | Equipment only |
+| --- | --- | --- |
+| Grandmaster of Arms / 42 / expanded Cockatrice | Xorn timeout | Lich defeat |
+| Templar / 42 / expanded-instances Funhouse | Earth Myrmidon timeout | Brain Gorger defeat |
+| Beast Master / 1337 / expanded-instances Funhouse | Beholder defeat | Beholder defeat |
+
+The first two use a carried Spike Maul and Mace respectively in place
+of the Earth Hammer before exposed travel; receipts show no change in
+gold or XP at the equipment switch. These are demonstrated loadout
+limitations, not justification for weakening Xorn or Earth Myrmidon.
+The combined preparation run changes the Templar route earlier (Wendigo
+defeat), so the equipment-only result matters for attribution.
+
+Copied, rested exact-context replays with the prepared policy defeat
+the terminal War Turtle (2/2), Antlion (2/2), Behemoth (2/2) and Giant
+(1/1) from prepared routes. Brain Gorger (0/7) and Beholder (0/1)
+remain failures. Such replays isolate resource pressure but cannot
+establish human solvability. Together with the broad probes, they
+support a next slice of encounter-specific counterplay for Brain
+Gorger, Beholder and Lich (first-action lethality and repeated control),
+not a wholesale enemy-stat or XP change. Preserve the equipment-only
+mode as a distinct experimental control; do not promote the combined
+policy to the default on this mixed evidence.
+
+### Evidence and reproduction
+
+The [route summaries](../reports/campaign_progression/2026-12-24-earned-preparation-linked-routes.csv),
+[selected battle receipts](../reports/campaign_progression/2026-12-24-earned-preparation-linked-battles.csv),
+[gear ledger](../reports/campaign_progression/2026-12-24-earned-preparation-gear-ledger.csv),
+[copied replays](../reports/campaign_progression/2026-12-24-earned-preparation-replays.csv),
+[primary rested matrix](../reports/campaign_progression/2026-12-24-earned-preparation-rested.csv)
+and [supplementary rested matrix](../reports/campaign_progression/2026-12-24-earned-preparation-rested-additional.csv)
+contain comparison cohorts, seeds and outcomes. Selected battle
+receipts omit action/status counts for non-target victories to limit
+report size; raw runner JSON retains full events.
+
+```bash
+# Reproduce the historical control on master 3825c06.
+./.venv/bin/python -m tools.mid_campaign_readiness --linked --workers 5 --output-dir tmp/earned/control
+# On the revised checkout:
+./.venv/bin/python -m tools.mid_campaign_readiness --behemoth-subset --preparation review --workers 4 --output-dir tmp/earned/core-only
+./.venv/bin/python -m tools.mid_campaign_readiness --linked --preparation prepared --workers 6 --output-dir tmp/earned/final
+./.venv/bin/python -m tools.mid_campaign_readiness --gear-subset --preparation equipment --workers 3 --output-dir tmp/earned/equipment
+./.venv/bin/python -m tools.mid_campaign_readiness --ordinary-rested --workers 5 --output-dir tmp/earned/rested
+./.venv/bin/python -m tools.mid_campaign_readiness --ordinary-rested --ordinary-route Ninja --ordinary-route Templar --ordinary-route Wizard --ordinary-route "Beast Master" --ordinary-route "Grandmaster of Arms" --ordinary-seed 7 --ordinary-seed 17 --ordinary-seed 101 --ordinary-seed 2026 --workers 4 --output-dir tmp/earned/rested-more
+```
+
+Validation: 191 focused integration/analytics/tool tests and all 38
+extended gameplay verification scenarios passed. The full coverage
+suite and manual player acceptance remain outstanding.

@@ -529,3 +529,15 @@ Optional copied diagnostics restore only HP/MP or test legal owned cures,
 action choices and prebattle equipment; their outcomes and rewards never
 advance the original route. See the
 [results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).
+
+
+### Earned mid-campaign preparation
+
+The historical `review` mode remains the default. Use `--preparation
+equipment` to isolate regional carried loadouts, `tactical` for ordinary
+post-Nightmare action selection, or `prepared` for both plus bounded
+public-stock counterplay purchases. `--ordinary-rested` tests matched
+prepared/review policy probes at levels 55 and 60 (24 class paths by
+default); `--ordinary-route` and `--ordinary-seed` select additional
+cases. `--gear-subset` and `--behemoth-subset` reproduce the targeted
+earned-route experiments. See the [matched results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation).

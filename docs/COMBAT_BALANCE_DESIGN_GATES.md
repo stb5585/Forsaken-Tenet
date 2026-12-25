@@ -772,3 +772,20 @@ per damage-over-time tick and at most 50% of base stat for stat increases.
 Existing longer effects are not shortened. The card draw, luck reversals,
 immunities, countermeasures and rewards remain live. The ordinary chest
 Mimic and other users of Lick/Slot Machine keep their original rules.
+
+### Behemoth death reaction settlement
+
+Behemoth's existing death-only Meteor is a single 60% opportunity, not a
+separate roll for both generic post-action effects and the late-death
+check. The reaction identity must be shared when the lethal hit has
+already occurred; the late-death path still handles delayed lethal damage.
+Chance, damage, eligibility and rewards are not retuned. If the reaction
+also kills the last allied actor, the fixed actor scheduler must not
+schedule a nonexistent next opportunity; terminal settlement owns
+defeat and grants no victory rewards. The scheduler still rejects
+an empty actor set during an active encounter.
+
+The current Pygame singleton lethal-action branch can exit before generic
+post-turn processing. This execution-path parity question is separate
+from the core correction and remains a manual/runtime follow-up; do not
+interpret the headless death-reaction evidence as UI acceptance.
