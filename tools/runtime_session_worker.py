@@ -207,7 +207,7 @@ def create_scene(scenario):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
         return game, manager.configure()
-    if scenario in ("nightmare-flight", "jester-masks", "iron-golem-vents"):
+    if scenario in ("nightmare-flight", "jester-masks", "iron-golem-vents", "beholder-ray"):
         # Isolated visual/turn-cycle fixture: real boss, room, and engine.
         # Large player HP and attack-only enemy selection avoid hiding the
         # phase messages behind terminal defeat or random control actions.
@@ -215,8 +215,13 @@ def create_scene(scenario):
             "nightmare-flight": (map_tiles.NightmareBossRoom, enemies.Nightmare),
             "jester-masks": (map_tiles.JesterBossRoom, enemies.Jester),
             "iron-golem-vents": (map_tiles.IronGolemBossRoom, enemies.IronGolem),
+            "beholder-ray": (map_tiles.CavePath, enemies.Beholder),
         }[scenario]
-        tile = next(tile for tile in player.world_dict.values() if isinstance(tile, room_type))
+        tile = next(
+            tile
+            for tile in player.world_dict.values()
+            if isinstance(tile, room_type) and (scenario != "beholder-ray" or tile.z == 5)
+        )
         player.location_x, player.location_y, player.location_z = tile.x, tile.y, tile.z
         player.health.current = player.health.max = 4000
         player.stats.dex = 35 if scenario == "jester-masks" else 15
@@ -229,6 +234,19 @@ def create_scene(scenario):
             # A fixed choice isolates the presentation, not the weighted AI.
             enemy._choose_jester_form = lambda target: "amber"
             enemy.action_stack = attack_only
+        elif scenario == "beholder-ray":
+            player.stats.dex = 5
+            enemy.stats.dex = 40
+            # Force the ray commitment, without altering its release, guard,
+            # cost, targeting, or the production opportunity scheduler.
+            enemy.action_stack = [
+                {
+                    "ability": "Focused Disintegrate",
+                    "priority": ActionPriority.HIGH,
+                    "opening": True,
+                },
+                *attack_only,
+            ]
         else:
             enemy._sealed_actions = enemy.action_stack = attack_only
         tile.enemy = enemy
@@ -407,6 +425,17 @@ def snapshot(game, runtime, frame):
             result["combat"]["golem_phase"] = enemy.armor_phase
             result["combat"]["golem_turns"] = enemy._armor_turns
             result["combat"]["phase_label"] = enemy.encounter_phase_label
+        ray = enemy.spellbook.get("Skills", {}).get("Focused Disintegrate")
+        if ray is not None:
+            result["combat"]["ray_charging"] = ray.charging
+            result["combat"]["ray_turns"] = ray.charge_turns
+            result["combat"]["phase_label"] = enemy.encounter_phase_label
+            result["combat"]["ray_warning"] = any(
+                "focusing its disintegration ray" in line for line in combat.combat_view.combat_log
+            )
+            result["combat"]["ray_guarded"] = any(
+                "guard prevents disintegration" in line for line in combat.combat_view.combat_log
+            )
     return result
 
 

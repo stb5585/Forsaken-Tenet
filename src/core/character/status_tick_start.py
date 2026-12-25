@@ -84,6 +84,9 @@ def tick_opening(character: Any, hooks: StatusTickHooks) -> tuple[str, bool]:
     if character.magic_effects["Ice Block"].active:
         character.magic_effects["Ice Block"].duration -= 1
         gain_perc = 0.10 * (1 + (character.stats.intel / 30))
+        # An authored encounter can bound its own recovery without changing
+        # player Ice Block or the other enemies using the shared spell.
+        gain_perc = min(gain_perc, getattr(character, "ice_block_recovery_cap", gain_perc))
         health_gain = min(
             character.health.max - character.health.current, int(character.health.max * gain_perc)
         )

@@ -94,6 +94,13 @@ class NightmareFuel:
         return _load_yaml_ability("nightmare_fuel.yaml", cls_name="NightmareFuel")
 
 
+class FocusedDisintegrate:
+    """Beholder's interruptible disintegration ray."""
+
+    def __new__(cls):
+        return _load_yaml_ability("focused_disintegrate.yaml", cls_name="FocusedDisintegrate")
+
+
 class FocusedPhotonSphere:
     """Domingo's interruptible, guardable Photon Sphere."""
 

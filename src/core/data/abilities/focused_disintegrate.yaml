@@ -1,0 +1,32 @@
+id: focused_disintegrate
+aliases:
+- FocusedDisintegrate
+- Focused Disintegrate
+taxonomy:
+  origin: martial
+  method: projection
+  primary_intent: damage
+  activation: active
+  form: direct
+  traits:
+  - combat.charged
+  - combat.delayed
+  - combat.status_contest
+  - internal.specialized_execution
+targeting:
+  scope: single_opponent
+  loss_policy: locked
+  hostile: true
+name: Focused Disintegrate
+type: ChargingSkill
+subtype: Death
+description: >-
+  The Beholder concentrates its devastating ray. Interrupt the focus or
+  Defend before release to prevent instant death and halve the blast damage.
+  Death resistance still protects against the unguarded death contest.
+cost: 65
+charge_time: 2
+telegraph_message: "focusing its disintegration ray; Defend or interrupt before the blast"
+effects:
+  - type: disintegrate
+    guardable: true

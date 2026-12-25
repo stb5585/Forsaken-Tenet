@@ -337,3 +337,23 @@ def test_mixed_region_town_preparation_retains_legal_neutral_weapon():
         assert player.inventory["Earth Hammer"]
         assert player.gold == 0
         assert not prepared["purchases"]
+
+
+def test_beholder_response_probe_preserves_setup_and_legal_actions():
+    from tools import mid_campaign_readiness
+
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    rows = mid_campaign_readiness.ordinary_probe(
+        (route, 55, 42, "Beholder", enemies.Beholder),
+        policies=(
+            mid_campaign_readiness.EncounterReviewPolicy,
+            mid_campaign_readiness.AttackThroughRayPolicy,
+        ),
+    )
+    assert {row["policy"] for row in rows} == {
+        "EncounterReviewPolicy",
+        "AttackThroughRayPolicy",
+    }
+    for key in ("route", "enemy", "level", "seed", "gear", "purchase_cost", "hp_max", "mp_max"):
+        assert rows[0][key] == rows[1][key]
+    assert not any(row["invalid"] for row in rows)

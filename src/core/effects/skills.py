@@ -739,25 +739,40 @@ class DisintegrateEffect(Effect):
     Phase 1: if Death resist < 1 and charisma*(1-resist) beats con+luck → kill.
     Phase 2: if still alive, (charisma + 25% current HP) damage, luck halves.
     Bypasses Mana Shield and Reflect (handled by DataDrivenCustomSpell).
+    The separately authored charged enemy variant can be guarded.
     """
 
-    def __init__(self, **_kw):
+    def __init__(self, guardable: bool = False, **_kw):
         super().__init__()
+        self.guardable = guardable
 
     def apply(self, actor: Character, target: Character, result: CombatResult) -> None:
         import random as _rng
 
         messages = result.extra.setdefault("messages", [])
 
+        # The ordinary custom spell handles these prerequisites before the
+        # effect. The charged variant invokes the effect directly on release.
+        if self.guardable and (target.magic_effects["Ice Block"].active or target.tunnel):
+            messages.append("It has no effect.\n")
+            return
+        guarded = self.guardable and target.status_effects["Defend"].active
+        if guarded:
+            messages.append(
+                f"{target.name}'s guard prevents disintegration and dampens the blast.\n"
+            )
         resist = target.check_mod("resist", enemy=actor, typ="Death")
         chance = target.check_mod("luck", enemy=actor, luck_factor=15)
 
         # Phase 1: instant kill
-        if resist < 1:
+        if resist < 1 and not guarded:
             if (
                 _rng.randint(0, actor.stats.charisma) * (1 - resist)
                 > _rng.randint(target.stats.con // 2, target.stats.con) + chance
             ):
+                if self.guardable:
+                    result.hit = True
+                    result.damage = target.health.current
                 target.health.current = 0
                 messages.append(
                     f"The intense blast from disintegrate leaves "
@@ -772,8 +787,12 @@ class DisintegrateEffect(Effect):
                     f"{target.name} dodges the brunt of the blast, taking only half damage.\n"
                 )
                 damage //= 2
+            if guarded:
+                damage //= 2
             target.health.current -= damage
             result.damage = damage
+            if self.guardable:
+                result.hit = True
             messages.append(
                 f"The blast from disintegrate hurts {target.name} for {damage} damage.\n"
             )

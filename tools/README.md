@@ -541,3 +541,15 @@ prepared/review policy probes at levels 55 and 60 (24 class paths by
 default); `--ordinary-route` and `--ordinary-seed` select additional
 cases. `--gear-subset` and `--behemoth-subset` reproduce the targeted
 earned-route experiments. See the [matched results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation).
+
+
+### Floor-five encounter-specific counterplay
+
+The ordinary rested and linked modes reproduce the matched control and
+counterplay matrix without changing the preparation policies. Run
+`--beholder-response` to compare the historical review policy against
+the same policy replacing only active-ray Defend with legal Attack.
+The fixed-budget isolated study is not earned-route evidence. Use
+`--linked --preparation review` and `--linked --preparation prepared`
+to repeat the 44 continuous earned-resource cases for each policy.
+See the [matched results and reproduction commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay).

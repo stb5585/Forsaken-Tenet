@@ -188,10 +188,14 @@ class SkillActionMixin:
             )
 
         elif skill.name in {"Cacophany", "Censure", "Disruption", "Upsurge"}:
-            message += skill.use(
-                self.attacker,
-                target=self.defender,
-                battle_engine=self,
+            # Context-aware skills can return structured CombatResult
+            # objects or plain text. Preserve the recorded result below.
+            message += str(
+                skill.use(
+                    self.attacker,
+                    target=self.defender,
+                    battle_engine=self,
+                )
             )
 
         elif "Jump" in skill.name:

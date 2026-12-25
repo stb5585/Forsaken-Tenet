@@ -1,0 +1,297 @@
+cohort,route,profile,seed,pacing,event,enemy,battle_seed,rested,policy,gear_changes,won,timeout,invalid,turns,hp_left,mp_left,enemy_hp
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+master-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+master-review,Healer/Cleric/Templar,expanded,1337,patrols,2244,Beholder,3251576767,True,EncounterReviewPolicy,{},False,False,0,105,0,233,101
+master-review,Healer/Cleric/Templar,expanded,1337,patrols,2244,Beholder,3251576767,False,StatusReviewPolicy,{},False,False,0,91,0,0,101
+master-review,Healer/Cleric/Templar,expanded,1337,patrols,2244,Beholder,3251576767,True,StatusReviewPolicy,{},False,False,0,105,0,233,101
+master-review,Healer/Cleric/Templar,expanded,1337,patrols,2244,Beholder,3251576767,False,ActionEconomyReviewPolicy,{},False,False,0,91,0,0,101
+master-review,Healer/Cleric/Templar,expanded,1337,patrols,2244,Beholder,3251576767,True,ActionEconomyReviewPolicy,{},False,False,0,105,0,233,101
+master-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2286,Warforged,3299503889,True,EncounterReviewPolicy,{},False,True,0,200,743,725,134
+master-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2286,Warforged,3299503889,False,StatusReviewPolicy,{},False,True,0,200,743,703,134
+master-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2286,Warforged,3299503889,True,StatusReviewPolicy,{},False,True,0,200,743,725,134
+master-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2286,Warforged,3299503889,False,ActionEconomyReviewPolicy,{},True,False,0,5,823,701,0
+master-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2286,Warforged,3299503889,True,ActionEconomyReviewPolicy,{},True,False,0,5,865,723,0
+master-review,Healer/Cleric/Templar,expanded-instances,1337,patrols-cockatrice,1951,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,52,0,713,143
+master-review,Healer/Cleric/Templar,expanded-instances,1337,patrols-cockatrice,1951,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,60,0,614,277
+master-review,Healer/Cleric/Templar,expanded-instances,1337,patrols-cockatrice,1951,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,52,0,713,143
+master-review,Healer/Cleric/Templar,expanded-instances,1337,patrols-cockatrice,1951,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,60,0,614,277
+master-review,Healer/Cleric/Templar,expanded-instances,1337,patrols-cockatrice,1951,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,52,0,713,143
+master-review,Healer/Cleric/Templar,expanded,42,patrols,1748,Brain Gorger,3979350922,True,EncounterReviewPolicy,{},False,False,0,45,0,687,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols,1748,Brain Gorger,3979350922,False,StatusReviewPolicy,{},False,False,0,45,0,437,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols,1748,Brain Gorger,3979350922,True,StatusReviewPolicy,{},False,False,0,45,0,687,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols,1748,Brain Gorger,3979350922,False,ActionEconomyReviewPolicy,{},False,False,0,45,0,437,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols,1748,Brain Gorger,3979350922,True,ActionEconomyReviewPolicy,{},False,False,0,45,0,687,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1861,Brain Gorger,3979350922,True,EncounterReviewPolicy,{},False,False,0,47,0,705,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1861,Brain Gorger,3979350922,False,StatusReviewPolicy,{},False,False,0,48,0,541,113
+master-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1861,Brain Gorger,3979350922,True,StatusReviewPolicy,{},False,False,0,47,0,705,411
+master-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1861,Brain Gorger,3979350922,False,ActionEconomyReviewPolicy,{},False,False,0,48,0,541,113
+master-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1861,Brain Gorger,3979350922,True,ActionEconomyReviewPolicy,{},False,False,0,47,0,705,411
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,EncounterReviewPolicy,{},True,False,0,64,597,698,0
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,False,StatusReviewPolicy,{},False,False,0,145,0,614,97
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,StatusReviewPolicy,{},True,False,0,64,597,698,0
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,False,ActionEconomyReviewPolicy,{},False,False,0,145,0,614,97
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,ActionEconomyReviewPolicy,{},True,False,0,64,597,698,0
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,EncounterReviewPolicy,{},False,True,0,200,886,291,109
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,StatusReviewPolicy,{},False,True,0,200,886,227,109
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,StatusReviewPolicy,{},False,True,0,200,886,291,109
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,ActionEconomyReviewPolicy,{},False,True,0,200,678,525,109
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,ActionEconomyReviewPolicy,{},False,True,0,200,680,464,109
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,ActionEconomyReviewPolicy,"{""Weapon"": ""Mace""}",True,False,0,10,844,701,0
+master-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,ActionEconomyReviewPolicy,"{""Weapon"": ""Mace""}",True,False,0,10,844,765,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,EncounterReviewPolicy,{},True,False,0,15,250,531,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,False,StatusReviewPolicy,{},False,False,0,37,0,352,45
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,StatusReviewPolicy,{},True,False,0,15,250,531,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,False,ActionEconomyReviewPolicy,{},True,False,0,15,239,424,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,ActionEconomyReviewPolicy,{},True,False,0,15,306,561,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,EncounterReviewPolicy,{},True,False,0,15,250,531,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,False,StatusReviewPolicy,{},False,False,0,37,0,352,45
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,StatusReviewPolicy,{},True,False,0,15,250,531,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,False,ActionEconomyReviewPolicy,{},True,False,0,15,239,424,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,ActionEconomyReviewPolicy,{},True,False,0,15,306,561,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+master-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,44,0,607,164
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,5,0,432,249
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,44,0,607,164
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,5,0,432,249
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,44,0,607,164
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,20,338,608,0
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,12,0,417,103
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,20,338,608,0
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,12,0,417,103
+master-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,20,338,608,0
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1854,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,36,0,629,174
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1854,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,27,0,439,174
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1854,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,36,0,629,174
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1854,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,27,0,439,174
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1854,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,36,0,629,174
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,True,EncounterReviewPolicy,{},False,False,0,8,0,589,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,False,StatusReviewPolicy,{},False,False,0,8,0,574,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,True,StatusReviewPolicy,{},False,False,0,8,0,589,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,False,ActionEconomyReviewPolicy,{},False,False,0,8,0,574,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,True,ActionEconomyReviewPolicy,{},False,False,0,8,0,589,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,False,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",False,False,0,8,0,574,12
+master-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice-jester,2217,Beholder,3528940623,True,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",False,False,0,8,0,589,12
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1728,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,93,0,650,443
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1728,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,93,0,330,443
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1728,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,93,0,650,443
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1728,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,112,0,298,248
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1728,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,112,0,618,248
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols-cockatrice,1640,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,57,0,653,231
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols-cockatrice,1640,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,48,0,390,231
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols-cockatrice,1640,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,57,0,653,231
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols-cockatrice,1640,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,56,0,340,14
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols-cockatrice,1640,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,60,0,603,14
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice,1862,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},False,False,0,118,0,679,228
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice,1862,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,112,0,416,228
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice,1862,Brain Gorger,1844343024,True,StatusReviewPolicy,{},False,False,0,118,0,679,228
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice,1862,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,93,0,380,8
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,patrols-cockatrice,1862,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},False,False,0,98,0,643,8
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,EncounterReviewPolicy,{},False,True,0,200,468,107,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,StatusReviewPolicy,{},False,True,0,200,468,107,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,StatusReviewPolicy,{},False,True,0,200,468,107,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,ActionEconomyReviewPolicy,{},False,True,0,200,299,90,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,ActionEconomyReviewPolicy,{},False,True,0,200,299,90,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,ActionEconomyReviewPolicy,"{""Weapon"": ""Spike Maul""}",True,False,0,1,517,460,0
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,ActionEconomyReviewPolicy,"{""Weapon"": ""Spike Maul""}",True,False,0,1,517,460,0
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1984,Lich,2174701944,True,EncounterReviewPolicy,{},False,False,0,38,0,488,232
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1984,Lich,2174701944,False,StatusReviewPolicy,{},False,False,0,30,0,408,232
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1984,Lich,2174701944,True,StatusReviewPolicy,{},False,False,0,38,0,488,232
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1984,Lich,2174701944,False,ActionEconomyReviewPolicy,{},True,False,0,4,529,619,0
+master-review,Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,patrols-cockatrice-jester,1984,Lich,2174701944,True,ActionEconomyReviewPolicy,{},True,False,0,4,668,699,0
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,EncounterReviewPolicy,{},False,True,0,200,496,293,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,StatusReviewPolicy,{},False,True,0,200,496,293,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,StatusReviewPolicy,{},False,True,0,200,496,293,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,ActionEconomyReviewPolicy,{},False,True,0,200,317,73,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,ActionEconomyReviewPolicy,{},False,True,0,200,317,73,45
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,ActionEconomyReviewPolicy,"{""Weapon"": ""War Hammer""}",True,False,0,1,530,473,0
+master-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,ActionEconomyReviewPolicy,"{""Weapon"": ""War Hammer""}",True,False,0,1,530,473,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+candidate-review,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols,2172,Beholder,3528940623,True,EncounterReviewPolicy,{},False,False,0,14,0,556,73
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols,2172,Beholder,3528940623,False,StatusReviewPolicy,{},False,False,0,14,0,524,73
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols,2172,Beholder,3528940623,True,StatusReviewPolicy,{},False,False,0,14,0,556,73
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols,2172,Beholder,3528940623,False,ActionEconomyReviewPolicy,{},False,False,0,14,0,524,73
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols,2172,Beholder,3528940623,True,ActionEconomyReviewPolicy,{},False,False,0,14,0,556,73
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,True,EncounterReviewPolicy,{},False,False,0,14,0,570,11
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,False,StatusReviewPolicy,{},False,False,0,14,0,506,11
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,True,StatusReviewPolicy,{},False,False,0,14,0,570,11
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,False,ActionEconomyReviewPolicy,{},False,False,0,14,0,506,11
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,True,ActionEconomyReviewPolicy,{},False,False,0,14,0,570,11
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,False,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",True,False,0,4,759,665,0
+candidate-review,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2007,Beholder,3528940623,True,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",True,False,0,4,883,729,0
+candidate-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1873,Lich,2174701944,True,EncounterReviewPolicy,{},True,False,0,22,712,463,0
+candidate-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1873,Lich,2174701944,False,StatusReviewPolicy,{},False,False,0,26,0,490,232
+candidate-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1873,Lich,2174701944,True,StatusReviewPolicy,{},True,False,0,22,712,463,0
+candidate-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1873,Lich,2174701944,False,ActionEconomyReviewPolicy,{},False,False,0,26,0,490,232
+candidate-review,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1873,Lich,2174701944,True,ActionEconomyReviewPolicy,{},True,False,0,22,712,463,0
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,EncounterReviewPolicy,{},True,False,0,64,597,698,0
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,False,StatusReviewPolicy,{},False,False,0,145,0,614,97
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,StatusReviewPolicy,{},True,False,0,64,597,698,0
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,False,ActionEconomyReviewPolicy,{},False,False,0,145,0,614,97
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1887,Warforged,2601718099,True,ActionEconomyReviewPolicy,{},True,False,0,64,597,698,0
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,EncounterReviewPolicy,{},False,True,0,200,886,291,109
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,StatusReviewPolicy,{},False,True,0,200,886,227,109
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,StatusReviewPolicy,{},False,True,0,200,886,291,109
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,ActionEconomyReviewPolicy,{},False,True,0,200,678,525,109
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,ActionEconomyReviewPolicy,{},False,True,0,200,680,464,109
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,False,ActionEconomyReviewPolicy,"{""Weapon"": ""Mace""}",True,False,0,10,844,701,0
+candidate-review,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2066,Earth Myrmidon,1788513014,True,ActionEconomyReviewPolicy,"{""Weapon"": ""Mace""}",True,False,0,10,844,765,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,EncounterReviewPolicy,{},True,False,0,15,250,531,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,False,StatusReviewPolicy,{},False,False,0,37,0,352,45
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,StatusReviewPolicy,{},True,False,0,15,250,531,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,False,ActionEconomyReviewPolicy,{},True,False,0,15,239,424,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice,934,War Turtle,3823146014,True,ActionEconomyReviewPolicy,{},True,False,0,15,306,561,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,EncounterReviewPolicy,{},True,False,0,15,250,531,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,False,StatusReviewPolicy,{},False,False,0,37,0,352,45
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,StatusReviewPolicy,{},True,False,0,15,250,531,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,False,ActionEconomyReviewPolicy,{},True,False,0,15,239,424,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,1337,patrols-cockatrice-jester,934,War Turtle,3823146014,True,ActionEconomyReviewPolicy,{},True,False,0,15,306,561,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+candidate-review,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,EncounterReviewPolicy,{},True,False,0,12,484,602,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,False,StatusReviewPolicy,{},False,False,0,5,0,432,249
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,StatusReviewPolicy,{},True,False,0,12,484,602,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,False,ActionEconomyReviewPolicy,{},False,False,0,5,0,432,249
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1716,Brain Gorger,1844343024,True,ActionEconomyReviewPolicy,{},True,False,0,12,484,602,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,20,338,608,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,12,0,417,103
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,20,338,608,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,12,0,417,103
+candidate-review,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,20,338,608,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1859,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,50,6,615,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1859,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,21,0,409,163
+candidate-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1859,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,50,6,615,0
+candidate-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1859,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,21,0,409,163
+candidate-review,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1859,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,50,6,615,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1735,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,57,348,563,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1735,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,37,0,387,209
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1735,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,57,348,563,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1735,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,29,0,341,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,patrols,1735,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,29,372,547,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,EncounterReviewPolicy,{},False,True,0,200,468,107,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,StatusReviewPolicy,{},False,True,0,200,468,107,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,StatusReviewPolicy,{},False,True,0,200,468,107,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,ActionEconomyReviewPolicy,{},False,True,0,200,299,90,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,ActionEconomyReviewPolicy,{},False,True,0,200,299,90,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,False,ActionEconomyReviewPolicy,"{""Weapon"": ""Spike Maul""}",True,False,0,1,517,460,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,expanded,42,patrols-cockatrice,1030,Xorn,4127630406,True,ActionEconomyReviewPolicy,"{""Weapon"": ""Spike Maul""}",True,False,0,1,517,460,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,EncounterReviewPolicy,{},False,True,0,200,496,293,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,StatusReviewPolicy,{},False,True,0,200,496,293,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,StatusReviewPolicy,{},False,True,0,200,496,293,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,ActionEconomyReviewPolicy,{},False,True,0,200,317,73,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,ActionEconomyReviewPolicy,{},False,True,0,200,317,73,45
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,False,ActionEconomyReviewPolicy,"{""Weapon"": ""War Hammer""}",True,False,0,1,530,473,0
+candidate-review,Warrior/Weapon Master/Grandmaster of Arms,instances,42,patrols-cockatrice-jester,1116,Xorn,4127630406,True,ActionEconomyReviewPolicy,"{""Weapon"": ""War Hammer""}",True,False,0,1,530,473,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols,870,War Turtle,3467456792,True,PreparedReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,EncounterReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,StatusReviewPolicy,{},False,False,0,13,0,67,53
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,StatusReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,False,ActionEconomyReviewPolicy,{},False,False,0,13,0,67,53
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,ActionEconomyReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Footpad/Assassin/Ninja,expanded,42,patrols-cockatrice,870,War Turtle,3467456792,True,PreparedReviewPolicy,{},True,False,0,14,303,290,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,106,741,549,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,53,0,0,58
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,109,452,561,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,53,0,0,58
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,109,452,561,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols,1903,Behemoth,814736212,True,PreparedReviewPolicy,{},True,False,0,109,452,561,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,True,EncounterReviewPolicy,{},False,False,0,14,0,570,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,False,StatusReviewPolicy,{},False,False,0,14,0,506,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,True,StatusReviewPolicy,{},False,False,0,14,0,570,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,False,ActionEconomyReviewPolicy,{},False,False,0,14,0,506,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,True,ActionEconomyReviewPolicy,{},False,False,0,14,0,570,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,True,PreparedReviewPolicy,{},False,False,0,14,0,570,7
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,False,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",True,False,0,4,759,665,0
+candidate-prepared,Healer/Cleric/Templar,expanded,1337,patrols-cockatrice,2009,Beholder,3528940623,True,ActionEconomyReviewPolicy,"{""Pendant"": ""Gorgon Pendant""}",True,False,0,4,883,729,0
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,True,EncounterReviewPolicy,{},False,False,0,94,0,659,96
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,False,StatusReviewPolicy,{},False,False,0,54,0,415,172
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,True,StatusReviewPolicy,{},False,False,0,94,0,659,96
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,False,ActionEconomyReviewPolicy,{},False,False,0,54,0,415,172
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,True,ActionEconomyReviewPolicy,{},False,False,0,94,0,659,96
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols,1747,Warforged,1667887569,True,PreparedReviewPolicy,{},False,False,0,94,0,659,96
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,True,EncounterReviewPolicy,{},True,False,0,15,667,665,0
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,False,StatusReviewPolicy,{},False,False,0,174,0,737,159
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,True,StatusReviewPolicy,{},True,False,0,15,667,665,0
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,False,ActionEconomyReviewPolicy,{},False,False,0,174,0,737,159
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,True,ActionEconomyReviewPolicy,{},True,False,0,15,667,665,0
+candidate-prepared,Healer/Cleric/Templar,expanded,42,patrols-cockatrice,1673,Warforged,1667887569,True,PreparedReviewPolicy,{},True,False,0,15,667,665,0
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,True,EncounterReviewPolicy,{},False,False,0,127,0,698,117
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,False,StatusReviewPolicy,{},False,False,0,137,0,750,34
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,True,StatusReviewPolicy,{},False,False,0,127,0,698,117
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,False,ActionEconomyReviewPolicy,{},False,False,0,137,0,750,34
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,True,ActionEconomyReviewPolicy,{},False,False,0,127,0,698,117
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice,1890,Warforged,2601718099,True,PreparedReviewPolicy,{},False,False,0,127,0,698,117
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,True,EncounterReviewPolicy,{},False,False,0,6,0,812,107
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,False,StatusReviewPolicy,{},False,False,0,6,0,768,107
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,True,StatusReviewPolicy,{},False,False,0,6,0,812,107
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,False,ActionEconomyReviewPolicy,{},False,False,0,6,0,768,107
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,True,ActionEconomyReviewPolicy,{},False,False,0,6,0,812,107
+candidate-prepared,Healer/Cleric/Templar,expanded-instances,42,patrols-cockatrice-jester,2357,Earth Myrmidon,479324587,True,PreparedReviewPolicy,{},False,False,0,6,0,812,107
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice,987,Antlion,2151023060,True,PreparedReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,EncounterReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,StatusReviewPolicy,{},False,False,0,36,0,448,77
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,StatusReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,False,ActionEconomyReviewPolicy,{},False,False,0,36,0,448,77
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,ActionEconomyReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Mage/Sorcerer/Wizard,expanded-instances,42,patrols-cockatrice-jester,987,Antlion,2151023060,True,PreparedReviewPolicy,{},True,False,0,37,49,593,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,True,EncounterReviewPolicy,{},True,False,0,15,172,607,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,False,StatusReviewPolicy,{},False,False,0,15,0,422,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,True,StatusReviewPolicy,{},True,False,0,15,172,607,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,False,ActionEconomyReviewPolicy,{},False,False,0,15,0,422,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,True,ActionEconomyReviewPolicy,{},True,False,0,15,172,607,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols,1705,Behemoth,3051657353,True,PreparedReviewPolicy,{},True,False,0,15,172,607,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,20,338,608,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,1,0,407,302
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,20,338,608,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,1,0,407,302
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,20,338,608,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded,1337,patrols-cockatrice,1641,Behemoth,814736212,True,PreparedReviewPolicy,{},True,False,0,20,338,608,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,True,EncounterReviewPolicy,{},True,False,0,50,24,615,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,False,StatusReviewPolicy,{},False,False,0,22,0,404,161
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,True,StatusReviewPolicy,{},True,False,0,50,24,615,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,False,ActionEconomyReviewPolicy,{},False,False,0,22,0,404,161
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,True,ActionEconomyReviewPolicy,{},True,False,0,50,24,615,0
+candidate-prepared,Pathfinder/Ranger/Beast Master,expanded-instances,1337,patrols-cockatrice,1858,Behemoth,814736212,True,PreparedReviewPolicy,{},True,False,0,50,24,615,0

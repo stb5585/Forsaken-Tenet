@@ -20,6 +20,16 @@ from .base import (
 )
 
 
+def _bounded_terrify():
+    """Keep the spell's damage and contest, with at most two Fear ticks."""
+    spell = abilities.Terrify()
+    fear = spell._effects[0].effect
+    fear.duration = 2
+    fear.use_crit_bonus = False
+    fear.skip_if_active = True
+    return spell
+
+
 # Level 5
 class ShadowSerpent(Elemental):
 
@@ -152,18 +162,21 @@ class Beholder(Aberration):
         self.spellbook = {
             "Spells": {
                 "Magic Missile": abilities.MagicMissile2(),
-                "Terrify": abilities.Terrify(),
+                "Terrify": _bounded_terrify(),
                 "Dispel": abilities.Dispel(),
-                "Disintegrate": abilities.Disintegrate(),
             },
-            "Skills": {"Mana Drain": abilities.ManaDrain()},
+            "Skills": {
+                "Mana Drain": abilities.ManaDrain(),
+                "Focused Disintegrate": abilities.FocusedDisintegrate(),
+            },
         }
         self.flying = True
         self.status_immunity = ["Death"]
+        self.single_use_abilities = {"Focused Disintegrate", "Terrify"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Magic Missile", "priority": ActionPriority.NORMAL},
-            {"ability": "Disintegrate", "priority": ActionPriority.NORMAL},
+            {"ability": "Focused Disintegrate", "priority": ActionPriority.HIGH},
             {"ability": "Terrify", "priority": ActionPriority.NORMAL},
             {
                 "ability": "Mana Drain",
@@ -186,6 +199,14 @@ class Beholder(Aberration):
         ]
         self.level.pro_level = 5
         self.picture = "beholder.txt"
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        """Keep the response window visible even after the warning scrolls."""
+        ray = self.spellbook["Skills"]["Focused Disintegrate"]
+        if ray.charging:
+            return f"Ray focusing ({ray.charge_turns})"
+        return None
 
 
 class Behemoth(Aberration):
@@ -253,6 +274,8 @@ class Behemoth(Aberration):
 
 class Lich(Undead):
 
+    ice_block_recovery_cap = 0.15
+
     def __init__(self):
         super().__init__(
             name="Lich",
@@ -283,19 +306,29 @@ class Lich(Undead):
             "Spells": {
                 "Blizzard": abilities.IceBlizzard(),
                 "Desoul": abilities.Desoul(),
-                "Terrify": abilities.Terrify(),
+                "Terrify": _bounded_terrify(),
                 "Ice Block": abilities.IceBlock(),
                 "Boost": abilities.Boost(),
             },
             "Skills": {"Health/Mana Drain": abilities.HealthManaDrain()},
         }
         self.resistance["Ice"] = 0.9
-        # Prevent Ice Block loops that can stall the fight indefinitely.
-        self.single_use_abilities = {"Ice Block"}
+        # Recovery is a finite, readable window, not a scalable full reset.
+        # Keep the ordinary Ice Block spell and other users unchanged.
+        self.spellbook["Spells"]["Ice Block"]._effects[0].duration = 2
+        self.single_use_abilities = {"Ice Block", "Terrify", "Desoul"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Blizzard", "priority": ActionPriority.NORMAL},
-            {"ability": "Desoul", "priority": ActionPriority.NORMAL},
+            {
+                "ability": "Desoul",
+                "priority": ActionPriority.SKIP,
+                "priority_if": {
+                    "self_hp_pct_lt": 0.35,
+                    "priority": ActionPriority.LOW,
+                    "else": ActionPriority.SKIP,
+                },
+            },
             {
                 "ability": "Health/Mana Drain",
                 "priority": ActionPriority.NORMAL,
@@ -308,7 +341,7 @@ class Lich(Undead):
             {"ability": "Terrify", "priority": ActionPriority.NORMAL},
             {
                 "ability": "Ice Block",
-                "priority": ActionPriority.LOW,
+                "priority": ActionPriority.SKIP,
                 "priority_if": [
                     {"condition": "self_hp_pct_lt", "value": 0.1, "priority": ActionPriority.HIGH},
                     {
@@ -318,12 +351,12 @@ class Lich(Undead):
                     },
                     {
                         "condition": "self_hp_pct_lt",
-                        "value": 0.5,
+                        "value": 0.35,
                         "priority": ActionPriority.NORMAL,
                     },
                     {
                         "condition": "self_mana_pct_lt",
-                        "value": 0.5,
+                        "value": 0.15,
                         "priority": ActionPriority.NORMAL,
                     },
                 ],
@@ -340,6 +373,14 @@ class Lich(Undead):
         ]
         self.level.pro_level = 5
         self.picture = "lich.txt"
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        """Expose the remaining recovery ticks in the existing enemy UI."""
+        ice = self.magic_effects["Ice Block"]
+        if ice.active:
+            return f"Reforming ({ice.duration})"
+        return None
 
 
 class Basilisk(Monster):
@@ -1419,7 +1460,7 @@ class BrainGorger(Aberration):
         }
         self.gold = random.randint(320, 515)
         self.spellbook = {
-            "Spells": {"Terrify": abilities.Terrify(), "Weaken Mind": abilities.WeakenMind()},
+            "Spells": {"Terrify": _bounded_terrify(), "Weaken Mind": abilities.WeakenMind()},
             "Skills": {
                 "Brain Gorge": abilities.BrainGorge(),
                 "Mana Shield": abilities.ManaShield(),
@@ -1433,6 +1474,9 @@ class BrainGorger(Aberration):
         self.resistance["Wind"] = 0.25
         self.resistance["Poison"] = 1.0
         self.status_immunity = ["Poison"]
+        # Once dispelled or exhausted, the ward cannot be restored during
+        # this encounter. Preserve its usual MP cost and redirection share.
+        self.single_use_abilities = {"Terrify", "Mana Shield"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Brain Gorge", "priority": ActionPriority.NORMAL},

@@ -183,6 +183,7 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
         "nightmare-flight",
         "jester-masks",
         "iron-golem-vents",
+        "beholder-ray",
     ),
 )
 def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
@@ -232,6 +233,15 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert warning["combat"]["golem_phase"] == "sealed"
         assert warning["combat"]["golem_turns"] == 2
         for name in ("golem-sealed", "golem-warning", "golem-venting"):
+            assert (output / f"{name}.png").is_file()
+    elif scenario == "beholder-ray":
+        assert state["combat"]["ray_guarded"] is True
+        assert state["combat"]["ray_charging"] is False
+        assert 0 < state["player"]["health"] < state["player"]["health_max"]
+        warning = json.loads((output / "ray-warning.json").read_text())
+        assert warning["combat"]["ray_warning"] is True
+        assert "Ray focusing" in warning["combat"]["phase_label"]
+        for name in ("ray-warning", "ray-guarded"):
             assert (output / f"{name}.png").is_file()
     elif scenario == "patrol-report":
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (6, 9, 1)

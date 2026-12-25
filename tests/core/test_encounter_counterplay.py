@@ -21,6 +21,12 @@ from tests.test_framework import TestGameState
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze", "shields their eyes"),
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow", "avoids the stun"),
         (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush", "avoids the stun"),
+        (
+            enemies.Beholder,
+            map_tiles.CavePath,
+            "Focused Disintegrate",
+            "guard prevents disintegration",
+        ),
     ],
 )
 @pytest.mark.parametrize("seed", [42, 1337])
@@ -109,6 +115,232 @@ def test_gaze_preserves_stone_immunity_without_guard():
     for _ in range(3):
         skill.use(enemy, player)
     assert player.health.current == before
+
+
+@pytest.mark.parametrize(
+    "guarded,death_resistance,expected_hp",
+    [(False, 0, 0), (False, 1, 650), (True, 0, 825), (True, 1, 825)],
+)
+def test_focused_disintegrate_guard_and_death_resistance(
+    guarded, death_resistance, expected_hp, monkeypatch
+):
+    player = TestGameState.create_player(class_name="Warrior", health=(1000, 1000))
+    enemy = enemies.Beholder()
+    enemy.stats.charisma = 100
+    player.stats.con = 10
+    monkeypatch.setattr(
+        player, "check_mod", lambda category, **kw: death_resistance if category == "resist" else 0
+    )
+    monkeypatch.setattr(random, "randint", lambda lo, hi: hi)
+    if guarded:
+        player.enter_defensive_stance()
+    skill = enemy.spellbook["Skills"]["Focused Disintegrate"]
+    mp = enemy.mana.current
+    assert "Defend or interrupt" in skill.use(enemy, player)
+    assert player.health.current == 1000
+    skill.use(enemy, player)
+    assert player.health.current == 1000
+    skill.use(enemy, player)
+    assert player.health.current == expected_hp
+    assert skill.result.hit
+    assert skill.result.damage == 1000 - expected_hp
+    assert enemy.mana.current == mp - 65
+    assert not skill.charging
+
+    # Other users of the immediate, ordinary spell have no guard response.
+    player.health.current = player.health.max
+    player.enter_defensive_stance()
+    if death_resistance == 0:
+        abilities.Disintegrate().cast(enemy, player, special=True)
+        assert player.health.current == 0
+
+
+@pytest.mark.parametrize("protection", ["Ice Block", "Tunnel"])
+def test_focused_disintegrate_respects_existing_protection(protection):
+    player = TestGameState.create_player(class_name="Warrior", health=(1000, 1000))
+    enemy = enemies.Beholder()
+    skill = enemy.spellbook["Skills"]["Focused Disintegrate"]
+    skill.use(enemy, player)
+    skill.use(enemy, player)
+    if protection == "Tunnel":
+        player.tunnel = True
+    else:
+        player.magic_effects["Ice Block"].active = True
+    assert "no effect" in skill.use(enemy, player)
+    assert player.health.current == 1000
+    assert not skill.charging
+
+
+def test_beholder_interruption_spends_its_single_ray_attempt():
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Beholder()
+    room = map_tiles.CavePath(10, 10, 5)
+    room.enemy = enemy
+    player.state = "fight"
+    engine = BattleEngine(player, enemy, room)
+    engine.start_battle()
+    engine.attacker, engine.defender = enemy, player
+    name = "Focused Disintegrate"
+    enemy.action_stack = [{"ability": name, "priority": ActionPriority.HIGH}]
+    skill = enemy.spellbook["Skills"][name]
+    mana = enemy.mana.current
+    assert enemy.options(player, [], room) == ("Use Skill", name)
+    engine._execute_skill(name)
+    assert guardable_enemy_charge_active(enemy)
+    enemy.status_effects["Stun"].active = True
+    enemy.status_effects["Stun"].duration = 1
+    pre = engine.pre_turn()
+    assert not pre.can_act and "interrupted" in pre.effects_text
+    assert not skill.charging and engine.pending_actions == {}
+    assert enemy.mana.current == mana - 65
+    enemy.mana.current = enemy.mana.max
+    assert enemy.options(player, [], room) != ("Use Skill", name)
+    assert "Disintegrate" not in enemy.spellbook["Spells"]
+    enemy.effects(end=True)
+    assert enemy.options(player, [], room) == ("Use Skill", name)
+
+
+def test_disruption_interrupts_the_ray_through_the_engine(monkeypatch):
+    player = TestGameState.create_player(class_name="Footpad")
+    player.spellbook["Skills"]["Disruption"] = abilities.Disruption()
+    enemy = enemies.Beholder()
+    room = map_tiles.CavePath(10, 10, 5)
+    room.enemy = enemy
+    player.state = "fight"
+    engine = BattleEngine(player, enemy, room)
+    engine.start_battle()
+    engine.attacker, engine.defender = enemy, player
+    name = "Focused Disintegrate"
+    enemy.action_stack = [{"ability": name, "priority": ActionPriority.HIGH}]
+    assert enemy.options(player, [], room) == ("Use Skill", name)
+    engine._execute_skill(name)
+    assert engine.pending_actions
+    engine.attacker, engine.defender = player, enemy
+
+    def hit(target, **_kwargs):
+        target.health.current -= 10
+        return "Disruption hits.\n", True, 1
+
+    monkeypatch.setattr(player, "weapon_damage", hit)
+    mana = player.mana.current
+    message = engine._execute_skill("Disruption")
+    assert "interrupted" in message
+    assert engine._last_combat_result.hit
+    assert engine._last_combat_result.damage == 10
+    assert player.mana.current == mana - 10
+    assert engine.pending_actions == {}
+    assert not guardable_enemy_charge_active(enemy)
+    assert name in enemy._used_single_use_abilities
+
+
+def test_context_aware_upsurge_keeps_its_combat_result():
+    player = TestGameState.create_player(class_name="Warrior")
+    player.spellbook["Skills"]["Upsurge"] = abilities.Upsurge()
+    enemy = enemies.Goblin()
+    room = map_tiles.CavePath(10, 10, 5)
+    room.enemy = enemy
+    player.state = "fight"
+    engine = BattleEngine(player, enemy, room)
+    engine.start_battle()
+    engine.attacker, engine.defender = player, player
+    mana = player.mana.current
+    message = engine._execute_skill("Upsurge")
+    assert "temporary health" in message
+    assert player.mana.current == mana - 8
+    assert player.temporary_health["amount"] == int(player.health.max * 0.15)
+    assert engine._last_combat_result.action == "Upsurge"
+
+
+@pytest.mark.parametrize("factory", [enemies.BrainGorger, enemies.Beholder, enemies.Lich])
+def test_floor_five_terrify_is_bounded_without_changing_shared_spell(factory, monkeypatch):
+    enemy = factory()
+    player = TestGameState.create_player(class_name="Warrior")
+    player.stats.wisdom = 1
+    enemy.stats.charisma = 100
+    monkeypatch.setattr(random, "randint", lambda lo, hi: hi)
+    spell = enemy.spellbook["Spells"]["Terrify"]
+    result = CombatResult(spell.name, enemy, player)
+    result.extra["last_crit"] = 4
+    spell._effects[0].apply(enemy, player, result)
+    fear = player.status_effects["Fear"]
+    assert fear.active and fear.duration == 2
+    fear.duration = 1
+    spell._effects[0].apply(enemy, player, result)
+    assert fear.duration == 1
+    player.effects()
+    assert not fear.active
+    player.status_immunity.append("Fear")
+    spell._effects[0].apply(enemy, player, result)
+    assert not fear.active
+    assert "Terrify" in enemy.single_use_abilities
+    original = abilities.Terrify()._effects[0].effect
+    assert original.duration == 1 and original.use_crit_bonus
+
+
+def test_brain_gorger_mana_shield_cannot_reactivate_after_dispel(monkeypatch):
+    player = TestGameState.create_player(class_name="Mage")
+    player.stats.intel = 100
+    enemy = enemies.BrainGorger()
+    room = map_tiles.CavePath(10, 10, 5)
+    enemy.action_stack = [{"ability": "Mana Shield", "priority": ActionPriority.HIGH}]
+    assert enemy.options(player, [], room) == ("Use Skill", "Mana Shield")
+    mana = enemy.mana.current
+    enemy.spellbook["Skills"]["Mana Shield"].use(enemy, player)
+    assert enemy.magic_effects["Mana Shield"].active
+    assert enemy.magic_effects["Mana Shield"].duration == 25
+    assert enemy.mana.current == mana - 4
+    monkeypatch.setattr(random, "randint", lambda lo, hi: hi)
+    abilities.Dispel().cast(player, enemy, special=True)
+    assert not enemy.magic_effects["Mana Shield"].active
+    assert enemy.options(player, [], room) != ("Use Skill", "Mana Shield")
+    enemy.effects(end=True)
+    assert enemy.options(player, [], room) == ("Use Skill", "Mana Shield")
+
+
+def test_lich_ice_block_recovery_is_bounded_and_preserves_other_users():
+    lich = enemies.Lich()
+    player = TestGameState.create_player(class_name="Mage")
+    lich.health.current = 1
+    lich.mana.current = 40
+    spell = lich.spellbook["Spells"]["Ice Block"]
+    spell.cast(lich, lich)
+    mana = lich.mana.current
+    assert lich.encounter_phase_label == "Reforming (2)"
+    lich.effects()
+    assert lich.encounter_phase_label == "Reforming (1)"
+    assert lich.health.current == 1 + int(lich.health.max * 0.15)
+    assert lich.mana.current == mana + int(lich.mana.max * 0.15)
+    lich.effects()
+    assert lich.encounter_phase_label is None
+    assert lich.health.current == 1 + 2 * int(lich.health.max * 0.15)
+    assert lich.mana.current == mana + 2 * int(lich.mana.max * 0.15)
+    assert "Ice Block" in lich.single_use_abilities
+
+    player.stats.intel = 30
+    player.health.current = 1
+    player.mana.current = player.mana.max
+    abilities.IceBlock().cast(player, player, special=True)
+    assert player.magic_effects["Ice Block"].duration == 3
+    player.effects()
+    assert player.health.current == 1 + int(player.health.max * 0.20)
+
+
+def test_lich_reserves_ice_block_and_desoul_for_desperation():
+    lich = enemies.Lich()
+    player = TestGameState.create_player(class_name="Warrior")
+    room = map_tiles.CavePath(10, 10, 5)
+    with using_random_source(random.Random(42)):
+        for _ in range(30):
+            assert lich.options(player, [], room)[1] not in {"Ice Block", "Desoul"}
+    entries = {row["ability"]: row for row in lich.action_stack}
+    lich.health.current = lich.health.max // 5
+    for name in ("Ice Block", "Desoul"):
+        row = entries[name]
+        assert (
+            lich._resolve_priority_condition(row["priority_if"], row["priority"], player, room)
+            != ActionPriority.SKIP
+        )
+    assert {"Ice Block", "Desoul"}.issubset(lich.single_use_abilities)
 
 
 @pytest.mark.parametrize("duration", [1, 2])
