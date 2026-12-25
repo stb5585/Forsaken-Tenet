@@ -90,7 +90,7 @@ def run_battle(
             action_label: str | None = None
             action_committed: bool | None = None
             forced_action = False
-            if pre.can_act:
+            if pre.can_act and scenario.before_action(engine):
                 hp_before = metrics.health_snapshot()
                 intent, forced_action, cancellation = _select_intent(
                     engine, scenario, turns, max_turns, char1_policy, char2_policy
@@ -129,6 +129,8 @@ def run_battle(
             post = engine.post_turn()
             for message in getattr(post, "messages", []) or []:
                 metrics.record_analytics_text(message)
+            if scenario.resolve_scripted_post_turn(engine):
+                break
             engine.swap_turns()
         return build_battle_stats(scenario, engine, metrics, turns, max_turns)
     finally:

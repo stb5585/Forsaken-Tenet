@@ -1,7 +1,7 @@
 """Liminal, endgame, shop, warp, and funhouse tiles."""
 
 from .. import items, quest_progress, town
-from .paths import MapTile, SpecialTile
+from .paths import MapTile, SpecialTile, fixed_combat_actions
 from .rooms import ChestRoom
 from .rules import jester_defeated
 
@@ -52,6 +52,9 @@ class LiminalGuardianGate(SpecialTile):
         intro_str = super().intro_text(game)
         intro_str += f"The gate of {self.guardian_name} is sealed.\n"
         return intro_str
+
+    def available_actions(self, player_char):
+        return fixed_combat_actions(player_char)
 
     def special_text(self, game):
         return None
@@ -118,6 +121,9 @@ class LiminalReflection(SpecialTile):
         intro_str = super().intro_text(game)
         intro_str += "A mirror-dark threshold reflects paths you never walked.\n"
         return intro_str
+
+    def available_actions(self, player_char):
+        return fixed_combat_actions(player_char)
 
     def special_text(self, game):
         return None

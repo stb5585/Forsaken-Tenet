@@ -177,6 +177,18 @@ class LadderDown(MapTile):
         return []
 
 
+def fixed_combat_actions(player_char):
+    """Legal actions shared by authored non-fleeing boss and story encounters."""
+    if player_char.state != "fight":
+        return []
+    actions = ["Attack", "Defend", "Use Item"]
+    if player_char.usable_abilities("Spells"):
+        actions.insert(1, "Cast Spell")
+    if player_char.usable_abilities("Skills"):
+        actions.insert(1, "Use Skill")
+    return player_char.additional_actions(actions)
+
+
 class SpecialTile(MapTile):
 
     def __init__(self, x, y, z):

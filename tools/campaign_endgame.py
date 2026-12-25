@@ -1,0 +1,685 @@
+"""Continuous earned-resource verification through the ordinary campaign ending.
+
+The legacy Domingo runner remains the matched prefix. This is a known-route,
+headless benchmark: presentation choices are deterministic, not playtest evidence.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import csv
+import json
+import random
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from src.core import enemies, main_story, map_tiles, opening_story, quest_progress
+from src.core.combat.encounter import CombatEncounter
+from src.core.events import event_bus
+from src.ui_pygame.gui import barracks, confirmation_popup, inn, quest_manager
+from src.ui_pygame.gui.combat_manager.constants import VESPERION_FALSE_FINAL_ENEMY_TURNS
+from src.ui_pygame.gui.combat_manager.core import CombatManagerCoreMixin
+from src.ui_pygame.gui.dungeon_manager import interactions
+from src.ui_pygame.gui.dungeon_manager.story import DungeonStoryMixin
+from tools import campaign_resources as resources
+from tools import combat_readiness as readiness
+from tools.analytics.simulation_runner import run_battle
+from tools.campaign_checkpoints import Presentation
+from tools.mid_campaign_readiness import linked_cases
+
+ENDGAME_TRAVEL_LIMIT = 6500
+
+
+class EndingPresentation(Presentation):
+    def configure_dialogue(self, beats, **kwargs):
+        self.show_dialogue(beats, **kwargs)
+
+    def configure_choice(self, *args, **kwargs):
+        return self.choose(*args, **kwargs)
+
+    def configure(self, **kwargs):
+        return True
+
+
+def drive(flow):
+    """Run authored flows whose screens have been replaced by immediate results."""
+    value = None
+    while True:
+        try:
+            value = flow.send(value)
+        except StopIteration as done:
+            return done.value
+
+
+def settlement_adapter():
+    adapter = CombatManagerCoreMixin.__new__(CombatManagerCoreMixin)
+    adapter.combat_view = SimpleNamespace(
+        add_combat_message=lambda message: None, reset_combat_log=lambda: None
+    )
+    return adapter
+
+
+@dataclass(frozen=True)
+class FinaleScenario(readiness.ReadinessScenario):
+    """Apply the live scripted combat transitions without rendering or rewards."""
+
+    mode: str
+    script: dict = field(default_factory=dict)
+
+    def before_action(self, engine):
+        if isinstance(self.primary_enemy, enemies.Vesperion) and not engine.is_player_turn():
+            self.primary_enemy.apply_phase_pressure(self.player)
+        return self.player.is_alive()
+
+    def interrupted(self):
+        enemy = self.primary_enemy
+        return self.mode == "false-final" and (
+            not self.player.is_alive()
+            or not enemy.is_alive()
+            or self.script.get("enemy_turns", 0) >= VESPERION_FALSE_FINAL_ENEMY_TURNS
+            or CombatManagerCoreMixin._vesperion_false_final_hp_threshold_met(enemy)
+        )
+
+    def resolve_scripted_threshold(self, engine):
+        if self.mode == "false-final" and not engine.is_player_turn():
+            self.script["enemy_turns"] = self.script.get("enemy_turns", 0) + 1
+        return self.interrupted()
+
+    def resolve_scripted_post_turn(self, engine):
+        return self.interrupted()
+
+    def is_non_victory_transition(self):
+        return self.interrupted()
+
+    def settle_battle(self, engine):
+        adapter = settlement_adapter()
+        player, enemy = self.player, self.primary_enemy
+        if self.mode == "false-final":
+            if self.interrupted():
+                adapter._handle_vesperion_false_final(player, enemy)
+            return None
+        if self.mode == "guardian":
+            adapter._handle_guardian_trial_echo_end(player, enemy)
+            return None
+        if self.mode == "reflection":
+            adapter._handle_reflection_psychopomp_end(player, enemy)
+            return None
+        if player.is_alive() and not enemy.is_alive():
+            adapter._handle_vesperion_true_final_victory(player, enemy)
+            return None
+        return super().settle_battle(engine)
+
+
+class DungeonScenes(DungeonStoryMixin, interactions.DungeonInteractionMixin):
+    """Use the production story flow; replace only screens, not game transitions."""
+
+    def __init__(self, run):
+        self.run = run
+        self.player_char = run.player
+        self.game = run.game
+        self.presenter = run.game.presenter
+        self.combat_manager = SimpleNamespace(configure=run.finale_battle)
+
+    def add_message(self, message):
+        self.run.transcript.append(message)
+
+    def _mark_view_dirty(self):
+        pass
+
+    def _refresh_cached_frame(self):
+        pass
+
+    def _play_sfx(self, name):
+        pass
+
+    def _dungeon_dialog_background(self):
+        pass
+
+    def _animate_nimue_materialization_flow(self):
+        pass
+
+    def _sync_dungeon_music(self):
+        pass
+
+    def _detach_dungeon_background_provider(self):
+        pass
+
+    def _show_special_event_dialogue(self, event, **kwargs):
+        self.add_message(event)
+
+    _show_special_event_dialogue_flow = _show_special_event_dialogue
+
+    def _show_dungeon_dialogue_flow(self, beats, **kwargs):
+        self.run.transcript.extend(str(beat) for beat in beats)
+
+    def _popup_menu_flow(self, prompt, options, **kwargs):
+        return options.index("Leave") if prompt == "The Hooded Figure" else 0
+
+    def _show_dungeon_choice_flow(self, prompt, options, **kwargs):
+        return 0
+
+
+class EndgameRun(resources.CampaignRun):
+    travel_limit = ENDGAME_TRAVEL_LIMIT
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.stage = "Domingo prefix"
+        self.scenes = DungeonScenes(self)
+
+    def offer(self, name, *, required=True):
+        category, definition = self.quest_types[name]
+        if name in self.player.quest_dict[category]:
+            return True
+        if not quest_progress.can_offer_authored_quest(self.player, name, definition):
+            if required:
+                raise resources.RouteStopped(f"quest unavailable: {name}")
+            return False
+        before = resources.snapshot(self.player)
+        if not self.manager._offer(definition["Who"], name, definition, category):
+            raise resources.RouteStopped(f"quest declined: {name}")
+        self.log("offer", name, before)
+        return True
+
+    def town_story(self):
+        p = self.player
+        story = p.ensure_main_story_state()
+        if opening_story.should_show_route_review(story):
+            before = resources.snapshot(p)
+            # The full application courtyard scene is separately runtime-verified;
+            # record its presentation boundary only when the real trigger is ready.
+            story["joffrey_route_review_seen"] = True
+            self.log("story", "Joffrey courtyard route review", before)
+        if self.offer("The Holy Relics", required=False):
+            before = resources.snapshot(p)
+            inn_manager = inn.InnManager.__new__(inn.InnManager)
+            inn_manager.player_char = p
+            inn_manager.presenter = self.game.presenter
+            barracks_manager = barracks.BarracksManager.__new__(barracks.BarracksManager)
+            barracks_manager.player_char = p
+            barracks_manager.presenter = self.game.presenter
+            with (
+                patch.object(inn, "StorySceneScreen", partial(Presentation, self.transcript)),
+                patch.object(barracks, "StorySceneScreen", partial(Presentation, self.transcript)),
+            ):
+                prior = dict(story)
+                inn_manager._show_first_relic_aftermath()
+                inn_manager._show_hooded_triangulus_response()
+                barracks_manager._review_relic_routes(p.main_story)
+                inn_manager._show_late_relic_scene()
+                story = p.main_story
+                if prior != story:
+                    self.log(
+                        "story",
+                        "town relic scenes",
+                        before,
+                        flags={
+                            key: value for key, value in story.items() if prior.get(key) != value
+                        },
+                    )
+        if "Polaris" in p.special_inventory:
+            self.offer("Dracarys")
+            self.offer("Hotter Than Hades")
+
+    def diagnose_battle(self, room, name, kind):
+        return self.stage != "Domingo prefix" or super().diagnose_battle(room, name, kind)
+
+    def nearest(self, targets):
+        p = self.player
+        candidates = []
+        for target in targets:
+            try:
+                path = resources.route_path(
+                    self.world,
+                    resources.position(p),
+                    target,
+                    self.floor,
+                    p,
+                    risk_aware=self.expedition,
+                )
+            except resources.RouteStopped:
+                continue
+            candidates.append((len(path), target))
+        if not candidates:
+            raise resources.RouteStopped(f"no reachable waypoint: {sorted(targets)}")
+        return min(candidates)[1]
+
+    def waypoint(self, tile_type):
+        targets = [pos for pos, tile in self.world.items() if isinstance(tile, tile_type)]
+        if len(targets) != 1:
+            raise AssertionError(f"Expected one {tile_type.__name__}: {targets}")
+        pos = targets[0]
+        self.walk(pos, recovery=False)
+        return self.world[pos]
+
+    def finale_battle(self, player, enemy, tile):
+        if isinstance(enemy, enemies.Vesperion):
+            mode = (
+                "false-final"
+                if CombatManagerCoreMixin._is_vesperion_false_final_combat(player, enemy)
+                else "true-final"
+            )
+        elif isinstance(enemy, enemies.GuardianTrialEcho):
+            mode = "guardian"
+        elif isinstance(enemy, enemies.ReflectionPsychopomp):
+            mode = "reflection"
+        else:
+            raise AssertionError(f"Unexpected finale enemy {enemy.name}")
+        self.field_recovery()
+        self.prepare_named(enemy)
+        before = resources.snapshot(player)
+        seed = random.Random(f"{self.seed}:{mode}:{enemy.name}").randrange(2**32)
+        scenario = FinaleScenario(
+            player=player,
+            encounter=CombatEncounter.singleton(enemy),
+            using_legacy_enemy=False,
+            include_flee=False,
+            primary_enemy=enemy,
+            paired_policy=False,
+            room=tile,
+            mode=mode,
+        )
+        # An empty action list is a genuine gameplay/presentation blocker, not
+        # permission to substitute an analytics-only combat tile.
+        if not tile.available_actions(player):
+            raise resources.RouteStopped(f"no legal combat actions: {enemy.name}")
+        diagnostic_input = (
+            copy.deepcopy(scenario) if self.diagnose and mode != "false-final" else None
+        )
+        previous_bus = event_bus._global_event_bus
+        try:
+            with readiness.seeded(seed):
+                result = run_battle(
+                    scenario,
+                    resources.MAX_TURNS,
+                    rng=random.Random(seed),
+                    char1_policy=self.battle_policy("named")(),
+                    char2_policy=None,
+                )
+        finally:
+            event_bus._global_event_bus = previous_bus
+        transition = mode == "false-final" and player.main_story["pending_liminal_gap_entry"]
+        won = (
+            mode != "false-final" and result.winner == player.name and not result.max_turns_reached
+        )
+        diagnostics = {}
+        if diagnostic_input is not None and not won:
+            diagnostics["matched_replays"] = resources.diagnostic_replays(diagnostic_input, seed)
+        self.log(
+            "transition" if transition else "battle",
+            enemy.name,
+            before,
+            encounter=mode,
+            roster=[enemy.name],
+            won=won,
+            timeout=result.max_turns_reached,
+            turns=result.turns,
+            terminal_hp=result.player_hp_remaining,
+            terminal_mp=result.player_mana_remaining,
+            enemy_hp=sum(result.enemy_hp_remaining.values()),
+            invalid=result.invalid_intents,
+            consumables=result.consumables_used,
+            battle_seed=seed,
+            actions=[resources.normalize_action_trace(a) for a in result.action_sequence],
+            statuses=result.status_effects_applied,
+            enemy_opportunities=scenario.script.get("enemy_turns", 0),
+            **diagnostics,
+        )
+        if result.invalid_intents or (not transition and not won):
+            raise resources.RouteStopped(
+                f"{'invalid intent' if result.invalid_intents else 'timeout' if result.max_turns_reached else 'defeat'}: {enemy.name} ({mode})"
+            )
+        if won:
+            self.completed.append(f"{enemy.name} ({mode})")
+        return won
+
+    def stage_checkpoint(self, name):
+        before = resources.snapshot(self.player)
+        self.stage = name
+        self.log("milestone", name, before)
+
+    def optional_before_polaris(self):
+        """Mandatory route does not pursue Nimue or the Chalice."""
+
+    def optional_after_dragon(self):
+        """Mandatory route does not enter Cambion."""
+
+    def run(self):
+        super().run()
+        self.stage_checkpoint("Luna settled")
+        # Keep the pre-Domingo itinerary and RNG intact. If the first descent
+        # observation was missed, visit the actual tile instead of setting it.
+        if not self.player.main_story["first_descent_story_seen"]:
+            self.walk(opening_story.FIRST_DESCENT_POSITION)
+            self.town("floor five")
+        self.optional_before_polaris()
+        self.stage_checkpoint("Polaris guardians")
+        remaining = set(self.rooms["Golem"])
+        while remaining:
+            pos = self.nearest(remaining)
+            self.boss("Golem", room_position=pos)
+            if not self.world[pos].defeated:
+                raise AssertionError(f"Golem room not settled: {pos}")
+            remaining.remove(pos)
+        self.relic(5)
+        self.town("Red Dragon")
+        self.stage_checkpoint("Red Dragon")
+        self.boss("Red Dragon")
+        self.town("Cerberus", ("Dracarys",))
+        self.floor = 6
+        self.optional_after_dragon()
+        if self.stage == "Cambion access":
+            return
+        self.stage_checkpoint("Cerberus")
+        self.boss("Cerberus")
+        self.relic(6)
+        self.town("Vesperion", ("Hotter Than Hades", "The Holy Relics"))
+        # The closing scene is a separate visit to the tavern, after Infinitas.
+        self.town("Vesperion")
+        self.run_finale()
+
+    def run_finale(self):
+        """Drive the actual first confrontation, trials, return and ending."""
+        blocker = quest_progress.final_approach_blocker(self.player)
+        if blocker:
+            raise resources.RouteStopped(f"final approach: {blocker}")
+        self.stage_checkpoint("First Vesperion")
+        threshold_tile = self.waypoint(map_tiles.FinalRoom)
+        with (
+            patch.object(
+                interactions, "StorySceneScreen", partial(EndingPresentation, self.transcript)
+            ),
+            patch.object(interactions.pygame.event, "clear"),
+        ):
+            drive(self.scenes._interact_final_room_flow(threshold_tile))
+            if not self.player.main_story["liminal_gap_entered"]:
+                raise resources.RouteStopped("false-final did not enter Liminal Gap")
+            self.floor = 9
+            self.stage_checkpoint("Liminal Gap")
+            tile = self.waypoint(map_tiles.LiminalGuide)
+            drive(self.scenes._interact_liminal_guide_flow(tile))
+            for guardian in main_story.GUARDIAN_TRIALS:
+                pos = next(
+                    pos
+                    for pos, tile in self.world.items()
+                    if isinstance(tile, map_tiles.LiminalGuardianGate)
+                    and tile.guardian_name == guardian
+                )
+                self.walk(pos, recovery=False)
+                drive(self.scenes._interact_guardian_trial_flow(self.world[pos], guardian))
+                if not self.player.main_story["guardian_trials_completed"][guardian]:
+                    raise resources.RouteStopped(f"guardian trial incomplete: {guardian}")
+                self.stage_checkpoint(f"Guardian: {guardian}")
+            self.scenes._interact_liminal_seventh_seat(self.waypoint(map_tiles.LiminalSeventhSeat))
+            self.scenes._interact_liminal_acolyte(self.waypoint(map_tiles.LiminalAcolyte))
+            drive(
+                self.scenes._interact_liminal_reflection_flow(
+                    self.waypoint(map_tiles.LiminalReflection)
+                )
+            )
+            self.scenes._interact_liminal_exit_blocker(self.waypoint(map_tiles.LiminalExitBlocker))
+            if not self.player.main_story["returned_from_liminal_gap"]:
+                raise resources.RouteStopped("Liminal return gate unavailable")
+            self.floor = 6
+            self.stage_checkpoint("True Vesperion")
+            drive(self.scenes._interact_final_room_flow(threshold_tile))
+        if (
+            not self.player.main_story["main_story_complete"]
+            or not self.player.main_story["epilogue_choice"]
+        ):
+            raise resources.RouteStopped("ending incomplete")
+        self.stage_checkpoint("Ending complete")
+
+
+class CambionAccessRun(EndgameRun):
+    """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
+
+    def interact_adjacent(self, target):
+        x, y, z = target
+        adjacent = [
+            pos
+            for pos in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z))
+            if pos in self.world and self.world[pos].enter
+        ]
+        self.walk(self.nearest(adjacent))
+        return self.world[target]
+
+    def spring(self):
+        self.walk(map_tiles.UNDERGROUND_SPRING_POS)
+        tile = self.world[map_tiles.UNDERGROUND_SPRING_POS]
+        before = resources.snapshot(self.player)
+        # The Chalice reward is an undefined design identifier, not an item.
+        # Stop before the current turn-in path constructs a string as an item.
+        grail = self.player.quest_dict["Side"].get("The Holy Grail of Quests", {})
+        if (
+            grail.get("Completed")
+            and not grail.get("Turned In")
+            and grail.get("Reward") == ["AbilityUpgrade"]
+        ):
+            raise resources.RouteStopped(
+                "undefined authored reward: AbilityUpgrade (The Holy Grail of Quests)"
+            )
+        old_combat = self.scenes.combat_manager
+
+        def fight(player, enemy, room):
+            seed = random.Random(f"{self.seed}:spring:{len(self.events)}").randrange(2**32)
+            self.battle(room, enemy, "named", seed)
+            return True
+
+        self.scenes.combat_manager = SimpleNamespace(configure=fight)
+        try:
+            with (
+                patch.object(
+                    confirmation_popup,
+                    "ConfirmationPopup",
+                    partial(EndingPresentation, self.transcript),
+                ),
+                patch.object(quest_manager, "QuestManager", lambda *a, **kw: self.manager),
+                patch.object(
+                    interactions,
+                    "get_npc_art_manager",
+                    lambda: SimpleNamespace(get_image_path=lambda name: None),
+                ),
+            ):
+                drive(self.scenes._interact_underground_spring_flow(tile))
+        finally:
+            self.scenes.combat_manager = old_combat
+        self.log(
+            "interaction",
+            "Nimue spring",
+            before,
+            drink=tile.drink,
+            nimue=tile.nimue,
+            quests={
+                name: {"completed": q.get("Completed"), "turned_in": q.get("Turned In")}
+                for name, q in self.player.quest_dict["Side"].items()
+                if q.get("Who") == "Nimue"
+            },
+        )
+
+    def boulder(self):
+        target = next(
+            pos for pos, tile in self.world.items() if isinstance(tile, map_tiles.Boulder)
+        )
+        tile = self.interact_adjacent(target)
+        before = resources.snapshot(self.player)
+        drive(self.scenes._interact_boulder_flow(tile))
+        self.log("interaction", "Excaliper boulder", before)
+
+    def nimue_followup(self, name):
+        # The authored follow-up gap must be earned by real movement. Visit
+        # the boulder and return; don't fabricate step counters or free rest.
+        if name not in self.player.quest_dict["Side"]:
+            self.boulder()
+            self.spring()
+        if name not in self.player.quest_dict["Side"]:
+            raise resources.RouteStopped(f"Nimue follow-up unavailable: {name}")
+
+    def optional_before_polaris(self):
+        self.stage_checkpoint("Nimue and Incubus")
+        self.spring()
+        self.boulder()
+        self.spring()
+        self.spring()
+        if "Oedipal Complex" not in self.player.quest_dict["Side"]:
+            raise resources.RouteStopped("Nimue did not offer Oedipal Complex")
+        self.boss("Incubus")
+        # The lair's real interaction completes the named quest on victory.
+        pos = self.rooms["Incubus"][0]
+        self.world[pos].defeat_incubus(self.game)
+        self.spring()
+        self.nimue_followup("The Holy Grail of Quests")
+        if not self.player.quest_dict["Side"]["Oedipal Complex"].get("Turned In"):
+            raise resources.RouteStopped("Oedipal Complex not settled")
+        self.stage_checkpoint("Chalice map")
+        # Town NPC clues are available only after the actual quest offer.
+        # Interact with the giver during a real visit, before departing again.
+        self.town_chalice_hint("Hooded Figure")
+        self.boulder()
+        self.town_chalice_hint("Sergeant")
+        self.walk(map_tiles.CHALICE_ADVENTURER_POS)
+        before = resources.snapshot(self.player)
+        map_tiles.handle_chalice_adventurer(self.game)
+        if not map_tiles.reveal_chalice_map_on_inspect(
+            self.player, self.player.special_inventory["Chalice Map"][0]
+        ):
+            raise resources.RouteStopped("Chalice map could not be revealed")
+        map_tiles.update_chalice_location(self.game)
+        self.log("interaction", "Chalice map revealed", before)
+
+    def town_chalice_hint(self, giver):
+        self.walk(resources.ENTRANCE, recovery=False)
+        before = resources.snapshot(self.player)
+        self.player.to_town()
+        self.player.town_heal()
+        self.log("recovery", "town entry (free)", before)
+        before = resources.snapshot(self.player)
+        if not self.manager._handle_chalice_giver_hint(giver):
+            raise resources.RouteStopped(f"Chalice clue unavailable: {giver}")
+        self.log("interaction", f"Chalice clue: {giver}", before)
+        before = resources.snapshot(self.player)
+        self.player.change_location(*resources.ENTRANCE)
+        self.player.facing = "east"
+        self.log("departure", "dungeon entrance", before)
+
+    def optional_after_dragon(self):
+        self.stage_checkpoint("Golden Chalice")
+        tile = self.interact_adjacent(map_tiles.CHALICE_LOCATION_POS)
+        before = resources.snapshot(self.player)
+        if not isinstance(tile, map_tiles.GoldenChaliceRoom) or not tile.pickup_chalice_action(
+            self.game
+        ):
+            raise resources.RouteStopped("Golden Chalice inaccessible")
+        self.log("interaction", "Golden Chalice", before)
+        self.spring()
+        self.nimue_followup("The Wizard's Folly")
+        if self.player.location_z != 8:
+            self.spring()
+        if self.player.location_z != 8 or not map_tiles.cambion_anti_magic_active(self.player):
+            raise resources.RouteStopped("Cambion entry not established")
+        self.stage_checkpoint("Cambion access")
+        # Optional access is a separate verified endpoint. Portal navigation,
+        # the override-code route, and Merzhin settlement need a later slice.
+
+
+def measure(case, *, cambion=False):
+    with readiness.seeded(case[2]):
+        run = (CambionAccessRun if cambion else EndgameRun)(*case, diagnose=True)
+        with resources.headless_settlement(run):
+            try:
+                run.run()
+                failure = ""
+            except resources.RouteStopped as exc:
+                failure = str(exc)
+        final = resources.snapshot(run.player)
+        milestones = [event for event in run.events if event["kind"] == "milestone"]
+        battles = [event for event in run.events if event["kind"] in ("battle", "transition")]
+        return {
+            "route": "/".join(case[0]),
+            "profile": case[1],
+            "seed": case[2],
+            "preparation": case[4],
+            "pacing": case[5],
+            "stage": run.stage,
+            "failure": failure,
+            "level": final["level"],
+            "class": final["class"],
+            "promotion_tier": run.player.level.pro_level,
+            "xp": final["xp"],
+            "gold": final["gold"],
+            "travel": run.travel_steps,
+            "completed_bosses": ";".join(run.completed),
+            "invalid_intents": sum(event["invalid"] for event in battles),
+            "optional_cambion_access": cambion,
+            "milestones": [{"name": e["label"], "state": e["after"]} for e in milestones],
+            "battle_evidence": [
+                e for e in battles if e["before"]["position"][2] >= 5 or not e["won"]
+            ],
+            "story": run.player.main_story,
+            "final": final,
+            "interaction_evidence": [
+                event
+                for event in run.events
+                if event["kind"] in ("offer", "story", "quest", "interaction", "relic")
+            ],
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--limit", type=int)
+    parser.add_argument(
+        "--cambion", action="store_true", help="Separate optional earned Cambion-access cohort"
+    )
+    args = parser.parse_args()
+    if args.limit is not None and args.limit <= 0:
+        parser.error("--limit must be positive")
+    if args.workers <= 0:
+        parser.error("--workers must be positive")
+    cases = [case for mode in ("review", "prepared") for case in linked_cases(mode)[: args.limit]]
+    # Never mix stale raw rows with a smaller or interrupted cohort.
+    args.output_dir.mkdir(parents=True, exist_ok=False)
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        rows = []
+        for index, row in enumerate(pool.map(partial(measure, cambion=args.cambion), cases)):
+            print(
+                row["route"],
+                row["seed"],
+                row["preparation"],
+                row["stage"],
+                row["failure"],
+                flush=True,
+            )
+            (args.output_dir / f"route-{index:03d}.json").write_text(
+                json.dumps(row, indent=2, default=str)
+            )
+            rows.append(
+                {
+                    key: value
+                    for key, value in row.items()
+                    if key
+                    not in (
+                        "milestones",
+                        "battle_evidence",
+                        "story",
+                        "final",
+                        "interaction_evidence",
+                    )
+                }
+            )
+    if rows:
+        with (args.output_dir / "routes.csv").open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+
+
+if __name__ == "__main__":
+    main()

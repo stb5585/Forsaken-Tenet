@@ -1,7 +1,7 @@
 """Boss-room tiles and their encounter rules."""
 
 from .. import enemies, quest_progress, thieves_guild
-from .paths import SpecialTile
+from .paths import SpecialTile, fixed_combat_actions
 from .rules import (
     JESTER_TOKENS_REQUIRED,
     REALM_OF_CAMBION_LEVEL,
@@ -28,15 +28,7 @@ class BossRoom(SpecialTile):
         self.defeated = False
 
     def available_actions(self, player_char):
-        if player_char.state == "fight":
-            action_list = ["Attack", "Defend", "Use Item"]
-            if player_char.usable_abilities("Spells"):
-                action_list.insert(1, "Cast Spell")
-            if player_char.usable_abilities("Skills"):
-                action_list.insert(1, "Use Skill")
-            action_list = player_char.additional_actions(action_list)
-            return action_list
-        return []
+        return fixed_combat_actions(player_char)
 
     def modify_player(self, game):
         if self.story_blocker(game.player_char):

@@ -1,0 +1,89 @@
+route,profile,seed,preparation,pacing,prior_failure,stage,failure,domingo_settled,luna_return,luna_level,luna_class,golems,polaris,red_dragon,cerberus,infinitas,ending,final_level,final_xp,final_gold,travel,invalid
+Footpad/Assassin/Ninja,expanded,1337,review,patrols,,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Ninja,3,False,False,False,False,False,64,374942,48764,2440,0
+Footpad/Assassin/Ninja,expanded,1337,review,patrols-cockatrice,,Polaris guardians,defeat: Basilisk,True,True,63,Ninja,3,False,False,False,False,False,64,378785,0,2184,0
+Footpad/Assassin/Ninja,expanded-instances,1337,review,patrols-cockatrice,,Red Dragon,defeat: Red Dragon,True,True,64,Ninja,4,True,False,False,False,False,65,407640,0,2627,0
+Footpad/Assassin/Ninja,expanded-instances,1337,review,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,65,Ninja,4,True,False,False,False,False,67,450950,0,2775,0
+Footpad/Assassin/Ninja,instances,1337,review,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,64,Ninja,4,True,False,False,False,False,66,419465,0,2615,0
+Footpad/Assassin/Ninja,expanded,42,review,patrols,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,35,89591,0,699,0
+Footpad/Assassin/Ninja,expanded,42,review,patrols-cockatrice,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,35,89591,0,699,0
+Footpad/Assassin/Ninja,expanded-instances,42,review,patrols-cockatrice,,Polaris guardians,defeat: Displacer Beast,True,True,64,Ninja,4,False,False,False,False,False,65,405580,0,2504,0
+Footpad/Assassin/Ninja,expanded-instances,42,review,patrols-cockatrice-jester,,Polaris guardians,defeat: Golem,True,True,65,Ninja,3,False,False,False,False,False,66,441456,0,2618,0
+Footpad/Assassin/Ninja,instances,42,review,patrols-cockatrice-jester,defeat: Jester,Domingo prefix,defeat: Jester,False,False,,,0,False,False,False,False,False,48,159038,0,1289,0
+Healer/Cleric/Templar,expanded,1337,review,patrols,defeat: Beholder,Domingo prefix,defeat: Beholder,False,False,,,0,False,False,False,False,False,58,249798,0,1858,0
+Healer/Cleric/Templar,expanded,1337,review,patrols-cockatrice,defeat: Beholder,Domingo prefix,defeat: Beholder,False,False,,,0,False,False,False,False,False,59,255302,0,1726,0
+Healer/Cleric/Templar,expanded-instances,1337,review,patrols-cockatrice,,Red Dragon,timeout: Earth Myrmidon,True,True,64,Templar,4,True,False,False,False,False,65,407727,3622,2907,0
+Healer/Cleric/Templar,expanded-instances,1337,review,patrols-cockatrice-jester,,Red Dragon,timeout: Red Dragon,True,True,65,Templar,4,True,False,False,False,False,67,451357,23753,2851,0
+Healer/Cleric/Templar,expanded,42,review,patrols,travel budget exhausted,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Templar,3,False,False,False,False,False,64,380359,36987,2796,0
+Healer/Cleric/Templar,expanded,42,review,patrols-cockatrice,defeat: Lich,Domingo prefix,defeat: Lich,False,False,,,0,False,False,False,False,False,57,237751,0,1611,0
+Healer/Cleric/Templar,expanded-instances,42,review,patrols-cockatrice,defeat: Warforged,Domingo prefix,defeat: Warforged,False,False,,,0,False,False,False,False,False,58,245507,0,1619,0
+Healer/Cleric/Templar,expanded-instances,42,review,patrols-cockatrice-jester,timeout: Earth Myrmidon,Domingo prefix,timeout: Earth Myrmidon,False,False,,,0,False,False,False,False,False,61,293535,2922,1769,0
+Mage/Sorcerer/Wizard,expanded,1337,review,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,31,74751,0,454,0
+Mage/Sorcerer/Wizard,expanded,1337,review,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,31,74751,0,454,0
+Mage/Sorcerer/Wizard,expanded-instances,1337,review,patrols-cockatrice,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,38,99567,0,768,0
+Mage/Sorcerer/Wizard,expanded-instances,1337,review,patrols-cockatrice-jester,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,38,99567,0,768,0
+Mage/Sorcerer/Wizard,expanded,42,review,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74149,0,454,0
+Mage/Sorcerer/Wizard,expanded,42,review,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74149,0,454,0
+Mage/Sorcerer/Wizard,expanded-instances,42,review,patrols-cockatrice,defeat: Antlion,Domingo prefix,defeat: Antlion,False,False,,,0,False,False,False,False,False,38,99649,0,823,0
+Mage/Sorcerer/Wizard,expanded-instances,42,review,patrols-cockatrice-jester,defeat: Antlion,Domingo prefix,defeat: Antlion,False,False,,,0,False,False,False,False,False,38,99649,0,823,0
+Pathfinder/Ranger/Beast Master,expanded,1337,review,patrols,defeat: Brain Gorger,Domingo prefix,defeat: Brain Gorger,False,False,,,0,False,False,False,False,False,56,229622,0,1449,0
+Pathfinder/Ranger/Beast Master,expanded,1337,review,patrols-cockatrice,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,57,237649,0,1393,0
+Pathfinder/Ranger/Beast Master,expanded-instances,1337,review,patrols-cockatrice,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,59,251749,0,1599,0
+Pathfinder/Ranger/Beast Master,expanded-instances,1337,review,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,65,Beast Master,4,True,False,False,False,False,67,450916,0,2775,0
+Pathfinder/Ranger/Beast Master,expanded,42,review,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74153,0,454,0
+Pathfinder/Ranger/Beast Master,expanded,42,review,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74153,0,454,0
+Pathfinder/Ranger/Beast Master,expanded-instances,42,review,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,64,Beast Master,4,True,True,False,False,False,70,566311,0,3016,0
+Pathfinder/Ranger/Beast Master,expanded-instances,42,review,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,65,Beast Master,4,True,True,False,False,False,72,610080,0,3164,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,review,patrols,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,57,231193,0,1453,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,review,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,63,Grandmaster of Arms,4,True,True,False,False,False,70,556006,0,2700,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,review,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,70,570607,0,2906,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,review,patrols-cockatrice-jester,,Cerberus,defeat: Archvile,True,True,65,Grandmaster of Arms,4,True,True,True,True,False,75,749330,12192,3111,0
+Warrior/Weapon Master/Grandmaster of Arms,instances,1337,review,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,71,581848,0,2894,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,review,patrols,,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Grandmaster of Arms,3,False,False,False,False,False,64,378025,45510,2440,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,review,patrols-cockatrice,timeout: Xorn,Domingo prefix,timeout: Xorn,False,False,,,0,False,False,False,False,False,41,117175,7032,839,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,review,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,70,565106,0,3116,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,review,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,65,Grandmaster of Arms,4,True,True,False,False,False,72,609798,0,3054,0
+Warrior/Weapon Master/Grandmaster of Arms,instances,42,review,patrols-cockatrice-jester,timeout: Xorn,Domingo prefix,timeout: Xorn,False,False,,,0,False,False,False,False,False,42,118713,591,919,0
+Footpad/Assassin/Ninja,expanded,1337,prepared,patrols,,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Ninja,3,False,False,False,False,False,64,374942,46261,2440,0
+Footpad/Assassin/Ninja,expanded,1337,prepared,patrols-cockatrice,,Polaris guardians,defeat: Basilisk,True,True,63,Ninja,3,False,False,False,False,False,64,379511,0,2186,0
+Footpad/Assassin/Ninja,expanded-instances,1337,prepared,patrols-cockatrice,,Red Dragon,defeat: Red Dragon,True,True,64,Ninja,4,True,False,False,False,False,65,407640,0,2627,0
+Footpad/Assassin/Ninja,expanded-instances,1337,prepared,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,65,Ninja,4,True,False,False,False,False,67,450950,0,2775,0
+Footpad/Assassin/Ninja,instances,1337,prepared,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,64,Ninja,4,True,False,False,False,False,66,419465,0,2615,0
+Footpad/Assassin/Ninja,expanded,42,prepared,patrols,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,35,89591,0,699,0
+Footpad/Assassin/Ninja,expanded,42,prepared,patrols-cockatrice,defeat: War Turtle,Domingo prefix,defeat: War Turtle,False,False,,,0,False,False,False,False,False,35,89591,0,699,0
+Footpad/Assassin/Ninja,expanded-instances,42,prepared,patrols-cockatrice,travel budget exhausted,Red Dragon,defeat: Red Dragon,True,True,64,Ninja,4,True,False,False,False,False,65,412455,0,3169,0
+Footpad/Assassin/Ninja,expanded-instances,42,prepared,patrols-cockatrice-jester,,Red Dragon,defeat: Red Dragon,True,True,65,Ninja,4,True,False,False,False,False,67,456470,0,2863,0
+Footpad/Assassin/Ninja,instances,42,prepared,patrols-cockatrice-jester,defeat: Jester,Domingo prefix,defeat: Jester,False,False,,,0,False,False,False,False,False,48,159038,0,1289,0
+Healer/Cleric/Templar,expanded,1337,prepared,patrols,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,57,231766,0,1611,0
+Healer/Cleric/Templar,expanded,1337,prepared,patrols-cockatrice,defeat: Beholder,Domingo prefix,defeat: Beholder,False,False,,,0,False,False,False,False,False,59,255302,0,1726,0
+Healer/Cleric/Templar,expanded-instances,1337,prepared,patrols-cockatrice,,Polaris guardians,defeat: Basilisk,True,True,64,Templar,4,True,False,False,False,False,65,403511,0,2492,0
+Healer/Cleric/Templar,expanded-instances,1337,prepared,patrols-cockatrice-jester,,Polaris guardians,defeat: Basilisk,True,True,65,Templar,4,True,False,False,False,False,66,446629,0,2640,0
+Healer/Cleric/Templar,expanded,42,prepared,patrols,defeat: Warforged,Domingo prefix,defeat: Warforged,False,False,,,0,False,False,False,False,False,56,227743,0,1478,0
+Healer/Cleric/Templar,expanded,42,prepared,patrols-cockatrice,defeat: Warforged,Domingo prefix,defeat: Warforged,False,False,,,0,False,False,False,False,False,57,234544,0,1418,0
+Healer/Cleric/Templar,expanded-instances,42,prepared,patrols-cockatrice,defeat: Warforged,Domingo prefix,defeat: Warforged,False,False,,,0,False,False,False,False,False,58,245507,0,1619,0
+Healer/Cleric/Templar,expanded-instances,42,prepared,patrols-cockatrice-jester,defeat: Earth Myrmidon,Domingo prefix,defeat: Earth Myrmidon,False,False,,,0,False,False,False,False,False,62,316910,0,2028,0
+Mage/Sorcerer/Wizard,expanded,1337,prepared,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,31,74751,0,454,0
+Mage/Sorcerer/Wizard,expanded,1337,prepared,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,31,74751,0,454,0
+Mage/Sorcerer/Wizard,expanded-instances,1337,prepared,patrols-cockatrice,defeat: Iron Golem,Domingo prefix,defeat: Iron Golem,False,False,,,0,False,False,False,False,False,51,184618,0,1468,0
+Mage/Sorcerer/Wizard,expanded-instances,1337,prepared,patrols-cockatrice-jester,defeat: Jester,Domingo prefix,defeat: Jester,False,False,,,0,False,False,False,False,False,52,188236,0,1471,0
+Mage/Sorcerer/Wizard,expanded,42,prepared,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74149,0,454,0
+Mage/Sorcerer/Wizard,expanded,42,prepared,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74149,0,454,0
+Mage/Sorcerer/Wizard,expanded-instances,42,prepared,patrols-cockatrice,defeat: Antlion,Domingo prefix,defeat: Antlion,False,False,,,0,False,False,False,False,False,38,99649,0,823,0
+Mage/Sorcerer/Wizard,expanded-instances,42,prepared,patrols-cockatrice-jester,defeat: Antlion,Domingo prefix,defeat: Antlion,False,False,,,0,False,False,False,False,False,38,99649,0,823,0
+Pathfinder/Ranger/Beast Master,expanded,1337,prepared,patrols,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,56,227852,0,1438,0
+Pathfinder/Ranger/Beast Master,expanded,1337,prepared,patrols-cockatrice,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,57,237649,0,1393,0
+Pathfinder/Ranger/Beast Master,expanded-instances,1337,prepared,patrols-cockatrice,defeat: Behemoth,Domingo prefix,defeat: Behemoth,False,False,,,0,False,False,False,False,False,59,251749,0,1599,0
+Pathfinder/Ranger/Beast Master,expanded-instances,1337,prepared,patrols-cockatrice-jester,,Red Dragon,timeout: Red Dragon,True,True,65,Beast Master,4,True,False,False,False,False,67,450916,54340,2775,0
+Pathfinder/Ranger/Beast Master,expanded,42,prepared,patrols,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74153,0,454,0
+Pathfinder/Ranger/Beast Master,expanded,42,prepared,patrols-cockatrice,defeat: Nightmare,Domingo prefix,defeat: Nightmare,False,False,,,0,False,False,False,False,False,30,74153,0,454,0
+Pathfinder/Ranger/Beast Master,expanded-instances,42,prepared,patrols-cockatrice,,Red Dragon,defeat: Red Dragon,True,True,64,Beast Master,4,True,False,False,False,False,65,412639,0,2737,0
+Pathfinder/Ranger/Beast Master,expanded-instances,42,prepared,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,65,Beast Master,4,True,True,False,False,False,72,610080,0,3164,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,prepared,patrols,,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Grandmaster of Arms,3,False,False,False,False,False,64,375208,39186,2440,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,1337,prepared,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,63,Grandmaster of Arms,4,True,True,False,False,False,70,555740,0,2700,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,prepared,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,70,570022,0,2906,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,1337,prepared,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,65,Grandmaster of Arms,4,True,True,False,False,False,72,614109,0,3054,0
+Warrior/Weapon Master/Grandmaster of Arms,instances,1337,prepared,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,71,581263,0,2894,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,prepared,patrols,,Polaris guardians,"no reachable waypoint: [(17, 14, 5)]",True,True,63,Grandmaster of Arms,3,False,False,False,False,False,64,378030,39568,2440,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded,42,prepared,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,63,Grandmaster of Arms,4,True,True,False,False,False,70,551876,0,2700,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,prepared,patrols-cockatrice,,Cerberus,defeat: Cerberus,True,True,64,Grandmaster of Arms,4,True,True,False,False,False,70,565445,0,2906,0
+Warrior/Weapon Master/Grandmaster of Arms,expanded-instances,42,prepared,patrols-cockatrice-jester,,Cerberus,defeat: Cerberus,True,True,65,Grandmaster of Arms,4,True,True,False,False,False,72,609967,0,3054,0
+Warrior/Weapon Master/Grandmaster of Arms,instances,42,prepared,patrols-cockatrice-jester,defeat: Jester,Domingo prefix,defeat: Jester,False,False,,,0,False,False,False,False,False,48,156530,0,1201,0

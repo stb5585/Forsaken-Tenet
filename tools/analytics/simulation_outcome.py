@@ -49,7 +49,12 @@ def build_battle_stats(
     # Capture winner/loser and HP before optional settlement, as in the original simulator.
     living_enemies = [member.enemy for member in encounter.living_members]
     roster_name = " / ".join(member.display_label for member in encounter.members)
-    if turns >= max_turns and char1.is_alive() and living_enemies:
+    transition = scenario.is_non_victory_transition()
+    if transition:
+        winner = loser = "transition"
+        winner_obj = char1
+        loser_obj = primary_enemy
+    elif turns >= max_turns and char1.is_alive() and living_enemies:
         winner = "draw"
         loser = "draw"
         winner_obj = char1
@@ -86,8 +91,8 @@ def build_battle_stats(
     player_mana = max(0, int(char1.mana.current))
     player_max = max(1, int(char1.health.max))
     outcome = None
-    if turns < max_turns or not char1.is_alive() or not living_enemies:
-        outcome = engine.end_battle()
+    if transition or turns < max_turns or not char1.is_alive() or not living_enemies:
+        outcome = scenario.settle_battle(engine)
     settlements = tuple(getattr(outcome, "member_settlements", ()) or ())
 
     return CombatStats(
@@ -126,7 +131,9 @@ def build_battle_stats(
         repeated_non_progress_actions=metrics.repeated_non_progress_actions,
         max_non_progress_streak=metrics.max_non_progress_streak,
         invalid_intents=metrics.invalid_intents,
-        max_turns_reached=(turns >= max_turns and char1.is_alive() and bool(living_enemies)),
+        max_turns_reached=(
+            not transition and turns >= max_turns and char1.is_alive() and bool(living_enemies)
+        ),
         timeline_trace=tuple(metrics.timeline_trace[-80:]),
         final_readiness={
             actor_id: float(ready_at)

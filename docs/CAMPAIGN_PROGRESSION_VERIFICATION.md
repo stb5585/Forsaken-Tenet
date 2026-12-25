@@ -2354,3 +2354,143 @@ counterplay/UI/runtime regressions pass. The complete coverage run was
 not repeated after these snapshot corrections; independent PR CI is
 required for a clean full-suite run. The asset budget passes after atlas
 regeneration.
+
+## Continuous endgame verification (PR 150 follow-up)
+
+This is the first linked extension past Domingo. The normal route carries the
+same player, inventory, quests, earned XP, legal builds, travel RNG and two
+existing policy modes through four distinct fifth-floor Golem rooms, Polaris,
+Red Dragon, Dracarys settlement, Cerberus, Infinitas and the final approach.
+The ordinary finale adapter then drives the authored first Vesperion
+confrontation, Liminal guide, six Guardian trials, Seventh Seat, Acolyte,
+Reflection, return anchor, true-final Vesperion and tavern epilogue. No
+empowered finale, altered encounter statistics, free dungeon rest, optional
+Funhouse changes or modified progression benchmarks are included.
+
+The historic runner still terminates after Luna's town return with its
+2,500-entry bound; the extended runner has its own 6,500-entry bound. Its
+headless presentation picks the first authored choice (and leaves the optional
+Liminal guide menus); the courtyard route review remains a presentation
+boundary with the real trigger, as in the continuity harness. New town offers
+are checked with authored eligibility and real reward settlements. The first
+Vesperion encounter is a scripted non-victory transition at the actual
+threshold, not ordinary loot or death. Trial and Reflection losses retain the
+authored hub-return semantics, but the measured route stops at the first
+failure rather than retrying indefinitely.
+
+Reproduce the 44 review / 44 prepared matched routes and the separate two-pair
+optional Cambion-access pilot:
+
+```bash
+./.venv/bin/python -m tools.campaign_endgame --workers 7 --output-dir tmp/endgame/matched
+./.venv/bin/python -m tools.campaign_endgame --workers 2 --limit 2 --cambion --output-dir tmp/endgame/cambion
+./.venv/bin/python -m tools.campaign_endgame_benchmarks --workers 2 --output tmp/endgame/benchmarks.csv
+./.venv/bin/python -m tools.campaign_endgame_report \
+  --matched tmp/endgame/matched --optional tmp/endgame/cambion \
+  --prior reports/campaign_progression/2026-12-24-mid-campaign-counterplay-linked-routes.csv \
+  --output-dir tmp/endgame/reduced --prefix 2026-12-25-continuous-endgame
+```
+
+### Earned-resource outcomes
+
+| Milestone or encounter | Review (44 routes) | Prepared (44 routes) |
+|---|---:|---:|
+| Domingo defeated and Luna settled/returned | 20 | 21 |
+| Four distinct Golem rooms defeated | 15 | 17 |
+| Polaris recovered | 14 | 17 |
+| Golem fights won / attempted | 75/76 | 80/80 |
+| Red Dragon fights won / attempted | 8/13 | 8/15 |
+| Cerberus fights won / attempted | 1/8 | 0/8 |
+| Infinitas recovered | 1 | 0 |
+| Holy Relics settled, final threshold reached, ending completed | 0 | 0 |
+| Invalid combat intents | 0 | 0 |
+
+All 88 Domingo defeat/settlement outcomes match the PR 150 candidate cohort.
+For the 86 directly comparable historical endpoints, level, XP and gold
+also match, with exploration steps matching at completed Luna returns.
+The two prior post-Domingo travel-budget stops now advance to genuine later
+failures: the review Templar to an Old Key constrained Golem approach, and
+the prepared Ninja to Red Dragon. The largest actual travel count was 3,169;
+no run exhausted the new travel cap. All 41 advancing characters were in
+their intended second-promotion class at the Luna return (levels 63–65).
+Golem fights occurred at 63–66, Red Dragon at 65–67 (later than the approximate
+level-60 target), and Cerberus at 70–72 (close to the level-70 target).
+The single review Grandmaster recovery of Infinitas was at level 75; its
+Archvile defeat on the return prevented Holy Relics settlement. This does
+not establish level-80 ending readiness.
+
+Six routes (three per policy) defeated earlier Golems but could not reach the
+fourth room at (17,14,5) with their held resources. All six had zero Old Keys
+and no Master Key in the last battle receipt. The known-map route from (15,10,5) can reach that room with one Old Key
+via the preceding floor's ladder network and the unopened door at (16,13,4);
+with zero keys the same geometry fixture has no path. This is a real
+key-budget/route-planning problem, not proof that the map is disconnected. Check legal replenishment or guaranteed one-time access before
+changing locks or awarding keys. Golem combat itself is not a priority:
+its only defeat wins with a copied rested build.
+
+Twelve Red Dragon attempts fail (including two timeouts); only one recovers
+with the same rested review policy. All 15 Cerberus defeats remain defeats
+under the same-policy copied rested replay, and also under the status-review
+replays in this sample. These are the strongest new encounter-specific
+counterplay candidates, not proof of human balance. Preserve their encounter
+identities and the level targets. The ordinary Earth Myrmidon timeout at full
+HP/MP becomes a win with a carried legal alternative weapon plus the action
+economy policy. Displacer Beast and Archvile failures reverse with the same
+rested review policy (the former started with full health but 103/660 MP).
+Four Basilisk defeats have mixed results: the one review failure reverses
+when rested; one of three prepared failures reverses under the same rested
+prepared policy; the other two reverse only under rested review. Retain the
+policy/attrition distinction instead of blanket nerfs.
+
+The authored endgame fixtures cover the real story gate, scripted false-final
+transition (including a stop exactly at the simulation cap), trial defeat
+settlement, all Guardian scenes, Reflection, return and epilogue. The
+story-flow test forces combat outcomes only, so it is explicitly **not**
+combat readiness or a linked completion. Live Liminal Guardian and Reflection
+tiles previously inherited an empty combat action list; they now share the
+existing non-fleeing fixed-room actions while fighting, without changes to
+damage, abilities, resources or rewards.
+
+### Separate optional Cambion-access branch
+
+The two matched Ninja pairs pursue spring/Fuath, Excaliper, Nimue, Incubus,
+Oedipal settlement and the real Hooded Figure/Sergeant/adventurer-map
+progression before returning to the mandatory route. Two of four runs cannot
+reach Incubus with zero Old Keys; the other pair defeats Incubus, settles the
+real Oedipal reward and reveals the Chalice map, then stops in fifth-floor
+Golem access/combat. No earned run picks up the Chalice or enters Cambion.
+A separate entry fixture verifies that an accepted Wizard's Folly and real
+Nimue interaction enter the realm with the MP Lock active and no clues.
+
+The pilot uncovered two existing catalog errors: MagicPendant and Excalibur
+were unresolved reward strings instead of their existing item classes. The
+catalog now resolves those two authored items. The Holy Grail of Quests
+still specifies an undefined `AbilityUpgrade` reward; the new verifier
+reports this before turn-in instead of treating a string as an item or
+inventing a replacement. A human decision on that reward is required before
+a legitimate Chalice settlement/earned Cambion entry can be verified.
+Merzhin's maze, portal traversal, override clues and earned settlement are
+not covered by this access slice.
+
+Separate fixed-budget, fully rested target-level probes (existing staged
+build and +5,000-gold preparation convention) use the actual Merzhin room at
+60 with a **fixture-disabled** MP Lock, and ordinary true-final Vesperion at
+80 with six **fixture-supplied** Guardian clues and phase pressure. Both
+produce 0/10 wins, zero invalid intents and no timeout. The Wizard path
+remains Sorcerer in these deliberately constrained fixtures; they are not
+optimal builds, earned routes, or proof for increasing the level targets.
+Keep ordinary and empowered finale work separate.
+
+### Evidence and follow-up
+
+- [88 linked route receipts](../reports/campaign_progression/2026-12-25-continuous-endgame-routes.csv)
+- [207 later encounter receipts](../reports/campaign_progression/2026-12-25-continuous-endgame-late-battles.csv)
+- [124 copied failure replays](../reports/campaign_progression/2026-12-25-continuous-endgame-late-replays.csv)
+- [Four optional access receipts](../reports/campaign_progression/2026-12-25-continuous-endgame-cambion-access.csv)
+- [20 independent rested benchmarks](../reports/campaign_progression/2026-12-25-continuous-endgame-rested-benchmarks.csv)
+
+The next phase should prioritize Red Dragon and Cerberus encounter counterplay,
+the fifth-floor key constraint and the Chalice reward decision; rerun the
+same cohorts before interpreting Liminal or final combat as earned
+readiness. The earlier Behemoth lethal-turn parity issue and manual
+acceptance remain open.

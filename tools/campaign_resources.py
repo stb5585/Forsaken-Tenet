@@ -236,6 +236,11 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
 
 
 class CampaignRun:
+    travel_limit = MAX_TRAVEL
+
+    def town_story(self):
+        """Optional authored story interactions during a real town visit."""
+
     def __init__(
         self,
         route,
@@ -418,6 +423,7 @@ class CampaignRun:
             self.settle(name)
         for name in quests:
             self.settle(name)
+        self.town_story()
         if self.exploration == "contracts":
             self.early_contracts()
         self.claim_milestone_storage()
@@ -521,6 +527,11 @@ class CampaignRun:
         if changes:
             self.log("gear", f"known encounter: {enemy.name}", before, changes=changes)
 
+    def diagnose_battle(self, room, name, kind):
+        return isinstance(room, map_tiles.FunhouseMimicChest) or (
+            kind == "ordinary" and name in MID_CAMPAIGN_BLOCKERS
+        )
+
     def battle(self, room, enemy, kind, seed):
         p = self.player
         if kind in ("named", "instance"):
@@ -542,10 +553,7 @@ class CampaignRun:
         )
         original_name = defeat_credit_name(enemy)
         roster = [defeat_credit_name(member.enemy) for member in encounter.members]
-        diagnose = self.diagnose and (
-            isinstance(room, map_tiles.FunhouseMimicChest)
-            or (kind == "ordinary" and original_name in MID_CAMPAIGN_BLOCKERS)
-        )
+        diagnose = self.diagnose and self.diagnose_battle(room, original_name, kind)
         diagnostic_input = copy.deepcopy(scenario) if diagnose else None
         previous_bus = event_bus._global_event_bus
         try:
@@ -720,7 +728,7 @@ class CampaignRun:
                 raise RouteStopped(f"locked door without key: {destination}")
         before = snapshot(p)
         self.travel_steps += 1
-        if self.travel_steps > MAX_TRAVEL:
+        if self.travel_steps > self.travel_limit:
             raise RouteStopped("travel budget exhausted")
         self.visits[destination] += 1
         seed = random.Random(f"{self.seed}:{destination}:{self.visits[destination]}").randrange(
@@ -808,8 +816,8 @@ class CampaignRun:
                 break
             self.walk(min(reachable)[1])
 
-    def boss(self, name, *, instance=False):
-        pos = (
+    def boss(self, name, *, instance=False, room_position=None):
+        pos = room_position or (
             quest_progress.JOFFREY_BODY_POSITION if name == "Mad Waitress" else self.rooms[name][0]
         )
         self.walk(pos)
@@ -817,11 +825,12 @@ class CampaignRun:
         self.field_recovery()
         if isinstance(tile, map_tiles.BossRoom) and tile.story_blocker(self.player):
             raise RouteStopped(f"story gate: {name}")
-        with readiness.seeded(self.seed + sum(map(ord, name))):
+        seed = self.seed + sum(map(ord, name))
+        if room_position is not None:
+            seed = random.Random(f"{self.seed}:boss:{room_position}").randrange(2**32)
+        with readiness.seeded(seed):
             enemy = enemies.MadWaitress() if name == "Mad Waitress" else tile.enemy()
-        self.battle(
-            tile, enemy, "instance" if instance else "named", self.seed + sum(map(ord, name))
-        )
+        self.battle(tile, enemy, "instance" if instance else "named", seed)
 
     def funhouse(self):
         """Use actual teleporter, Mimic loot, token gate and victory exit."""
