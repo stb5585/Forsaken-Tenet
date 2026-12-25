@@ -84,6 +84,9 @@ Dedicated states in `story_runtime.py`, `town_runtime.py`, `workspace_runtime.py
 `dungeon_runtime.py`, and `combat_runtime.py` share lifecycle infrastructure without
 using selector policy. Existing views render; core managers retain rule ownership.
 Child continuations preserve drafts, encounter identity, and one-time mutations.
+Main-story normalization retains the live outer dictionary: inventory/quest-access
+refresh may occur while a story flow is suspended in combat. Nested values are
+normalized anew; callers should read them from the live mapping when needed.
 Dungeon presentation remains conditional on dirty state. The production
 application flow now owns title, creation, save restoration, opening story, town
 selection, shop menus, settings, character workspace and dungeon entry/exploration on one

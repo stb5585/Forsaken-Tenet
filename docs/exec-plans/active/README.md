@@ -82,5 +82,7 @@
 
 - [Red Dragon and Cerberus counterplay](2026-12-25-late-boss-counterplay.md) — boss-specific phases, matched readiness and newly exposed finale blockers.
 
+- [Guardian trial settlement and Triangulus counterplay](2026-12-25-guardian-trial-settlement.md) — production story persistence, matched finale verification and encounter-local response windows.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -411,12 +411,30 @@ class EndgameRun(resources.CampaignRun):
                     and tile.guardian_name == guardian
                 )
                 self.walk(pos, recovery=False)
-                drive(self.scenes._interact_guardian_trial_flow(self.world[pos], guardian))
-                if not self.player.main_story["guardian_trials_completed"][guardian]:
+                gate = self.world[pos]
+                drive(self.scenes._interact_guardian_trial_flow(gate, guardian))
+                story = self.player.main_story
+                if not story["guardian_trials_completed"][guardian]:
                     raise resources.RouteStopped(f"guardian trial incomplete: {guardian}")
+                if (
+                    not story["guardian_trials_started"][guardian]
+                    or not story["voluntas_clues_found"][guardian]
+                    or not story["guardian_trial_vignettes_seen"][guardian]
+                    or not main_story.is_guardian_trial_choice(
+                        guardian, story["guardian_trial_choices"][guardian]
+                    )
+                    or not gate.read
+                ):
+                    raise resources.RouteStopped(
+                        f"guardian trial settlement inconsistent: {guardian}"
+                    )
                 self.stage_checkpoint(f"Guardian: {guardian}")
             self.scenes._interact_liminal_seventh_seat(self.waypoint(map_tiles.LiminalSeventhSeat))
+            if not self.player.main_story["voluntas_revealed"]:
+                raise resources.RouteStopped("Seventh Seat did not reveal Voluntas")
             self.scenes._interact_liminal_acolyte(self.waypoint(map_tiles.LiminalAcolyte))
+            if not self.player.main_story["acolyte_liminal_seen"]:
+                raise resources.RouteStopped("Acolyte Liminal scene incomplete")
             drive(
                 self.scenes._interact_liminal_reflection_flow(
                     self.waypoint(map_tiles.LiminalReflection)

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 TARGETS = ("Red Dragon", "Cerberus", "Triangulus Echo")
+GUARDIAN_TARGETS = (*TARGETS, "Infinitas Echo", "Reflection Psychopomp", "Vesperion")
 ROUTE_KEYS = ("route", "profile", "seed", "preparation", "pacing")
 RESTED_KEYS = ("route", "class", "seed", "target", "level", "policy")
 
@@ -109,7 +110,11 @@ def main():
         "output-dir",
     ):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument(
+        "--guardian", action="store_true", help="Include Guardian and finale settlement evidence"
+    )
     args = parser.parse_args()
+    targets = GUARDIAN_TARGETS if args.guardian else TARGETS
     args.output_dir.mkdir(parents=True, exist_ok=True)
     rested = []
     for before, after in pairs(
@@ -135,6 +140,11 @@ def main():
         if entry != [b["before"] for b in battles(after, "Red Dragon")]:
             raise ValueError("Earned Red Dragon entry changed")
         row = {**identity, "dragon_entry_matched": bool(entry)}
+        if args.guardian:
+            echo_entry = [b["before"] for b in battles(before, "Triangulus Echo")]
+            if echo_entry != [b["before"] for b in battles(after, "Triangulus Echo")]:
+                raise ValueError("Earned Triangulus Echo entry changed")
+            row["echo_entry_matched"] = bool(echo_entry)
         for prefix, route in (("baseline_", before), ("candidate_", after)):
             row.update(
                 fields(
@@ -148,12 +158,38 @@ def main():
                 bool(v) for v in route["story"]["guardian_trials_completed"].values()
             )
             row[prefix + "main_story_complete"] = route["story"]["main_story_complete"]
-            for target in TARGETS:
+            if args.guardian:
+                for guardian, completed in route["story"]["guardian_trials_completed"].items():
+                    row[prefix + guardian + "_settled"] = completed
+                    row[prefix + guardian + "_clue"] = route["story"]["voluntas_clues_found"][
+                        guardian
+                    ]
+                    row[prefix + guardian + "_started"] = route["story"]["guardian_trials_started"][
+                        guardian
+                    ]
+                    row[prefix + guardian + "_choice"] = route["story"]["guardian_trial_choices"][
+                        guardian
+                    ]
+                    row[prefix + guardian + "_vignette"] = route["story"][
+                        "guardian_trial_vignettes_seen"
+                    ][guardian]
+                for flag in (
+                    "voluntas_revealed",
+                    "acolyte_liminal_seen",
+                    "reflection_attempts",
+                    "reflection_defeated",
+                    "returned_from_liminal_gap",
+                    "true_final_unlocked",
+                    "vesperion_true_final_defeated",
+                    "epilogue_choice",
+                ):
+                    row[prefix + flag] = route["story"][flag]
+            for target in targets:
                 row[prefix + target + "_wins"] = sum(
                     b["won"] and not b["timeout"] for b in battles(route, target)
                 )
         linked.append(row)
-        for target in TARGETS:
+        for target in targets:
             first, second = battles(before, target), battles(after, target)
             for i in range(max(len(first), len(second))):
                 receipts.append(

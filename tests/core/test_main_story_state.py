@@ -470,3 +470,17 @@ def test_guardian_memories_only_recall_witnessed_events():
     assert "boot prints" in main_story.guardian_memory(story, "Luna")
     assert "button" in main_story.guardian_memory(story, "Polaris")
     assert main_story.normalize_state({"epilogue_choice": "coat"})["epilogue_choice"] == "coat"
+
+
+def test_ensure_state_preserves_live_story_reference_and_normalizes_values():
+    player = TestGameState.create_player()
+    state = player.main_story
+    state["guardian_trial_choices"]["Triangulus"] = "invalid"
+    state["unrecognized"] = True
+
+    assert player.ensure_main_story_state() is state
+    assert state["guardian_trial_choices"]["Triangulus"] is None
+    assert "unrecognized" not in state
+    assert main_story.record_guardian_trial_completion(state, "Triangulus", "Memory")
+    assert player.ensure_main_story_state() is state
+    assert state["voluntas_clues_found"]["Triangulus"] is True

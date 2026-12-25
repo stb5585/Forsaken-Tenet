@@ -703,3 +703,25 @@ def test_red_dragon_breath_guard_reduces_damage(monkeypatch):
             skill.use(dragon, player)
         damage.append(before - player.health.current)
     assert 0 < damage[1] <= damage[0] / 2 + 1
+
+
+def test_triangulus_identity_transition_uses_real_active_enemy_opportunities():
+    player = TestGameState.create_player(class_name="Warrior", health=(2000, 2000))
+    player.state = "fight"
+    echo = enemies.GuardianTrialEcho("Triangulus")
+    room = map_tiles.TriangulusGate(6, 1, 9)
+    engine = BattleEngine(player, echo, room, rng=random.Random(42))
+    engine.start_battle()
+    engine.attacker, engine.defender = echo, player
+    assert engine.pre_turn().can_act
+    assert engine.pre_turn().can_act
+    transition = engine.pre_turn()
+    assert not transition.can_act and "fractures" in transition.inactive_reason
+    echo.status_effects["Stun"].active = True
+    echo.status_effects["Stun"].duration = 1
+    assert not engine.pre_turn().can_act
+    assert echo._identity_turns == 0
+    for _ in range(5):
+        assert engine.pre_turn().can_act
+    assert not engine.pre_turn().can_act
+    assert echo.identity_phase == "fixed"

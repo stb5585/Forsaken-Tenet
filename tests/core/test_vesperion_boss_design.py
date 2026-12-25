@@ -245,3 +245,35 @@ def test_legacy_devil_compatibility_audit_keeps_old_surface_available():
     assert events["Devil"]["Text"]
     assert Path("src/core/data/abilities/choose_fate.yaml").exists()
     assert enemies.Vesperion().name == "Vesperion"
+
+
+def test_triangulus_echo_has_bounded_identity_windows_without_changing_infinitas():
+    echo = enemies.GuardianTrialEcho("Triangulus", profile="Memory")
+    infinitas = enemies.GuardianTrialEcho("Infinitas", profile="Rest")
+    assert echo.level.pro_level == 7
+    assert echo.single_use_abilities == {"Ruin"}
+    assert echo.encounter_phase_label == "Fixed identity"
+    assert echo.resistance["Physical"] == 0.25
+    for _ in range(2):
+        assert echo.prepare_encounter_turn()[0]
+    active, message = echo.prepare_encounter_turn()
+    assert not active and "fractures" in message
+    assert echo.encounter_phase_label == "Fractured identity — exposed"
+    assert echo.combat.defense == echo.combat.magic_def == 35
+    assert echo.resistance["Physical"] == echo.resistance["Holy"] == -0.15
+    assert echo.resistance["Poison"] == 1.0
+    for _ in range(5):
+        assert echo.prepare_encounter_turn()[0]
+    assert not echo.prepare_encounter_turn()[0]
+    assert echo.encounter_phase_label == "Fixed identity"
+    assert echo.combat.defense == echo.combat.magic_def == 68
+    assert echo.resistance["Physical"] == 0.25
+    for _ in range(3):
+        echo.prepare_encounter_turn()
+    echo.effects(end=True)
+    assert echo.encounter_phase_label == "Fixed identity"
+    assert echo._identity_turns == 0
+    assert infinitas.level.pro_level == 38
+    assert infinitas.health.max == 1100
+    assert infinitas.encounter_phase_label is None
+    assert infinitas.prepare_encounter_turn() == (True, "")

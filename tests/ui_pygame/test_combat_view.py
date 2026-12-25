@@ -2148,6 +2148,7 @@ def test_disabled_shortcut_is_dark_without_an_inline_requirement(monkeypatch):
         ("IronGolem", "Iron Golem · Core exposed"),
         ("Beholder", "Beholder · Ray focusing (2)"),
         ("Lich", "Lich · Reforming (2)"),
+        ("GuardianTrialEcho", "Triangulus Echo · Fractured identity — exposed"),
     ],
 )
 def test_encounter_phase_label_drawn_in_both_combat_renderers(monkeypatch, boss, expected):
@@ -2155,13 +2156,20 @@ def test_encounter_phase_label_drawn_in_both_combat_renderers(monkeypatch, boss,
 
     view = _make_view()
     player = _make_character()
-    enemy = getattr(enemies, boss)()
+    enemy = (
+        enemies.GuardianTrialEcho("Triangulus")
+        if boss == "GuardianTrialEcho"
+        else getattr(enemies, boss)()
+    )
     if boss == "Jester":
         enemy._apply_jester_form("amber")
     elif boss == "IronGolem":
         enemy._set_armor_phase("venting")
     elif boss == "Beholder":
         enemy.spellbook["Skills"]["Focused Disintegrate"].start_charge(enemy, player)
+    elif boss == "GuardianTrialEcho":
+        for _ in range(3):
+            enemy.prepare_encounter_turn()
     else:
         enemy.magic_effects["Ice Block"].active = True
         enemy.magic_effects["Ice Block"].duration = 2

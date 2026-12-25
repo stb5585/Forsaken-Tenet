@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Preserve live main-story state across inventory/quest-access normalization,
+  including suspended Guardian trial combat; settled clues, choices, vignettes
+  and one-time consequences survive save/load.
+- Give Triangulus Echo bounded Ruin and alternating fixed/fractured identity
+  windows with readable phase transitions and physical/magical counterplay.
+  Keep Infinitas, rewards, and campaign progression benchmarks unchanged.
+
 - Preserve levels 1–30, then scale marginal XP at 35% through level 60,
   75% through level 80 and 100% thereafter. Redistribute existing one-time
   quest XP to middle-game settlements and reduce late XP concentration;
