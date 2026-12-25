@@ -872,7 +872,49 @@ class TestBattleEngineBasics:
 
         result = engine.post_turn()
 
-        assert "Meteor!\n" in result.messages
+        assert result.messages.count("Meteor!\n") == 1
+
+    def test_post_turn_triggers_behemoth_reaction_after_delayed_lethal_damage(self, monkeypatch):
+        engine, player, enemy, _tile = self._make_engine()
+        engine.attacker = player
+        engine.defender = enemy
+        enemy.name = "Behemoth"
+
+        def meteor(_attacker):
+            return "Meteor!\n" if not enemy.is_alive() else ""
+
+        def delayed_lethal():
+            enemy.health.current = 0
+            return []
+
+        enemy.special_effects = meteor
+        monkeypatch.setattr(engine, "_tick_delayed_spells", delayed_lethal)
+        result = engine.post_turn()
+        assert result.messages.count("Meteor!\n") == 1
+
+    def test_simultaneous_death_from_behemoth_reaction_can_settle(self):
+        engine, player, enemy, _tile = self._make_engine()
+        engine.start_battle()
+        engine.attacker = player
+        engine.defender = enemy
+        enemy.name = "Behemoth"
+        enemy.health.current = 0
+        starting_turns = engine.total_started_actor_turns
+        original_xp = player.progression.total_xp
+
+        def lethal_meteor(attacker):
+            attacker.health.current = 0
+            return "Meteor!\n"
+
+        enemy.special_effects = lethal_meteor
+        engine.post_turn()
+        assert not engine.battle_continues()
+        engine.swap_turns()
+        assert engine.total_started_actor_turns == starting_turns
+        outcome = engine.end_battle()
+        assert outcome.result == "defeat"
+        assert engine.end_battle() is outcome
+        assert player.progression.total_xp <= original_xp
 
     def test_end_battle_victory_marks_boss_tile_without_legacy_level_flag(self, monkeypatch):
         engine, player, enemy, tile = self._make_engine()

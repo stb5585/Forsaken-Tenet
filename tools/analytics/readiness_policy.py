@@ -349,3 +349,64 @@ class ActionEconomyReviewPolicy(StatusReviewPolicy):
                     self.turn += 1
                     return engine.prepare_intent("Defend")
         return super().__call__(engine)
+
+
+class PreparedReviewPolicy(ActionEconomyReviewPolicy):
+    """Mid-campaign player policy using visible effects and actual weapon elements.
+
+    Kept separate from the historical review and action-economy controls.
+    Ratings are heuristics; the battle engine still owns damage and legality.
+    """
+
+    @staticmethod
+    def elemental_factor(actor, enemy, slot="Weapon"):
+        element = getattr(actor.equipment[slot], "element", None)
+        return max(0, 1 - enemy.resistance.get(element, 0)) if element else 1.0
+
+    def attack_score(self, actor, enemy):
+        return super().attack_score(actor, enemy) * self.elemental_factor(actor, enemy)
+
+    def damage_score(self, actor, enemy, ability, action):
+        score = super().damage_score(actor, enemy, ability, action)
+        raw = getattr(ability, "_raw_data", {}) or {}
+        if raw.get("type") == "WeaponSpell":
+            # These need a damaging weapon hit before their spell rider.
+            if not self.elemental_factor(actor, enemy):
+                return 0.0
+        elif (
+            action == "Use Skill"
+            and (getattr(ability, "weapon", False) or ability.name == "Kidney Punch")
+            and ability.name != "Shield Slam"
+        ):
+            slot = "OffHand" if ability.name == "Kidney Punch" else "Weapon"
+            score *= self.elemental_factor(actor, enemy, slot)
+        return score
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if actor is engine.player:
+            actions = engine.available_actions
+            doom = actor.status_effects.get("Doom")
+            urgent_doom = doom and doom.active and doom.duration <= 2
+            if "Defend" in actions and guardable_enemy_charge_active(enemy) and not urgent_doom:
+                self.turn += 1
+                return engine.prepare_intent("Defend")
+            if (
+                not urgent_doom
+                and "Use Item" in actions
+                and actor.inventory.get("Dispel Scroll")
+                and actor.health.current >= 0.57 * actor.health.max
+                and self.turn - self.last_support.get("Dispel", -10) >= 3
+                and any(
+                    _active(enemy, "magic_effects", name)
+                    for name in ("Reflect", "Mana Shield", "Ice Block")
+                )
+                and not any(
+                    entry.choice == "Dispel" and entry.enabled and entry.engine_action in actions
+                    for entry in learned_action_presentations(actor, engine=engine)
+                )
+            ):
+                self.last_support["Dispel"] = self.turn
+                self.turn += 1
+                return engine.prepare_intent("Use Item", "Dispel Scroll")
+        return super().__call__(engine)

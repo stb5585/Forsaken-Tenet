@@ -534,8 +534,15 @@ and bounded tier/status effects; all eleven sampled entrants reach Jester
 (versus four), but only six win. The [matched diagnostics](CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis)
 identify resource, action-policy and loadout-sensitive ordinary failures
 without changing ordinary enemy stats or the established progression targets.
-**Next:** improve earned-route equipment and counterplay preparation, then
-investigate Brain Gorger, Beholder and Lich with broader matched probes.
+**Earned preparation implemented:** the [matched evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation)
+separates elemental equipment blockers from action-policy limits; 12/44
+prepared routes settle Domingo versus 10/44 control, with weaker Jester
+and Iron Golem results. Broad rested wins remain 85/288 for each policy.
+Keep the preparation modes opt-in. Behemoth death-reaction and terminal
+turn correctness are fixed in core.
+**Next:** encounter-specific Brain Gorger, Beholder and Lich counterplay,
+including first-action lethality and control cadence; verify Pygame
+lethal-turn parity separately.
 Extend linked travel and resource verification through Cambion access,
 second-promotion pace, the remaining
 relic bosses and the ordinary ending. The proposed empowered final at 90–95

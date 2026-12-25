@@ -74,5 +74,7 @@
 
 - [Funhouse attrition and mid-campaign blockers](2026-12-24-funhouse-mimic-attrition.md) — matched earned-route and rested counterplay diagnostics.
 
+- [Earned combat preparation and mid-campaign diagnostics](2026-12-24-earned-combat-preparation.md) — region-aware equipment, legal tactical actions and matched ordinary blockers.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

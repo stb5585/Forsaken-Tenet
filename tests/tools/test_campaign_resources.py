@@ -500,3 +500,94 @@ def test_owned_counterplay_gear_uses_only_legal_inventory():
         assert hammer.name in copied.inventory
         assert resources.snapshot(player) == original
         assert resources.owned_counterplay_gear(scenario) == {}
+
+
+def test_regional_gear_changes_before_travel_and_preserves_inventory():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42, preparation="prepared")
+        player = run.player
+        award_experience(player, cumulative_experience_for_level(65))
+        run.build()
+        hammer = items.EarthHammer()
+        fallback = items.SpikeMaul()
+        for item in (hammer, fallback):
+            player.modify_inventory(item)
+        assert player.equip("Weapon", hammer)
+        before = resources.snapshot(player)
+        run.completed.append("Nightmare")
+        # Floor three does not supply the Earth immunity risk. No enemy is
+        # generated, inspected, or passed to this preparation boundary.
+        run.prepare_travel((1, 1, 3))
+        assert resources.snapshot(player) == before
+        player.state = "fight"
+        run.prepare_travel((1, 1, 2))
+        assert resources.snapshot(player) == before
+        player.state = "normal"
+        run.prepare_travel((1, 1, 2))
+        assert player.equipment["Weapon"].name == fallback.name
+        assert hammer.name in player.inventory
+        assert fallback.name not in player.inventory
+        assert player.gold == before["gold"]
+        assert player.progression.total_xp == before["xp"]
+        assert player.health.current == before["hp"]
+        assert player.mana.current == before["mp"]
+        assert resources.position(player) == tuple(before["position"])
+        assert run.events[-1]["kind"] == "gear"
+        assert run.events[-1]["destination"] == [1, 1, 2]
+        run.prepare_travel((1, 2, 2))
+        assert len(run.events) == 1
+        run.preferred_gear = {"Weapon": hammer.name}
+        run.prepare_named(enemies.Xorn())
+        assert player.equipment["Weapon"].name == fallback.name
+        run.prepare_named(enemies.Goblin())
+        assert player.equipment["Weapon"].name == hammer.name
+        assert fallback.name in player.inventory
+        assert run.events[-1]["kind"] == "gear"
+        assert run.events[-1]["label"].startswith("known encounter")
+
+
+def test_counterplay_supplies_are_shop_legal_budgeted_and_not_duplicated():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        player = run.player
+        award_experience(player, cumulative_experience_for_level(65))
+        run.build()
+        player.to_town()
+        player.gold = 20000
+        rows = {row[0]: row[2] for row in campaign.counterplay_shop_rows(player)}
+        before = resources.snapshot(player)
+        bought = resources.stock_counterplay_supplies(player, "Jester")
+        assert bought
+        spent = sum(row["price"] for row in bought)
+        assert 0 < spent <= before["gold"] // 5
+        assert player.gold == before["gold"] - spent
+        assert all(row["price"] == rows[row["item"]] for row in bought)
+        assert all(row["item"] in player.inventory for row in bought)
+        rebought = resources.stock_counterplay_supplies(player, "Jester")
+        assert not ({row["item"] for row in bought} & {row["item"] for row in rebought})
+        assert resources.snapshot(player)["xp"] == before["xp"]
+        player.change_location(*resources.ENTRANCE)
+        with pytest.raises(ValueError, match="town visit"):
+            resources.stock_counterplay_supplies(player, "Jester")
+
+
+def test_prepared_policy_is_opt_in_at_mid_campaign_boundary():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+    from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
+
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42, preparation="prepared")
+        assert run.battle_policy() is EncounterReviewPolicy
+        award_experience(run.player, cumulative_experience_for_level(30))
+        assert run.battle_policy() is EncounterReviewPolicy
+        run.completed.append("Nightmare")
+        assert run.battle_policy() is PreparedReviewPolicy
+        for kind in ("named", "instance", "chest"):
+            assert run.battle_policy(kind) is EncounterReviewPolicy
+        for preparation in ("review", "equipment"):
+            run.preparation = preparation
+            assert run.battle_policy() is EncounterReviewPolicy

@@ -252,3 +252,88 @@ def test_action_economy_review_penalizes_charging_and_reflected_spells():
     spell = abilities.Fireball()
     assert baseline.damage_score(actor, enemy, spell, "Cast Spell") > 0
     assert tactics.damage_score(actor, enemy, spell, "Cast Spell") == 0
+
+
+def test_prepared_review_scores_elemental_immunity_and_absorption():
+    from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
+
+    player = campaign.new_player("Warrior")
+    player.equipment["Weapon"] = items.EarthHammer()
+    policy = PreparedReviewPolicy()
+    for enemy in (enemies.Xorn(), enemies.EarthMyrmidon()):
+        assert EncounterReviewPolicy().attack_score(player, enemy) > 0
+        assert policy.attack_score(player, enemy) == 0
+        assert policy.damage_score(player, enemy, abilities.DoubleStrike(), "Use Skill") == 0
+    neutral = enemies.Goblin()
+    assert policy.attack_score(player, neutral) > 0
+    player.equipment["Weapon"] = items.Sledgehammer()
+    assert policy.attack_score(player, enemies.Xorn()) > 0
+
+
+def test_prepared_review_uses_owned_dispel_scroll_only_for_active_shield():
+    from tools.analytics.readiness_policy import PreparedReviewPolicy
+
+    player = campaign.new_player("Warrior")
+    enemy = enemies.WarTurtle()
+    player.modify_inventory(items.DispelScroll())
+    player.health.current = player.health.max
+    engine = SimpleNamespace(
+        attacker=player,
+        player=player,
+        defender=enemy,
+        available_actions=["Attack", "Use Item", "Defend"],
+        prepare_intent=lambda *args: args,
+    )
+    enemy.magic_effects["Reflect"].active = True
+    assert PreparedReviewPolicy()(engine) == ("Use Item", "Dispel Scroll")
+    # Selection is non-mutating; the engine owns consumption.
+    assert player.inventory["Dispel Scroll"]
+    enemy.magic_effects["Reflect"].active = False
+    assert PreparedReviewPolicy()(engine) == ("Attack",)
+    enemy.magic_effects["Reflect"].active = True
+    player.modify_inventory(player.inventory["Dispel Scroll"][0], subtract=True)
+    assert PreparedReviewPolicy()(engine) == ("Attack",)
+
+
+def test_ordinary_resting_probe_uses_same_setup_for_both_policies():
+    from tools import mid_campaign_readiness
+
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    rows = mid_campaign_readiness.ordinary_probe((route, 55, 42, "Lich", enemies.Lich))
+    assert {row["policy"] for row in rows} == {
+        "EncounterReviewPolicy",
+        "PreparedReviewPolicy",
+    }
+    for key in (
+        "route",
+        "class",
+        "enemy",
+        "level",
+        "seed",
+        "gear",
+        "purchase_cost",
+        "hp_max",
+        "mp_max",
+    ):
+        assert rows[0][key] == rows[1][key]
+    assert not any(row["invalid"] for row in rows)
+
+
+def test_mixed_region_town_preparation_retains_legal_neutral_weapon():
+    route = next(r for r in campaign.class_routes() if r[-1] == "Grandmaster of Arms")
+    with readiness.seeded(42):
+        player = campaign.new_player(route[0])
+        award_experience(player, cumulative_experience_for_level(65))
+        campaign.advance_build(player, route)
+        for item in (items.EarthHammer(), items.SpikeMaul()):
+            player.modify_inventory(item)
+        assert player.equip("Weapon", player.inventory["Earth Hammer"][0])
+        player.gold = 0
+        control = copy.deepcopy(player)
+        readiness.prepare(control, route, [], {}, "Domingo")
+        prepared = readiness.prepare(player, route, [], {}, "Domingo", mixed_region=True)
+        assert control.equipment["Weapon"].name == "Earth Hammer"
+        assert player.equipment["Weapon"].name == "Spike Maul"
+        assert player.inventory["Earth Hammer"]
+        assert player.gold == 0
+        assert not prepared["purchases"]

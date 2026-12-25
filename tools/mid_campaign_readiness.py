@@ -18,7 +18,7 @@ from src.core.progression import award_experience, cumulative_experience_for_lev
 from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
-from tools.analytics.readiness_policy import EncounterReviewPolicy
+from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 
 ROUTES = {"Ninja", "Templar", "Wizard", "Beast Master", "Grandmaster of Arms"}
 LINKED_CASES = (
@@ -88,6 +88,72 @@ def mimic_probe(case):
     }
 
 
+ORDINARY_BLOCKERS = (
+    ("Brain Gorger", enemies.BrainGorger),
+    ("Beholder", enemies.Beholder),
+    ("Lich", enemies.Lich),
+)
+
+
+def ordinary_probe(case):
+    """Isolated floor-five matched policy probes with fixed-budget staged builds."""
+    route, level, seed, name, factory = case
+    with readiness.seeded(seed):
+        player = campaign.new_player(route[0])
+        player.gold += 5000
+        for milestone in (10, 20, 25, 30, *range(35, level, 5), level):
+            award_experience(
+                player,
+                cumulative_experience_for_level(milestone) - player.progression.total_xp,
+            )
+            campaign.advance_build(player, route)
+            campaign.spend_spare_combat_points(
+                player, route, preferred=("Ice Lance", "Smite", "Piercing Strike", "Cripple")
+            )
+        setup = readiness.prepare(player, route, [], {}, name)
+        pos = min(
+            pos
+            for pos, tile in player.world_dict.items()
+            if pos[2] == 5 and isinstance(tile, resources.ORDINARY_TILES)
+        )
+    rows = []
+    for policy in (EncounterReviewPolicy, PreparedReviewPolicy):
+        result = readiness.battle(
+            player, factory, name, seed, True, policy_factory=policy, room_position=pos
+        )
+        rows.append(
+            {
+                "route": "/".join(route),
+                "class": player.cls.name,
+                "enemy": name,
+                "level": level,
+                "seed": seed,
+                "policy": policy.__name__,
+                "gear": json.dumps(
+                    {slot: item.name for slot, item in player.equipment.items()}, sort_keys=True
+                ),
+                "purchase_cost": sum(row["price"] for row in setup["purchases"]),
+                "hp_max": player.health.max,
+                "mp_max": player.mana.max,
+                "won": result["won"] and not result["timeout"],
+                "turns": result["turns"],
+                "hp_left": result["hp_left"],
+                "mp_left": result["mp_left"],
+                "enemy_hp": result["enemy_hp_left"],
+                "enemy_hp_max": result["enemy_hp_max"],
+                "timeout": result["timeout"],
+                "invalid": result["invalid_intents"],
+                "consumables": result["consumables_used"],
+                "actions": json.dumps(
+                    Counter(action.split("=", 1)[1] for action in result["last_actions"]),
+                    sort_keys=True,
+                ),
+                "statuses": json.dumps(result["statuses"], sort_keys=True),
+            }
+        )
+    return rows
+
+
 def linked_probe(case):
     """Keep route outcomes separate from copied-battle diagnostics."""
     row = resources.measure(*case, diagnose=True)
@@ -95,9 +161,9 @@ def linked_probe(case):
     return row
 
 
-def linked_cases():
+def linked_cases(preparation="review"):
     return [
-        (route, profile, seed, "weak-first", "review", pacing)
+        (route, profile, seed, "weak-first", preparation, pacing)
         for route in campaign.class_routes()
         if route[-1] in ROUTES
         for seed in (1337, 42)
@@ -127,11 +193,40 @@ GEAR_CASES = {
 }
 
 
+# The fourteen master-control itineraries that actually fought Behemoth.
+BEHEMOTH_CASES = {
+    ("Ninja", "expanded", 1337, "patrols"),
+    ("Ninja", "expanded", 1337, "patrols-cockatrice"),
+    ("Ninja", "expanded-instances", 1337, "patrols-cockatrice"),
+    ("Templar", "expanded", 1337, "patrols"),
+    ("Templar", "expanded", 1337, "patrols-cockatrice"),
+    ("Templar", "expanded-instances", 1337, "patrols-cockatrice"),
+    ("Beast Master", "expanded", 1337, "patrols"),
+    ("Beast Master", "expanded", 1337, "patrols-cockatrice"),
+    ("Beast Master", "expanded-instances", 1337, "patrols-cockatrice"),
+    ("Beast Master", "expanded-instances", 1337, "patrols-cockatrice-jester"),
+    ("Grandmaster of Arms", "expanded", 1337, "patrols"),
+    ("Grandmaster of Arms", "expanded", 1337, "patrols-cockatrice"),
+    ("Grandmaster of Arms", "expanded-instances", 1337, "patrols-cockatrice"),
+    ("Grandmaster of Arms", "expanded-instances", 1337, "patrols-cockatrice-jester"),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--linked", action="store_true")
+    parser.add_argument(
+        "--behemoth-subset",
+        action="store_true",
+        help="Repeat the fourteen prior routes that encountered Behemoth",
+    )
+    parser.add_argument(
+        "--ordinary-rested",
+        action="store_true",
+        help="Matched prepared/review floor-five blockers across all class paths",
+    )
     parser.add_argument(
         "--tactical-subset", action="store_true", help="Repeat selected linked blocker cases"
     )
@@ -140,20 +235,71 @@ def main():
         action="store_true",
         help="Repeat the three owned-equipment sensitivity cases",
     )
+    parser.add_argument(
+        "--preparation",
+        choices=("review", "tactical", "equipment", "prepared"),
+        default="review",
+        help="Historical review, ordinary tactics, regional equipment only, or full preparation",
+    )
+    parser.add_argument(
+        "--ordinary-route",
+        action="append",
+        choices=sorted(route[-1] for route in campaign.class_routes()),
+        help="Restrict only ordinary rested probes to selected final class paths",
+    )
+    parser.add_argument(
+        "--ordinary-seed",
+        type=int,
+        action="append",
+        help="Override only ordinary rested seeds (default 42 and 1337)",
+    )
     args = parser.parse_args()
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        if args.linked or args.tactical_subset or args.gear_subset:
-            cases = linked_cases()
-            if args.tactical_subset or args.gear_subset:
-                selected = GEAR_CASES if args.gear_subset else TACTICAL_CASES
+        if args.linked or args.tactical_subset or args.gear_subset or args.behemoth_subset:
+            cases = linked_cases(args.preparation)
+            if args.tactical_subset or args.gear_subset or args.behemoth_subset:
+                selected = (
+                    BEHEMOTH_CASES
+                    if args.behemoth_subset
+                    else GEAR_CASES if args.gear_subset else TACTICAL_CASES
+                )
                 cases = [
                     case for case in cases if (case[0][-1], case[1], case[2], case[-1]) in selected
                 ]
             rows = list(pool.map(linked_probe, cases))
             (out / "routes.json").write_text(json.dumps(rows) + "\n", encoding="utf-8")
             resources.write_csv(out / "summary.csv", (resources.summarize(row) for row in rows))
+        elif args.ordinary_rested:
+            cases = [
+                (route, level, seed, name, factory)
+                for route in campaign.class_routes()
+                if not args.ordinary_route or route[-1] in args.ordinary_route
+                for level in (55, 60)
+                for seed in (args.ordinary_seed or (42, 1337))
+                for name, factory in ORDINARY_BLOCKERS
+            ]
+            rows = [row for pair in pool.map(ordinary_probe, cases) for row in pair]
+            resources.write_csv(out / "ordinary-rested.csv", rows)
+            for name, _ in ORDINARY_BLOCKERS:
+                for level in (55, 60):
+                    for policy in (EncounterReviewPolicy, PreparedReviewPolicy):
+                        subset = [
+                            row
+                            for row in rows
+                            if row["enemy"] == name
+                            and row["level"] == level
+                            and row["policy"] == policy.__name__
+                        ]
+                        print(
+                            name,
+                            level,
+                            policy.__name__,
+                            sum(row["won"] for row in subset),
+                            "/",
+                            len(subset),
+                        )
         else:
             cases = [
                 (route, level, seed, funhouse)

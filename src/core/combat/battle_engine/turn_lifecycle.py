@@ -143,8 +143,17 @@ class TurnLifecycleMixin:
             result.messages.append(ally_message)
         if not self.flee:
             # Defender's passive special effects (e.g. thorns, counter-attack)
+            # Behemoth's authored death-only Meteor also has a late-death
+            # check below (delayed damage, companions, etc.). Share the death
+            # reaction identity when the lethal hit has already occurred so
+            # there is exactly one chance roll, not two.
+            reaction = (
+                "death_special"
+                if self.defender.name == "Behemoth" and not self.defender.is_alive()
+                else "post_action_special"
+            )
             special = self._resolve_reaction_once(
-                f"post_action_special:{self._actor_id_for(self.defender)}",
+                f"{reaction}:{self._actor_id_for(self.defender)}",
                 lambda: self.defender.special_effects(self.attacker),
             )
             if special:
@@ -338,6 +347,12 @@ class TurnLifecycleMixin:
                 self.defender = self.encounter.primary_enemy
             self.available_actions = self._available_actions()
             return
+        valid_actor_ids = self._valid_actor_ids()
+        if not valid_actor_ids and not self.battle_continues():
+            # A death reaction can kill the last living participant after
+            # the lethal hit. Let the caller settle the already-ended fight;
+            # the scheduler still rejects an empty set in an active battle.
+            return
         old_round = self.round_number
         readiness_cost = self.readiness_cost(self.attacker)
         dragon_soul_turn = bool(
@@ -349,7 +364,7 @@ class TurnLifecycleMixin:
         if dragon_soul_turn:
             self._actor_cycle.schedule_immediate(PLAYER_ACTOR_ID)
         wrapped, _actor_id = self._actor_cycle.advance(
-            self._valid_actor_ids(),
+            valid_actor_ids,
             readiness_cost=readiness_cost,
         )
         if wrapped:

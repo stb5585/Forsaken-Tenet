@@ -49,6 +49,7 @@ from tools.analytics.readiness_policy import (
     ActionEconomyReviewPolicy,
     EncounterReviewPolicy,
     ExpeditionPolicy,
+    PreparedReviewPolicy,
     ReadinessPolicy,
     StatusReviewPolicy,
     benefits_from_mana,
@@ -60,7 +61,7 @@ PROFILES = ("ordinary", "instances", "expanded", "expanded-instances")
 EARLY_INSTANCES = ("instances", "expanded-instances")
 LATE_INSTANCES = ("expanded", "expanded-instances")
 EXPLORATION = ("weak-first", "broad", "contracts")
-PREPARATION = ("baseline", "expedition", "review")
+PREPARATION = ("baseline", "expedition", "review", "tactical", "equipment", "prepared")
 PACING = (
     "historical",
     "patrols",
@@ -257,7 +258,7 @@ class CampaignRun:
         if pacing not in PACING:
             raise ValueError(f"Unknown pacing policy: {pacing}")
         self.pacing = pacing
-        self.expedition = preparation in ("expedition", "review")
+        self.expedition = preparation != "baseline"
         # Building the lazy item rarity cache instantiates item classes and may
         # consume gameplay draws. Warm it outside the paired run's seed stream.
         with readiness.seeded(0):
@@ -308,6 +309,7 @@ class CampaignRun:
             ):
                 self.rooms.setdefault(tile.enemy().name, []).append(pos)
         self.completed = []
+        self.preferred_gear = {}
         self.recoveries = 0
         self.travel_steps = 0
 
@@ -447,7 +449,24 @@ class CampaignRun:
                 p.gold -= price
                 p.modify_inventory(type(item)())
                 purchases.append({"item": name, "price": price})
-        setup = readiness.prepare(p, self.route, [], {}, next_enemy)
+        preparing = self.preparation in ("equipment", "prepared") and self.mid_campaign()
+        setup = readiness.prepare(
+            p,
+            self.route,
+            [],
+            {},
+            next_enemy,
+            mixed_region=preparing and next_enemy in ("ordinary exploration", "floor five"),
+        )
+        if preparing:
+            self.preferred_gear = {slot: p.equipment[slot].name for slot in ("Weapon", "OffHand")}
+        if preparing and self.preparation == "prepared":
+            # Build shop rows in an isolated deterministic stream: scroll
+            # charges are real item rolls but must not perturb travel RNG.
+            supply_seed = random.Random(f"{self.seed}:supplies:{len(self.events)}").randrange(2**32)
+            with readiness.seeded(supply_seed):
+                purchases_after_gear = stock_counterplay_supplies(p, next_enemy)
+            setup["purchases"] += purchases_after_gear
         setup["purchases"] = purchases + setup["purchases"]
         if p.gold < 0 or before["gold"] - p.gold != sum(
             purchase["price"] for purchase in setup["purchases"]
@@ -459,8 +478,53 @@ class CampaignRun:
         p.facing = "east"
         self.log("departure", "dungeon entrance", before)
 
+    def mid_campaign(self):
+        """Never alter the established opening and Nightmare readiness path."""
+        return "Nightmare" in self.completed
+
+    def battle_policy(self, kind="ordinary"):
+        """Keep named bosses, instances, chest encounters and the opening matched."""
+        if self.preparation in ("tactical", "equipment", "prepared"):
+            if self.preparation != "equipment" and self.mid_campaign() and kind == "ordinary":
+                return PreparedReviewPolicy
+            return EncounterReviewPolicy
+        return {
+            "review": EncounterReviewPolicy,
+            "expedition": ExpeditionPolicy,
+            "baseline": ReadinessPolicy,
+        }[self.preparation]
+
+    def prepare_travel(self, destination):
+        """Adjust owned gear before movement, never after an encounter is rolled."""
+        if self.preparation not in ("equipment", "prepared") or not self.mid_campaign():
+            return
+        before = snapshot(self.player)
+        changes = regional_counterplay_gear(self.player, dungeon_depth(destination[2]))
+        if changes:
+            self.log(
+                "gear",
+                f"mixed-region depth {dungeon_depth(destination[2])}",
+                before,
+                changes=changes,
+                destination=list(destination),
+            )
+
+    def prepare_named(self, enemy):
+        """Restore the carried town loadout for a known boss, never a random fight."""
+        if self.preparation not in ("equipment", "prepared") or not self.mid_campaign():
+            return
+        player = self.player
+        if player.state != "normal":
+            return
+        before = snapshot(player)
+        changes = restore_named_loadout(player, enemy, self.preferred_gear)
+        if changes:
+            self.log("gear", f"known encounter: {enemy.name}", before, changes=changes)
+
     def battle(self, room, enemy, kind, seed):
         p = self.player
+        if kind in ("named", "instance"):
+            self.prepare_named(enemy)
         before = snapshot(p)
         room.enemy = enemy
         p.state = "fight"
@@ -490,11 +554,7 @@ class CampaignRun:
                     scenario,
                     MAX_TURNS,
                     rng=random.Random(seed),
-                    char1_policy={
-                        "review": EncounterReviewPolicy,
-                        "expedition": ExpeditionPolicy,
-                        "baseline": ReadinessPolicy,
-                    }[self.preparation](),
+                    char1_policy=self.battle_policy(kind)(),
                     char2_policy=None,
                 )
         finally:
@@ -506,7 +566,10 @@ class CampaignRun:
         ):
             diagnostics = {
                 "matched_replays": diagnostic_replays(
-                    diagnostic_input, seed, tactics=kind == "ordinary"
+                    diagnostic_input,
+                    seed,
+                    tactics=kind == "ordinary",
+                    prepared=kind == "ordinary" and self.preparation in ("tactical", "prepared"),
                 ),
                 "battle_seed": seed,
             }
@@ -648,6 +711,7 @@ class CampaignRun:
 
     def step(self, destination, *, search_chests=True):
         p = self.player
+        self.prepare_travel(destination)
         old = position(p)
         tile = self.world[destination]
         self.field_recovery()
@@ -1071,6 +1135,78 @@ def headless_settlement(run):
         yield
 
 
+def regional_counterplay_gear(player, depth):
+    """Equip only a carried class-legal fallback, before the next exposed step.
+
+    The floor's documented ecology (not a rolled enemy) supplies the risks.
+    Preserve caster spell-rating equipment and do not alter a fight in progress.
+    """
+    if player.state != "normal" or readiness.is_caster(player):
+        return {}
+    risks = readiness.REGIONAL_WEAPON_RISKS.get(depth, ())
+    if player.equipment["Weapon"].element not in risks:
+        return {}
+    alternatives = [
+        stack[0]
+        for stack in player.inventory.values()
+        if stack
+        and isinstance(stack[0], items.Weapon)
+        and stack[0].damage > 0
+        and stack[0].element not in risks
+        and player.can_equip_item(stack[0], "Weapon")
+    ]
+    if not alternatives:
+        return {}
+    best = max(alternatives, key=lambda item: (item.damage, item.name))
+    if not player.equip("Weapon", best):
+        return {}
+    return {"Weapon": best.name}
+
+
+def restore_named_loadout(player, enemy, preferred):
+    """Restore an owned town loadout for an authored, known boss encounter."""
+    changes = {}
+    for slot in ("Weapon", "OffHand"):
+        name = preferred.get(slot)
+        if not name or player.equipment[slot].name == name or not player.inventory.get(name):
+            continue
+        item = player.inventory[name][0]
+        element = getattr(item, "element", None)
+        if element and enemy.resistance.get(element, 0) >= 1:
+            continue
+        if slot == "OffHand" and player.equipment["Weapon"].handed == 2:
+            # Do not unequip a two-handed main weapon to restore an offhand.
+            continue
+        if player.can_equip_item(item, slot) and player.equip(slot, item):
+            changes[slot] = name
+    return changes
+
+
+def stock_counterplay_supplies(player, next_enemy):
+    """Reserve at most 20% of remaining earned gold for one each of useful cures."""
+    rows = {row[0]: row for row in campaign.counterplay_shop_rows(player)}
+    reserve = player.gold // 5
+    purchases = []
+    names = ["Eye Drop", "Echo Screen", "Antidote"]
+    if next_enemy == "Jester":
+        names.insert(0, "Phoenix Down")
+    if next_enemy in ("Mad Waitress", "Domingo", "floor five", "ordinary exploration"):
+        names.append("Dispel Scroll")
+    for name in names:
+        if player.inventory.get(name) or name not in rows:
+            continue
+        if name == "Dispel Scroll" and "Dispel" in player.spellbook["Spells"]:
+            continue
+        _, item, price, _ = rows[name]
+        if price > reserve:
+            continue
+        player.gold -= price
+        reserve -= price
+        player.modify_inventory(item)
+        purchases.append({"item": name, "price": price, "purpose": "counterplay"})
+    return purchases
+
+
 def owned_counterplay_gear(scenario):
     """Select only already-owned, class-legal equipment for a prebattle sensitivity test.
 
@@ -1112,7 +1248,7 @@ def owned_counterplay_gear(scenario):
     return changes
 
 
-def diagnostic_replays(scenario, seed, *, tactics=False):
+def diagnostic_replays(scenario, seed, *, tactics=False, prepared=False):
     """Replay a copied earned build; never return rewards/resources to the linked run."""
     rows = []
     modes = (
@@ -1122,6 +1258,8 @@ def diagnostic_replays(scenario, seed, *, tactics=False):
     )
     if tactics:
         modes += ((False, ActionEconomyReviewPolicy), (True, ActionEconomyReviewPolicy))
+    if prepared:
+        modes += ((True, PreparedReviewPolicy),)
     modes = [(rested, policy, False) for rested, policy in modes]
     if tactics:
         modes += [(rested, ActionEconomyReviewPolicy, True) for rested in (False, True)]
