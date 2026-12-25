@@ -159,6 +159,9 @@ a compact 192-color runtime atlas within the existing asset budget. The generic
 category, stat, and promotion atlas is rebuilt from the same painted source.
 Icon regressions check every progression ability,
 unique frame/pixel data, atlas bounds, caching, and reproducible SVG/JSON output.
+When adding or renaming an ability, regenerate this atlas and the spreadsheet
+exports, review catalog-count assertions, and run the icon-manager and ability-
+module export tests before pushing.
 
 The recovered Chest Lock has its own material illustration. Its retained source is
 `tools/artwork/chest_lock_source.png`; the runtime image is a 512 px, 256-color PNG
