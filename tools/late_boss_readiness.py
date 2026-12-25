@@ -32,6 +32,9 @@ LATE_CASES = {
     ("Grandmaster of Arms", "expanded-instances", 1337, "patrols-cockatrice"),
     ("Wizard", "expanded-instances", 1337, "patrols-cockatrice"),
 }
+# Eight Liminal arrivals in the checked-in PR 153 22-route receipt.
+FINALE_CASE_INDICES = (3, 7, 9, 10, 18, 19, 20, 21)
+
 BENCHMARKS = (
     ("Red Dragon", 60, enemies.RedDragon, map_tiles.RedDragonBossRoom),
     ("Cerberus", 70, enemies.Cerberus, map_tiles.CerberusBossRoom),
@@ -113,7 +116,14 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--mode", choices=("rested", "guardian-rested", "linked"), required=True)
+    parser.add_argument(
+        "--finale-subset",
+        action="store_true",
+        help="Replay the eight prior Liminal arrivals, preserving original receipt IDs",
+    )
     args = parser.parse_args()
+    if args.finale_subset and args.mode != "linked":
+        parser.error("--finale-subset requires linked mode")
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         if args.mode in ("rested", "guardian-rested"):
@@ -138,7 +148,10 @@ def main():
                     stream.flush()
                     print(rows[0]["route"], rows[0]["target"], rows[0]["seed"], flush=True)
         else:
-            for index, row in enumerate(pool.map(measure, cases())):
+            selected = list(enumerate(cases()))
+            if args.finale_subset:
+                selected = [(i, case) for i, case in selected if i in FINALE_CASE_INDICES]
+            for (index, _), row in zip(selected, pool.map(measure, (case for _, case in selected))):
                 (args.output_dir / f"route-{index:03d}.json").write_text(
                     json.dumps(row, indent=2, default=str)
                 )

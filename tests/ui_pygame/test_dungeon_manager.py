@@ -1669,7 +1669,9 @@ def test_final_room_incubus_and_golden_chalice_branches(monkeypatch):
         "src.ui_pygame.gui.dungeon_manager.pygame.event.clear",
         lambda: manager.messages.append("clear-events"),
     )
-    monkeypatch.setattr("src.core.enemies.Vesperion", lambda: SimpleNamespace(name="Vesperion"))
+    monkeypatch.setattr(
+        "src.core.enemies.Vesperion", lambda **kwargs: SimpleNamespace(name="Vesperion", **kwargs)
+    )
 
     final_tile = FinalRoom()
     manager.combat_manager.start_combat = lambda *_args, **_kwargs: True
@@ -1760,7 +1762,9 @@ def test_final_room_pending_false_final_enters_liminal_stub(monkeypatch):
         ),
     )
     monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda *args: None)
-    monkeypatch.setattr("src.core.enemies.Vesperion", lambda: SimpleNamespace(name="Vesperion"))
+    monkeypatch.setattr(
+        "src.core.enemies.Vesperion", lambda **kwargs: SimpleNamespace(name="Vesperion", **kwargs)
+    )
 
     def start_false_final(*_args, **_kwargs):
         player.main_story["vesperion_false_final_triggered"] = True
@@ -2813,7 +2817,9 @@ def test_final_room_true_final_reentry_uses_true_final_prelude(monkeypatch, save
         ),
     )
     monkeypatch.setattr("src.ui_pygame.gui.dungeon_manager.pygame.event.clear", lambda *args: None)
-    monkeypatch.setattr("src.core.enemies.Vesperion", lambda: SimpleNamespace(name="Vesperion"))
+    monkeypatch.setattr(
+        "src.core.enemies.Vesperion", lambda **kwargs: SimpleNamespace(name="Vesperion", **kwargs)
+    )
     manager.combat_manager.start_combat = lambda *args, **_kwargs: combat_calls.append(args) or True
 
     manager._interact_final_room(FinalRoom())

@@ -18,14 +18,15 @@ def indexed(rows, keys, expected):
     return index
 
 
-def read_rested(path):
-    with (path / "rested.csv").open(newline="") as stream:
-        return indexed(list(csv.DictReader(stream)), RESTED_KEYS, 40)
+def read_rested(path, expected=40):
+    file = path if path.is_file() else path / "rested.csv"
+    with file.open(newline="") as stream:
+        return indexed(list(csv.DictReader(stream)), RESTED_KEYS, expected)
 
 
-def read_linked(path):
+def read_linked(path, expected=22):
     rows = [json.loads(p.read_text()) for p in sorted(path.glob("route-*.json"))]
-    return indexed(rows, ROUTE_KEYS, 22)
+    return indexed(rows, ROUTE_KEYS, expected)
 
 
 def pairs(before, after):
@@ -100,6 +101,28 @@ def battle_summary_keys():
     )
 
 
+def prefix_rows(baseline, candidate):
+    """Match the full 22-route intermediate cohort before the final subset."""
+    rows = []
+    for before, after in pairs(baseline, candidate):
+        row = fields(before, ROUTE_KEYS)
+        for target in ("Red Dragon", "Cerberus", "Triangulus Echo", "Infinitas Echo"):
+            entry = [battle["before"] for battle in battles(before, target)]
+            if entry != [battle["before"] for battle in battles(after, target)]:
+                raise ValueError(f"Earned prefix changed: {target}")
+            row[f"{target}_entry_matched"] = bool(entry)
+        if before["story"]["liminal_gap_entered"] != after["story"]["liminal_gap_entered"]:
+            raise ValueError("Liminal arrival identity changed")
+        if not before["story"]["liminal_gap_entered"] and before["failure"] != after["failure"]:
+            raise ValueError("Pre-Liminal failure changed")
+        for prefix, route in (("baseline_", before), ("candidate_", after)):
+            row.update(fields(route, ("stage", "failure", "level", "invalid_intents"), prefix))
+            row[prefix + "liminal_gap_entered"] = route["story"]["liminal_gap_entered"]
+            row[prefix + "ending_complete"] = route["story"]["main_story_complete"]
+        rows.append(row)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in (
@@ -113,14 +136,30 @@ def main():
     parser.add_argument(
         "--guardian", action="store_true", help="Include Guardian and finale settlement evidence"
     )
+    parser.add_argument(
+        "--finale",
+        action="store_true",
+        help="Compare 60 rested and eight prior Liminal arrivals against the 22-route baseline",
+    )
+    parser.add_argument(
+        "--prefix-linked",
+        type=Path,
+        help="Optional intermediate 22-route candidate cohort for matched prefix controls",
+    )
     args = parser.parse_args()
-    targets = GUARDIAN_TARGETS if args.guardian else TARGETS
+    if args.prefix_linked and not args.finale:
+        parser.error("--prefix-linked requires --finale")
+    guardian = args.guardian or args.finale
+    targets = GUARDIAN_TARGETS if guardian else TARGETS
     args.output_dir.mkdir(parents=True, exist_ok=True)
     rested = []
     for before, after in pairs(
-        read_rested(args.baseline_rested), read_rested(args.candidate_rested)
+        read_rested(args.baseline_rested, 60 if args.finale else 40),
+        read_rested(args.candidate_rested, 60 if args.finale else 40),
     ):
         setup_keys = RESTED_KEYS + ("purchase_cost", "gear")
+        if args.finale:
+            setup_keys += ("fixture", "initial_extra_gold")
         if fields(before, setup_keys) != fields(after, setup_keys):
             raise ValueError("Rested setup changed")
         outcome_keys = ("won", "timeout", "invalid", "turns", "hp_left", "mp_left", "enemy_hp_left")
@@ -132,19 +171,37 @@ def main():
             }
         )
     linked, receipts = [], []
-    for before, after in pairs(
-        read_linked(args.baseline_linked), read_linked(args.candidate_linked)
-    ):
+    baseline = read_linked(args.baseline_linked)
+    candidate = read_linked(args.candidate_linked, 8 if args.finale else 22)
+    if args.finale:
+        if args.prefix_linked:
+            write(
+                args.output_dir / "prefix.csv",
+                prefix_rows(baseline, read_linked(args.prefix_linked)),
+            )
+        baseline = {
+            key: row for key, row in baseline.items() if row["story"]["liminal_gap_entered"]
+        }
+        if len(baseline) != 8:
+            raise ValueError("Expected eight Liminal arrivals in baseline")
+    for before, after in pairs(baseline, candidate):
         identity = fields(before, ROUTE_KEYS)
         entry = [b["before"] for b in battles(before, "Red Dragon")]
         if entry != [b["before"] for b in battles(after, "Red Dragon")]:
             raise ValueError("Earned Red Dragon entry changed")
         row = {**identity, "dragon_entry_matched": bool(entry)}
-        if args.guardian:
+        if guardian:
             echo_entry = [b["before"] for b in battles(before, "Triangulus Echo")]
             if echo_entry != [b["before"] for b in battles(after, "Triangulus Echo")]:
                 raise ValueError("Earned Triangulus Echo entry changed")
             row["echo_entry_matched"] = bool(echo_entry)
+        if args.finale:
+            infinitas_entry = [b["before"] for b in battles(before, "Infinitas Echo")]
+            if not infinitas_entry or infinitas_entry != [
+                b["before"] for b in battles(after, "Infinitas Echo")
+            ]:
+                raise ValueError("Earned Infinitas Echo entry changed")
+            row["infinitas_entry_matched"] = True
         for prefix, route in (("baseline_", before), ("candidate_", after)):
             row.update(
                 fields(
@@ -158,21 +215,21 @@ def main():
                 bool(v) for v in route["story"]["guardian_trials_completed"].values()
             )
             row[prefix + "main_story_complete"] = route["story"]["main_story_complete"]
-            if args.guardian:
-                for guardian, completed in route["story"]["guardian_trials_completed"].items():
-                    row[prefix + guardian + "_settled"] = completed
-                    row[prefix + guardian + "_clue"] = route["story"]["voluntas_clues_found"][
-                        guardian
+            if guardian:
+                for trial_name, completed in route["story"]["guardian_trials_completed"].items():
+                    row[prefix + trial_name + "_settled"] = completed
+                    row[prefix + trial_name + "_clue"] = route["story"]["voluntas_clues_found"][
+                        trial_name
                     ]
-                    row[prefix + guardian + "_started"] = route["story"]["guardian_trials_started"][
-                        guardian
+                    row[prefix + trial_name + "_started"] = route["story"][
+                        "guardian_trials_started"
+                    ][trial_name]
+                    row[prefix + trial_name + "_choice"] = route["story"]["guardian_trial_choices"][
+                        trial_name
                     ]
-                    row[prefix + guardian + "_choice"] = route["story"]["guardian_trial_choices"][
-                        guardian
-                    ]
-                    row[prefix + guardian + "_vignette"] = route["story"][
+                    row[prefix + trial_name + "_vignette"] = route["story"][
                         "guardian_trial_vignettes_seen"
-                    ][guardian]
+                    ][trial_name]
                 for flag in (
                     "voluntas_revealed",
                     "acolyte_liminal_seen",
@@ -184,6 +241,11 @@ def main():
                     "epilogue_choice",
                 ):
                     row[prefix + flag] = route["story"][flag]
+            if args.finale:
+                row[prefix + "ending_save_roundtrip"] = any(
+                    event["label"] == "Epilogue save round-trip"
+                    for event in route["interaction_evidence"]
+                )
             for target in targets:
                 row[prefix + target + "_wins"] = sum(
                     b["won"] and not b["timeout"] for b in battles(route, target)

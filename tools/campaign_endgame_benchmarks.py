@@ -14,16 +14,18 @@ from src.core.combat.encounter import CombatEncounter
 from src.core.progression import award_experience, cumulative_experience_for_level
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
-from tools.analytics.readiness_policy import EncounterReviewPolicy
+from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_endgame import FinaleScenario
 from tools.mid_campaign_readiness import ROUTES
 
 BENCHMARKS = (("Merzhin", 60), ("Vesperion", 80))
+FINALE_BENCHMARKS = (("Infinitas Echo", 80), ("Reflection Psychopomp", 80), ("Vesperion", 80))
 
 
 def measure(case):
-    route, seed, target, level = case
+    route, seed, target, level, *policies = case
+    policy = policies[0] if policies else EncounterReviewPolicy
     with readiness.seeded(seed):
         player = campaign.new_player(route[0])
         player.gold += 5000
@@ -64,6 +66,28 @@ def measure(case):
                 room=tile,
                 mode="true-final",
             )
+        elif target in ("Infinitas Echo", "Reflection Psychopomp"):
+            guardian = target == "Infinitas Echo"
+            tile_type = map_tiles.InfinitasGate if guardian else map_tiles.LiminalReflection
+            tile = next(tile for tile in player.world_dict.values() if isinstance(tile, tile_type))
+            player.change_location(tile.x, tile.y, tile.z)
+            enemy = (
+                enemies.GuardianTrialEcho("Infinitas", "Endure")
+                if guardian
+                else enemies.ReflectionPsychopomp()
+            )
+            if not guardian:
+                enemy.mirror_player(player)
+            scenario = FinaleScenario(
+                player=player,
+                encounter=CombatEncounter.singleton(enemy),
+                primary_enemy=enemy,
+                using_legacy_enemy=False,
+                include_flee=False,
+                paired_policy=False,
+                room=tile,
+                mode="guardian" if guardian else "reflection",
+            )
         else:
             # Assume the authored terminal was solved in this isolated probe;
             # the earned-access route never disables the lock by assertion.
@@ -91,7 +115,7 @@ def measure(case):
             scenario,
             200,
             rng=random.Random(seed),
-            char1_policy=EncounterReviewPolicy(),
+            char1_policy=policy(),
             char2_policy=None,
         )
         return {
@@ -100,11 +124,13 @@ def measure(case):
             "seed": seed,
             "target": target,
             "level": level,
-            "fixture": (
-                "MP Lock disabled"
-                if target == "Merzhin"
-                else "six Guardian clues, ordinary true final"
-            ),
+            "fixture": {
+                "Merzhin": "MP Lock disabled",
+                "Vesperion": "six Guardian clues, ordinary true final",
+                "Infinitas Echo": "isolated Endure trial",
+                "Reflection Psychopomp": "mirrored staged build",
+            }[target],
+            "policy": policy.__name__,
             "initial_extra_gold": 5000,
             "purchase_cost": sum(p["price"] for p in setup["purchases"]),
             "gear": json.dumps(gear, sort_keys=True),
@@ -124,13 +150,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--finale", action="store_true", help="Matched level-80 finale probes")
     args = parser.parse_args()
     cases = [
-        (route, seed, target, level)
+        (route, seed, target, level, policy)
         for route in campaign.class_routes()
         if route[-1] in ROUTES
         for seed in (1337, 42)
-        for target, level in BENCHMARKS
+        for target, level in (FINALE_BENCHMARKS if args.finale else BENCHMARKS)
+        for policy in (
+            (EncounterReviewPolicy, PreparedReviewPolicy)
+            if args.finale
+            else (EncounterReviewPolicy,)
+        )
     ]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with (

@@ -802,6 +802,13 @@ class DungeonInteractionMixin:
             else getattr(self.player_char, "main_story", {})
         )
         if isinstance(story_state, dict) and story_state.get("main_story_complete"):
+            if story_state.get("vesperion_true_final_defeated") and not story_state.get(
+                "epilogue_choice"
+            ):
+                # A saved victory can outlive an interrupted ending scene. Resume
+                # the presentation without another boss, reward, or story choice.
+                yield from action_result(self._complete_true_final_sequence_flow())
+                return
             yield from action_result(
                 self._show_special_event_dialogue_flow(
                     "The Forsaken Tenet Ending", title="The Forsaken Tenet"
@@ -858,7 +865,7 @@ class DungeonInteractionMixin:
                     self._show_vesperion_choice_argument_if_ready_flow(story_state)
                 )
             pygame.event.clear()
-            vesperion = enemies.Vesperion()
+            vesperion = enemies.Vesperion(true_final=bool(true_final))
             self.player_char.state = "fight"
             self.combat_manager.player_world_dict = self.player_char.world_dict
             self._refresh_cached_frame()

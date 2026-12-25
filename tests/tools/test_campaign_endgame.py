@@ -41,7 +41,9 @@ def test_legacy_budget_and_matched_cases_preserved():
     assert [r[:4] + r[5:] for r in review] == [r[:4] + r[5:] for r in prepared]
 
 
-@pytest.mark.parametrize("factory", [map_tiles.TriangulusGate, map_tiles.LiminalReflection])
+@pytest.mark.parametrize(
+    "factory", [map_tiles.TriangulusGate, map_tiles.InfinitasGate, map_tiles.LiminalReflection]
+)
 def test_liminal_combat_uses_real_legal_actions(factory):
     with readiness.seeded(42):
         run = run_fixture()
@@ -110,6 +112,7 @@ def test_real_finale_flow_from_threshold_seam(monkeypatch):
         def settle(player, enemy, tile):
             if isinstance(enemy, enemies.Vesperion):
                 mode = "true-final" if player.main_story["true_final_unlocked"] else "false-final"
+                assert enemy.true_final == (mode == "true-final")
             elif isinstance(enemy, enemies.GuardianTrialEcho):
                 mode = "guardian"
             else:
@@ -350,3 +353,54 @@ def test_guardian_failed_consumable_attempt_survives_load_and_can_retry(monkeypa
         assert loaded.main_story["guardian_trial_choices"]["Triangulus"] == "Memory"
         assert loaded.main_story["voluntas_clues_found"]["Triangulus"]
         assert loaded.world_dict[position].read
+
+
+@pytest.mark.parametrize("answer,value", [(0, "chair"), (1, "bread"), (2, "coat")])
+def test_interrupted_ending_recovers_choice_once_after_save(monkeypatch, answer, value):
+    from src.core.save_system import PlayerDataSerializer
+    from src.ui_pygame.gui.dungeon_manager import interactions
+
+    class EpiloguePresentation(endgame.EndingPresentation):
+        def choose(self, *args, **kwargs):
+            return answer
+
+    with readiness.seeded(42):
+        run = run_fixture()
+        p = run.player
+        reach_final_threshold(p)
+        p.change_location(15, 11, 6)
+        p.main_story.update(
+            main_story_complete=True,
+            vesperion_true_final_defeated=True,
+            true_final_unlocked=True,
+        )
+        # Represents a save made after combat settlement, before choosing.
+        loaded = PlayerDataSerializer.deserialize(PlayerDataSerializer.serialize(p))
+        run.scenes.player_char = loaded
+        before = resources.snapshot(loaded)
+        tile = loaded.world_dict[(15, 11, 6)]
+        saved = []
+        run.game.save_game = lambda: saved.append(PlayerDataSerializer.serialize(loaded)) or True
+        monkeypatch.setattr(
+            run.scenes.combat_manager,
+            "configure",
+            lambda *args: pytest.fail("completed boss must not restart"),
+        )
+        monkeypatch.setattr(
+            interactions,
+            "StorySceneScreen",
+            lambda *args, **kwargs: EpiloguePresentation(run.transcript),
+        )
+        endgame.drive(run.scenes._interact_final_room_flow(tile))
+        assert loaded.in_town()
+        assert loaded.main_story["epilogue_choice"] == value
+        assert loaded.progression.total_xp == before["xp"]
+        assert loaded.gold == before["gold"]
+        assert len(saved) == 1
+        restored = PlayerDataSerializer.deserialize(saved[0])
+        assert restored.main_story["epilogue_choice"] == value
+        assert restored.main_story["vesperion_true_final_defeated"]
+        run.scenes.player_char = restored
+        endgame.drive(run.scenes._interact_final_room_flow(tile))
+        assert len(saved) == 1
+        assert restored.main_story["epilogue_choice"] == value

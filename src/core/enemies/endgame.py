@@ -20,6 +20,13 @@ from .base import (
 )
 
 
+def _bounded_finale_silence():
+    """Keep the authored contest but let spellcasters recover their voice."""
+    spell = abilities.Silence()
+    spell._effects[0].effect.duration = 3
+    return spell
+
+
 def _bounded_terrify():
     """Keep the spell's damage and contest, with at most two Fear ticks."""
     spell = abilities.Terrify()
@@ -1053,7 +1060,7 @@ class Vesperion(Humanoid):
         "Infinitas": "endurance loops",
     }
 
-    def __init__(self):
+    def __init__(self, *, true_final: bool = True):
         super().__init__(
             name="Vesperion",
             health=3600,
@@ -1120,6 +1127,76 @@ class Vesperion(Humanoid):
         self.sight = True
         self.picture = "vesperion.txt"
         self._vesperion_pressure_phases_used: set[int] = set()
+        self.true_final = true_final
+        if true_final:
+            self.spellbook["Spells"]["Silence"] = _bounded_finale_silence()
+            self.level.pro_level = 9
+            self.single_use_abilities = {"Choose Fate", "Silence", "Ruin", "Oblivion", "Regen"}
+            self.action_stack[0]["opening"] = True
+            self._closed_resistance = dict(self.resistance)
+            self._fate_phases_opened = {1}
+            self._pattern_phase = 1
+            self._set_final_pattern("closed")
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        if not self.true_final:
+            return None
+        name = ("Mercy", "Order", "Evening Star")[self._pattern_phase - 1]
+        return f"{name} — exposed" if self.final_pattern == "exposed" else f"{name} — imposing"
+
+    def _set_final_pattern(self, pattern: str) -> None:
+        self.final_pattern = pattern
+        self._pattern_turns = 0
+        closed = pattern == "closed"
+        self.combat.attack = 108 if closed else 76
+        self.combat.defense = 100 if closed else 42
+        self.combat.magic = 108 if closed else 75
+        self.combat.magic_def = 96 if closed else 24
+        # Magical contact and defense include Wisdom/Charisma, not just the
+        # raw magic-defense rating. The Evening Star's will is vulnerable
+        # during the same exposed window as its physical defense.
+        self.stats.wisdom = 72 if closed else 36
+        self.stats.charisma = 78 if closed else 39
+        self.resistance.update(self._closed_resistance)
+        if not closed:
+            for element in self.resistance:
+                if element != "Poison":
+                    self.resistance[element] = -0.10
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        """Give each true-final pattern a bounded demand and an exposed response."""
+        if not self.true_final:
+            return True, ""
+        phase = self.vesperion_phase()
+        if phase != self._pattern_phase:
+            self._pattern_phase = phase
+            self._set_final_pattern("closed")
+            if phase not in self._fate_phases_opened:
+                self._fate_phases_opened.add(phase)
+                self._used_single_use_abilities.discard("Choose Fate")
+            else:
+                # Healing back across a threshold cannot reopen an old demand,
+                # even if control prevented the most recent opening action.
+                self._used_single_use_abilities.add("Choose Fate")
+        self._pattern_turns += 1
+        if self.final_pattern == "closed" and self._pattern_turns > 2:
+            self._set_final_pattern("exposed")
+            return False, "The Evening Star falters. Vesperion's defenses are exposed.\n"
+        if self.final_pattern == "exposed" and self._pattern_turns > 5:
+            self._set_final_pattern("closed")
+            return False, "Vesperion gathers the Evening Star into another closed pattern.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self._vesperion_pressure_phases_used.clear()
+            if self.true_final:
+                self._fate_phases_opened = {1}
+                self._pattern_phase = 1
+                self._set_final_pattern("closed")
+        return result
 
     def vesperion_phase(self) -> int:
         if self.health.max <= 0:
@@ -1254,10 +1331,10 @@ class ReflectionPsychopomp(Humanoid):
             con=42,
             charisma=42,
             dex=42,
-            attack=105,
-            defense=115,
-            magic=125,
-            magic_def=120,
+            attack=80,
+            defense=68,
+            magic=84,
+            magic_def=68,
             exp=0,
         )
         self.enemy_typ = "Liminal"
@@ -1272,7 +1349,7 @@ class ReflectionPsychopomp(Humanoid):
         self.spellbook = {
             "Spells": {
                 "Holy II": abilities.Holy2(),
-                "Silence": abilities.Silence(),
+                "Silence": _bounded_finale_silence(),
                 "Ruin": abilities.Ruin(),
             },
             "Skills": {},
@@ -1296,7 +1373,16 @@ class ReflectionPsychopomp(Humanoid):
             {"ability": "Silence", "priority": ActionPriority.NORMAL},
             {"ability": "Ruin", "priority": ActionPriority.NORMAL},
         ]
-        self.level.pro_level = 40
+        self.level.pro_level = 7
+        self.single_use_abilities = {"Ruin", "Silence"}
+        self._mirror_resistance = dict(self.resistance)
+        self._mirror_ratings = (
+            self.combat.attack,
+            self.combat.defense,
+            self.combat.magic,
+            self.combat.magic_def,
+        )
+        self._set_reflection_phase("mirroring")
         self.sight = True
         self.picture = "vesperion.txt"
         self.mirrored_path = {
@@ -1318,9 +1404,17 @@ class ReflectionPsychopomp(Humanoid):
         for stat in ("attack", "defense", "magic", "magic_def"):
             current = int(getattr(self.combat, stat, 0))
             player_value = getattr(player_combat, stat, getattr(player, stat, current))
-            setattr(self.combat, stat, max(current, int(player_value * 0.75)))
+            setattr(self.combat, stat, min(95, max(current, int(player_value * 0.60))))
         self.level.level = level_value
         self._mirror_path_profile(player, level_value)
+        self._mirror_resistance = dict(self.resistance)
+        self._mirror_ratings = (
+            self.combat.attack,
+            self.combat.defense,
+            self.combat.magic,
+            self.combat.magic_def,
+        )
+        self._set_reflection_phase("mirroring")
 
     def _mirror_path_profile(self, player, level_value: int) -> None:
         player_combat = getattr(player, "combat", None)
@@ -1344,7 +1438,7 @@ class ReflectionPsychopomp(Humanoid):
             ]
         elif magic_score >= int(attack_score * 1.2):
             profile = "mystic"
-            self.combat.magic = max(self.combat.magic, int(magic_score * 0.55))
+            self.combat.magic = min(95, max(self.combat.magic, int(magic_score * 0.55)))
             self.action_stack = [
                 {"ability": "Holy II", "priority": ActionPriority.HIGH},
                 {"ability": "Ruin", "priority": ActionPriority.HIGH},
@@ -1363,6 +1457,48 @@ class ReflectionPsychopomp(Humanoid):
             "profile": profile,
             "level": level_value,
         }
+
+    @property
+    def encounter_phase_label(self) -> str:
+        return (
+            "Mirrored path" if self.reflection_phase == "mirroring" else "Unwritten self — exposed"
+        )
+
+    def _set_reflection_phase(self, phase: str) -> None:
+        self.reflection_phase = phase
+        self._reflection_turns = 0
+        attack, defense, magic, magic_def = self._mirror_ratings
+        self.resistance.update(self._mirror_resistance)
+        if phase == "unwritten":
+            attack, defense, magic, magic_def = (
+                int(attack * 0.75),
+                min(40, defense),
+                int(magic * 0.75),
+                min(40, magic_def),
+            )
+            for element in self.resistance:
+                if element != "Poison":
+                    self.resistance[element] = -0.15
+        self.combat.attack = attack
+        self.combat.defense = defense
+        self.combat.magic = magic
+        self.combat.magic_def = magic_def
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        self._reflection_turns += 1
+        if self.reflection_phase == "mirroring" and self._reflection_turns > 2:
+            self._set_reflection_phase("unwritten")
+            return False, "The reflected path falls away; the unwritten self is exposed.\n"
+        if self.reflection_phase == "unwritten" and self._reflection_turns > 5:
+            self._set_reflection_phase("mirroring")
+            return False, "The Reflection gathers the outline of your chosen path again.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self._set_reflection_phase("mirroring")
+        return result
 
 
 class GuardianTrialEcho(Humanoid):
@@ -1431,17 +1567,28 @@ class GuardianTrialEcho(Humanoid):
             self.health.max = 1100
             self.health.current = 1100
             self.resistance["Holy"] = 0.25
-        self.level.pro_level = 7 if self.liminal_trial_guardian == "Triangulus" else 38
+            self.single_use_abilities = {"Ruin"}
+            self._endurance_resistance = dict(self.resistance)
+            self._set_endurance_phase("enduring")
+        self.level.pro_level = (
+            7 if self.liminal_trial_guardian in {"Triangulus", "Infinitas"} else 38
+        )
         self.sight = True
         self.picture = "vesperion.txt"
 
     @property
     def encounter_phase_label(self) -> str | None:
-        if self.liminal_trial_guardian != "Triangulus":
-            return None
-        return (
-            "Fixed identity" if self.identity_phase == "fixed" else "Fractured identity — exposed"
-        )
+        if self.liminal_trial_guardian == "Infinitas":
+            return (
+                "Enduring loop" if self.endurance_phase == "enduring" else "Broken loop — exposed"
+            )
+        if self.liminal_trial_guardian == "Triangulus":
+            return (
+                "Fixed identity"
+                if self.identity_phase == "fixed"
+                else "Fractured identity — exposed"
+            )
+        return None
 
     def _set_identity_phase(self, phase: str) -> None:
         self.identity_phase = phase
@@ -1458,7 +1605,33 @@ class GuardianTrialEcho(Humanoid):
                 if element != "Poison":
                     self.resistance[element] = -0.15
 
+    def _set_endurance_phase(self, phase: str) -> None:
+        self.endurance_phase = phase
+        self._endurance_turns = 0
+        enduring = phase == "enduring"
+        self.combat.attack = 76 if enduring else 55
+        self.combat.defense = 74 if enduring else 37
+        self.combat.magic = 76 if enduring else 52
+        self.combat.magic_def = 72 if enduring else 37
+        self.resistance.update(self._endurance_resistance)
+        if not enduring:
+            for element in self.resistance:
+                if element != "Poison":
+                    self.resistance[element] = -0.15
+
+    def _prepare_endurance_turn(self) -> tuple[bool, str]:
+        self._endurance_turns += 1
+        if self.endurance_phase == "enduring" and self._endurance_turns > 3:
+            self._set_endurance_phase("broken")
+            return False, "The endless loop breaks. Strike now, or take a breath to recover.\n"
+        if self.endurance_phase == "broken" and self._endurance_turns > 5:
+            self._set_endurance_phase("enduring")
+            return False, "The Echo gathers itself for another cycle of endurance.\n"
+        return True, ""
+
     def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        if self.liminal_trial_guardian == "Infinitas":
+            return self._prepare_endurance_turn()
         if self.liminal_trial_guardian != "Triangulus":
             return True, ""
         self._identity_turns += 1
@@ -1475,8 +1648,11 @@ class GuardianTrialEcho(Humanoid):
 
     def effects(self, end: bool = False) -> str | None:
         result = super().effects(end=end)
-        if end and self.liminal_trial_guardian == "Triangulus":
-            self._set_identity_phase("fixed")
+        if end:
+            if self.liminal_trial_guardian == "Triangulus":
+                self._set_identity_phase("fixed")
+            elif self.liminal_trial_guardian == "Infinitas":
+                self._set_endurance_phase("enduring")
         return result
 
 

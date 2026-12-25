@@ -163,6 +163,11 @@ class FinalRoom(SpecialTile):
 
     def available_actions(self, player_char):
         """Return combat actions for the final boss."""
+        if player_char.main_story.get("true_final_unlocked"):
+            # The earned rematch supports the same defenses and class commands
+            # as other authored boss rooms, retaining the existing escape action.
+            actions = fixed_combat_actions(player_char)
+            return [*actions, "Flee"] if actions else []
         action_list = ["Attack", "Use Item", "Flee"]
         if player_char.usable_abilities("Spells"):
             action_list.insert(1, "Cast Spell")

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Bound Infinitas Echo endurance cycles, mirrored Reflection ratings and
+  ordinary Vesperion's imposing/exposed patterns through encounter-local
+  active opportunities. Preserve the initial scripted confrontation,
+  all Guardian counters, rewards and player-level benchmarks.
+- Restore the ordinary true-final chamber's defensive and class actions;
+  resume a previously won but interrupted epilogue without combat or a
+  second recorded choice. Verify the completed ending through serialization.
+
 - Preserve live main-story state across inventory/quest-access normalization,
   including suspended Guardian trial combat; settled clues, choices, vignettes
   and one-time consequences survive save/load.

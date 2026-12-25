@@ -861,3 +861,44 @@ has -15% resistance during exposure (fixed physical 25%, other elements
 use per fight. No shared spell, Infinitas Echo or ordinary boss changes.
 Keep manual acceptance open, especially faster martial wins and
 cross-class resource pressure.
+
+
+### Infinitas, Reflection and ordinary true-final Vesperion (post-PR 153)
+
+Keep the Guardian choices, no-reward trials, retry behavior, false-final
+threshold/three-turn transition and all six relic counters. The stage-80
+reference stays unchanged; these are encounter-local ratings, not player
+levels or promotion requirements.
+
+- Infinitas Echo: HP/MP unchanged (before Constitution/Wisdom adjustments,
+  1100/260), proficiency 38 → 7, one Ruin. Three active enduring opportunities
+  (attack/defense/magic/magic defense 76/74/76/72), a forfeited transition,
+  five broken-loop opportunities (55/37/52/37, -15% non-poison resistance),
+  and a forfeited return. Enduring resistance, including Holy 25%, is restored.
+  No automatic HP recovery or resource gift.
+- Reflection: preserve player HP/MP scaling, class/profile identity and
+  original martial/mystic/hybrid action preferences. Base ratings
+  80/68/84/68; mirror 60% of the player's raw combat ratings within a 95
+  cap (also cap the mystic magic bonus). Proficiency 40 → 7. Ruin and Silence
+  once each; Silence lasts three target ticks instead of indefinitely. Two mirroring opportunities, five unwritten opportunities, each
+  separated by a forfeited transition; exposed defenses capped at 40,
+  attack/magic 75% of mirrored ratings, -15% non-poison resistance.
+- Ordinary true-final Vesperion: keep HP/MP, stats, immunity and 66%/33%
+  phase thresholds; proficiency 99 → 9. Imposing ratings 108/100/108/96,
+  exposed ratings 76/42/75/24 and -10% non-poison resistance. Exposed
+  Wisdom/Charisma are 36/39 instead of 72/78, so magical contact and effective
+  defense also respond to the window. Two imposing
+  and five exposed active opportunities separated by forfeited transitions.
+  Each new health band starts imposing and opens one `Choose Fate`;
+  revisiting an old band via healing cannot reopen it. Silence, Ruin,
+  Oblivion and Regen at most once per fight. Silence lasts three target
+  ticks, rather than the shared indefinite spell. Keep all six Guardian counters
+  and their once-per-phase effect; ordinary Holy III remains available.
+  The authored first confrontation explicitly uses the original ratings,
+  AI and no additional phase cadence. The rematch restores Defend and class
+  commands via the shared fixed-combat action list, retaining Flee.
+
+All three phase counters advance only on active enemy opportunities after
+the shared status/death checks. Poison immunity remains in all windows.
+The epilogue remains non-combat, with no additional reward. No empowered
+level-90–95 variant is introduced.
