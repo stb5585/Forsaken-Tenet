@@ -136,7 +136,9 @@ endpoint or budget. It uses the same review/prepared route cohort, actual
 remaining relic bosses, legal quest settlement and authored finale transitions.
 Raw per-route JSON is written as each case completes; `--cambion` selects
 a separate optional access itinerary, and `--limit` limits each policy
-cohort equally. `tools.campaign_endgame_report` produces compact route,
+cohort equally. `--golem-key-subset` reruns the four pre-drop key-blocked
+itineraries under both policies (incompatible with `--limit` or `--cambion`).
+`tools.campaign_endgame_report` produces compact route,
 late-battle and copied-replay receipts; `tools.campaign_endgame_benchmarks`
 is an independent rested target-level fixture (not an earned route).
 See [methods, commands and results](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up).

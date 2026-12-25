@@ -4,7 +4,8 @@ import random
 
 import pytest
 
-from src.core import enemies, main_story, map_tiles, quest_progress
+from src.core import enemies, items, main_story, map_tiles, quest_progress
+from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
 from tests.campaign_helpers import reach_final_threshold
 from tools import campaign_endgame as endgame
@@ -141,7 +142,6 @@ def test_finale_uses_real_story_gate():
 
 
 def test_nimue_item_reward_identifiers_resolve_to_existing_item_classes():
-    from src.core import items
     from src.core.data.data_loader import get_quests
 
     quests = get_quests()["Nimue"]["Side"]
@@ -189,8 +189,6 @@ def test_cambion_access_uses_real_nimue_entry_and_mp_lock():
 
 
 def test_fourth_golem_approach_has_one_real_old_key_constraint():
-    from src.core import items
-
     with readiness.seeded(0):
         run = run_fixture()
         # Named-room geometry fixture, not a grant to the measured cohort.
@@ -209,3 +207,33 @@ def test_fourth_golem_approach_has_one_real_old_key_constraint():
             if isinstance(run.world[pos], map_tiles.LockedDoor) and not run.world[pos].open
         ]
         assert unopened == [(16, 13, 4)]
+
+
+def test_polaris_guardians_return_one_old_key_per_real_victory():
+    with readiness.seeded(42):
+        run = run_fixture()
+        player = run.player
+        starting_keys = len(player.inventory.get("Old Key", []))
+        assert len(run.rooms["Golem"]) == 4
+        assert enemies.IronGolem().inventory["Old Key"] == [items.OldKey]
+        for index, pos in enumerate(run.rooms["Golem"], start=1):
+            room = run.world[pos]
+            assert isinstance(room, map_tiles.GolemBossRoom)
+            player.change_location(*pos)
+            room.modify_player(run.game)
+            enemy = room.enemy
+            assert enemy.inventory["Old Key"] == [items.OldKey]
+            engine = BattleEngine(player, enemy, room, rng=random.Random(42))
+            engine.start_battle()
+            # Fixture forces the combat outcome only; real loot and settlement run.
+            enemy.health.current = 0
+            outcome = engine.end_battle()
+            assert outcome.result == "victory"
+            assert room.defeated and room.enemy is None
+            assert len(player.inventory["Old Key"]) == starting_keys + index
+            assert engine.end_battle() is outcome
+            room.modify_player(run.game)
+            assert room.defeated and room.enemy is None
+            assert len(player.inventory["Old Key"]) == starting_keys + index
+        run.sell_supplies()
+        assert len(player.inventory["Old Key"]) == starting_keys + 4

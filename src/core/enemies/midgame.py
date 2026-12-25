@@ -2138,6 +2138,8 @@ class Golem(Construct):
         }
         self.gold = 12000
         self.inventory["Power Core"] = [items.PowerCore]
+        # Return one door key for each defeated Polaris guardian.
+        self.inventory["Old Key"] = [items.OldKey]
         self.spellbook = {
             "Spells": {"Enfeeble": abilities.Enfeeble()},
             "Skills": {"Crush": abilities.Crush(), "Goad": abilities.Goad()},

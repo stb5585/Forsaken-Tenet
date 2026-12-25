@@ -638,12 +638,27 @@ def main():
     parser.add_argument(
         "--cambion", action="store_true", help="Separate optional earned Cambion-access cohort"
     )
+    parser.add_argument(
+        "--golem-key-subset",
+        action="store_true",
+        help="Matched itineraries affected by the pre-drop Polaris key constraint",
+    )
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
     if args.workers <= 0:
         parser.error("--workers must be positive")
     cases = [case for mode in ("review", "prepared") for case in linked_cases(mode)[: args.limit]]
+    if args.golem_key_subset:
+        if args.limit is not None or args.cambion:
+            parser.error("--golem-key-subset cannot be combined with --limit or --cambion")
+        affected = {
+            ("Ninja", "expanded", 1337, "patrols"),
+            ("Grandmaster of Arms", "expanded", 42, "patrols"),
+            ("Templar", "expanded", 42, "patrols"),
+            ("Grandmaster of Arms", "expanded", 1337, "patrols"),
+        }
+        cases = [case for case in cases if (case[0][-1], case[1], case[2], case[-1]) in affected]
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:

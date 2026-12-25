@@ -2391,7 +2391,7 @@ optional Cambion-access pilot:
   --output-dir tmp/endgame/reduced --prefix 2026-12-25-continuous-endgame
 ```
 
-### Earned-resource outcomes
+### Earned-resource outcomes (pre-Golem-key-drop baseline)
 
 | Milestone or encounter | Review (44 routes) | Prepared (44 routes) |
 |---|---:|---:|
@@ -2424,9 +2424,9 @@ fourth room at (17,14,5) with their held resources. All six had zero Old Keys
 and no Master Key in the last battle receipt. The known-map route from (15,10,5) can reach that room with one Old Key
 via the preceding floor's ladder network and the unopened door at (16,13,4);
 with zero keys the same geometry fixture has no path. This is a real
-key-budget/route-planning problem, not proof that the map is disconnected. Check legal replenishment or guaranteed one-time access before
-changing locks or awarding keys. Golem combat itself is not a priority:
-its only defeat wins with a copied rested build.
+key-budget/route-planning problem, not proof that the map is disconnected.
+The approved one-time replenishment is documented below. Golem combat itself
+is not a priority: its only defeat wins with a copied rested build.
 
 Twelve Red Dragon attempts fail (including two timeouts); only one recovers
 with the same rested review policy. All 15 Cerberus defeats remain defeats
@@ -2489,8 +2489,42 @@ Keep ordinary and empowered finale work separate.
 - [Four optional access receipts](../reports/campaign_progression/2026-12-25-continuous-endgame-cambion-access.csv)
 - [20 independent rested benchmarks](../reports/campaign_progression/2026-12-25-continuous-endgame-rested-benchmarks.csv)
 
-The next phase should prioritize Red Dragon and Cerberus encounter counterplay,
-the fifth-floor key constraint and the Chalice reward decision; rerun the
-same cohorts before interpreting Liminal or final combat as earned
-readiness. The earlier Behemoth lethal-turn parity issue and manual
-acceptance remain open.
+### Approved Golem key recovery
+
+Each fifth-floor Golem now guarantees one Old Key through the existing boss
+loot settlement. The Iron Golem still grants exactly one. Four distinct
+guardian victories therefore return four keys; defeated rooms cannot be
+farmed, and chest-only Keys, locks, encounter statistics, XP and level
+benchmarks are unchanged.
+
+Reproduce the eight matched cases (four unique affected itineraries, each
+with review/prepared policy) against the pre-drop receipts:
+
+```bash
+./.venv/bin/python -m tools.campaign_endgame --golem-key-subset --workers 8 --output-dir tmp/endgame/golem-key-recovery
+```
+
+All six previously blocked cases advance past the key-budget stop; five
+defeat all four Golems and recover Polaris. The remaining review Ninja
+loses to a Basilisk after three Golems with three keys still held. Across
+the eight reruns, all 23 Golem victories add exactly one Old Key to the
+actual inventory; zero invalid intents occur. The two matched controls
+retain their pre-Domingo stops. Three routes newly reach Cerberus; all
+three lose, including the copied rested review/status replays. The review
+Templar times out against Red Dragon even when rested. Both Ninja Basilisk
+defeats reverse under rested review (and the prepared loss reverses under
+rested prepared). This supports separating attrition from boss counterplay.
+
+- [Eight matched Golem key recovery receipts](../reports/campaign_progression/2026-12-25-golem-key-recovery.csv)
+
+The 88-route table above is the **pre-drop** baseline, not a second full
+candidate run. The focused reruns do not establish key sufficiency for
+all itineraries or earned ending readiness. The regression uses real
+victory settlement, repeat-settlement idempotence, revisiting all four
+defeated rooms, and retention through supply sales; combat outcomes are
+forced only in that fixture.
+
+The next phase should prioritize Red Dragon and Cerberus encounter counterplay
+and the Chalice reward decision; rerun the full matched cohorts before
+interpreting Liminal or final combat as earned readiness. The earlier
+Behemoth lethal-turn parity issue and manual acceptance remain open.

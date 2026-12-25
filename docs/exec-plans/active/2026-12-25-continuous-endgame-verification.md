@@ -21,8 +21,8 @@ Starting revision: PR 150 merge (ca899e6). Branch:
 - [x] Record verified coverage, limitations, separate fixed-budget target-level
   probes, and next blockers.
 - [x] Exercise real endgame story-flow and combat-settlement fixtures.
-- [ ] Earn a continuous finale completion; blocked upstream by combat, keys
-  and the optional Chalice reward design gap.
+- [x] Implement the approved Golem key replenishment and rerun affected pairs.
+- [ ] Earn a continuous finale completion; blocked upstream by combat.
 
 ## Decisions and blockers
 
@@ -61,11 +61,27 @@ source coverage (80% required) in 986 seconds. Its collection was made before
 the final three focused regressions were added; the final separate
 `tests/tools/test_campaign_endgame.py` run passed all eleven.
 
+## Approved Golem key-drop follow-up
+
+The human approved one Old Key per ordinary Golem victory. Four distinct
+guardian rooms return four keys; Iron Golem retains its existing single
+key. No locks or combat/XP values changed. A real settlement regression
+asserts one key per victory, idempotence, no revisiting reward and retention
+through supply sales. A focused rerun of all four affected matched itinerary
+pairs clears all six former key stops, with five Polaris recoveries, one
+Basilisk defeat before the fourth victory, and 23 real Golem victories each
+returning one key. All eight cases have zero invalid intents. The original
+88-route evidence and broader gates above are pre-drop; see the separate
+recovery receipt and commands in the owner document. Post-drop validation:
+12 endgame regressions, 55 loot/counterplay tests, repository-wide Black,
+isort, Ruff, agent context and dependencies passed. Manual in-game loot
+acceptance and the full matched candidate remain open.
+
 ## Handoff
 
 Prioritize Red Dragon and Cerberus counterplay, preserve level targets,
-investigate fifth-floor key recoverability, and obtain a human decision on
-the actual Chalice AbilityUpgrade mechanic. Re-run earned routes. Do not
+and obtain a human decision on the actual Chalice AbilityUpgrade mechanic.
+Re-run earned routes. Do not
 interpret the independent level-60/80 rested screens or scripted story
 fixtures as human readiness. Existing Behemoth runtime lethal-turn parity
 and manual acceptance are still open. Empowered 90–95 final remains separate.
