@@ -142,3 +142,10 @@ itineraries under both policies (incompatible with `--limit` or `--cambion`).
 late-battle and copied-replay receipts; `tools.campaign_endgame_benchmarks`
 is an independent rested target-level fixture (not an earned route).
 See [methods, commands and results](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up).
+
+### Late boss counterplay
+
+`tools.late_boss_readiness` supports independent intended-level rested
+probes and a fixed set of continuous earned routes. `tools.late_boss_report`
+compares identical baseline/candidate setups and rejects changed Dragon entry
+snapshots. See [matched results and reproduction](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151).

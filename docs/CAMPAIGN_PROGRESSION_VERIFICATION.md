@@ -2528,3 +2528,71 @@ The next phase should prioritize Red Dragon and Cerberus encounter counterplay
 and the Chalice reward decision; rerun the full matched cohorts before
 interpreting Liminal or final combat as earned readiness. The earlier
 Behemoth lethal-turn parity issue and manual acceptance remain open.
+
+## Red Dragon and Cerberus counterplay (post-PR 151)
+
+Starting from merged master `97eb156590d2df013610327916388741bd787fbc`,
+the focused cohort repeats 11 representative earned itineraries under both
+review and prepared policies (22 matched cases, including all four key
+recovery itineraries and an upstream Wizard control). The independent rested
+screen stages five class routes at the intended levels 60 and 70, seeds 1337
+and 42 and both policies, with the same legal shop budget and equipment per
+pair. The Wizard fixture remains a Sorcerer because it has not earned the
+second promotion prerequisites. This is not a claim of Wizard readiness.
+
+Both fights formerly had zero wins at intended levels. Red Dragon could
+front-load lethal attacks and sustain breath/healing; Cerberus combined
+repeated Regen, Shell, Trip, Triple Strike, armor and reactive fire.
+Red Dragon now announces its interruptible, guardable two-opportunity breath
+and lands after release or interruption; five grounded active opportunities
+expose its defenses and ice/water weakness. Cerberus announces an interruptible,
+guardable Three-Headed Maul; five recovery opportunities cool the hide, reduce
+defenses and expose ice/holy weaknesses. Each has bounded encounter-only
+healing and control. Boss-only base HP, damage and defense were tuned;
+the Dragoon transformation and shared abilities are unchanged. Rewards, key
+economy, level targets, promotions and the optional Funhouse are unchanged.
+
+| Screen | Master | Candidate |
+|---|---:|---:|
+| Red Dragon rested, level 60 | 0/20 | 16/20 |
+| Cerberus rested, level 70 | 0/20 | 12/20 |
+| Red Dragon earned (level 65–67) | 7/14 | 13/14 |
+| Cerberus earned (level 70–72) | 0/7 | 9/11 |
+| Liminal Gap entered | 0/22 | 8/22 |
+
+All 14 matched Dragon entry snapshots are identical, and the eight upstream
+stops are unchanged. No invalid intents in either screen. Rested timeouts
+fall from four per boss to zero; earned Dragon timeouts fall from three to
+one. The rested Sorcerer loses all eight probes; Ninja and Beast Master each
+win two of four Cerberus probes, while Templar and Grandmaster win all four.
+This is evidence of improved encounter balance, not universal class
+readiness or proof of human-play difficulty.
+
+The nine earned Cerberus wins expose later blockers: one Archvile loss and
+eight Liminal Gap arrivals. Three Triangulus Echo fights time out; five end
+with the Echo defeated but the trial not recorded complete. The latter is a
+story-settlement issue to isolate, not an enemy-health tuning target:
+the trial flow holds a story-state reference across combat, while story
+normalization replaces the dictionary. Two routes stop at Lich before
+Cerberus, and three upstream Basilisk defeats persist. No ordinary ending is
+claimed. Keep the Chalice reward decision and Behemoth runtime parity open.
+
+Run the same probe on the baseline and candidate checkouts (copy the new
+verification module into the baseline worktree without changing gameplay):
+
+```bash
+python -m tools.late_boss_readiness --mode rested --workers 8 --output-dir tmp/late-boss/rested
+python -m tools.late_boss_readiness --mode linked --workers 8 --output-dir tmp/late-boss/linked
+python -m tools.late_boss_report --baseline-rested tmp/baseline/rested \
+  --candidate-rested tmp/candidate/rested --baseline-linked tmp/baseline/linked \
+  --candidate-linked tmp/candidate/linked --output-dir tmp/late-boss/compare
+```
+
+- [40 matched rested receipts](../reports/campaign_progression/2026-12-25-late-boss-rested.csv)
+- [22 matched earned route receipts](../reports/campaign_progression/2026-12-25-late-boss-linked.csv)
+- [33 paired late battle receipts and failure replays](../reports/campaign_progression/2026-12-25-late-boss-battles.csv)
+
+Real-input headless runtime scenes verify charge warnings, guard release and
+exposed phase presentation with deliberately high-HP fixtures. Manual
+acceptance at earned gear and level remains outstanding. The targeted cohort
+does not replace the full 88-route verification.

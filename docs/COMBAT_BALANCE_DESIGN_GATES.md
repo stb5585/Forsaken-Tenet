@@ -822,3 +822,28 @@ Keep the encounters dangerous through ordinary attacks, resource pressure,
 status contests and resistances. Do not change enemy HP, damage stats, XP
 or rewards to force a route completion. In particular, the optional
 four-token Funhouse and level benchmarks are not changed by this slice.
+
+### Red Dragon and Cerberus (post-PR 151)
+
+- Red Dragon: base HP 1900 → 1450, MP 500 → 300, attack 118 → 82,
+  defense 124 → 100, magic 96 → 68, magic defense 148 → 115,
+  dexterity 32 → 22. Only the boss uses the telegraphed breath/ground cycle;
+  grounded defense and magic defense are 50, with ice/water weakness and
+  normal physical/earth resistance. Guard halves the breath's raw damage;
+  legal interruption also spends the charge. Five active enemy opportunities
+  in the grounded phase, with a final warning; no charge while grounded.
+  One Regen (6% base coefficient, two ticks), Doublecast and Mortal Strike
+  per encounter. Keep the transformation's original equipment and abilities.
+- Cerberus: base HP 2500 → 1800, MP 500 → 280, attack 151 → 88,
+  defense 142 → 100, magic 108 → 86, magic defense 132 → 100,
+  dexterity 38 → 25. Hot armor 26, retaliatory fire capped at 18;
+  cooled armor 10, no reactive fire, defense/magic defense 52 and
+  normal physical resistance with ice/holy weaknesses. Three-Headed Maul
+  is a two-opportunity telegraph with guardable stun and damage. A release
+  or legal interruption opens five active recovery opportunities, then
+  a warning and reignition. One Regen (5% base coefficient, two ticks),
+  Shell and one-turn Trip per encounter.
+
+Keep the stated level 60/70 targets and all encounter rewards intact.
+These values apply only to the named bosses; earlier encounter tuning gates
+and shared skills are unchanged.

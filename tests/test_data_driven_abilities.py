@@ -421,7 +421,7 @@ class TestYAMLLoading:
         from src.core.data.ability_loader import AbilityFactory
 
         yaml_paths = sorted(self.ABILITIES_DIR.glob("*.yaml"))
-        assert len(yaml_paths) == 204
+        assert len(yaml_paths) == 205
 
         loaded_names = []
         for path in yaml_paths:
@@ -434,6 +434,7 @@ class TestYAMLLoading:
         assert "Fireball" in loaded_names
         assert "Jump" in loaded_names
         assert "Cataclysm" in loaded_names
+        assert "Three-Headed Maul" in loaded_names
 
     def test_yaml_definition_cache_reuses_parse_but_returns_isolated_data(self, monkeypatch):
         from src.core.data import ability_loader

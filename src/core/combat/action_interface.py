@@ -29,14 +29,18 @@ SYSTEM_COMMANDS = (
 def guardable_enemy_charge_active(enemy: Any) -> bool:
     """Whether an opponent is openly preparing an attack with a Defend response."""
     return any(
-        getattr(skill, "ability_id", None)
-        in {
-            "focused_disintegrate",
-            "focused_photon_sphere",
-            "petrifying_gaze",
-            "wendigo_crushing_blow",
-            "minotaur_rush",
-        }
+        (
+            getattr(skill, "guardable_charge", False)
+            or getattr(skill, "ability_id", None)
+            in {
+                "focused_disintegrate",
+                "focused_photon_sphere",
+                "petrifying_gaze",
+                "wendigo_crushing_blow",
+                "minotaur_rush",
+                "cerberus_maul",
+            }
+        )
         and getattr(skill, "charging", False)
         for skill in getattr(enemy, "spellbook", {}).get("Skills", {}).values()
     )

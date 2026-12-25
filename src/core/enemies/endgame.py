@@ -1624,21 +1624,23 @@ class RedDragon(Dragon):
     Highly resistant to spells and will heal from fire spells
     """
 
+    use_boss_phases = True
+
     def __init__(self):
         super().__init__(
             name="Red Dragon",
-            health=1900,
-            mana=500,
+            health=1450 if self.use_boss_phases else 1900,
+            mana=300 if self.use_boss_phases else 500,
             strength=48,
             intel=34,
             wisdom=42,
             con=52,
             charisma=38,
-            dex=32,
-            attack=118,
-            defense=124,
-            magic=96,
-            magic_def=148,
+            dex=22 if self.use_boss_phases else 32,
+            attack=82 if self.use_boss_phases else 118,
+            defense=100 if self.use_boss_phases else 124,
+            magic=68 if self.use_boss_phases else 96,
+            magic_def=115 if self.use_boss_phases else 148,
             exp=80000,
         )
         self.equipment = {
@@ -1693,6 +1695,104 @@ class RedDragon(Dragon):
         self.level.pro_level = 5
         self.sight = True
         self.picture = "reddragon.txt"
+        if self.use_boss_phases:
+            # Boss-only instances: avoid long random tail stuns and uncapped
+            # multi-cast healing; keep the shared dragon equipment and spells.
+            self.equipment["Weapon"].damage = 44
+            self.equipment["Weapon"].special = False
+            self.equipment["OffHand"].damage = 32
+            regen = self.spellbook["Spells"]["Regen"]
+            regen.heal = 0.06
+            regen.turns = 2
+            breath = self.spellbook["Skills"]["Dragon Breath (Fire)"]
+            breath.guardable_charge = True
+            breath._effects[0].guardable = True
+            breath._telegraph_message = (
+                "inhaling deeply; Defend or interrupt before the fire breath"
+            )
+            self.spellbook["Skills"]["Doublecast"]._effects[0].exclude_spells.append("Regen")
+            self.single_use_abilities = {
+                "Dragon Breath (Fire)",
+                "Regen",
+                "Doublecast",
+                "Mortal Strike",
+            }
+            for row in self.action_stack:
+                if row["ability"] == "Dragon Breath (Fire)":
+                    row.update(opening=True, telegraph=breath._telegraph_message)
+            self._all_boss_actions = self.action_stack
+            self.flight_phase = "airborne"
+            self._phase_turns = 0
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        if not self.use_boss_phases:
+            return None
+        breath = self.spellbook["Skills"]["Dragon Breath (Fire)"]
+        if breath.charging:
+            return f"Fire breath charging ({breath.charge_turns})"
+        return "Airborne" if self.flight_phase == "airborne" else "Grounded — scales exposed"
+
+    def _set_flight_phase(self, phase: str) -> None:
+        self.flight_phase = phase
+        self._phase_turns = 0
+        airborne = phase == "airborne"
+        self.flying = airborne
+        self.combat.attack = 82 if airborne else 65
+        self.combat.defense = 100 if airborne else 50
+        self.combat.magic = 68 if airborne else 58
+        self.combat.magic_def = 115 if airborne else 50
+        self.resistance.update(
+            Physical=0.25 if airborne else 0.0,
+            Ice=0.5 if airborne else -0.5,
+            Water=0.5 if airborne else -0.5,
+            Earth=1.0 if airborne else 0.0,
+        )
+        if airborne:
+            self._used_single_use_abilities.discard("Dragon Breath (Fire)")
+        # Grounded windows cannot start a new breath. Airborne windows
+        # reserve their first legal action for breath, not burst spell chains.
+        allowed = (
+            {"Attack", "Dragon Breath (Fire)"}
+            if airborne
+            else {"Attack", "Volcano", "Photon Sphere", "Regen", "Mortal Strike", "Doublecast"}
+        )
+        self.action_stack = [row for row in self._all_boss_actions if row["ability"] in allowed]
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        if not self.use_boss_phases:
+            return True, ""
+        breath = self.spellbook["Skills"]["Dragon Breath (Fire)"]
+        if self.flight_phase == "airborne":
+            if breath.charging:
+                return True, ""
+            if "Dragon Breath (Fire)" in self._used_single_use_abilities or self._phase_turns >= 2:
+                self._set_flight_phase("grounded")
+                return (
+                    False,
+                    "Red Dragon lands, panting. Its exposed scales are vulnerable to physical, ice and water attacks.\n",
+                )
+            self._phase_turns += 1
+            self.action_stack = [
+                row
+                for row in self._all_boss_actions
+                if row["ability"] in {"Attack", "Dragon Breath (Fire)"}
+            ]
+            return True, ""
+        self._phase_turns += 1
+        if self._phase_turns > 5:
+            self._set_flight_phase("airborne")
+            return False, "Red Dragon takes flight; prepare for another fire breath.\n"
+        if self._phase_turns == 5:
+            return True, "Red Dragon spreads its wings, preparing to take flight.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end and self.use_boss_phases:
+            self._set_flight_phase("airborne")
+            self.action_stack = self._all_boss_actions
+        return result
 
     def special_attack(self, target: Character) -> str:
         return abilities.BreatheFire().use(self, target)
@@ -1702,6 +1802,8 @@ class RedDragon2(RedDragon):
     """
     Transform Level 4 creature
     """
+
+    use_boss_phases = False
 
     def __init__(self):
         super().__init__()
@@ -1884,18 +1986,18 @@ class Cerberus(Fiend):
     def __init__(self):
         super().__init__(
             name="Cerberus",
-            health=2500,
-            mana=500,
+            health=1800,
+            mana=280,
             strength=65,
             intel=28,
             wisdom=45,
             con=60,
             charisma=40,
-            dex=38,
-            attack=151,
-            defense=142,
-            magic=108,
-            magic_def=132,
+            dex=25,
+            attack=88,
+            defense=100,
+            magic=86,
+            magic_def=100,
             exp=120000,
         )
         self.equipment = {
@@ -1909,7 +2011,7 @@ class Cerberus(Fiend):
         self.inventory["Item"] = [items.random_item(8)]
         self.spellbook = {
             "Spells": {"Regen": abilities.Regen3(), "Shell": abilities.Shell()},
-            "Skills": {"Triple Strike": abilities.TripleStrike(), "Trip": abilities.Trip()},
+            "Skills": {"Three-Headed Maul": abilities.CerberusMaul(), "Trip": abilities.Trip()},
         }
         self.resistance["Fire"] = 1
         self.resistance["Ice"] = -0.25
@@ -1917,9 +2019,26 @@ class Cerberus(Fiend):
         self.resistance["Holy"] = 0.25
         self.resistance["Physical"] = 0.5
         self.status_immunity = ["Death", "Stone"]
+        # Encounter-local equipment and spell instances. The cooled hide
+        # loses its retaliatory fire during the recovery window.
+        self.equipment["Weapon"].damage = 38
+        self.equipment["OffHand"].damage = 25
+        self._hot_hide = self.equipment["Armor"]
+        self._hot_hide.armor = 26
+        self._hot_hide.fire_damage = 18
+        self._cool_hide = items.CerberusHide()
+        self._cool_hide.armor = 10
+        self._cool_hide.special = False
+        regen = self.spellbook["Spells"]["Regen"]
+        regen.heal = 0.05
+        regen.turns = 2
+        trip = self.spellbook["Skills"]["Trip"]
+        trip._duration_stat = None
+        trip._duration = 1
+        self.single_use_abilities = {"Three-Headed Maul", "Trip", "Regen", "Shell"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
-            {"ability": "Triple Strike", "priority": ActionPriority.NORMAL},
+            {"ability": "Three-Headed Maul", "priority": ActionPriority.HIGH, "opening": True},
             {"ability": "Trip", "priority": ActionPriority.NORMAL},
             {
                 "ability": "Regen",
@@ -1942,6 +2061,69 @@ class Cerberus(Fiend):
         self.level.pro_level = 6
         self.sight = True
         self.picture = "cerberus.txt"
+        self._all_boss_actions = self.action_stack
+        self.maul_phase = "guarding"
+        self._phase_turns = 0
+
+    @property
+    def encounter_phase_label(self) -> str:
+        maul = self.spellbook["Skills"]["Three-Headed Maul"]
+        if maul.charging:
+            return f"Three-headed maul charging ({maul.charge_turns})"
+        return "Heated hide" if self.maul_phase == "guarding" else "Recovering — hide cooled"
+
+    def _set_maul_phase(self, phase: str) -> None:
+        self.maul_phase = phase
+        self._phase_turns = 0
+        guarding = phase == "guarding"
+        self.equipment["Armor"] = self._hot_hide if guarding else self._cool_hide
+        self.combat.attack = 88 if guarding else 60
+        self.combat.defense = 100 if guarding else 52
+        self.combat.magic_def = 100 if guarding else 52
+        self.resistance.update(
+            Physical=0.5 if guarding else 0.0,
+            Ice=-0.25 if guarding else -0.5,
+            Holy=0.25 if guarding else -0.25,
+        )
+        if guarding:
+            self._used_single_use_abilities.discard("Three-Headed Maul")
+        allowed = (
+            {"Attack", "Three-Headed Maul", "Trip"} if guarding else {"Attack", "Regen", "Shell"}
+        )
+        self.action_stack = [row for row in self._all_boss_actions if row["ability"] in allowed]
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        maul = self.spellbook["Skills"]["Three-Headed Maul"]
+        if self.maul_phase == "guarding":
+            if maul.charging:
+                return True, ""
+            if "Three-Headed Maul" in self._used_single_use_abilities or self._phase_turns >= 2:
+                self._set_maul_phase("recovering")
+                return (
+                    False,
+                    "Cerberus's three heads pant. Its hide cools, losing its fire retaliation; attack now.\n",
+                )
+            self._phase_turns += 1
+            self.action_stack = [
+                row
+                for row in self._all_boss_actions
+                if row["ability"] in {"Attack", "Three-Headed Maul", "Trip"}
+            ]
+            return True, ""
+        self._phase_turns += 1
+        if self._phase_turns > 5:
+            self._set_maul_phase("guarding")
+            return False, "Cerberus's hide reignites; all three heads prepare another maul.\n"
+        if self._phase_turns == 5:
+            return True, "Flames start to return to Cerberus's hide.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self._set_maul_phase("guarding")
+            self.action_stack = self._all_boss_actions
+        return result
 
 
 class CambionAcolyte(Fiend):

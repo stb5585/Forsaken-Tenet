@@ -581,7 +581,7 @@ variants and tier numerals preserve distinct frames in small quick slots.
 Subject matching starts at word boundaries, with explicit overrides for known
 exceptions such as Adrenaline and Bullionaire. These broad visual categories
 still require human review against individual ability effects. Generic
-category/stat/promotion artwork uses the same retained painted source. The 729-entry atlas is rebuilt locally from committed
+category/stat/promotion artwork uses the same retained painted source. The 731-entry atlas is rebuilt locally from committed
 painted source art and recipes, with frame/pixel uniqueness and coverage checks.
 Inspect closely related spells at 32/44/64 px and in learned, blocked, and disabled
 states during manual acceptance. Keep runtime output inside the existing budget.
