@@ -1,0 +1,794 @@
+case,boss,encounter,level,class,entry_hp,max_hp,entry_mp,max_mp,won,timeout,invalid,terminal_hp,terminal_mp,enemy_hp
+0,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+0,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+0,Nightmare,named,31,Assassin,332,352,212,320,True,False,0,254,100,0
+0,Wendigo,named,38,Assassin,429,429,390,390,True,False,0,404,348,0
+0,Iron Golem,named,48,Assassin,507,539,312,490,True,False,0,381,32,0
+0,Red Dragon,named,65,Ninja,649,726,470,660,True,False,0,470,218,0
+0,Cerberus,named,70,Ninja,781,781,395,710,True,False,0,445,224,0
+1,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+1,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+1,Nightmare,named,31,Assassin,332,352,212,320,True,False,0,254,100,0
+1,Cockatrice,named,38,Assassin,429,429,362,390,True,False,0,286,292,0
+1,Wendigo,named,42,Assassin,462,473,406,430,True,False,0,438,364,0
+1,Iron Golem,named,50,Assassin,454,561,416,510,True,False,0,377,314,0
+1,Red Dragon,named,65,Ninja,686,726,606,660,True,False,0,528,408,0
+1,Cerberus,named,70,Ninja,774,781,513,710,True,False,0,501,195,0
+1,Vesperion,false-final,80,Ninja,772,891,630,810,False,False,0,682,370,3666
+1,Triangulus Echo,guardian,80,Ninja,891,891,405,810,True,False,0,845,345,0
+1,Infinitas Echo,guardian,80,Ninja,891,891,490,810,True,False,0,864,418,0
+1,Reflection Psychopomp,reflection,80,Ninja,864,891,418,810,True,False,0,711,310,0
+1,Vesperion,true-final,80,Ninja,891,891,490,810,True,False,0,722,426,0
+2,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+2,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+2,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+2,Cockatrice,named,41,Assassin,462,462,392,420,True,False,0,407,336,0
+2,Wendigo,named,44,Assassin,495,495,436,450,True,False,0,471,408,0
+2,Iron Golem,named,51,Assassin,476,572,436,520,True,False,0,392,352,0
+2,Red Dragon,named,65,Ninja,686,726,606,660,True,False,0,726,372,0
+2,Cerberus,named,70,Ninja,717,781,484,710,True,False,0,178,614,0
+3,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+3,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+3,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+3,Cockatrice,named,41,Assassin,462,462,392,420,True,False,0,407,336,0
+3,Wendigo,named,44,Assassin,495,495,436,450,True,False,0,471,408,0
+3,Jester,named,52,Assassin,530,583,268,530,True,False,0,504,460,0
+3,Iron Golem,named,56,Assassin,580,627,528,570,True,False,0,522,192,0
+3,Red Dragon,named,67,Ninja,708,748,626,680,True,False,0,556,446,0
+3,Cerberus,named,72,Ninja,715,803,439,730,True,False,0,522,127,0
+3,Vesperion,false-final,81,Ninja,785,902,640,820,False,False,0,684,377,3666
+3,Triangulus Echo,guardian,81,Ninja,902,902,410,820,True,False,0,854,350,0
+3,Infinitas Echo,guardian,81,Ninja,902,902,497,820,True,False,0,866,425,0
+3,Reflection Psychopomp,reflection,81,Ninja,866,902,425,820,True,False,0,782,335,0
+3,Vesperion,true-final,81,Ninja,782,902,515,820,True,False,0,634,436,0
+4,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+4,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+4,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+4,Cockatrice,named,39,Assassin,406,440,288,400,True,False,0,279,218,0
+4,Wendigo,named,42,Assassin,473,473,430,430,True,False,0,449,402,0
+4,Jester,named,48,Assassin,485,539,254,490,True,False,0,153,266,0
+4,Iron Golem,named,53,Assassin,544,594,484,540,True,False,0,500,344,0
+4,Red Dragon,named,66,Ninja,686,737,606,670,True,False,0,737,372,0
+4,Cerberus,named,71,Ninja,737,792,590,720,True,False,0,457,308,0
+4,Vesperion,false-final,81,Ninja,722,902,568,820,False,False,0,652,305,3666
+4,Triangulus Echo,guardian,81,Ninja,866,902,410,820,True,False,0,821,350,0
+4,Infinitas Echo,guardian,81,Ninja,902,902,497,820,True,False,0,868,425,0
+4,Reflection Psychopomp,reflection,81,Ninja,868,902,425,820,True,False,0,786,335,0
+4,Vesperion,true-final,81,Ninja,786,902,525,820,True,False,0,902,544,0
+5,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+5,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+5,Nightmare,named,31,Assassin,352,352,170,320,True,False,0,249,30,0
+5,Wendigo,named,38,Assassin,429,429,376,390,True,False,0,394,334,0
+5,Iron Golem,named,48,Assassin,482,539,378,490,True,False,0,507,378,0
+5,Red Dragon,named,65,Ninja,642,726,354,660,True,False,0,438,192,0
+5,Cerberus,named,70,Ninja,629,781,480,710,False,False,0,0,102,977
+6,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+6,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+6,Nightmare,named,31,Assassin,352,352,170,320,True,False,0,249,30,0
+6,Cockatrice,named,39,Assassin,428,440,320,400,True,False,0,295,250,0
+6,Wendigo,named,41,Assassin,440,462,406,420,True,False,0,406,364,0
+6,Iron Golem,named,50,Assassin,537,561,468,510,True,False,0,561,454,0
+6,Red Dragon,named,65,Ninja,620,726,481,660,True,False,0,423,325,0
+6,Cerberus,named,70,Ninja,716,781,510,710,True,False,0,239,192,0
+7,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+7,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+7,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+7,Cockatrice,named,41,Assassin,462,462,350,420,True,False,0,383,294,0
+7,Wendigo,named,44,Assassin,473,495,436,450,True,False,0,443,408,0
+7,Iron Golem,named,52,Assassin,548,583,478,530,True,False,0,453,226,0
+7,Red Dragon,named,65,Ninja,616,726,485,660,True,False,0,418,329,0
+7,Cerberus,named,70,Ninja,769,781,371,710,False,False,0,0,119,1367
+8,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+8,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+8,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+8,Cockatrice,named,41,Assassin,462,462,350,420,True,False,0,383,294,0
+8,Wendigo,named,44,Assassin,473,495,436,450,True,False,0,443,408,0
+8,Jester,named,52,Assassin,583,583,298,530,True,False,0,385,245,0
+8,Iron Golem,named,57,Assassin,569,638,510,580,True,False,0,503,328,0
+8,Red Dragon,named,67,Ninja,644,748,374,680,True,False,0,450,218,0
+8,Cerberus,named,72,Ninja,759,803,382,730,True,False,0,472,310,0
+8,Vesperion,false-final,81,Ninja,902,902,712,820,False,False,0,0,629,3666
+8,Triangulus Echo,guardian,81,Ninja,883,902,410,820,True,False,0,883,374,0
+8,Infinitas Echo,guardian,81,Ninja,902,902,521,820,True,False,0,902,467,0
+8,Reflection Psychopomp,reflection,81,Ninja,902,902,467,820,True,False,0,902,413,0
+8,Vesperion,true-final,81,Ninja,902,902,413,820,True,False,0,554,315,0
+9,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+9,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+9,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+9,Cockatrice,named,39,Assassin,376,440,358,400,True,False,0,417,274,0
+9,Wendigo,named,42,Assassin,473,473,416,430,True,False,0,442,388,0
+9,Jester,named,48,Assassin,457,539,294,490,True,False,0,142,269,0
+9,Iron Golem,named,53,Assassin,589,594,414,540,True,False,0,391,386,0
+9,Red Dragon,named,66,Ninja,680,737,463,670,True,False,0,487,307,0
+9,Cerberus,named,71,Ninja,645,792,383,720,False,False,0,0,504,742
+10,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+10,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+10,Nightmare,named,31,Cleric,366,405,245,394,True,False,0,339,286,0
+10,Wendigo,named,39,Cleric,528,528,498,498,True,False,0,419,414,0
+10,Iron Golem,named,49,Cleric,643,702,408,628,True,False,0,635,480,0
+11,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+11,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+11,Nightmare,named,31,Cleric,366,405,245,394,True,False,0,339,286,0
+11,Cockatrice,named,39,Cleric,460,528,436,498,True,False,0,426,354,0
+11,Wendigo,named,42,Cleric,575,578,515,537,True,False,0,499,453,0
+11,Iron Golem,named,50,Cleric,718,718,480,641,True,False,0,718,344,0
+11,Red Dragon,named,65,Templar,842,1011,801,845,True,False,0,721,571,0
+12,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+12,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+12,Nightmare,named,34,Cleric,426,450,401,433,True,False,0,370,291,0
+12,Cockatrice,named,41,Cleric,526,559,472,524,True,False,0,515,390,0
+12,Wendigo,named,44,Cleric,608,610,541,563,True,False,0,554,489,0
+12,Iron Golem,named,51,Cleric,609,736,506,654,True,False,0,736,586,0
+12,Red Dragon,named,65,Templar,844,1002,811,855,True,False,0,846,609,0
+13,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+13,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+13,Nightmare,named,34,Cleric,426,450,401,433,True,False,0,370,291,0
+13,Cockatrice,named,41,Cleric,526,559,472,524,True,False,0,515,390,0
+13,Wendigo,named,44,Cleric,608,610,541,563,True,False,0,554,489,0
+13,Jester,named,52,Cleric,622,754,441,667,True,False,0,724,169,0
+13,Iron Golem,named,56,Cleric,757,826,659,723,True,False,0,826,683,0
+13,Red Dragon,named,67,Templar,876,1040,844,888,True,False,0,877,612,0
+14,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+14,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+14,Nightmare,named,31,Cleric,372,405,207,394,True,False,0,352,107,0
+14,Wendigo,named,38,Cleric,512,512,485,485,True,False,0,512,371,0
+14,Iron Golem,named,48,Cleric,592,684,351,615,True,False,0,593,103,0
+15,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+15,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+15,Nightmare,named,31,Cleric,372,405,207,394,True,False,0,352,107,0
+15,Cockatrice,named,38,Cleric,464,512,451,485,True,False,0,480,371,0
+15,Wendigo,named,41,Cleric,552,560,502,524,True,False,0,501,460,0
+15,Iron Golem,named,50,Cleric,643,717,565,641,True,False,0,679,153,0
+16,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+16,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+16,Nightmare,named,34,Cleric,433,450,397,433,True,False,0,413,297,0
+16,Cockatrice,named,41,Cleric,506,559,360,524,True,False,0,559,300,0
+16,Wendigo,named,44,Cleric,578,610,541,563,True,False,0,528,499,0
+16,Iron Golem,named,51,Cleric,660,736,578,654,True,False,0,676,134,0
+17,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+17,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+17,Nightmare,named,34,Cleric,433,450,397,433,True,False,0,413,297,0
+17,Cockatrice,named,41,Cleric,506,559,360,524,True,False,0,559,300,0
+17,Wendigo,named,44,Cleric,578,610,541,563,True,False,0,528,499,0
+17,Jester,named,52,Cleric,743,754,443,667,True,False,0,754,403,0
+17,Iron Golem,named,57,Cleric,710,844,601,737,True,False,0,844,457,0
+18,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+18,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+18,Nightmare,named,31,Sorcerer,301,320,440,484,True,False,0,4,400,0
+18,Wendigo,named,38,Sorcerer,390,390,626,626,True,False,0,340,594,0
+18,Iron Golem,named,49,Sorcerer,417,500,631,871,True,False,0,344,835,0
+19,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+19,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+19,Nightmare,named,31,Sorcerer,301,320,440,484,True,False,0,4,400,0
+19,Cockatrice,named,39,Sorcerer,389,400,534,647,True,False,0,262,460,0
+19,Wendigo,named,42,Sorcerer,414,430,658,712,True,False,0,367,626,0
+19,Iron Golem,named,50,Sorcerer,467,510,689,893,True,False,0,480,885,0
+20,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+20,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+20,Nightmare,named,34,Sorcerer,339,350,542,544,True,False,0,227,522,0
+20,Cockatrice,named,41,Sorcerer,375,420,596,688,True,False,0,251,554,0
+20,Wendigo,named,44,Sorcerer,450,450,754,754,True,False,0,400,714,0
+20,Iron Golem,named,51,Sorcerer,458,520,738,918,True,False,0,350,528,0
+21,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+21,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+21,Nightmare,named,34,Sorcerer,339,350,542,544,True,False,0,227,522,0
+21,Cockatrice,named,41,Sorcerer,375,420,596,688,True,False,0,251,554,0
+21,Wendigo,named,44,Sorcerer,450,450,754,754,True,False,0,400,714,0
+21,Jester,named,52,Sorcerer,508,530,585,942,True,False,0,330,397,0
+21,Iron Golem,named,56,Sorcerer,560,570,952,1042,True,False,0,346,776,0
+21,Red Dragon,named,67,Wizard,680,680,1195,1361,True,False,0,463,1051,0
+21,Cerberus,named,72,Wizard,594,730,1039,1518,False,False,0,0,993,1127
+22,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+22,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+22,Nightmare,named,30,Sorcerer,261,310,440,464,True,False,0,43,400,0
+22,Wendigo,named,38,Sorcerer,366,390,552,626,True,False,0,334,520,0
+22,Iron Golem,named,48,Sorcerer,399,490,558,848,False,False,0,0,454,203
+23,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+23,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+23,Nightmare,named,30,Sorcerer,261,310,440,464,True,False,0,43,400,0
+23,Cockatrice,named,39,Sorcerer,384,400,520,647,True,False,0,234,436,0
+23,Wendigo,named,41,Sorcerer,401,420,657,689,True,False,0,371,625,0
+23,Iron Golem,named,50,Sorcerer,416,510,741,891,True,False,0,347,569,0
+24,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+24,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+24,Nightmare,named,34,Sorcerer,350,350,538,544,True,False,0,35,518,0
+25,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+25,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+25,Nightmare,named,34,Sorcerer,350,350,538,544,True,False,0,35,518,0
+26,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+26,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+26,Nightmare,named,31,Ranger,355,355,286,352,True,False,0,235,286,0
+26,Wendigo,named,38,Ranger,439,439,424,429,True,False,0,417,394,0
+26,Iron Golem,named,48,Ranger,517,559,394,539,True,False,0,559,534,0
+26,Red Dragon,named,64,Beast Master,733,773,685,715,True,False,0,475,600,0
+26,Cerberus,named,70,Beast Master,842,857,465,781,False,False,0,0,370,19
+27,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+27,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+27,Nightmare,named,31,Ranger,355,355,286,352,True,False,0,235,286,0
+27,Cockatrice,named,38,Ranger,367,439,384,429,True,False,0,392,359,0
+27,Wendigo,named,41,Ranger,475,475,462,462,True,False,0,454,432,0
+27,Iron Golem,named,50,Ranger,545,584,505,561,True,False,0,501,390,0
+27,Red Dragon,named,65,Beast Master,746,786,711,726,True,False,0,786,586,0
+28,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+28,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+28,Nightmare,named,34,Ranger,381,391,375,385,True,False,0,255,375,0
+28,Cockatrice,named,41,Ranger,452,475,442,462,True,False,0,322,417,0
+28,Wendigo,named,44,Ranger,511,511,490,495,True,False,0,492,460,0
+28,Iron Golem,named,51,Ranger,494,598,537,572,True,False,0,561,412,0
+28,Red Dragon,named,65,Beast Master,747,787,711,726,True,False,0,473,626,0
+28,Cerberus,named,70,Beast Master,779,857,431,781,False,False,0,0,341,692
+29,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+29,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+29,Nightmare,named,34,Ranger,381,391,375,385,True,False,0,255,375,0
+29,Cockatrice,named,41,Ranger,452,475,442,462,True,False,0,322,417,0
+29,Wendigo,named,44,Ranger,511,511,490,495,True,False,0,492,460,0
+29,Jester,named,52,Ranger,558,611,477,583,True,False,0,463,407,0
+29,Iron Golem,named,56,Ranger,603,663,607,627,True,False,0,423,497,0
+29,Red Dragon,named,67,Beast Master,774,814,733,748,True,False,0,551,648,0
+29,Cerberus,named,72,Beast Master,884,884,718,803,True,False,0,659,618,0
+29,Vesperion,false-final,81,Beast Master,1010,1010,852,902,False,False,0,245,780,3666
+29,Triangulus Echo,guardian,81,Beast Master,965,1010,451,902,True,False,0,813,421,0
+29,Infinitas Echo,guardian,81,Beast Master,1010,1010,583,902,True,False,0,910,553,0
+29,Reflection Psychopomp,reflection,81,Beast Master,910,1010,553,902,True,False,0,876,513,0
+29,Vesperion,true-final,81,Beast Master,876,1010,513,902,True,False,0,669,802,0
+30,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+30,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+30,Nightmare,named,30,Ranger,339,343,286,341,True,False,0,199,286,0
+30,Wendigo,named,38,Ranger,439,439,429,429,True,False,0,418,409,0
+30,Iron Golem,named,48,Ranger,476,559,489,539,True,False,0,345,384,0
+30,Red Dragon,named,65,Beast Master,725,787,681,726,True,False,0,458,596,0
+30,Cerberus,named,70,Beast Master,835,857,691,781,True,False,0,707,631,0
+30,Vesperion,false-final,80,Beast Master,908,997,871,891,False,False,0,800,795,3666
+30,Triangulus Echo,guardian,80,Beast Master,916,997,667,891,True,False,0,823,642,0
+30,Infinitas Echo,guardian,80,Beast Master,997,997,802,891,True,False,0,882,767,0
+30,Reflection Psychopomp,reflection,80,Beast Master,882,997,767,891,True,False,0,860,752,0
+30,Vesperion,true-final,80,Beast Master,860,997,752,891,True,False,0,826,569,0
+31,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+31,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+31,Nightmare,named,30,Ranger,339,343,286,341,True,False,0,199,286,0
+31,Cockatrice,named,38,Ranger,439,439,419,429,True,False,0,316,389,0
+31,Wendigo,named,41,Ranger,475,475,457,462,True,False,0,455,437,0
+31,Iron Golem,named,50,Ranger,559,584,525,561,True,False,0,535,450,0
+31,Red Dragon,named,65,Beast Master,741,786,676,726,True,False,0,734,621,0
+31,Cerberus,named,70,Beast Master,843,856,686,781,True,False,0,515,596,0
+31,Vesperion,false-final,80,Beast Master,867,996,871,891,False,False,0,803,795,3666
+31,Triangulus Echo,guardian,80,Beast Master,996,996,635,891,True,False,0,907,610,0
+31,Infinitas Echo,guardian,80,Beast Master,996,996,770,891,True,False,0,886,735,0
+31,Reflection Psychopomp,reflection,80,Beast Master,886,996,735,891,True,False,0,865,720,0
+31,Vesperion,true-final,80,Beast Master,865,996,720,891,True,False,0,634,527,0
+32,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+32,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+32,Nightmare,named,34,Ranger,380,391,365,385,True,False,0,259,365,0
+32,Cockatrice,named,41,Ranger,441,475,442,462,True,False,0,361,422,0
+32,Wendigo,named,44,Ranger,491,511,490,495,True,False,0,473,470,0
+32,Iron Golem,named,51,Ranger,586,598,552,572,True,False,0,572,492,0
+32,Red Dragon,named,65,Beast Master,787,787,661,726,True,False,0,744,596,0
+32,Cerberus,named,70,Beast Master,842,857,671,781,True,False,0,824,571,0
+32,Vesperion,false-final,81,Beast Master,871,1011,871,902,False,False,0,850,794,3666
+32,Triangulus Echo,guardian,81,Beast Master,1011,1011,451,902,True,False,0,924,426,0
+32,Infinitas Echo,guardian,81,Beast Master,1011,1011,588,902,True,False,0,906,553,0
+32,Reflection Psychopomp,reflection,81,Beast Master,906,1011,553,902,True,False,0,885,538,0
+32,Vesperion,true-final,81,Beast Master,885,1011,538,902,True,False,0,1011,837,0
+33,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+33,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+33,Nightmare,named,34,Ranger,380,391,365,385,True,False,0,259,365,0
+33,Cockatrice,named,41,Ranger,441,475,442,462,True,False,0,361,422,0
+33,Wendigo,named,44,Ranger,491,511,490,495,True,False,0,473,470,0
+33,Jester,named,52,Ranger,597,611,492,583,True,False,0,438,432,0
+33,Iron Golem,named,57,Ranger,663,676,618,638,True,False,0,676,563,0
+33,Red Dragon,named,67,Beast Master,772,814,698,748,True,False,0,500,643,0
+33,Cerberus,named,72,Beast Master,872,884,667,803,True,False,0,732,607,0
+33,Vesperion,false-final,81,Beast Master,886,1010,877,902,False,False,0,870,800,3666
+33,Triangulus Echo,guardian,81,Beast Master,968,1010,451,902,True,False,0,884,426,0
+33,Infinitas Echo,guardian,81,Beast Master,1010,1010,588,902,True,False,0,905,553,0
+33,Reflection Psychopomp,reflection,81,Beast Master,905,1010,553,902,True,False,0,884,538,0
+33,Vesperion,true-final,81,Beast Master,884,1010,538,902,True,False,0,1010,852,0
+34,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+34,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+34,Nightmare,named,31,Weapon Master,337,387,202,335,True,False,0,223,142,0
+34,Wendigo,named,38,Weapon Master,476,478,416,426,True,False,0,439,396,0
+34,Iron Golem,named,48,Weapon Master,589,604,336,556,True,False,0,523,366,0
+34,Red Dragon,named,65,Grandmaster of Arms,771,822,670,784,True,False,0,763,540,0
+34,Cerberus,named,70,Grandmaster of Arms,847,892,480,854,True,False,0,492,350,0
+35,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+35,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+35,Nightmare,named,31,Weapon Master,337,387,202,335,True,False,0,223,142,0
+35,Cockatrice,named,38,Weapon Master,454,478,386,426,True,False,0,366,356,0
+35,Wendigo,named,41,Weapon Master,517,517,465,465,True,False,0,485,445,0
+35,Iron Golem,named,50,Weapon Master,579,634,479,582,True,False,0,431,329,0
+35,Red Dragon,named,65,Grandmaster of Arms,843,843,764,784,True,False,0,668,684,0
+35,Cerberus,named,70,Grandmaster of Arms,790,918,506,854,True,False,0,795,416,0
+35,Vesperion,false-final,80,Grandmaster of Arms,1068,1068,954,994,False,False,0,0,875,3666
+35,Triangulus Echo,guardian,80,Grandmaster of Arms,1054,1068,497,994,True,False,0,949,467,0
+35,Infinitas Echo,guardian,80,Grandmaster of Arms,1068,1068,645,994,True,False,0,822,605,0
+35,Reflection Psychopomp,reflection,80,Grandmaster of Arms,1061,1068,605,994,True,False,0,1036,575,0
+35,Vesperion,true-final,80,Grandmaster of Arms,1036,1068,575,994,True,False,0,701,794,0
+36,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+36,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+36,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+36,Cockatrice,named,41,Weapon Master,497,517,425,465,True,False,0,445,405,0
+36,Wendigo,named,44,Weapon Master,554,556,494,504,True,False,0,523,474,0
+36,Iron Golem,named,51,Weapon Master,625,647,515,595,True,False,0,478,365,0
+36,Red Dragon,named,65,Grandmaster of Arms,843,843,764,784,True,False,0,757,684,0
+36,Cerberus,named,70,Grandmaster of Arms,917,918,676,854,True,False,0,517,576,0
+36,Vesperion,false-final,81,Grandmaster of Arms,1083,1083,968,1008,False,False,0,78,888,3666
+36,Triangulus Echo,guardian,81,Grandmaster of Arms,1052,1083,504,1008,True,False,0,951,474,0
+36,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,654,1008,True,False,0,978,624,0
+36,Reflection Psychopomp,reflection,81,Grandmaster of Arms,978,1083,624,1008,True,False,0,968,584,0
+36,Vesperion,true-final,81,Grandmaster of Arms,968,1083,584,1008,True,False,0,718,998,0
+37,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+37,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+37,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+37,Cockatrice,named,41,Weapon Master,497,517,425,465,True,False,0,445,405,0
+37,Wendigo,named,44,Weapon Master,554,556,494,504,True,False,0,523,474,0
+37,Jester,named,52,Weapon Master,606,660,375,608,True,False,0,449,221,0
+37,Iron Golem,named,56,Weapon Master,649,712,630,660,True,False,0,627,580,0
+37,Red Dragon,named,67,Grandmaster of Arms,871,871,791,811,True,False,0,576,721,0
+37,Cerberus,named,72,Grandmaster of Arms,946,946,555,881,True,False,0,631,465,0
+37,Vesperion,false-final,81,Grandmaster of Arms,1081,1081,977,1007,False,False,0,160,897,3666
+37,Triangulus Echo,guardian,81,Grandmaster of Arms,1042,1081,775,1007,True,False,0,944,745,0
+37,Infinitas Echo,guardian,81,Grandmaster of Arms,1081,1081,925,1007,True,False,0,979,895,0
+37,Reflection Psychopomp,reflection,81,Grandmaster of Arms,979,1081,895,1007,True,False,0,974,865,0
+37,Vesperion,true-final,81,Grandmaster of Arms,974,1081,865,1007,True,False,0,840,715,0
+38,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+38,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+38,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+38,Cockatrice,named,39,Weapon Master,456,491,379,439,True,False,0,421,359,0
+38,Wendigo,named,42,Weapon Master,530,530,478,478,True,False,0,498,458,0
+38,Jester,named,48,Weapon Master,608,608,353,556,True,False,0,598,106,0
+38,Iron Golem,named,53,Weapon Master,608,673,571,621,True,False,0,429,461,0
+38,Red Dragon,named,66,Grandmaster of Arms,843,858,764,798,True,False,0,531,694,0
+38,Cerberus,named,71,Grandmaster of Arms,790,933,644,868,True,False,0,836,534,0
+38,Vesperion,false-final,81,Grandmaster of Arms,1077,1083,968,1008,False,False,0,0,888,3666
+38,Triangulus Echo,guardian,81,Grandmaster of Arms,1083,1083,504,1008,True,False,0,982,474,0
+38,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,654,1008,True,False,0,978,624,0
+38,Reflection Psychopomp,reflection,81,Grandmaster of Arms,978,1083,624,1008,True,False,0,973,594,0
+38,Vesperion,true-final,81,Grandmaster of Arms,973,1083,594,1008,True,False,0,795,938,0
+39,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+39,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+39,Nightmare,named,30,Weapon Master,302,374,222,322,True,False,0,157,162,0
+39,Wendigo,named,38,Weapon Master,478,478,416,426,True,False,0,463,396,0
+39,Iron Golem,named,48,Weapon Master,497,608,456,556,True,False,0,359,406,0
+39,Red Dragon,named,65,Grandmaster of Arms,822,843,724,784,True,False,0,713,634,0
+39,Cerberus,named,70,Grandmaster of Arms,837,918,674,854,True,False,0,558,604,0
+39,Vesperion,false-final,80,Grandmaster of Arms,948,1068,944,994,False,False,0,88,855,3666
+39,Triangulus Echo,guardian,80,Grandmaster of Arms,1036,1068,497,994,True,False,0,956,457,0
+39,Infinitas Echo,guardian,80,Grandmaster of Arms,1068,1068,635,994,True,False,0,942,585,0
+39,Reflection Psychopomp,reflection,80,Grandmaster of Arms,942,1068,585,994,True,False,0,938,555,0
+39,Vesperion,true-final,80,Grandmaster of Arms,938,1068,555,994,True,False,0,986,904,0
+40,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+40,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+40,Nightmare,named,30,Weapon Master,302,374,222,322,True,False,0,157,162,0
+40,Cockatrice,named,38,Weapon Master,441,478,386,426,True,False,0,396,366,0
+41,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+41,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+41,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+41,Cockatrice,named,41,Weapon Master,517,517,405,465,True,False,0,473,385,0
+41,Wendigo,named,44,Weapon Master,535,556,494,504,True,False,0,535,474,0
+41,Iron Golem,named,51,Weapon Master,614,647,555,595,True,False,0,597,505,0
+41,Red Dragon,named,65,Grandmaster of Arms,822,843,714,784,True,False,0,548,674,0
+41,Cerberus,named,70,Grandmaster of Arms,740,918,714,854,True,False,0,849,644,0
+41,Vesperion,false-final,81,Grandmaster of Arms,991,1083,964,1008,False,False,0,99,874,3666
+41,Triangulus Echo,guardian,81,Grandmaster of Arms,1043,1083,504,1008,True,False,0,961,464,0
+41,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,644,1008,True,False,0,1046,604,0
+41,Reflection Psychopomp,reflection,81,Grandmaster of Arms,1046,1083,604,1008,True,False,0,1042,574,0
+41,Vesperion,true-final,81,Grandmaster of Arms,1042,1083,574,1008,True,False,0,620,928,0
+42,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+42,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+42,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+42,Cockatrice,named,41,Weapon Master,517,517,405,465,True,False,0,473,385,0
+42,Wendigo,named,44,Weapon Master,535,556,494,504,True,False,0,535,474,0
+42,Jester,named,52,Weapon Master,655,660,455,608,True,False,0,567,435,0
+42,Iron Golem,named,57,Weapon Master,707,725,633,673,True,False,0,583,573,0
+42,Red Dragon,named,67,Grandmaster of Arms,836,871,761,811,True,False,0,753,731,0
+42,Cerberus,named,72,Grandmaster of Arms,875,946,707,881,True,False,0,875,607,0
+42,Vesperion,false-final,81,Grandmaster of Arms,996,1081,967,1007,False,False,0,152,877,3666
+42,Triangulus Echo,guardian,81,Grandmaster of Arms,1042,1081,767,1007,True,False,0,906,707,0
+42,Infinitas Echo,guardian,81,Grandmaster of Arms,1081,1081,887,1007,True,False,0,1035,847,0
+42,Reflection Psychopomp,reflection,81,Grandmaster of Arms,1035,1081,847,1007,True,False,0,1019,817,0
+42,Vesperion,true-final,81,Grandmaster of Arms,1019,1081,817,1007,True,False,0,642,531,0
+43,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+43,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+43,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+43,Cockatrice,named,39,Weapon Master,447,491,409,439,True,False,0,402,389,0
+44,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+44,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+44,Nightmare,named,31,Assassin,332,352,212,320,True,False,0,254,100,0
+44,Wendigo,named,38,Assassin,429,429,376,390,True,False,0,403,334,0
+44,Iron Golem,named,48,Assassin,436,539,322,490,True,False,0,345,294,0
+44,Red Dragon,named,64,Ninja,649,715,470,650,True,False,0,468,200,0
+44,Cerberus,named,70,Ninja,686,781,395,710,True,False,0,216,458,0
+45,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+45,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+45,Nightmare,named,31,Assassin,332,352,212,320,True,False,0,254,100,0
+45,Cockatrice,named,38,Assassin,362,429,208,390,True,False,0,315,124,0
+45,Wendigo,named,41,Assassin,462,462,420,420,True,False,0,438,378,0
+45,Iron Golem,named,50,Assassin,561,561,402,510,True,False,0,531,178,0
+45,Red Dragon,named,65,Ninja,686,726,606,660,True,False,0,503,336,0
+45,Cerberus,named,70,Ninja,781,781,477,710,False,False,0,0,494,429
+46,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+46,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+46,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+46,Cockatrice,named,41,Assassin,462,462,392,420,True,False,0,407,336,0
+46,Wendigo,named,44,Assassin,495,495,436,450,True,False,0,471,408,0
+46,Iron Golem,named,51,Assassin,476,572,436,520,True,False,0,392,352,0
+46,Red Dragon,named,65,Ninja,686,726,606,660,True,False,0,726,372,0
+46,Cerberus,named,70,Ninja,631,781,484,710,True,False,0,682,190,0
+46,Vesperion,false-final,81,Ninja,783,902,640,820,False,False,0,701,377,3666
+46,Triangulus Echo,guardian,81,Ninja,840,902,410,820,True,False,0,794,350,0
+46,Infinitas Echo,guardian,81,Ninja,902,902,497,820,True,False,0,867,425,0
+46,Reflection Psychopomp,reflection,81,Ninja,867,902,425,820,True,False,0,782,335,0
+46,Vesperion,true-final,81,Ninja,782,902,517,820,True,False,0,640,436,0
+47,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+47,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+47,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+47,Cockatrice,named,41,Assassin,462,462,392,420,True,False,0,407,336,0
+47,Wendigo,named,44,Assassin,495,495,436,450,True,False,0,471,408,0
+47,Jester,named,52,Assassin,530,583,268,530,True,False,0,504,460,0
+47,Iron Golem,named,56,Assassin,580,627,528,570,True,False,0,522,192,0
+47,Red Dragon,named,67,Ninja,708,748,626,680,True,False,0,556,446,0
+47,Cerberus,named,72,Ninja,715,803,439,730,True,False,0,522,127,0
+47,Vesperion,false-final,81,Ninja,785,902,640,820,False,False,0,684,377,3666
+47,Triangulus Echo,guardian,81,Ninja,902,902,410,820,True,False,0,854,350,0
+47,Infinitas Echo,guardian,81,Ninja,902,902,497,820,True,False,0,866,425,0
+47,Reflection Psychopomp,reflection,81,Ninja,866,902,425,820,True,False,0,782,335,0
+47,Vesperion,true-final,81,Ninja,782,902,515,820,True,False,0,634,436,0
+48,Minotaur,named,10,Footpad,121,121,104,110,True,False,0,81,104,0
+48,Barghest,named,20,Footpad,185,231,132,210,True,False,0,167,62,0
+48,Nightmare,named,34,Assassin,373,385,322,350,True,False,0,301,210,0
+48,Cockatrice,named,39,Assassin,406,440,288,400,True,False,0,279,218,0
+48,Wendigo,named,42,Assassin,473,473,430,430,True,False,0,449,402,0
+48,Jester,named,48,Assassin,485,539,254,490,True,False,0,153,266,0
+48,Iron Golem,named,53,Assassin,544,594,484,540,True,False,0,537,512,0
+48,Red Dragon,named,66,Ninja,686,737,606,670,True,False,0,737,372,0
+48,Cerberus,named,71,Ninja,737,792,515,720,True,False,0,457,233,0
+48,Vesperion,false-final,81,Ninja,722,902,568,820,False,False,0,660,305,3666
+48,Triangulus Echo,guardian,81,Ninja,866,902,410,820,True,False,0,821,350,0
+48,Infinitas Echo,guardian,81,Ninja,902,902,497,820,True,False,0,868,425,0
+48,Reflection Psychopomp,reflection,81,Ninja,868,902,425,820,True,False,0,787,335,0
+48,Vesperion,true-final,81,Ninja,787,902,525,820,True,False,0,902,544,0
+49,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+49,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+49,Nightmare,named,31,Assassin,352,352,170,320,True,False,0,249,30,0
+49,Wendigo,named,38,Assassin,429,429,376,390,True,False,0,394,334,0
+49,Iron Golem,named,48,Assassin,482,539,378,490,True,False,0,507,378,0
+49,Red Dragon,named,65,Ninja,630,726,354,660,True,False,0,429,192,0
+49,Cerberus,named,70,Ninja,769,781,440,710,False,False,0,0,98,892
+50,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+50,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+50,Nightmare,named,31,Assassin,352,352,170,320,True,False,0,249,30,0
+50,Cockatrice,named,39,Assassin,428,440,320,400,True,False,0,295,250,0
+50,Wendigo,named,41,Assassin,440,462,406,420,True,False,0,406,364,0
+50,Iron Golem,named,50,Assassin,537,561,468,510,True,False,0,561,454,0
+50,Red Dragon,named,65,Ninja,677,726,426,660,True,False,0,478,270,0
+50,Cerberus,named,70,Ninja,631,781,522,710,True,False,0,413,222,0
+51,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+51,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+51,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+51,Cockatrice,named,41,Assassin,462,462,350,420,True,False,0,383,294,0
+51,Wendigo,named,44,Assassin,474,495,436,450,True,False,0,444,408,0
+51,Iron Golem,named,52,Assassin,548,583,478,530,True,False,0,583,432,0
+51,Red Dragon,named,65,Ninja,726,726,409,660,True,False,0,529,253,0
+51,Cerberus,named,70,Ninja,768,781,495,710,False,False,0,0,99,891
+52,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+52,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+52,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+52,Cockatrice,named,41,Assassin,462,462,350,420,True,False,0,383,294,0
+52,Wendigo,named,44,Assassin,474,495,436,450,True,False,0,444,408,0
+52,Jester,named,52,Assassin,583,583,291,530,True,False,0,380,245,0
+52,Iron Golem,named,57,Assassin,566,638,510,580,True,False,0,503,370,0
+52,Red Dragon,named,67,Ninja,635,748,446,680,True,False,0,684,236,0
+52,Cerberus,named,72,Ninja,654,803,560,730,True,False,0,679,434,0
+53,Minotaur,named,10,Footpad,114,121,110,110,True,False,0,94,110,0
+53,Barghest,named,20,Footpad,191,231,109,210,True,False,0,191,39,0
+53,Nightmare,named,34,Assassin,385,385,308,350,True,False,0,312,182,0
+53,Cockatrice,named,39,Assassin,376,440,358,400,True,False,0,417,274,0
+53,Wendigo,named,42,Assassin,473,473,416,430,True,False,0,441,388,0
+53,Jester,named,48,Assassin,488,539,300,490,True,False,0,341,47,0
+53,Iron Golem,named,53,Assassin,543,594,400,540,True,False,0,430,302,0
+53,Red Dragon,named,66,Ninja,714,737,459,670,True,False,0,516,303,0
+53,Cerberus,named,71,Ninja,780,792,479,720,True,False,0,352,155,0
+54,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+54,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+54,Nightmare,named,31,Cleric,366,405,245,394,True,False,0,339,286,0
+54,Wendigo,named,39,Cleric,528,528,498,498,True,False,0,419,414,0
+54,Iron Golem,named,49,Cleric,644,702,408,628,True,False,0,635,508,0
+55,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+55,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+55,Nightmare,named,31,Cleric,366,405,245,394,True,False,0,339,286,0
+55,Cockatrice,named,39,Cleric,460,528,436,498,True,False,0,426,354,0
+55,Wendigo,named,42,Cleric,575,578,515,537,True,False,0,499,453,0
+55,Iron Golem,named,50,Cleric,718,718,480,641,True,False,0,718,344,0
+56,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+56,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+56,Nightmare,named,34,Cleric,426,450,401,433,True,False,0,370,291,0
+56,Cockatrice,named,41,Cleric,526,559,472,524,True,False,0,515,390,0
+56,Wendigo,named,44,Cleric,608,610,541,563,True,False,0,554,489,0
+56,Iron Golem,named,51,Cleric,609,736,506,654,True,False,0,736,446,0
+57,Minotaur,named,10,Healer,146,146,113,121,True,False,0,116,55,0
+57,Barghest,named,20,Healer,212,256,146,256,True,False,0,218,148,0
+57,Nightmare,named,34,Cleric,426,450,401,433,True,False,0,370,291,0
+57,Cockatrice,named,41,Cleric,526,559,472,524,True,False,0,515,390,0
+57,Wendigo,named,44,Cleric,608,610,541,563,True,False,0,554,489,0
+57,Jester,named,52,Cleric,708,754,438,667,True,False,0,724,146,0
+57,Iron Golem,named,56,Cleric,757,826,659,723,True,False,0,680,471,0
+58,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+58,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+58,Nightmare,named,31,Cleric,372,405,207,394,True,False,0,352,107,0
+58,Wendigo,named,38,Cleric,512,512,485,485,True,False,0,512,371,0
+58,Iron Golem,named,48,Cleric,592,684,436,615,True,False,0,640,359,0
+59,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+59,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+59,Nightmare,named,31,Cleric,372,405,207,394,True,False,0,352,107,0
+59,Cockatrice,named,38,Cleric,464,512,441,485,True,False,0,480,361,0
+59,Wendigo,named,41,Cleric,552,560,502,524,True,False,0,501,460,0
+59,Iron Golem,named,50,Cleric,643,717,545,641,True,False,0,679,133,0
+60,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+60,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+60,Nightmare,named,34,Cleric,433,450,397,433,True,False,0,413,297,0
+60,Cockatrice,named,41,Cleric,554,559,382,524,True,False,0,489,332,0
+60,Wendigo,named,44,Cleric,578,610,541,563,True,False,0,610,469,0
+60,Iron Golem,named,51,Cleric,646,736,538,654,True,False,0,582,522,0
+61,Minotaur,named,10,Healer,139,146,111,121,True,False,0,130,53,0
+61,Barghest,named,20,Healer,249,256,99,256,True,False,0,219,17,0
+61,Nightmare,named,34,Cleric,433,450,397,433,True,False,0,413,297,0
+61,Cockatrice,named,41,Cleric,554,559,382,524,True,False,0,489,332,0
+61,Wendigo,named,44,Cleric,578,610,541,563,True,False,0,610,469,0
+61,Jester,named,52,Cleric,713,754,415,667,False,True,0,645,546,212
+62,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+62,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+62,Nightmare,named,31,Sorcerer,301,320,440,484,True,False,0,4,400,0
+62,Wendigo,named,38,Sorcerer,390,390,626,626,True,False,0,340,594,0
+62,Iron Golem,named,49,Sorcerer,417,500,631,871,True,False,0,342,817,0
+63,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+63,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+63,Nightmare,named,31,Sorcerer,301,320,440,484,True,False,0,4,400,0
+63,Cockatrice,named,39,Sorcerer,389,400,534,647,True,False,0,262,460,0
+63,Wendigo,named,42,Sorcerer,414,430,658,712,True,False,0,367,626,0
+63,Iron Golem,named,50,Sorcerer,467,510,689,893,True,False,0,458,889,0
+64,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+64,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+64,Nightmare,named,34,Sorcerer,339,350,542,544,True,False,0,227,522,0
+64,Cockatrice,named,41,Sorcerer,375,420,596,688,True,False,0,251,554,0
+64,Wendigo,named,44,Sorcerer,450,450,754,754,True,False,0,400,714,0
+64,Iron Golem,named,51,Sorcerer,458,520,738,918,True,False,0,350,528,0
+65,Minotaur,named,10,Mage,110,110,141,143,True,False,0,72,133,0
+65,Barghest,named,20,Mage,210,210,261,293,True,False,0,128,247,0
+65,Nightmare,named,34,Sorcerer,339,350,542,544,True,False,0,227,522,0
+65,Cockatrice,named,41,Sorcerer,375,420,596,688,True,False,0,251,554,0
+65,Wendigo,named,44,Sorcerer,450,450,754,754,True,False,0,400,714,0
+65,Jester,named,52,Sorcerer,508,530,585,942,True,False,0,330,397,0
+65,Iron Golem,named,56,Sorcerer,560,570,952,1042,True,False,0,405,704,0
+65,Red Dragon,named,67,Wizard,587,680,1241,1361,True,False,0,470,1046,0
+65,Cerberus,named,72,Wizard,113,730,1268,1519,False,False,0,0,1241,1728
+66,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+66,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+66,Nightmare,named,30,Sorcerer,261,310,440,464,True,False,0,43,400,0
+66,Wendigo,named,38,Sorcerer,366,390,552,626,True,False,0,334,520,0
+66,Iron Golem,named,48,Sorcerer,402,490,558,848,False,False,0,0,454,324
+67,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+67,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+67,Nightmare,named,30,Sorcerer,261,310,440,464,True,False,0,43,400,0
+67,Cockatrice,named,39,Sorcerer,400,400,520,647,True,False,0,241,436,0
+67,Wendigo,named,41,Sorcerer,401,420,657,689,True,False,0,371,625,0
+67,Iron Golem,named,50,Sorcerer,508,510,771,891,True,False,0,371,573,0
+68,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+68,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+68,Nightmare,named,34,Sorcerer,350,350,538,544,True,False,0,35,518,0
+69,Minotaur,named,10,Mage,102,110,141,143,True,False,0,68,133,0
+69,Barghest,named,20,Mage,199,210,251,293,True,False,0,183,243,0
+69,Nightmare,named,34,Sorcerer,350,350,538,544,True,False,0,35,518,0
+70,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+70,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+70,Nightmare,named,31,Ranger,355,355,286,352,True,False,0,235,286,0
+70,Wendigo,named,38,Ranger,439,439,424,429,True,False,0,417,394,0
+70,Iron Golem,named,48,Ranger,517,559,394,539,True,False,0,559,534,0
+70,Red Dragon,named,64,Beast Master,733,773,685,715,True,False,0,472,600,0
+70,Cerberus,named,70,Beast Master,823,857,465,781,False,False,0,0,375,227
+71,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+71,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+71,Nightmare,named,31,Ranger,355,355,286,352,True,False,0,235,286,0
+71,Cockatrice,named,38,Ranger,367,439,384,429,True,False,0,392,359,0
+71,Wendigo,named,41,Ranger,475,475,462,462,True,False,0,454,432,0
+71,Iron Golem,named,50,Ranger,545,584,505,561,True,False,0,353,385,0
+72,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+72,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+72,Nightmare,named,34,Ranger,381,391,375,385,True,False,0,255,375,0
+72,Cockatrice,named,41,Ranger,452,475,442,462,True,False,0,322,417,0
+72,Wendigo,named,44,Ranger,511,511,490,495,True,False,0,493,460,0
+72,Iron Golem,named,51,Ranger,589,598,527,572,True,False,0,384,307,0
+72,Red Dragon,named,65,Beast Master,747,787,711,726,True,False,0,514,626,0
+72,Cerberus,named,70,Beast Master,702,857,401,781,False,False,0,0,316,665
+73,Minotaur,named,10,Pathfinder,121,121,116,121,True,False,0,85,91,0
+73,Barghest,named,20,Pathfinder,225,231,151,231,True,False,0,209,116,0
+73,Nightmare,named,34,Ranger,381,391,375,385,True,False,0,255,375,0
+73,Cockatrice,named,41,Ranger,452,475,442,462,True,False,0,322,417,0
+73,Wendigo,named,44,Ranger,511,511,490,495,True,False,0,493,460,0
+73,Jester,named,52,Ranger,576,611,452,583,True,False,0,571,568,0
+73,Iron Golem,named,56,Ranger,600,663,607,627,True,False,0,416,497,0
+73,Red Dragon,named,67,Beast Master,774,814,733,748,True,False,0,604,663,0
+73,Cerberus,named,72,Beast Master,859,884,743,803,True,False,0,691,653,0
+73,Vesperion,false-final,81,Beast Master,1010,1010,852,902,False,False,0,252,780,3666
+73,Triangulus Echo,guardian,81,Beast Master,965,1010,451,902,True,False,0,816,421,0
+73,Infinitas Echo,guardian,81,Beast Master,1010,1010,583,902,True,False,0,909,553,0
+73,Reflection Psychopomp,reflection,81,Beast Master,909,1010,553,902,True,False,0,877,518,0
+73,Vesperion,true-final,81,Beast Master,877,1010,518,902,True,False,0,793,677,0
+74,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+74,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+74,Nightmare,named,30,Ranger,339,343,286,341,True,False,0,199,286,0
+74,Wendigo,named,38,Ranger,439,439,429,429,True,False,0,418,409,0
+74,Iron Golem,named,48,Ranger,476,559,489,539,True,False,0,345,384,0
+74,Red Dragon,named,65,Beast Master,727,787,681,726,True,False,0,459,596,0
+74,Cerberus,named,70,Beast Master,845,857,691,781,True,False,0,628,621,0
+74,Vesperion,false-final,80,Beast Master,902,997,871,891,False,False,0,828,795,3666
+74,Triangulus Echo,guardian,80,Beast Master,997,997,635,891,True,False,0,904,610,0
+74,Infinitas Echo,guardian,80,Beast Master,997,997,770,891,True,False,0,886,735,0
+74,Reflection Psychopomp,reflection,80,Beast Master,886,997,735,891,True,False,0,863,720,0
+74,Vesperion,true-final,80,Beast Master,863,997,720,891,True,False,0,830,537,0
+75,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+75,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+75,Nightmare,named,30,Ranger,339,343,286,341,True,False,0,199,286,0
+75,Cockatrice,named,38,Ranger,439,439,419,429,True,False,0,316,389,0
+75,Wendigo,named,41,Ranger,475,475,457,462,True,False,0,455,437,0
+75,Iron Golem,named,50,Ranger,559,584,525,561,True,False,0,535,450,0
+75,Red Dragon,named,65,Beast Master,741,786,676,726,True,False,0,555,586,0
+75,Cerberus,named,70,Beast Master,817,856,666,781,True,False,0,788,571,0
+75,Vesperion,false-final,80,Beast Master,862,996,871,891,False,False,0,783,795,3666
+75,Triangulus Echo,guardian,80,Beast Master,949,996,630,891,True,False,0,856,605,0
+75,Infinitas Echo,guardian,80,Beast Master,996,996,765,891,True,False,0,885,730,0
+75,Reflection Psychopomp,reflection,80,Beast Master,885,996,730,891,True,False,0,862,715,0
+75,Vesperion,true-final,80,Beast Master,862,996,715,891,True,False,0,780,542,0
+76,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+76,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+76,Nightmare,named,34,Ranger,380,391,365,385,True,False,0,259,365,0
+76,Cockatrice,named,41,Ranger,441,475,442,462,True,False,0,361,422,0
+76,Wendigo,named,44,Ranger,491,511,490,495,True,False,0,473,470,0
+76,Iron Golem,named,51,Ranger,586,598,552,572,True,False,0,572,492,0
+76,Red Dragon,named,65,Beast Master,743,787,671,726,True,False,0,731,611,0
+76,Cerberus,named,70,Beast Master,837,857,676,781,True,False,0,499,586,0
+76,Vesperion,false-final,81,Beast Master,867,1011,871,902,False,False,0,832,794,3666
+76,Triangulus Echo,guardian,81,Beast Master,1011,1011,451,902,True,False,0,923,426,0
+76,Infinitas Echo,guardian,81,Beast Master,1011,1011,588,902,True,False,0,904,553,0
+76,Reflection Psychopomp,reflection,81,Beast Master,904,1011,553,902,True,False,0,882,538,0
+76,Vesperion,true-final,81,Beast Master,882,1011,538,902,True,False,0,1011,837,0
+77,Minotaur,named,10,Pathfinder,113,121,116,121,True,False,0,97,101,0
+77,Barghest,named,20,Pathfinder,195,231,116,231,True,False,0,195,81,0
+77,Nightmare,named,34,Ranger,380,391,365,385,True,False,0,259,365,0
+77,Cockatrice,named,41,Ranger,441,475,442,462,True,False,0,361,422,0
+77,Wendigo,named,44,Ranger,491,511,490,495,True,False,0,473,470,0
+77,Jester,named,52,Ranger,598,611,492,583,True,False,0,438,432,0
+77,Iron Golem,named,57,Ranger,663,676,618,638,True,False,0,676,563,0
+77,Red Dragon,named,67,Beast Master,769,814,698,748,True,False,0,535,658,0
+77,Cerberus,named,72,Beast Master,848,884,662,803,True,False,0,732,602,0
+77,Vesperion,false-final,81,Beast Master,885,1010,877,902,False,False,0,869,800,3666
+77,Triangulus Echo,guardian,81,Beast Master,967,1010,451,902,True,False,0,881,426,0
+77,Infinitas Echo,guardian,81,Beast Master,1010,1010,588,902,True,False,0,905,553,0
+77,Reflection Psychopomp,reflection,81,Beast Master,905,1010,553,902,True,False,0,859,533,0
+77,Vesperion,true-final,81,Beast Master,859,1010,533,902,True,False,0,757,797,0
+78,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+78,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+78,Nightmare,named,31,Weapon Master,337,387,202,335,True,False,0,223,142,0
+78,Wendigo,named,38,Weapon Master,478,478,421,426,True,False,0,441,401,0
+78,Iron Golem,named,48,Weapon Master,584,608,367,556,True,False,0,493,346,0
+78,Red Dragon,named,65,Grandmaster of Arms,741,843,616,784,True,False,0,794,476,0
+78,Cerberus,named,70,Grandmaster of Arms,918,918,603,854,True,False,0,363,473,0
+79,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+79,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+79,Nightmare,named,31,Weapon Master,337,387,202,335,True,False,0,223,142,0
+79,Cockatrice,named,38,Weapon Master,450,478,391,426,True,False,0,363,361,0
+79,Wendigo,named,41,Weapon Master,517,517,465,465,True,False,0,486,445,0
+79,Iron Golem,named,50,Weapon Master,574,634,485,582,True,False,0,426,335,0
+79,Red Dragon,named,65,Grandmaster of Arms,803,843,742,784,True,False,0,813,642,0
+79,Cerberus,named,70,Grandmaster of Arms,771,918,528,854,True,False,0,795,438,0
+79,Vesperion,false-final,80,Grandmaster of Arms,1068,1068,910,994,False,False,0,0,831,3666
+79,Triangulus Echo,guardian,80,Grandmaster of Arms,1054,1068,497,994,True,False,0,949,467,0
+79,Infinitas Echo,guardian,80,Grandmaster of Arms,1068,1068,645,994,True,False,0,822,605,0
+79,Reflection Psychopomp,reflection,80,Grandmaster of Arms,1061,1068,605,994,True,False,0,1036,575,0
+79,Vesperion,true-final,80,Grandmaster of Arms,1036,1068,575,994,True,False,0,616,924,0
+80,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+80,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+80,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+80,Cockatrice,named,41,Weapon Master,500,517,445,465,True,False,0,447,425,0
+80,Wendigo,named,44,Weapon Master,556,556,499,504,True,False,0,525,479,0
+80,Iron Golem,named,51,Weapon Master,609,647,525,595,True,False,0,461,375,0
+80,Red Dragon,named,65,Grandmaster of Arms,803,843,742,784,True,False,0,638,662,0
+80,Cerberus,named,70,Grandmaster of Arms,772,918,473,854,True,False,0,772,353,0
+80,Vesperion,false-final,81,Grandmaster of Arms,1083,1083,938,1008,False,False,0,17,858,3666
+80,Triangulus Echo,guardian,81,Grandmaster of Arms,1052,1083,504,1008,True,False,0,949,474,0
+80,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,654,1008,True,False,0,974,624,0
+80,Reflection Psychopomp,reflection,81,Grandmaster of Arms,974,1083,624,1008,True,False,0,969,594,0
+80,Vesperion,true-final,81,Grandmaster of Arms,969,1083,594,1008,True,False,0,679,474,0
+81,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+81,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+81,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+81,Cockatrice,named,41,Weapon Master,500,517,445,465,True,False,0,447,425,0
+81,Wendigo,named,44,Weapon Master,556,556,499,504,True,False,0,525,479,0
+81,Jester,named,52,Weapon Master,633,660,433,608,True,False,0,473,279,0
+81,Iron Golem,named,56,Weapon Master,657,712,604,660,True,False,0,635,554,0
+81,Red Dragon,named,67,Grandmaster of Arms,831,871,769,811,True,False,0,527,699,0
+81,Cerberus,named,72,Grandmaster of Arms,791,946,585,881,True,False,0,917,495,0
+81,Vesperion,false-final,81,Grandmaster of Arms,1081,1081,937,1007,False,False,0,150,857,3666
+81,Triangulus Echo,guardian,81,Grandmaster of Arms,1081,1081,712,1007,True,False,0,983,682,0
+81,Infinitas Echo,guardian,81,Grandmaster of Arms,1081,1081,862,1007,True,False,0,979,832,0
+81,Reflection Psychopomp,reflection,81,Grandmaster of Arms,979,1081,832,1007,True,False,0,974,802,0
+81,Vesperion,true-final,81,Grandmaster of Arms,974,1081,802,1007,True,False,0,651,622,0
+82,Minotaur,named,10,Warrior,127,132,100,110,True,False,0,94,80,0
+82,Barghest,named,20,Warrior,240,252,115,210,True,False,0,218,85,0
+82,Nightmare,named,34,Weapon Master,405,426,354,374,True,False,0,291,304,0
+82,Cockatrice,named,39,Weapon Master,420,491,394,439,True,False,0,385,374,0
+82,Wendigo,named,42,Weapon Master,530,530,478,478,True,False,0,498,458,0
+82,Jester,named,47,Weapon Master,520,595,392,543,True,False,0,510,272,0
+82,Iron Golem,named,53,Weapon Master,618,673,551,621,True,False,0,436,441,0
+82,Red Dragon,named,66,Grandmaster of Arms,803,858,742,798,True,False,0,858,682,0
+82,Cerberus,named,71,Grandmaster of Arms,772,933,568,868,True,False,0,709,448,0
+82,Vesperion,false-final,81,Grandmaster of Arms,1077,1083,924,1008,False,False,0,0,844,3666
+82,Triangulus Echo,guardian,81,Grandmaster of Arms,1068,1083,504,1008,True,False,0,965,474,0
+82,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,654,1008,True,False,0,976,624,0
+82,Reflection Psychopomp,reflection,81,Grandmaster of Arms,976,1083,624,1008,True,False,0,971,594,0
+82,Vesperion,true-final,81,Grandmaster of Arms,971,1083,594,1008,True,False,0,952,474,0
+83,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+83,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+83,Nightmare,named,30,Weapon Master,302,374,222,322,True,False,0,157,162,0
+83,Wendigo,named,38,Weapon Master,478,478,426,426,True,False,0,463,406,0
+83,Iron Golem,named,48,Weapon Master,561,608,444,556,True,False,0,425,394,0
+83,Red Dragon,named,65,Grandmaster of Arms,821,843,686,784,True,False,0,711,596,0
+83,Cerberus,named,70,Grandmaster of Arms,907,918,560,854,True,False,0,628,490,0
+83,Vesperion,false-final,80,Grandmaster of Arms,1068,1068,938,994,False,False,0,216,849,3666
+83,Triangulus Echo,guardian,80,Grandmaster of Arms,1035,1068,497,994,True,False,0,955,457,0
+83,Infinitas Echo,guardian,80,Grandmaster of Arms,1068,1068,635,994,True,False,0,776,575,0
+83,Reflection Psychopomp,reflection,80,Grandmaster of Arms,1068,1068,575,994,True,False,0,1064,545,0
+83,Vesperion,true-final,80,Grandmaster of Arms,1064,1068,545,994,True,False,0,976,904,0
+84,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+84,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+84,Nightmare,named,30,Weapon Master,302,374,222,322,True,False,0,157,162,0
+84,Cockatrice,named,38,Weapon Master,478,478,416,426,True,False,0,433,396,0
+84,Wendigo,named,41,Weapon Master,517,517,460,465,True,False,0,503,440,0
+84,Iron Golem,named,50,Weapon Master,624,634,540,582,True,False,0,580,470,0
+84,Red Dragon,named,65,Grandmaster of Arms,821,843,686,784,True,False,0,539,646,0
+84,Cerberus,named,70,Grandmaster of Arms,907,918,574,854,True,False,0,572,484,0
+84,Vesperion,false-final,80,Grandmaster of Arms,1068,1068,938,994,False,False,0,129,849,3666
+84,Triangulus Echo,guardian,80,Grandmaster of Arms,1068,1068,497,994,True,False,0,984,457,0
+84,Infinitas Echo,guardian,80,Grandmaster of Arms,1068,1068,635,994,True,False,0,1030,595,0
+84,Reflection Psychopomp,reflection,80,Grandmaster of Arms,1030,1068,595,994,True,False,0,1026,565,0
+84,Vesperion,true-final,80,Grandmaster of Arms,1026,1068,565,994,True,False,0,675,894,0
+85,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+85,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+85,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+85,Cockatrice,named,41,Weapon Master,416,517,435,465,True,False,0,371,415,0
+85,Wendigo,named,44,Weapon Master,534,556,499,504,True,False,0,534,479,0
+85,Iron Golem,named,51,Weapon Master,637,647,553,595,True,False,0,620,503,0
+85,Red Dragon,named,65,Grandmaster of Arms,823,843,672,784,True,False,0,550,632,0
+85,Cerberus,named,70,Grandmaster of Arms,792,918,630,854,True,False,0,529,560,0
+85,Vesperion,false-final,81,Grandmaster of Arms,1068,1083,938,1008,False,False,0,0,858,3666
+85,Triangulus Echo,guardian,81,Grandmaster of Arms,1067,1083,504,1008,True,False,0,985,464,0
+85,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,644,1008,True,False,0,1046,604,0
+85,Reflection Psychopomp,reflection,81,Grandmaster of Arms,1046,1083,604,1008,True,False,0,1042,574,0
+85,Vesperion,true-final,81,Grandmaster of Arms,1042,1083,574,1008,True,False,0,625,938,0
+86,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+86,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+86,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+86,Cockatrice,named,41,Weapon Master,416,517,435,465,True,False,0,371,415,0
+86,Wendigo,named,44,Weapon Master,534,556,499,504,True,False,0,534,479,0
+86,Jester,named,52,Weapon Master,655,660,407,608,True,False,0,566,387,0
+86,Iron Golem,named,57,Weapon Master,712,725,617,673,True,False,0,586,557,0
+86,Red Dragon,named,67,Grandmaster of Arms,843,871,727,811,True,False,0,526,687,0
+86,Cerberus,named,72,Grandmaster of Arms,935,946,587,881,True,False,0,678,537,0
+86,Vesperion,false-final,81,Grandmaster of Arms,1024,1081,951,1007,False,False,0,130,861,3666
+86,Triangulus Echo,guardian,81,Grandmaster of Arms,1081,1081,732,1007,True,False,0,941,672,0
+86,Infinitas Echo,guardian,81,Grandmaster of Arms,1081,1081,852,1007,True,False,0,1001,822,0
+86,Reflection Psychopomp,reflection,81,Grandmaster of Arms,1001,1081,822,1007,True,False,0,984,792,0
+86,Vesperion,true-final,81,Grandmaster of Arms,984,1081,792,1007,True,False,0,854,516,0
+87,Minotaur,named,10,Warrior,125,132,100,110,True,False,0,125,80,0
+87,Barghest,named,20,Warrior,210,252,137,210,True,False,0,201,107,0
+87,Nightmare,named,34,Weapon Master,422,426,344,374,True,False,0,243,274,0
+87,Cockatrice,named,39,Weapon Master,453,491,419,439,True,False,0,408,399,0
+87,Wendigo,named,42,Weapon Master,530,530,473,478,True,False,0,530,453,0
+87,Jester,named,48,Weapon Master,541,608,381,556,True,False,0,312,112,0
+87,Iron Golem,named,53,Weapon Master,623,673,509,621,True,False,0,389,319,0
+87,Red Dragon,named,66,Grandmaster of Arms,806,858,672,798,True,False,0,723,562,0
+87,Cerberus,named,71,Grandmaster of Arms,933,933,518,868,True,False,0,825,848,0
+87,Vesperion,false-final,81,Grandmaster of Arms,1011,1083,882,1008,False,False,0,155,792,3666
+87,Triangulus Echo,guardian,81,Grandmaster of Arms,986,1083,504,1008,True,False,0,850,444,0
+87,Infinitas Echo,guardian,81,Grandmaster of Arms,1083,1083,624,1008,True,False,0,910,554,0
+87,Reflection Psychopomp,reflection,81,Grandmaster of Arms,910,1083,554,1008,True,False,0,894,524,0
+87,Vesperion,true-final,81,Grandmaster of Arms,894,1083,524,1008,True,False,0,646,808,0

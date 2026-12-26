@@ -2173,7 +2173,16 @@ class Merzhin(Humanoid):
             },
         }
         self.status_immunity = ["Death", "Stone", "Disarm"]
-        self.single_use_abilities = {"Focused Disintegrate"}
+        # Once the player survives or dispels these expensive defenses and
+        # burst spells, Merzhin cannot repeatedly restore the same barrier.
+        # Magic Missile, Ruin and Attack remain available throughout.
+        self.single_use_abilities = {
+            "Focused Disintegrate",
+            "Boost",
+            "Mirror Image",
+            "Mana Shield",
+            "Photon Sphere",
+        }
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Magic Missile", "priority": ActionPriority.NORMAL},

@@ -3139,3 +3139,307 @@ using the actual dual-dagger Attack vs single-hit skills and use of Shock
 vs Ice Lance at Nightmare, then attempt the exposed return with remaining
 supplies. No source gameplay, art, or ability data changes require regenerated
 runtime assets or spreadsheet exports in this slice.
+
+## Earned-resource continuity, Wizard progression and Cambion (post-PR 156)
+
+### Scope and mechanism
+
+The ordinary route remains separate from optional Nimue/Cambion access.
+The opt-in continuity runner changes the verification player's legal
+decisions, not the production starting inventory, XP curve, promotion gates,
+encounter rewards, key drops, optional encounter identities or Funhouse
+token rules. The initial experiment stocking multiple normal potions before
+Nightmare was rejected: the Sorcerer spent them during the encounter and
+three probes regressed. Instead the runner buys **one** affordable normal
+potion after regular equipment at the intended Sorcerer tier and retains
+the final one during Nightmare for the exposed return. Subsequent town
+visits allocate at most one third of remaining gold after regular gear to
+up to three health-pool equivalents and two mana-pool equivalents of legal
+potions. The route checks recovery before the next exposed step and respects
+the existing retreat bound; all retreat movement and rest are real. It
+budgets actually owned Old Keys before choosing a path. This may correctly
+report an inaccessible optional path earlier, not grant a key.
+
+For Sorcerers, the ordinary-fight policy favors legal damage-dealing Fire
+spells until the existing Fire affinity threshold of 30 is reached. It
+never writes affinity, awards training XP, bypasses tree nodes or grants a
+promotion. The subsequent legal build spends earned points. The observed
+affinity history distinguishes this from the explicitly staged Wizard
+fixture.
+
+### Complete matched 88-route verification
+
+This cohort covers all original case identities, review and prepared
+policies, both original seeds and the original known-route profiles.
+The baseline is the complete PR 155-era screen; PR 156 established the
+88 Nightmare victories separately and only followed through its 12
+earlier failures. This is a new complete ending denominator, not an
+extrapolation of those 12 cases.
+
+| Measure | Original full baseline | Continuity policy |
+| --- | ---: | ---: |
+| Terminal route receipts | 88 | 88 |
+| Ordinary endings (including persisted epilogue) | 20 | 33 |
+| Actual second promotions | 43 | 63 |
+| Nightmare victories | 76 | 88 |
+| Invalid combat intents | 0 | 0 |
+
+| Lineage | Cases | Original endings | Endings now | Original second promotions | Second promotions now |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ninja | 20 | 1 | 7 | 14 | 20 |
+| Templar | 16 | 1 | 0 | 7 | 7 |
+| Wizard | 16 | 0 | 0 | 0 | 2 |
+| Beast Master | 16 | 3 | 10 | 6 | 16 |
+| Grandmaster of Arms | 20 | 15 | 16 | 16 | 18 |
+
+Fifteen cases newly end (1, 4, 8, 29, 30, 31, 46, 47, 48, 73, 74,
+75, 76, 81, 87); two formerly completed routes now stop: Templar case
+13 times out at Earth Myrmidon with an Earth Hammer (see below), and
+Grandmaster case 78 loses to Archvile at 242/978 HP with no earned copied
+win but all rested copies winning. These are regressions in the new
+opt-in verification policy, not changes to the ordinary production
+enemies or historical runner. A net improvement does not establish
+universal class readiness.
+
+All 33 routes reaching the Liminal Gap settle all six Guardian trials,
+unlock the true final, defeat Vesperion and persist the epilogue. The other
+55 terminate upstream: 27 during the Domingo prefix, three at Polaris,
+two at the Red Dragon stage and 23 during the Cerberus stage. Cerberus
+is the largest individual terminal blocker (12), and only two of those
+12 have any winning rested copied outcome. Basilisk (7) is distinct:
+all seven have a winning rested copy but no earned-resource copied
+victory. Archvile (5), Antlion (4), Earth Myrmidon defeats (4) and
+Warforged (3 defeats, 2 timeouts) also remain. Xorn and the mixed-region
+weapon immunity timeouts need legal loadout/policy investigation, not
+blanket enemy reductions. The other terminal receipts and matched
+copied wins/counts are in the route CSV. The policy performs 63 actual
+retreats across the cohort, at most three in any individual itinerary.
+
+The observed named-entry levels preserve the exact Minotaur 10 and
+Barghest 20 benchmarks. Nightmare is 30–34, Wendigo 38–44, Iron Golem
+48–57, Red Dragon 64–67, Cerberus 70–72, and true Vesperion 80–81.
+Cockatrice (38–41), optional Jester (47–52), and Red Dragon remain above
+their intended approximate early targets on some itineraries; the
+existing XP and promotion pacing is not changed to conceal this.
+Per-case levels, classes, entry resources and outcomes for the named
+checkpoints are recorded separately in the benchmark CSV.
+
+Recommended next slice: distinguish the Cerberus rested class-readiness
+gap from Basilisk and Archvile attrition; review real region-level
+physical fallback for Cleric/Templar; and examine Sorcerer Antlion and
+Iron Golem readiness, plus optional Incubus key access and Cambion
+post-terminal attrition. Do not modify Guardian settlement again without
+a new failure receipt.
+
+
+### Matched ordinary review-policy half
+
+The first 44 review-policy cases have 16 endings, versus 11 in the same
+baseline identities, and 31 real second promotions versus 21. Every
+Nightmare encounter settles. Six new route endings (1, 4, 8, 29, 30, 31)
+are offset by one lost prior ending (13). Case 13 is a Templar who enters
+the Earth Myrmidon encounter at full HP/MP with an Earth Hammer and times
+out; the copied earned-resource counterplay fight wins with an already
+owned Spike Maul. The same pattern is observed at Sandworm (cases
+11–12, Pernach) and Earth Myrmidon (case 17, Mace). This is not evidence
+that those enemies need more health or damage reductions; a legal
+region-level physical fallback with no encounter foreknowledge needs
+separate linked validation.
+
+Case 21 earns real Wizard promotion at level 61 at the existing town
+ability-tree boundary and subsequently reaches the Cerberus fight at
+level 72. Several other Sorcerers reaching the upper 50s meet the Fire affinity
+requirement and unlock the requisite authored nodes but die before the
+level-60 promotion boundary; earlier failures never reach the node-level
+gates. Their rested copied outcomes often win, distinguishing attrition
+from a missing promotion implementation.
+
+### PR 156's twelve formerly failed Nightmare routes
+
+All twelve again settle Nightmare. Four finish the ordinary story
+(cases 30, 31, 74, 75); PR 156's scoped follow-through finished three.
+The immediate return-corridor Orc losses and War Turtle losses no
+longer terminate these specific routes. The next terminal blockers
+shift downstream rather than disappearing.
+
+| Outcome | PR 156 follow-through | Continuity policy |
+| --- | ---: | ---: |
+| Ordinary ending | 3 | 4 |
+| Orc | 4 | 0 |
+| War Turtle | 3 | 0 |
+| Iron Golem | 1 | 2 |
+| Basilisk | 1 | 0 |
+| Behemoth | 0 | 1 |
+| Brain Gorger | 0 | 1 |
+| Earth Myrmidon | 0 | 4 |
+
+The main authored level, promotion, key-drop and optional encounter
+contracts remain unchanged. This is a route-policy result; no claim
+is made that the upstream enemies themselves have been universally
+balanced.
+
+### All sixteen Sorcerer lineages
+
+Compared with zero actual Wizards in the full baseline, cases 21 and
+65 reach the real Wizard promotion at level 61 (review and prepared
+variants of the same seed/itinerary) and then die to Cerberus at level
+72. Every one of the 16 Sorcerer paths earns the requisite Fire affinity
+threshold; the remaining routes are terminated by combat before legal
+promotion. All eight previously stopped at Nightmare now settle that
+encounter, with subsequent failures rather than granting early
+progression. The terminal blockers are Antlion (4, level 38), Iron
+Golem (2, level 48), Behemoth (2, levels 57–58), Brain Gorger (2, levels
+57–59), Earth Myrmidon (4, levels 57–59), and Cerberus (2, level 72).
+No Sorcerer-lineage ending is yet verified. The two actual promotions
+are matched variants of one route, not independent class-wide acceptance.
+
+### Merzhin at the level-60 benchmark
+
+A matched independent level-60 cohort uses the ordinary two readiness
+policies, the same character, equipment, seed, resource setup and real
+Merzhin encounter. The Wizard fixtures explicitly stage the existing
+completed-cast hook (not an earned journey). In an initial exploratory
+sensitivity probe, bounding only the defensive recasts produced 3/20 wins
+and including Photon Sphere produced 8/20; the final production candidate
+and exact pre-cadence control were rerun with `PYTHONHASHSEED=0`.
+Each cell below is wins out of four (two seeds × two policies).
+
+| Actual class | Pre-cadence | Bounded cadence |
+| --- | ---: | ---: |
+| Ninja | 0 | 4 |
+| Templar | 0 | 3 |
+| Wizard | 0 | 0 |
+| Beast Master | 0 | 0 |
+| Grandmaster of Arms | 2 | 3 |
+| **Total** | **2/20** | **10/20** |
+
+Timeouts fell from four to one. Both original victories survive.
+Production Merzhin now has one attempt each at Boost, Mirror Image, Mana
+Shield and Photon Sphere, in addition to his already bounded Focused
+Disintegrate. This retains the charge, defend and interrupt response,
+all existing abilities, repeatable Magic Missile/Ruin/Attack, stats and
+rewards. It does not modify other spell users or the anti-magic field.
+Rested Wizard and Beast Master still fail at 60, so the intended level
+benchmark is not universally achieved. These are encounter-specific,
+fixed-seed samples rather than independent statistical win-rate estimates.
+
+The staged matched CSV is
+`reports/campaign_progression/2026-12-25-merzhin-cadence.csv`. Reproduce:
+
+```sh
+export PYTHONHASHSEED=0 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+.venv/bin/python -m tools.campaign_endgame_benchmarks --merzhin --merzhin-control \
+  --workers 2 --output tmp/merzhin-control.csv
+.venv/bin/python -m tools.campaign_endgame_benchmarks --merzhin \
+  --workers 2 --output tmp/merzhin-candidate.csv
+```
+
+### Optional Cambion pre-entry resupply
+
+The first 13 linked optional cases are a continuity-policy control with the
+pre-cadence Merzhin configuration. Four successfully settle the real quest
+(two Grandmasters and two Beast Masters). Three more enter the realm but
+are defeated before the terminal can be unlocked (two Ninja Lich defeats,
+one Templar Archvile defeat). Three are blocked before the Chalice by
+insufficient Old Keys; the other three fail in upstream combat. The maze
+and anti-magic field are real: no synthetic clue discovery, terminal
+bypass, teleport or free rest is used.
+
+The candidate makes a further actual town visit immediately before
+pursuing the Golden Chalice, selecting the optional Merzhin loadout and
+allocating at most half of remaining gold after normal gear to health
+reserves of six maximum health pools and mana reserves of two maximum
+mana pools. This applies only to the optional branch, because there is no
+normal retreat from the anti-magic maze. The mandatory route retains the
+one-third budget and normal target quantities. The seven initial cases
+that reached the Golden Chalice stage require a fresh linked recheck of
+this change and the Merzhin cadence.
+
+All seven rechecks exactly match the full pre-intervention Red Dragon
+entry snapshot (including inventory, equipment, gold and travel). They
+all reach the terminal and disable the MP Lock,
+compared with four before the additional resupply. All four existing
+settlements persist and the former Templar clue failure now settles the
+quest. The other two Ninja cases reach the Merzhin approach but die to
+ordinary enemies before entering his boss room.
+
+| Case | Class | Initial result | Final result | Merzhin entry level |
+| --- | --- | --- | --- | ---: |
+| 3 | Ninja | Lich before terminal | Behemoth after terminal | — |
+| 13 | Templar | Archvile during clues | Settled / persistence verified | 74 |
+| 32 | Beast Master | Settled | Settled / persistence verified | 72 |
+| 36 | Grandmaster | Settled | Settled / persistence verified | 72 |
+| 47 | Ninja | Lich before terminal | Lich after terminal | — |
+| 75 | Beast Master | Settled | Settled / persistence verified | 72 |
+| 80 | Grandmaster | Settled | Settled / persistence verified | 72 |
+
+The final optional composition is five settlements out of 13 (all five
+reaching the boss, all with the Chalice blessing and quest preserved after
+reload), two post-terminal attrition failures, three pre-Chalice combat
+failures, and three zero-Old-Key Incubus approaches (30, 39, 83). The last
+three have already spent their final key to reach Nimue. Their remaining
+gold (2,787–4,009) is well below the nominal 50,000-value Old Key sold
+only at the dungeon Secret Shop. No key grant or price change is made.
+The optional earned Merzhin entries are 72–74, so neither the optional
+access timing nor the level-60 performance target is accepted as resolved.
+All 13 have zero invalid intents.
+
+### Reproduce the linked cohorts
+
+Use the disposable-data and dummy SDL setup described above. The normal
+cohort retains all original case indices. The optional branch uses the
+13 previously selected class/access controls and problem routes; it is
+not part of the ordinary denominator.
+
+```sh
+.venv/bin/python -m tools.campaign_endgame --continuity-ready --workers 8 \
+  --output-dir tmp/continuity-88
+.venv/bin/python -m tools.campaign_endgame --continuity-ready --cambion --cambion-control --workers 4 \
+  --case-index 3 --case-index 13 --case-index 18 --case-index 20 \
+  --case-index 30 --case-index 32 --case-index 36 --case-index 39 \
+  --case-index 47 --case-index 57 --case-index 75 --case-index 80 \
+  --case-index 83 --output-dir tmp/continuity-cambion-control
+```
+
+The latter command uses an explicit verifier-only control to reproduce
+the initial optional configuration (pre-entry resupply absent and old
+Merzhin cadence); production is untouched. For the exact matched recheck
+subset (all seven initial Golden Chalice arrivals), omit that control flag:
+
+```sh
+.venv/bin/python -m tools.campaign_endgame --continuity-ready --cambion --workers 4 \
+  --case-index 3 --case-index 13 --case-index 32 --case-index 36 \
+  --case-index 47 --case-index 75 --case-index 80 \
+  --output-dir tmp/continuity-cambion-rechecked
+.venv/bin/python -m tools.continuity_report \
+  --baseline reports/campaign_progression/2026-12-25-full-88-route-baseline.csv \
+  --linked tmp/continuity-88 --optional tmp/continuity-cambion-control \
+  --optional-recheck tmp/continuity-cambion-rechecked \
+  --output-dir reports/campaign_progression --prefix 2026-12-25-earned-continuity
+```
+
+The report rejects wrong identities or incomplete full-cohort evidence.
+It separately records the control, rechecked cases and final optional
+union; pre-Chalice failures are unchanged in scope by the candidate. The
+full baseline is the PR 155-era 88 routes, rather than extrapolating
+PR 156's twelve former Nightmare failures to all 88. No art, map,
+ability-data or spreadsheet changes are required by the Merzhin cadence
+or verification-only policy changes.
+
+### Manual acceptance still required
+
+- At Nightmare, preserve one earned health potion for the actual exposed
+  return, then check that recovery is an available player decision rather
+  than automatic production healing.
+- Review actual Sorcerer Fire casts and ability-tree display in the upper
+  50s, then the real town promotion at the existing gate.
+- In the level-60 Merzhin encounter, survive or dispel the one-time
+  defenses and Photon Sphere, then observe continued Magic Missile,
+  Ruin and Attack; check the unchanged Focused Disintegrate warning,
+  Defend response and interrupt. Confirm the once-per-encounter attempts
+  reset after the encounter rather than eliminating an ability permanently.
+- Enter Cambion with earned supplies, collect the real four clues, disable
+  the MP Lock, traverse the remaining encounters, settle Merzhin with Nimue
+  and verify the chosen blessing and quest on reload. The benchmark is
+  known-route headless evidence, not an exploration-interface acceptance
+  or a statistically sampled win rate.

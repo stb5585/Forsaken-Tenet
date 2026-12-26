@@ -90,5 +90,7 @@
 
 - [Nightmare class-specific readiness](2026-12-25-nightmare-class-readiness.md) — matched earned and rested approaches, without altering the existing encounter.
 
+- [Earned resource continuity, Wizard progression and Cambion](2026-12-25-earned-resource-continuity.md) — paid recovery, key-budget routing, affinity, linked epilogue and optional realm evidence.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -398,3 +398,37 @@ def test_nightmare_readiness_accounts_for_ranger_dual_wield_and_sorcerer_control
     assert policy.health_supply_threshold(sorcerer) == 0.40
     assert baseline.health_supply_threshold(sorcerer) == 0.57
     assert policy.damage_score(sorcerer, enemy, abilities.Firebolt(), "Cast Spell") == 0
+
+
+def test_continuity_affinity_policy_prefers_legal_fire_training_not_immune_target():
+    from tools.analytics.readiness_policy import ContinuityReviewPolicy, PreparedReviewPolicy
+
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    player = campaign.new_player("Mage")
+    award_experience(player, cumulative_experience_for_level(30))
+    campaign.advance_build(player, route)
+    assert player.cls.name == "Sorcerer"
+    baseline = PreparedReviewPolicy()
+    candidate = ContinuityReviewPolicy()
+    spell = abilities.Firebolt()
+    enemy = enemies.Goblin()
+    assert candidate.damage_score(player, enemy, spell, "Cast Spell") == pytest.approx(
+        baseline.damage_score(player, enemy, spell, "Cast Spell") * 1.6
+    )
+    assert candidate.damage_score(player, enemies.Nightmare(), spell, "Cast Spell") == 0
+    assert player.wizard_affinity["Fire"] == 0
+
+
+def test_nightmare_return_reserve_is_owned_and_not_spent_in_combat():
+    from tools.analytics.readiness_policy import NightmareReadinessPolicy, NightmareReturnPolicy
+
+    player = campaign.new_player("Mage")
+    player.inventory.clear()
+    player.modify_inventory(items.HealthPotion())
+    assert NightmareReadinessPolicy().health_supply(player) == "Health Potion"
+    assert NightmareReturnPolicy().health_supply(player) is None
+    assert len(player.inventory["Health Potion"]) == 1
+    player.modify_inventory(items.HealthPotion())
+    assert NightmareReturnPolicy().health_supply(player) == "Health Potion"
+    player.modify_inventory(items.GreatHealthPotion())
+    assert NightmareReturnPolicy().health_supply(player) == "Great Health Potion"

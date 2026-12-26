@@ -88,6 +88,9 @@ class ReadinessPolicy:
     def attack_score(self, actor, enemy):
         return actor.check_mod("weapon")
 
+    def health_supply(self, actor):
+        return _best_supply(actor, items.HealthPotion)
+
     def health_supply_threshold(self, actor):
         return 0.57
 
@@ -135,7 +138,7 @@ class ReadinessPolicy:
             if hp <= self.health_supply_threshold(actor):
                 if "Heal" in learned and hp <= 0.50:
                     return intent("Heal")
-                supply = _best_supply(actor, items.HealthPotion)
+                supply = self.health_supply(actor)
                 if supply:
                     return engine.prepare_intent("Use Item", supply)
             if (
@@ -456,3 +459,30 @@ class NightmareReadinessPolicy(EncounterReviewPolicy):
         ):
             score *= 1.65
         return score
+
+
+class ContinuityReviewPolicy(PreparedReviewPolicy):
+    """Spend earned combat opportunities on the existing Fire promotion branch."""
+
+    def damage_score(self, actor, enemy, ability, action):
+        score = super().damage_score(actor, enemy, ability, action)
+        if actor.cls.name == "Sorcerer" and action == "Cast Spell" and score > 0:
+            from src.core.classes import mage_mechanics, wizard
+
+            school = mage_mechanics.school_from_ability(ability)
+            affinity = wizard.ensure_affinity(actor)
+            # The existing authored-order promotion plan begins with Fireball.
+            # Favor safe training on ordinary enemies, not an immune target.
+            if school == "Fire" and affinity["Fire"] < wizard.SORCERER_UNLOCK_THRESHOLD:
+                score *= 1.6
+        return score
+
+
+class NightmareReturnPolicy(NightmareReadinessPolicy):
+    """Reserve one separately purchased normal potion for the exposed return."""
+
+    def health_supply(self, actor):
+        supply = super().health_supply(actor)
+        if supply == "Health Potion" and len(actor.inventory.get(supply, ())) == 1:
+            return None
+        return supply

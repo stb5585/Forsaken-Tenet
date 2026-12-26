@@ -12,7 +12,7 @@ import csv
 import json
 import random
 import re
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -34,9 +34,12 @@ from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import (
+    ContinuityReviewPolicy,
     EncounterReviewPolicy,
     NightmareReadinessPolicy,
+    NightmareReturnPolicy,
     PreparedReviewPolicy,
+    benefits_from_mana,
 )
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
@@ -253,14 +256,7 @@ class EndgameRun(resources.CampaignRun):
         candidates = []
         for target in targets:
             try:
-                path = resources.route_path(
-                    self.world,
-                    resources.position(p),
-                    target,
-                    self.floor,
-                    p,
-                    risk_aware=self.expedition,
-                )
+                path = self.planned_path(resources.position(p), target, risk_aware=self.expedition)
             except resources.RouteStopped:
                 continue
             candidates.append((len(path), target))
@@ -592,6 +588,170 @@ class NightmareReadyRun(EndgameRun):
                 raise
 
 
+class ContinuityReadyRun(NightmareReadyRun):
+    """Opt-in earned supplies, timely retreat and ordinary affinity training."""
+
+    def additional_supplies(self):
+        p = self.player
+        if not self.mid_campaign():
+            # Keep the verified Nightmare fight's supply budget intact. Buy a
+            # single extra normal potion from leftover gold and hold it for the
+            # exposed return. No new item, hidden inventory or free recovery.
+            if (
+                p.cls.name != "Sorcerer"
+                or not 30 <= p.player_level() <= NIGHTMARE_SORCERER_TIER_MAX_LEVEL
+                or getattr(self, "_nightmare_return_reserve", False)
+            ):
+                return []
+            with readiness.seeded(random.Random(f"{self.seed}:return-reserve").randrange(2**32)):
+                rows = campaign.public_shop_rows(p)
+            choice = next(
+                (row for row in rows if type(row[1]) is items.HealthPotion and row[2] <= p.gold),
+                None,
+            )
+            if choice is None:
+                return []
+            name, item, cost, _ = choice
+            p.gold -= cost
+            p.modify_inventory(type(item)())
+            self._nightmare_return_reserve = True
+            return [{"item": name, "price": cost, "purpose": "Nightmare return reserve"}]
+        # Use remaining gold after normal gear; no economy or item changes.
+        budget, hp_capacity, mp_capacity = self.reserve_budget()
+        with readiness.seeded(
+            random.Random(f"{self.seed}:reserve:{len(self.events)}").randrange(2**32)
+        ):
+            rows = campaign.public_shop_rows(p)
+        purchases = []
+        for kind, capacity in ((items.HealthPotion, hp_capacity), (items.ManaPotion, mp_capacity)):
+            owned = sum(
+                len(stack) * stack[0].percent
+                for stack in p.inventory.values()
+                if stack and isinstance(stack[0], kind)
+            )
+            while owned < capacity:
+                choices = [row for row in rows if isinstance(row[1], kind) and row[2] <= budget]
+                if not choices:
+                    break
+                name, item, cost, _ = max(choices, key=lambda row: (row[1].percent, -row[2]))
+                budget -= cost
+                p.gold -= cost
+                p.modify_inventory(type(item)())
+                owned += item.percent
+                purchases.append({"item": name, "price": cost, "purpose": "expedition reserve"})
+        return purchases
+
+    def reserve_budget(self):
+        return self.player.gold // 3, 3.0, 2.0
+
+    def field_recovery(self):
+        super().field_recovery()
+        if not self.mid_campaign():
+            return
+        p = self.player
+        # Use an earned elixir when both pools need it; do not waste one
+        # on a nearly full pool, or use an illegal inventory item.
+        if (
+            p.health.current < p.health.max * 0.65
+            and p.mana.current < p.mana.max * 0.65
+            or p.health.current < p.health.max * 0.30
+            or (benefits_from_mana(p) and p.mana.current < p.mana.max * 0.15)
+        ):
+            supply = next(
+                (
+                    stack[0]
+                    for stack in p.inventory.values()
+                    if stack and isinstance(stack[0], items.Elixir) and p.usable_item(stack[0])
+                ),
+                None,
+            )
+            if supply is not None:
+                before = resources.snapshot(p)
+                supply.use(p)
+                self.log("consumable", supply.name, before)
+
+    def need_retreat(self):
+        if not self.mid_campaign():
+            return super().need_retreat()
+        p = self.player
+        hp = sum(
+            len(s) * s[0].percent
+            for s in p.inventory.values()
+            if s and isinstance(s[0], items.HealthPotion)
+        )
+        mp = sum(
+            len(s) * s[0].percent
+            for s in p.inventory.values()
+            if s and isinstance(s[0], items.ManaPotion)
+        )
+        return p.health.current < p.health.max * (0.60 if hp >= 0.5 else 0.80) or (
+            benefits_from_mana(p) and p.mana.current < p.mana.max * (0.25 if mp >= 0.5 else 0.45)
+        )
+
+    def planned_path(self, start, target, *, risk_aware=False):
+        if not self.mid_campaign():
+            return super().planned_path(start, target, risk_aware=risk_aware)
+        return resources.route_path(
+            self.world,
+            start,
+            target,
+            self.floor,
+            self.player,
+            risk_aware=risk_aware,
+            key_budget=len(self.player.inventory.get("Old Key", [])),
+        )
+
+    def walk(self, target, *, recovery=True):
+        if not self.mid_campaign():
+            return super().walk(target, recovery=recovery)
+        p = self.player
+        retreated = False
+        while resources.position(p) != target:
+            self.field_recovery()
+            if (
+                recovery
+                and not retreated
+                and self.recoveries < resources.MAX_RETREATS
+                and resources.position(p) != resources.ENTRANCE
+                and self.need_retreat()
+            ):
+                before = resources.snapshot(p)
+                self.recoveries += 1
+                retreated = True
+                self.log("retreat", "pre-step resource check", before, target=list(target))
+                self.town("ordinary exploration")
+                if resources.position(p) == target:
+                    break
+            path = self.planned_path(resources.position(p), target, risk_aware=self.expedition)
+            self.step(path[0], search_chests=recovery)
+
+    def build(self):
+        before = resources.snapshot(self.player)
+        last_affinity = getattr(self, "_last_affinity", {})
+        super().build()
+        affinity = dict(getattr(self.player, "wizard_affinity", {}))
+        if self.player.cls.name in {"Sorcerer", "Wizard"} and (
+            affinity != last_affinity or before["class"] != self.player.cls.name
+        ):
+            self.log("affinity", "earned spell progression", before, affinity=affinity)
+        self._last_affinity = affinity
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        policy = super().battle_policy(kind, enemy=enemy)
+        if (
+            policy is NightmareReadinessPolicy
+            and self.player.cls.name == "Sorcerer"
+            and getattr(self, "_nightmare_return_reserve", False)
+        ):
+            return NightmareReturnPolicy
+        if self.mid_campaign() and kind == "ordinary" and self.player.cls.name == "Sorcerer":
+            return ContinuityReviewPolicy
+        return policy
+
+    def diagnose_battle(self, room, name, kind):
+        return name == "Orc" or super().diagnose_battle(room, name, kind)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -833,7 +993,46 @@ class CambionAccessRun(EndgameRun):
         self.stage_checkpoint("Cambion settled")
 
 
-def measure(case, *, cambion=False, class_ready=False, nightmare_ready=False, prefix_only=False):
+class ContinuityCambionControlRun(ContinuityReadyRun, CambionAccessRun):
+    """Reproduce the pre-resupply, pre-cadence optional continuity control."""
+
+    def battle(self, room, enemy, kind, seed):
+        if isinstance(enemy, enemies.Merzhin):
+            enemy.single_use_abilities = {"Focused Disintegrate"}
+        return super().battle(room, enemy, kind, seed)
+
+
+class ContinuityCambionRun(ContinuityReadyRun, CambionAccessRun):
+    """The same earned continuity policy with the real optional Cambion itinerary."""
+
+    def reserve_budget(self):
+        if getattr(self, "_cambion_resupply", False):
+            # The one-way anti-magic maze cannot retreat to town. Allocate
+            # more of the earned expedition purse to health, before entry.
+            return self.player.gold // 2, 6.0, 2.0
+        return super().reserve_budget()
+
+    def optional_after_dragon(self):
+        # The ordinary itinerary has just returned to Silvana after Dragon.
+        # Prepare for Merzhin rather than the mandatory Cerberus encounter.
+        self._cambion_resupply = True
+        try:
+            self.town("Merzhin")
+        finally:
+            self._cambion_resupply = False
+        super().optional_after_dragon()
+
+
+def measure(
+    case,
+    *,
+    cambion=False,
+    class_ready=False,
+    nightmare_ready=False,
+    prefix_only=False,
+    continuity_ready=False,
+    cambion_control=False,
+):
     with readiness.seeded(case[2]):
         run_type = (
             CambionAccessRun
@@ -844,6 +1043,12 @@ def measure(case, *, cambion=False, class_ready=False, nightmare_ready=False, pr
                 else NightmareReadyRun if nightmare_ready else EndgameRun
             )
         )
+        if continuity_ready:
+            run_type = (
+                ContinuityCambionControlRun
+                if cambion_control
+                else ContinuityCambionRun if cambion else ContinuityReadyRun
+            )
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         run = run_type(*case, diagnose=True, **options)
         with resources.headless_settlement(run):
@@ -872,7 +1077,21 @@ def measure(case, *, cambion=False, class_ready=False, nightmare_ready=False, pr
             "completed_bosses": ";".join(run.completed),
             "invalid_intents": sum(event["invalid"] for event in battles),
             "optional_cambion_access": cambion,
+            **({"cambion_control": True} if cambion_control else {}),
             **({"class_ready": True} if class_ready else {}),
+            **(
+                {
+                    "continuity_ready": True,
+                    "affinity": dict(getattr(run.player, "wizard_affinity", {})),
+                    "retreats": run.recoveries,
+                    "affinity_evidence": [e for e in run.events if e["kind"] == "affinity"],
+                    "resource_evidence": [
+                        e for e in run.events if e["kind"] in ("retreat", "shop")
+                    ],
+                }
+                if continuity_ready
+                else {}
+            ),
             **({"nightmare_ready": True, "prefix_only": prefix_only} if nightmare_ready else {}),
             **(
                 {
@@ -889,6 +1108,7 @@ def measure(case, *, cambion=False, class_ready=False, nightmare_ready=False, pr
                 if e["before"]["position"][2] >= 5
                 or not e["won"]
                 or (nightmare_ready and e["label"] == "Nightmare")
+                or (continuity_ready and e.get("encounter") != "ordinary")
             ],
             "story": run.player.main_story,
             "final": final,
@@ -926,9 +1146,23 @@ def main():
     parser.add_argument(
         "--nightmare-prefix", action="store_true", help="Stop after Nightmare settlement"
     )
+    parser.add_argument(
+        "--continuity-ready",
+        action="store_true",
+        help="Earned expedition reserves and affinity progression",
+    )
+    parser.add_argument(
+        "--cambion-control",
+        action="store_true",
+        help="Reproduce pre-resupply and pre-cadence optional continuity cohort",
+    )
     args = parser.parse_args()
+    if args.cambion_control and not (args.continuity_ready and args.cambion):
+        parser.error("--cambion-control requires --continuity-ready --cambion")
     if sum((args.class_ready, args.cambion, args.nightmare_ready)) > 1:
         parser.error("class-ready, cambion and nightmare-ready cohorts are separate")
+    if args.continuity_ready and (args.class_ready or args.nightmare_ready):
+        parser.error("continuity-ready is a separate cohort (may combine with cambion)")
     if args.nightmare_prefix and not args.nightmare_ready:
         parser.error("--nightmare-prefix requires --nightmare-ready")
     if args.limit is not None and args.limit <= 0:
@@ -960,20 +1194,22 @@ def main():
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        rows = []
-        for (index, _), row in zip(
-            selected,
-            pool.map(
-                partial(
-                    measure,
-                    cambion=args.cambion,
-                    class_ready=args.class_ready,
-                    nightmare_ready=args.nightmare_ready,
-                    prefix_only=args.nightmare_prefix,
-                ),
-                (case for _, case in selected),
-            ),
-        ):
+        rows = {}
+        worker = partial(
+            measure,
+            cambion=args.cambion,
+            class_ready=args.class_ready,
+            nightmare_ready=args.nightmare_ready,
+            prefix_only=args.nightmare_prefix,
+            continuity_ready=args.continuity_ready,
+            cambion_control=args.cambion_control,
+        )
+        # Save each terminal receipt as soon as it is available. An unusually
+        # long early case must not hide later results if a job is interrupted.
+        pending = {pool.submit(worker, case): index for index, case in selected}
+        for future in as_completed(pending):
+            index = pending[future]
+            row = future.result()
             print(
                 row["route"],
                 row["seed"],
@@ -985,21 +1221,22 @@ def main():
             (args.output_dir / f"route-{index:03d}.json").write_text(
                 json.dumps(row, indent=2, default=str)
             )
-            rows.append(
-                {
-                    key: value
-                    for key, value in row.items()
-                    if key
-                    not in (
-                        "milestones",
-                        "battle_evidence",
-                        "story",
-                        "final",
-                        "interaction_evidence",
-                    )
-                }
-            )
+            rows[index] = {
+                key: value
+                for key, value in row.items()
+                if key
+                not in (
+                    "milestones",
+                    "battle_evidence",
+                    "story",
+                    "final",
+                    "interaction_evidence",
+                    "affinity_evidence",
+                    "resource_evidence",
+                )
+            }
     if rows:
+        rows = [rows[index] for index in sorted(rows)]
         with (args.output_dir / "routes.csv").open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
