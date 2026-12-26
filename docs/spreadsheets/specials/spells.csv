@@ -124,7 +124,7 @@ Nightmare Fuel,NightmareFuel,Spells,Skill,Offensive,,20,Mana,1.0,,single_opponen
 Noxious Mist,NoxiousMist,Spells,Spell,Poison,Nature,14,Mana,1.0,,all_opponents,False,True,,Druid,,False,,Deal Poison damage to all enemies and possibly Poison each target.
 Nullify Poison,NullifyPoison,Spells,Spell,Support,Nature,6,Mana,1.0,,single_opponent,False,True,,Pathfinder,,False,,Cure the target's poison effect.
 Oblivion,Oblivion,Spells,Spell,Shadow,,50,Mana,4.0,5,single_opponent,False,True,,,Vesperion,False,,"Tears open a rift to the void, unleashing pure darkness that may annihilate the target outright or drain their very essence."
-Petrify,Petrify,Spells,Spell,Death,,50,Mana,1.0,,single_opponent,False,True,2,Wizard,Basilisk,True,,Gaze at the enemy and turn them into stone.
+Petrify,Petrify,Spells,Spell,Death,,50,Mana,1.0,,single_opponent,False,True,2,Wizard,,True,,Gaze at the enemy and turn them into stone.
 Photon Sphere,PhotonSphere,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,Wizard,Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
 Photon Sphere,Ultima,Spells,Spell,Non-elemental,,150,Mana,1.5,4,all_opponents,False,True,3,,Merzhin; Red Dragon,True,,"Collapse a sphere of light across every enemy, striking each target repeatedly with non-elemental damage."
 Plant Seeds,PlantSeeds,Spells,Spell,Earth,Nature,0,,1.0,,single_opponent,False,True,,Archdruid,,False,,Spread seeds of life around the battlefield; each seed changes the growth.

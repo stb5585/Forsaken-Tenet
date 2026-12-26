@@ -836,3 +836,21 @@ Automated lifecycle coverage does not close these manual acceptance items:
   on a completed-chamber revisit. Check recovery of an interrupted victory.
 - Automated controlled fixtures do not establish visual acceptance,
   enjoyment, or reasonable difficulty across all 24 class paths.
+
+### Post-Cerberus attrition
+
+- Meet an ordinary Basilisk without Stone protection. Confirm there is time
+  to Defend or interrupt the visible Petrifying Gaze, and that it cannot
+  repeat the lethal contest in the same encounter. Check unguarded risk and
+  the Gorgon Pendant separately.
+- Fight an Archvile with melee and magic. Observe active Shadow retaliation,
+  the depleted-armor melee window, and its return; test the response under
+  control effects and after retreat/re-entry.
+- Earn an animal companion with Tame, then cross the Archvile region.
+  Confirm it waits during active Shadow armor, attacks during the opening,
+  and explicit commands remain usable. Check companion health and recovery
+  on multiple adjacent encounters without reload.
+- Return from Cerberus with earned resources and complete the relic, town
+  turn-ins, Guardian trials and ending. Compare reserve purchases, actual
+  use and remaining gold; do not interpret a stocked fixture as continuous
+  earned survival.

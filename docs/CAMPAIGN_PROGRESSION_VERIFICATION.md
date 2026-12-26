@@ -3636,3 +3636,72 @@ earned recovery and the Archvile/Basilisk encounters; separately inspect
 companion survival and legal replacement in the Ranger/Beast Master
 progression. Then rerun all 88 with a justified selected policy, rather
 than declaring this targeted experiment universal campaign acceptance.
+
+## Post-Cerberus ordinary attrition and companion survival (PR 158 follow-up)
+
+The merged PR 158 tree reproduced five selected linked defeats exactly:
+cases 3, 21 and 45 died to Archvile, and cases 5 and 49 to Basilisk.
+All five had defeated Cerberus. The failed entries had 302–546 HP
+(36–66% of maximum) and no remaining shop health potion stacks;
+their gold balances exceeded 100,000. Four had a winning diagnostic
+rested copy, while the case 45 Ninja lost even when rested. Case 49
+actually died after the immediate Petrify; cases 5 and 49 were not
+identical failure mechanisms. This is production combat and earned
+resource attrition, not a trial-settlement failure.
+
+### Encounter-local changes
+
+- Basilisk retains poison, Slam, Bad Breath, rewards, resistance and
+  Stone immunity. Its instant-death spell is replaced on that enemy
+  only by the existing guardable, interruptible Petrifying Gaze
+  (one opening per fight, original 50 MP cost). The underlying
+  player spell, Cockatrice cost and shared spell effects are unchanged.
+- Archvile retains its offensive/control arsenal, elemental resistance,
+  parry and rewards. It cycles two active opportunities with retaliatory
+  Demon Armor and four with depleted ordinary Demon Armor (including
+  the transition opportunity). The nameplate and combat messages reveal
+  the opening; control pauses the cycle. No global armor coefficient
+  is changed.
+- Archvile's original Demon Armor returns Shadow damage to successful
+  attackers, including the auto-attacking tamed Battle Toad. The
+  intermediate candidate allowed all four earned toads to reach Cerberus
+  alive and all four routes to complete the epilogue and save round-trip,
+  but all four toads then died to Cerberus's existing heated hide. The
+  final candidate therefore also withholds automatic companion melee
+  during that existing dangerous phase. Explicit learned commands are
+  not suppressed; no health, resurrection, or free replacement is granted.
+- Separate `--post-cerberus-ready` verification policy purchases an
+  enlarged late expedition health reserve (six total pool equivalents,
+  up to half of remaining gold instead of three/one-third). It starts
+  only with the real town departure for Cerberus and leaves the earlier
+  policy intact. Shop pricing, legal inventory, travel and recovery remain
+  production paths. It is a sensitivity, not a runtime economy change.
+
+The report `2026-12-25-post-cerberus-linked.csv` distinguishes the
+reproduced controls, encounter-only candidate, reserve sensitivity and
+intermediate/final companion candidates. The encounter changes can affect
+ordinary enemies before Cerberus, so linked results are matched route
+definitions and seeds, not identical later encounter snapshots.
+
+Reproduction (same existing 88-case ordering):
+
+```bash
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --case-index 0 --case-index 3 --case-index 5 --case-index 7 \
+  --case-index 9 --case-index 21 --case-index 45 --case-index 49 \
+  --case-index 51 --case-index 65 --workers 5 --output-dir /tmp/post-candidate
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --post-cerberus-ready --case-index 3 --case-index 5 --case-index 21 \
+  --case-index 45 --case-index 49 --workers 5 --output-dir /tmp/post-reserve
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --companion-ready --case-index 26 --case-index 28 --case-index 70 \
+  --case-index 72 --workers 4 --output-dir /tmp/post-companions
+```
+
+PR 158 controls use the same commands without the new reserve
+flag and without the production changes. The current report is a targeted
+cohort, not full 88-route acceptance; manual playtesting remains
+necessary. Existing compact companion state does not persist exact
+current HP across reconstruction, so the survival measurement deliberately
+uses the linked route without a mid-journey reload; do not infer companion
+attrition persistence from the ending story save check.

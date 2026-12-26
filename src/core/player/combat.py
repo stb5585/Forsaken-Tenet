@@ -78,6 +78,10 @@ class PlayerCombatMixin:
                     return command_text
                 if not ability_mechanics.tamed_companion_should_auto_act(self):
                     return ""
+                if getattr(target, "companion_auto_attack_hazard", False):
+                    return (
+                        f"{self.familiar.name} holds back from {target.name}'s retaliatory armor.\n"
+                    )
                 familiar_str += f"{self.familiar.name} attacks {target.name}.\n"
                 companion_damage_mod = 0.75 * promotion_kits.companion_bond_multiplier(self)
                 companion_damage_mod *= ability_mechanics.tamed_companion_damage_multiplier(

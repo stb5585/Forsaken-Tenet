@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.core import abilities, enemies, items, map_tiles
+from src.core import abilities, companions, enemies, items, map_tiles
 from src.core.combat.action_interface import guardable_enemy_charge_active
 from src.core.combat.action_queue import ActionPriority
 from src.core.combat.battle_engine import BattleEngine
@@ -19,6 +19,7 @@ from tests.test_framework import TestGameState
     [
         (enemies.Domingo, map_tiles.DomingoBossRoom, "Focused Photon Sphere", "guard dampens"),
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze", "shields their eyes"),
+        (enemies.Basilisk, map_tiles.CavePath, "Petrifying Gaze", "shields their eyes"),
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow", "avoids the stun"),
         (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush", "avoids the stun"),
         (enemies.RedDragon, map_tiles.RedDragonBossRoom, "Dragon Breath (Fire)", "guard dampens"),
@@ -424,6 +425,7 @@ def test_screech_silence_and_regen_are_encounter_local(monkeypatch):
         (enemies.Wendigo, map_tiles.WendigoBossRoom, "Wendigo Crushing Blow"),
         (enemies.Minotaur, map_tiles.MinotaurBossRoom, "Minotaur Rush"),
         (enemies.Cockatrice, map_tiles.CockatriceBossRoom, "Petrifying Gaze"),
+        (enemies.Basilisk, map_tiles.CavePath, "Petrifying Gaze"),
         (enemies.Domingo, map_tiles.DomingoBossRoom, "Focused Photon Sphere"),
     ],
 )
@@ -808,3 +810,71 @@ def test_merzhin_retains_repeatable_offense():
         enemy.action_stack = [{"ability": name, "priority": ActionPriority.HIGH}]
         for _ in range(2):
             assert enemy.options(player, [], room) == ("Cast Spell", name)
+
+
+def test_basilisk_gaze_is_encounter_local_and_preserves_stone_protection():
+    enemy = enemies.Basilisk()
+    assert "Petrify" not in enemy.spellbook["Spells"]
+    assert enemy.single_use_abilities == {"Petrifying Gaze"}
+    assert enemy.spellbook["Skills"]["Petrifying Gaze"].cost == 50
+    assert abilities.PetrifyingGaze().cost == 20
+    assert abilities.Petrify().cost == 50
+    player = TestGameState.create_player(class_name="Warrior")
+    player.equipment["Pendant"] = items.GorgonPendant()
+    hp = player.health.current
+    for _ in range(3):
+        enemy.spellbook["Skills"]["Petrifying Gaze"].use(enemy, player)
+    assert player.health.current == hp
+
+
+def test_archvile_armor_cycle_and_tamed_companion_safety(monkeypatch):
+    from src.core.classes import ability_mechanics
+
+    player = TestGameState.create_player(class_name="Beast Master")
+    player.familiar = companions.TamedCompanion(enemies.BattleToad())
+    enemy = enemies.Archvile()
+    monkeypatch.setattr(ability_mechanics, "tamed_companion_should_auto_act", lambda *_: True)
+    hp = player.familiar.health.current
+    assert "retaliates" in enemy.encounter_phase_label
+    assert "holds back" in player.familiar_turn(enemy)
+    assert player.familiar.health.current == hp
+
+    # Armor still really hurts an attacker while charged.
+    player.familiar._apply_equipment_effects(enemy, "Weapon", 10, 1)
+    assert player.familiar.health.current < hp
+    for _ in range(2):
+        assert enemy.prepare_encounter_turn() == (True, "")
+    assert "fades" in enemy.prepare_encounter_turn()[1]
+    assert not enemy.companion_auto_attack_hazard
+    assert "melee opening" in enemy.encounter_phase_label
+    hp = player.familiar.health.current
+    assert "attacks" in player.familiar_turn(enemy)
+    assert player.familiar.health.current == hp
+    for _ in range(3):
+        assert enemy.prepare_encounter_turn() == (True, "")
+    assert "reforms" in enemy.prepare_encounter_turn()[1]
+    assert enemy.companion_auto_attack_hazard
+    for _ in range(3):
+        enemy.prepare_encounter_turn()
+    assert not enemy.shadow_armor_active
+    enemy.effects(end=True)
+    assert enemy.shadow_armor_active
+    assert isinstance(enemy.equipment["Armor"], items.DemonArmor2)
+    assert enemy.prepare_encounter_turn() == (True, "")
+
+
+def test_tamed_companion_respects_existing_cerberus_hide_window(monkeypatch):
+    from src.core.classes import ability_mechanics
+
+    player = TestGameState.create_player(class_name="Beast Master")
+    player.familiar = companions.TamedCompanion(enemies.BattleToad())
+    enemy = enemies.Cerberus()
+    monkeypatch.setattr(ability_mechanics, "tamed_companion_should_auto_act", lambda *_: True)
+    hp = player.familiar.health.current
+    assert "holds back" in player.familiar_turn(enemy)
+    assert player.familiar.health.current == hp
+    enemy._set_maul_phase("recovering")
+    assert "attacks" in player.familiar_turn(enemy)
+    assert player.familiar.health.current == hp
+    enemy._set_maul_phase("guarding")
+    assert "holds back" in player.familiar_turn(enemy)

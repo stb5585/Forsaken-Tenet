@@ -20,7 +20,7 @@ name: Petrifying Gaze
 type: ChargingSkill
 subtype: Death
 description: >-
-  The Cockatrice fixes its gaze on its prey. Defend to shield your eyes,
+  The creature fixes its gaze on its prey. Defend to shield your eyes,
   interrupt the preparation, or rely on existing Stone protection.
 cost: 20
 charge_time: 2
