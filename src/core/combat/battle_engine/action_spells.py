@@ -225,23 +225,20 @@ class SpellActionMixin:
         return ""
 
     def _cast_spell_with_context(self, spell: object, caster: object, target: object) -> object:
-        """Cast a spell, passing this engine only when the spell accepts it."""
+        """Scope the blessing and pass the engine only when the spell accepts it."""
         with chalice.ability_context(caster, spell):
-            return self._invoke_spell(spell, caster, target)
-
-    def _invoke_spell(self, spell: object, caster: object, target: object) -> object:
-        cast = getattr(spell, "cast")
-        try:
-            signature = inspect.signature(cast)
-        except (TypeError, ValueError):
+            cast = getattr(spell, "cast")
+            try:
+                signature = inspect.signature(cast)
+            except (TypeError, ValueError):
+                return cast(caster, target=target)
+            accepts_engine = any(
+                parameter.kind == inspect.Parameter.VAR_KEYWORD or parameter.name == "battle_engine"
+                for parameter in signature.parameters.values()
+            )
+            if accepts_engine:
+                return cast(caster, target=target, battle_engine=self)
             return cast(caster, target=target)
-        accepts_engine = any(
-            parameter.kind == inspect.Parameter.VAR_KEYWORD or parameter.name == "battle_engine"
-            for parameter in signature.parameters.values()
-        )
-        if accepts_engine:
-            return cast(caster, target=target, battle_engine=self)
-        return cast(caster, target=target)
 
     def _execute_runic_boost(self, choice: str | None) -> str:
         """Spend a rune to empower and cast a matching natural spell."""

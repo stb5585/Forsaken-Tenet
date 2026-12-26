@@ -32,3 +32,20 @@ mypy (31 files), compileall and spreadsheet export passed. The coverage
 suite was started before the final Merzhin and additional fixture changes;
 its result cannot be treated as a full final-tree coverage certification.
 GitHub CI must validate the final commit with the unchanged 80% gate.
+
+### PR #155 CI follow-up
+
+The initial hosted Game CI run (51867270400) completed 4,887 tests
+successfully and reached 85.71% source coverage, but failed the existing
+battle-engine composition contract: the Chalice scope wrapper introduced
+an extra private mixin method (83 instead of 82). The correction keeps
+the ability context and signature-aware dispatch in the existing
+`_cast_spell_with_context` method. No compatibility assertion or coverage
+threshold is changed, and no gameplay, data or export changes are needed.
+The corrected commit requires a new hosted CI run.
+Local correction validation: reproduced the 83/82 failure before editing;
+1,123 focused core/combat/data-driven tests (including the previously
+failing composition test), 27 campaign/export tests, and the combat
+runtime replay passed after editing. All source-wide static gates,
+strict mypy and compileall passed again. The full hosted suite must
+still run on the corrected revision.
