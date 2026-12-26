@@ -89,8 +89,11 @@ class PlayerStateMixin:
     def ensure_tamed_companion(self):
         from .. import companions
 
-        state = ability_mechanics.normalize_tamed_companion(getattr(self, "tamed_companion", None))
-        companions.install_tamed_companion_state(self, state)
+        state = ability_mechanics.snapshot_tamed_companion(self)
+        if state["active"] or getattr(getattr(self, "familiar", None), "spec", None) == "Tamed":
+            companions.install_tamed_companion_state(self, state)
+        else:
+            self.tamed_companion = state
         return self.tamed_companion
 
     def ensure_temporary_exploration_effects(self):

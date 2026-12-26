@@ -419,9 +419,7 @@ class CharacterLayoutMixin:
         entries: list[tuple[str, Any]] = []
         familiar = getattr(player_char, "familiar", None)
         class_name = self._attr_name(getattr(player_char, "cls", None), "")
-        tamed_state = ability_mechanics.normalize_tamed_companion(
-            getattr(player_char, "tamed_companion", None)
-        )
+        tamed_state = ability_mechanics.snapshot_tamed_companion(player_char)
         tamed_roster = tamed_state.get("companions", [])
         if isinstance(tamed_roster, list) and tamed_roster:
             try:

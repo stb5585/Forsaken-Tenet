@@ -854,3 +854,22 @@ Automated lifecycle coverage does not close these manual acceptance items:
   turn-ins, Guardian trials and ending. Compare reserve purchases, actual
   use and remaining gold; do not interpret a stocked fixture as continuous
   earned survival.
+
+
+### Beast Master finale preparation and companion persistence
+
+- Tame a real animal, name it, let it take damage, and save in the dungeon.
+  Reload, rename and switch between two held animals. Check each animal's
+  condition and remaining resources; switching must not grant a heal.
+- Allow an animal to be defeated. The roster should show “Downed — rest in
+  town”; it must not act, trigger its special or receive a revival from a
+  rename, reload or a successful retame of the same held species. Return
+  to Silvana and rest, then confirm both animals' HP/MP, bond and nickname.
+- At the last real Silvana visit, inspect the Alchemist's Echo Screen, buy
+  one with earned gold and bring it through the Guardian trials. During
+  true Vesperion use the item when Silence prevents the intended skills.
+  Confirm the existing Vesperion phases and epilogue are unchanged.
+- For the Wizard compare the normal prepared purse with the larger review
+  purse; inspect actual potion purchases, spell choices and remaining health
+  before the sixth-floor return. The headless reserve policy is not a
+  prescription for every human playthrough.

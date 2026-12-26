@@ -3184,3 +3184,22 @@ def test_dungeon_character_screen_router_lazy_loads_modern_default(monkeypatch):
     assert first is second
     assert first.background == "dungeon-bg"
     assert created == [first]
+
+
+def test_ranger_companion_condition_uses_live_down_state_not_reconstructed_full_health():
+    from src.core import enemies
+    from src.core.classes import ability_mechanics
+    from tests.test_framework import TestGameState
+
+    screen = ModernCharacterScreen(_make_presenter())
+    player = TestGameState.create_player(class_name="Ranger", level=30)
+    animal = enemies.GiantRat()
+    animal.health.current = 1
+    ability_mechanics.attempt_tame(player, animal, rng=SimpleNamespace(random=lambda: 0.0))
+    player.familiar.health.current = 1
+    kind, entry = screen.class_companion_entries(player)[0]
+    assert ("Condition", "Injured") in screen.companion_summary_rows(kind, entry)
+    player.familiar.health.current = 0
+    kind, entry = screen.class_companion_entries(player)[0]
+    assert ("Condition", "Downed — rest in town") in screen.companion_summary_rows(kind, entry)
+    assert player.familiar.health.current == 0

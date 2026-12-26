@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from .. import main_story, quest_progress, thieves_guild
 from .. import town as town_core
 from ..character import Combat, Level, Resource, Stats
-from ..classes import bard, promotion_kits, transformation
+from ..classes import ability_mechanics, bard, promotion_kits, transformation
 from ..contracts import ActionReference
 from ..identity import CLASS_TYPES, RACE_TYPES
 from .errors import SaveValidationError
@@ -275,7 +275,9 @@ class PlayerDataSerializer:
                 None,
             ),
             "summons": SummonSerializer.serialize_summons(getattr(player, "summons", {})),
-            "tamed_companion": getattr(player, "tamed_companion", None),
+            "tamed_companion": ability_mechanics.snapshot_tamed_companion(
+                player, clear_pending=True
+            ),
             "familiar_state": (
                 {
                     "race": getattr(player.familiar, "race", ""),
@@ -637,6 +639,9 @@ class PlayerDataSerializer:
             "tamed_companion", getattr(player, "tamed_companion", None)
         )
         if hasattr(player, "ensure_tamed_companion"):
+            player.tamed_companion = ability_mechanics.snapshot_tamed_companion(
+                player, clear_pending=True
+            )
             player.ensure_tamed_companion()
         player.temporary_exploration_effects = data.get(
             "temporary_exploration_effects",

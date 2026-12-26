@@ -2269,8 +2269,14 @@ and stronger awakened-ring `Shared Recovery`.
 - Storage: extend existing `tamed_companion` save state with `bond` from `0` to
   `100`, `species`, `evolution`, `special_ability`, `active_index`, and a
   bounded `companions` list, plus combat-only `pending_command`, cleared on
-  combat end and save/load. Clamp invalid values on load; missing roster/flavor
-  fields default cleanly.
+  combat end and save/load. Each roster entry also persists current and maximum
+  HP/MP; legacy entries without a resource record reconstruct fully rested.
+  Explicit zero HP is retained. Renaming, selecting, releasing or saving a
+  companion does not replenish its resources. A real town rest restores every
+  held companion, including a defeated one, retaining nickname, species, base
+  identity and bond. A defeated companion cannot act or trigger its special.
+  Clamp invalid resource values on load; missing roster/flavor fields default
+  cleanly.
 - Tame flavor: a successful Ranger `Tame` starts the new companion at a small
   fresh bond with a species-derived special ability. The special should feel
   like a monster-training trait, not a separate command menu. The tame flow
@@ -2283,7 +2289,8 @@ and stronger awakened-ring `Shared Recovery`.
   shown in the normal `Skills` submenu.
 - Roster limit: `Tame` adds a new species to the held roster and makes it active
   while room remains. Retaming an already held species strengthens that bond and
-  makes it active. A full roster blocks new species with release-required
+  makes it active without refilling health or mana or replacing its identity.
+  A full roster blocks new species with release-required
   messaging instead of silently overwriting an older companion.
 - Bond gain: victory with an active living tamed companion creates an
   inverse-scaled bond opportunity. Low-bond companions usually gain larger

@@ -1211,7 +1211,12 @@ class PygameGame:
         if not getattr(self.player_char, "_suppress_heal_message", False):
             popup = ConfirmationPopup(
                 self.presenter,
-                "You rest in town. HP and MP fully restored.",
+                "You rest in town. HP and MP fully restored."
+                + (
+                    " Your tamed companions recover."
+                    if (getattr(self.player_char, "tamed_companion", None) or {}).get("companions")
+                    else ""
+                ),
                 show_buttons=False,
             )
             yield popup.configure(

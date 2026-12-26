@@ -135,7 +135,7 @@ def rename_tamed_companion(
     character: Any, custom_name: Any, roster_index: int | None = None
 ) -> None:
     """Set a tamed companion nickname while keeping the original animal identity."""
-    state = normalize_tamed_companion(getattr(character, "tamed_companion", None))
+    state = snapshot_tamed_companion(character)
     roster = list(state.get("companions", []))
     if not roster:
         character.tamed_companion = state
@@ -204,6 +204,22 @@ def _tamed_entry_from_state(state: Any) -> dict[str, Any]:
         normalized["pending_command"] = str(pending) if pending else None
         base = state.get("base")
         normalized["base"] = base if isinstance(base, dict) else {}
+        resources = state.get("resources")
+        if isinstance(resources, dict):
+            saved = {}
+            for name in ("health", "mana"):
+                value = resources.get(name)
+                if isinstance(value, dict):
+                    try:
+                        maximum = max(1 if name == "health" else 0, int(value["max"]))
+                        saved[name] = {
+                            "max": maximum,
+                            "current": max(0, min(maximum, int(value["current"]))),
+                        }
+                    except (KeyError, TypeError, ValueError, OverflowError):
+                        continue
+            if saved:
+                normalized["resources"] = saved
     normalized.pop("companions", None)
     normalized.pop("active_index", None)
     return normalized
@@ -309,13 +325,57 @@ def normalize_tamed_companion(state: Any) -> dict[str, Any]:
     return normalized
 
 
-def activate_tamed_companion(character: Any, roster_index: int) -> str:
+def snapshot_tamed_companion(character: Any, *, clear_pending: bool = False) -> dict[str, Any]:
+    """Capture live resources before saving or reconstructing the selected animal."""
     state = normalize_tamed_companion(getattr(character, "tamed_companion", None))
+    roster = state["companions"]
+    index = state["active_index"]
+    if index is None:
+        return state
+    entry = roster[index]
+    familiar = getattr(character, "familiar", None)
+    if (
+        getattr(familiar, "spec", None) == "Tamed"
+        and _tamed_enemy_class_key(getattr(familiar, "enemy_class", None)) == entry["enemy_class"]
+    ):
+        entry["resources"] = {}
+        for name in ("health", "mana"):
+            resource = getattr(familiar, name)
+            entry["resources"][name] = {
+                "max": int(resource.max),
+                "current": max(0, min(int(resource.max), int(resource.current))),
+            }
+    if clear_pending or entry.get("resources", {}).get("health", {}).get("current") == 0:
+        entry["pending_command"] = None
+    return _with_active_tamed_companion(roster, index)
+
+
+def recover_tamed_companions(character: Any) -> None:
+    """A town rest restores the entire retained roster, not its identity or bond."""
+    if not character.in_town():
+        return
+    state = snapshot_tamed_companion(character, clear_pending=True)
+    if not state["companions"]:
+        return
+    for entry in state["companions"]:
+        entry.pop("resources", None)
+        entry["pending_command"] = None
+    from ... import companions
+
+    companions.install_tamed_companion_state(
+        character, _with_active_tamed_companion(state["companions"], state["active_index"])
+    )
+
+
+def activate_tamed_companion(character: Any, roster_index: int) -> str:
+    state = snapshot_tamed_companion(character)
     roster = list(state.get("companions", []))
     if roster_index < 0 or roster_index >= len(roster):
         return "No tamed companion is waiting there.\n"
     from ... import companions
 
+    for entry in roster:
+        entry["pending_command"] = None
     companions.install_tamed_companion_state(
         character, _with_active_tamed_companion(roster, roster_index)
     )
@@ -323,7 +383,7 @@ def activate_tamed_companion(character: Any, roster_index: int) -> str:
 
 
 def release_tamed_companion(character: Any, roster_index: int | None = None) -> str:
-    state = normalize_tamed_companion(getattr(character, "tamed_companion", None))
+    state = snapshot_tamed_companion(character)
     roster = list(state.get("companions", []))
     if not roster:
         return "There is no tamed companion to release.\n"
@@ -374,7 +434,7 @@ def tamed_companion_special_turn(
     owner: Any, target: Any, *, hit: bool = False, crit: bool = False
 ) -> str:
     companion = getattr(owner, "familiar", None)
-    if companion is None or getattr(companion, "spec", "") != "Tamed":
+    if not has_living_tamed_companion(owner):
         return ""
     bond = max(0, min(100, int(getattr(companion, "bond", 0) or 0)))
     special_bond = 25

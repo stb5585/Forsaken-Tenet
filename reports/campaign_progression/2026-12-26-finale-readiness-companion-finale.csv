@@ -1,0 +1,97 @@
+case,enemy,encounter,level,class,hp,hp_max,mp,mp_max,won,timeout,invalid,turns,terminal_hp,terminal_mp,enemy_hp,companion_entry_name,companion_entry_bond,companion_entry_health,companion_entry_health_max,companion_entry_mana,companion_entry_mana_max,companion_exit_name,companion_exit_bond,companion_exit_health,companion_exit_health_max,companion_exit_mana,companion_exit_mana_max,echo_screen_owned,echo_screen_used
+26,Cerberus,named,70,Beast Master,752,857,475,781,True,False,0,54,534,370,0,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,0,0
+26,Vesperion,false-final,80,Beast Master,997,997,866,891,False,False,0,5,369,790,3666,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,0
+26,Triangulus Echo,guardian,80,Beast Master,913,997,670,891,True,False,0,11,858,645,0,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,0
+26,Infinitas Echo,guardian,80,Beast Master,997,997,805,891,True,False,0,17,960,765,0,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,0
+26,Reflection Psychopomp,reflection,80,Beast Master,960,997,765,891,True,False,0,12,921,750,0,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,0
+26,Vesperion,true-final,80,Beast Master,921,997,750,891,True,False,0,43,905,564,0,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,1
+27,Cerberus,named,70,Beast Master,743,856,481,781,True,False,0,49,581,391,0,Battle Toad,88,25,25,16,16,Battle Toad,89,25,25,16,16,0,0
+27,Vesperion,false-final,80,Beast Master,996,996,866,891,False,False,0,5,311,790,3666,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+27,Triangulus Echo,guardian,80,Beast Master,907,996,685,891,True,False,0,11,849,660,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+27,Infinitas Echo,guardian,80,Beast Master,996,996,820,891,True,False,0,17,957,780,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+27,Reflection Psychopomp,reflection,80,Beast Master,957,996,780,891,True,False,0,12,920,765,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+27,Vesperion,true-final,80,Beast Master,920,996,765,891,True,False,0,45,897,574,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,1
+28,Cerberus,named,70,Beast Master,825,857,541,781,True,False,0,39,508,456,0,Battle Toad,88,25,25,16,16,Battle Toad,88,25,25,16,16,0,0
+28,Vesperion,false-final,81,Beast Master,1011,1011,877,902,False,False,0,5,321,800,3666,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+28,Triangulus Echo,guardian,81,Beast Master,994,1011,451,902,True,False,0,11,936,426,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+28,Infinitas Echo,guardian,81,Beast Master,1011,1011,588,902,True,False,0,8,1011,568,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+28,Reflection Psychopomp,reflection,81,Beast Master,1011,1011,568,902,True,False,0,14,988,548,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+28,Vesperion,true-final,81,Beast Master,988,1011,548,902,True,False,0,47,806,892,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,1
+29,Cerberus,named,72,Beast Master,782,884,542,803,True,False,0,35,502,472,0,Battle Toad,93,25,25,16,16,Battle Toad,93,25,25,16,16,0,0
+29,Vesperion,false-final,81,Beast Master,1010,1010,877,902,False,False,0,5,378,800,3666,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,1,0
+29,Triangulus Echo,guardian,81,Beast Master,1010,1010,451,902,True,False,0,11,956,426,0,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,1,0
+29,Infinitas Echo,guardian,81,Beast Master,1010,1010,588,902,True,False,0,8,1010,568,0,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,1,0
+29,Reflection Psychopomp,reflection,81,Beast Master,1010,1010,568,902,True,False,0,14,987,548,0,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,1,0
+29,Vesperion,true-final,81,Beast Master,987,1010,548,902,True,False,0,70,933,278,0,Battle Toad,94,26,26,16,16,Battle Toad,94,26,26,16,16,1,1
+30,Cerberus,named,70,Beast Master,784,857,666,781,True,False,0,55,647,566,0,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,0,0
+30,Vesperion,false-final,80,Beast Master,922,997,871,891,False,False,0,5,34,599,3666,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+30,Triangulus Echo,guardian,80,Beast Master,982,997,623,891,True,False,0,9,934,603,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+30,Infinitas Echo,guardian,80,Beast Master,997,997,763,891,True,False,0,20,865,718,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+30,Reflection Psychopomp,reflection,80,Beast Master,865,997,718,891,True,False,0,18,838,693,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+30,Vesperion,true-final,80,Beast Master,838,997,693,891,True,False,0,60,803,881,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,1
+31,Cerberus,named,70,Beast Master,845,856,691,781,True,False,0,56,382,581,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,0,0
+31,Vesperion,false-final,80,Beast Master,923,996,871,891,False,False,0,5,18,599,3666,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+31,Triangulus Echo,guardian,80,Beast Master,996,996,630,891,True,False,0,9,948,610,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+31,Infinitas Echo,guardian,80,Beast Master,996,996,770,891,True,False,0,13,980,740,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+31,Reflection Psychopomp,reflection,80,Beast Master,980,996,740,891,True,False,0,9,980,725,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+31,Vesperion,true-final,80,Beast Master,980,996,725,891,True,False,0,86,896,886,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,1
+32,Cerberus,named,70,Beast Master,706,857,711,781,True,False,0,50,732,621,0,Direwolf,91,28,28,8,8,Direwolf,91,28,28,8,8,0,0
+32,Vesperion,false-final,81,Beast Master,923,1011,871,902,False,False,0,5,81,596,3666,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+32,Triangulus Echo,guardian,81,Beast Master,1011,1011,451,902,True,False,0,9,965,431,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+32,Infinitas Echo,guardian,81,Beast Master,1011,1011,593,902,True,False,0,13,992,563,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+32,Reflection Psychopomp,reflection,81,Beast Master,992,1011,563,902,True,False,0,9,992,548,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+32,Vesperion,true-final,81,Beast Master,992,1011,548,902,True,False,0,76,780,847,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,1
+33,Cerberus,named,71,Beast Master,858,870,722,792,True,False,0,37,551,647,0,Direwolf,96,28,28,8,8,Direwolf,96,28,28,8,8,0,0
+33,Vesperion,false-final,81,Beast Master,937,1010,877,902,False,False,0,5,89,602,3666,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,0
+33,Triangulus Echo,guardian,81,Beast Master,1010,1010,451,902,True,False,0,9,964,431,0,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,0
+33,Infinitas Echo,guardian,81,Beast Master,1010,1010,593,902,True,False,0,13,993,563,0,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,0
+33,Reflection Psychopomp,reflection,81,Beast Master,993,1010,563,902,True,False,0,9,993,548,0,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,0
+33,Vesperion,true-final,81,Beast Master,993,1010,548,902,True,False,0,86,921,817,0,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,1
+70,Cerberus,named,70,Beast Master,739,857,470,781,True,False,0,54,525,365,0,Battle Toad,95,26,26,16,16,Battle Toad,95,26,26,16,16,1,0
+70,Vesperion,false-final,80,Beast Master,997,997,866,891,False,False,0,5,355,790,3666,Battle Toad,96,26,26,16,16,Battle Toad,96,26,26,16,16,1,0
+70,Triangulus Echo,guardian,80,Beast Master,964,997,640,891,True,False,0,11,908,615,0,Battle Toad,96,26,26,16,16,Battle Toad,96,26,26,16,16,1,0
+70,Infinitas Echo,guardian,80,Beast Master,997,997,775,891,True,False,0,17,959,735,0,Battle Toad,96,26,26,16,16,Battle Toad,96,26,26,16,16,1,0
+70,Reflection Psychopomp,reflection,80,Beast Master,959,997,735,891,True,False,0,12,920,720,0,Battle Toad,96,26,26,16,16,Battle Toad,96,26,26,16,16,1,0
+70,Vesperion,true-final,80,Beast Master,920,997,720,891,True,False,0,45,903,529,0,Battle Toad,96,26,26,16,16,Battle Toad,96,26,26,16,16,1,1
+71,Cerberus,named,70,Beast Master,738,856,476,781,True,False,0,69,662,741,0,Battle Toad,87,25,25,16,16,Battle Toad,88,25,25,16,16,1,0
+71,Vesperion,false-final,80,Beast Master,996,996,866,891,False,False,0,5,333,790,3666,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+71,Triangulus Echo,guardian,80,Beast Master,957,996,667,891,True,False,0,11,900,642,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+71,Infinitas Echo,guardian,80,Beast Master,996,996,802,891,True,False,0,17,957,762,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+71,Reflection Psychopomp,reflection,80,Beast Master,957,996,762,891,True,False,0,12,920,747,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+71,Vesperion,true-final,80,Beast Master,920,996,747,891,True,False,0,45,899,556,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,1
+72,Cerberus,named,70,Beast Master,857,857,541,781,True,False,0,35,598,466,0,Battle Toad,87,25,25,16,16,Battle Toad,88,25,25,16,16,0,0
+72,Vesperion,false-final,81,Beast Master,1011,1011,877,902,False,False,0,5,326,800,3666,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+72,Triangulus Echo,guardian,81,Beast Master,973,1011,451,902,True,False,0,11,916,426,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+72,Infinitas Echo,guardian,81,Beast Master,1011,1011,588,902,True,False,0,8,1011,568,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+72,Reflection Psychopomp,reflection,81,Beast Master,1011,1011,568,902,True,False,0,14,988,548,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,0
+72,Vesperion,true-final,81,Beast Master,988,1011,548,902,True,False,0,55,1011,346,0,Battle Toad,90,25,25,16,16,Battle Toad,90,25,25,16,16,1,1
+73,Cerberus,named,72,Beast Master,884,884,552,803,True,False,0,35,604,482,0,Battle Toad,92,25,25,16,16,Battle Toad,92,25,25,16,16,1,0
+73,Vesperion,false-final,81,Beast Master,1010,1010,877,902,False,False,0,5,378,800,3666,Battle Toad,93,26,26,16,16,Battle Toad,93,26,26,16,16,1,0
+73,Triangulus Echo,guardian,81,Beast Master,1010,1010,451,902,True,False,0,11,956,426,0,Battle Toad,93,26,26,16,16,Battle Toad,93,26,26,16,16,1,0
+73,Infinitas Echo,guardian,81,Beast Master,1010,1010,588,902,True,False,0,8,1010,568,0,Battle Toad,93,26,26,16,16,Battle Toad,93,26,26,16,16,1,0
+73,Reflection Psychopomp,reflection,81,Beast Master,1010,1010,568,902,True,False,0,14,987,548,0,Battle Toad,93,26,26,16,16,Battle Toad,93,26,26,16,16,1,0
+73,Vesperion,true-final,81,Beast Master,987,1010,548,902,True,False,0,55,1010,346,0,Battle Toad,93,26,26,16,16,Battle Toad,93,26,26,16,16,1,1
+74,Cerberus,named,70,Beast Master,845,857,676,781,True,False,0,55,776,576,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+74,Vesperion,false-final,80,Beast Master,919,997,871,891,False,False,0,5,18,599,3666,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+74,Triangulus Echo,guardian,80,Beast Master,997,997,630,891,True,False,0,9,948,610,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+74,Infinitas Echo,guardian,80,Beast Master,997,997,770,891,True,False,0,18,862,730,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+74,Reflection Psychopomp,reflection,80,Beast Master,862,997,730,891,True,False,0,18,833,705,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,0
+74,Vesperion,true-final,80,Beast Master,833,997,705,891,True,False,0,60,799,881,0,Direwolf,100,28,28,8,8,Direwolf,100,28,28,8,8,1,1
+75,Cerberus,named,70,Beast Master,753,856,691,781,True,False,0,56,777,586,0,Direwolf,90,28,28,8,8,Direwolf,90,28,28,8,8,1,0
+75,Vesperion,false-final,80,Beast Master,922,996,871,891,False,False,0,5,12,599,3666,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+75,Triangulus Echo,guardian,80,Beast Master,996,996,630,891,True,False,0,9,948,610,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+75,Infinitas Echo,guardian,80,Beast Master,996,996,770,891,True,False,0,13,980,740,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+75,Reflection Psychopomp,reflection,80,Beast Master,980,996,740,891,True,False,0,9,980,725,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,0
+75,Vesperion,true-final,80,Beast Master,980,996,725,891,True,False,0,76,650,431,0,Direwolf,92,28,28,8,8,Direwolf,92,28,28,8,8,1,1
+76,Cerberus,named,70,Beast Master,718,857,706,781,True,False,0,50,770,616,0,Direwolf,91,28,28,8,8,Direwolf,91,28,28,8,8,1,0
+76,Vesperion,false-final,81,Beast Master,926,1011,871,902,False,False,0,5,99,596,3666,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+76,Triangulus Echo,guardian,81,Beast Master,1011,1011,451,902,True,False,0,9,967,431,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+76,Infinitas Echo,guardian,81,Beast Master,1011,1011,593,902,True,False,0,13,994,563,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+76,Reflection Psychopomp,reflection,81,Beast Master,994,1011,563,902,True,False,0,9,994,548,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,0
+76,Vesperion,true-final,81,Beast Master,994,1011,548,902,True,False,0,83,835,842,0,Direwolf,93,28,28,8,8,Direwolf,93,28,28,8,8,1,1
+77,Cerberus,named,72,Beast Master,872,884,722,803,True,False,0,49,607,627,0,Direwolf,97,28,28,8,8,Direwolf,97,28,28,8,8,1,0
+77,Vesperion,false-final,81,Beast Master,937,1010,877,902,False,False,0,5,50,602,3666,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,1,0
+77,Triangulus Echo,guardian,81,Beast Master,1010,1010,451,902,True,False,0,9,963,431,0,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,1,0
+77,Infinitas Echo,guardian,81,Beast Master,1010,1010,593,902,True,False,0,13,993,563,0,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,1,0
+77,Reflection Psychopomp,reflection,81,Beast Master,993,1010,563,902,True,False,0,9,993,548,0,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,1,0
+77,Vesperion,true-final,81,Beast Master,993,1010,548,902,True,False,0,81,1010,847,0,Direwolf,99,28,28,8,8,Direwolf,99,28,28,8,8,1,1

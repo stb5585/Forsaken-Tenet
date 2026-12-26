@@ -205,6 +205,10 @@ def tamed_companion_from_state(state):
             )
     companion.name = ability_mechanics.tamed_companion_display_name(normalized)
     ability_mechanics.apply_tamed_companion_growth(companion, normalized)
+    for name, saved in normalized.get("resources", {}).items():
+        resource = getattr(companion, name)
+        resource.max = min(resource.max, saved["max"])
+        resource.current = min(resource.max, saved["current"])
     return companion
 
 

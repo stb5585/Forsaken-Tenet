@@ -44,6 +44,7 @@ from tools.analytics.readiness_policy import (
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
+    StatusReviewPolicy,
     benefits_from_mana,
 )
 from tools.analytics.simulation_runner import run_battle
@@ -277,6 +278,9 @@ class EndgameRun(resources.CampaignRun):
         self.walk(pos, recovery=False)
         return self.world[pos]
 
+    def finale_policy(self, mode, enemy):
+        return self.battle_policy("named")
+
     def finale_battle(self, player, enemy, tile):
         if isinstance(enemy, enemies.Vesperion):
             mode = (
@@ -293,6 +297,7 @@ class EndgameRun(resources.CampaignRun):
         self.field_recovery()
         self.prepare_named(enemy)
         before = resources.snapshot(player)
+        companion_before = ability_mechanics.snapshot_tamed_companion(player, clear_pending=True)
         seed = random.Random(f"{self.seed}:{mode}:{enemy.name}").randrange(2**32)
         scenario = FinaleScenario(
             player=player,
@@ -318,7 +323,7 @@ class EndgameRun(resources.CampaignRun):
                     scenario,
                     resources.MAX_TURNS,
                     rng=random.Random(seed),
-                    char1_policy=self.battle_policy("named")(),
+                    char1_policy=self.finale_policy(mode, enemy)(),
                     char2_policy=None,
                 )
         finally:
@@ -330,6 +335,11 @@ class EndgameRun(resources.CampaignRun):
         diagnostics = {}
         if diagnostic_input is not None and not won:
             diagnostics["matched_replays"] = resources.diagnostic_replays(diagnostic_input, seed)
+        if companion_before["active"]:
+            diagnostics["companion_before"] = companion_before
+            diagnostics["companion_after"] = ability_mechanics.snapshot_tamed_companion(
+                player, clear_pending=True
+            )
         self.log(
             "transition" if transition else "battle",
             enemy.name,
@@ -489,7 +499,15 @@ class EndgameRun(resources.CampaignRun):
             self.player
         ):
             raise resources.RouteStopped("ending save round-trip changed story or resources")
-        self.log("story", "Epilogue save round-trip", resources.snapshot(self.player))
+        companion = ability_mechanics.snapshot_tamed_companion(self.player, clear_pending=True)
+        if ability_mechanics.snapshot_tamed_companion(loaded, clear_pending=True) != companion:
+            raise resources.RouteStopped("ending save round-trip changed companion")
+        self.log(
+            "story",
+            "Epilogue save round-trip",
+            resources.snapshot(self.player),
+            companion=companion,
+        )
         self.stage_checkpoint("Ending complete")
 
 
@@ -802,7 +820,21 @@ class CerberusCompanionRun(CerberusReadyRun):
         p = self.player
         before = resources.snapshot(p)
         old_companion = ability_mechanics.has_living_tamed_companion(p)
-        super().battle(room, enemy, kind, seed)
+        companion_before = ability_mechanics.snapshot_tamed_companion(p, clear_pending=True)
+        try:
+            super().battle(room, enemy, kind, seed)
+        finally:
+            if companion_before["active"]:
+                self.log(
+                    "companion",
+                    "battle resources",
+                    before,
+                    animal=enemy.name,
+                    companion_before=companion_before,
+                    companion_after=ability_mechanics.snapshot_tamed_companion(
+                        p, clear_pending=True
+                    ),
+                )
         if getattr(enemy, "tamed_by_player", False):
             state = p.tamed_companion
             self.log(
@@ -823,7 +855,7 @@ class CerberusCompanionRun(CerberusReadyRun):
             p = scenario.player
             living = ability_mechanics.has_living_tamed_companion(p)
             result["companion_at_entry"] = (
-                {"name": p.tamed_companion["name"], "bond": p.tamed_companion["bond"]}
+                ability_mechanics.snapshot_tamed_companion(p, clear_pending=True)
                 if living
                 else None
             )
@@ -851,6 +883,52 @@ class PostCerberusReadyRun(PostCerberusReserveMixin, CerberusReadyRun):
 
 class PostCerberusCompanionRun(PostCerberusReserveMixin, CerberusCompanionRun):
     """Combine the separate earned-taming and late health reserve sensitivities."""
+
+
+class FinaleReadyRun(PostCerberusReserveMixin, CerberusCompanionRun):
+    """Prospective policy: earned companions, differentiated reserves and finale cures."""
+
+    def reserve_budget(self):
+        # The prepared Wizard already invests in gear and cures. Preserve the
+        # ordinary continuity purse for that preparation contract, independently
+        # of seed or itinerary; the review Wizard keeps expanded late reserves.
+        if self.player.cls.name == "Wizard" and self.preparation == "prepared":
+            return ContinuityReadyRun.reserve_budget(self)
+        return super().reserve_budget()
+
+    def town(self, next_enemy, *args, **kwargs):
+        self._finale_supply_visit = next_enemy == "Vesperion"
+        try:
+            return super().town(next_enemy, *args, **kwargs)
+        finally:
+            self._finale_supply_visit = False
+
+    def additional_supplies(self):
+        p = self.player
+        purchases = []
+        if (
+            getattr(self, "_finale_supply_visit", False)
+            and p.cls.name == "Beast Master"
+            and not p.inventory.get("Echo Screen")
+        ):
+            with readiness.seeded(
+                random.Random(f"{self.seed}:finale-cure:{len(self.events)}").randrange(2**32)
+            ):
+                rows = campaign.counterplay_shop_rows(p)
+            for name, item, price, _ in rows:
+                if name == "Echo Screen" and price <= p.gold:
+                    p.gold -= price
+                    p.modify_inventory(item)
+                    purchases.append(
+                        {"item": name, "price": price, "purpose": "finale silence cure"}
+                    )
+                    break
+        return purchases + super().additional_supplies()
+
+    def finale_policy(self, mode, enemy):
+        if mode == "true-final" and self.player.cls.name == "Beast Master":
+            return StatusReviewPolicy
+        return super().finale_policy(mode, enemy)
 
 
 class CambionAccessRun(EndgameRun):
@@ -1136,6 +1214,7 @@ def measure(
     cerberus_ready=False,
     companion_ready=False,
     post_cerberus_ready=False,
+    finale_ready=False,
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1165,6 +1244,10 @@ def measure(
             if not cerberus_ready:
                 raise ValueError("Post-Cerberus readiness requires Cerberus readiness")
             run_type = PostCerberusCompanionRun if companion_ready else PostCerberusReadyRun
+        if finale_ready:
+            if not cerberus_ready or companion_ready or post_cerberus_ready:
+                raise ValueError("Finale readiness requires Cerberus readiness alone")
+            run_type = FinaleReadyRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         run = run_type(*case, diagnose=True, **options)
         with resources.headless_settlement(run):
@@ -1195,12 +1278,13 @@ def measure(
             "optional_cambion_access": cambion,
             **({"cerberus_ready": True} if cerberus_ready else {}),
             **({"post_cerberus_ready": True} if post_cerberus_ready else {}),
+            **({"finale_ready": True} if finale_ready else {}),
             **(
                 {
                     "companion_ready": True,
                     "companion_evidence": [e for e in run.events if e["kind"] == "companion"],
                 }
-                if companion_ready
+                if companion_ready or finale_ready
                 else {}
             ),
             **({"cambion_control": True} if cambion_control else {}),
@@ -1304,7 +1388,16 @@ def main():
         action="store_true",
         help="Separate late earned health reserve sensitivity",
     )
+    parser.add_argument(
+        "--finale-ready",
+        action="store_true",
+        help="Prospective full-route reserve, companion and finale readiness policy",
+    )
     args = parser.parse_args()
+    if args.finale_ready and (
+        not args.cerberus_ready or args.companion_ready or args.post_cerberus_ready
+    ):
+        parser.error("--finale-ready requires --cerberus-ready without separate sensitivities")
     if args.post_cerberus_ready and not args.cerberus_ready:
         parser.error("--post-cerberus-ready requires --cerberus-ready")
     if args.companion_ready and not args.cerberus_ready:
@@ -1360,6 +1453,7 @@ def main():
             cerberus_ready=args.cerberus_ready,
             companion_ready=args.companion_ready,
             post_cerberus_ready=args.post_cerberus_ready,
+            finale_ready=args.finale_ready,
         )
         # Save each terminal receipt as soon as it is available. An unusually
         # long early case must not hide later results if a job is interrupted.

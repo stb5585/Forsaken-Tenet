@@ -3787,3 +3787,236 @@ status-specific supplies and earned tactics, and then run the full
 88-route campaign matrix with a prospectively selected policy. The
 broader companion-health persistence/recovery design and manual
 campaign acceptance remain independent concerns.
+
+## Finale readiness and companion persistence (PR 159 follow-up)
+
+The PR 159 targeted receipts establish two distinct issues. Cases 28 and 72
+(Beast Master) reached the true Vesperion fight with their earned animal
+surviving the Cerberus expedition, but died within six turns after Silence
+and Oblivion despite entering above 97% hero HP. Case 72's owned Echo Screen
+changed both its earned and hero-rested copied fight to wins when the existing
+status-aware policy used it; case 28 had no cure and even the rested copy lost.
+The prepared Wizard case 65 had previously completed on the normal reserve
+but regressed to Archvile when the larger late reserve was used. The review
+Wizard case 21 improved with the larger reserve. This evidence does not
+justify reducing Vesperion, Archvile or shared spell coefficients again.
+
+### Production companion recovery
+
+The compact roster previously reconstructed a fresh, full-health familiar
+on load or when renaming/selecting a companion. This was a real
+runtime attrition discrepancy, not merely a verification artifact. Each
+held entry now stores current and maximum HP and MP when its active live
+animal is captured. Reconstruction restores those bounded values after
+applying the existing bond-derived base growth; absent resource records in
+legacy saves retain the previous full-resource migration behavior. Explicit
+zero HP remains zero. Save capture is non-mutating and clears the serialized legacy
+pending-command field, as does selecting another animal or capturing a
+defeated one. Runtime commands retain their existing combat lifecycle. Retaming an
+already held species increases its bond without replacing its nickname,
+base identity, or resources. A defeated animal cannot trigger a special on
+retaliation. A real town rest restores the entire held roster, including
+defeated animals, preserving bond and identity. Town rest is the authorized
+recovery, not save, load, switch, rename or retame. Existing living-animal
+healing abilities remain unchanged.
+
+Resource maxima are bounded by the natural rebuilt maximum, preserving the
+previous live maximum rather than granting a reload-based refill. Town rest
+reconstructs at the currently earned bond. The inherited conservative bond
+scaling and class commands are not globally rebalanced. The Class tab
+shows injured or downed condition without introducing a technical stat
+sheet. Non-tamed Warlock familiars retain their existing independent
+persistence.
+
+### Prospective matched policy and full cohort
+
+`--continuity-ready --cerberus-ready --finale-ready` retains the existing
+known-route preparation and Cerberus response. It adds earned ordinary
+taming where the real class permits it; no companion is injected at class
+selection. The earlier reserve stays at one-third gold and three HP-pool
+equivalents. From the real Cerberus departure, the previously tested larger
+reserve applies except that an actual Wizard using the prepared contract
+retains the normal reserve. This is a prospective class/preparation rule,
+not a case-index or seed exception. Prepared Wizards already invest in
+gear and counterplay provisions. This is a headless supply sensitivity,
+not a production shop price or balance change.
+
+At the real Vesperion town visit Beast Masters buy at most one missing
+Echo Screen at the visible shop price, subject to earned gold, before the
+additional expedition reserve. The existing status-aware policy is selected
+only for true Vesperion in that class. It does not supply unknown abilities
+or free items. Guardian and false-final policy remain unchanged. The
+scripted battles now record live companion resources before and after, and
+the epilogue save check compares the entire companion roster in addition to
+story and hero resources. Ordinary battle companion evidence also records
+actual survival and damage, including failure entries. Diagnostic rested
+copies restore only the hero's resources, not the companion, and cannot
+transfer items or rewards back into the linked campaign.
+
+Reproduction:
+
+```bash
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --finale-ready --workers 8 --output-dir /tmp/finale-readiness
+python -m tools.finale_readiness_report \
+  --baseline reports/campaign_progression/2026-12-25-earned-continuity-routes.csv \
+  --linked /tmp/finale-readiness --output-dir reports/campaign_progression \
+  --prefix 2026-12-26-finale-readiness
+```
+
+The report requires all 88 matched case identities and the selected policy;
+it rejects execution-error receipts and incomplete cohorts. Combat defeats
+and timeouts remain legitimate terminal receipts. The 33/88 ending count
+from the PR 157 earned continuity run is the last complete matched-cohort
+comparison, not an extrapolation of PR 158 or PR 159 targeted wins.
+
+### Targeted linked outcomes
+
+The four named PR 159 targets were resolved without a new enemy balance
+change. Case 28's real Vesperion shop visit bought the missing Echo Screen
+for 916 gold. Case 72's existing prepared counterplay purchases already
+included a finale Echo Screen at the same price, so the new hook did not
+duplicate it. Both used one in true Vesperion.
+
+| Case | Prior targeted outcome | Current earned result | Cerberus entry level | True Vesperion entry HP | True Vesperion remaining HP | Ending level |
+|---|---|---|---:|---:|---:|---:|
+| 21 review Wizard | Larger reserve succeeds | Ending and save round-trip | 72 | 708/820 | 527 | 81 |
+| 28 review Beast Master | True Vesperion defeat, 6 turns | Ending and save round-trip, 47 turns in true final | 70 | 988/1011 | 806 | 81 |
+| 65 prepared Wizard | Larger reserve regresses to Archvile; normal reserve succeeds | Ending and save round-trip | 72 | 706/820 | 516 | 81 |
+| 72 prepared Beast Master | True Vesperion defeat, 6 turns | Ending and save round-trip, 55 turns in true final | 70 | 988/1011 | 1011 | 81 |
+
+The case 21 review Wizard spent 14,704 earned gold on additional
+Cerberus-departure health reserve; the case 65 prepared Wizard's
+normal reserve cost 5,812 gold, reproducing the respective successful
+PR 159 reserve receipts instead of case 65's unsuccessful 15,111-gold
+larger reserve. The case 28 and 72 Battle Toad companions each entered and
+exited true Vesperion at 25/25 HP and 16/16 MP and retained bond 90 on the
+ending save round-trip.
+
+The selected policy combines paid resource preparation and approved
+companion town recovery; the linked comparison is not a causal isolation
+of cure use alone or a statistically independent seed test. The prior
+matched copies justify the status response rather than another Vesperion
+nerf.
+
+### Completed 88-route evidence
+
+The complete eight-worker run returned **88/88 original route identities**
+and exited successfully, with no execution-error receipts and zero invalid
+linked combat intents. **56/88 (63.6%) completed the epilogue and verified
+its save/load transaction**, compared with 33/88 (37.5%) in the last full
+PR 157 earned-continuity cohort: 23 newly successful route definitions, no
+previous successful route regressed, and a 26.1-percentage-point increase.
+This comparison spans the intervening PR 158/159 encounter changes and the
+new policy; it does not attribute all improvement to one isolated change.
+
+| Intended class path | Prior full cohort | Prospective full cohort | Review | Prepared |
+|---|---:|---:|---:|---:|
+| Ninja | 7/20 | 20/20 | 10/10 | 10/10 |
+| Templar | 0/16 | 0/16 | 0/8 | 0/8 |
+| Wizard | 0/16 | 2/16 | 1/8 | 1/8 |
+| Beast Master | 10/16 | 16/16 | 8/8 | 8/8 |
+| Grandmaster of Arms | 16/20 | 18/20 | 8/10 | 10/10 |
+| **Total** | **33/88** | **56/88** | **27/44** | **29/44** |
+
+All **56 actual Cerberus entries** won and then settled all six Guardian
+trials, the Reflection, true Vesperion, and the epilogue save round-trip.
+No route that defeated Cerberus failed the return or finale in this cohort.
+The 32 terminal failures instead occurred before the actual Cerberus fight
+(27 in the Domingo prefix, two after reaching Polaris guardians, two in
+the Red Dragon stage, and one ordinary encounter on the Cerberus approach).
+Ten were battle-turn timeouts and 22 ordinary/encounter defeats; none was
+a harness execution exception or invalid action.
+
+All 16 Beast Master routes earned one real tame (eight Battle Toads and
+eight Direwolves), retained a living animal at and after Cerberus, used one
+owned Echo Screen in true Vesperion, and saved the complete companion roster
+at the ending. The ending animal HP was 25–28, with bond 90–100. There were
+zero living-to-downed transitions in the recorded linked ordinary and
+scripted battles. That survival result does not by itself verify the
+downed recovery branch: separate deterministic injured/downed tests,
+including an actual temporary on-disk save slot, verify that branch. Legacy
+saves without resource fields cannot reconstruct historical injuries and
+therefore migrate at full resources.
+
+Observed entry levels from the 911 benchmark battle receipts remain
+consistent with the same authored itinerary: Minotaur 10; Barghest 20;
+Nightmare 30–34; Cockatrice 38–41; Wendigo 38–44; Jester 47–52; Iron
+Golem 48–57; Red Dragon 64–67; Cerberus 70–72; Guardian combat trials,
+Reflection and true Vesperion 80–81. The optional-heavy routes are
+not intended-tier fixtures for every boss. No XP, promotion gate or
+encounter reward was modified, and Pseudodragon and the separate optional
+Cambion route are not measured in this ordinary cohort.
+
+The checked-in compact, reproducible evidence is:
+
+- [88 route receipts](../reports/campaign_progression/2026-12-26-finale-readiness-routes.csv)
+- [911 benchmark battle receipts](../reports/campaign_progression/2026-12-26-finale-readiness-benchmarks.csv)
+- [96 Cerberus and companion finale battle receipts](../reports/campaign_progression/2026-12-26-finale-readiness-companion-finale.csv)
+- [166 failure diagnostic replay receipts](../reports/campaign_progression/2026-12-26-finale-readiness-failed-replays.csv)
+
+### Remaining blockers and next matched phase
+
+The remaining 32 failures are not evidence of a finale problem: 14
+ended as actual Sorcerers, nine as Clerics, seven as Templars and two as
+Weapon Masters. The two routes that actually attained Wizard and arrived
+at Cerberus both completed the ending. All 16 intended Templar routes
+failed upstream, with the largest repeated blockers Earth Myrmidon,
+Warforged, Beholder, Sandworm and Basilisk across the affected class
+paths. Antlion and the repeated Earth Myrmidon/Brain Gorger/Behemoth
+cases remain particularly relevant to the prospective Wizard paths.
+The two review Grandmaster Xorn timeouts also have winning same-earned
+diagnostic copies.
+
+Across failures, 36 of 103 hero-rested copies and seven of 63 earned
+copies won (some encounters use multiple diagnostic policies; these are
+not independent trials). For Templar paths, five failures had at least
+one winning earned copy and four others only a winning rested copy.
+This supports class- and encounter-specific action economy and
+earned-resource preparation work before changing shared damage ratings.
+The known-route cohort uses two existing seeds and five class paths;
+manual exploration, other classes, independent seeds, and the separate
+optional Cambion branch remain outside this new full ordinary cohort.
+
+### Runtime replay correction
+
+The concurrent workflow-equivalent runtime sweep initially returned
+21/23 passing scenes. Jester and Iron Golem had already advanced to
+amber/venting when the script tried to capture the prior warning; both
+passed individual replays, but the first full coverage suite reproduced
+the Jester warning race. Traces show the warning was already available at
+the player decision following the first action, and the next action could
+advance the phase within its key-release frame. The corrected scripts now
+capture the warning at that stable decision and only then advance to and
+capture the new phase. The respective real runtime tests assert the
+warning is on the player decision screen. Both corrected scripts pass,
+including under the concurrent campaign workload. No runtime boss phase,
+timing coefficient, enemy stat, or campaign route policy changed.
+
+The campaign run began with the selected gameplay and route policy fixed.
+Later changes were the defensive companion attribute lookup for test/UI
+objects, condition rendering, evidence export, tests/docs and the
+independent runtime replay ordering correction. Those do not modify the
+actual linked campaign actions, RNG, resource or settlement rules.
+
+### Local verification gates
+
+- Final-source workflow-equivalent runtime sweep: 23/23 passed in one
+  run after the replay ordering correction. Final-source extended gameplay
+  verification: 41/41 passed. The earlier sweep's 21/23 initial result and
+  individual reruns are retained above rather than reported as a clean run.
+- Agent-context, dependency inventory, Black, isort, Ruff, asset budget,
+  complete ability taxonomy, deterministic contact fit, strict mypy
+  baseline and syntax checks all pass. Catalog exports were regenerated
+  with no tracked differences: no authored art, map or runtime catalog
+  data changed. The clean frozen distribution and out-of-checkout startup
+  smoke test passed.
+- The first full coverage attempt returned 4,930 passes and two failures
+  at 85.77% coverage. In addition to the Jester replay race, the explicit
+  split-module façade count needed to increase from 107 to 109 to include
+  the two new exported companion functions. The façade test now verifies
+  both names and all implementations. Targeted final-source verification
+  passed the 11 contract/persistence/report tests and all four selected
+  built-in/connected Jester and Iron Golem replay tests.
+  The final full-suite result is recorded in the
+  [phase execution plan](exec-plans/active/2026-12-26-finale-readiness.md).

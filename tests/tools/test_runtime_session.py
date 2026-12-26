@@ -225,6 +225,7 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert state["combat"]["jester_picture"] == "jester1.png"
         assert state["combat"]["phase_label"] == "Yellow Heckler"
         warning = json.loads((output / "jester-warning.json").read_text())
+        assert warning["screen"] == "CombatTurnState"
         assert warning["combat"]["jester_next_form"] == "amber"
         for name in ("jester-crimson", "jester-warning", "jester-amber"):
             assert (output / f"{name}.png").is_file()
@@ -232,6 +233,7 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert state["combat"]["golem_phase"] == "venting"
         assert state["combat"]["phase_label"] == "Core exposed"
         warning = json.loads((output / "golem-warning.json").read_text())
+        assert warning["screen"] == "CombatTurnState"
         assert warning["combat"]["golem_phase"] == "sealed"
         assert warning["combat"]["golem_turns"] == 2
         for name in ("golem-sealed", "golem-warning", "golem-venting"):
