@@ -1,6 +1,6 @@
 # Execution plan: Post-Cerberus attrition
 
-Status: Active; earned route verification in progress
+Status: Review-ready for source and linked evidence; coverage CI pending
 
 ## Goal and scope
 
@@ -18,7 +18,7 @@ Status: Active; earned route verification in progress
 - [x] Reproduce five named post-Cerberus failure routes from the prior cohort.
 - [x] Add encounter-local armor and gaze counterplay and regression tests.
 - [x] Add a separately selectable paid late-expedition reserve sensitivity.
-- [ ] Complete candidate linked and companion cohorts and compare to controls.
+- [x] Complete candidate linked and companion cohorts and compare to controls.
 - [ ] Complete CI checks and record manual acceptance limitations.
 
 ## Decisions
@@ -46,12 +46,33 @@ earlier progression policy or grant free recovery.
 ## Verification
 
 See the [campaign verification owner document](../../CAMPAIGN_PROGRESSION_VERIFICATION.md)
-for the control/candidate evidence. Manual checks: visible phase labels,
+for the control/candidate evidence and checked-in
+[43-receipt CSV](../../../reports/campaign_progression/2026-12-25-post-cerberus-linked.csv).
+Final linked cohort: 9/10 ending under the paid reserve, all five
+reproduced defeats recovered; the separate no-extra-reserve Wizard
+case 65 also completes. Four earned companions survive Cerberus;
+two routes complete the epilogue, two reach true Vesperion and fail.
+All six Guardian trials settle in these four routes. Zero invalid intents.
+
+Final focused encounter/item/Beast Master checks: 86 passed; campaign
+tool tests: 39 passed. Static checks, dependency/context, taxonomy,
+contact fit, asset budget, strict typing, syntax, rebuilt 731-portrait
+atlas and catalog exports passed. Frozen build and out-of-checkout
+startup pass. The extended profile has 41 passes; its initial
+23-scene workflow-equivalent sweep had one Jester mask wait exhaustion,
+then both that Jester scenario and Cerberus passed individual reruns on
+the final source. Hosted Game CI also passed its exact-source runtime
+sweep and static checks, with full coverage still running when these
+results were recorded.
+
+Manual checks: visible phase labels,
 guarding and interrupting the gaze, actual companion commands and health
 loss, and legal consumable use during the return from the sixth relic.
 
 ## Handoff
 
-Do not infer full-campaign acceptance from a targeted cohort. A full
+PR #159 targets master. Follow up on the two Beast Master true-final
+failures and Wizard reserve sensitivity. Do not infer full-campaign
+acceptance from a targeted cohort. A full
 88-route replay with the selected policy and independent-seed playtesting
 remain necessary.
