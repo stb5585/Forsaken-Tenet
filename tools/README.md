@@ -556,3 +556,28 @@ The fixed-budget isolated study is not earned-route evidence. Use
 `--linked --preparation review` and `--linked --preparation prepared`
 to repeat the 44 continuous earned-resource cases for each policy.
 See the [matched results and reproduction commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay).
+
+### Targeted progression and diverse class/race campaign screen
+
+Run the opt-in linked cohort on the ordinary campaign with earned inventory,
+real town preparation and the established finale continuity contract:
+
+```bash
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.campaign_diversity \
+  --cohort targeted --workers 4 --output-dir /tmp/progression-targeted
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.campaign_diversity \
+  --cohort diverse --workers 4 --output-dir /tmp/progression-diverse
+```
+
+The targeted cohort retains the 32 original Human Templar/Wizard route IDs;
+the diverse cohort contains all 24 terminal-class options, seven races and two
+same-itinerary Human race comparisons. Its IDs are separate. `--control`
+uses the existing finale policy on the current production runtime;
+`--case-index` permits duplicate-free named cohort subsets. CLI execution
+requires a new output directory and retains terminal failures. Export with
+the same cohort, policy and optional case-index arguments plus
+`--export-dir reports/campaign_progression --prefix <unique-prefix>`.
+For the targeted cohort, supply `--baseline` pointing to the prior full
+finale-readiness routes CSV. Export rejects wrong identities, invalid
+intents, errors and incomplete receipts. This is a screening design, not
+a full factorial race/seed study or proof of optimal builds.

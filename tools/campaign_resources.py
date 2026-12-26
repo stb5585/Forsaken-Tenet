@@ -22,6 +22,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from src.core import enemies, items, map_tiles, opening_story, quest_progress, town, town_services
+from src.core.classes import transformation
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import (
     CONSERVATORY_ENTRANCE,
@@ -114,7 +115,8 @@ def snapshot(player):
     return {
         "position": [player.location_x, player.location_y, player.location_z],
         "level": player.progression.level,
-        "class": player.cls.name,
+        "class": transformation.permanent_class_name(player),
+        **({"active_form": player.cls.name} if transformation.is_transformed(player) else {}),
         "xp": player.progression.total_xp,
         "gold": player.gold,
         "hp": player.health.current,
@@ -251,6 +253,7 @@ class CampaignRun:
         pacing="historical",
         *,
         diagnose=False,
+        race="Human",
     ):
         self.diagnose = diagnose
         self.route = route
@@ -277,7 +280,7 @@ class CampaignRun:
                 if quest.get("Type") == "Collect" and isinstance(quest.get("What"), str)
             }
             active_random_encounter_quest_targets(SimpleNamespace(quest_dict={"Side": collections}))
-        self.player = campaign.new_player(route[0])
+        self.player = campaign.new_player(route[0], race)
         self.player.dungeon_trap_seed = seed
         self.player.load_tiles()
         self.game = SimpleNamespace(
@@ -463,6 +466,7 @@ class CampaignRun:
             {},
             next_enemy,
             mixed_region=preparing and next_enemy in ("ordinary exploration", "floor five"),
+            prefer_shield=self.prefer_shield_loadout(),
         )
         if preparing:
             self.preferred_gear = {slot: p.equipment[slot].name for slot in ("Weapon", "OffHand")}
@@ -484,6 +488,10 @@ class CampaignRun:
         p.change_location(*ENTRANCE)
         p.facing = "east"
         self.log("departure", "dungeon entrance", before)
+
+    def prefer_shield_loadout(self):
+        """Opt-in class-specific town gear policy."""
+        return False
 
     def additional_supplies(self):
         """Opt-in subclass hook after ordinary equipment and supply purchases."""
@@ -510,7 +518,9 @@ class CampaignRun:
         if self.preparation not in ("equipment", "prepared") or not self.mid_campaign():
             return
         before = snapshot(self.player)
-        changes = regional_counterplay_gear(self.player, dungeon_depth(destination[2]))
+        changes = regional_counterplay_gear(
+            self.player, dungeon_depth(destination[2]), keep_shield=self.prefer_shield_loadout()
+        )
         if changes:
             self.log(
                 "gear",
@@ -1152,7 +1162,7 @@ def headless_settlement(run):
         yield
 
 
-def regional_counterplay_gear(player, depth):
+def regional_counterplay_gear(player, depth, *, keep_shield=False):
     """Equip only a carried class-legal fallback, before the next exposed step.
 
     The floor's documented ecology (not a rolled enemy) supplies the risks.
@@ -1170,6 +1180,7 @@ def regional_counterplay_gear(player, depth):
         and isinstance(stack[0], items.Weapon)
         and stack[0].damage > 0
         and stack[0].element not in risks
+        and (not keep_shield or stack[0].handed == 1)
         and player.can_equip_item(stack[0], "Weapon")
     ]
     if not alternatives:

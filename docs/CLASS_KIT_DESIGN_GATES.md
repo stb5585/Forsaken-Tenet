@@ -2422,3 +2422,17 @@ Resonance for all aspects.
   mastery. Shaman remains the elemental Totem class; Soulcatcher keeps that
   identity and adds Soul/harvest depth. Initial tuning should be conservative
   because Totem pulses already provide free action economy.
+
+### Earned Cleric/Templar and Sorcerer readiness
+
+The opt-in progression screening policy uses only existing learned legal
+actions and owned resources. It compares physical and magical mitigation,
+values the Smite weapon hit and Holy follow-up together, counts multi-missile
+spells, and attempts Relic Aegis only with sufficient Devotion and shield.
+Actual Templars may select an affordable shield loadout at town; Clerics
+retain caster gear choices. Both may buy a missing Silence cure. Actual
+Sorcerers may spend a larger share of remaining town gold on health reserves
+after Nightmare, before attaining Wizard. This is a reproducible
+preparation sensitivity rather than an automatic class feature, free
+resource grant, promotion bypass, or optimal player build. See the
+[campaign evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md).

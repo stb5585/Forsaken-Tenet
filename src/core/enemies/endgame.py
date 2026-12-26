@@ -601,9 +601,10 @@ class Warforged(Construct):
         self.gold = random.randint(380, 490)
         self.inventory["Scrap Metal"] = [items.ScrapMetal]
         self.spellbook = {
-            "Spells": {"Silence": abilities.Silence()},
+            "Spells": {"Silence": _bounded_finale_silence()},
             "Skills": {"Crush": abilities.Crush()},
         }
+        self.single_use_abilities = {"Silence"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Crush", "priority": ActionPriority.LOW},
@@ -619,24 +620,34 @@ class Warforged(Construct):
         ]
         self.level.pro_level = 5
         self.picture = "golem.txt"
+        # One finite emergency repair reserve; repeated sub-10% entries may
+        # not restart an indefinitely armoured healing loop.
+        self.repair_pulses = 2
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        """Expose the remaining emergency repair pulses in the combat UI."""
+        return f"Repairing ({self.repair_pulses})" if self.turtle else None
 
     def special_effects(self, target: Character) -> str:
-        """if health is below 10%, turtle and heal for 25% of max health"""
-        special_str = ""
-        if self.is_alive() and not self.incapacitated():
-            if self.health.current < int(self.health.max * 0.1) and not self.turtle:
-                self.turtle = True
-                special_str += f"{self.name} curls up into a ball for protection.\n"
-            if self.health.current > int(self.health.max * 0.5) and self.turtle:
-                self.turtle = False
-                special_str += f"{self.name} stands up into an offensive stance.\n"
-            if self.turtle:
-                heal = int(self.health.max * 0.25)
-                if heal + self.health.current > self.health.max:
-                    heal = self.health.max - self.health.current
-                self.health.current += heal
-                special_str += f"{self.name} heals for {heal}.\n"
-        return special_str
+        """Retain the low-health armoured repair, limited to two pulses."""
+        if not self.is_alive() or self.incapacitated() or not self.repair_pulses:
+            return ""
+        message = ""
+        if not self.turtle and self.health.current < int(self.health.max * 0.1):
+            self.turtle = True
+            message += f"{self.name} curls up into a ball for emergency repairs.\n"
+        if not self.turtle:
+            return message
+        heal = min(int(self.health.max * 0.25), self.health.max - self.health.current)
+        self.health.current += heal
+        self.repair_pulses -= 1
+        message += f"{self.name} heals for {heal}.\n"
+        if not self.repair_pulses or self.health.current > int(self.health.max * 0.5):
+            self.repair_pulses = 0
+            self.turtle = False
+            message += f"{self.name}'s repair reserve is exhausted; its armor opens.\n"
+        return message
 
 
 class Wyrm(Dragon):

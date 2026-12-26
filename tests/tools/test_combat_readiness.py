@@ -539,3 +539,65 @@ def test_earned_taming_is_bounded_and_does_not_grant_companion_at_selection():
     assert policy(engine) == ("Attack",)
     assert p.familiar is None
     assert not getattr(enemy, "tamed_by_player", False)
+
+
+def test_progression_mitigation_and_smite_rider_use_live_ratings():
+    from tools.analytics.readiness_policy import ProgressionReviewPolicy
+
+    player = campaign.new_player("Healer")
+    player.equipment["Weapon"] = items.Baselard()
+    enemy = enemies.Warforged()
+    policy = ProgressionReviewPolicy()
+    assert policy.attack_score(player, enemy) < player.check_mod("weapon")
+    ability = abilities.Smite()
+    player.mana.current = max(20, ability.cost)
+    enemy.resistance["Holy"] = 0
+    score = policy.damage_score(player, enemy, ability, "Cast Spell")
+    enemy.resistance["Holy"] = 1
+    assert policy.damage_score(player, enemy, ability, "Cast Spell") < score
+    enemy.resistance["Physical"] = 1
+    assert policy.damage_score(player, enemy, ability, "Cast Spell") == 0
+
+
+def test_progression_policy_preserves_status_priority_and_uses_owned_supply(monkeypatch):
+    from tools.analytics import readiness_policy
+
+    player = campaign.new_player("Healer")
+    player.cls.name = "Cleric"
+    player.health.current = player.health.max // 2
+    player.modify_inventory(items.GreatHealthPotion())
+    enemy = enemies.Warforged()
+    engine = SimpleNamespace(
+        player=player,
+        attacker=player,
+        defender=enemy,
+        available_actions=["Attack", "Cast Spell", "Use Item"],
+        prepare_intent=lambda *args: args,
+    )
+    monkeypatch.setattr(readiness_policy, "learned_action_presentations", lambda *a, **kw: [])
+    before = player.health.current
+    assert readiness_policy.ProgressionReviewPolicy()(engine) == (
+        "Use Item",
+        "Great Health Potion",
+    )
+    assert player.health.current == before
+    player.status_effects["Doom"].active = True
+    player.status_effects["Doom"].duration = 1
+    player.modify_inventory(items.PhoenixDown())
+    assert readiness_policy.ProgressionReviewPolicy()(engine) == ("Use Item", "Phoenix Down")
+
+
+def test_shield_role_uses_legal_affordable_gear_without_granting_items():
+    route = next(r for r in campaign.class_routes() if r[-1] == "Templar")
+    with readiness.seeded(42):
+        player = campaign.new_player("Healer")
+        award_experience(player, cumulative_experience_for_level(45))
+        campaign.advance_build(player, route)
+        assert player.cls.name == "Cleric"
+        player.gold = 25000
+        before = player.gold
+        result = readiness.prepare(player, route, [], {}, "Iron Golem", prefer_shield=True)
+        assert player.equipment["OffHand"].subtyp == "Shield"
+        assert player.equipment["Weapon"].handed == 1
+        assert before - player.gold == sum(p["price"] for p in result["purchases"])
+        assert player.gold >= 0

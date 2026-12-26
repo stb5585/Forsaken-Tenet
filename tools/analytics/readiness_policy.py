@@ -658,3 +658,106 @@ class EarnedTamingReviewPolicy(EarnedTamingMixin, EncounterReviewPolicy):
 
 class EarnedTamingPreparedPolicy(EarnedTamingMixin, PreparedReviewPolicy):
     """Retain the original prepared policy except for eligible taming."""
+
+
+class ProgressionReviewPolicy(ContinuityReviewPolicy):
+    """Class readiness: compare mitigated damage and spend existing defensive tools.
+
+    No damage, resource or enemy rules are replaced. Scores estimate relative
+    action value from the currently visible equipment, ratings and statuses.
+    """
+
+    @staticmethod
+    def mitigation(actor, enemy, rating, *, ignore=False):
+        from src.core.constants import ARMOR_SCALING_FACTOR
+
+        defense = max(0, enemy.check_mod(rating, enemy=actor, ignore=ignore))
+        return ARMOR_SCALING_FACTOR / (ARMOR_SCALING_FACTOR + defense)
+
+    def attack_score(self, actor, enemy):
+        return super().attack_score(actor, enemy) * self.mitigation(actor, enemy, "armor")
+
+    def damage_score(self, actor, enemy, ability, action):
+        raw = getattr(ability, "_raw_data", {}) or {}
+        if raw.get("type") == "WeaponSpell" and ability.name == "Smite":
+            # The actual rider calls weapon_damage first. Do not score a
+            # disarmed or immune hit as if it could deliver Holy damage.
+            weapon = self.attack_score(actor, enemy)
+            if actor.is_disarmed() or weapon <= 0:
+                return 0.0
+            multiplier = float(raw.get("damage_mod", 1.0))
+            holy = (
+                actor.check_mod("magic", enemy=enemy)
+                * self.mitigation(actor, enemy, "magic def")
+                * (1 - enemy.check_mod("resist", enemy=actor, typ="Holy"))
+            )
+            return max(0.0, (weapon + holy) * multiplier) / (
+                1 + ability.cost / max(20, actor.mana.current)
+            )
+        score = super().damage_score(actor, enemy, ability, action)
+        if action == "Cast Spell":
+            # Multi-missile spells resolve every missile independently;
+            # unlike normal spells they are not reflected.
+            return (
+                score
+                * self.mitigation(actor, enemy, "magic def")
+                * max(1, int(raw.get("missiles", 1)))
+            )
+        if action == "Use Skill":
+            return score * self.mitigation(
+                actor, enemy, "armor", ignore=bool(raw.get("ignore_armor"))
+            )
+        return score
+
+    def health_supply_threshold(self, actor):
+        # Casters with fragile health pools need to use earned potions before
+        # the old 57% threshold exposes them to a second heavy hit.
+        return 0.65 if actor.cls.name == "Sorcerer" else super().health_supply_threshold(actor)
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if (
+            actor is engine.player
+            and not guardable_enemy_charge_active(enemy)
+            and not any(
+                _active(actor, "status_effects", status)
+                for status in ("Doom", "Blind", "Silence", "Poison")
+            )
+        ):
+            actions = engine.available_actions
+            hp = actor.health.current / max(1, actor.health.max)
+            if actor.cls.name in {"Cleric", "Templar"}:
+                # Avoid a low-output Heal loop when a stronger earned potion
+                # is available. Do not consume a large potion near full HP.
+                if (
+                    hp <= 0.50
+                    and "Use Item" in actions
+                    and not (
+                        actor.mana.current <= actor.mana.max * 0.50
+                        and _best_supply(actor, items.Elixir)
+                    )
+                ):
+                    supply = self.health_supply(actor)
+                    if supply and actor.inventory[supply][0].percent >= 0.5:
+                        self.turn += 1
+                        return engine.prepare_intent("Use Item", supply)
+                from src.core.classes.promotion_kits import combat_state
+
+                stacks = combat_state(actor).get("devotion", 0)
+                if (
+                    actor.cls.name == "Templar"
+                    and 0.57 <= hp <= 0.85
+                    and stacks >= 4
+                    and actor.equipment["OffHand"].subtyp == "Shield"
+                    and not _active(actor, "magic_effects", "Nature Shield")
+                    and not _active(actor, "status_effects", "Doom")
+                ):
+                    for entry in learned_action_presentations(actor, engine=engine):
+                        if (
+                            entry.choice == "Relic Aegis"
+                            and entry.enabled
+                            and entry.engine_action in actions
+                        ):
+                            self.turn += 1
+                            return engine.prepare_intent(entry.engine_action, entry.choice)
+        return super().__call__(engine)

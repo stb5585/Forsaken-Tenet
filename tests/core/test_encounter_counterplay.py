@@ -883,3 +883,36 @@ def test_tamed_companion_respects_existing_cerberus_hide_window(monkeypatch):
     assert player.familiar.health.current == hp
     enemy._set_maul_phase("guarding")
     assert "holds back" in player.familiar_turn(enemy)
+
+
+def test_warforged_emergency_repair_is_finite_and_preserves_armor_window():
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Warforged()
+    normal = enemy.check_mod("armor")
+    enemy.health.current = 1
+    assert "emergency repairs" in enemy.special_effects(player)
+    assert enemy.health.current == 1 + int(enemy.health.max * 0.25)
+    assert enemy.encounter_phase_label == "Repairing (1)"
+    assert enemy.turtle and enemy.check_mod("armor") > normal
+    # A weak hero can keep damaging the construct but cannot trigger an
+    # indefinite 25%-per-turn heal while it holds its armoured stance.
+    enemy.health.current = 1
+    assert "reserve is exhausted" in enemy.special_effects(player)
+    assert enemy.health.current == 1 + int(enemy.health.max * 0.25)
+    assert not enemy.turtle and enemy.encounter_phase_label is None
+    assert enemy.check_mod("armor") == normal
+    enemy.health.current = 1
+    for _ in range(10):
+        assert not enemy.special_effects(player)
+        assert enemy.health.current == 1
+    fresh = enemies.Warforged()
+    fresh.health.current = 0
+    assert fresh.special_effects(player) == ""
+    assert fresh.repair_pulses == 2 and fresh.health.current == 0
+
+
+def test_warforged_silence_is_finite_and_single_use_without_global_change():
+    construct = enemies.Warforged()
+    assert construct.spellbook["Spells"]["Silence"]._effects[0].effect.duration == 3
+    assert "Silence" in construct.single_use_abilities
+    assert abilities.Silence()._effects[0].effect.duration == -1

@@ -1,0 +1,27 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp,battle_seed,rested,policy,replay_won,replay_invalid,replay_timeout,replay_turns,replay_hp,replay_enemy_hp
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Vesperion,true-final,81,Arcane Trickster,738,738,951,1310,Khopesh,No OffHand,False,False,10,0,827,3666,3915768876,True,EncounterReviewPolicy,False,0,False,10,0,3666
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Vesperion,true-final,81,Arcane Trickster,738,738,951,1310,Khopesh,No OffHand,False,False,10,0,827,3666,3915768876,False,StatusReviewPolicy,True,0,False,105,611,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Vesperion,true-final,81,Arcane Trickster,738,738,951,1310,Khopesh,No OffHand,False,False,10,0,827,3666,3915768876,True,StatusReviewPolicy,True,0,False,116,576,0
+4,Half Elf,Healer/Bard/Troubadour,Nightmare,named,34,Bard,300,370,389,449,Baston,No OffHand,False,False,43,0,245,27,2954,False,EncounterReviewPolicy,False,0,False,43,0,27
+4,Half Elf,Healer/Bard/Troubadour,Nightmare,named,34,Bard,300,370,389,449,Baston,No OffHand,False,False,43,0,245,27,2954,True,EncounterReviewPolicy,False,0,False,51,0,30
+4,Half Elf,Healer/Bard/Troubadour,Nightmare,named,34,Bard,300,370,389,449,Baston,No OffHand,False,False,43,0,245,27,2954,False,NightmareReadinessPolicy,False,0,False,43,0,27
+4,Half Elf,Healer/Bard/Troubadour,Nightmare,named,34,Bard,300,370,389,449,Baston,No OffHand,False,False,43,0,245,27,2954,True,NightmareReadinessPolicy,False,0,False,51,0,30
+5,Dwarf,Healer/Cleric/Hierophant,Mimic,chest,51,Cleric,795,795,654,654,Serpent Staff,No OffHand,False,False,17,0,574,112,3274809766,True,EncounterReviewPolicy,False,0,False,17,0,112
+5,Dwarf,Healer/Cleric/Hierophant,Mimic,chest,51,Cleric,795,795,654,654,Serpent Staff,No OffHand,False,False,17,0,574,112,3274809766,False,StatusReviewPolicy,True,0,False,17,774,0
+5,Dwarf,Healer/Cleric/Hierophant,Mimic,chest,51,Cleric,795,795,654,654,Serpent Staff,No OffHand,False,False,17,0,574,112,3274809766,True,StatusReviewPolicy,True,0,False,17,774,0
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,996,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,True,EncounterReviewPolicy,False,0,True,200,1019,15
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,996,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,False,StatusReviewPolicy,False,0,True,200,1019,15
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,996,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,True,StatusReviewPolicy,False,0,True,200,1019,15
+8,Gnome,Healer/Priest/Archbishop,Red Dragon,named,66,Archbishop,674,674,763,1061,Morgenstern,Tome of Knowledge,False,True,200,612,475,425,2945,True,EncounterReviewPolicy,False,0,True,200,638,284
+8,Gnome,Healer/Priest/Archbishop,Red Dragon,named,66,Archbishop,674,674,763,1061,Morgenstern,Tome of Knowledge,False,True,200,612,475,425,2945,False,StatusReviewPolicy,False,0,True,200,612,425
+8,Gnome,Healer/Priest/Archbishop,Red Dragon,named,66,Archbishop,674,674,763,1061,Morgenstern,Tome of Knowledge,False,True,200,612,475,425,2945,True,StatusReviewPolicy,False,0,True,200,638,284
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,46,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,False,ContinuityReviewPolicy,False,0,False,7,0,27
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,46,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,True,ContinuityReviewPolicy,True,0,False,6,302,0
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,46,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,False,ProgressionReviewPolicy,False,0,False,7,0,27
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,46,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,True,ProgressionReviewPolicy,True,0,False,6,302,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Red Dragon,named,66,Archdruid,738,766,606,984,Rune Staff,No OffHand,False,False,95,0,858,30,8676227,True,EncounterReviewPolicy,True,0,False,94,265,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Red Dragon,named,66,Archdruid,738,766,606,984,Rune Staff,No OffHand,False,False,95,0,858,30,8676227,False,StatusReviewPolicy,False,0,False,95,0,30
+15,Half Elf,Pathfinder/Druid/Archdruid,Red Dragon,named,66,Archdruid,738,766,606,984,Rune Staff,No OffHand,False,False,95,0,858,30,8676227,True,StatusReviewPolicy,True,0,False,94,265,0
+20,Dwarf,Warrior/Paladin/Crusader,Vesperion,true-final,81,Crusader,1245,1351,467,870,Great Maul,No OffHand,False,False,12,0,381,3666,3915768876,True,EncounterReviewPolicy,False,0,False,12,0,3666
+20,Dwarf,Warrior/Paladin/Crusader,Vesperion,true-final,81,Crusader,1245,1351,467,870,Great Maul,No OffHand,False,False,12,0,381,3666,3915768876,False,StatusReviewPolicy,True,0,False,98,1306,0
+20,Dwarf,Warrior/Paladin/Crusader,Vesperion,true-final,81,Crusader,1245,1351,467,870,Great Maul,No OffHand,False,False,12,0,381,3666,3915768876,True,StatusReviewPolicy,True,0,False,69,1010,0

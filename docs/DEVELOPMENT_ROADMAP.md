@@ -598,8 +598,17 @@ Beast Master use of an earned Silence cure, and a preparation-specific Wizard
 reserve policy. The full 88-case report retains both successful and failed
 route definitions.
 
-**Next:** prioritize remaining ordinary attrition and action economy using
-matched earned and rested evidence, particularly Cleric/Templar and
-partially promoted Sorcerer routes. Keep Pygame Behemoth lethal-turn parity
-and manual acceptance separate. The proposed empowered final at 90–95
-remains separate. These automated screens are not completed playtests.
+**Templar, Sorcerer and diverse verification:** the
+[PR 160 follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#templar-sorcerer-and-diverse-classrace-progression-pr-160-follow-up)
+bounds Warforged's emergency repair and Silence locally, retains the previous
+preparation as the control and records the optional class-readiness candidate
+separately. The expanded benchmark includes every terminal class path and every
+race, with two matched Human race counterparts. It fixes harness handling of
+persistent transformation without changing the production form mechanics.
+
+**Next:** prioritize earned resource and action-economy blockers in remaining
+Templar and Sorcerer routes, then use the diverse failures to select matched
+race/seed controls for the early Conjurer, Bard, and Cleric branches and late
+true-finale class readiness. Keep Pygame Behemoth lethal-turn parity and manual
+acceptance separate. The proposed empowered final at 90–95 remains separate.
+These automated screens are not completed playtests.

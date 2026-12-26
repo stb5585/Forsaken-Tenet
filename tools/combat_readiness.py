@@ -17,6 +17,7 @@ from pathlib import Path
 
 from src.core import items, quest_progress
 from src.core.character.models import armor_spell_modifier
+from src.core.classes import transformation
 from src.core.combat.encounter import CombatEncounter
 from src.core.events import event_bus
 from src.core.progression import increase_attribute
@@ -179,9 +180,13 @@ REGIONAL_WEAPON_RISKS = {
 }
 
 
-def prepare(player, route, names, catalog, enemy, *, mixed_region=False):
+def prepare(player, route, names, catalog, enemy, *, mixed_region=False, prefer_shield=False):
     """Use earned points, reward inventory and real public shop prices."""
     player.to_town()
+    if transformation.is_transformed(player):
+        # Shopping is a normal-form activity. Respect frenzy/incapacitation
+        # instead of forcing the overlay away for verification.
+        transformation.dismiss_form(player)
     campaign.spend_spare_combat_points(
         player,
         route,
@@ -241,6 +246,11 @@ def prepare(player, route, names, catalog, enemy, *, mixed_region=False):
             player.modify_inventory(type(item)())
             purchases.append({"item": name, "price": price})
 
+    if transformation.is_transformed(player):
+        # The runtime rejects gear changes while transformed. Potions and
+        # progression are still legal; do not spend gold on unusable gear.
+        return {"purchases": purchases, "rewards": rewards, "attributes_spent": attributes}
+
     # Compare weapon + offhand configurations rather than buying a costly
     # two-handed staff first and accidentally excluding a useful Tome.
     weapons = _gear_options(player, rows, "Weapon")
@@ -256,13 +266,21 @@ def prepare(player, route, names, catalog, enemy, *, mixed_region=False):
             if weapon.name == offhand.name and offhand.subtyp != "None" and not (wp and op):
                 # Two identical items require two owned units or purchases.
                 continue
-            score = _gear_score(weapon, "Weapon", caster, enemy) + _gear_score(
-                offhand, "OffHand", caster, enemy
-            )
+            score = _gear_score(
+                weapon, "Weapon", caster and not prefer_shield, enemy
+            ) + _gear_score(offhand, "OffHand", caster, enemy)
             candidates.append(
                 (score, -(wp + op), weapon.name, offhand.name, weapon, wp, offhand, op)
             )
     if candidates:
+        if prefer_shield:
+            shield_pairs = [
+                row
+                for row in candidates
+                if row[4].handed == 1 and row[4].damage > 0 and row[6].subtyp == "Shield"
+            ]
+            if shield_pairs:
+                candidates = shield_pairs
         if mixed_region and not caster:
             risks = REGIONAL_WEAPON_RISKS[4]
             # Only prefer safe configurations that are actually affordable and

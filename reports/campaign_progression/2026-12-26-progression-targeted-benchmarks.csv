@@ -1,0 +1,198 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+10,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+10,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+10,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,366,405,245,394,Ironshod Staff,No OffHand,True,False,79,339,286,0
+10,Human,Healer/Cleric/Templar,Wendigo,named,39,Cleric,528,528,498,498,Serpent Staff,No OffHand,True,False,21,419,414,0
+10,Human,Healer/Cleric/Templar,Iron Golem,named,49,Cleric,643,702,408,628,Serpent Staff,No OffHand,True,False,150,635,480,0
+11,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+11,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+11,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,366,405,245,394,Ironshod Staff,No OffHand,True,False,79,339,286,0
+11,Human,Healer/Cleric/Templar,Cockatrice,named,39,Cleric,460,528,436,498,Serpent Staff,No OffHand,True,False,26,426,354,0
+11,Human,Healer/Cleric/Templar,Wendigo,named,42,Cleric,575,578,515,537,Serpent Staff,No OffHand,True,False,17,499,453,0
+11,Human,Healer/Cleric/Templar,Iron Golem,named,50,Cleric,718,718,480,641,Serpent Staff,No OffHand,True,False,90,718,344,0
+12,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+12,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+12,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,426,450,401,433,Ironshod Staff,No OffHand,True,False,39,370,291,0
+12,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,528,559,470,524,Serpent Staff,No OffHand,True,False,26,509,388,0
+12,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,608,610,541,563,Serpent Staff,No OffHand,True,False,15,554,489,0
+12,Human,Healer/Cleric/Templar,Iron Golem,named,51,Cleric,610,736,506,654,Serpent Staff,No OffHand,True,False,66,606,486,0
+13,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+13,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+13,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,426,450,401,433,Ironshod Staff,No OffHand,True,False,39,370,291,0
+13,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,528,559,470,524,Serpent Staff,No OffHand,True,False,26,509,388,0
+13,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,608,610,541,563,Serpent Staff,No OffHand,True,False,15,554,489,0
+13,Human,Healer/Cleric/Templar,Jester,named,52,Cleric,713,754,421,667,Serpent Staff,No OffHand,True,False,90,754,319,0
+13,Human,Healer/Cleric/Templar,Iron Golem,named,56,Cleric,757,826,659,723,Serpent Staff,No OffHand,True,False,90,826,675,0
+14,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+14,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+14,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,372,405,207,394,Mace,Glagwa,True,False,26,352,107,0
+14,Human,Healer/Cleric/Templar,Wendigo,named,38,Cleric,512,512,485,485,Serpent Staff,No OffHand,True,False,30,512,371,0
+14,Human,Healer/Cleric/Templar,Iron Golem,named,48,Cleric,591,684,436,615,Serpent Staff,No OffHand,False,True,200,540,440,143
+15,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+15,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+15,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,372,405,207,394,Mace,Glagwa,True,False,26,352,107,0
+15,Human,Healer/Cleric/Templar,Cockatrice,named,38,Cleric,464,512,441,485,Serpent Staff,No OffHand,True,False,66,480,361,0
+15,Human,Healer/Cleric/Templar,Wendigo,named,41,Cleric,552,560,502,524,Serpent Staff,No OffHand,True,False,10,501,460,0
+15,Human,Healer/Cleric/Templar,Iron Golem,named,50,Cleric,643,717,545,641,Serpent Staff,No OffHand,True,False,64,679,133,0
+16,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+16,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+16,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,433,450,397,433,Mace,Glagwa,True,False,26,413,297,0
+16,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,554,559,382,524,Serpent Staff,No OffHand,True,False,18,489,332,0
+16,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,578,610,541,563,Serpent Staff,No OffHand,True,False,28,610,469,0
+16,Human,Healer/Cleric/Templar,Iron Golem,named,51,Cleric,646,736,538,654,Serpent Staff,No OffHand,True,False,108,582,522,0
+17,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+17,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+17,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,433,450,397,433,Mace,Glagwa,True,False,26,413,297,0
+17,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,554,559,382,524,Serpent Staff,No OffHand,True,False,18,489,332,0
+17,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,578,610,541,563,Serpent Staff,No OffHand,True,False,28,610,469,0
+17,Human,Healer/Cleric/Templar,Jester,named,52,Cleric,690,754,415,667,Serpent Staff,No OffHand,False,True,200,591,211,465
+18,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+18,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+18,Human,Mage/Sorcerer/Wizard,Nightmare,named,31,Sorcerer,301,320,440,484,Baselard,Infernal Grimoire,True,False,37,4,400,0
+18,Human,Mage/Sorcerer/Wizard,Wendigo,named,38,Sorcerer,390,390,626,626,Kris,Infernal Grimoire,True,False,8,340,594,0
+18,Human,Mage/Sorcerer/Wizard,Iron Golem,named,49,Sorcerer,445,500,748,872,Rondel,Treatise of Balance,True,False,43,154,616,0
+19,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+19,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+19,Human,Mage/Sorcerer/Wizard,Nightmare,named,31,Sorcerer,301,320,440,484,Baselard,Infernal Grimoire,True,False,37,4,400,0
+19,Human,Mage/Sorcerer/Wizard,Cockatrice,named,39,Sorcerer,389,400,534,647,Kris,Infernal Grimoire,True,False,48,262,460,0
+19,Human,Mage/Sorcerer/Wizard,Wendigo,named,42,Sorcerer,414,430,658,712,Kris,Infernal Grimoire,True,False,8,367,626,0
+19,Human,Mage/Sorcerer/Wizard,Iron Golem,named,50,Sorcerer,471,510,679,893,Rondel,Treatise of Balance,True,False,100,311,847,0
+20,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+20,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+20,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,339,350,542,544,Baselard,Infernal Grimoire,True,False,29,227,522,0
+20,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,378,420,596,688,Kris,Infernal Grimoire,True,False,23,259,554,0
+20,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Infernal Grimoire,True,False,11,401,714,0
+20,Human,Mage/Sorcerer/Wizard,Iron Golem,named,51,Sorcerer,468,520,738,918,Rondel,Treatise of Balance,True,False,92,519,482,0
+21,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+21,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+21,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,339,350,542,544,Baselard,Infernal Grimoire,True,False,29,227,522,0
+21,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,378,420,596,688,Kris,Infernal Grimoire,True,False,23,259,554,0
+21,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Infernal Grimoire,True,False,11,401,714,0
+21,Human,Mage/Sorcerer/Wizard,Jester,named,52,Sorcerer,495,530,575,942,Rondel,Treatise of Balance,True,False,54,387,813,0
+21,Human,Mage/Sorcerer/Wizard,Iron Golem,named,56,Sorcerer,561,570,952,1042,Rondel,Treatise of Balance,True,False,74,450,738,0
+21,Human,Mage/Sorcerer/Wizard,Red Dragon,named,67,Wizard,616,680,1261,1361,Rondel,Dragon Rouge,True,False,77,501,1117,0
+21,Human,Mage/Sorcerer/Wizard,Cerberus,named,72,Wizard,639,730,1266,1519,Rondel,Dragon Rouge,True,False,76,615,1501,0
+21,Human,Mage/Sorcerer/Wizard,Vesperion,false-final,81,Wizard,753,820,1635,1821,Kukri,Vedas,False,False,4,0,1476,3666
+21,Human,Mage/Sorcerer/Wizard,Triangulus Echo,guardian,81,Wizard,790,820,1395,1821,Kukri,Vedas,True,False,9,712,1333,0
+21,Human,Mage/Sorcerer/Wizard,Infinitas Echo,guardian,81,Wizard,820,820,1660,1821,Kukri,Vedas,True,False,9,747,1600,0
+21,Human,Mage/Sorcerer/Wizard,Reflection Psychopomp,reflection,81,Wizard,747,820,1600,1821,Kukri,Vedas,True,False,10,711,1558,0
+21,Human,Mage/Sorcerer/Wizard,Vesperion,true-final,81,Wizard,711,820,1558,1821,Kukri,Vedas,True,False,50,531,1274,0
+22,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+22,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+22,Human,Mage/Sorcerer/Wizard,Nightmare,named,30,Sorcerer,261,310,440,464,Baselard,Infernal Grimoire,True,False,36,43,400,0
+22,Human,Mage/Sorcerer/Wizard,Wendigo,named,38,Sorcerer,365,390,552,626,Kris,Elemental Primer,True,False,7,332,520,0
+22,Human,Mage/Sorcerer/Wizard,Iron Golem,named,48,Sorcerer,452,490,568,848,Kris,Elemental Primer,False,False,65,0,464,324
+23,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+23,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+23,Human,Mage/Sorcerer/Wizard,Nightmare,named,30,Sorcerer,261,310,440,464,Baselard,Infernal Grimoire,True,False,36,43,400,0
+23,Human,Mage/Sorcerer/Wizard,Cockatrice,named,39,Sorcerer,368,400,530,647,Kris,Elemental Primer,True,False,26,230,446,0
+23,Human,Mage/Sorcerer/Wizard,Wendigo,named,41,Sorcerer,401,420,657,689,Kris,Elemental Primer,True,False,7,371,625,0
+23,Human,Mage/Sorcerer/Wizard,Iron Golem,named,50,Sorcerer,510,510,751,891,Kris,Elemental Primer,True,False,95,296,553,0
+24,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+24,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+24,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,350,350,538,544,Baselard,Infernal Grimoire,True,False,34,35,518,0
+24,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,405,420,570,688,Kris,Elemental Primer,True,False,20,271,508,0
+24,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Elemental Primer,True,False,9,444,714,0
+24,Human,Mage/Sorcerer/Wizard,Iron Golem,named,52,Sorcerer,447,530,808,942,Kris,Elemental Primer,True,False,111,318,560,0
+25,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+25,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+25,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,350,350,538,544,Baselard,Infernal Grimoire,True,False,34,35,518,0
+25,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,405,420,570,688,Kris,Elemental Primer,True,False,20,271,508,0
+25,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Elemental Primer,True,False,9,444,714,0
+25,Human,Mage/Sorcerer/Wizard,Jester,named,52,Sorcerer,492,530,562,942,Kris,Elemental Primer,True,False,91,446,724,0
+25,Human,Mage/Sorcerer/Wizard,Iron Golem,named,57,Sorcerer,550,580,865,1067,Kris,Treatise of Balance,True,False,93,379,651,0
+54,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+54,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+54,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,366,405,245,394,Ironshod Staff,No OffHand,True,False,79,339,286,0
+54,Human,Healer/Cleric/Templar,Wendigo,named,39,Cleric,528,528,498,498,Serpent Staff,No OffHand,True,False,21,419,414,0
+54,Human,Healer/Cleric/Templar,Iron Golem,named,49,Cleric,644,702,408,628,Serpent Staff,No OffHand,True,False,150,635,508,0
+55,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+55,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+55,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,366,405,245,394,Ironshod Staff,No OffHand,True,False,79,339,286,0
+55,Human,Healer/Cleric/Templar,Cockatrice,named,39,Cleric,460,528,436,498,Serpent Staff,No OffHand,True,False,26,426,354,0
+55,Human,Healer/Cleric/Templar,Wendigo,named,42,Cleric,575,578,515,537,Serpent Staff,No OffHand,True,False,17,499,453,0
+55,Human,Healer/Cleric/Templar,Iron Golem,named,50,Cleric,718,718,480,641,Serpent Staff,No OffHand,True,False,90,718,344,0
+56,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+56,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+56,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,426,450,401,433,Ironshod Staff,No OffHand,True,False,39,370,291,0
+56,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,528,559,470,524,Serpent Staff,No OffHand,True,False,26,509,388,0
+56,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,608,610,541,563,Serpent Staff,No OffHand,True,False,15,554,489,0
+56,Human,Healer/Cleric/Templar,Iron Golem,named,51,Cleric,610,736,506,654,Serpent Staff,No OffHand,True,False,66,606,486,0
+57,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,15,116,55,0
+57,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,212,256,146,256,Baston,No OffHand,True,False,37,218,148,0
+57,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,426,450,401,433,Ironshod Staff,No OffHand,True,False,39,370,291,0
+57,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,528,559,470,524,Serpent Staff,No OffHand,True,False,26,509,388,0
+57,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,608,610,541,563,Serpent Staff,No OffHand,True,False,15,554,489,0
+57,Human,Healer/Cleric/Templar,Jester,named,52,Cleric,713,754,421,667,Serpent Staff,No OffHand,True,False,90,754,319,0
+57,Human,Healer/Cleric/Templar,Iron Golem,named,56,Cleric,757,826,659,723,Serpent Staff,No OffHand,True,False,90,826,675,0
+58,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+58,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+58,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,372,405,207,394,Mace,Glagwa,True,False,26,352,107,0
+58,Human,Healer/Cleric/Templar,Wendigo,named,38,Cleric,512,512,485,485,Serpent Staff,No OffHand,True,False,30,512,371,0
+58,Human,Healer/Cleric/Templar,Iron Golem,named,48,Cleric,591,684,436,615,Serpent Staff,No OffHand,True,False,186,640,359,0
+59,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+59,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+59,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,372,405,207,394,Mace,Glagwa,True,False,26,352,107,0
+59,Human,Healer/Cleric/Templar,Cockatrice,named,38,Cleric,464,512,441,485,Serpent Staff,No OffHand,True,False,66,480,361,0
+59,Human,Healer/Cleric/Templar,Wendigo,named,41,Cleric,552,560,502,524,Serpent Staff,No OffHand,True,False,10,501,460,0
+59,Human,Healer/Cleric/Templar,Iron Golem,named,50,Cleric,643,717,545,641,Serpent Staff,No OffHand,True,False,64,679,133,0
+60,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+60,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+60,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,433,450,397,433,Mace,Glagwa,True,False,26,413,297,0
+60,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,554,559,382,524,Serpent Staff,No OffHand,True,False,18,489,332,0
+60,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,578,610,541,563,Serpent Staff,No OffHand,True,False,28,610,469,0
+60,Human,Healer/Cleric/Templar,Iron Golem,named,51,Cleric,646,736,538,654,Serpent Staff,No OffHand,True,False,108,582,366,0
+61,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+61,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+61,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,433,450,397,433,Mace,Glagwa,True,False,26,413,297,0
+61,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,554,559,382,524,Serpent Staff,No OffHand,True,False,18,489,332,0
+61,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,578,610,541,563,Serpent Staff,No OffHand,True,False,28,610,469,0
+61,Human,Healer/Cleric/Templar,Jester,named,52,Cleric,690,754,415,667,Serpent Staff,No OffHand,False,True,200,604,471,97
+62,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+62,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+62,Human,Mage/Sorcerer/Wizard,Nightmare,named,31,Sorcerer,301,320,440,484,Baselard,Infernal Grimoire,True,False,37,4,400,0
+62,Human,Mage/Sorcerer/Wizard,Wendigo,named,38,Sorcerer,390,390,626,626,Kris,Infernal Grimoire,True,False,8,340,594,0
+62,Human,Mage/Sorcerer/Wizard,Iron Golem,named,49,Sorcerer,445,500,748,872,Rondel,Treatise of Balance,False,False,26,0,668,200
+63,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+63,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+63,Human,Mage/Sorcerer/Wizard,Nightmare,named,31,Sorcerer,301,320,440,484,Baselard,Infernal Grimoire,True,False,37,4,400,0
+63,Human,Mage/Sorcerer/Wizard,Cockatrice,named,39,Sorcerer,389,400,534,647,Kris,Infernal Grimoire,True,False,48,262,460,0
+63,Human,Mage/Sorcerer/Wizard,Wendigo,named,42,Sorcerer,414,430,658,712,Kris,Infernal Grimoire,True,False,8,367,626,0
+63,Human,Mage/Sorcerer/Wizard,Iron Golem,named,50,Sorcerer,471,510,679,893,Rondel,Treatise of Balance,True,False,100,311,847,0
+64,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+64,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+64,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,339,350,542,544,Baselard,Infernal Grimoire,True,False,29,227,522,0
+64,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,378,420,596,688,Kris,Infernal Grimoire,True,False,23,259,554,0
+64,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Infernal Grimoire,True,False,11,401,714,0
+64,Human,Mage/Sorcerer/Wizard,Iron Golem,named,51,Sorcerer,468,520,738,918,Rondel,Treatise of Balance,True,False,92,519,482,0
+65,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,141,143,Dirk,Book,True,False,13,72,133,0
+65,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,261,293,Dirk,Tome of Knowledge,True,False,15,128,247,0
+65,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,339,350,542,544,Baselard,Infernal Grimoire,True,False,29,227,522,0
+65,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,378,420,596,688,Kris,Infernal Grimoire,True,False,23,259,554,0
+65,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Infernal Grimoire,True,False,11,401,714,0
+65,Human,Mage/Sorcerer/Wizard,Jester,named,52,Sorcerer,495,530,575,942,Rondel,Treatise of Balance,True,False,54,387,813,0
+65,Human,Mage/Sorcerer/Wizard,Iron Golem,named,56,Sorcerer,561,570,952,1042,Rondel,Treatise of Balance,True,False,61,524,780,0
+66,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+66,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+66,Human,Mage/Sorcerer/Wizard,Nightmare,named,30,Sorcerer,261,310,440,464,Baselard,Infernal Grimoire,True,False,36,43,400,0
+66,Human,Mage/Sorcerer/Wizard,Wendigo,named,38,Sorcerer,366,390,552,626,Kris,Elemental Primer,True,False,7,334,520,0
+66,Human,Mage/Sorcerer/Wizard,Iron Golem,named,48,Sorcerer,453,490,568,848,Kris,Elemental Primer,False,False,78,0,434,332
+67,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+67,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+67,Human,Mage/Sorcerer/Wizard,Nightmare,named,30,Sorcerer,261,310,440,464,Baselard,Infernal Grimoire,True,False,36,43,400,0
+67,Human,Mage/Sorcerer/Wizard,Cockatrice,named,39,Sorcerer,400,400,520,647,Kris,Elemental Primer,True,False,20,256,458,0
+67,Human,Mage/Sorcerer/Wizard,Wendigo,named,41,Sorcerer,401,420,657,689,Kris,Elemental Primer,True,False,7,371,625,0
+67,Human,Mage/Sorcerer/Wizard,Iron Golem,named,50,Sorcerer,419,510,751,891,Kris,Elemental Primer,True,False,82,359,591,0
+68,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+68,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+68,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,350,350,538,544,Baselard,Infernal Grimoire,True,False,34,35,518,0
+68,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,405,420,570,688,Kris,Elemental Primer,True,False,20,271,508,0
+68,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Elemental Primer,True,False,9,444,714,0
+68,Human,Mage/Sorcerer/Wizard,Iron Golem,named,52,Sorcerer,446,530,808,942,Kris,Elemental Primer,True,False,92,419,598,0
+69,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,102,110,141,143,Dirk,Book,True,False,15,68,133,0
+69,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,199,210,251,293,Dirk,Tome of Knowledge,True,False,9,183,243,0
+69,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,350,350,538,544,Baselard,Infernal Grimoire,True,False,34,35,518,0
+69,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,405,420,570,688,Kris,Elemental Primer,True,False,20,271,508,0
+69,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,450,450,754,754,Kris,Elemental Primer,True,False,9,444,714,0
+69,Human,Mage/Sorcerer/Wizard,Jester,named,52,Sorcerer,530,530,552,942,Kris,Elemental Primer,True,False,57,439,852,0
+69,Human,Mage/Sorcerer/Wizard,Iron Golem,named,57,Sorcerer,539,580,865,1067,Kris,Treatise of Balance,True,False,95,374,647,0

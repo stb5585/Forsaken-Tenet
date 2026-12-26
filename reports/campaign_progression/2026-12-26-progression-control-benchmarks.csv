@@ -1,0 +1,14 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+14,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+14,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+14,Human,Healer/Cleric/Templar,Nightmare,named,31,Cleric,372,405,207,394,Mace,Glagwa,True,False,26,352,107,0
+14,Human,Healer/Cleric/Templar,Wendigo,named,38,Cleric,512,512,485,485,Serpent Staff,No OffHand,True,False,30,512,371,0
+14,Human,Healer/Cleric/Templar,Iron Golem,named,48,Cleric,592,684,351,615,Serpent Staff,No OffHand,True,False,113,593,103,0
+14,Human,Healer/Cleric/Templar,Red Dragon,named,65,Templar,1013,1013,627,845,Earth Hammer,No OffHand,True,False,151,945,427,0
+14,Human,Healer/Cleric/Templar,Cerberus,named,70,Templar,1078,1118,638,915,Earth Hammer,No OffHand,False,True,200,805,833,148
+16,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,139,146,111,121,Quarterstaff,No OffHand,True,False,15,130,53,0
+16,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,249,256,99,256,Baston,No OffHand,True,False,20,219,17,0
+16,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,433,450,397,433,Mace,Glagwa,True,False,26,413,297,0
+16,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,506,559,360,524,Serpent Staff,No OffHand,True,False,20,559,300,0
+16,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,578,610,541,563,Serpent Staff,No OffHand,True,False,10,528,499,0
+16,Human,Healer/Cleric/Templar,Iron Golem,named,51,Cleric,660,736,578,654,Serpent Staff,No OffHand,True,False,69,676,134,0

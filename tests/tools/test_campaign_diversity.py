@@ -1,0 +1,170 @@
+"""Race eligibility, stable case identity and strict evidence contracts."""
+
+import json
+
+import pytest
+
+from tools import campaign_diversity as diversity
+from tools import campaign_endgame as endgame
+from tools import campaign_progression as campaign
+from tools import combat_readiness as readiness
+from tools.analytics.readiness_policy import ProgressionReviewPolicy
+from tools.mid_campaign_readiness import linked_cases
+
+
+def test_matrix_covers_promotion_graph_and_all_races_without_reindexing_targets():
+    cases = diversity.diverse_cases()
+    assert len(cases) == 26
+    assert {c.itinerary[0] for c in cases} == set(campaign.class_routes())
+    assert {c.race for c in cases} == set(diversity.races_dict)
+    for control in cases[-2:]:
+        assert control.race == "Human"
+        matched = [c for c in cases[:-2] if c.itinerary == control.itinerary]
+        assert len(matched) == 1 and matched[0].race != "Human"
+    original = [c for mode in ("review", "prepared") for c in linked_cases(mode)]
+    targeted = diversity.targeted_cases()
+    assert len(targeted) == 32
+    assert all(c.itinerary == original[c.index] and c.race == "Human" for c in targeted)
+    assert {c.itinerary[0][-1] for c in targeted} == {"Templar", "Wizard"}
+
+
+def test_illegal_race_path_and_base_rejected():
+    case = next(c for c in diversity.targeted_cases() if c.itinerary[0][-1] == "Wizard")
+    with pytest.raises(ValueError, match="Illegal race/class"):
+        diversity.Case(0, "Half Giant", case.itinerary)
+    with pytest.raises(ValueError, match="Illegal character"):
+        campaign.new_player("Mage", "Half Giant")
+    with readiness.seeded(42):
+        player = campaign.new_player("Mage", "Elf")
+    assert player.race.name == "Elf"
+    assert player.cls.name == "Mage"
+
+
+def test_progression_policy_is_opt_in_and_uses_actual_class():
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.ProgressionReadyRun(*case.itinerary, race=case.race)
+    cls = run.player.cls
+    cls.name = "Cleric"
+    assert run.battle_policy("ordinary") is not ProgressionReviewPolicy
+    run.completed.append("Nightmare")
+    for name in ("Cleric", "Templar", "Sorcerer"):
+        cls.name = name
+        assert run.battle_policy("ordinary") is ProgressionReviewPolicy
+        assert run.battle_policy("named") is not ProgressionReviewPolicy
+    cls.name = "Wizard"
+    assert run.battle_policy("ordinary") is not ProgressionReviewPolicy
+    cls.name = "Cleric"
+    run.progression_ready = False
+    assert run.battle_policy("ordinary") is not ProgressionReviewPolicy
+
+
+def test_report_rejects_wrong_race_policy_missing_and_unsettled_ending(tmp_path):
+    case = diversity.diverse_cases()[0]
+    route, profile, seed, preparation, pacing = case.identity
+    row = {
+        "route": route,
+        "profile": profile,
+        "seed": seed,
+        "preparation": preparation,
+        "pacing": pacing,
+        "race": case.race,
+        "progression_ready": True,
+        "finale_ready": True,
+        "invalid_intents": 0,
+        "story": {"main_story_complete": False},
+        "interaction_evidence": [],
+    }
+    path = tmp_path / f"route-{case.index:03d}.json"
+    with pytest.raises(ValueError, match="Incomplete"):
+        diversity.load_complete(tmp_path, (case,), candidate=True)
+    for changed in ({"race": "Human"}, {"progression_ready": False}, {"invalid_intents": 1}):
+        path.write_text(json.dumps({**row, **changed}))
+        with pytest.raises(ValueError, match="Invalid route receipt"):
+            diversity.load_complete(tmp_path, (case,), candidate=True)
+    path.write_text(json.dumps({**row, "story": {"main_story_complete": True}}))
+    with pytest.raises(ValueError, match="Ending without save"):
+        diversity.load_complete(tmp_path, (case,), candidate=True)
+    path.write_text(json.dumps(row))
+    assert diversity.load_complete(tmp_path, (case,), candidate=True) == {case.index: row}
+
+
+def test_scoped_shield_and_sorcerer_reserves_preserve_opening_and_wizard():
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.ProgressionReadyRun(*case.itinerary)
+    p = run.player
+    p.gold = 6000
+    p.cls.name = "Cleric"
+    assert not run.prefer_shield_loadout()
+    run.completed.append("Nightmare")
+    assert not run.prefer_shield_loadout()
+    p.cls.name = "Templar"
+    assert run.prefer_shield_loadout()
+    p.cls.name = "Sorcerer"
+    assert not run.prefer_shield_loadout()
+    assert run.reserve_budget() == (3000, 5.0, 2.0)
+    p.cls.name = "Wizard"
+    assert run.reserve_budget() == (2000, 3.0, 2.0)
+    p.cls.name = "Sorcerer"
+    run.progression_ready = False
+    assert run.reserve_budget() == (2000, 3.0, 2.0)
+
+
+def test_shifted_druid_uses_permanent_tree_and_preserves_form_before_promotion():
+    from src.core.classes import transformation
+    from tests.test_framework import TestGameState
+    from tools.campaign_resources import snapshot
+
+    player = TestGameState.create_player(class_name="Druid", race_name="Human")
+    player.progression.purchased_node_ids.add("druid.ability.transform")
+    assert player.select_transform_form("Panther")
+    player.transform()
+    assert transformation.is_transformed(player)
+    route = ("Pathfinder", "Druid", "Lycan")
+    result = campaign.advance_build(player, route)
+    assert result["next_promotion"] == "Lycan"
+    assert transformation.is_transformed(player)
+    campaign.spend_spare_combat_points(player, route)
+    assert snapshot(player)["class"] == "Druid"
+    assert snapshot(player)["active_form"] == "Panther"
+    assert player.cls.name == "Panther"
+    player.progression.level = result["level_requirement"]
+    player.health.current -= 3
+    deficit = player.health.max - player.health.current
+    campaign.advance_build(player, route)
+    assert not transformation.is_transformed(player)
+    assert player.health.max - player.health.current == deficit
+
+
+def test_town_preparation_respects_form_equipment_gate():
+    from src.core.classes import transformation
+    from tests.test_framework import TestGameState
+
+    route = ("Pathfinder", "Druid", "Lycan")
+    player = TestGameState.create_player(class_name="Druid", race_name="Human")
+    player.progression.purchased_node_ids.add("druid.ability.transform")
+    assert player.select_transform_form("Panther")
+    player.transform()
+    player.health.current -= 3
+    deficit = player.health.max - player.health.current
+    player.gold = 5000
+    before = player.gold
+    with readiness.seeded(42):
+        setup = readiness.prepare(player, route, [], {}, "Mad Waitress")
+    assert not transformation.is_transformed(player)
+    assert player.health.max - player.health.current == deficit
+    assert before - player.gold == sum(p["price"] for p in setup["purchases"])
+
+    lycan = TestGameState.create_player(class_name="Lycan", race_name="Human")
+    lycan.progression.purchased_node_ids.add("lycan.ability.transform3")
+    assert lycan.select_transform_form("Werewolf")
+    lycan.transform()
+    lycan.lycan_state["frenzy_turns"] = 2
+    lycan.gold = 5000
+    gear = dict(lycan.equipment)
+    with readiness.seeded(42):
+        setup = readiness.prepare(lycan, route, [], {}, "Cerberus")
+    assert transformation.is_transformed(lycan)
+    assert lycan.equipment == gear
+    assert not any("slot" in p for p in setup["purchases"])

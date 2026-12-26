@@ -914,3 +914,17 @@ All three phase counters advance only on active enemy opportunities after
 the shared status/death checks. Poison immunity remains in all windows.
 The epilogue remains non-combat, with no additional reward. No empowered
 level-90–95 variant is introduced.
+
+### Warforged emergency recovery and control
+
+The Warforged preserves its construct armor, cannon, Crush, Silence, health
+and reward identity. At below 10% HP it can curl into its existing armoured
+stance for one emergency repair reserve: at most two pulses of 25% maximum
+HP each, ending when exhausted or above 50% HP. The active phase is visible
+using the existing combat phase label. Lethal damage stops repair and
+incapacitation pauses it; repeating the low-health threshold cannot renew
+the reserve.
+Its own Silence retains the authored contest but is limited to one attempted
+cast and three status ticks; global Silence and unrelated enemy scripts
+are unchanged. Matched evidence and unresolved class failures belong to the
+[campaign verification](CAMPAIGN_PROGRESSION_VERIFICATION.md).

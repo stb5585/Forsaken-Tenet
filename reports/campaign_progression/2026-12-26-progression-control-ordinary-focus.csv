@@ -1,0 +1,17 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,828,828,491,719,Serpent Staff,No OffHand,True,False,28,778,247,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,778,828,427,719,Serpent Staff,No OffHand,True,False,9,683,355,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,56,Cleric,683,828,523,719,Serpent Staff,No OffHand,True,False,35,828,323,0
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,828,828,496,719,Serpent Staff,No OffHand,True,False,8,754,424,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,754,828,424,719,Serpent Staff,No OffHand,True,False,4,708,392,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,818,866,663,747,Serpent Staff,No OffHand,True,False,26,842,623,0
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,950,950,542,803,War Hammer,Glagwa,True,False,14,820,326,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,971,971,729,817,Pernach,Glagwa,True,False,35,961,669,0
+14,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,946,1013,679,845,Earth Hammer,No OffHand,True,False,24,708,627,0
+14,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,1021,1118,851,915,Earth Hammer,No OffHand,True,False,39,926,769,0
+16,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,798,862,666,750,Serpent Staff,No OffHand,True,False,18,839,522,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,839,862,522,750,Serpent Staff,No OffHand,True,False,40,693,418,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,58,Cleric,693,862,418,750,Serpent Staff,No OffHand,True,False,13,862,338,0
+16,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,862,862,534,750,Serpent Staff,No OffHand,True,False,17,829,454,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,829,862,454,750,Serpent Staff,No OffHand,True,False,4,787,422,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,False,True,200,732,316,107
