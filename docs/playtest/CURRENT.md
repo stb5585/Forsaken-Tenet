@@ -873,3 +873,21 @@ Automated lifecycle coverage does not close these manual acceptance items:
   purse; inspect actual potion purchases, spell choices and remaining health
   before the sixth-floor return. The headless reserve policy is not a
   prescription for every human playthrough.
+
+### Warforged and diverse class progression
+
+- In a floor-five Warforged encounter, observe its one attempted three-tick
+  Silence and return of legal casting thereafter. Existing Silence cures
+  still work; other enemies and the player Silence spell keep their authored
+  behavior.
+- At low health, inspect the armoured emergency repair label and log: at most
+  two 25%-maximum-health pulses, then armor opens and does not reclose.
+  Verify interruption, lethal damage, repeat low-health entry and fresh
+  encounters. The existing sprite is unchanged.
+- Compare Cleric caster and Templar shield builds, using actual gold,
+  purchased cures and recovery opportunities. For Sorcerer, check the
+  earned school-affinity path through the second promotion rather than
+  granting that promotion at a level fixture.
+- Explore the additional legal race/class lineages in the diverse cohort;
+  note differences from Human bonuses and untrained class-specific actions.
+  These deterministic itineraries are screens, not optimal-build claims.

@@ -1,0 +1,95 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp,battle_seed,rested,policy,replay_won,replay_invalid,replay_timeout,replay_turns,replay_hp,replay_enemy_hp
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,830,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,False,EncounterReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,830,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,True,EncounterReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,830,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,False,ProgressionReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,830,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,True,ProgressionReviewPolicy,False,0,False,14,0,62
+11,Human,Healer/Cleric/Templar,Basilisk,ordinary,64,Templar,990,990,831,831,Pernach,Targe,False,False,33,0,615,35,74082996,False,EncounterReviewPolicy,True,0,False,22,753,0
+11,Human,Healer/Cleric/Templar,Basilisk,ordinary,64,Templar,990,990,831,831,Pernach,Targe,False,False,33,0,615,35,74082996,True,EncounterReviewPolicy,True,0,False,22,753,0
+11,Human,Healer/Cleric/Templar,Basilisk,ordinary,64,Templar,990,990,831,831,Pernach,Targe,False,False,33,0,615,35,74082996,False,ProgressionReviewPolicy,False,0,False,33,0,35
+11,Human,Healer/Cleric/Templar,Basilisk,ordinary,64,Templar,990,990,831,831,Pernach,Targe,False,False,33,0,615,35,74082996,True,ProgressionReviewPolicy,False,0,False,33,0,35
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Targe,False,False,29,0,635,38,74082996,False,EncounterReviewPolicy,True,0,False,22,743,0
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Targe,False,False,29,0,635,38,74082996,True,EncounterReviewPolicy,True,0,False,22,775,0
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Targe,False,False,29,0,635,38,74082996,False,ProgressionReviewPolicy,False,0,False,29,0,38
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Targe,False,False,29,0,635,38,74082996,True,ProgressionReviewPolicy,False,0,False,29,0,38
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,898,1040,669,888,Pernach,Glagwa,False,False,196,0,96,69,967245138,False,EncounterReviewPolicy,True,0,False,45,911,0
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,898,1040,669,888,Pernach,Glagwa,False,False,196,0,96,69,967245138,True,EncounterReviewPolicy,True,0,False,22,1040,0
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,898,1040,669,888,Pernach,Glagwa,False,False,196,0,96,69,967245138,False,ProgressionReviewPolicy,False,0,False,196,0,69
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,898,1040,669,888,Pernach,Glagwa,False,False,196,0,96,69,967245138,True,ProgressionReviewPolicy,False,0,True,200,510,320
+15,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,45,0,164,198,3567379827,False,EncounterReviewPolicy,True,0,False,7,828,0
+15,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,45,0,164,198,3567379827,True,EncounterReviewPolicy,True,0,False,4,891,0
+15,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,45,0,164,198,3567379827,False,ProgressionReviewPolicy,False,0,False,45,0,198
+15,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,45,0,164,198,3567379827,True,ProgressionReviewPolicy,False,0,False,56,0,198
+16,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,443,825,War Hammer,Glagwa,False,False,52,0,71,198,3567379827,False,EncounterReviewPolicy,True,0,False,4,912,0
+16,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,443,825,War Hammer,Glagwa,False,False,52,0,71,198,3567379827,True,EncounterReviewPolicy,True,0,False,4,912,0
+16,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,443,825,War Hammer,Glagwa,False,False,52,0,71,198,3567379827,False,ProgressionReviewPolicy,False,0,False,52,0,198
+16,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,443,825,War Hammer,Glagwa,False,False,52,0,71,198,3567379827,True,ProgressionReviewPolicy,False,0,False,52,0,198
+18,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,59,581,760,1065,Rondel,Treatise of Balance,False,False,5,0,740,266,1844343024,False,ContinuityReviewPolicy,False,0,False,5,0,266
+18,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,59,581,760,1065,Rondel,Treatise of Balance,False,False,5,0,740,266,1844343024,True,ContinuityReviewPolicy,True,0,False,31,236,0
+18,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,59,581,760,1065,Rondel,Treatise of Balance,False,False,5,0,740,266,1844343024,False,ProgressionReviewPolicy,False,0,False,5,0,266
+18,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,59,581,760,1065,Rondel,Treatise of Balance,False,False,5,0,740,266,1844343024,True,ProgressionReviewPolicy,True,0,False,31,236,0
+19,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,24,581,618,1062,Rondel,Treatise of Balance,False,False,3,0,608,267,1844343024,False,ContinuityReviewPolicy,False,0,False,3,0,267
+19,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,24,581,618,1062,Rondel,Treatise of Balance,False,False,3,0,608,267,1844343024,True,ContinuityReviewPolicy,True,0,False,31,218,0
+19,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,24,581,618,1062,Rondel,Treatise of Balance,False,False,3,0,608,267,1844343024,False,ProgressionReviewPolicy,False,0,False,3,0,267
+19,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,24,581,618,1062,Rondel,Treatise of Balance,False,False,3,0,608,267,1844343024,True,ProgressionReviewPolicy,True,0,False,31,218,0
+20,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,59,Sorcerer,130,600,941,1117,Rondel,Treatise of Balance,False,False,2,0,932,0,814736212,False,ContinuityReviewPolicy,False,0,False,2,0,0
+20,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,59,Sorcerer,130,600,941,1117,Rondel,Treatise of Balance,False,False,2,0,932,0,814736212,True,ContinuityReviewPolicy,True,0,False,19,182,0
+20,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,59,Sorcerer,130,600,941,1117,Rondel,Treatise of Balance,False,False,2,0,932,0,814736212,False,ProgressionReviewPolicy,False,0,False,2,0,0
+20,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,59,Sorcerer,130,600,941,1117,Rondel,Treatise of Balance,False,False,2,0,932,0,814736212,True,ProgressionReviewPolicy,True,0,False,19,182,0
+23,Human,Mage/Sorcerer/Wizard,Panther,ordinary,58,Sorcerer,27,589,908,1090,Kris,Elemental Primer,False,False,1,0,908,24,175325606,False,ContinuityReviewPolicy,False,0,False,1,0,24
+23,Human,Mage/Sorcerer/Wizard,Panther,ordinary,58,Sorcerer,27,589,908,1090,Kris,Elemental Primer,False,False,1,0,908,24,175325606,True,ContinuityReviewPolicy,True,0,False,5,473,24
+23,Human,Mage/Sorcerer/Wizard,Panther,ordinary,58,Sorcerer,27,589,908,1090,Kris,Elemental Primer,False,False,1,0,908,24,175325606,False,ProgressionReviewPolicy,False,0,False,1,0,24
+23,Human,Mage/Sorcerer/Wizard,Panther,ordinary,58,Sorcerer,27,589,908,1090,Kris,Elemental Primer,False,False,1,0,908,24,175325606,True,ProgressionReviewPolicy,True,0,False,5,473,24
+24,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,590,590,712,1092,Kris,Elemental Primer,False,False,25,0,493,232,2174701944,False,ContinuityReviewPolicy,True,0,False,24,342,0
+24,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,590,590,712,1092,Kris,Elemental Primer,False,False,25,0,493,232,2174701944,True,ContinuityReviewPolicy,True,0,False,24,342,0
+24,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,590,590,712,1092,Kris,Elemental Primer,False,False,25,0,493,232,2174701944,False,ProgressionReviewPolicy,False,0,False,25,0,232
+24,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,590,590,712,1092,Kris,Elemental Primer,False,False,25,0,493,232,2174701944,True,ProgressionReviewPolicy,False,0,False,25,0,232
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,64,3528940623,False,PreparedReviewPolicy,False,0,False,14,0,64
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,64,3528940623,True,PreparedReviewPolicy,False,0,False,14,0,64
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,64,3528940623,False,ProgressionReviewPolicy,False,0,False,14,0,64
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,64,3528940623,True,ProgressionReviewPolicy,False,0,False,14,0,64
+55,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,848,1011,755,845,Pernach,Glagwa,False,False,31,0,603,339,967245138,False,PreparedReviewPolicy,False,0,False,31,0,339
+55,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,848,1011,755,845,Pernach,Glagwa,False,False,31,0,603,339,967245138,True,PreparedReviewPolicy,False,0,False,41,0,339
+55,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,848,1011,755,845,Pernach,Glagwa,False,False,31,0,603,339,967245138,False,ProgressionReviewPolicy,False,0,False,31,0,339
+55,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,848,1011,755,845,Pernach,Glagwa,False,False,31,0,603,339,967245138,True,ProgressionReviewPolicy,False,0,False,41,0,339
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,972,1002,811,855,Pernach,Glagwa,False,False,37,0,615,32,74082996,False,PreparedReviewPolicy,False,0,False,81,0,149
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,972,1002,811,855,Pernach,Glagwa,False,False,37,0,615,32,74082996,True,PreparedReviewPolicy,False,0,False,84,0,149
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,972,1002,811,855,Pernach,Glagwa,False,False,37,0,615,32,74082996,False,ProgressionReviewPolicy,False,0,False,37,0,32
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,972,1002,811,855,Pernach,Glagwa,False,False,37,0,615,32,74082996,True,ProgressionReviewPolicy,False,0,False,37,0,32
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,False,85,0,241,46,74082996,False,PreparedReviewPolicy,False,0,False,85,0,46
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,False,85,0,241,46,74082996,True,PreparedReviewPolicy,False,0,False,85,0,46
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,False,85,0,241,46,74082996,False,ProgressionReviewPolicy,False,0,False,85,0,46
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,False,85,0,241,46,74082996,True,ProgressionReviewPolicy,False,0,False,85,0,46
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,604,803,War Hammer,Glagwa,False,False,58,0,212,198,3567379827,False,PreparedReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,604,803,War Hammer,Glagwa,False,False,58,0,212,198,3567379827,True,PreparedReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,604,803,War Hammer,Glagwa,False,False,58,0,212,198,3567379827,False,ProgressionReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,604,803,War Hammer,Glagwa,False,False,58,0,212,198,3567379827,True,ProgressionReviewPolicy,False,0,False,58,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,47,0,164,198,3567379827,False,PreparedReviewPolicy,False,0,False,47,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,47,0,164,198,3567379827,True,PreparedReviewPolicy,False,0,False,58,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,47,0,164,198,3567379827,False,ProgressionReviewPolicy,False,0,False,47,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,764,941,476,812,War Hammer,Glagwa,False,False,47,0,164,198,3567379827,True,ProgressionReviewPolicy,False,0,False,58,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,450,825,War Hammer,Glagwa,False,False,58,0,58,198,3567379827,False,PreparedReviewPolicy,False,0,False,58,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,450,825,War Hammer,Glagwa,False,False,58,0,58,198,3567379827,True,PreparedReviewPolicy,False,0,False,58,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,450,825,War Hammer,Glagwa,False,False,58,0,58,198,3567379827,False,ProgressionReviewPolicy,False,0,False,58,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,962,962,450,825,War Hammer,Glagwa,False,False,58,0,58,198,3567379827,True,ProgressionReviewPolicy,False,0,False,58,0,198
+63,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,528,581,667,1062,Rondel,Treatise of Balance,False,False,47,0,637,91,3051657353,False,ContinuityReviewPolicy,False,0,False,47,0,91
+63,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,528,581,667,1062,Rondel,Treatise of Balance,False,False,47,0,637,91,3051657353,True,ContinuityReviewPolicy,True,0,False,56,52,0
+63,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,528,581,667,1062,Rondel,Treatise of Balance,False,False,47,0,637,91,3051657353,False,ProgressionReviewPolicy,False,0,False,47,0,91
+63,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,528,581,667,1062,Rondel,Treatise of Balance,False,False,47,0,637,91,3051657353,True,ProgressionReviewPolicy,False,0,False,53,0,63
+64,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,203,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,64,1844343024,False,ContinuityReviewPolicy,False,0,False,10,0,64
+64,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,203,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,64,1844343024,True,ContinuityReviewPolicy,True,0,False,31,245,0
+64,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,203,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,64,1844343024,False,ProgressionReviewPolicy,False,0,False,10,0,64
+64,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,203,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,64,1844343024,True,ProgressionReviewPolicy,True,0,False,31,245,0
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,True,EncounterReviewPolicy,True,0,False,10,472,0
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,False,StatusReviewPolicy,False,0,False,14,0,339
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,True,StatusReviewPolicy,False,0,False,21,0,339
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,False,ActionEconomyReviewPolicy,False,0,False,14,0,339
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,True,ActionEconomyReviewPolicy,False,0,False,21,0,339
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,212,680,823,1361,Rondel,Dragon Rouge,False,False,14,0,823,339,967245138,True,PreparedReviewPolicy,False,0,False,21,0,339
+67,Human,Mage/Sorcerer/Wizard,Lich,ordinary,57,Sorcerer,508,580,724,1064,Kris,Elemental Primer,False,False,21,0,549,232,2174701944,False,ContinuityReviewPolicy,False,0,False,21,0,232
+67,Human,Mage/Sorcerer/Wizard,Lich,ordinary,57,Sorcerer,508,580,724,1064,Kris,Elemental Primer,False,False,21,0,549,232,2174701944,True,ContinuityReviewPolicy,False,0,False,23,0,232
+67,Human,Mage/Sorcerer/Wizard,Lich,ordinary,57,Sorcerer,508,580,724,1064,Kris,Elemental Primer,False,False,21,0,549,232,2174701944,False,ProgressionReviewPolicy,False,0,False,21,0,232
+67,Human,Mage/Sorcerer/Wizard,Lich,ordinary,57,Sorcerer,508,580,724,1064,Kris,Elemental Primer,False,False,21,0,549,232,2174701944,True,ProgressionReviewPolicy,False,0,False,23,0,232
+68,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,550,590,704,1092,Kris,Elemental Primer,False,False,29,0,904,232,2174701944,False,ContinuityReviewPolicy,True,0,False,27,428,0
+68,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,550,590,704,1092,Kris,Elemental Primer,False,False,29,0,904,232,2174701944,True,ContinuityReviewPolicy,True,0,False,24,377,0
+68,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,550,590,704,1092,Kris,Elemental Primer,False,False,29,0,904,232,2174701944,False,ProgressionReviewPolicy,False,0,False,29,0,232
+68,Human,Mage/Sorcerer/Wizard,Lich,ordinary,58,Sorcerer,550,590,704,1092,Kris,Elemental Primer,False,False,29,0,904,232,2174701944,True,ProgressionReviewPolicy,False,0,False,25,0,232

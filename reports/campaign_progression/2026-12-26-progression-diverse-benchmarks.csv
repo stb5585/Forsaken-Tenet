@@ -1,0 +1,289 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+0,Half Orc,Footpad/Assassin/Ninja,Minotaur,named,10,Footpad,132,132,104,110,Rapier,Aspis,True,False,11,98,104,0
+0,Half Orc,Footpad/Assassin/Ninja,Barghest,named,20,Footpad,215,252,132,210,Rapier,Targe,True,False,9,212,62,0
+0,Half Orc,Footpad/Assassin/Ninja,Nightmare,named,34,Assassin,375,420,294,350,Brass Knuckles,Baselard,True,False,17,320,182,0
+0,Half Orc,Footpad/Assassin/Ninja,Cockatrice,named,41,Assassin,495,504,406,420,Brass Knuckles,Cestus,True,False,10,477,350,0
+0,Half Orc,Footpad/Assassin/Ninja,Wendigo,named,44,Assassin,540,540,436,450,Kris,Cestus,True,False,8,518,408,0
+0,Half Orc,Footpad/Assassin/Ninja,Jester,named,51,Assassin,591,624,408,520,Battle Gauntlet,Cestus,True,False,46,380,221,0
+0,Half Orc,Footpad/Assassin/Ninja,Iron Golem,named,56,Assassin,598,684,448,570,Battle Gauntlet,Rondel,True,False,29,500,196,0
+0,Half Orc,Footpad/Assassin/Ninja,Red Dragon,named,66,Ninja,804,804,569,670,Battle Gauntlet,Battle Gauntlet,True,False,17,676,479,0
+0,Half Orc,Footpad/Assassin/Ninja,Cerberus,named,71,Ninja,724,864,533,720,Bagh Nahk,Battle Gauntlet,True,False,19,573,351,0
+0,Half Orc,Footpad/Assassin/Ninja,Vesperion,false-final,81,Ninja,984,984,462,820,Bagh Nahk,Tanto,False,False,5,984,802,3666
+0,Half Orc,Footpad/Assassin/Ninja,Triangulus Echo,guardian,81,Ninja,971,984,410,820,Bagh Nahk,Tanto,True,False,10,914,332,0
+0,Half Orc,Footpad/Assassin/Ninja,Infinitas Echo,guardian,81,Ninja,984,984,479,820,Bagh Nahk,Tanto,True,False,9,936,413,0
+0,Half Orc,Footpad/Assassin/Ninja,Reflection Psychopomp,reflection,81,Ninja,936,984,413,820,Bagh Nahk,Tanto,True,False,6,920,395,0
+0,Half Orc,Footpad/Assassin/Ninja,Vesperion,true-final,81,Ninja,920,984,603,820,Bagh Nahk,Tanto,True,False,49,793,784,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Minotaur,named,10,Footpad,161,165,72,77,Rapier,Aspis,True,False,11,106,57,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Barghest,named,20,Footpad,274,315,108,147,Rapier,Targe,True,False,11,242,78,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Nightmare,named,34,Inquisitor,512,551,235,245,Mace,Glagwa,True,False,37,396,175,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Cockatrice,named,41,Inquisitor,553,677,244,294,War Hammer,Glagwa,True,False,17,418,209,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Wendigo,named,43,Inquisitor,713,713,298,308,War Hammer,Glagwa,True,False,16,634,268,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Jester,named,50,Inquisitor,725,839,284,359,Shamshir,Glagwa,True,False,69,733,192,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Iron Golem,named,55,Inquisitor,868,929,349,401,Pernach,Glagwa,True,False,72,746,135,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Red Dragon,named,65,Seeker,1062,1115,291,509,Pernach,Kite Shield,True,False,93,638,141,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Cerberus,named,69,Seeker,1024,1195,430,561,Pernach,Kite Shield,True,False,132,878,193,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Vesperion,false-final,79,Seeker,1129,1395,402,691,Morgenstern,Medusa Shield,False,False,5,1018,328,3500
+1,Half Giant,Footpad/Inquisitor/Seeker,Triangulus Echo,guardian,79,Seeker,1395,1395,529,691,Morgenstern,Medusa Shield,True,False,22,1240,471,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Infinitas Echo,guardian,79,Seeker,1395,1395,595,691,Morgenstern,Medusa Shield,True,False,26,1351,527,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Reflection Psychopomp,reflection,79,Seeker,1351,1395,527,691,Morgenstern,Medusa Shield,True,False,25,1238,483,0
+1,Half Giant,Footpad/Inquisitor/Seeker,Vesperion,true-final,79,Seeker,1238,1395,483,691,Morgenstern,Medusa Shield,True,False,64,1005,662,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Minotaur,named,10,Footpad,99,99,110,110,Rapier,Aspis,True,False,12,63,110,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Barghest,named,20,Footpad,158,189,119,230,Rapier,Targe,True,False,26,128,23,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Nightmare,named,34,Spell Stealer,284,315,382,442,Jian,No OffHand,True,False,37,216,214,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Cockatrice,named,41,Spell Stealer,336,378,525,561,Talwar,No OffHand,True,False,15,268,489,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Wendigo,named,44,Spell Stealer,404,405,600,612,Talwar,No OffHand,True,False,19,364,528,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Jester,named,51,Spell Stealer,387,468,407,731,Talwar,No OffHand,True,False,105,354,473,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Iron Golem,named,56,Spell Stealer,513,513,619,816,Shamshir,No OffHand,True,False,73,449,187,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Red Dragon,named,66,Arcane Trickster,603,603,686,1010,Shamshir,No OffHand,True,False,43,478,566,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Cerberus,named,71,Arcane Trickster,648,648,754,1110,Khopesh,No OffHand,True,False,77,475,394,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Vesperion,false-final,81,Arcane Trickster,724,738,1158,1310,Khopesh,No OffHand,False,False,5,0,1042,3666
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Triangulus Echo,guardian,81,Arcane Trickster,699,738,655,1310,Khopesh,No OffHand,True,False,10,674,595,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Infinitas Echo,guardian,81,Arcane Trickster,738,738,830,1310,Khopesh,No OffHand,True,False,25,527,686,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Reflection Psychopomp,reflection,81,Arcane Trickster,738,738,686,1310,Khopesh,No OffHand,True,False,21,534,602,0
+2,Gnome,Footpad/Spell Stealer/Arcane Trickster,Vesperion,true-final,81,Arcane Trickster,738,738,951,1310,Khopesh,No OffHand,False,False,10,0,827,3666
+3,Elf,Footpad/Thief/Rogue,Minotaur,named,10,Footpad,93,99,127,132,Rapier,Aspis,True,False,16,76,107,0
+3,Elf,Footpad/Thief/Rogue,Barghest,named,20,Footpad,177,189,182,252,Rapier,Targe,True,False,17,139,132,0
+3,Elf,Footpad/Thief/Rogue,Nightmare,named,34,Thief,322,335,421,426,Mace,No OffHand,True,False,19,235,366,0
+3,Elf,Footpad/Thief/Rogue,Cockatrice,named,41,Thief,385,412,462,517,War Hammer,No OffHand,True,False,23,274,412,0
+3,Elf,Footpad/Thief/Rogue,Wendigo,named,44,Thief,445,445,546,556,War Hammer,No OffHand,True,False,8,445,521,0
+3,Elf,Footpad/Thief/Rogue,Jester,named,51,Thief,553,572,602,647,Shamshir,No OffHand,True,False,131,466,533,0
+3,Elf,Footpad/Thief/Rogue,Iron Golem,named,55,Thief,579,616,684,699,Pernach,No OffHand,True,False,78,556,459,0
+3,Elf,Footpad/Thief/Rogue,Red Dragon,named,66,Rogue,689,745,735,850,Morgenstern,No OffHand,True,False,19,675,675,0
+3,Elf,Footpad/Thief/Rogue,Cerberus,named,71,Rogue,805,805,555,920,Morgenstern,No OffHand,True,False,30,796,465,0
+3,Elf,Footpad/Thief/Rogue,Vesperion,false-final,80,Rogue,817,913,886,1046,Morgenstern,No OffHand,False,False,3,0,798,3666
+3,Elf,Footpad/Thief/Rogue,Triangulus Echo,guardian,80,Rogue,895,913,523,1046,Morgenstern,No OffHand,True,False,16,811,483,0
+3,Elf,Footpad/Thief/Rogue,Infinitas Echo,guardian,80,Rogue,913,913,670,1046,Morgenstern,No OffHand,True,False,20,726,610,0
+3,Elf,Footpad/Thief/Rogue,Reflection Psychopomp,reflection,80,Rogue,913,913,610,1046,Morgenstern,No OffHand,True,False,11,760,595,0
+3,Elf,Footpad/Thief/Rogue,Vesperion,true-final,80,Rogue,760,913,595,1046,Morgenstern,No OffHand,True,False,85,913,971,0
+4,Half Elf,Healer/Bard/Troubadour,Minotaur,named,10,Healer,110,110,108,132,Baston,No OffHand,True,False,19,64,24,0
+4,Half Elf,Healer/Bard/Troubadour,Barghest,named,20,Healer,192,210,155,252,Baston,No OffHand,True,False,26,134,179,0
+4,Half Elf,Healer/Bard/Troubadour,Nightmare,named,34,Bard,300,370,389,449,Baston,No OffHand,False,False,43,0,245,27
+5,Dwarf,Healer/Cleric/Hierophant,Minotaur,named,10,Healer,165,168,113,121,Quarterstaff,No OffHand,True,False,14,168,65,0
+5,Dwarf,Healer/Cleric/Hierophant,Barghest,named,20,Healer,242,298,103,256,Baston,No OffHand,True,False,30,286,1,0
+5,Dwarf,Healer/Cleric/Hierophant,Nightmare,named,34,Cleric,462,506,397,433,Mace,Glagwa,True,False,81,325,197,0
+5,Dwarf,Healer/Cleric/Hierophant,Cockatrice,named,41,Cleric,540,625,304,524,Ironshod Staff,No OffHand,True,False,60,570,92,0
+5,Dwarf,Healer/Cleric/Hierophant,Wendigo,named,44,Cleric,658,676,519,563,Ironshod Staff,No OffHand,True,False,24,529,425,0
+6,Dwarf,Healer/Cleric/Templar,Minotaur,named,10,Healer,168,168,113,121,Baston,No OffHand,True,False,18,168,105,0
+6,Dwarf,Healer/Cleric/Templar,Barghest,named,20,Healer,289,298,176,256,Baston,No OffHand,True,False,22,234,82,0
+6,Dwarf,Healer/Cleric/Templar,Nightmare,named,34,Cleric,415,510,365,433,Mace,Glagwa,True,False,37,447,265,0
+6,Dwarf,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,582,636,486,528,Serpent Staff,No OffHand,True,False,44,588,434,0
+6,Dwarf,Healer/Cleric/Templar,Wendigo,named,44,Cleric,685,690,551,573,Serpent Staff,No OffHand,True,False,11,645,509,0
+6,Dwarf,Healer/Cleric/Templar,Jester,named,51,Cleric,662,816,360,688,Serpent Staff,No OffHand,True,False,145,816,158,0
+6,Dwarf,Healer/Cleric/Templar,Iron Golem,named,56,Cleric,760,906,525,775,Serpent Staff,No OffHand,True,False,74,872,727,0
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,996,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15
+7,Half Giant,Healer/Monk/Master Monk,Minotaur,named,10,Healer,161,165,88,88,Quarterstaff,No OffHand,True,False,19,103,88,0
+7,Half Giant,Healer/Monk/Master Monk,Barghest,named,20,Healer,281,315,119,168,Baston,No OffHand,True,False,19,223,23,0
+7,Half Giant,Healer/Monk/Master Monk,Nightmare,named,34,Monk,492,531,256,280,Brass Knuckles,No OffHand,True,False,39,307,112,0
+7,Half Giant,Healer/Monk/Master Monk,Cockatrice,named,41,Monk,608,643,228,336,Serpent Staff,No OffHand,True,False,12,531,168,0
+7,Half Giant,Healer/Monk/Master Monk,Wendigo,named,43,Monk,675,675,328,352,Serpent Staff,No OffHand,True,False,13,627,280,0
+7,Half Giant,Healer/Monk/Master Monk,Jester,named,50,Monk,727,837,288,408,Serpent Staff,No OffHand,True,False,79,556,216,0
+7,Half Giant,Healer/Monk/Master Monk,Iron Golem,named,55,Monk,884,917,404,448,Battle Gauntlet,Brass Knuckles,True,False,74,619,232,0
+7,Half Giant,Healer/Monk/Master Monk,Red Dragon,named,65,Master Monk,1091,1091,375,528,Battle Gauntlet,Cestus,True,False,50,999,137,0
+7,Half Giant,Healer/Monk/Master Monk,Cerberus,named,69,Master Monk,1163,1163,392,560,Battle Gauntlet,Cestus,True,False,63,961,112,0
+7,Half Giant,Healer/Monk/Master Monk,Vesperion,false-final,79,Master Monk,1105,1343,346,640,Bagh Nahk,Battle Gauntlet,False,False,3,0,281,3666
+7,Half Giant,Healer/Monk/Master Monk,Triangulus Echo,guardian,79,Master Monk,1343,1343,320,640,Bagh Nahk,Battle Gauntlet,True,False,14,1166,236,0
+7,Half Giant,Healer/Monk/Master Monk,Infinitas Echo,guardian,79,Master Monk,1343,1343,504,640,Bagh Nahk,Battle Gauntlet,True,False,14,1189,420,0
+7,Half Giant,Healer/Monk/Master Monk,Reflection Psychopomp,reflection,79,Master Monk,1189,1343,420,640,Bagh Nahk,Battle Gauntlet,True,False,13,1115,392,0
+7,Half Giant,Healer/Monk/Master Monk,Vesperion,true-final,79,Master Monk,1115,1343,392,640,Bagh Nahk,Battle Gauntlet,True,False,85,1228,360,0
+8,Gnome,Healer/Priest/Archbishop,Minotaur,named,10,Healer,124,124,113,121,Baston,No OffHand,True,False,11,105,93,0
+8,Gnome,Healer/Priest/Archbishop,Barghest,named,20,Healer,187,214,200,276,Baston,No OffHand,True,False,25,214,164,0
+8,Gnome,Healer/Priest/Archbishop,Nightmare,named,34,Priest,320,354,477,493,Mace,Tome of Knowledge,True,False,27,354,433,0
+8,Gnome,Healer/Priest/Archbishop,Cockatrice,named,41,Priest,393,424,588,612,War Hammer,Tome of Knowledge,True,False,50,302,420,0
+8,Gnome,Healer/Priest/Archbishop,Wendigo,named,44,Priest,421,454,627,663,War Hammer,Tome of Knowledge,True,False,33,436,463,0
+8,Gnome,Healer/Priest/Archbishop,Jester,named,51,Priest,469,524,542,782,Holy Staff,No OffHand,True,False,118,416,499,0
+8,Gnome,Healer/Priest/Archbishop,Iron Golem,named,56,Priest,544,574,730,867,Pernach,Tome of Knowledge,True,False,66,553,340,0
+8,Gnome,Healer/Priest/Archbishop,Red Dragon,named,66,Archbishop,674,674,763,1061,Morgenstern,Tome of Knowledge,False,True,200,612,475,425
+9,Elf,Mage/Conjurer/Thaumaturgist,Minotaur,named,10,Mage,82,88,165,165,Dirk,Book,False,False,27,0,165,58
+10,Elf,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,88,88,161,165,Dirk,Book,True,False,8,64,155,0
+10,Elf,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,167,168,293,325,Dirk,Tome of Knowledge,True,False,12,155,281,0
+10,Elf,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,249,294,580,590,Baselard,Infernal Grimoire,True,False,38,118,556,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Minotaur,named,10,Mage,93,99,149,154,Dirk,Book,True,False,27,43,124,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Barghest,named,20,Mage,208,209,266,294,Dirk,Tome of Knowledge,True,False,10,168,256,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Nightmare,named,34,Spellblade,348,389,515,519,Jian,Infernal Grimoire,True,False,44,44,483,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Cockatrice,named,41,Spellblade,476,487,600,638,Talwar,Infernal Grimoire,True,False,19,390,580,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Wendigo,named,44,Spellblade,529,529,689,689,Talwar,Infernal Grimoire,True,False,12,481,681,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Jester,named,51,Spellblade,621,630,676,808,Shamshir,Infernal Grimoire,True,False,78,362,415,0
+11,Half Elf,Mage/Spellblade/Knight Enchanter,Iron Golem,named,55,Spellblade,623,691,766,876,Shamshir,Vedas,True,False,43,441,618,0
+12,Half Orc,Mage/Warlock/Demonologist,Minotaur,named,10,Mage,121,121,127,143,Dirk,Book,True,False,11,86,95,0
+12,Half Orc,Mage/Warlock/Demonologist,Barghest,named,20,Mage,188,231,249,273,Dirk,Tome of Knowledge,True,False,6,163,243,0
+12,Half Orc,Mage/Warlock/Demonologist,Nightmare,named,34,Warlock,348,391,468,476,Baselard,Infernal Grimoire,True,False,32,243,448,0
+12,Half Orc,Mage/Warlock/Demonologist,Cockatrice,named,41,Warlock,467,475,590,592,Kris,Infernal Grimoire,True,False,24,437,564,0
+12,Half Orc,Mage/Warlock/Demonologist,Wendigo,named,44,Warlock,511,511,641,643,Kris,Infernal Grimoire,True,False,8,483,635,0
+12,Half Orc,Mage/Warlock/Demonologist,Jester,named,51,Warlock,595,595,726,762,Kris,Infernal Grimoire,True,False,93,371,579,0
+12,Half Orc,Mage/Warlock/Demonologist,Iron Golem,named,56,Warlock,634,655,821,849,Kris,Treatise of Balance,True,False,52,568,713,0
+12,Half Orc,Mage/Warlock/Demonologist,Red Dragon,named,66,Demonologist,651,783,954,1055,Rune Staff,No OffHand,True,False,103,484,854,0
+12,Half Orc,Mage/Warlock/Demonologist,Cerberus,named,71,Demonologist,810,848,872,1160,Rune Staff,No OffHand,True,False,171,434,692,0
+12,Half Orc,Mage/Warlock/Demonologist,Vesperion,false-final,81,Demonologist,945,978,1291,1370,Mithrilshod Staff,No OffHand,False,False,4,300,1182,3666
+12,Half Orc,Mage/Warlock/Demonologist,Triangulus Echo,guardian,81,Demonologist,923,978,685,1370,Mithrilshod Staff,No OffHand,True,False,19,770,671,0
+12,Half Orc,Mage/Warlock/Demonologist,Infinitas Echo,guardian,81,Demonologist,978,978,917,1370,Mithrilshod Staff,No OffHand,True,False,49,888,869,0
+12,Half Orc,Mage/Warlock/Demonologist,Reflection Psychopomp,reflection,81,Demonologist,888,978,869,1370,Mithrilshod Staff,No OffHand,True,False,25,574,857,0
+12,Half Orc,Mage/Warlock/Demonologist,Vesperion,true-final,81,Demonologist,826,978,857,1370,Mithrilshod Staff,No OffHand,True,False,179,836,1276,0
+13,Gnome,Mage/Warlock/Shadowcaster,Minotaur,named,10,Mage,83,88,135,143,Dirk,Book,True,False,15,55,119,0
+13,Gnome,Mage/Warlock/Shadowcaster,Barghest,named,20,Mage,166,168,255,283,Dirk,Tome of Knowledge,True,False,8,142,247,0
+13,Gnome,Mage/Warlock/Shadowcaster,Nightmare,named,34,Warlock,282,300,514,518,Baselard,Infernal Grimoire,True,False,29,199,484,0
+13,Gnome,Mage/Warlock/Shadowcaster,Cockatrice,named,41,Warlock,341,370,640,662,Kris,Infernal Grimoire,True,False,13,282,636,0
+13,Gnome,Mage/Warlock/Shadowcaster,Wendigo,named,44,Warlock,400,400,728,728,Kris,Infernal Grimoire,True,False,4,400,724,0
+13,Gnome,Mage/Warlock/Shadowcaster,Jester,named,51,Warlock,465,470,864,892,Kris,Elemental Primer,True,False,63,372,664,0
+13,Gnome,Mage/Warlock/Shadowcaster,Iron Golem,named,55,Warlock,470,510,949,989,Rondel,Vedas,True,False,33,347,729,0
+14,Elf,Pathfinder/Diviner/Astromancer,Minotaur,named,10,Pathfinder,99,99,137,143,Dirk,Targe,True,False,10,75,125,0
+14,Elf,Pathfinder/Diviner/Astromancer,Barghest,named,20,Pathfinder,169,189,232,283,Sledgehammer,No OffHand,True,False,15,113,208,0
+14,Elf,Pathfinder/Diviner/Astromancer,Nightmare,named,34,Diviner,321,321,475,495,Baston,No OffHand,True,False,9,189,452,0
+14,Elf,Pathfinder/Diviner/Astromancer,Cockatrice,named,41,Diviner,391,391,615,621,Ironshod Staff,No OffHand,True,False,23,239,567,0
+14,Elf,Pathfinder/Diviner/Astromancer,Wendigo,named,44,Diviner,412,421,672,678,Ironshod Staff,No OffHand,True,False,14,310,642,0
+14,Elf,Pathfinder/Diviner/Astromancer,Jester,named,51,Diviner,412,491,769,821,Ironshod Staff,No OffHand,True,False,61,281,727,0
+14,Elf,Pathfinder/Diviner/Astromancer,Iron Golem,named,56,Diviner,514,541,865,928,Serpent Staff,No OffHand,True,False,26,489,817,0
+14,Elf,Pathfinder/Diviner/Astromancer,Red Dragon,named,66,Astromancer,543,649,1161,1182,Rune Staff,No OffHand,True,False,102,462,986,0
+14,Elf,Pathfinder/Diviner/Astromancer,Cerberus,named,71,Astromancer,635,704,1172,1312,Rune Staff,No OffHand,True,False,102,59,1091,0
+14,Elf,Pathfinder/Diviner/Astromancer,Vesperion,false-final,81,Astromancer,743,814,1376,1572,Mithrilshod Staff,No OffHand,False,False,5,295,1248,3666
+14,Elf,Pathfinder/Diviner/Astromancer,Triangulus Echo,guardian,81,Astromancer,772,814,786,1572,Mithrilshod Staff,No OffHand,True,False,12,673,771,0
+14,Elf,Pathfinder/Diviner/Astromancer,Infinitas Echo,guardian,81,Astromancer,814,814,1053,1572,Mithrilshod Staff,No OffHand,True,False,36,504,1011,0
+14,Elf,Pathfinder/Diviner/Astromancer,Reflection Psychopomp,reflection,81,Astromancer,700,814,1011,1572,Mithrilshod Staff,No OffHand,True,False,27,763,993,0
+14,Elf,Pathfinder/Diviner/Astromancer,Vesperion,true-final,81,Astromancer,763,814,993,1572,Mithrilshod Staff,No OffHand,True,False,93,661,788,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Minotaur,named,10,Pathfinder,105,110,132,132,Dirk,Aspis,True,False,15,78,108,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Barghest,named,20,Pathfinder,207,210,156,252,Sledgehammer,No OffHand,True,False,12,176,116,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Nightmare,named,34,Druid,299,356,406,430,Mace,No OffHand,True,False,30,272,342,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Cockatrice,named,41,Druid,352,433,471,535,Naginata,No OffHand,True,False,11,313,439,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Wendigo,named,44,Druid,466,466,580,580,Naginata,No OffHand,True,False,11,415,580,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Jester,named,51,Druid,464,543,685,685,Naginata,No OffHand,True,False,120,159,391,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Iron Golem,named,55,Druid,589,637,721,745,Naginata,No OffHand,True,False,102,395,721,0
+15,Half Elf,Pathfinder/Druid/Archdruid,Red Dragon,named,66,Archdruid,738,766,606,984,Rune Staff,No OffHand,False,False,95,0,858,30
+16,Human,Pathfinder/Druid/Lycan,Minotaur,named,10,Pathfinder,121,121,121,121,Dirk,Aspis,True,False,16,78,121,0
+16,Human,Pathfinder/Druid/Lycan,Barghest,named,20,Pathfinder,219,231,143,231,Sledgehammer,No OffHand,True,False,20,170,63,0
+16,Human,Pathfinder/Druid/Lycan,Nightmare,named,34,Druid,351,395,375,391,Mace,No OffHand,True,False,35,303,295,0
+16,Human,Pathfinder/Druid/Lycan,Cockatrice,named,41,Druid,489,497,475,475,Spike Maul,No OffHand,True,False,10,439,475,0
+16,Human,Pathfinder/Druid/Lycan,Wendigo,named,44,Druid,542,542,511,511,Spike Maul,No OffHand,True,False,10,513,511,0
+16,Human,Pathfinder/Druid/Lycan,Jester,named,52,Druid,577,662,426,607,Spike Maul,No OffHand,True,False,52,452,249,0
+16,Human,Pathfinder/Druid/Lycan,Iron Golem,named,56,Druid,722,722,535,655,Spike Maul,No OffHand,True,False,20,546,425,0
+16,Human,Pathfinder/Druid/Lycan,Red Dragon,named,66,Lycan,928,963,780,870,Claw,Claw,True,False,14,915,730,0
+16,Human,Pathfinder/Druid/Lycan,Cerberus,named,71,Lycan,918,973,665,835,Great Maul,No OffHand,True,False,47,955,513,0
+16,Human,Pathfinder/Druid/Lycan,Vesperion,false-final,81,Lycan,1226,1236,946,1050,Claw,Claw,False,False,5,1236,852,3666
+16,Human,Pathfinder/Druid/Lycan,Triangulus Echo,guardian,81,Lycan,1203,1236,525,1050,Claw,Claw,True,False,9,1180,475,0
+16,Human,Pathfinder/Druid/Lycan,Infinitas Echo,guardian,81,Lycan,1236,1236,664,1050,Claw,Claw,True,False,7,1183,624,0
+16,Human,Pathfinder/Druid/Lycan,Reflection Psychopomp,reflection,81,Lycan,1183,1236,624,1050,Claw,Claw,True,False,7,1118,584,0
+16,Human,Pathfinder/Druid/Lycan,Vesperion,true-final,81,Lycan,1118,1236,584,1050,Claw,Claw,True,False,40,1108,791,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Minotaur,named,10,Pathfinder,162,165,83,88,Dirk,Aspis,True,False,16,112,58,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Barghest,named,20,Pathfinder,270,315,93,168,Sledgehammer,No OffHand,True,False,16,218,48,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Nightmare,named,34,Ranger,492,531,270,280,Jian,Baselard,True,False,31,318,270,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Cockatrice,named,41,Ranger,556,643,296,336,Naginata,No OffHand,True,False,11,489,276,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Wendigo,named,43,Ranger,675,675,342,352,Naginata,No OffHand,True,False,10,652,327,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Jester,named,50,Ranger,728,787,373,408,Naginata,No OffHand,True,False,46,490,291,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Iron Golem,named,55,Ranger,834,867,430,448,Naginata,No OffHand,True,False,48,678,300,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Red Dragon,named,65,Beast Master,857,1034,418,528,Parashu,No OffHand,True,False,54,740,333,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Cerberus,named,69,Beast Master,950,1102,385,560,Parashu,No OffHand,True,False,50,582,290,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Vesperion,false-final,79,Beast Master,1179,1272,545,640,Greataxe,No OffHand,False,False,3,0,349,3666
+17,Half Giant,Pathfinder/Ranger/Beast Master,Triangulus Echo,guardian,79,Beast Master,1272,1272,320,640,Greataxe,No OffHand,True,False,15,1206,285,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Infinitas Echo,guardian,79,Beast Master,1272,1272,400,640,Greataxe,No OffHand,True,False,24,952,345,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Reflection Psychopomp,reflection,79,Beast Master,1272,1272,345,640,Greataxe,No OffHand,True,False,25,1187,305,0
+17,Half Giant,Pathfinder/Ranger/Beast Master,Vesperion,true-final,79,Beast Master,1187,1272,441,640,Greataxe,No OffHand,True,False,71,1118,326,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Minotaur,named,10,Pathfinder,132,132,136,146,Dirk,Aspis,True,False,11,101,116,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Barghest,named,20,Pathfinder,204,252,191,256,Baselard,Aspis,True,False,14,169,157,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Nightmare,named,34,Shaman,347,426,397,424,Mace,Brass Knuckles,True,False,24,341,354,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Cockatrice,named,41,Shaman,508,517,503,508,War Hammer,Brass Knuckles,True,False,14,420,478,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Wendigo,named,44,Shaman,556,556,539,544,War Hammer,Brass Knuckles,True,False,13,519,509,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Jester,named,51,Shaman,525,647,513,628,War Hammer,Battle Gauntlet,True,False,33,541,482,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Iron Golem,named,56,Shaman,689,712,653,688,Pernach,Battle Gauntlet,True,False,27,462,606,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Red Dragon,named,66,Soulcatcher,850,850,684,808,Pernach,Battle Gauntlet,True,False,58,765,550,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Cerberus,named,71,Soulcatcher,905,920,735,868,Morgenstern,Battle Gauntlet,True,False,58,533,622,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Vesperion,false-final,81,Soulcatcher,910,1060,888,988,Morgenstern,Bagh Nahk,False,False,5,0,804,3666
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Triangulus Echo,guardian,81,Soulcatcher,1044,1060,494,988,Morgenstern,Bagh Nahk,True,False,19,882,449,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Infinitas Echo,guardian,81,Soulcatcher,1060,1060,626,988,Morgenstern,Bagh Nahk,True,False,25,901,566,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Reflection Psychopomp,reflection,81,Soulcatcher,901,1060,566,988,Morgenstern,Bagh Nahk,True,False,9,847,561,0
+18,Half Orc,Pathfinder/Shaman/Soulcatcher,Vesperion,true-final,81,Soulcatcher,1060,1060,561,988,Morgenstern,Bagh Nahk,True,False,105,832,871,0
+19,Half Elf,Warrior/Lancer/Dragoon,Minotaur,named,10,Warrior,116,121,111,121,Rapier,Aspis,True,False,19,67,81,0
+19,Half Elf,Warrior/Lancer/Dragoon,Barghest,named,20,Warrior,229,231,136,231,Sledgehammer,No OffHand,True,False,11,188,106,0
+19,Half Elf,Warrior/Lancer/Dragoon,Nightmare,named,34,Lancer,386,439,365,385,Jian,Glagwa,True,False,37,283,305,0
+19,Half Elf,Warrior/Lancer/Dragoon,Cockatrice,named,41,Lancer,516,551,417,462,Naginata,Glagwa,True,False,12,486,387,0
+19,Half Elf,Warrior/Lancer/Dragoon,Wendigo,named,44,Lancer,599,599,485,495,Naginata,Glagwa,True,False,8,569,475,0
+19,Half Elf,Warrior/Lancer/Dragoon,Jester,named,51,Lancer,667,711,502,572,Naginata,Glagwa,True,False,68,581,365,0
+19,Half Elf,Warrior/Lancer/Dragoon,Iron Golem,named,55,Lancer,757,775,606,616,Naginata,Glagwa,True,False,69,457,456,0
+19,Half Elf,Warrior/Lancer/Dragoon,Red Dragon,named,66,Dragoon,880,1017,617,737,Naginata,Glagwa,True,False,51,811,537,0
+19,Half Elf,Warrior/Lancer/Dragoon,Cerberus,named,71,Dragoon,985,1107,611,792,Naginata,Glagwa,True,False,39,1027,531,0
+19,Half Elf,Warrior/Lancer/Dragoon,Vesperion,false-final,80,Dragoon,1121,1269,851,891,Naginata,Glagwa,False,False,5,119,770,3666
+19,Half Elf,Warrior/Lancer/Dragoon,Triangulus Echo,guardian,80,Dragoon,1230,1269,681,891,Naginata,Glagwa,True,False,12,1141,651,0
+19,Half Elf,Warrior/Lancer/Dragoon,Infinitas Echo,guardian,80,Dragoon,1269,1269,811,891,Naginata,Glagwa,True,False,13,1118,781,0
+19,Half Elf,Warrior/Lancer/Dragoon,Reflection Psychopomp,reflection,80,Dragoon,1118,1269,781,891,Naginata,Glagwa,True,False,22,988,751,0
+19,Half Elf,Warrior/Lancer/Dragoon,Vesperion,true-final,80,Dragoon,1256,1269,751,891,Naginata,Glagwa,True,False,42,1120,681,0
+20,Dwarf,Warrior/Paladin/Crusader,Minotaur,named,10,Warrior,154,154,110,110,Rapier,Aspis,True,False,15,96,110,0
+20,Dwarf,Warrior/Paladin/Crusader,Barghest,named,20,Warrior,278,294,138,210,Broadaxe,No OffHand,True,False,13,243,108,0
+20,Dwarf,Warrior/Paladin/Crusader,Nightmare,named,34,Paladin,442,506,310,350,Claymore,No OffHand,True,False,46,342,260,0
+20,Dwarf,Warrior/Paladin/Crusader,Cockatrice,named,41,Paladin,596,625,400,420,Spike Maul,No OffHand,True,False,9,553,380,0
+20,Dwarf,Warrior/Paladin/Crusader,Wendigo,named,44,Paladin,676,676,450,450,Spike Maul,No OffHand,True,False,8,654,430,0
+20,Dwarf,Warrior/Paladin/Crusader,Jester,named,51,Paladin,774,795,450,520,Zweihander,No OffHand,True,False,58,567,380,0
+20,Dwarf,Warrior/Paladin/Crusader,Iron Golem,named,56,Paladin,862,880,550,620,Pernach,Glagwa,True,False,64,593,410,0
+20,Dwarf,Warrior/Paladin/Crusader,Red Dragon,named,66,Crusader,909,1066,428,720,Morgenstern,Kite Shield,True,False,71,720,292,0
+20,Dwarf,Warrior/Paladin/Crusader,Cerberus,named,71,Crusader,1161,1161,514,770,Morgenstern,Kite Shield,True,False,101,897,728,0
+20,Dwarf,Warrior/Paladin/Crusader,Vesperion,false-final,81,Crusader,1178,1351,674,870,Great Maul,No OffHand,False,False,4,0,593,3663
+20,Dwarf,Warrior/Paladin/Crusader,Triangulus Echo,guardian,81,Crusader,1351,1351,435,870,Great Maul,No OffHand,True,False,18,1203,393,0
+20,Dwarf,Warrior/Paladin/Crusader,Infinitas Echo,guardian,81,Crusader,1351,1351,549,870,Great Maul,No OffHand,True,False,29,1041,487,0
+20,Dwarf,Warrior/Paladin/Crusader,Reflection Psychopomp,reflection,81,Crusader,1351,1351,487,870,Great Maul,No OffHand,True,False,16,1245,467,0
+20,Dwarf,Warrior/Paladin/Crusader,Vesperion,true-final,81,Crusader,1245,1351,467,870,Great Maul,No OffHand,False,False,12,0,381,3666
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Minotaur,named,10,Warrior,145,148,60,68,Rapier,Aspis,True,False,13,108,28,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Barghest,named,20,Warrior,241,272,69,119,Sledgehammer,No OffHand,True,False,41,165,4,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Nightmare,named,34,Sentinel,401,453,165,185,Mace,Glagwa,True,False,52,281,95,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Cockatrice,named,41,Sentinel,540,540,183,223,War Hammer,Glagwa,True,False,11,478,153,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Wendigo,named,43,Sentinel,565,565,237,237,War Hammer,Glagwa,True,False,12,528,217,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Jester,named,51,Sentinel,566,672,217,282,Bagh Nahk,Glagwa,True,False,54,559,232,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Iron Golem,named,55,Sentinel,711,726,289,299,Pernach,Glagwa,True,False,63,452,149,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Red Dragon,named,65,Stalwart Defender,843,906,185,355,Pernach,Kite Shield,True,False,55,586,95,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Cerberus,named,69,Stalwart Defender,865,982,234,374,Pernach,Kite Shield,True,False,52,700,134,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Vesperion,false-final,79,Stalwart Defender,941,1153,308,430,Morgenstern,Medusa Shield,False,False,1,0,274,3666
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Triangulus Echo,guardian,79,Stalwart Defender,1049,1153,215,430,Morgenstern,Medusa Shield,True,False,22,716,165,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Infinitas Echo,guardian,79,Stalwart Defender,1153,1153,334,430,Morgenstern,Medusa Shield,True,False,40,777,244,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Reflection Psychopomp,reflection,79,Stalwart Defender,1030,1153,244,430,Morgenstern,Medusa Shield,True,False,26,975,194,0
+21,Half Giant,Warrior/Sentinel/Stalwart Defender,Vesperion,true-final,79,Stalwart Defender,975,1153,370,430,Morgenstern,Medusa Shield,True,False,101,917,311,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Minotaur,named,10,Warrior,130,143,90,110,Rapier,Aspis,True,False,8,114,70,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Barghest,named,20,Warrior,258,273,153,220,Broadaxe,No OffHand,True,False,11,248,123,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Nightmare,named,34,Weapon Master,393,475,340,380,Broadaxe,No OffHand,True,False,27,274,290,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Cockatrice,named,41,Weapon Master,546,580,444,464,Spike Maul,No OffHand,True,False,7,516,424,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Wendigo,named,44,Weapon Master,623,625,490,500,Spike Maul,No OffHand,True,False,9,618,470,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Jester,named,51,Weapon Master,677,730,534,584,Spike Maul,No OffHand,True,False,46,445,474,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Iron Golem,named,56,Weapon Master,767,805,582,644,Double Axe,No OffHand,True,False,27,615,532,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Red Dragon,named,66,Berserker,884,963,674,764,Parashu,No OffHand,True,False,32,552,614,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Cerberus,named,71,Berserker,886,1043,574,824,Parashu,No OffHand,True,False,31,750,504,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Vesperion,false-final,81,Berserker,1162,1203,892,944,Great Maul,No OffHand,False,False,5,1019,807,3666
+22,Half Orc,Warrior/Weapon Master/Berserker,Triangulus Echo,guardian,81,Berserker,1203,1203,472,944,Great Maul,No OffHand,True,False,12,1142,442,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Infinitas Echo,guardian,81,Berserker,1203,1203,611,944,Great Maul,No OffHand,True,False,8,1145,591,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Reflection Psychopomp,reflection,81,Berserker,1145,1203,591,944,Great Maul,No OffHand,True,False,11,1124,581,0
+22,Half Orc,Warrior/Weapon Master/Berserker,Vesperion,true-final,81,Berserker,1124,1203,581,944,Great Maul,No OffHand,True,False,59,943,772,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Minotaur,named,10,Warrior,151,154,100,110,Rapier,Aspis,True,False,13,90,80,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Barghest,named,20,Warrior,262,294,125,210,Sledgehammer,No OffHand,True,False,11,237,95,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Nightmare,named,34,Weapon Master,451,496,354,374,Mace,No OffHand,True,False,30,334,284,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Cockatrice,named,41,Weapon Master,528,601,425,465,Naginata,No OffHand,True,False,9,528,405,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Wendigo,named,44,Weapon Master,646,646,494,504,Naginata,No OffHand,True,False,13,616,474,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Jester,named,51,Weapon Master,724,751,545,595,Bagh Nahk,Shamshir,True,False,34,482,369,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Iron Golem,named,55,Weapon Master,802,811,619,647,Pernach,Shamshir,True,False,52,484,469,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Red Dragon,named,66,Grandmaster of Arms,803,992,532,798,Pernach,Bagh Nahk,True,False,31,575,472,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Cerberus,named,71,Grandmaster of Arms,1077,1077,756,868,Pernach,Bagh Nahk,True,False,37,903,676,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Vesperion,false-final,80,Grandmaster of Arms,1123,1230,702,994,Morgenstern,Pernach,False,False,5,102,613,3666
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Triangulus Echo,guardian,80,Grandmaster of Arms,1167,1230,497,994,Morgenstern,Pernach,True,False,12,1060,467,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Infinitas Echo,guardian,80,Grandmaster of Arms,1230,1230,645,994,Morgenstern,Pernach,True,False,16,1121,605,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Reflection Psychopomp,reflection,80,Grandmaster of Arms,1121,1230,605,994,Morgenstern,Pernach,True,False,11,1110,585,0
+23,Dwarf,Warrior/Weapon Master/Grandmaster of Arms,Vesperion,true-final,80,Grandmaster of Arms,1110,1230,585,994,Morgenstern,Pernach,True,False,78,674,784,0
+24,Human,Healer/Cleric/Templar,Minotaur,named,10,Healer,146,146,113,121,Baston,No OffHand,True,False,17,146,105,0
+24,Human,Healer/Cleric/Templar,Barghest,named,20,Healer,210,256,152,256,Baston,No OffHand,True,False,20,256,60,0
+24,Human,Healer/Cleric/Templar,Nightmare,named,34,Cleric,424,450,365,433,Mace,Glagwa,True,False,44,296,243,0
+24,Human,Healer/Cleric/Templar,Cockatrice,named,41,Cleric,502,559,482,524,Ironshod Staff,No OffHand,True,False,26,494,390,0
+24,Human,Healer/Cleric/Templar,Wendigo,named,44,Cleric,604,610,541,563,Ironshod Staff,No OffHand,True,False,10,578,499,0
+24,Human,Healer/Cleric/Templar,Jester,named,51,Cleric,650,736,420,654,Serpent Staff,No OffHand,True,False,113,696,422,0
+24,Human,Healer/Cleric/Templar,Iron Golem,named,56,Cleric,678,826,489,721,Serpent Staff,No OffHand,True,False,87,710,309,0
+24,Human,Healer/Cleric/Templar,Red Dragon,named,66,Templar,902,1022,447,871,Pernach,Kite Shield,True,False,173,769,731,0
+24,Human,Healer/Cleric/Templar,Cerberus,named,71,Templar,986,1122,535,946,Pernach,Kite Shield,True,False,188,1030,896,0
+24,Human,Healer/Cleric/Templar,Vesperion,false-final,81,Templar,1154,1322,900,1096,Morgenstern,Medusa Shield,False,False,4,0,801,3666
+24,Human,Healer/Cleric/Templar,Triangulus Echo,guardian,81,Templar,1322,1322,548,1096,Morgenstern,Medusa Shield,True,False,13,1229,516,0
+24,Human,Healer/Cleric/Templar,Infinitas Echo,guardian,81,Templar,1322,1322,712,1096,Morgenstern,Medusa Shield,True,False,41,1058,630,0
+24,Human,Healer/Cleric/Templar,Reflection Psychopomp,reflection,81,Templar,1058,1322,630,1096,Morgenstern,Medusa Shield,True,False,51,1046,528,0
+24,Human,Healer/Cleric/Templar,Vesperion,true-final,81,Templar,1322,1322,773,1096,Morgenstern,Medusa Shield,True,False,97,1287,1086,0
+25,Human,Mage/Sorcerer/Wizard,Minotaur,named,10,Mage,110,110,139,143,Dirk,Book,True,False,11,76,131,0
+25,Human,Mage/Sorcerer/Wizard,Barghest,named,20,Mage,210,210,269,293,Dirk,Tome of Knowledge,True,False,10,161,259,0
+25,Human,Mage/Sorcerer/Wizard,Nightmare,named,34,Sorcerer,283,350,526,544,Baselard,Infernal Grimoire,True,False,29,220,506,0
+25,Human,Mage/Sorcerer/Wizard,Cockatrice,named,41,Sorcerer,385,420,656,688,Kris,Infernal Grimoire,True,False,27,263,582,0
+25,Human,Mage/Sorcerer/Wizard,Wendigo,named,44,Sorcerer,414,450,714,754,Kris,Infernal Grimoire,True,False,9,368,674,0
+25,Human,Mage/Sorcerer/Wizard,Jester,named,52,Sorcerer,474,530,718,942,Kris,Infernal Grimoire,True,False,62,369,435,0
+25,Human,Mage/Sorcerer/Wizard,Iron Golem,named,56,Sorcerer,479,570,814,1042,Kris,Treatise of Balance,True,False,48,492,680,0
+25,Human,Mage/Sorcerer/Wizard,Red Dragon,named,67,Wizard,630,680,1192,1365,Rondel,Dragon Rouge,True,False,77,398,1070,0
+25,Human,Mage/Sorcerer/Wizard,Cerberus,named,71,Wizard,595,720,1471,1491,Kukri,Dragon Rouge,True,False,147,596,1483,0
+25,Human,Mage/Sorcerer/Wizard,Vesperion,false-final,81,Wizard,715,820,1675,1817,Kukri,Vedas,False,False,4,46,1510,3666
+25,Human,Mage/Sorcerer/Wizard,Triangulus Echo,guardian,81,Wizard,780,820,1305,1817,Kukri,Vedas,True,False,11,737,1223,0
+25,Human,Mage/Sorcerer/Wizard,Infinitas Echo,guardian,81,Wizard,820,820,1549,1817,Kukri,Vedas,True,False,25,534,1365,0
+25,Human,Mage/Sorcerer/Wizard,Reflection Psychopomp,reflection,81,Wizard,739,820,1365,1817,Kukri,Vedas,True,False,17,547,1461,0
+25,Human,Mage/Sorcerer/Wizard,Vesperion,true-final,81,Wizard,719,820,1461,1817,Kukri,Vedas,True,False,35,481,1118,0

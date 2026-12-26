@@ -16,7 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from src.core import companions, enemies, items, main_story, quest_progress, town_services
-from src.core.classes import classes_dict, mage_mechanics, wizard
+from src.core.classes import classes_dict, mage_mechanics, transformation, wizard
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import INSTANCE_NAMES, WATCHPOST_LEVEL
@@ -102,10 +102,12 @@ FLOORS = {
 }
 
 
-def new_player(base: str):
-    """Use the exact character-creation builder (Human allows every first branch)."""
+def new_player(base: str, race: str = "Human"):
+    """Use the exact character-creation builder with a legal race/base pair."""
+    if race not in races_dict or base not in races_dict[race]().cls_res["Base"]:
+        raise ValueError(f"Illegal character creation: {race}/{base}")
     context = SimpleNamespace(races_dict=races_dict, classes_dict=classes_dict)
-    return PygameGame._build_player_character(context, "Human", base, name="Progression")
+    return PygameGame._build_player_character(context, race, base, name="Progression")
 
 
 def class_routes() -> tuple[tuple[str, str, str], ...]:
@@ -223,7 +225,7 @@ def sweep_encounters(world: dict, floor: int, seed: int) -> list:
 def promotion_node(player, target):
     return next(
         node
-        for node in ABILITY_TREES[player.cls.name].nodes
+        for node in ABILITY_TREES[transformation.permanent_class_name(player)].nodes
         if node.kind == NodeKind.PROMOTION and node.payload["target_class"] == target
     )
 
@@ -254,9 +256,25 @@ def advance_build(player, route: tuple[str, str, str]) -> dict:
     that no other legal build would succeed. Leave excess points unspent.
     """
     attempts = {}
-    while player.cls.name != route[-1]:
-        target = route[route.index(player.cls.name) + 1]
+    while (current_class := transformation.permanent_class_name(player)) != route[-1]:
+        target = route[route.index(current_class) + 1]
         node = promotion_node(player, target)
+        level = effective_node_level_requirement(node, current_class)
+        if transformation.is_transformed(player):
+            # The production promotion gate requires normal form. Do not
+            # force a dismissal, nor evaluate requirements using overlay stats.
+            if player.progression.level >= level:
+                transformation.dismiss_form(player)
+            if transformation.is_transformed(player):
+                return {
+                    "next_promotion": target,
+                    "level_requirement": level,
+                    "xp_gap": max(
+                        0, cumulative_experience_for_level(level) - player.progression.total_xp
+                    ),
+                    "promotion_blocker": "Return to your permanent form before promotion.",
+                    "prerequisite_blockers": attempts,
+                }
         for stat, minimum in node.payload["requirements"].items():
             while (
                 getattr(player.stats, stat) < minimum
@@ -271,7 +289,6 @@ def advance_build(player, route: tuple[str, str, str]) -> dict:
             result = purchase_node(player, node_id)
             if not result.success:
                 attempts[node_id] = result.message
-        level = effective_node_level_requirement(node, player.cls.name)
         choices = {}
         if target == "Warlock":
             choices["familiar"] = companions.Homunculus()
@@ -418,14 +435,15 @@ def spend_spare_combat_points(player, route, preferred=()):
     """Spend non-reserved combat points without changing the promotion plan."""
     # Spend spare points on non-exclusive combat nodes, protecting the next
     # promotion's entire outstanding point cost. No affinity or quest fixtures.
-    if player.cls.name != route[-1]:
-        node = promotion_node(player, route[route.index(player.cls.name) + 1])
+    current_class = transformation.permanent_class_name(player)
+    if current_class != route[-1]:
+        node = promotion_node(player, route[route.index(current_class) + 1])
         reserve_ids = prerequisite_order(player, node)
         reserve = sum(TREE_NODES[node_id].cost for node_id in reserve_ids)
     else:
         reserve_ids = []
         reserve = 0
-    nodes = ABILITY_TREES[player.cls.name].nodes
+    nodes = ABILITY_TREES[current_class].nodes
     if preferred:
         nodes = sorted(
             nodes,

@@ -96,5 +96,7 @@
 
 - [Finale readiness and companion persistence](2026-12-26-finale-readiness.md) — real town recovery, Beast Master finale cures, Wizard reserves and the full matched matrix.
 
+- [Templar, Sorcerer and diverse progression](2026-12-26-progression-diversity.md) — matched targeted paths, full promotion graph/race screen and bounded construct repair.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

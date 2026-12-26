@@ -44,6 +44,7 @@ from tools.analytics.readiness_policy import (
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
+    ProgressionReviewPolicy,
     StatusReviewPolicy,
     benefits_from_mana,
 )
@@ -931,6 +932,77 @@ class FinaleReadyRun(PostCerberusReserveMixin, CerberusCompanionRun):
         return super().finale_policy(mode, enemy)
 
 
+class ProgressionReadyRun(FinaleReadyRun):
+    """Opt-in post-Nightmare class tactics with isolated matched diagnostics."""
+
+    def __init__(self, *args, progression_ready=True, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.progression_ready = progression_ready
+
+    def prefer_shield_loadout(self):
+        return self.progression_ready and self.mid_campaign() and self.player.cls.name == "Templar"
+
+    def reserve_budget(self):
+        # The prior class receipts show Sorcerer attrition before the second
+        # promotion. Fund extra health capacity from leftover earned gold
+        # after the established Nightmare path, never for a promoted Wizard.
+        if self.progression_ready and self.mid_campaign() and self.player.cls.name == "Sorcerer":
+            return self.player.gold // 2, 5.0, 2.0
+        return super().reserve_budget()
+
+    def additional_supplies(self):
+        purchases = []
+        p = self.player
+        # Silence is a recorded Cleric/Templar failure source. Retain the
+        # existing prepared stock policy and buy at most one missing cure
+        # at a legal town visit from the normal remaining budget.
+        if (
+            self.progression_ready
+            and self.mid_campaign()
+            and p.cls.name in {"Cleric", "Templar"}
+            and not p.inventory.get("Echo Screen")
+        ):
+            with readiness.seeded(
+                random.Random(f"{self.seed}:cleric-cure:{len(self.events)}").randrange(2**32)
+            ):
+                rows = campaign.counterplay_shop_rows(p)
+            for name, item, price, _ in rows:
+                if name == "Echo Screen" and price <= p.gold // 5:
+                    p.gold -= price
+                    p.modify_inventory(item)
+                    purchases.append(
+                        {"item": name, "price": price, "purpose": "cleric silence cure"}
+                    )
+                    break
+        return purchases + super().additional_supplies()
+
+    def progression_scope(self, kind):
+        return (
+            self.mid_campaign()
+            and kind == "ordinary"
+            and self.player.cls.name in {"Cleric", "Templar", "Sorcerer"}
+        )
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        if self.progression_ready and self.progression_scope(kind):
+            return ProgressionReviewPolicy
+        return super().battle_policy(kind, enemy=enemy)
+
+    def diagnose_battle(self, room, name, kind):
+        return self.progression_scope(kind) or super().diagnose_battle(room, name, kind)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        if not won and self.progression_scope(kind):
+            control = super().battle_policy(kind, enemy=scenario.primary_enemy)
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario, seed, policies=(control, ProgressionReviewPolicy)
+                ),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1215,6 +1287,9 @@ def measure(
     companion_ready=False,
     post_cerberus_ready=False,
     finale_ready=False,
+    progression_ready=False,
+    progression_diagnostics=False,
+    race="Human",
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1248,8 +1323,14 @@ def measure(
             if not cerberus_ready or companion_ready or post_cerberus_ready:
                 raise ValueError("Finale readiness requires Cerberus readiness alone")
             run_type = FinaleReadyRun
+        if progression_ready or progression_diagnostics:
+            if not finale_ready:
+                raise ValueError("Progression readiness requires finale readiness")
+            run_type = ProgressionReadyRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
-        run = run_type(*case, diagnose=True, **options)
+        if progression_ready or progression_diagnostics:
+            options["progression_ready"] = progression_ready
+        run = run_type(*case, diagnose=True, race=race, **options)
         with resources.headless_settlement(run):
             try:
                 run.run()
@@ -1261,6 +1342,12 @@ def measure(
         battles = [event for event in run.events if event["kind"] in ("battle", "transition")]
         return {
             "route": "/".join(case[0]),
+            "race": run.player.race.name,
+            **(
+                {"progression_ready": progression_ready}
+                if progression_ready or progression_diagnostics
+                else {}
+            ),
             "profile": case[1],
             "seed": case[2],
             "preparation": case[4],

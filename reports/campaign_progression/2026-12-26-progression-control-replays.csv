@@ -1,0 +1,7 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp,battle_seed,rested,policy,replay_won,replay_invalid,replay_timeout,replay_turns,replay_hp,replay_enemy_hp
+14,Human,Healer/Cleric/Templar,Cerberus,named,70,Templar,1078,1118,638,915,Earth Hammer,No OffHand,False,True,200,805,833,148,869,False,EncounterReviewPolicy,False,0,True,200,805,148
+14,Human,Healer/Cleric/Templar,Cerberus,named,70,Templar,1078,1118,638,915,Earth Hammer,No OffHand,False,True,200,805,833,148,869,True,EncounterReviewPolicy,False,0,True,200,1096,651
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,False,True,200,732,316,107,479324587,False,EncounterReviewPolicy,False,0,True,200,732,107
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,False,True,200,732,316,107,479324587,True,EncounterReviewPolicy,False,0,True,200,732,107
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,False,True,200,732,316,107,479324587,False,ProgressionReviewPolicy,False,0,True,200,708,107
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,False,True,200,732,316,107,479324587,True,ProgressionReviewPolicy,False,0,True,200,708,107

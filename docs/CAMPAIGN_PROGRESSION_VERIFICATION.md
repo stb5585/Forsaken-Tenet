@@ -4020,3 +4020,190 @@ actual linked campaign actions, RNG, resource or settlement rules.
   built-in/connected Jester and Iron Golem replay tests.
   The final full-suite result is recorded in the
   [phase execution plan](exec-plans/active/2026-12-26-finale-readiness.md).
+
+## Templar, Sorcerer and diverse class/race progression (PR 160 follow-up)
+
+The merged PR 160 full Human cohort (56/88 endings) is preserved, not
+overwritten by a smaller targeted study. Its 32 intended Templar/Wizard
+cases form the matched follow-up (original indices 10–25 and 54–69).
+Their prior endpoints were 0/16 Templar and 2/16 Wizard. The remaining
+54 original definitions are not rerun in this slice.
+
+### Production encounter correction and isolated controls
+
+The prior five Warforged failures (including timeouts) exposed an
+encounter-local indefinite repair cycle: below 10% health the construct
+could repeatedly adopt +99 armour and restore 25% maximum health on each
+pulse, without a total budget. Linked failure traces also record a single
+Silence followed by weapon-only actions; its unmodified spell duration was
+-1 (permanent until cured). Preserve the construct's identity and ordinary
+stats, but limit its emergency repair reserve to two pulses, releasing the
+armoured stance when exhausted, and allow one attempted three-status-tick
+Silence. Do not change the shared Silence ability, global combat
+coefficients, or other encounter scripts.
+
+Two production-only earned route controls use the PR 160 preparation on
+the corrected runtime (same actual class, itinerary, seed, preparation
+and recorded entry HP/MP; current entry weapon shown):
+
+| Original case | First Warforged entry HP/MP | Old outcome | New outcome | Terminal |
+| --- | --- | --- | --- | --- |
+| 14 | 828/491, Serpent Staff | Defeat | Win, 28 turns | Cerberus timeout |
+| 16 | 798/666, Serpent Staff | Timeout | Win, 18 turns | Earth Myrmidon timeout |
+
+Both routes won every subsequent Warforged they encountered (five
+Warforged victories total). Case 14 reached actual Templar and Cerberus
+at level 70. The controls do not separate the two simultaneous encounter
+corrections or show that every class path now handles Warforged.
+
+### Prospective preparation and benchmark expansion
+
+The separate opt-in progression sensitivity applies a defense-adjusted
+damage estimate and correct hybrid Smite/multi-missile valuation to
+ordinary combat after Nightmare for actual Cleric, Templar and Sorcerer.
+It prefers a strong owned health potion to repeated weaker healing,
+retains guard and status cure priority, and tests Relic Aegis with sufficient
+Devotion, a shield and no active ward. In real town, actual Templar prefers
+an affordable shield/one-handed configuration, Cleric retains the
+existing legal caster ranking, and both may buy a missing Echo Screen.
+Actual Sorcerers reserve up to five health pools and two mana pools with
+half remaining gold; the promoted Wizard policy and opening are unchanged.
+A tactics-only sensitivity and an initial forced-Cleric-shield sensitivity
+were interrupted rather than reported as full cohorts. The final
+candidate is not automatically enabled in the existing linked runner;
+no core class damage, XP, gates, or equipment rules change.
+
+The new diverse cohort fixes one legal representative for each of the 24
+current terminal class routes across Human, Elf, Half Elf, Half Giant,
+Gnome, Dwarf and Half Orc, alternating new seeds 2027/8675309 and
+review/prepared mode. It adds Human counterparts for the Dwarf Templar
+and Elf Wizard on the same itinerary, seed and preparation. These are
+a screening design, not independent factorial estimates of the racial
+effects: seed and preparation are paired with chosen routes outside the
+two matched comparisons. The real first-promotion eligibility rule
+allows second promoters to inherit their lineage. No fixtures grant
+levels, rewards, skills or promotions.
+
+The cohort driver/strict exporter is `tools.campaign_diversity`. See
+[the execution plan](exec-plans/active/2026-12-26-progression-diversity.md)
+for commands, exact results and limitations.
+
+### Targeted preparation sensitivity verdict
+
+All 32 candidate case identities completed without execution errors or
+invalid intents. Templar promotion attainment rose from 7/16 to 11/16,
+and Wizard attainment from 2/16 to 4/16. However, endings fell from 2/32
+to 1/32: prepared Wizard case 65 now fails at Basilisk, while case 21
+still reaches the ending. Six intended Templar routes stop at Basilisk
+after Domingo, five at Shadow Serpent, two at Beholder, two at Jester and
+one at Iron Golem. Other Sorcerer-path failures include Brain Gorger,
+Behemoth, Iron Golem and Lich. One newly promoted Wizard dies in
+exploration. These are useful diagnostics, not improved overall readiness.
+Do not enable the prospective class preparation by default. The two
+initial encounter-only controls warranted completing the entire targeted
+matrix using the previous preparation on the corrected production runtime
+to isolate the effect of the production change.
+
+### Verification harness transformation handling
+
+The new Human Druid/Lycan route exposed two previously untested runner
+assumptions: promotion lookup used the temporary Panther class instead of
+its permanent tree, and town gear preparation tried to equip normal items
+while transformed. The production progression/equipment services already
+implement their form restrictions; the defect was in the verifier. Use
+permanent class identity for the promotion and spare-point lookup, retain the
+active form in snapshots, and request a legal (not forced) dismissal at the
+promotion level gate or before town gear preparation. If dismissal is blocked
+(e.g. Lycan frenzy), no gear is purchased/equipped; legal consumables and
+other progression remain available. Regression tests check the permanent tree,
+no forced frenzy dismissal, paid purchases, and preserved health deficit.
+Original exceptions were excluded from balance outcomes and the affected case
+was replayed from the same start. All non-transformed cases use the same code
+path and policies as their already recorded runs.
+
+### Full matched production-only control
+
+The complete 32 PR 160 identities, using the corrected encounter and previous
+preparation, preserve both prior Wizard endings (cases 21 and 65, each level
+81, both with their epilogue save round-trip) and increase actual Templar
+promotion from 7 to 12 of 16. Wizard attainment stays at 2/16. The Templar
+routes now stop at Domingo prefix (10), Polaris (2), Red Dragon stage (2),
+or Cerberus stage (2), with no ending; a stage is not a boss victory.
+All 25 recorded Warforged attempts across the control won (19 Templar-path,
+6 Wizard-path), with zero invalid intents. The two earlier isolated controls
+are included in the 32; do not add their five Warforged wins again.
+
+| Measure | PR 160 | Production only | Prospective preparation |
+| --- | --- | --- | --- |
+| Templar attained | 7/16 | 12/16 | 11/16 |
+| Wizard attained | 2/16 | 2/16 | 4/16 |
+| Templar endings | 0/16 | 0/16 | 0/16 |
+| Wizard endings | 2/16 | 2/16 | 1/16 |
+
+In the production-only cohort, Templar losses/timeouts concentrate on Earth
+Myrmidon (4), Shadow Serpent (3), Beholder (3), Sandworm (2), Basilisk (2),
+Jester (1), and Cerberus (1). Unpromoted Sorcerer stops are Earth Myrmidon
+(4), Antlion (4), Iron Golem (2), Brain Gorger (2) and Behemoth (2).
+Matched copied battles (not extra earned attempts) yielded 12/53 rested
+wins and 0/53 earned-copy wins under the control. Both copies for each of
+the four Antlion stops fail even rested (0/8); all four rested Brain Gorger
+copies win (4/4). Rested Earth Myrmidon wins 4/16 versus 0/16 earned copies.
+These distinct signals warrant a separate Antlion/action-economy and elemental
+loadout review, rather than a global damage bonus or general resource increase.
+The experimental candidate removes Antlion and Earth Myrmidon terminal stops
+but pushes deaths to other encounters and regresses a successful ending.
+
+Compact receipts: [production routes](../reports/campaign_progression/2026-12-26-progression-production-control-routes.csv),
+[production benchmarks](../reports/campaign_progression/2026-12-26-progression-production-control-benchmarks.csv),
+[production replays](../reports/campaign_progression/2026-12-26-progression-production-control-replays.csv),
+[ordinary encounter focus](../reports/campaign_progression/2026-12-26-progression-production-control-ordinary-focus.csv),
+[candidate routes](../reports/campaign_progression/2026-12-26-progression-targeted-routes.csv),
+[candidate replays](../reports/campaign_progression/2026-12-26-progression-targeted-replays.csv).
+
+### Diverse class/race screen
+
+All 26 identities completed with valid receipts (25 original successes or
+gameplay stops, plus the corrected Lycan replay). No invalid intents; 22/26
+attained the intended terminal class, and 15/26 completed the ordinary
+ending with a verified epilogue save round-trip. This is 13/24 endings among
+the distinct class representatives, plus two successful Human counterparts.
+All 39 observed Warforged attempts won. This cohort uses the **experimental**
+preparation, which only changes the actual Cleric/Templar/Sorcerer paths; do
+not combine its success rate with the production-only control or the old 88.
+The new Human Lycan reached the ordinary ending at level 81 after the
+harness corrections, without force-dismissing forms or granting resources.
+
+| Matched pair (seed 2027, review, expanded instances) | Actual terminal class | Result |
+| --- | --- | --- |
+| Dwarf Templar / Human Templar | Templar / Templar | Red Dragon timeout level 66 / ending level 81 |
+| Elf Wizard / Human Wizard | Sorcerer / Wizard | Giant Owl defeat level 39 / ending level 81 |
+
+The completed representatives: Half Orc Ninja, Demonologist, Soulcatcher,
+Berserker; Half Giant Seeker, Master Monk, Beast Master, Stalwart Defender;
+Elf Rogue and Astromancer; Half Elf Dragoon; Dwarf Grandmaster of Arms; Human
+Lycan. The Gnome Arcane Trickster and Dwarf Crusader reached true Vesperion
+but lost at level 81. Gnome Archbishop and Half Elf Archdruid stopped on
+Red Dragon (timeout and defeat respectively). Additional early/ordinary
+failures: Elf Thaumaturgist (Mage level 10, Minotaur), Half Elf Troubadour
+(Bard level 34, Nightmare), Dwarf Hierophant (Cleric level 51, Mimic),
+Half Elf Knight Enchanter (level 60, Wyvern) and Gnome Shadowcaster
+(level 60, Sandworm). Race contributions cannot be isolated for those
+unmatched screens; even the paired results are single-seed observations.
+
+The observed level ranges (including unsuccessful attempts) remain
+Minotaur 10, Barghest 20, Nightmare 34, Cockatrice 41, Wendigo 43–44,
+Jester 50–52, Iron Golem 55–56, Red Dragon 65–67, Cerberus 69–71, and
+Vesperion 79–81. Retain the established benchmarks and XP curve; this
+particular expanded itinerary runs somewhat above several early/middle
+targets due to optional earned content, not new progression rewards.
+Pseudodragon and Merzhin were not represented by distinct benchmark rows
+in this itinerary. Optional Cambion was not rerun in this phase.
+
+Compact receipts: [diverse routes](../reports/campaign_progression/2026-12-26-progression-diverse-routes.csv),
+[benchmarks](../reports/campaign_progression/2026-12-26-progression-diverse-benchmarks.csv),
+[ordinary focus](../reports/campaign_progression/2026-12-26-progression-diverse-ordinary-focus.csv),
+[matched failure replays](../reports/campaign_progression/2026-12-26-progression-diverse-replays.csv).
+Next choose matched controls for the ordinary Antlion/Earth Myrmidon and
+Templar Sandworm/Shadow Serpent attrition in the existing Human cases, and
+use repeated seed/race comparisons for the most severe new class blockers
+before adjusting production class balance. Keep manual acceptance separate.
