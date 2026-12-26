@@ -486,3 +486,175 @@ class NightmareReturnPolicy(NightmareReadinessPolicy):
         if supply == "Health Potion" and len(actor.inventory.get(supply, ())) == 1:
             return None
         return supply
+
+
+class CerberusReadinessPolicy(PreparedReviewPolicy):
+    """Encounter-local tactics using the actual class kit and visible hide phase.
+
+    No invented supplies, spell unlocks, companion or future RNG. The player
+    can defend the maul or use an already learned Ice Block to shelter from it.
+    """
+
+    CLASSES = frozenset({"Ninja", "Wizard", "Beast Master"})
+
+    def health_supply_threshold(self, actor):
+        # Test trading a moderate-health potion opportunity for offense;
+        # the matched cohort determines whether this helps the earned kit.
+        return 0.43 if actor.cls.name == "Beast Master" else super().health_supply_threshold(actor)
+
+    def attack_score(self, actor, enemy):
+        score = super().attack_score(actor, enemy)
+        if actor.equipment["OffHand"].typ == "Weapon":
+            score += (
+                actor.check_mod("offhand")
+                * max(0, 1 - enemy.resistance.get("Physical", 0))
+                * self.elemental_factor(actor, enemy, "OffHand")
+            )
+        return score
+
+    def damage_preference(self, actor):
+        return (
+            1.0 if actor.equipment["OffHand"].typ == "Weapon" else super().damage_preference(actor)
+        )
+
+    def damage_score(self, actor, enemy, ability, action):
+        if actor.cls.name == "Ninja" and (enemy.maul_phase == "guarding" or enemy.incapacitated()):
+            # Prefer the disabling/armor-bypassing setup while the hide is
+            # hot, or its legal Backstab follow-up, over repeated retaliation.
+            score = super().damage_score(actor, enemy, ability, action)
+            return score * (2 if ability.name == "Backstab" else 1)
+        score = super().damage_score(actor, enemy, ability, action)
+        raw = getattr(ability, "_raw_data", {}) or {}
+        if action == "Use Skill" and ability.name == "Triple Strike":
+            # Unlike the historical score, count the authored three strikes.
+            score *= raw.get("strikes", 1)
+        return score
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if actor is not engine.player:
+            return super().__call__(engine)
+        learned = {
+            entry.choice: entry
+            for entry in learned_action_presentations(actor, engine=engine)
+            if entry.enabled and entry.engine_action in engine.available_actions
+        }
+        hp = actor.health.current / max(1, actor.health.max)
+        charging = guardable_enemy_charge_active(enemy)
+        recovering = enemy.maul_phase == "recovering"
+
+        def choose(name):
+            self.turn += 1
+            self.last_support[name] = self.turn
+            return engine.prepare_intent(learned[name].engine_action, name)
+
+        def ready(name, cooldown):
+            return name in learned and self.turn - self.last_support.get(name, -10) >= cooldown
+
+        if actor.cls.name == "Wizard":
+            if (
+                hp <= 0.55
+                and ready("Ice Block", 3)
+                and not _active(actor, "magic_effects", "Ice Block")
+            ):
+                return choose("Ice Block")
+            if not charging:
+                if (
+                    hp > 0.55
+                    and not recovering
+                    and ready("Mirror Image II", 5)
+                    and not _active(actor, "magic_effects", "Duplicates")
+                ):
+                    return choose("Mirror Image II")
+                if hp > 0.40 and "Ice Lance" in learned:
+                    return choose("Ice Lance")
+                if (
+                    hp > 0.57
+                    and "Dispel" in learned
+                    and _active(enemy, "stat_effects", "Magic Defense")
+                    and enemy.stat_effects["Magic Defense"].duration >= 2
+                ):
+                    return choose("Dispel")
+
+        if (
+            actor.cls.name == "Beast Master"
+            and not charging
+            and not recovering
+            and hp > 0.43
+            and ready("Natural Attunement", 3)
+            and not _active(actor, "stat_effects", "Defense")
+        ):
+            return choose("Natural Attunement")
+
+        if charging:
+            return super().__call__(engine)
+
+        # Preserve the short cooled window for legal damage when healthy.
+        # Avoid reimplementing recovery, guard or cure behavior when injured.
+        if recovering and hp > 0.52 and not actor.is_disarmed():
+            scores = []
+            for name, entry in learned.items():
+                if engine.target_scope_for_action(entry.engine_action, name) not in (
+                    TargetScope.SINGLE_OPPONENT,
+                    TargetScope.ALL_OPPONENTS,
+                ):
+                    continue
+                book = "Spells" if entry.engine_action == "Cast Spell" else "Skills"
+                score = self.damage_score(
+                    actor, enemy, actor.spellbook[book][name], entry.engine_action
+                )
+                if score > 0:
+                    scores.append((score, name))
+            self.turn += 1
+            if scores:
+                score, name = max(scores)
+                if score >= self.attack_score(actor, enemy) * self.damage_preference(actor):
+                    entry = learned[name]
+                    return engine.prepare_intent(entry.engine_action, name)
+            return engine.prepare_intent("Attack")
+        return super().__call__(engine)
+
+
+class EarnedTamingMixin:
+    """Try the already-owned Tame command, without a guaranteed success roll."""
+
+    def __init__(self):
+        super().__init__()
+        self.tame_attempts = 0
+
+    @staticmethod
+    def eligible(actor, enemy):
+        from src.core.classes import ability_mechanics
+
+        return (
+            actor.cls.name in {"Ranger", "Beast Master"}
+            and "Tame" in actor.spellbook["Skills"]
+            and not ability_mechanics.has_living_tamed_companion(actor)
+            and enemy.enemy_typ == "Animal"
+            and not getattr(enemy, "boss", False)
+            and not getattr(enemy, "boss_type", None)
+            and not getattr(enemy, "class_ring_trial_enemy", False)
+        )
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if (
+            actor is engine.player
+            and self.tame_attempts < 2
+            and self.eligible(actor, enemy)
+            and actor.health.current >= actor.health.max * 0.60
+            and "Tame" in engine.available_actions
+            and not guardable_enemy_charge_active(enemy)
+        ):
+            self.tame_attempts += 1
+            self.turn += 1
+            return engine.prepare_intent("Tame")
+        return super().__call__(engine)
+
+
+class EarnedTamingReviewPolicy(EarnedTamingMixin, EncounterReviewPolicy):
+    """Retain the original review policy except for eligible taming."""
+
+
+class EarnedTamingPreparedPolicy(EarnedTamingMixin, PreparedReviewPolicy):
+    """Retain the original prepared policy except for eligible taming."""

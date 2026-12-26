@@ -3443,3 +3443,196 @@ or verification-only policy changes.
   and verify the chosen blessing and quest on reload. The benchmark is
   known-route headless evidence, not an exploration-interface acceptance
   or a statistically sampled win rate.
+
+## Cerberus class-specific readiness (post-PR 157)
+
+The PR 157 earned 88-route receipt records 54 actual Cerberus entries,
+42 wins and 12 defeats. The defeated entrants were six Ninjas, two actual
+Wizards and four Beast Masters, at levels 70–72. This is not evidence of
+a universal boss imbalance: the Grandmaster and Templar controls already
+have successful routes.
+
+The new optional `--continuity-ready --cerberus-ready` diagnostic uses
+the same route, seed, preparation, travel, earned XP, promotions, shop
+purchases, encounter seeds and production settlement as the PR 157
+control. Only a named Cerberus fight for one of the three actual classes
+uses the candidate policy. The ordinary policy, the preceding prefix,
+Cambion access and all production enemy ratings, equipment, resistances,
+rewards, maul telegraph, cooled recovery, promotion levels and quest
+conditions are unchanged. The existing continuity invocation is still
+the historical control and the candidate is not an unconditional
+replacement.
+
+- **Ninja:** score both actual weapon slots for ordinary attacks; account
+  for all three authored Triple Strike hits during the cooled window,
+  instead of treating it as one 90% strike. Preserve disabling and
+  armor-ignoring actions when the hot hide is retaliating or the target
+  is incapacitated. Never supply an unlearned hit or override contact.
+- **Wizard:** use learned Ice Lance against the phase-dependent Ice
+  weakness, recognize the upgraded Mirror Image II and use Ice Block
+  as an affordable emergency recovery/charge response. Otherwise the
+  normal Defend response remains. The production Ice Block effect, cost,
+  self-targeting, pause and recovery are not changed. This observes the
+  actual Wizard promotion; an unpromoted Sorcerer is not a Wizard.
+- **Beast Master:** test existing Natural Attunement in the hot window
+  and a lower health-item threshold, then prioritize offense while cooled.
+  The two-handed linked builds do not have an offhand and the ordinary
+  route policy has never intentionally tamed an animal. Consequently
+  these are companion-less readiness experiments, not a demonstration of
+  the full Beast Master identity.
+
+The independent fixed-budget level-70 comparison uses three seeds
+(1337, 42, 2718) per class. The Wizard entry explicitly advances the real
+completed-cast affinity hook in a staged training fixture (not earned
+campaign casts). Both policies share the same gear and supply purchase
+budget. Grandmaster and Templar run the existing policy only. See
+`reports/campaign_progression/2026-12-25-cerberus-staged.csv`.
+
+| Actual class | Existing policy | Candidate |
+| --- | ---: | ---: |
+| Ninja | 1/3 | 2/3 |
+| Wizard | 0/3 | 3/3 |
+| Beast Master | 2/3 | 3/3 |
+| Grandmaster of Arms | 3/3 | unchanged |
+| Templar | 3/3 | unchanged |
+
+The staged Ninja seed 42 regresses from victory to defeat. The staged
+results are sensitivity tests, not grounds for claiming universal
+readiness or directly changing global combat coefficients.
+
+### Reproduce
+
+Use the disposable-data and dummy SDL setup described above. The matched
+linked selection includes every original defeat, five previous Cerberus
+victories (including an unaffected Grandmaster) and one upstream Templar
+control. The exporter rejects incomplete cohorts, mismatched identities,
+non-reproducing failure entry resources (level, class, weapon, HP and MP),
+different control terminal results, and live/copy mismatches. Copied
+rested fights refill HP/MP only; neither copied fight returns rewards or
+supplies to the live route.
+
+```sh
+.venv/bin/python -m tools.cerberus_readiness --workers 2 \
+  --output tmp/cerberus-staged.csv
+.venv/bin/python -m tools.campaign_endgame --continuity-ready --cerberus-ready --workers 8 \
+  --case-index 0 --case-index 3 --case-index 5 --case-index 7 --case-index 9 \
+  --case-index 13 --case-index 21 --case-index 26 --case-index 28 --case-index 29 \
+  --case-index 33 --case-index 36 --case-index 45 --case-index 49 --case-index 51 \
+  --case-index 65 --case-index 70 --case-index 72 --output-dir tmp/cerberus-linked
+.venv/bin/python -m tools.cerberus_readiness --linked-dir tmp/cerberus-linked \
+  --baseline reports/campaign_progression/2026-12-25-earned-continuity-routes.csv \
+  --output tmp/cerberus-linked.csv
+```
+
+No assets, data-driven abilities, map content or exports other than the
+readiness receipts are affected.
+
+### Separate earned companion sensitivity
+
+All four Beast Master defeats were also rerun with
+`--companion-ready` (in addition to the two ordinary continuity flags).
+After Nightmare, an eligible ordinary animal can be tamed by a Ranger or
+Beast Master who actually knows Tame, has no living tamed companion, is
+at least 60% healthy and has a legal Tame action. The policy attempts
+at most twice in a battle and uses the actual contested roll and
+production settlement (no kill XP, gold or item rewards). It otherwise
+uses the corresponding original review/prepared policy. Boss and
+optional-instance animals are excluded. This changes the upstream
+itinerary's combat outcomes and resource consumption; it is **not** an
+identical-entry Cerberus comparison and is excluded from the 18-case
+matched cohort.
+
+| Case | Earned tame | Companion at Cerberus | Cerberus result | Subsequent blocker |
+| --- | --- | --- | --- | --- |
+| 26 | Battle Toad | None (lost) | Won, 696 HP | Archvile |
+| 28 | Battle Toad | None (lost) | Won, 697 HP | Archvile |
+| 70 | Battle Toad | None (lost) | Won, 602 HP | Archvile |
+| 72 | Battle Toad | None (lost) | Won, 213 HP | Archvile |
+
+All four original failures reach and defeat Cerberus at level 70 after
+this changed prefix. Each tames exactly one Battle Toad, loses it to an
+ordinary opponent along the way and obtains no gold or XP from the tame.
+No route reaches the epilogue; all subsequently die to Archvile. This is
+evidence that earned class choices can improve expedition readiness,
+not evidence that a living Beast Master companion is balanced against
+Cerberus. Companion survival, commands, replacement and late exploration
+attrition remain open. Preserve the original matched control rather than
+silently replacing it with this sensitivity.
+
+```sh
+.venv/bin/python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --companion-ready --workers 2 --case-index 26 --case-index 28 \
+  --case-index 70 --case-index 72 --output-dir tmp/cerberus-companions
+.venv/bin/python -m tools.cerberus_readiness --linked-dir tmp/cerberus-companions \
+  --companion-cohort --baseline reports/campaign_progression/2026-12-25-earned-continuity-routes.csv \
+  --output tmp/cerberus-companions.csv
+```
+
+The separate export `2026-12-25-cerberus-companions.csv` validates all
+four route identities, tame events and absence of kill rewards.
+
+### Wizard persistence blocker
+
+A newly successful Wizard (case 65) reached the epilogue but its first
+save failed with `SaveValidationError: quest_dict.Side: unknown authored
+quest: 'The Light Beyond Domingo'`. The worker pool also masked this
+message when attempting to reconstruct the typed exception. Both
+Wizard research quests are authored by witnessing boss abilities instead
+of a static quest giver, so the save identity registry derived only from
+the quest-giver JSON omitted them. That is a production persistence bug,
+not a combat balance issue. Register both research quest names as
+canonical identities, share their names in a dependency-neutral module,
+and retain strict rejection of unknown quest identities. No schema
+version, quest requirements, rewards or research access changed.
+Regression coverage saves/reloads both quests when newly discovered,
+partially evidenced and turned in, including spell unlocks and
+non-repeatability of rewards.
+
+The campaign worker now serializes unexpected exceptions as a readable
+traceback, writes a per-case error receipt, continues collecting the
+other cases, and exits nonzero if any case fails unexpectedly. The
+original result collection therefore does not confuse an exception with
+a combat defeat or discard other workers' receipts.
+
+### Final matched outcomes
+
+The complete 18-case linked export
+(`2026-12-25-cerberus-linked.csv`) validates the twelve original failure
+entry snapshots and exact control terminal outcomes, all live/candidate
+copy outcomes, all five prior Cerberus victories, and the unchanged
+upstream Earth Myrmidon timeout. No route or replay submitted an invalid
+intent.
+
+| Former Cerberus defeats | Earned control | Earned candidate | Rested control | Rested candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Ninja (6) | 0/6 | 6/6 | 0/6 | 6/6 |
+| Wizard (2) | 0/2 | 2/2 | 0/2 | 2/2 |
+| Beast Master (4) | 0/4 | 0/4 | 2/4 | 0/4 |
+| Total (12) | 0/12 | 8/12 | 2/12 | 8/12 |
+
+The two-handed Beast Master policy is not accepted as an earned-resource
+improvement on its own: all four still fail and two previously winning
+rested copies regress. The separate earned-taming cohort improves all
+four but is a changed upstream prefix rather than an isolated fix.
+Do not aggregate these two experiments as a single uniform winning
+control or extrapolate to a full 88-route rerun.
+
+In the matched 18-case cohort, actual Cerberus wins increase from 5 to 13
+(out of 17 entries). Completed epilogues increase from four to six,
+including all six save/load round trips. The five prior boss victories
+remain victories, but the previously completed Ninja case 3 dies to
+Archvile after Cerberus in the candidate, while case 0 now completes the
+ending (formerly an Archvile defeat). Of the eight recovered original
+boss defeats, cases 9 (Ninja) and 65 (Wizard) finish the campaign; four
+Ninjas die to Basilisk, one Ninja and one Wizard to Archvile. The four
+earned-taming variants also die to Archvile after the boss. The case 65
+Wizard entered Cerberus at 113/730 HP (level 72), survived, settled both
+combat Guardians, the other four trials, Reflection, true Vesperion and
+the epilogue, then passed the production save-serializer round trip
+after the identity repair.
+
+Next prioritize the post-Cerberus route to the final approach, including
+earned recovery and the Archvile/Basilisk encounters; separately inspect
+companion survival and legal replacement in the Ranger/Beast Master
+progression. Then rerun all 88 with a justified selected policy, rather
+than declaring this targeted experiment universal campaign acceptance.

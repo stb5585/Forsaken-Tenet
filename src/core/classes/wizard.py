@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from src.core.quest_names import ELEMENTAL_ULTIMATE_QUEST, PHOTON_SPHERE_QUEST
 from src.core.randomness import gameplay_random as random
 
 from .base import Job
@@ -32,8 +33,6 @@ SORCERER_UNLOCK_THRESHOLD = 30.0
 SORCERER_MASTERY_THRESHOLD = 50.0
 WIZARD_UNLOCK_THRESHOLD = 80.0
 WIZARD_MASTERY_THRESHOLD = 100.0
-PHOTON_SPHERE_QUEST = "The Light Beyond Domingo"
-ELEMENTAL_ULTIMATE_QUEST = "The Sixfold Calamity"
 ARCANE_EVIDENCE_ENEMIES = (
     "Lich",
     "Beholder",

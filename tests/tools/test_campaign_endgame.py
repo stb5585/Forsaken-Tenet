@@ -698,3 +698,96 @@ def test_cambion_control_restores_old_cadence_only_in_its_fixture(monkeypatch):
     run.battle(None, unrelated, "ordinary", 42)
     assert observed == [{"Focused Disintegrate"}, unrelated.single_use_abilities]
     assert "Photon Sphere" in enemies.Merzhin().single_use_abilities
+
+
+def test_cerberus_readiness_is_scoped_to_named_target_and_actual_class():
+    from tools.analytics.readiness_policy import CerberusReadinessPolicy, EncounterReviewPolicy
+
+    candidate = endgame.CerberusReadyRun(*linked_cases()[0])
+    control = endgame.ContinuityReadyRun(*linked_cases()[0])
+    for cls in ("Ninja", "Wizard", "Beast Master", "Sorcerer", "Templar", "Grandmaster of Arms"):
+        candidate.player.cls.name = control.player.cls.name = cls
+        for kind, enemy in (
+            ("ordinary", enemies.Cerberus()),
+            ("named", enemies.RedDragon()),
+            ("named", enemies.Nightmare()),
+            ("named", enemies.Cerberus()),
+        ):
+            actual = candidate.battle_policy(kind, enemy=enemy)
+            if (
+                kind == "named"
+                and isinstance(enemy, enemies.Cerberus)
+                and cls in CerberusReadinessPolicy.CLASSES
+            ):
+                assert actual is CerberusReadinessPolicy
+                assert control.battle_policy(kind, enemy=enemy) is EncounterReviewPolicy
+            else:
+                assert actual is control.battle_policy(kind, enemy=enemy)
+
+
+def test_cerberus_copied_replays_preserve_entry_resources_and_phase():
+    run = endgame.CerberusReadyRun(*linked_cases()[0])
+    p = run.player
+    p.cls.name = "Ninja"
+    enemy = enemies.Cerberus()
+    room = next(
+        tile for tile in p.world_dict.values() if isinstance(tile, map_tiles.CerberusBossRoom)
+    )
+    room.enemy = enemy
+    p.state = "fight"
+    probe = readiness.ReadinessScenario(
+        player=p,
+        encounter=CombatEncounter.singleton(enemy),
+        primary_enemy=enemy,
+        room=room,
+        using_legacy_enemy=False,
+        include_flee=False,
+        paired_policy=False,
+    )
+    before = resources.snapshot(p)
+    rng = random.getstate()
+    result = run.battle_diagnostics(probe, 42, "named", False)
+    assert result["battle_seed"] == 42
+    assert {(row["rested"], row["policy"]) for row in result["matched_replays"]} == {
+        (False, "EncounterReviewPolicy"),
+        (True, "EncounterReviewPolicy"),
+        (False, "CerberusReadinessPolicy"),
+        (True, "CerberusReadinessPolicy"),
+    }
+    assert all(not row["invalid"] for row in result["matched_replays"])
+    assert resources.snapshot(p) == before
+    assert room.enemy is enemy and enemy.maul_phase == "guarding"
+    assert enemy.health.current == enemy.health.max
+    assert random.getstate() == rng
+
+
+def test_campaign_worker_preserves_unpicklable_save_validation_error(monkeypatch):
+    import pickle
+
+    from src.core.save_system.errors import SaveValidationError
+
+    def fail(*args, **kwargs):
+        raise SaveValidationError("player.spellbook", "invalid test ability")
+
+    monkeypatch.setattr(endgame, "measure", fail)
+    with pytest.raises(RuntimeError, match="player.spellbook: invalid test ability") as exc:
+        endgame.measure_worker(linked_cases()[0])
+    restored = pickle.loads(pickle.dumps(exc.value))
+    assert str(restored) == str(exc.value)
+    assert "SaveValidationError" in str(restored)
+
+
+def test_earned_companion_route_uses_tame_only_after_nightmare_on_ordinary_animals():
+    from src.core import abilities
+    from tools.analytics.readiness_policy import EarnedTamingReviewPolicy
+
+    run = endgame.CerberusCompanionRun(*linked_cases()[26])
+    player = run.player
+    player.cls.name = "Ranger"
+    player.spellbook["Skills"]["Tame"] = abilities.Tame()
+    animal = enemies.Direbear()
+    assert run.battle_policy("ordinary", enemy=animal) is not EarnedTamingReviewPolicy
+    run.completed.append("Nightmare")
+    assert run.battle_policy("ordinary", enemy=animal) is EarnedTamingReviewPolicy
+    assert run.battle_policy("named", enemy=animal) is not EarnedTamingReviewPolicy
+    assert run.battle_policy("ordinary", enemy=enemies.Cerberus()) is not EarnedTamingReviewPolicy

@@ -12,6 +12,7 @@ import csv
 import json
 import random
 import re
+import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from functools import partial
@@ -20,6 +21,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from src.core import chalice, enemies, items, main_story, map_tiles, opening_story, quest_progress
+from src.core.classes import ability_mechanics
 from src.core.combat.encounter import CombatEncounter
 from src.core.events import event_bus
 from src.core.save_system import PlayerDataSerializer
@@ -34,7 +36,10 @@ from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import (
+    CerberusReadinessPolicy,
     ContinuityReviewPolicy,
+    EarnedTamingPreparedPolicy,
+    EarnedTamingReviewPolicy,
     EncounterReviewPolicy,
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
@@ -752,6 +757,79 @@ class ContinuityReadyRun(NightmareReadyRun):
         return name == "Orc" or super().diagnose_battle(room, name, kind)
 
 
+class CerberusReadyRun(ContinuityReadyRun):
+    """Matched Cerberus experiment; the complete earned prefix is unchanged."""
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        if (
+            kind == "named"
+            and isinstance(enemy, enemies.Cerberus)
+            and self.player.cls.name in CerberusReadinessPolicy.CLASSES
+        ):
+            return CerberusReadinessPolicy
+        return super().battle_policy(kind, enemy=enemy)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        if isinstance(scenario.primary_enemy, enemies.Cerberus):
+            policies = (EncounterReviewPolicy,)
+            if scenario.player.cls.name in CerberusReadinessPolicy.CLASSES:
+                policies += (CerberusReadinessPolicy,)
+            return {
+                "matched_replays": resources.diagnostic_replays(scenario, seed, policies=policies),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+
+class CerberusCompanionRun(CerberusReadyRun):
+    """Separate upstream sensitivity: tame real ordinary animals after Nightmare."""
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        policy = super().battle_policy(kind, enemy=enemy)
+        if (
+            kind == "ordinary"
+            and self.mid_campaign()
+            and enemy is not None
+            and EarnedTamingReviewPolicy.eligible(self.player, enemy)
+        ):
+            if policy is EncounterReviewPolicy:
+                return EarnedTamingReviewPolicy
+            if policy is PreparedReviewPolicy:
+                return EarnedTamingPreparedPolicy
+        return policy
+
+    def battle(self, room, enemy, kind, seed):
+        p = self.player
+        before = resources.snapshot(p)
+        old_companion = ability_mechanics.has_living_tamed_companion(p)
+        super().battle(room, enemy, kind, seed)
+        if getattr(enemy, "tamed_by_player", False):
+            state = p.tamed_companion
+            self.log(
+                "companion",
+                "earned tame",
+                before,
+                animal=enemy.name,
+                companion=state["name"],
+                bond=state["bond"],
+                victory_rewards=not enemy.no_victory_rewards,
+            )
+        elif old_companion and not ability_mechanics.has_living_tamed_companion(p):
+            self.log("companion", "companion lost", before, animal=enemy.name)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        result = super().battle_diagnostics(scenario, seed, kind, won)
+        if isinstance(scenario.primary_enemy, enemies.Cerberus):
+            p = scenario.player
+            living = ability_mechanics.has_living_tamed_companion(p)
+            result["companion_at_entry"] = (
+                {"name": p.tamed_companion["name"], "bond": p.tamed_companion["bond"]}
+                if living
+                else None
+            )
+        return result
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1032,6 +1110,8 @@ def measure(
     prefix_only=False,
     continuity_ready=False,
     cambion_control=False,
+    cerberus_ready=False,
+    companion_ready=False,
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1049,6 +1129,14 @@ def measure(
                 if cambion_control
                 else ContinuityCambionRun if cambion else ContinuityReadyRun
             )
+        if cerberus_ready:
+            if not continuity_ready or cambion:
+                raise ValueError("Cerberus readiness requires the ordinary continuity cohort")
+            run_type = CerberusReadyRun
+        if companion_ready:
+            if not cerberus_ready:
+                raise ValueError("Companion readiness requires Cerberus readiness")
+            run_type = CerberusCompanionRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         run = run_type(*case, diagnose=True, **options)
         with resources.headless_settlement(run):
@@ -1077,6 +1165,15 @@ def measure(
             "completed_bosses": ";".join(run.completed),
             "invalid_intents": sum(event["invalid"] for event in battles),
             "optional_cambion_access": cambion,
+            **({"cerberus_ready": True} if cerberus_ready else {}),
+            **(
+                {
+                    "companion_ready": True,
+                    "companion_evidence": [e for e in run.events if e["kind"] == "companion"],
+                }
+                if companion_ready
+                else {}
+            ),
             **({"cambion_control": True} if cambion_control else {}),
             **({"class_ready": True} if class_ready else {}),
             **(
@@ -1120,6 +1217,17 @@ def measure(
         }
 
 
+def measure_worker(case, **options):
+    """Transport an unexpected failure as text, even for unpicklable exceptions."""
+    try:
+        return measure(case, **options)
+    except Exception as exc:
+        # A typed save validation error, for example, may require constructor
+        # arguments different from Exception.args. Never lose its original
+        # message or terminate the pool while reconstructing it in the parent.
+        raise RuntimeError(traceback.format_exc()) from exc
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -1156,7 +1264,17 @@ def main():
         action="store_true",
         help="Reproduce pre-resupply and pre-cadence optional continuity cohort",
     )
+    parser.add_argument(
+        "--cerberus-ready", action="store_true", help="Matched class tactics at Cerberus only"
+    )
+    parser.add_argument(
+        "--companion-ready", action="store_true", help="Separate earned-taming sensitivity"
+    )
     args = parser.parse_args()
+    if args.companion_ready and not args.cerberus_ready:
+        parser.error("--companion-ready requires --cerberus-ready")
+    if args.cerberus_ready and (not args.continuity_ready or args.cambion):
+        parser.error("--cerberus-ready requires ordinary --continuity-ready")
     if args.cambion_control and not (args.continuity_ready and args.cambion):
         parser.error("--cambion-control requires --continuity-ready --cambion")
     if sum((args.class_ready, args.cambion, args.nightmare_ready)) > 1:
@@ -1196,20 +1314,31 @@ def main():
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         rows = {}
         worker = partial(
-            measure,
+            measure_worker,
             cambion=args.cambion,
             class_ready=args.class_ready,
             nightmare_ready=args.nightmare_ready,
             prefix_only=args.nightmare_prefix,
             continuity_ready=args.continuity_ready,
             cambion_control=args.cambion_control,
+            cerberus_ready=args.cerberus_ready,
+            companion_ready=args.companion_ready,
         )
         # Save each terminal receipt as soon as it is available. An unusually
         # long early case must not hide later results if a job is interrupted.
         pending = {pool.submit(worker, case): index for index, case in selected}
+        errors = []
         for future in as_completed(pending):
             index = pending[future]
-            row = future.result()
+            try:
+                row = future.result()
+            except Exception as exc:
+                # Keep collecting other completed routes. An unexpected runtime
+                # or save failure is not an ordinary combat defeat.
+                errors.append(index)
+                (args.output_dir / f"error-{index:03d}.txt").write_text(str(exc))
+                print(f"ERROR case {index}: {exc}", flush=True)
+                continue
             print(
                 row["route"],
                 row["seed"],
@@ -1233,6 +1362,7 @@ def main():
                     "interaction_evidence",
                     "affinity_evidence",
                     "resource_evidence",
+                    "companion_evidence",
                 )
             }
     if rows:
@@ -1241,6 +1371,8 @@ def main():
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+    if errors:
+        raise RuntimeError(f"Unexpected campaign errors in cases: {sorted(errors)}")
 
 
 if __name__ == "__main__":

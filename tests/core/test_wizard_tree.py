@@ -195,3 +195,45 @@ def test_gravitational_pull_slows_grounded_and_pins_flying_targets(monkeypatch):
     assert flying.flying is False
     assert flying.status_effects["Stun"].active
     assert flying.status_effects["Stun"].duration == 2
+
+
+def test_wizard_discovery_quests_persist_through_all_research_stages():
+    from src.core.save_system import PlayerDataSerializer
+    from src.core.save_system.quest_identity import QUEST_IDS_BY_NAME
+
+    player = _player()
+    wizard.observe_photon_sphere(player, enemies.Domingo())
+    wizard.observe_elemental_ultimate(player, enemies.Circe())
+    names = {wizard.PHOTON_SPHERE_QUEST, wizard.ELEMENTAL_ULTIMATE_QUEST}
+
+    def reload_character(p):
+        encoded = PlayerDataSerializer.serialize(p)
+        assert {QUEST_IDS_BY_NAME[name] for name in names} <= set(encoded["quest_dict"]["Side"])
+        loaded = PlayerDataSerializer.deserialize(encoded, skip_tiles=True)
+        for name in names:
+            assert loaded.quest_dict["Side"][name] == p.quest_dict["Side"][name]
+        return loaded
+
+    # Newly observed quests must be saveable before consulting the scientists.
+    player = reload_character(player)
+    assert not wizard.observe_photon_sphere(player, enemies.Domingo())
+    assert not wizard.observe_elemental_ultimate(player, enemies.Circe())
+    wizard.consult_photon_sphere_scientists(player)
+    wizard.consult_elemental_ultimate_scientists(player)
+    wizard.record_ultimate_quest_defeat(player, wizard.ARCANE_EVIDENCE_ENEMIES[0])
+    wizard.record_ultimate_quest_defeat(player, wizard.ELEMENTAL_EVIDENCE_ENEMIES[0])
+    player = reload_character(player)
+    for name in names:
+        assert player.quest_dict["Side"][name]["Killed"] == 1
+    for enemy_name in wizard.ARCANE_EVIDENCE_ENEMIES + wizard.ELEMENTAL_EVIDENCE_ENEMIES:
+        wizard.record_ultimate_quest_defeat(player, enemy_name)
+    for school in wizard.OPPOSITES:
+        player.wizard_affinity[school] = wizard.WIZARD_MASTERY_THRESHOLD
+    assert wizard.consult_photon_sphere_scientists(player)
+    assert wizard.consult_elemental_ultimate_scientists(player)
+    player = reload_character(player)
+    assert {"Photon Sphere", "Prismatic Cataclysm"} <= player.spellbook["Spells"].keys()
+    assert all(player.quest_dict["Side"][name]["Turned In"] for name in names)
+    before = (player.mana.max, player.progression.unspent_points)
+    assert not wizard.consult_ultimate_research(player)
+    assert (player.mana.max, player.progression.unspent_points) == before
