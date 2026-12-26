@@ -777,3 +777,34 @@ def test_true_final_room_keeps_existing_flee_and_adds_standard_defend():
     assert "Defend" not in room.available_actions(player)
     player.main_story["true_final_unlocked"] = True
     assert {"Attack", "Defend", "Use Item", "Flee"} <= set(room.available_actions(player))
+
+
+@pytest.mark.parametrize(
+    "name,action",
+    [
+        ("Boost", "Cast Spell"),
+        ("Mirror Image", "Cast Spell"),
+        ("Mana Shield", "Use Skill"),
+        ("Photon Sphere", "Cast Spell"),
+    ],
+)
+def test_merzhin_expensive_defenses_and_burst_are_once_per_encounter(name, action):
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Merzhin()
+    room = map_tiles.CavePath(10, 10, 5)
+    enemy.action_stack = [{"ability": name, "priority": ActionPriority.HIGH}]
+    assert enemy.options(player, [], room) == (action, name)
+    enemy.mana.current = enemy.mana.max
+    assert enemy.options(player, [], room) != (action, name)
+    enemy.effects(end=True)
+    assert enemy.options(player, [], room) == (action, name)
+
+
+def test_merzhin_retains_repeatable_offense():
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Merzhin()
+    room = map_tiles.CavePath(10, 10, 5)
+    for name in ("Magic Missile", "Ruin"):
+        enemy.action_stack = [{"ability": name, "priority": ActionPriority.HIGH}]
+        for _ in range(2):
+            assert enemy.options(player, [], room) == ("Cast Spell", name)

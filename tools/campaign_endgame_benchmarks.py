@@ -28,6 +28,7 @@ def measure(case):
     route, seed, target, level, *policies = case
     policy = policies[0] if policies else EncounterReviewPolicy
     trained = len(policies) > 1 and policies[1]
+    merzhin_control = len(policies) > 2 and policies[2]
     training_casts = 0
     with readiness.seeded(seed):
         player = campaign.new_player(route[0])
@@ -116,6 +117,8 @@ def measure(case):
             )
             player.change_location(tile.x, tile.y, tile.z)
             enemy = enemies.Merzhin()
+            if merzhin_control:
+                enemy.single_use_abilities = {"Focused Disintegrate"}
             tile.enemy = enemy
             tile.enter_combat(player)
             scenario = readiness.ReadinessScenario(
@@ -168,21 +171,42 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--finale", action="store_true", help="Matched level-80 finale probes")
+    parser.add_argument("--merzhin", action="store_true", help="Matched level-60 Merzhin probes")
+    parser.add_argument(
+        "--merzhin-control",
+        action="store_true",
+        help="Use the pre-cadence single-use configuration in the staged fixture only",
+    )
     parser.add_argument(
         "--trained-wizard",
         action="store_true",
         help="Only Wizard path; explicit focused-affinity fixture",
     )
     args = parser.parse_args()
+    if args.merzhin_control and not args.merzhin:
+        parser.error("--merzhin-control requires --merzhin")
+    if args.finale and args.merzhin:
+        parser.error("finale and merzhin are separate benchmark cohorts")
+    targets = (
+        (("Merzhin", 60),) if args.merzhin else FINALE_BENCHMARKS if args.finale else BENCHMARKS
+    )
     cases = [
-        (route, seed, target, level, policy, args.trained_wizard)
+        (
+            route,
+            seed,
+            target,
+            level,
+            policy,
+            args.trained_wizard or args.merzhin,
+            args.merzhin_control,
+        )
         for route in campaign.class_routes()
         if route[-1] in ({"Wizard"} if args.trained_wizard else ROUTES)
         for seed in (1337, 42)
-        for target, level in (FINALE_BENCHMARKS if args.finale else BENCHMARKS)
+        for target, level in targets
         for policy in (
             (EncounterReviewPolicy, PreparedReviewPolicy)
-            if args.finale
+            if args.finale or args.merzhin
             else (EncounterReviewPolicy,)
         )
     ]

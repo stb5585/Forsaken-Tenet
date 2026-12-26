@@ -817,7 +817,12 @@ Terrify factory and other users retain their authored duration and contests.
   Mana Shield, reward, stats and maze MP Lock. Immediate unguardable
   Disintegrate was lethal on the first action even with rested resources;
   two matched earned routes now win, return and settle. This is not
-  evidence of all classes being ready at the level-60 target.
+  evidence of all classes being ready at the level-60 target. The next
+  matched level-60 review bounds Boost, Mirror Image, Mana Shield and
+  Photon Sphere to one attempt each per encounter. Surviving the burst or
+  removing a defense now creates a lasting opportunity; Magic Missile,
+  Ruin and Attack remain repeatable, and all stats, rewards and realm
+  mechanics are unchanged. The guardable Disintegrate contract remains.
 - **Lich:** Desoul is a single, low-priority desperation attempt below 35%
   HP (not a charged skill); Ice Block is a single two-owner-tick recovery
   attempt available below 35% HP or 15% MP, with higher priority below

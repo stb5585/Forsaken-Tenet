@@ -572,3 +572,129 @@ def test_nightmare_diagnostics_replay_both_policies_without_mutating_actual_stat
         assert enemy.flight_phase == "airborne"
         assert random.getstate() == rng
         assert not run.events
+
+
+def test_continuity_reserve_counts_capacity_and_keeps_real_gold_ledger():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+
+    run = endgame.ContinuityReadyRun(*linked_cases()[0])
+    p = run.player
+    assert run.additional_supplies() == []
+    run.completed.append("Nightmare")
+    award_experience(p, cumulative_experience_for_level(65))
+    p.gold = 100_000
+    before = p.gold
+    purchases = run.additional_supplies()
+    assert purchases
+    assert before - p.gold == sum(row["price"] for row in purchases) <= before // 3
+    for kind, desired in ((items.HealthPotion, 3.0), (items.ManaPotion, 2.0)):
+        assert (
+            sum(
+                len(stack) * stack[0].percent
+                for stack in p.inventory.values()
+                if stack and isinstance(stack[0], kind)
+            )
+            >= desired
+        )
+    assert run.additional_supplies() == []
+
+
+def test_continuity_retreat_checks_before_exposed_step_and_stays_bounded(monkeypatch):
+    run = endgame.ContinuityReadyRun(*linked_cases()[0])
+    run.completed.append("Nightmare")
+    p = run.player
+    start = (1, 1, 1)
+    target = (2, 1, 1)
+    p.change_location(*start)
+    actions = []
+
+    def town(_name):
+        actions.append("town")
+        p.change_location(*resources.ENTRANCE)
+
+    def step(pos, *, search_chests):
+        actions.append("step")
+        p.change_location(*pos)
+
+    monkeypatch.setattr(run, "town", town)
+    monkeypatch.setattr(run, "step", step)
+    monkeypatch.setattr(run, "field_recovery", lambda: None)
+    monkeypatch.setattr(run, "need_retreat", lambda: True)
+    monkeypatch.setattr(run, "planned_path", lambda *a, **kw: [target])
+    run.walk(target)
+    assert actions == ["town", "step"]
+    assert run.recoveries == 1
+    p.change_location(*start)
+    actions.clear()
+    run.walk(target, recovery=False)
+    assert actions == ["step"]
+    assert run.recoveries == 1
+
+
+def test_continuity_path_uses_owned_keys_and_optional_branch_inherits_policy(monkeypatch):
+    run = endgame.ContinuityCambionRun(*linked_cases()[3])
+    run.completed.append("Nightmare")
+    run.player.modify_inventory(items.OldKey())
+    captured = {}
+
+    def path(*args, **kwargs):
+        captured.update(kwargs)
+        return [(1, 1, 1)]
+
+    monkeypatch.setattr(resources, "route_path", path)
+    assert run.planned_path((0, 1, 1), (1, 1, 1), risk_aware=True) == [(1, 1, 1)]
+    assert captured["key_budget"] == len(run.player.inventory["Old Key"])
+    assert captured["risk_aware"] is True
+    assert isinstance(run, endgame.CambionAccessRun)
+
+
+def test_sorcerer_return_reserve_is_one_paid_item_and_includes_existing_nightmare_policy():
+    from src.core.progression import award_experience, cumulative_experience_for_level
+    from tools import campaign_progression as campaign
+    from tools.analytics.readiness_policy import NightmareReturnPolicy
+
+    run = endgame.ContinuityReadyRun(*linked_cases()[18])
+    p = run.player
+    award_experience(p, cumulative_experience_for_level(30))
+    campaign.advance_build(p, run.route)
+    p.gold = 1000
+    before = p.gold
+    count = len(p.inventory.get("Health Potion", []))
+    purchases = run.additional_supplies()
+    assert len(purchases) == 1
+    assert before - p.gold == purchases[0]["price"]
+    assert len(p.inventory["Health Potion"]) == count + 1
+    assert run.additional_supplies() == []
+    assert run.battle_policy("named", enemy=enemies.Nightmare()) is NightmareReturnPolicy
+
+
+def test_cambion_resupply_is_scoped_to_optional_preentry_town(monkeypatch):
+    run = endgame.ContinuityCambionRun(*linked_cases()[3])
+    p = run.player
+    p.gold = 12_000
+    assert run.reserve_budget() == (4000, 3.0, 2.0)
+    observed = []
+    monkeypatch.setattr(run, "town", lambda enemy: observed.append((enemy, run.reserve_budget())))
+    monkeypatch.setattr(
+        endgame.CambionAccessRun,
+        "optional_after_dragon",
+        lambda self: observed.append(("departure", self.reserve_budget())),
+    )
+    run.optional_after_dragon()
+    assert observed == [("Merzhin", (6000, 6.0, 2.0)), ("departure", (4000, 3.0, 2.0))]
+
+
+def test_cambion_control_restores_old_cadence_only_in_its_fixture(monkeypatch):
+    run = endgame.ContinuityCambionControlRun(*linked_cases()[3])
+    enemy = enemies.Merzhin()
+    unrelated = enemies.Beholder()
+    observed = []
+    monkeypatch.setattr(
+        endgame.ContinuityReadyRun,
+        "battle",
+        lambda self, room, actor, kind, seed: observed.append(set(actor.single_use_abilities)),
+    )
+    run.battle(None, enemy, "named", 42)
+    run.battle(None, unrelated, "ordinary", 42)
+    assert observed == [{"Focused Disintegrate"}, unrelated.single_use_abilities]
+    assert "Photon Sphere" in enemies.Merzhin().single_use_abilities

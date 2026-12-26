@@ -780,19 +780,16 @@ class CampaignRun:
         if search_chests and not (isinstance(tile, map_tiles.BossRoom) and not tile.defeated):
             self.adjacent_chests()
 
+    def planned_path(self, start, target, *, risk_aware=False):
+        """Route selection hook; the historical campaign retains its existing costs."""
+        return route_path(self.world, start, target, self.floor, self.player, risk_aware=risk_aware)
+
     def walk(self, target, *, recovery=True):
         # At most one discretionary retreat per waypoint. A retreat itself is
         # exposed to encounters, and failure aborts instead of granting healing.
         retreated = False
         while position(self.player) != target:
-            path = route_path(
-                self.world,
-                position(self.player),
-                target,
-                self.floor,
-                self.player,
-                risk_aware=self.expedition,
-            )
+            path = self.planned_path(position(self.player), target, risk_aware=self.expedition)
             self.step(path[0], search_chests=recovery)
             if (
                 recovery
@@ -819,7 +816,7 @@ class CampaignRun:
             reachable = []
             for target in sorted(remainder):
                 try:
-                    path = route_path(self.world, current, target, self.floor, self.player)
+                    path = self.planned_path(current, target)
                 except RouteStopped:
                     continue
                 reachable.append((len(path), target))
@@ -869,7 +866,7 @@ class CampaignRun:
                     if approach == self.rooms["Jester"][0]:
                         continue
                     try:
-                        path = route_path(self.world, position(p), approach, self.floor, p)
+                        path = self.planned_path(position(p), approach)
                     except RouteStopped:
                         continue
                     candidates.append((len(path), pos, approach))
@@ -915,7 +912,7 @@ class CampaignRun:
             if pos not in self.world:
                 continue
             try:
-                path = route_path(self.world, position(self.player), pos, self.floor, self.player)
+                path = self.planned_path(position(self.player), pos)
             except RouteStopped:
                 continue
             adjacent.append((len(path), pos))

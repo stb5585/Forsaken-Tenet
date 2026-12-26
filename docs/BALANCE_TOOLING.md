@@ -176,3 +176,26 @@ were a matched seed.
 prefix and the twelve former failures' continuation receipts against their
 baseline identities, then exports compact CSVs separately from the independent
 seed cohort. See [campaign evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#nightmare-class-specific-readiness-post-pr-155).
+
+### Earned-resource continuity and Cambion (post-PR 156)
+
+`tools.campaign_endgame --continuity-ready` is a separate cohort, retaining
+the linked itinerary and Nightmare-specific readiness policy. It purchases
+one explicitly held return potion for eligible Sorcerers, budgets later
+supplies by restorative capacity and actual gold, checks recovery before
+exposed steps, budgets real Old Keys, and prioritizes legal Fire spells until
+the existing Sorcerer affinity prerequisite is met. It records actual
+affinity, purchases, retreats and named battles. It can also be combined
+with `--cambion` to exercise the optional Nimue, Chalice and terminal path.
+Add `--cambion-control` to reproduce the pre-resupply/pre-cadence optional
+verification fixture only.
+Completed raw case receipts are written as workers finish; the final CSV is
+still ordered by original case index.
+
+`tools.campaign_endgame_benchmarks --merzhin` produces 20 fixed level-60,
+rested encounters (five lineages, two seeds, two policies). The Wizard
+fixture explicitly stages training through the ordinary spell-cast hook;
+it is not evidence of earned affinity or a linked class promotion. Add
+`--merzhin-control` for the pre-cadence staged encounter.
+`tools.continuity_report` checks the exact original 88-case identities and
+the 13 selected optional identities before exporting compact receipts.
