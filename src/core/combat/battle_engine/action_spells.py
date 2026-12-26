@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from src.core.randomness import gameplay_random as random
 
-from ... import items
+from ... import chalice, items
 from ...classes import (
     astromancer,
     mage_mechanics,
@@ -225,19 +225,20 @@ class SpellActionMixin:
         return ""
 
     def _cast_spell_with_context(self, spell: object, caster: object, target: object) -> object:
-        """Cast a spell, passing this engine only when the spell accepts it."""
-        cast = getattr(spell, "cast")
-        try:
-            signature = inspect.signature(cast)
-        except (TypeError, ValueError):
+        """Scope the blessing and pass the engine only when the spell accepts it."""
+        with chalice.ability_context(caster, spell):
+            cast = getattr(spell, "cast")
+            try:
+                signature = inspect.signature(cast)
+            except (TypeError, ValueError):
+                return cast(caster, target=target)
+            accepts_engine = any(
+                parameter.kind == inspect.Parameter.VAR_KEYWORD or parameter.name == "battle_engine"
+                for parameter in signature.parameters.values()
+            )
+            if accepts_engine:
+                return cast(caster, target=target, battle_engine=self)
             return cast(caster, target=target)
-        accepts_engine = any(
-            parameter.kind == inspect.Parameter.VAR_KEYWORD or parameter.name == "battle_engine"
-            for parameter in signature.parameters.values()
-        )
-        if accepts_engine:
-            return cast(caster, target=target, battle_engine=self)
-        return cast(caster, target=target)
 
     def _execute_runic_boost(self, choice: str | None) -> str:
         """Spend a rune to empower and cast a matching natural spell."""
@@ -277,7 +278,8 @@ class SpellActionMixin:
             message = (
                 f"{self.player.name} spends one {sign} rune to boost {choice}.\n{threaded_message}"
             )
-            message += str(spell.cast(self.player, target=self.defender))
+            with chalice.ability_context(self.player, spell):
+                message += str(spell.cast(self.player, target=self.defender))
         finally:
             astromancer.clear_threaded_spell(self.player)
             if prior_floor is None:

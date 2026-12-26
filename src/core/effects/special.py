@@ -71,7 +71,10 @@ class DoublecastEffect(Effect):
             else:
                 spell_key = _rng.choice([s.rsplit("  ", 1)[0] for s in spell_list])
             spell = actor.spellbook["Spells"][spell_key]
-            cast_message = spell.cast(actor, target=target, cover=cover)
+            from .. import chalice
+
+            with chalice.ability_context(actor, spell):
+                cast_message = spell.cast(actor, target=target, cover=cover)
             messages.append(str(cast_message))
             j += 1
             if not target.is_alive():

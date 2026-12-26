@@ -10,7 +10,7 @@ import random
 import textwrap
 from typing import Any
 
-from src.core import items, main_story, quest_progress
+from src.core import chalice, items, main_story, quest_progress
 from src.core.player.combat import has_special_power_reward
 from src.core.town import (
     RESPONSE_MAP,
@@ -19,7 +19,7 @@ from src.core.town import (
     quest_dict,
 )
 
-from .confirmation_popup import ConfirmationPopup, RewardSelectionPopup
+from .confirmation_popup import ChoicePopup, ConfirmationPopup, RewardSelectionPopup
 from .level_up import LevelUpScreen
 from .story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StorySceneScreen
 
@@ -326,6 +326,24 @@ class QuestManager:
         self._turn_in(quest_name, typ, show_end_text=show_end_text)
         return bool(qdata.get("Turned In"))
 
+    def _choose_chalice_blessing(self):
+        """Choose one permanent family or defer settlement without spending anything."""
+
+        def choose(prompt, options):
+            if self.quest_choice_renderer:
+                return self.quest_choice_renderer(prompt, options)
+            return self._show_popup(ChoicePopup(self.presenter, prompt, options))
+
+        groups = ["Physical skills", "Divine (Holy)", "Arcane", "Elemental", "Decide later"]
+        index = choose("Chalice blessing: +10% ability damage", groups)
+        if index is None or not 0 <= index < 4:
+            return None
+        if index != 3:
+            return chalice.FAMILIES[index]
+        choices = [*chalice.ELEMENTS, "Decide later"]
+        element = choose("Choose one elemental school", choices)
+        return chalice.ELEMENTS[element] if element is not None and 0 <= element < 6 else None
+
     def _turn_in(self, quest_name: str, typ: str, *, show_end_text: bool = True) -> None:
         quest_progress.refresh_collection_contracts(self.player_char)
         qdata = self.player_char.quest_dict[typ][quest_name]
@@ -336,6 +354,12 @@ class QuestManager:
         if reward == ["Power Up"] and not has_special_power_reward(self.player_char):
             self._show_hint("Complete your second promotion before claiming the Power Core reward.")
             return
+
+        blessing = None
+        if quest_name == chalice.QUEST and reward in ([chalice.REWARD], [chalice.LEGACY_REWARD]):
+            blessing = self._choose_chalice_blessing()
+            if blessing is None:
+                return
 
         # Narrative resolutions belong to the quest outcome itself. Stage them before any
         # settlement mutates inventory, experience, level, or the Turned In flag.
@@ -417,6 +441,10 @@ class QuestManager:
         if reward == ["Gold"]:
             self.player_char.gold += reward_num
             reward_str = f"{reward_num} gold"
+        elif blessing is not None:
+            qdata[chalice.BLESSING_KEY] = blessing
+            qdata["Reward"] = [chalice.REWARD]
+            reward_str = f"Chalice blessing: {blessing} ability damage +10%"
         elif reward == ["Power Up"]:
             grant_message = self.player_char.special_power()
             reward_str = grant_message.strip()
@@ -1053,7 +1081,7 @@ class QuestManager:
             pdata = self.player_char.quest_dict.get("Side", {}).get(name)
             if pdata and pdata.get("Completed") and not pdata.get("Turned In"):
                 self._turn_in(name, "Side")
-                did_action = True
+                did_action = bool(pdata.get("Turned In"))
                 showed_message = True
                 return did_action, showed_message
 

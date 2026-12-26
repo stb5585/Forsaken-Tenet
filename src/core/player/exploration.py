@@ -201,6 +201,12 @@ class PlayerExplorationMixin:
         if hasattr(self, "cambion_return") and self.cambion_return:
             self.location_x, self.location_y, self.location_z, self.facing = self.cambion_return
             self.cambion_return = None
+        elif self.in_realm_of_cambion():
+            # Older saves did not retain the return position.
+            from ..map_tiles import UNDERGROUND_SPRING_POS
+
+            self.location_x, self.location_y, self.location_z = UNDERGROUND_SPRING_POS
+            self.facing = "east"
         self.anti_magic_active = False
 
     def in_realm_of_cambion(self):

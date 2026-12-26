@@ -123,11 +123,12 @@ def test_gaze_preserves_stone_immunity_without_guard():
     "guarded,death_resistance,expected_hp",
     [(False, 0, 0), (False, 1, 650), (True, 0, 825), (True, 1, 825)],
 )
+@pytest.mark.parametrize("enemy_type", [enemies.Beholder, enemies.Merzhin])
 def test_focused_disintegrate_guard_and_death_resistance(
-    guarded, death_resistance, expected_hp, monkeypatch
+    guarded, death_resistance, expected_hp, monkeypatch, enemy_type
 ):
     player = TestGameState.create_player(class_name="Warrior", health=(1000, 1000))
-    enemy = enemies.Beholder()
+    enemy = enemy_type()
     enemy.stats.charisma = 100
     player.stats.con = 10
     monkeypatch.setattr(
@@ -173,9 +174,10 @@ def test_focused_disintegrate_respects_existing_protection(protection):
     assert not skill.charging
 
 
-def test_beholder_interruption_spends_its_single_ray_attempt():
+@pytest.mark.parametrize("enemy_type", [enemies.Beholder, enemies.Merzhin])
+def test_disintegration_interruption_spends_its_single_attempt(enemy_type):
     player = TestGameState.create_player(class_name="Warrior")
-    enemy = enemies.Beholder()
+    enemy = enemy_type()
     room = map_tiles.CavePath(10, 10, 5)
     room.enemy = enemy
     player.state = "fight"

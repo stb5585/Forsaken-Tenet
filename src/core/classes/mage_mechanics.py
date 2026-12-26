@@ -8,7 +8,9 @@ from typing import Any
 from src.core.constants import dungeon_depth
 from src.core.randomness import gameplay_random as random
 
-ELEMENTAL_SCHOOLS = ("Fire", "Ice", "Electric", "Wind", "Water", "Earth")
+from ..ability_schools import ELEMENTAL_SCHOOLS as ELEMENTAL_SCHOOLS
+from ..ability_schools import school_from_ability as school_from_ability
+
 ENHANCEMENT_BY_SCHOOL = {
     "Fire": "Fire Inside",
     "Ice": "Frozen Armor",
@@ -80,31 +82,6 @@ def specialization(character: Any) -> str | None:
     if has_skill(character, "Classical Force"):
         return "Elemental"
     if has_skill(character, "Arcane Tradition"):
-        return "Arcane"
-    return None
-
-
-def school_from_ability(ability: Any) -> str | None:
-    """Resolve elemental and Arcane schools without changing resistance types."""
-    for candidate in (
-        getattr(ability, "subtyp", None),
-        getattr(ability, "school", None),
-        getattr(ability, "damage_type", None),
-    ):
-        if str(candidate) in ELEMENTAL_SCHOOLS:
-            return str(candidate)
-        if str(candidate) == "Arcane":
-            return "Arcane"
-    if getattr(ability, "name", "") in {
-        "Magic Missile",
-        "Magic Missile II",
-        "Magic Missile III",
-        "Mana Rupture",
-        "Gravitational Pull",
-        "Polymorph",
-        "Mana Shield",
-        "Imbue Weapon",
-    }:
         return "Arcane"
     return None
 

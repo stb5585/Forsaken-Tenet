@@ -5078,6 +5078,14 @@ class TestBatch12Counterspell:
         else:
             assert len(str(result)) > 0
 
+    def test_counterspell_ignores_passive_entry_in_spellbook(self):
+        from src.core import abilities
+
+        user, target = self._make_combatants()
+        user.spellbook["Spells"] = {"Counterspell": abilities.Counterspell()}
+        result = abilities.Counterspell().use(user, target)
+        assert "no spells to counter with" in str(result)
+
     def test_counterspell_can_deal_damage(self):
         from src.core import abilities
 

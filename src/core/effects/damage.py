@@ -22,6 +22,9 @@ class DamageEffect(Effect):
         strength = getattr(stats, "strength", getattr(actor, "strength", 0))
         damage = max(0, int(self.base_damage + strength * self.scaling))
 
+        from .. import chalice
+
+        damage = chalice.boosted_damage(actor, damage, "Physical")
         health = getattr(target, "health", None)
         if health is not None and hasattr(health, "current"):
             health.current = max(0, health.current - damage)

@@ -473,6 +473,7 @@ class CampaignRun:
             with readiness.seeded(supply_seed):
                 purchases_after_gear = stock_counterplay_supplies(p, next_enemy)
             setup["purchases"] += purchases_after_gear
+        setup["purchases"] += self.additional_supplies()
         setup["purchases"] = purchases + setup["purchases"]
         if p.gold < 0 or before["gold"] - p.gold != sum(
             purchase["price"] for purchase in setup["purchases"]
@@ -483,6 +484,10 @@ class CampaignRun:
         p.change_location(*ENTRANCE)
         p.facing = "east"
         self.log("departure", "dungeon entrance", before)
+
+    def additional_supplies(self):
+        """Opt-in subclass hook after ordinary equipment and supply purchases."""
+        return []
 
     def mid_campaign(self):
         """Never alter the established opening and Nightmare readiness path."""

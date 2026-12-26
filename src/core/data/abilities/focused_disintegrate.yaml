@@ -21,7 +21,7 @@ name: Focused Disintegrate
 type: ChargingSkill
 subtype: Death
 description: >-
-  The Beholder concentrates its devastating ray. Interrupt the focus or
+  The caster concentrates a devastating disintegration ray. Interrupt the focus or
   Defend before release to prevent instant death and halve the blast damage.
   Death resistance still protects against the unguarded death contest.
 cost: 65

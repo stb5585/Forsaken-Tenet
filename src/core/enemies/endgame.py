@@ -2164,19 +2164,22 @@ class Merzhin(Humanoid):
                 "Mirror Image": abilities.MirrorImage2(),
                 "Magic Missile": abilities.MagicMissile3(),
                 "Photon Sphere": abilities.PhotonSphere(),
-                "Disintegrate": abilities.Disintegrate(),
                 "Boost": abilities.Boost(),
                 "Ruin": abilities.Ruin(),
             },
-            "Skills": {"Mana Shield": abilities.ManaShield2()},
+            "Skills": {
+                "Mana Shield": abilities.ManaShield2(),
+                "Focused Disintegrate": abilities.FocusedDisintegrate(),
+            },
         }
         self.status_immunity = ["Death", "Stone", "Disarm"]
+        self.single_use_abilities = {"Focused Disintegrate"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Magic Missile", "priority": ActionPriority.NORMAL},
             {"ability": "Photon Sphere", "priority": ActionPriority.NORMAL},
             {"ability": "Ruin", "priority": ActionPriority.NORMAL},
-            {"ability": "Disintegrate", "priority": ActionPriority.NORMAL},
+            {"ability": "Focused Disintegrate", "priority": ActionPriority.HIGH},
             {
                 "ability": "Boost",
                 "priority": ActionPriority.NORMAL,
@@ -2200,6 +2203,13 @@ class Merzhin(Humanoid):
         self.level.pro_level = 6
         self.sight = True
         self.picture = "merzhin.txt"
+
+    @property
+    def encounter_phase_label(self) -> str | None:
+        focus = self.spellbook["Skills"]["Focused Disintegrate"]
+        if focus.charging:
+            return f"Disintegration spell forming ({focus.charge_turns})"
+        return None
 
 
 # Final Boss Guard

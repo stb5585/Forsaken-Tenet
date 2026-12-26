@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .. import abilities
+from .. import abilities, chalice
 from .base import Effect
 
 if TYPE_CHECKING:
@@ -53,6 +53,7 @@ class ShieldSlamEffect(Effect):
             damage = max(1, int(damage * 1.25))
         variance = _rng.uniform(DAMAGE_VARIANCE_LOW, DAMAGE_VARIANCE_HIGH)
         damage = int(damage * variance)
+        damage = chalice.boosted_damage(actor, damage, "Physical")
         target.health.current -= damage
         result.damage = damage
         messages.append(
@@ -534,6 +535,7 @@ class BrainGorgeEffect(Effect):
             damage = int(
                 _rng.randint(actor.stats.strength // 4, actor.stats.strength) * (1 - resist) * crit
             )
+            damage = chalice.boosted_damage(actor, damage, "Physical")
             target.health.current -= damage
             if damage > 0:
                 messages.append(
@@ -572,6 +574,8 @@ class DetonateEffect(Effect):
             actor.health.current // 2,
             int(actor.health.current * (1 - resist)),
         ) * _rng.randint(1, 4)
+
+        damage = chalice.boosted_damage(actor, damage, "Physical")
 
         # Shield absorption
         if target.magic_effects["Mana Shield"].active:
@@ -671,6 +675,7 @@ class CrushEffect(Effect):
                     * crit
                 ),
             )
+            damage = chalice.boosted_damage(actor, damage, "Physical")
             target.health.current -= damage
             result.damage = damage
             dmg_msg = f"{actor.name} crushes {target.name}, dealing {damage} damage"
@@ -965,6 +970,8 @@ class StompEffect(Effect):
                 _rng.randint(actor.stats.strength // 2, actor.stats.strength) * (1 - resist) * crit
             )
 
+            damage = chalice.boosted_damage(actor, damage, "Physical")
+
             # Mana Shield
             if target.magic_effects["Mana Shield"].active:
                 damage, message, absorbed = actor._apply_mana_shield(
@@ -1082,6 +1089,8 @@ class ThrowRockEffect(Effect):
                 * crit
             )
             damage = max(0, int((damage - dam_red) * (1 - resist)))
+
+            damage = chalice.boosted_damage(actor, damage, "Physical")
 
             # Mana Shield
             if target.magic_effects["Mana Shield"].active:
@@ -1250,14 +1259,19 @@ class CounterspellEffect(Effect):
         import random as _rng
 
         messages = result.extra.setdefault("messages", [])
-        spells = list(actor.spellbook["Spells"].values())
+        spells = [
+            spell
+            for spell in actor.spellbook["Spells"].values()
+            if callable(getattr(spell, "cast", None)) and not getattr(spell, "passive", False)
+        ]
         if not spells:
             messages.append(f"{actor.name} has no spells to counter with.\n")
             return
         spell = _rng.choice(spells)
         cast_target = actor if spell.subtyp == "Heal" else target
         cover = result.extra.get("use_kwargs", {}).get("cover", False)
-        cast_result = spell.cast(actor, target=cast_target, cover=cover)
+        with chalice.ability_context(actor, spell):
+            cast_result = spell.cast(actor, target=cast_target, cover=cover)
         if isinstance(cast_result, str):
             messages.append(cast_result)
         else:

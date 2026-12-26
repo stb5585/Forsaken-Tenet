@@ -64,6 +64,7 @@ def is_caster(player):
     return player.cls.name in {
         "Mage",
         "Sorcerer",
+        "Wizard",
         "Warlock",
         "Spellblade",
         "Conjurer",

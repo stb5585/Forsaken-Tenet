@@ -146,6 +146,10 @@ class DataDrivenMagicMissileSpell(Spell):
                     school = mage_mechanics.school_from_ability(self)
                     damage = int(damage * (1 + wizard.affinity_damage_bonus(caster, school)))
 
+                    from ... import chalice
+
+                    damage = chalice.boosted_damage(caster, damage, "Non-elemental")
+
                     # Mana Shield
                     if target.magic_effects["Mana Shield"].active:
                         damage, message, absorbed = caster._apply_mana_shield(
