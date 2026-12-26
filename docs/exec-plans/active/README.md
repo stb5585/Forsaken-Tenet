@@ -88,5 +88,7 @@
 
 - [Full campaign readiness and Cambion progression](2026-12-25-full-campaign-readiness.md) — full 88-route evidence, class preparedness, Chalice and optional realm counterplay.
 
+- [Nightmare class-specific readiness](2026-12-25-nightmare-class-readiness.md) — matched earned and rested approaches, without altering the existing encounter.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

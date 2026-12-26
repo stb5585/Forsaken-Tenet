@@ -158,3 +158,21 @@ the eight known Liminal arrivals with original 22-route receipt IDs.
 `tools.late_boss_report --finale` requires matching staged setup, exact
 Dragon/Triangulus/Infinitas earned entry snapshots and the expected subset;
 it reports completion, all six clues and the epilogue serializer receipt.
+
+### Nightmare class readiness (post-PR 155)
+
+`tools.campaign_endgame --nightmare-ready` opts into the reviewed class tactic
+at Nightmare only. It retains actual earned inventory, resources, learned
+abilities, equipment, and the original route itinerary. Add
+`--nightmare-prefix` to stop after the boss is defeated, or omit that option
+to continue through the ordinary ending. Both modes capture the actual
+Nightmare entry, result, and four copied matched replays (baseline/candidate,
+earned/rested), including when the linked encounter succeeds. The baseline
+review/prepared cohorts and `--class-ready` remain unchanged. Use a separate
+`--seed` override for out-of-sample prefixes; never compare it as though it
+were a matched seed.
+
+`tools.nightmare_readiness_report` validates the complete original 88-case
+prefix and the twelve former failures' continuation receipts against their
+baseline identities, then exports compact CSVs separately from the independent
+seed cohort. See [campaign evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#nightmare-class-specific-readiness-post-pr-155).

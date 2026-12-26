@@ -2983,3 +2983,159 @@ class readiness or the optional route's level-60 target.
 Manual acceptance remains open; neither this sample nor staged fixtures
 prove all classes can complete the campaign. Merzhin is optional and
 should not become an ordinary ending prerequisite.
+
+## Nightmare class-specific readiness (post-PR 155)
+
+### Reproduction and rejected alternatives
+
+The twelve baseline Nightmare failures comprise three distinct earned-entry
+states repeated across downstream optional variants and review/prepared
+policies. These are not twelve independent samples. At the intended first
+promotion benchmark, all have ample entry HP/MP, but the historical review
+policy spends several turns healing while the enemy continues to attack.
+
+| Actual class / seed | Level | Entry HP | Entry MP | Baseline earned (HP left / enemy HP) | Baseline rested (HP left / enemy HP) |
+| --- | ---: | ---: | ---: | --- | --- |
+| Sorcerer / 1337 | 31 | 301/320 | 440/484 | 0 / 189 | 125 / 0 |
+| Sorcerer / 42 | 30 | 261/310 | 440/464 | 0 / 47 | 0 / 187 |
+| Ranger / 42 | 30 | 339/343 | 286/341 | 0 / 88 | 0 / 88 |
+
+PreparedReviewPolicy produces the same three earned results. A separate
+legal purchase sensitivity experiment reserved up to two Great Health Potions
+at the last level-29+ Nightmare town visit, before the normal gear allocation.
+The public price was 581 gold each; the pre-gear budgets were 5,101, 4,913
+and 5,183 respectively. Each earned replay still failed (34, 94 and 103
+enemy HP left respectively). The equipment opportunity cost matters: a reserve
+is not a free addition. This exploratory variant is not promoted to the
+linked policy. Removing grounded Fireball or True Strike, or limiting either
+to one attempt, also produced mixed results; no enemy change was adopted.
+
+### Class tactics, not runtime balance
+
+The existing ordinary dual-wield Attack resolves the main-hand and offhand
+weapon slots; DataDrivenSkill defaults to main hand only, including
+Piercing Strike. The review heuristic had compared a skill to only the
+main-hand basic-attack rating. For the actual Ranger at Nightmare, the
+opt-in policy adds the owned offhand rating with the current physical
+resistance factor and demands a skill exceed the combined rating. It does
+not disable skills, manufacture a weapon, or grant Tame a new target.
+
+Sorcerer can already cast Shock, which has a real chance to stun and deny
+an active enemy opportunity; Ice Lance is not the only viable response to
+the ice weakness. The candidate scoring weights Shock's control value by
+1.65 when the target is not incapacitated or stun-immune. It postpones
+ordinary HP potion use from 57% to 40% HP, trading safety for fewer
+low-throughput heal turns. These are verification heuristics, not changes
+to damage, stun chance, potion effectiveness or player guidance thresholds.
+
+A first broad policy experiment regressed the otherwise successful level-34
+Sorcerer seed-42 Watchpost entry (cases 24/25), which had won under the
+original control with 35 HP. The final opt-in restricts the Sorcerer
+tactic to level 31 or below; the higher-level optional route keeps its
+existing policy. The cutoff is an intended-tier diagnostic boundary chosen
+from this sample, not a player level gate or a claim of optimal strategy.
+
+The policy is selected only for the real named Nightmare and actual
+Sorcerer/Ranger class, never based on the intended final promotion, known
+RNG or a future encounter. All original baseline cohorts are unchanged.
+The runtime Nightmare's flight cycle, elemental and physical resistances,
+attack choices, stats, rewards, pacing, and other encounters remain unchanged.
+Copied diagnostics cannot return rewards, healed resources, gear or story
+flags to the linked character. The original character must win its own fight.
+
+### Matched results and continuous follow-through
+
+The final 88-case prefix replays every original traversal through actual
+Nightmare victory (not the full ending). The original failure entries match
+the baseline HP/MP exactly, and their complete entry snapshots and action
+traces also match the corresponding full continuation receipts.
+
+| Actual first-promotion class | Routes | Copied baseline earned wins | Unrestricted copied candidate earned wins | Final linked wins |
+| --- | ---: | ---: | ---: | ---: |
+| Assassin | 20 | 20 | 20 | 20 |
+| Cleric | 16 | 16 | 16 | 16 |
+| Sorcerer | 16 | 8 | 12 | 16 |
+| Ranger | 16 | 12 | 16 | 16 |
+| Weapon Master | 20 | 20 | 20 | 20 |
+| **Total** | **88** | **76** | **84** | **88** |
+
+The restricted class policy is crucial: the four unrestricted candidate
+Sorcerer regressions are kept only as counterfactual diagnostics, not as live
+choices. All 88 linked prefixes have zero invalid intents, no timeouts, and
+actual first-promoted levels 30–34. The former failure states now settle as
+follows; each row represents four matching route cases:
+
+| Actual class / seed | Linked victory HP | Actions/opportunities | Matched candidate rested victory HP |
+| --- | ---: | ---: | --- |
+| Sorcerer / 1337 | 4 | 37 | 23 |
+| Sorcerer / 42 | 43 | 36 | Defeat; 32 enemy HP left |
+| Ranger / 42 | 199 | 28 | 203 |
+
+Full recovery can change combat RNG consumption and is not guaranteed to
+dominate the earned copy. These are fixed-seed results, not a win-rate
+estimate over independent random draws. The independent seed-2027 four-case
+cohort (two classes, normal and optional Watchpost profiles) also settles all
+four with zero invalid intents. All four copied baseline cases won as well;
+the independent cohort is a non-regression check, not evidence of further
+rescued failures.
+
+Continuing the twelve formerly stopped routes under the same scoped policy
+produces three ordinary **ending** completions including epilogue persistence
+(case 30, 31, 75), all real Beast Masters at level 80. The other nine stop
+later, with zero invalid intents:
+
+| Next terminal blocker | Routes | Evidence |
+| --- | ---: | --- |
+| Orc | 4 | Seed-42 Sorcerer return path on floor two: 10/320 HP, no health supplies, 1 opportunity. |
+| War Turtle | 3 | Two seed-1337 Sorcerers enter at 309/360 HP and lose despite six normal potions; one prepared copy enters at 8/470 HP. All copied rested controls win. |
+| Iron Golem | 1 | Level-50 Sorcerer enters at 462/510 HP and retains 642 enemy HP on defeat. |
+| Basilisk | 1 | Level-74 Beast Master enters at 585/913 HP and 715/825 MP; copied rested control wins. |
+
+The Orc failures are exposed on the mandatory *return* from Nightmare,
+not on floor three. Three Ranger routes reach and complete the finale; the remaining Ranger
+stops at Basilisk in the Cerberus stage before reaching it. All eight
+Sorcerer builds still stop before actual Wizard promotion. The earlier
+global 88-route final completion count (20/88) is not recomputed by
+adding the three newly completed cases: other surviving routes could
+change downstream resource use. A new full-ending matrix after recovery
+and readiness changes remains necessary.
+
+### Reproduce
+
+Use disposable data directories, dummy SDL, and the pinned Python runtime.
+The two original cohorts have unchanged case indices. The final prefix,
+former-failure follow-through, and independent-seed receipts are committed
+under `reports/campaign_progression/2026-12-25-nightmare-readiness-*.csv`.
+
+```sh
+.venv/bin/python -m tools.campaign_endgame --nightmare-ready --nightmare-prefix \
+  --workers 6 --output-dir tmp/nightmare-prefix-88
+.venv/bin/python -m tools.campaign_endgame --nightmare-ready --workers 4 \
+  --case-index 18 --case-index 19 --case-index 22 --case-index 23 \
+  --case-index 30 --case-index 31 --case-index 62 --case-index 63 \
+  --case-index 66 --case-index 67 --case-index 74 --case-index 75 \
+  --output-dir tmp/nightmare-followthrough
+.venv/bin/python -m tools.campaign_endgame --nightmare-ready --nightmare-prefix \
+  --seed 2027 --case-index 18 --case-index 20 --case-index 26 --case-index 28 \
+  --workers 2 --output-dir tmp/nightmare-independent
+.venv/bin/python -m tools.nightmare_readiness_report \
+  --baseline reports/campaign_progression/2026-12-25-full-88-route-baseline.csv \
+  --prefix-runs tmp/nightmare-prefix-88 --followthrough tmp/nightmare-followthrough \
+  --independent tmp/nightmare-independent --output-dir reports/campaign_progression \
+  --prefix 2026-12-25-nightmare-readiness
+```
+
+### Remaining priorities
+
+Treat survival after a tight victory as part of the next earned-resource
+phase. Diagnose the exposed return corridor, pre-step retreat timing,
+legal supply allocation at town visits and MP recovery: compare Orc, War
+Turtle, Behemoth and Basilisk separately, using the actual earned route.
+Then investigate intended Wizard affinity progression and the Iron Golem
+Sorcerer blocker without bypassing promotion requirements or changing
+approved benchmark levels. Optional Cambion access and its lower-level
+non-Grandmaster cohorts remain separate. Manual playtesting should compare
+using the actual dual-dagger Attack vs single-hit skills and use of Shock
+vs Ice Lance at Nightmare, then attempt the exposed return with remaining
+supplies. No source gameplay, art, or ability data changes require regenerated
+runtime assets or spreadsheet exports in this slice.

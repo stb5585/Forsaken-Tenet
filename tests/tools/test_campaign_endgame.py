@@ -511,3 +511,64 @@ def test_class_ready_reserve_uses_only_gold_and_real_shop_stock():
         assert item.percent >= 0.5
     # Once stocked, the reserve does not continue buying.
     assert run.additional_supplies() == []
+
+
+@pytest.mark.parametrize("index", [18, 30])
+def test_nightmare_readiness_is_opt_in_and_only_for_actual_promoted_class(index):
+    from src.core.progression import award_experience, cumulative_experience_for_level
+    from tools import campaign_progression as campaign
+    from tools.analytics.readiness_policy import EncounterReviewPolicy, NightmareReadinessPolicy
+
+    run = endgame.NightmareReadyRun(*linked_cases()[index])
+    enemy = enemies.Nightmare()
+    assert run.battle_policy("named", enemy=enemy) is EncounterReviewPolicy
+    award_experience(run.player, cumulative_experience_for_level(30))
+    campaign.advance_build(run.player, run.route)
+    assert run.battle_policy("named", enemy=enemy) is NightmareReadinessPolicy
+    assert run.battle_policy("ordinary", enemy=enemy) is EncounterReviewPolicy
+    assert run.battle_policy("named", enemy=enemies.Wendigo()) is EncounterReviewPolicy
+    base = endgame.EndgameRun(*linked_cases()[index])
+    award_experience(base.player, cumulative_experience_for_level(30))
+    campaign.advance_build(base.player, base.route)
+    assert base.battle_policy("named", enemy=enemy) is EncounterReviewPolicy
+    if run.player.cls.name == "Sorcerer":
+        award_experience(
+            run.player, cumulative_experience_for_level(34) - run.player.progression.total_xp
+        )
+        assert run.battle_policy("named", enemy=enemy) is EncounterReviewPolicy
+
+
+def test_nightmare_diagnostics_replay_both_policies_without_mutating_actual_state():
+    with readiness.seeded(42):
+        run = endgame.NightmareReadyRun(*linked_cases()[18], diagnose=True)
+        p = run.player
+        enemy = enemies.Nightmare()
+        room = run.world[run.rooms["Nightmare"][0]]
+        room.enemy = enemy
+        p.state = "fight"
+        p.health.current = 1
+        p.mana.current = 0
+        probe = readiness.ReadinessScenario(
+            player=p,
+            encounter=CombatEncounter.singleton(enemy),
+            primary_enemy=enemy,
+            room=room,
+            using_legacy_enemy=False,
+            include_flee=False,
+            paired_policy=False,
+        )
+        before = resources.snapshot(p)
+        rng = random.getstate()
+        result = run.battle_diagnostics(probe, 42, "named", True)
+        assert result["battle_seed"] == 42
+        assert {(row["rested"], row["policy"]) for row in result["matched_replays"]} == {
+            (False, "EncounterReviewPolicy"),
+            (True, "EncounterReviewPolicy"),
+            (False, "NightmareReadinessPolicy"),
+            (True, "NightmareReadinessPolicy"),
+        }
+        assert resources.snapshot(p) == before
+        assert room.enemy is enemy and enemy.health.current == enemy.health.max
+        assert enemy.flight_phase == "airborne"
+        assert random.getstate() == rng
+        assert not run.events

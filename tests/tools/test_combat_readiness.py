@@ -357,3 +357,44 @@ def test_beholder_response_probe_preserves_setup_and_legal_actions():
     for key in ("route", "enemy", "level", "seed", "gear", "purchase_cost", "hp_max", "mp_max"):
         assert rows[0][key] == rows[1][key]
     assert not any(row["invalid"] for row in rows)
+
+
+def test_nightmare_readiness_accounts_for_ranger_dual_wield_and_sorcerer_control():
+    from tools.analytics.readiness_policy import EncounterReviewPolicy, NightmareReadinessPolicy
+
+    baseline = EncounterReviewPolicy()
+    policy = NightmareReadinessPolicy()
+    enemy = enemies.Nightmare()
+    ranger = campaign.new_player("Pathfinder")
+    route = next(r for r in campaign.class_routes() if r[-1] == "Beast Master")
+    award_experience(ranger, cumulative_experience_for_level(30))
+    campaign.advance_build(ranger, route)
+    assert ranger.cls.name == "Ranger"
+    ranger.equipment["Weapon"] = items.Baselard()
+    ranger.equipment["OffHand"] = items.Baselard()
+    assert policy.attack_score(ranger, enemy) == pytest.approx(
+        baseline.attack_score(ranger, enemy) + ranger.check_mod("offhand") * 0.5
+    )
+    assert policy.damage_preference(ranger) == 1.0
+    assert baseline.damage_preference(ranger) == 0.85
+    ranger.equipment["OffHand"] = items.NoOffHand()
+    assert policy.attack_score(ranger, enemy) == baseline.attack_score(ranger, enemy)
+    assert policy.damage_preference(ranger) == baseline.damage_preference(ranger)
+
+    sorcerer = campaign.new_player("Mage")
+    route = next(r for r in campaign.class_routes() if r[-1] == "Wizard")
+    award_experience(sorcerer, cumulative_experience_for_level(30))
+    campaign.advance_build(sorcerer, route)
+    assert sorcerer.cls.name == "Sorcerer"
+    shock = abilities.Shock()
+    assert policy.damage_score(sorcerer, enemy, shock, "Cast Spell") == pytest.approx(
+        baseline.damage_score(sorcerer, enemy, shock, "Cast Spell") * 1.65
+    )
+    enemy.status_effects["Stun"].active = True
+    enemy.status_effects["Stun"].duration = 1
+    assert policy.damage_score(sorcerer, enemy, shock, "Cast Spell") == baseline.damage_score(
+        sorcerer, enemy, shock, "Cast Spell"
+    )
+    assert policy.health_supply_threshold(sorcerer) == 0.40
+    assert baseline.health_supply_threshold(sorcerer) == 0.57
+    assert policy.damage_score(sorcerer, enemy, abilities.Firebolt(), "Cast Spell") == 0
