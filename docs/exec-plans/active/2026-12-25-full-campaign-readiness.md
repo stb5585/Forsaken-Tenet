@@ -49,3 +49,16 @@ failing composition test), 27 campaign/export tests, and the combat
 runtime replay passed after editing. All source-wide static gates,
 strict mypy and compileall passed again. The full hosted suite must
 still run on the corrected revision.
+
+### Hosted validation timeout follow-up
+
+Game CI run 51869204007 on the corrected spell-scope revision passed
+all 4,888 tests and reached 85.70% source coverage. Pytest took 729.27
+seconds; the validation job was cancelled immediately after that
+summary at about 15 minutes from runner startup. Preliminary setup,
+replays and static gates had all passed, but the 15-minute job budget
+left no room for the remaining checks. The validation deadline is now
+25 minutes to accommodate measured runner variability. The 80% source
+coverage threshold, 45-second faulthandler setting, test selection,
+artifact-smoke deadline and all other CI gates are unchanged. The
+subsequent hosted run must confirm successful job completion.
