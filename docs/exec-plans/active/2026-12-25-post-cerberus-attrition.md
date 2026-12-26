@@ -30,7 +30,10 @@ Tamed companion automatic melee waits while the retaliation is active;
 explicit commands are not overridden. The intermediate companion cohort
 reached Cerberus alive but lost the animals to its existing heated-hide
 retaliation, so that same safety response now respects the boss's existing
-heated/cooled phase without altering those phases. Basilisk uses an interruptible,
+heated/cooled phase without altering those phases. All four still died,
+revealing a production defect in the cooled hide: the armor effect ignored
+its disabled special flag. The final candidate honors the flag, with a
+forced successful-hit regression in both phases. Basilisk uses an interruptible,
 guardable opening Petrifying Gaze once per battle, paying its original
 50 mana; the shared player Petrify spell is unchanged. The encounter's
 ordinary poison and physical actions remain available.

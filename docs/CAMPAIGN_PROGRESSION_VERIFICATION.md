@@ -3667,8 +3667,13 @@ resource attrition, not a trial-settlement failure.
   intermediate candidate allowed all four earned toads to reach Cerberus
   alive and all four routes to complete the epilogue and save round-trip,
   but all four toads then died to Cerberus's existing heated hide. The
-  final candidate therefore also withholds automatic companion melee
-  during that existing dangerous phase. Explicit learned commands are
+  second intermediate candidate therefore also withheld automatic companion melee
+  during that existing dangerous phase, but all four companions still died.
+  This exposed a production defect: the cooled hide set `special = False`,
+  while `CerberusHide.special_effect` ignored the flag and continued to
+  inflict its original 50-point fire retaliation. The final candidate
+  honors the existing disabled flag, rather than changing the authored
+  phase, hot hide or equipment catalog. Explicit learned commands are
   not suppressed; no health, resurrection, or free replacement is granted.
 - Separate `--post-cerberus-ready` verification policy purchases an
   enlarged late expedition health reserve (six total pool equivalents,
@@ -3679,7 +3684,8 @@ resource attrition, not a trial-settlement failure.
 
 The report `2026-12-25-post-cerberus-linked.csv` distinguishes the
 reproduced controls, encounter-only candidate, reserve sensitivity and
-intermediate/final companion candidates. The encounter changes can affect
+intermediate/final companion candidates, with the final cooled-hide
+fix separated from the intermediate results. The encounter changes can affect
 ordinary enemies before Cerberus, so linked results are matched route
 definitions and seeds, not identical later encounter snapshots.
 

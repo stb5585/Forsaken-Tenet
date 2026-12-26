@@ -873,7 +873,12 @@ def test_tamed_companion_respects_existing_cerberus_hide_window(monkeypatch):
     hp = player.familiar.health.current
     assert "holds back" in player.familiar_turn(enemy)
     assert player.familiar.health.current == hp
+    player.familiar._apply_equipment_effects(enemy, "Weapon", 10, 1)
+    assert player.familiar.health.current < hp
+    hp = player.familiar.health.current
     enemy._set_maul_phase("recovering")
+    player.familiar._apply_equipment_effects(enemy, "Weapon", 10, 1)
+    assert player.familiar.health.current == hp
     assert "attacks" in player.familiar_turn(enemy)
     assert player.familiar.health.current == hp
     enemy._set_maul_phase("guarding")
