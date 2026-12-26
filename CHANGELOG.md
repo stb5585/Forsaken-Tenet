@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Add opt-in earned and rested Cerberus class-readiness comparisons for
+  Ninja, Wizard and Beast Master using their learned tactics and the
+  existing phase windows. Preserve the historical verification policy,
+  gameplay coefficients, rewards and promotion pacing. Add a separate
+  earned taming sensitivity for the four Beast Master failures.
+- Register Wizard boss-observation research quests as canonical save
+  identities; preserve discovery, proof progress and one-time rewards
+  through save/load. Retain original campaign worker failure traces
+  instead of masking typed persistence errors.
+
 - Bound Infinitas Echo endurance cycles, mirrored Reflection ratings and
   ordinary Vesperion's imposing/exposed patterns through encounter-local
   active opportunities. Preserve the initial scripted confrontation,

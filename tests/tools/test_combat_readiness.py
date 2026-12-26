@@ -432,3 +432,110 @@ def test_nightmare_return_reserve_is_owned_and_not_spent_in_combat():
     assert NightmareReturnPolicy().health_supply(player) == "Health Potion"
     player.modify_inventory(items.GreatHealthPotion())
     assert NightmareReturnPolicy().health_supply(player) == "Great Health Potion"
+
+
+def test_cerberus_readiness_counts_offhand_and_only_uses_multi_strike_in_recovery():
+    from tools.analytics.readiness_policy import CerberusReadinessPolicy, PreparedReviewPolicy
+
+    player = campaign.new_player("Footpad")
+    route = next(r for r in campaign.class_routes() if r[-1] == "Ninja")
+    award_experience(player, cumulative_experience_for_level(70))
+    campaign.advance_build(player, route)
+    player.equipment["Weapon"] = items.Baselard()
+    player.equipment["OffHand"] = items.Baselard()
+    player.mana.current = player.mana.max
+    enemy = enemies.Cerberus()
+    base = PreparedReviewPolicy()
+    candidate = CerberusReadinessPolicy()
+    strike = abilities.TripleStrike()
+    assert candidate.attack_score(player, enemy) == pytest.approx(
+        base.attack_score(player, enemy) + player.check_mod("offhand") * 0.5
+    )
+    assert candidate.damage_score(player, enemy, strike, "Use Skill") == base.damage_score(
+        player, enemy, strike, "Use Skill"
+    )
+    enemy._set_maul_phase("recovering")
+    assert candidate.damage_score(player, enemy, strike, "Use Skill") == pytest.approx(
+        base.damage_score(player, enemy, strike, "Use Skill") * 3
+    )
+    player.equipment["OffHand"] = items.NoOffHand()
+    assert candidate.attack_score(player, enemy) == base.attack_score(player, enemy)
+
+
+def test_cerberus_wizard_uses_legal_ice_block_or_defend_during_charge(monkeypatch):
+    from tools.analytics import readiness_policy
+
+    player = campaign.new_player("Mage")
+    player.cls.name = "Wizard"
+    player.health.current = player.health.max // 2
+    enemy = enemies.Cerberus()
+    enemy.spellbook["Skills"]["Three-Headed Maul"].charging = True
+    engine = SimpleNamespace(
+        player=player,
+        attacker=player,
+        defender=enemy,
+        available_actions=["Attack", "Cast Spell", "Defend"],
+        prepare_intent=lambda *args: args,
+    )
+    policy = readiness_policy.CerberusReadinessPolicy()
+    entry = SimpleNamespace(choice="Ice Block", enabled=True, engine_action="Cast Spell")
+    monkeypatch.setattr(readiness_policy, "learned_action_presentations", lambda *a, **kw: [entry])
+    before = (player.health.current, player.mana.current)
+    assert policy(engine) == ("Cast Spell", "Ice Block")
+    assert (player.health.current, player.mana.current) == before
+    assert policy(engine) == ("Defend",)
+    entry.enabled = False
+    assert readiness_policy.CerberusReadinessPolicy()(engine) == ("Defend",)
+
+
+def test_cerberus_beast_master_uses_attunement_only_when_exposed_and_not_active(monkeypatch):
+    from tools.analytics import readiness_policy
+
+    player = campaign.new_player("Pathfinder")
+    player.cls.name = "Beast Master"
+    player.spellbook["Skills"]["Natural Attunement"] = abilities.NaturalAttunement()
+    enemy = enemies.Cerberus()
+    player.health.current = player.health.max
+    engine = SimpleNamespace(
+        player=player,
+        attacker=player,
+        defender=enemy,
+        available_actions=["Attack", "Use Skill", "Defend"],
+        prepare_intent=lambda *args: args,
+        target_scope_for_action=lambda *args: None,
+    )
+    entry = SimpleNamespace(choice="Natural Attunement", enabled=True, engine_action="Use Skill")
+    monkeypatch.setattr(readiness_policy, "learned_action_presentations", lambda *a, **kw: [entry])
+    policy = readiness_policy.CerberusReadinessPolicy()
+    assert policy(engine) == ("Use Skill", "Natural Attunement")
+    player.stat_effects["Defense"].active = True
+    assert policy(engine) == ("Attack",)
+    player.stat_effects["Defense"].active = False
+    enemy._set_maul_phase("recovering")
+    assert readiness_policy.CerberusReadinessPolicy()(engine) == ("Attack",)
+    enemy._set_maul_phase("guarding")
+    enemy.spellbook["Skills"]["Three-Headed Maul"].charging = True
+    assert readiness_policy.CerberusReadinessPolicy()(engine) == ("Defend",)
+
+
+def test_earned_taming_is_bounded_and_does_not_grant_companion_at_selection():
+    from tools.analytics.readiness_policy import EarnedTamingReviewPolicy
+
+    p = campaign.new_player("Pathfinder")
+    p.cls.name = "Ranger"
+    p.spellbook["Skills"]["Tame"] = abilities.Tame()
+    p.health.current = p.health.max
+    enemy = enemies.Direbear()
+    engine = SimpleNamespace(
+        player=p,
+        attacker=p,
+        defender=enemy,
+        available_actions=["Attack", "Tame"],
+        prepare_intent=lambda *args: args,
+    )
+    policy = EarnedTamingReviewPolicy()
+    assert policy(engine) == ("Tame",)
+    assert policy(engine) == ("Tame",)
+    assert policy(engine) == ("Attack",)
+    assert p.familiar is None
+    assert not getattr(enemy, "tamed_by_player", False)

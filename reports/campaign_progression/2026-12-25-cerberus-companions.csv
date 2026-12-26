@@ -1,0 +1,5 @@
+case,route,profile,seed,preparation,pacing,tame_count,tamed_animals,companion_losses,entry_class,entry_level,entry_hp,entry_hp_max,entry_mp,entry_mp_max,entry_companion,entry_bond,cerberus_won,cerberus_hp_left,cerberus_enemy_hp,baseline_failure,stage,failure,ending,invalid
+26,Pathfinder/Ranger/Beast Master,expanded,1337,review,patrols,1,Battle Toad,1,Beast Master,70,842,857,425,781,,,True,696,0,defeat: Cerberus,Cerberus,defeat: Archvile,False,0
+28,Pathfinder/Ranger/Beast Master,expanded-instances,1337,review,patrols-cockatrice,1,Battle Toad,1,Beast Master,70,857,857,516,781,,,True,697,0,defeat: Cerberus,Cerberus,defeat: Archvile,False,0
+70,Pathfinder/Ranger/Beast Master,expanded,1337,prepared,patrols,1,Battle Toad,1,Beast Master,70,733,857,445,781,,,True,602,0,defeat: Cerberus,Cerberus,defeat: Archvile,False,0
+72,Pathfinder/Ranger/Beast Master,expanded-instances,1337,prepared,patrols-cockatrice,1,Battle Toad,1,Beast Master,70,718,857,526,781,,,True,213,0,defeat: Cerberus,Cerberus,defeat: Archvile,False,0
