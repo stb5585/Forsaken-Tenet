@@ -106,7 +106,8 @@ def test_ability_mechanics_facade_preserves_all_split_functions():
         for name, implementation in _owned_functions(module).items()
     }
 
-    assert len(exports) == 107
+    assert len(exports) == 109
+    assert {"snapshot_tamed_companion", "recover_tamed_companions"} <= exports.keys()
     for name, implementation in exports.items():
         assert getattr(ability_mechanics, name) is implementation
 

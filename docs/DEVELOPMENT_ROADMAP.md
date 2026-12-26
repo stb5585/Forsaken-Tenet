@@ -586,9 +586,20 @@ Infinitas, 20/20 Reflection and 16/20 true Vesperion (four unpromoted
 Sorcerer timeouts). The final targeted earned replay also completes
 all eight routes with unchanged entry resources, levels 80–81 and
 successful epilogue serialization.
-**Next:** investigate remaining ordinary attrition, actual Wizard promotion
-and class-sensitive readiness across the full 88-route matrix. Resolve the
-Chalice reward decision before earned Cambion traversal. Resolve Pygame Behemoth lethal-turn parity separately
-before acceptance. The proposed empowered final at 90–95 remains separate.
-Manual acceptance remains open.
-These automated screens are not completed playtests.
+**Earned campaign continuity:** the
+[earned-resource continuity and optional Cambion work](CAMPAIGN_PROGRESSION_VERIFICATION.md)
+implements the approved permanent single-family Chalice blessing, verifies
+the real optional Cambion route, and distinguishes paid continuity preparation
+from staged rested fixtures. Cerberus readiness and the later Archvile/Basilisk
+changes preserve their encounter identities and existing progression.
+The [finale readiness follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#finale-readiness-and-companion-persistence-pr-159-follow-up)
+establishes companion resource persistence, recovery at a real town rest,
+Beast Master use of an earned Silence cure, and a preparation-specific Wizard
+reserve policy. The full 88-case report retains both successful and failed
+route definitions.
+
+**Next:** prioritize remaining ordinary attrition and action economy using
+matched earned and rested evidence, particularly Cleric/Templar and
+partially promoted Sorcerer routes. Keep Pygame Behemoth lethal-turn parity
+and manual acceptance separate. The proposed empowered final at 90–95
+remains separate. These automated screens are not completed playtests.

@@ -813,3 +813,45 @@ def test_post_cerberus_reserve_only_begins_at_cerberus_departure(monkeypatch, ru
         ("Cerberus", (6000, 6.0, 2.0)),
         ("Vesperion", (6000, 6.0, 2.0)),
     ]
+
+
+def test_finale_policy_uses_preparation_not_seed_and_scopes_silence_counterplay():
+    from tools.analytics.readiness_policy import StatusReviewPolicy
+
+    run = endgame.FinaleReadyRun(*linked_cases()[0])
+    run.player.gold = 12000
+    run._late_reserve = True
+    run.player.cls.name = "Wizard"
+    run.preparation = "prepared"
+    assert run.reserve_budget() == (4000, 3.0, 2.0)
+    run.preparation = "review"
+    assert run.reserve_budget() == (6000, 6.0, 2.0)
+    enemy = enemies.Vesperion()
+    assert run.finale_policy("true-final", enemy) is not StatusReviewPolicy
+    run.player.cls.name = "Beast Master"
+    assert run.finale_policy("false-final", enemy) is not StatusReviewPolicy
+    assert run.finale_policy("guardian", enemy) is not StatusReviewPolicy
+    assert run.finale_policy("true-final", enemy) is StatusReviewPolicy
+
+
+def test_finale_cure_purchase_is_earned_scoped_and_not_duplicated(monkeypatch):
+    from src.core import items
+
+    run = endgame.FinaleReadyRun(*linked_cases()[0])
+    run.player.cls.name = "Beast Master"
+    run.player.gold = 100
+    monkeypatch.setattr(endgame.ContinuityReadyRun, "additional_supplies", lambda self: [])
+    monkeypatch.setattr(
+        endgame.campaign,
+        "counterplay_shop_rows",
+        lambda player: [("Echo Screen", items.EchoScreen(), 75, "shop")],
+    )
+    assert run.additional_supplies() == []
+    run._finale_supply_visit = True
+    purchases = run.additional_supplies()
+    assert purchases == [{"item": "Echo Screen", "price": 75, "purpose": "finale silence cure"}]
+    assert run.player.gold == 25
+    assert len(run.player.inventory["Echo Screen"]) == 1
+    assert run.additional_supplies() == []
+    run.player.inventory.pop("Echo Screen")
+    assert run.additional_supplies() == []

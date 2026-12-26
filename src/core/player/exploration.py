@@ -256,6 +256,9 @@ class PlayerExplorationMixin:
         for summon in self.summons.values():
             summon.health.current = summon.health.max
             summon.mana.current = summon.mana.max
+        from ..classes import ability_mechanics
+
+        ability_mechanics.recover_tamed_companions(self)
 
     def usable_item(self, item):
         if self.in_town():

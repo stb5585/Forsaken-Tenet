@@ -94,5 +94,7 @@
 
 - [Post-Cerberus attrition](2026-12-25-post-cerberus-attrition.md) — ordinary encounter counterplay, tamed companion safety and paid late expedition reserve.
 
+- [Finale readiness and companion persistence](2026-12-26-finale-readiness.md) — real town recovery, Beast Master finale cures, Wizard reserves and the full matched matrix.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

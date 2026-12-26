@@ -140,6 +140,12 @@ class CharacterDataMixin:
                 rows.append(("Form", evolution))
             if special:
                 rows.append(("Special", special))
+            health = getattr(companion, "health", None)
+            if health is not None:
+                if health.current <= 0:
+                    rows.append(("Condition", "Downed — rest in town"))
+                elif health.current < health.max:
+                    rows.append(("Condition", "Injured"))
         if getattr(companion, "spec", "") != "Tamed":
             level = getattr(companion, "level", None)
             for attr in ("level", "pro_level"):

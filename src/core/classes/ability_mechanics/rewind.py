@@ -10,7 +10,7 @@ from src.core.randomness import gameplay_random as random
 from .companions import (
     _tamed_enemy_class_key,
     _with_active_tamed_companion,
-    normalize_tamed_companion,
+    snapshot_tamed_companion,
     tamed_companion_base_snapshot,
     tamed_companion_evolution_for_bond,
     tamed_companion_species,
@@ -30,7 +30,7 @@ def attempt_tame(character: Any, target: Any, *, rng: Any = random) -> str:
         or getattr(target, "class_ring_trial_enemy", False)
     ):
         return f"{target.name} resists all attempts at taming.\n"
-    current_state = normalize_tamed_companion(getattr(character, "tamed_companion", None))
+    current_state = snapshot_tamed_companion(character, clear_pending=True)
     roster = list(current_state.get("companions", []))
     enemy_class = _tamed_enemy_class_key(target.__class__.__name__)
     existing_index = None
@@ -73,7 +73,8 @@ def attempt_tame(character: Any, target: Any, *, rng: Any = random) -> str:
             int(existing.get("bond", 0) or 0),
             min(100, int(existing.get("bond", 0) or 0) + TAMED_COMPANION_START_BOND),
         )
-        existing.update(state)
+        # Retaming a held species strengthens its bond; it is not a free heal.
+        existing["pending_command"] = None
         existing["bond"] = bond
         existing["evolution"] = tamed_companion_evolution_for_bond(
             bond, enemy_class, existing["species"]
