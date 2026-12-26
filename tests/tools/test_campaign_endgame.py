@@ -791,3 +791,25 @@ def test_earned_companion_route_uses_tame_only_after_nightmare_on_ordinary_anima
     assert run.battle_policy("ordinary", enemy=animal) is EarnedTamingReviewPolicy
     assert run.battle_policy("named", enemy=animal) is not EarnedTamingReviewPolicy
     assert run.battle_policy("ordinary", enemy=enemies.Cerberus()) is not EarnedTamingReviewPolicy
+
+
+@pytest.mark.parametrize(
+    "run_type", [endgame.PostCerberusReadyRun, endgame.PostCerberusCompanionRun]
+)
+def test_post_cerberus_reserve_only_begins_at_cerberus_departure(monkeypatch, run_type):
+    run = run_type(*linked_cases()[0])
+    run.player.gold = 12_000
+    budgets = []
+    monkeypatch.setattr(
+        endgame.CerberusReadyRun,
+        "town",
+        lambda self, next_enemy, *a, **kw: budgets.append((next_enemy, self.reserve_budget())),
+    )
+    run.town("Red Dragon")
+    run.town("Cerberus")
+    run.town("Vesperion")
+    assert budgets == [
+        ("Red Dragon", (4000, 3.0, 2.0)),
+        ("Cerberus", (6000, 6.0, 2.0)),
+        ("Vesperion", (6000, 6.0, 2.0)),
+    ]

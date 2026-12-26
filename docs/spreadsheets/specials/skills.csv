@@ -339,7 +339,7 @@ Patronage,Patronage,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,De
 Penalization,Penalization,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Crusader,,False,,"Passive: Successful Mortal Strike hits trigger wrath, increasing critical strike chance and Holy damage for the rest of combat."
 Penny Dreadful,PennyDreadful,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,,Feared targets take increased Shadow damage.
 Persistent Corruption,PersistentCorruption,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Demonologist,,False,Corruption; Corruption II,Corruption lasts at least four turns and deals 25% more damage.
-Petrifying Gaze,PetrifyingGaze,Skills,Skill,Death,,20,Mana,1.0,,single_opponent,False,True,,,Cockatrice,False,,"The Cockatrice fixes its gaze on its prey. Defend to shield your eyes, interrupt the preparation, or rely on existing Stone protection."
+Petrifying Gaze,PetrifyingGaze,Skills,Skill,Death,,20,Mana,1.0,,single_opponent,False,True,,,Basilisk; Cockatrice,False,,"The creature fixes its gaze on its prey. Defend to shield your eyes, interrupt the preparation, or rely on existing Stone protection."
 Phalanx,Phalanx,Skills,Skill,Class,,0,,1.0,,single_opponent,True,True,,Dragoon; Lancer,,False,,Gain defensive advantage while wielding a polearm in the main hand.
 Piercing Bolt,PiercingBolt,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,Shadow Bolt; Shadow Bolt II; Shadow Bolt III,Shadow Bolt bypasses half of resistance and increases the effect of weakness by 50%.
 Piercing Screech,PiercingScreech,Skills,Skill,Offensive,,15,Mana,1.0,,single_opponent,False,True,,,Cockatrice,False,,A burst of piercing sound briefly silences the Cockatrice's prey.

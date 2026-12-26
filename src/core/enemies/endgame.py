@@ -419,16 +419,22 @@ class Basilisk(Monster):
         self.gold = random.randint(380, 520)
         self.inventory["Lizard Venom"] = [items.LizardVenom]
         self.spellbook = {
-            "Spells": {"Petrify": abilities.Petrify(), "Poison Breath": abilities.PoisonBreath()},
-            "Skills": {"Slam": abilities.Slam(), "Bad Breath": abilities.BadBreath()},
+            "Spells": {"Poison Breath": abilities.PoisonBreath()},
+            "Skills": {
+                "Slam": abilities.Slam(),
+                "Bad Breath": abilities.BadBreath(),
+                "Petrifying Gaze": abilities.PetrifyingGaze(),
+            },
         }
+        self.spellbook["Skills"]["Petrifying Gaze"].cost = 50
+        self.single_use_abilities = {"Petrifying Gaze"}
         self.resistance["Poison"] = 0.75
         self.status_immunity = ["Death", "Poison", "Stone"]
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Slam", "priority": ActionPriority.NORMAL},
             {"ability": "Bad Breath", "priority": ActionPriority.LOW},
-            {"ability": "Petrify", "priority": ActionPriority.NORMAL},
+            {"ability": "Petrifying Gaze", "priority": ActionPriority.HIGH, "opening": True},
             {"ability": "Poison Breath", "priority": ActionPriority.NORMAL},
         ]
         self.level.pro_level = 5
@@ -789,6 +795,7 @@ class Wyvern(Dragon):
 
 
 class Archvile(Fiend):
+    """Fiend with cyclic retaliatory armor and a visible opening for melee."""
 
     def __init__(self):
         super().__init__(
@@ -847,6 +854,41 @@ class Archvile(Fiend):
         ]
         self.level.pro_level = 5
         self.picture = "archvile.txt"
+        self._charged_armor = self.equipment["Armor"]
+        self._spent_armor = items.DemonArmor()
+        self.shadow_armor_active = True
+        self._armor_turns = 0
+
+    @property
+    def encounter_phase_label(self) -> str:
+        if self.shadow_armor_active:
+            return "Shadow armor active — retaliates against melee"
+        return "Shadow armor spent — melee opening"
+
+    @property
+    def companion_auto_attack_hazard(self) -> bool:
+        return self.shadow_armor_active
+
+    def _set_shadow_armor(self, active: bool) -> None:
+        self.shadow_armor_active = active
+        self._armor_turns = 0
+        self.equipment["Armor"] = self._charged_armor if active else self._spent_armor
+
+    def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
+        self._armor_turns += 1
+        if self.shadow_armor_active and self._armor_turns > 2:
+            self._set_shadow_armor(False)
+            return True, "The Archvile's shadow armor fades. Strike before it reforms.\n"
+        if not self.shadow_armor_active and self._armor_turns > 3:
+            self._set_shadow_armor(True)
+            return True, "The Archvile's shadow armor reforms; melee attacks retaliate.\n"
+        return True, ""
+
+    def effects(self, end: bool = False) -> str | None:
+        result = super().effects(end=end)
+        if end:
+            self._set_shadow_armor(True)
+        return result
 
 
 class Succubus(Fiend):
@@ -2315,6 +2357,11 @@ class Cerberus(Fiend):
         if maul.charging:
             return f"Three-headed maul charging ({maul.charge_turns})"
         return "Heated hide" if self.maul_phase == "guarding" else "Recovering — hide cooled"
+
+    @property
+    def companion_auto_attack_hazard(self) -> bool:
+        """The heated hide retaliates against automatic companion attacks."""
+        return self.maul_phase == "guarding"
 
     def _set_maul_phase(self, phase: str) -> None:
         self.maul_phase = phase

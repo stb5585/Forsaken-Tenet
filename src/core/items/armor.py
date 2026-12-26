@@ -1192,6 +1192,9 @@ class CerberusHide(NaturalArmor):
         self.fire_damage = 50
 
     def special_effect(self, results: CombatResultGroup) -> None:
+        # The encounter-local cooled hide deliberately disables its retaliation.
+        if not self.special:
+            return
         result = results[-1]
         resist = result.actor.check_mod("resist", enemy=result.target, typ="Fire")
         damage = int(random.randint(self.fire_damage // 2, self.fire_damage) * (1 - resist))

@@ -830,6 +830,29 @@ class CerberusCompanionRun(CerberusReadyRun):
         return result
 
 
+class PostCerberusReserveMixin:
+    """Earn a larger health reserve for the long sixth-floor round trip."""
+
+    def town(self, next_enemy, *args, **kwargs):
+        if next_enemy == "Cerberus":
+            self._late_reserve = True
+        return super().town(next_enemy, *args, **kwargs)
+
+    def reserve_budget(self):
+        if getattr(self, "_late_reserve", False):
+            # Controlled sensitivity; legal shop inventory and existing gold.
+            return self.player.gold // 2, 6.0, 2.0
+        return super().reserve_budget()
+
+
+class PostCerberusReadyRun(PostCerberusReserveMixin, CerberusReadyRun):
+    """Keep the earlier earned prefix; increase only the late health reserve."""
+
+
+class PostCerberusCompanionRun(PostCerberusReserveMixin, CerberusCompanionRun):
+    """Combine the separate earned-taming and late health reserve sensitivities."""
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1112,6 +1135,7 @@ def measure(
     cambion_control=False,
     cerberus_ready=False,
     companion_ready=False,
+    post_cerberus_ready=False,
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1137,6 +1161,10 @@ def measure(
             if not cerberus_ready:
                 raise ValueError("Companion readiness requires Cerberus readiness")
             run_type = CerberusCompanionRun
+        if post_cerberus_ready:
+            if not cerberus_ready:
+                raise ValueError("Post-Cerberus readiness requires Cerberus readiness")
+            run_type = PostCerberusCompanionRun if companion_ready else PostCerberusReadyRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         run = run_type(*case, diagnose=True, **options)
         with resources.headless_settlement(run):
@@ -1166,6 +1194,7 @@ def measure(
             "invalid_intents": sum(event["invalid"] for event in battles),
             "optional_cambion_access": cambion,
             **({"cerberus_ready": True} if cerberus_ready else {}),
+            **({"post_cerberus_ready": True} if post_cerberus_ready else {}),
             **(
                 {
                     "companion_ready": True,
@@ -1270,7 +1299,14 @@ def main():
     parser.add_argument(
         "--companion-ready", action="store_true", help="Separate earned-taming sensitivity"
     )
+    parser.add_argument(
+        "--post-cerberus-ready",
+        action="store_true",
+        help="Separate late earned health reserve sensitivity",
+    )
     args = parser.parse_args()
+    if args.post_cerberus_ready and not args.cerberus_ready:
+        parser.error("--post-cerberus-ready requires --cerberus-ready")
     if args.companion_ready and not args.cerberus_ready:
         parser.error("--companion-ready requires --cerberus-ready")
     if args.cerberus_ready and (not args.continuity_ready or args.cambion):
@@ -1323,6 +1359,7 @@ def main():
             cambion_control=args.cambion_control,
             cerberus_ready=args.cerberus_ready,
             companion_ready=args.companion_ready,
+            post_cerberus_ready=args.post_cerberus_ready,
         )
         # Save each terminal receipt as soon as it is available. An unusually
         # long early case must not hide later results if a job is interrupted.

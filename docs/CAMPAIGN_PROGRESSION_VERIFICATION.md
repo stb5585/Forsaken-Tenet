@@ -3636,3 +3636,154 @@ earned recovery and the Archvile/Basilisk encounters; separately inspect
 companion survival and legal replacement in the Ranger/Beast Master
 progression. Then rerun all 88 with a justified selected policy, rather
 than declaring this targeted experiment universal campaign acceptance.
+
+## Post-Cerberus ordinary attrition and companion survival (PR 158 follow-up)
+
+The merged PR 158 tree reproduced five selected linked defeats exactly:
+cases 3, 21 and 45 died to Archvile, and cases 5 and 49 to Basilisk.
+All five had defeated Cerberus. The failed entries had 302–546 HP
+(36–66% of maximum) and no remaining shop health potion stacks;
+their gold balances exceeded 100,000. Four had a winning diagnostic
+rested copy, while the case 45 Ninja lost even when rested. Case 49
+actually died after the immediate Petrify; cases 5 and 49 were not
+identical failure mechanisms. This is production combat and earned
+resource attrition, not a trial-settlement failure.
+
+### Encounter-local changes
+
+- Basilisk retains poison, Slam, Bad Breath, rewards, resistance and
+  Stone immunity. Its instant-death spell is replaced on that enemy
+  only by the existing guardable, interruptible Petrifying Gaze
+  (one opening per fight, original 50 MP cost). The underlying
+  player spell, Cockatrice cost and shared spell effects are unchanged.
+- Archvile retains its offensive/control arsenal, elemental resistance,
+  parry and rewards. It cycles two active opportunities with retaliatory
+  Demon Armor and four with depleted ordinary Demon Armor (including
+  the transition opportunity). The nameplate and combat messages reveal
+  the opening; control pauses the cycle. No global armor coefficient
+  is changed.
+- Archvile's original Demon Armor returns Shadow damage to successful
+  attackers, including the auto-attacking tamed Battle Toad. The
+  intermediate candidate allowed all four earned toads to reach Cerberus
+  alive and all four routes to complete the epilogue and save round-trip,
+  but all four toads then died to Cerberus's existing heated hide. The
+  second intermediate candidate therefore also withheld automatic companion melee
+  during that existing dangerous phase, but all four companions still died.
+  This exposed a production defect: the cooled hide set `special = False`,
+  while `CerberusHide.special_effect` ignored the flag and continued to
+  inflict its original 50-point fire retaliation. The final candidate
+  honors the existing disabled flag, rather than changing the authored
+  phase, hot hide or equipment catalog. Explicit learned commands are
+  not suppressed; no health, resurrection, or free replacement is granted.
+- Separate `--post-cerberus-ready` verification policy purchases an
+  enlarged late expedition health reserve (six total pool equivalents,
+  up to half of remaining gold instead of three/one-third). It starts
+  only with the real town departure for Cerberus and leaves the earlier
+  policy intact. Shop pricing, legal inventory, travel and recovery remain
+  production paths. It is a sensitivity, not a runtime economy change.
+
+The report `2026-12-25-post-cerberus-linked.csv` distinguishes the
+reproduced controls, encounter-only candidate, reserve sensitivity and
+intermediate/final companion candidates, with the final cooled-hide
+fix separated from the intermediate results. The encounter changes can affect
+ordinary enemies before Cerberus, so linked results are matched route
+definitions and seeds, not identical later encounter snapshots.
+
+Reproduction (same existing 88-case ordering):
+
+```bash
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --case-index 0 --case-index 3 --case-index 5 --case-index 7 \
+  --case-index 9 --case-index 21 --case-index 45 --case-index 49 \
+  --case-index 51 --case-index 65 --workers 5 --output-dir /tmp/post-candidate
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --post-cerberus-ready --case-index 3 --case-index 5 --case-index 21 \
+  --case-index 45 --case-index 49 --workers 5 --output-dir /tmp/post-reserve
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --companion-ready --case-index 26 --case-index 28 --case-index 70 \
+  --case-index 72 --workers 4 --output-dir /tmp/post-companions
+```
+
+PR 158 controls use the same commands without the new reserve
+flag and without the production changes. The current report is a targeted
+cohort, not full 88-route acceptance; manual playtesting remains
+necessary. Existing compact companion state does not persist exact
+current HP across reconstruction, so the survival measurement deliberately
+uses the linked route without a mid-journey reload; do not infer companion
+attrition persistence from the ending story save check.
+
+### Linked results and residual finale readiness
+
+The three cohorts use real combat, actual purchased inventory, normal
+progression, production relic/quest settlement and the ending serializer.
+The targeted results are not an independent-seed balance sample.
+
+- The ten ordinary route definitions selected from PR 158 include three
+  previously successful endings (0, 9, 65) and seven post-Cerberus failures.
+  Before the cooled-hide bug fix the encounter-only candidate completed
+  five of ten (all three previous winners plus 7 and 51); all ten defeated
+  Cerberus. Cases 3, 5, 21, 49 still failed to the targeted enemies, and
+  case 45 reached Brain Gorger instead.
+- The five reproduced failures with the intermediate paid-reserve
+  sensitivity completed four of five. Case 45 entered Brain Gorger
+  at 42/825 HP and lost; its rested review replay won at 771 HP.
+  There is no evidence in that comparison that Brain Gorger requires
+  a nerf.
+- With the actual cooled-hide fix and paid reserve, all five reproduced
+  failures (3, 5, 21, 45, 49) completed the epilogue and save/load
+  round-trip. Their Cerberus entry levels remained 70–72 and final
+  levels 80–81. Their Cerberus-departure health purchases cost
+  642–14,994 gold, using actual owned gold and shop pricing.
+- Each of the four earned-companion routes (26, 28, 70, 72) tamed a real
+  Battle Toad and arrived at Cerberus alive with bond 87–95. All four
+  defeated Cerberus, without any logged companion loss on the ordinary
+  and named battles (the separate scripted finale battles do not record
+  companion health). All six Guardian trials settled on every route.
+  Two reached the epilogue and save round-trip; cases 28 and 72 reached
+  true Vesperion and died following Silence and Oblivion, both in six
+  turns despite entering at 987/1011 and 988/1011 HP. In case 72 an
+  owned Echo Screen used by StatusReviewPolicy changed both earned
+  and rested copies to victories; in case 28 no such cure was owned
+  and even the rested status-aware copy lost. This is a candidate
+  for targeted finale-readiness work, not a reason to reduce Vesperion
+  globally or remove the surviving companion.
+
+The first two companion iterations had four ending completions each
+but all toads died at Cerberus; the final fix trades changed downstream
+combat trajectories for actual companion survival. Do not conflate
+these cohorts. The current save check establishes story completion
+persistence, not precise companion-health persistence.
+
+The final paid-reserve candidate also replayed five additional route
+definitions (0, 7, 9, 51, 65). Four completed the ending; case 65
+(previously an ending success) regressed to Archvile on the return
+at 68/760 HP, with no shop health potion or elixir remaining.
+Its rested copies also lost (65 enemy HP remaining). Across all ten
+ordinary routes, the final paid-reserve cohort therefore has nine
+endings (versus three in PR 158), ten Cerberus victories and no
+invalid intents. Do not treat the aggregate improvement as preservation
+of every individual route. The remaining Wizard is a distinct
+class-specific Archvile readiness concern.
+
+The separately replayed final-source case 65 **without** the larger
+reserve flag completed the ending (Cerberus entered at 663 HP and
+finished at 441 HP). This isolates the observed regression to the
+changed linked trajectory of the reserve experiment, rather than
+establishing that the production counterplay prevents the route from
+finishing. The final report records 43 receipts, including this single
+no-reserve comparison; all reported invalid-intent counts are zero.
+The ten ordinary route definitions have a winning result across the
+two policies, but **the uniform larger-reserve policy is 9/10**, not
+10/10. Do not select a post-hoc policy per route and advertise it as an
+unbiased 88-case result.
+
+```bash
+python -m tools.campaign_endgame --continuity-ready --cerberus-ready \
+  --case-index 65 --workers 1 --output-dir /tmp/post-wizard-no-extra-reserve
+```
+
+Next investigate the two Beast Master true-final failures with legal
+status-specific supplies and earned tactics, and then run the full
+88-route campaign matrix with a prospectively selected policy. The
+broader companion-health persistence/recovery design and manual
+campaign acceptance remain independent concerns.
