@@ -88,6 +88,12 @@ class ReadinessPolicy:
     def attack_score(self, actor, enemy):
         return actor.check_mod("weapon")
 
+    def health_supply_threshold(self, actor):
+        return 0.57
+
+    def damage_preference(self, actor):
+        return 0.85
+
     def __call__(self, engine):
         actor, enemy = engine.attacker, engine.defender
         self.turn += 1
@@ -126,7 +132,7 @@ class ReadinessPolicy:
                 supply = _best_supply(actor, items.Elixir)
                 if supply:
                     return engine.prepare_intent("Use Item", supply)
-            if hp <= 0.57:
+            if hp <= self.health_supply_threshold(actor):
                 if "Heal" in learned and hp <= 0.50:
                     return intent("Heal")
                 supply = _best_supply(actor, items.HealthPotion)
@@ -186,7 +192,7 @@ class ReadinessPolicy:
                 scores.append((score, name))
         if scores:
             score, name = max(scores)
-            if score >= self.attack_score(actor, enemy) * 0.85:
+            if score >= self.attack_score(actor, enemy) * self.damage_preference(actor):
                 return intent(name)
         return engine.prepare_intent("Attack")
 
@@ -410,3 +416,43 @@ class PreparedReviewPolicy(ActionEconomyReviewPolicy):
                 self.turn += 1
                 return engine.prepare_intent("Use Item", "Dispel Scroll")
         return super().__call__(engine)
+
+
+class NightmareReadinessPolicy(EncounterReviewPolicy):
+    """Opt-in Nightmare-only tactical comparison, using the earned class kit.
+
+    The scores are bounded heuristics, not damage estimates. A dual-wield
+    basic attack can resolve both weapon slots; the early single-hit skills
+    generally cannot. Shock trades some Ice Lance throughput for a chance
+    to deny an enemy opportunity. Neither change alters actual combat.
+    """
+
+    def health_supply_threshold(self, actor):
+        # A Sorcerer otherwise spends too many opportunities replacing less
+        # damage than the next enemy action inflicts.
+        return 0.40 if actor.cls.name == "Sorcerer" else super().health_supply_threshold(actor)
+
+    @staticmethod
+    def _dual_wield_ranger(actor):
+        return actor.cls.name == "Ranger" and actor.equipment["OffHand"].typ == "Weapon"
+
+    def attack_score(self, actor, enemy):
+        score = super().attack_score(actor, enemy)
+        if self._dual_wield_ranger(actor):
+            score += actor.check_mod("offhand") * max(0, 1 - enemy.resistance.get("Physical", 0))
+        return score
+
+    def damage_preference(self, actor):
+        # Require a skill to beat the combined rating, not merely 85% of it.
+        return 1.0 if self._dual_wield_ranger(actor) else super().damage_preference(actor)
+
+    def damage_score(self, actor, enemy, ability, action):
+        score = super().damage_score(actor, enemy, ability, action)
+        if (
+            actor.cls.name == "Sorcerer"
+            and ability.name == "Shock"
+            and not enemy.incapacitated()
+            and "Stun" not in enemy.status_immunity
+        ):
+            score *= 1.65
+        return score

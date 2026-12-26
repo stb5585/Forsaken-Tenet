@@ -33,12 +33,18 @@ from tools import cambion_navigation
 from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
-from tools.analytics.readiness_policy import PreparedReviewPolicy
+from tools.analytics.readiness_policy import (
+    EncounterReviewPolicy,
+    NightmareReadinessPolicy,
+    PreparedReviewPolicy,
+)
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
 from tools.mid_campaign_readiness import linked_cases
 
 ENDGAME_TRAVEL_LIMIT = 6500
+# Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
+NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
 
 
 class EndingPresentation(Presentation):
@@ -521,12 +527,69 @@ class ClassReadyRun(EndgameRun):
                 purchases.append({"item": name, "price": cost, "purpose": "emergency reserve"})
         return purchases
 
-    def battle_policy(self, kind="ordinary"):
+    def battle_policy(self, kind="ordinary", *, enemy=None):
         if self.mid_campaign() and kind == "ordinary":
             return PreparedReviewPolicy
         if self.route[-1] == "Wizard" and self.player.cls.name in {"Sorcerer", "Wizard"}:
             return PreparedReviewPolicy
-        return super().battle_policy(kind)
+        return super().battle_policy(kind, enemy=enemy)
+
+
+class NightmarePrefixComplete(Exception):
+    """The requested bounded run settled Nightmare."""
+
+
+class NightmareReadyRun(EndgameRun):
+    """Compare a narrowly scoped class policy on real earned Nightmare entry."""
+
+    def __init__(self, *args, prefix_only=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.prefix_only = prefix_only
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        if (
+            kind == "named"
+            and isinstance(enemy, enemies.Nightmare)
+            and (
+                self.player.cls.name == "Ranger"
+                or (
+                    self.player.cls.name == "Sorcerer"
+                    and self.player.player_level() <= NIGHTMARE_SORCERER_TIER_MAX_LEVEL
+                )
+            )
+        ):
+            return NightmareReadinessPolicy
+        return super().battle_policy(kind, enemy=enemy)
+
+    def diagnose_battle(self, room, name, kind):
+        return name == "Nightmare" or super().diagnose_battle(room, name, kind)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        if isinstance(scenario.primary_enemy, enemies.Nightmare):
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario,
+                    seed,
+                    policies=(EncounterReviewPolicy, NightmareReadinessPolicy),
+                ),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+    def boss(self, name, **kwargs):
+        if name == "Nightmare" and self.prefix_only:
+            self.stage = "Nightmare"
+        super().boss(name, **kwargs)
+        if name == "Nightmare" and self.prefix_only:
+            self.stage_checkpoint("Nightmare settled")
+            raise NightmarePrefixComplete
+
+    def run(self):
+        try:
+            super().run()
+        except NightmarePrefixComplete:
+            if not self.prefix_only:
+                raise
 
 
 class CambionAccessRun(EndgameRun):
@@ -770,10 +833,19 @@ class CambionAccessRun(EndgameRun):
         self.stage_checkpoint("Cambion settled")
 
 
-def measure(case, *, cambion=False, class_ready=False):
+def measure(case, *, cambion=False, class_ready=False, nightmare_ready=False, prefix_only=False):
     with readiness.seeded(case[2]):
-        run_type = CambionAccessRun if cambion else ClassReadyRun if class_ready else EndgameRun
-        run = run_type(*case, diagnose=True)
+        run_type = (
+            CambionAccessRun
+            if cambion
+            else (
+                ClassReadyRun
+                if class_ready
+                else NightmareReadyRun if nightmare_ready else EndgameRun
+            )
+        )
+        options = {"prefix_only": prefix_only} if nightmare_ready else {}
+        run = run_type(*case, diagnose=True, **options)
         with resources.headless_settlement(run):
             try:
                 run.run()
@@ -801,6 +873,7 @@ def measure(case, *, cambion=False, class_ready=False):
             "invalid_intents": sum(event["invalid"] for event in battles),
             "optional_cambion_access": cambion,
             **({"class_ready": True} if class_ready else {}),
+            **({"nightmare_ready": True, "prefix_only": prefix_only} if nightmare_ready else {}),
             **(
                 {
                     "cambion_state": getattr(run.player, "cambion_state", None),
@@ -811,7 +884,11 @@ def measure(case, *, cambion=False, class_ready=False):
             ),
             "milestones": [{"name": e["label"], "state": e["after"]} for e in milestones],
             "battle_evidence": [
-                e for e in battles if e["before"]["position"][2] >= 5 or not e["won"]
+                e
+                for e in battles
+                if e["before"]["position"][2] >= 5
+                or not e["won"]
+                or (nightmare_ready and e["label"] == "Nightmare")
             ],
             "story": run.player.main_story,
             "final": final,
@@ -828,6 +905,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--seed", type=int, help="Override route seeds for an independent cohort")
     parser.add_argument(
         "--case-index", type=int, action="append", help="Replay specific full-matrix indices"
     )
@@ -842,9 +920,17 @@ def main():
     parser.add_argument(
         "--class-ready", action="store_true", help="Opt-in emergency reserve and tactical policy"
     )
+    parser.add_argument(
+        "--nightmare-ready", action="store_true", help="Matched Sorcerer/Ranger Nightmare tactics"
+    )
+    parser.add_argument(
+        "--nightmare-prefix", action="store_true", help="Stop after Nightmare settlement"
+    )
     args = parser.parse_args()
-    if args.class_ready and args.cambion:
-        parser.error("class-ready and cambion cohorts are separate")
+    if sum((args.class_ready, args.cambion, args.nightmare_ready)) > 1:
+        parser.error("class-ready, cambion and nightmare-ready cohorts are separate")
+    if args.nightmare_prefix and not args.nightmare_ready:
+        parser.error("--nightmare-prefix requires --nightmare-ready")
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
     if args.workers <= 0:
@@ -869,6 +955,8 @@ def main():
         ):
             parser.error("invalid or duplicated case index")
         selected = [(i, case) for i, case in selected if i in args.case_index]
+    if args.seed is not None:
+        selected = [(i, case[:2] + (args.seed,) + case[3:]) for i, case in selected]
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -876,7 +964,13 @@ def main():
         for (index, _), row in zip(
             selected,
             pool.map(
-                partial(measure, cambion=args.cambion, class_ready=args.class_ready),
+                partial(
+                    measure,
+                    cambion=args.cambion,
+                    class_ready=args.class_ready,
+                    nightmare_ready=args.nightmare_ready,
+                    prefix_only=args.nightmare_prefix,
+                ),
                 (case for _, case in selected),
             ),
         ):

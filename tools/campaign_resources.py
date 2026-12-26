@@ -493,7 +493,7 @@ class CampaignRun:
         """Never alter the established opening and Nightmare readiness path."""
         return "Nightmare" in self.completed
 
-    def battle_policy(self, kind="ordinary"):
+    def battle_policy(self, kind="ordinary", *, enemy=None):
         """Keep named bosses, instances, chest encounters and the opening matched."""
         if self.preparation in ("tactical", "equipment", "prepared"):
             if self.preparation != "equipment" and self.mid_campaign() and kind == "ordinary":
@@ -567,25 +567,17 @@ class CampaignRun:
                     scenario,
                     MAX_TURNS,
                     rng=random.Random(seed),
-                    char1_policy=self.battle_policy(kind)(),
+                    char1_policy=self.battle_policy(kind, enemy=enemy)(),
                     char2_policy=None,
                 )
         finally:
             event_bus._global_event_bus = previous_bus
         won = result.winner == p.name and not result.max_turns_reached
-        diagnostics = {}
-        if diagnostic_input is not None and (
-            not won or isinstance(room, map_tiles.FunhouseMimicChest)
-        ):
-            diagnostics = {
-                "matched_replays": diagnostic_replays(
-                    diagnostic_input,
-                    seed,
-                    tactics=kind == "ordinary",
-                    prepared=kind == "ordinary" and self.preparation in ("tactical", "prepared"),
-                ),
-                "battle_seed": seed,
-            }
+        diagnostics = (
+            self.battle_diagnostics(diagnostic_input, seed, kind, won)
+            if diagnostic_input is not None
+            else {}
+        )
         self.log(
             "battle",
             original_name,
@@ -625,6 +617,20 @@ class CampaignRun:
         self.build()
         if snapshot(p) != before:
             self.log("build", original_name, before)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        """Return copied diagnostic evidence without changing linked resources."""
+        if won and not isinstance(scenario.room, map_tiles.FunhouseMimicChest):
+            return {}
+        return {
+            "matched_replays": diagnostic_replays(
+                scenario,
+                seed,
+                tactics=kind == "ordinary",
+                prepared=kind == "ordinary" and self.preparation in ("tactical", "prepared"),
+            ),
+            "battle_seed": seed,
+        }
 
     def field_recovery(self):
         """Use only owned, legal consumables, without granting free dungeon rest."""
@@ -1262,18 +1268,21 @@ def owned_counterplay_gear(scenario):
     return changes
 
 
-def diagnostic_replays(scenario, seed, *, tactics=False, prepared=False):
+def diagnostic_replays(scenario, seed, *, tactics=False, prepared=False, policies=None):
     """Replay a copied earned build; never return rewards/resources to the linked run."""
     rows = []
-    modes = (
-        (True, EncounterReviewPolicy),
-        (False, StatusReviewPolicy),
-        (True, StatusReviewPolicy),
-    )
-    if tactics:
-        modes += ((False, ActionEconomyReviewPolicy), (True, ActionEconomyReviewPolicy))
-    if prepared:
-        modes += ((True, PreparedReviewPolicy),)
+    if policies is None:
+        modes = (
+            (True, EncounterReviewPolicy),
+            (False, StatusReviewPolicy),
+            (True, StatusReviewPolicy),
+        )
+        if tactics:
+            modes += ((False, ActionEconomyReviewPolicy), (True, ActionEconomyReviewPolicy))
+        if prepared:
+            modes += ((True, PreparedReviewPolicy),)
+    else:
+        modes = [(rested, policy) for policy in policies for rested in (False, True)]
     modes = [(rested, policy, False) for rested, policy in modes]
     if tactics:
         modes += [(rested, ActionEconomyReviewPolicy, True) for rested in (False, True)]
