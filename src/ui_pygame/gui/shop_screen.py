@@ -9,6 +9,7 @@ Layout structure:
 import pygame
 
 from src.core import items as items_module
+from src.core.quest_progress import holy_relics_reported
 from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 
@@ -751,7 +752,14 @@ class ShopScreen(TownScreenBase):
             # Check rarity for town shops
             if self.player_char.in_town() and not self.ignore_rarity_filter:
                 min_rarity = max(0.4, (1.0 - (0.02 * self.player_char.player_level())))
-                if item.name != "Mana Potion" and item.rarity < min_rarity:
+                if (
+                    item.name != "Mana Potion"
+                    and item.rarity < min_rarity
+                    and not (
+                        isinstance(item, items_module.DharmaPendant)
+                        and holy_relics_reported(self.player_char)
+                    )
+                ):
                     continue
             elif self.background_image == "dungeon.png":
                 # Secret shop: strictly mid-rare items

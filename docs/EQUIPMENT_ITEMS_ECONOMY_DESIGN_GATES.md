@@ -91,6 +91,16 @@ Future work must define:
 - tests that prove prices, item ownership, inventory, gold, and equip legality
   are unchanged unless explicitly promoted by the spec.
 
+### Finale Death protection — December 2026
+
+The Jeweler offers the Dharma Pendant after the character turns in
+The Holy Relics to Sergeant Varr and holds all six relics. The turn-in
+dialogue points the player to the shop. The existing base value of
+25,000 gold, Charisma scaling, loot rarity and Secret Shop eligibility
+still apply. The character pays the listed price and chooses whether to
+equip the pendant in place of their current accessory. This gives
+characters on the main route a predictable way to prepare for Oblivion.
+
 ### Opening-floor starter access — December 2026
 
 The opening-floor balance slice following PR #137 changes public Blacksmith

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pygame
 
-from src.core import items
+from src.core import items, quest_progress
 from src.ui_pygame.gui import shop_screen
 
 
@@ -767,3 +767,23 @@ def test_basic_potions_are_visible_at_level_one_without_revealing_other_rare_sto
         ("Health Potion", 72),
         ("Mana Potion", 120),
     ]
+
+
+def test_jeweler_unlocks_dharma_after_holy_relics_report(monkeypatch):
+    screen = _make_shop(monkeypatch, in_town=True, level=80)
+    player = screen.player_char
+    player.quest_dict = {"Main": {quest_progress.HOLY_RELICS: {"Turned In": False}}}
+    player.special_inventory = dict.fromkeys(quest_progress.RELIC_NAMES)
+    stock = [items.DharmaPendant, items.RibbonPendant]
+    assert screen._build_buy_rows(stock) == []
+
+    player.quest_dict["Main"][quest_progress.HOLY_RELICS]["Turned In"] = True
+    player.special_inventory.pop(quest_progress.RELIC_NAMES[-1])
+    assert screen._build_buy_rows(stock) == []
+
+    player.special_inventory[quest_progress.RELIC_NAMES[-1]] = None
+    [(name, item, price, owned)] = screen._build_buy_rows(stock)
+    assert name == "Dharma Pendant"
+    assert item.rarity == 0.25
+    assert price == 30_000
+    assert owned == 0

@@ -612,8 +612,11 @@ The [retreat and long-fight follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#sorc
 isolates Polydipsia on the return from the Sorcerer Iron Golem leg, identifies
 ordinary tactics that clear the 100-turn outliers in the matched screen,
 and validates faster Templar Red Dragon and Cerberus counterplay using the
-forecast. Prioritize preserving supplies on independent Sorcerer routes,
-the Wizard Archvile outlier, and earned Death protection and pacing at the
-true finale. Use the separate rule probes before revising boss phases.
+forecast. The [next readiness comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#sorcerer-wizard-and-earned-finale-protection)
+clears the original Sorcerer Golem and Wizard Archvile blockers, then
+verifies a paid Dharma Pendant and the original Templar finale. Follow
+the remaining Sorcerer blockers with the supplies carried beyond Iron
+Golem, recheck the 100-turn Archvile and Behemoth fights in linked play,
+and time the late bosses before revising phase rules.
 Pygame Behemoth lethal-turn parity and [manual acceptance](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
 remain open. The empowered final at 90–95 retains its separate design gate.

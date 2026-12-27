@@ -4684,3 +4684,90 @@ Keep the authored phase windows and coefficients for human comparison.
 Evidence is checked in as [linked routes](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-routes.csv),
 [matched combat copies](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-matched.csv),
 and [encounter-rule and equipment probes](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-probes.csv).
+
+## Sorcerer, Wizard and earned finale protection
+
+The [readiness plan](exec-plans/active/2026-12-27-sorcerer-wizard-finale-readiness.md)
+compares the merged PR 166 policy with changes to earned recovery, the
+Church return, Wizard survival and protection for true Vesperion.
+The [linked route receipts](../reports/campaign_progression/2026-12-27-sorcerer-wizard-finale-routes.csv)
+include purchases, cures, duration and first blockers. The
+[matched copies](../reports/campaign_progression/2026-12-27-sorcerer-wizard-finale-matched.csv)
+use the same combat seed and earned build, with a second copy at full HP and MP.
+
+### Sorcerer recovery and the Church return
+
+| Eight original Sorcerer routes | Iron Golem wins | Verified endings |
+| --- | ---: | ---: |
+| Merged control | 6/8 | 2/8 |
+| Earlier recovery and the original mana-only retreat | 8/8 | 1/8 |
+| Earlier recovery, shorter Church return, Wizard Ice Block and paid pendant | 8/8 | 4/8 |
+| Shock priority with the same return and finale preparation | 8/8 | 1/8 |
+
+Earlier recovery uses owned healing at 60% HP, up from 45% in the control.
+It wins 12/14 earned and 12/14 rested copies, compared with 10/14 earned
+and 12/14 rested in the control. Both original Iron Golem losses clear.
+Case 22 takes 72 turns. With the original return it still dies at 31
+Polydipsia turns, with full mana and three Health Potions. On the shorter
+legal return it uses three Mana and four Health Potions across two cursed
+legs and reaches the Church at 25 and 28 curse turns. It completes the
+ending. Case 66 wins in 74 turns and reaches Lich. Case 18's first
+blocker moves from Behemoth to Earth Myrmidon at an earlier point.
+
+The independent seed 2718 adds two Golem losses for both the control and
+earlier recovery. Prioritizing learned Shock and using Elixir when health
+is low and mana is below 95% wins all 14 earned and all 14 rested
+copies. Its winning medians are 43 and 35 turns respectively. Both
+linked 2718 Golems fall in 43 turns, then both routes stop at Displacer
+Beast. Applying Shock priority to the eight original itineraries changes
+an ending in case 65 to a Basilisk defeat and stops cases 22 and 69
+before the finale. Keep it available for targeted comparison.
+
+### Wizard Archvile and the finale
+
+Case 69's learned Ice Block changes the exact low-health Archvile copy
+from a 27-turn defeat to a 40-turn win with 378 HP. The approach clears
+all eight earned and all eight rested copies. The control clears seven in
+each condition. On linked routes, the Wizard-only tactic preserves the
+endings in cases 21 and 65. Case 69 gets past Archvile and loses at
+true Vesperion. With earned Death protection in the combined study,
+case 69 wins the true finale in 68 turns and verifies its ending save.
+
+### Buying Death protection
+
+Sergeant Varr's Holy Relics turn-in now directs players to the Jeweler's
+Dharma Pendant. A character who has turned in the quest and holds all
+six relics can buy it at the displayed Charisma-adjusted price. The
+study sets aside that amount before other town purchases and chooses
+the pendant for true Vesperion.
+
+Across seven linked finale cases with the late-window tactics, verified
+endings increase from six to seven. The original Templar case 13
+reproduces the turn-15 Oblivion defeat in the control. The candidate
+buys Dharma for 24,218 of 108,113 earned gold, wears it for the true
+fight and wins in 81 turns with 983 HP. The ending save reloads with
+the pendant equipped. All seven routes reach the true fight with zero
+invalid intents.
+
+The results support trying these tactics and the shop route in manual
+play. The [playtest queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
+covers the actual Jeweler visit, Archvile survival and the Church return.
+
+### Next campaign gameplay targets
+
+1. Follow Sorcerer into Earth Myrmidon, Behemoth and Lich on the original
+   routes, and Displacer Beast, Warforged and Wyvern on the holdouts.
+   Compare the inventory that survives Iron Golem and the actual return
+   path before changing enemy numbers.
+2. Remove the remaining 100-turn ordinary outliers in linked play. The
+   paid-pendant cohort still has three Templar Archvile fights at
+   114–116 turns and a 106-turn Cleric Behemoth. Recheck immediate
+   offense through the subsequent keys, town trips and full ending.
+3. Bring Red Dragon and Cerberus closer to 40–50 turns, and true
+   Vesperion toward 50–60. The four Wizard endings in the recovery
+   cohort have 62–87 turn Red Dragons and 56–104 turn Cerberus fights.
+   The six protected Templar finales finish in 73–91 turns. Compare
+   forecast timing and earned equipment before adjusting phase windows.
+4. Recheck earned Jeweler affordability and protection in additional
+   classes and races, and verify the Pygame Behemoth lethal-turn parity
+   case during the same acceptance pass.

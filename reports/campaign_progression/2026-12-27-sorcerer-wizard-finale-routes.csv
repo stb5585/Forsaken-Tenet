@@ -1,0 +1,72 @@
+mode,case,seed,itinerary,profile,preparation,final_class,stage,failure,travel,encounter_count,combat_turns,ordinary_100_plus,invalid,golem_win,golem_turns,golem_entry_hp,golem_entry_mp,golem_consumables,golem_enemy_hp,mana_drinks,health_drinks,other_drinks,church_thirst_turns,archvile_fights,archvile_longest,archvile_losses,paid_pendant,pre_purchase_gold,true_final_pendant,true_final_turns,true_final_hp,true_final_win,ending_save
+control,13,1337,patrols-cockatrice-jester,expanded-instances,review,Templar,Ending complete,,3506,195,2792,3,0,True,90,756,659,1,0,0,0,0,,4,114,0,,,Sapphire Locket,164,1178,True,True
+control,18,1337,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Behemoth,1546,138,718,0,0,True,35,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+control,19,1337,patrols-cockatrice,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1472,115,535,0,0,True,35,467,689,2,0,0,0,0,,0,,0,,,,,,,False
+control,21,1337,patrols-cockatrice-jester,expanded-instances,review,Wizard,Ending complete,,3774,194,1625,0,0,True,33,560,952,1,0,0,0,0,,4,52,0,,,Gold Necklace,50,509,True,True
+control,22,42,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Iron Golem,1248,107,435,0,0,False,24,399,558,1,708,0,0,0,,0,,0,,,,,,,False
+control,62,1337,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1532,136,732,0,0,True,35,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+control,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3814,198,1641,0,0,True,48,560,952,4,0,0,0,0,,2,28,0,,,Gold Necklace,50,523,True,True
+control,66,42,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Iron Golem,1248,107,512,0,0,False,62,402,558,6,2,0,0,0,,0,,0,,,,,,,False
+control,69,42,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Cerberus,defeat: Archvile,3712,181,1642,0,0,True,87,569,887,7,0,0,0,0,21,2,43,1,,,,,,,False
+golem,18,1337,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1532,136,705,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+golem,19,1337,patrols-cockatrice,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1472,115,546,0,0,True,46,467,689,3,0,0,0,0,,0,,0,,,,,,,False
+golem,21,1337,patrols-cockatrice-jester,expanded-instances,review,Wizard,Ending complete,,3538,192,1570,0,0,True,51,560,952,5,0,0,0,0,,4,34,0,,,Gold Necklace,50,527,True,True
+golem,22,42,patrols,expanded,review,Sorcerer,Domingo prefix,"exploration defeat: (3, 5, 1)",1957,136,744,0,0,True,72,399,558,8,0,3,0,0,,0,,0,,,,,,,False
+golem,62,1337,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Behemoth,1546,138,730,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+golem,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Cerberus,defeat: Archvile,3450,183,1468,0,0,True,35,560,952,3,0,0,0,0,,3,40,1,,,,,,,False
+golem,66,42,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Lich,1771,131,742,0,0,True,74,402,558,7,0,0,0,0,,0,,0,,,,,,,False
+golem,69,42,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Cerberus,defeat: Archvile,3468,180,1616,0,0,True,74,569,887,7,0,0,0,0,21,2,43,1,,,,,,,False
+church-linked,18,1337,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1532,136,705,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+church-linked,19,1337,patrols-cockatrice,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1472,115,546,0,0,True,46,467,689,3,0,0,0,0,,0,,0,,,,,,,False
+church-linked,21,1337,patrols-cockatrice-jester,expanded-instances,review,Wizard,Ending complete,,3538,192,1577,0,0,True,51,560,952,5,0,0,0,0,,4,52,0,24218,125413,Dharma Pendant,50,520,True,True
+church-linked,22,42,patrols,expanded,review,Wizard,Ending complete,,3958,206,1781,0,0,True,72,399,558,8,0,3,4,0,25 28,2,73,0,24218,111777,Dharma Pendant,74,585,True,True
+church-linked,62,1337,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Behemoth,1546,138,730,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+church-linked,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3774,194,1656,0,0,True,35,560,952,3,0,0,0,0,,4,52,0,24218,129456,Dharma Pendant,56,820,True,True
+church-linked,66,42,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Lich,1771,131,742,0,0,True,74,402,558,7,0,0,0,0,,0,,0,,,,,,,False
+church-linked,69,42,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3778,189,1844,0,0,True,74,569,887,7,0,0,0,0,21,2,61,0,24218,117349,Dharma Pendant,68,145,True,True
+shock-linked,18,1337,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,1532,136,705,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+shock-linked,19,1337,patrols-cockatrice,expanded,review,Sorcerer,Domingo prefix,defeat: Behemoth,1486,117,559,0,0,True,30,467,689,1,0,0,0,0,,0,,0,,,,,,,False
+shock-linked,21,1337,patrols-cockatrice-jester,expanded-instances,review,Wizard,Ending complete,,3774,194,1613,0,0,True,32,560,952,1,0,0,0,0,,4,52,0,24218,122150,Dharma Pendant,50,520,True,True
+shock-linked,22,42,patrols,expanded,review,Wizard,Red Dragon,defeat: Red Dragon,4049,192,1730,0,0,True,51,399,558,7,0,3,4,0,25 28,0,,0,,,,,,,False
+shock-linked,62,1337,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Behemoth,1546,138,730,0,0,True,43,433,748,3,0,0,0,0,,0,,0,,,,,,,False
+shock-linked,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Polaris guardians,defeat: Basilisk,2663,160,1077,0,0,True,32,560,952,1,0,0,0,0,,0,,0,,,,,,,False
+shock-linked,66,42,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Lich,1771,131,746,0,0,True,51,402,558,7,0,0,0,0,,0,,0,,,,,,,False
+shock-linked,69,42,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Red Dragon,defeat: Basilisk,3353,168,1399,0,0,True,83,569,887,7,0,0,0,0,20,0,,0,,,,,,,False
+wizard,21,1337,patrols-cockatrice-jester,expanded-instances,review,Wizard,Ending complete,,3774,194,1620,0,0,True,33,560,952,1,0,0,0,0,,4,52,0,,,Gold Necklace,50,523,True,True
+wizard,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3538,192,1609,0,0,True,48,560,952,4,0,0,0,0,,4,52,0,,,Gold Necklace,50,523,True,True
+wizard,69,42,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,True Vesperion,defeat: Vesperion (true-final),4022,189,1749,0,0,True,87,569,887,7,0,0,0,0,21,2,46,0,,,Gold Necklace,9,0,False,False
+death-control,10,1337,patrols,expanded,review,Templar,Ending complete,,3754,223,2786,0,0,True,131,571,317,2,0,0,0,0,,4,87,0,,,Sapphire Locket,76,853,True,True
+death-control,13,1337,patrols-cockatrice-jester,expanded-instances,review,Templar,True Vesperion,defeat: Vesperion (true-final),3506,195,2521,3,0,True,90,756,659,1,0,0,0,0,,4,116,0,,,Sapphire Locket,15,0,False,False
+death-control,14,42,patrols,expanded,review,Templar,Ending complete,,3656,210,2347,0,0,True,77,572,431,1,0,0,0,0,,2,72,0,,,Sapphire Locket,70,1067,True,True
+death-control,54,1337,patrols,expanded,prepared,Templar,Ending complete,,4100,230,2650,0,0,True,98,574,317,1,0,0,0,0,,2,53,0,,,Sapphire Locket,85,1224,True,True
+death-control,56,1337,patrols-cockatrice,expanded-instances,prepared,Templar,Ending complete,,3358,192,2209,1,0,True,66,609,506,1,0,0,0,0,,4,55,0,,,Ruby Locket,88,756,True,True
+death-control,61,42,patrols-cockatrice-jester,expanded-instances,prepared,Templar,Ending complete,,3758,193,2322,0,0,True,134,710,637,1,0,0,0,0,19,2,49,0,,,Sapphire Locket,67,827,True,True
+death-control,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3814,198,1608,0,0,True,48,560,952,4,0,0,0,0,,2,28,0,,,Gold Necklace,50,516,True,True
+death,10,1337,patrols,expanded,review,Templar,Ending complete,,3754,223,2770,0,0,True,131,571,317,2,0,0,0,0,,4,87,0,24218,107920,Dharma Pendant,91,1328,True,True
+death,13,1337,patrols-cockatrice-jester,expanded-instances,review,Templar,Ending complete,,3506,195,2571,3,0,True,90,756,659,1,0,0,0,0,,4,116,0,24218,108113,Dharma Pendant,81,983,True,True
+death,14,42,patrols,expanded,review,Templar,Ending complete,,3656,210,2380,0,0,True,77,572,431,1,0,0,0,0,,2,72,0,24218,105028,Dharma Pendant,73,795,True,True
+death,54,1337,patrols,expanded,prepared,Templar,Ending complete,,4100,230,2575,0,0,True,98,574,317,1,0,0,0,0,,2,53,0,24218,106927,Dharma Pendant,79,1008,True,True
+death,56,1337,patrols-cockatrice,expanded-instances,prepared,Templar,Ending complete,,3358,192,2167,1,0,True,66,609,506,1,0,0,0,0,,4,55,0,24218,111505,Dharma Pendant,85,832,True,True
+death,61,42,patrols-cockatrice-jester,expanded-instances,prepared,Templar,Ending complete,,3758,193,2418,0,0,True,134,710,637,1,0,0,0,0,19,2,49,0,24218,106254,Dharma Pendant,73,913,True,True
+death,65,1337,patrols-cockatrice-jester,expanded-instances,prepared,Wizard,Ending complete,,3814,198,1617,0,0,True,48,560,952,4,0,0,0,0,,2,28,0,24218,138232,Dharma Pendant,59,471,True,True
+seed-2027-control,18,2027,patrols,expanded,review,Wizard,Domingo prefix,defeat: Displacer Beast,2391,160,1112,1,0,True,59,421,551,4,0,0,0,0,,0,,0,,,,,,,False
+seed-2027-control,66,2027,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Wyrm,1777,139,776,0,0,True,59,430,551,4,0,0,0,0,,0,,0,,,,,,,False
+church2027-linked,18,2027,patrols,expanded,review,Wizard,Domingo prefix,defeat: Displacer Beast,2391,160,1060,0,0,True,56,421,551,4,0,0,0,0,,0,,0,,,,,,,False
+church2027-linked,66,2027,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Warforged,2050,151,890,0,0,True,56,430,551,4,0,0,0,0,,0,,0,,,,,,,False
+shock2027-linked,18,2027,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Wyrm,1769,138,779,0,0,True,54,421,551,4,0,0,0,0,,0,,0,,,,,,,False
+shock2027-linked,66,2027,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Wyrm,1727,129,697,0,0,True,54,430,551,4,0,0,0,0,,0,,0,,,,,,,False
+seed-8675309-control,18,8675309,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Wyvern,1655,134,699,0,0,True,67,488,512,7,0,0,0,0,,0,,0,,,,,,,False
+seed-8675309-control,66,8675309,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Wyvern,1655,134,703,0,0,True,64,488,512,7,0,0,0,0,,0,,0,,,,,,,False
+church8675309-linked,18,8675309,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Wyvern,1655,134,702,0,0,True,61,488,512,7,0,0,0,0,,0,,0,,,,,,,False
+church8675309-linked,66,8675309,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Wyvern,1655,134,683,0,0,True,72,488,512,8,0,0,0,0,,0,,0,,,,,,,False
+shock8675309-linked,18,8675309,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Wyrm,1722,142,766,0,0,True,35,488,512,2,0,0,0,0,,0,,0,,,,,,,False
+shock8675309-linked,66,8675309,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Wyrm,1722,142,774,0,0,True,35,488,512,2,0,0,0,0,,0,,0,,,,,,,False
+seed-2718-control,18,2718,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Iron Golem,1364,120,630,0,0,False,58,500,436,2,577,0,0,0,,0,,0,,,,,,,False
+seed-2718-control,21,2718,patrols-cockatrice-jester,expanded-instances,review,Sorcerer,Domingo prefix,defeat: Nightmare,538,63,178,0,0,,,,,,,0,0,0,,0,,0,,,,,,,False
+seed-2718-control,66,2718,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Iron Golem,1364,120,628,0,0,False,58,500,446,2,535,0,0,0,,0,,0,,,,,,,False
+church2718-linked,18,2718,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Iron Golem,1364,120,627,0,0,False,55,500,436,2,556,0,0,0,,0,,0,,,,,,,False
+church2718-linked,21,2718,patrols-cockatrice-jester,expanded-instances,review,Sorcerer,Domingo prefix,defeat: Nightmare,538,63,178,0,0,,,,,,,0,0,0,,0,,0,,,,,,,False
+church2718-linked,66,2718,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Iron Golem,1364,120,625,0,0,False,55,500,446,2,556,0,0,0,,0,,0,,,,,,,False
+shock2718-linked,18,2718,patrols,expanded,review,Sorcerer,Domingo prefix,defeat: Displacer Beast,1366,121,627,0,0,True,43,500,436,2,0,0,0,0,,0,,0,,,,,,,False
+shock2718-linked,21,2718,patrols-cockatrice-jester,expanded-instances,review,Sorcerer,Domingo prefix,defeat: Nightmare,538,63,178,0,0,,,,,,,0,0,0,,0,,0,,,,,,,False
+shock2718-linked,66,2718,patrols,expanded,prepared,Sorcerer,Domingo prefix,defeat: Displacer Beast,1366,121,625,0,0,True,43,500,446,2,0,0,0,0,,0,,0,,,,,,,False
