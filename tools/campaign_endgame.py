@@ -1069,6 +1069,36 @@ class CounterplayReadyRun(ProgressionReadyRun):
         return super().battle_diagnostics(scenario, seed, kind, won)
 
 
+class PacingReadyRun(CounterplayReadyRun):
+    """Compare encounter-local immediate offense with the PR 163 policy."""
+
+    def pacing_scope(self, kind, name):
+        return self.mid_campaign() and (self.player.cls.name, kind, name) in {
+            ("Templar", "ordinary", "Basilisk"),
+            ("Cleric", "ordinary", "Beholder"),
+            ("Sorcerer", "named", "Iron Golem"),
+        }
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        if self.pacing_scope(kind, getattr(enemy, "name", "")):
+            return FocusedCounterplayPolicy
+        return super().battle_policy(kind, enemy=enemy)
+
+    def diagnose_battle(self, room, name, kind):
+        return self.pacing_scope(kind, name) or super().diagnose_battle(room, name, kind)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        if self.pacing_scope(kind, scenario.primary_enemy.name):
+            control = super().battle_policy(kind, enemy=scenario.primary_enemy)
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario, seed, policies=(control, FocusedCounterplayPolicy)
+                ),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1356,6 +1386,8 @@ def measure(
     progression_ready=False,
     progression_diagnostics=False,
     counterplay_ready=False,
+    pacing_ready=False,
+    collect_pacing=False,
     race="Human",
 ):
     with readiness.seeded(case[2]):
@@ -1400,6 +1432,10 @@ def measure(
                     "Scoped counterplay requires prior preparation and progression diagnostics"
                 )
             run_type = CounterplayReadyRun
+        if pacing_ready:
+            if not counterplay_ready:
+                raise ValueError("Pacing readiness requires scoped counterplay")
+            run_type = PacingReadyRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         if progression_ready or progression_diagnostics:
             options["progression_ready"] = progression_ready
@@ -1485,6 +1521,26 @@ def measure(
                 else {}
             ),
             "milestones": [{"name": e["label"], "state": e["after"]} for e in milestones],
+            **(
+                {
+                    "pacing_ready": pacing_ready,
+                    "pacing_evidence": [
+                        {
+                            "enemy": e["label"],
+                            "encounter": e["encounter"],
+                            "floor": e["before"]["position"][2],
+                            "level": e["before"]["level"],
+                            "class": e["before"]["class"],
+                            "won": e["won"],
+                            "timeout": e["timeout"],
+                            "turns": e["turns"],
+                        }
+                        for e in battles
+                    ],
+                }
+                if collect_pacing or pacing_ready
+                else {}
+            ),
             "battle_evidence": [
                 e
                 for e in battles
@@ -1493,6 +1549,11 @@ def measure(
                 or (
                     counterplay_ready
                     and e["label"] in {"Antlion", "Shadow Serpent"}
+                    and e.get("matched_replays")
+                )
+                or (
+                    pacing_ready
+                    and e["label"] in {"Basilisk", "Beholder", "Iron Golem"}
                     and e.get("matched_replays")
                 )
                 or (nightmare_ready and e["label"] == "Nightmare")

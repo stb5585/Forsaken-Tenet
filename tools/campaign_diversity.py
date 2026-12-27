@@ -68,14 +68,15 @@ class Case:
         return ("/".join(route), profile, str(seed), preparation, pacing)
 
 
+def full_cases():
+    """Keep the original Human matrix identities, including all 88 routes."""
+    original = [case for mode in ("review", "prepared") for case in linked_cases(mode)]
+    return tuple(Case(i, "Human", case) for i, case in enumerate(original))
+
+
 def targeted_cases():
     """Retain original IDs so PR 160 receipts remain comparable."""
-    original = [case for mode in ("review", "prepared") for case in linked_cases(mode)]
-    return tuple(
-        Case(i, "Human", case)
-        for i, case in enumerate(original)
-        if case[0][-1] in {"Templar", "Wizard"}
-    )
+    return tuple(case for case in full_cases() if case.itinerary[0][-1] in {"Templar", "Wizard"})
 
 
 def diverse_cases():
@@ -104,7 +105,7 @@ def diverse_cases():
     return tuple(cases)
 
 
-def run_case(case, *, candidate, counterplay=False):
+def run_case(case, *, candidate, counterplay=False, pacing=False):
     """Execute the actual linked route with only the scoped policy changed."""
     return endgame.measure_worker(
         case.itinerary,
@@ -115,10 +116,12 @@ def run_case(case, *, candidate, counterplay=False):
         progression_ready=candidate,
         progression_diagnostics=True,
         counterplay_ready=counterplay,
+        pacing_ready=pacing,
+        collect_pacing=True,
     )
 
 
-def load_complete(directory, cases, *, candidate, counterplay=False):
+def load_complete(directory, cases, *, candidate, counterplay=False, pacing=False):
     """Require precisely the expected case identities and policy receipts."""
     expected = {case.index: case for case in cases}
     paths = list(directory.glob("route-*.json"))
@@ -137,6 +140,7 @@ def load_complete(directory, cases, *, candidate, counterplay=False):
             or row["race"] != expected[i].race
             or row.get("progression_ready") is not candidate
             or row.get("counterplay_ready", False) is not counterplay
+            or row.get("pacing_ready", False) is not pacing
             or not row.get("finale_ready")
             or row["invalid_intents"]
         ):
@@ -149,9 +153,50 @@ def load_complete(directory, cases, *, candidate, counterplay=False):
     return rows
 
 
-def export(directory, cases, *, candidate, output, prefix, baseline_path=None, counterplay=False):
+def turn_target(enemy, encounter, floor):
+    """Provisional upper review threshold, not a runtime turn limit."""
+    if encounter == "ordinary":
+        return 20
+    if enemy == "Minotaur":
+        return 20
+    if encounter in {"guardian", "reflection", "true-final", "false-final"}:
+        return 60
+    if floor <= 2:
+        return 30
+    if floor <= 4:
+        return 40
+    return 60
+
+
+def pacing_rows(case, row):
+    """Preserve losses and timeouts separately from successful pacing outliers."""
+    for battle in row.get("pacing_evidence", []):
+        target = turn_target(battle["enemy"], battle["encounter"], battle["floor"])
+        yield {
+            "case": case,
+            "race": row["race"],
+            "route": row["route"],
+            **battle,
+            "target_max": target,
+            "over_target": battle["turns"] > target,
+        }
+
+
+def export(
+    directory,
+    cases,
+    *,
+    candidate,
+    output,
+    prefix,
+    baseline_path=None,
+    counterplay=False,
+    pacing=False,
+):
     """Keep separate compact route, milestone and copied-battle receipts."""
-    rows = load_complete(directory, cases, candidate=candidate, counterplay=counterplay)
+    rows = load_complete(
+        directory, cases, candidate=candidate, counterplay=counterplay, pacing=pacing
+    )
     baseline = {}
     if baseline_path:
         with baseline_path.open(newline="") as stream:
@@ -162,15 +207,17 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None, c
         for case in cases:
             if case.race != "Human" or identity(baseline[case.index]) != case.identity:
                 raise ValueError(f"Baseline identity mismatch: {case.index}")
-    summaries, benchmarks, replays, focus, curses = [], [], [], [], []
+    summaries, benchmarks, replays, focus, curses, durations = [], [], [], [], [], []
     for i, row in rows.items():
         old = baseline.get(i, {})
+        durations.extend(pacing_rows(i, row))
         summaries.append(
             {
                 **followthrough_row(i, row),
                 "race": row["race"],
                 "candidate": candidate,
                 **({"counterplay": True} if counterplay else {}),
+                **({"pacing": True} if pacing else {}),
                 "prior_failure": old.get("failure", ""),
                 "prior_ending": old.get("ending", ""),
                 "gold": row["gold"],
@@ -264,6 +311,7 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None, c
         ("benchmarks", benchmarks),
         ("replays", replays),
         ("ordinary-focus", focus),
+        ("pacing", durations),
     ):
         write(output, prefix, name, evidence)
     if counterplay:
@@ -273,7 +321,7 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None, c
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cohort", choices=("targeted", "diverse"), required=True)
+    parser.add_argument("--cohort", choices=("targeted", "diverse", "full"), required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--control", action="store_true")
@@ -282,6 +330,9 @@ def main():
         action="store_true",
         help="Scoped counterplay with prior preparation; requires --control",
     )
+    parser.add_argument(
+        "--pacing", action="store_true", help="Opt-in Basilisk, Beholder and Iron Golem tactics"
+    )
     parser.add_argument("--case-index", type=int, action="append")
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--prefix", default="progression-readiness")
@@ -289,7 +340,10 @@ def main():
     args = parser.parse_args()
     if args.counterplay and not args.control:
         parser.error("--counterplay requires --control")
-    cases = targeted_cases() if args.cohort == "targeted" else diverse_cases()
+    if args.pacing and not args.counterplay:
+        parser.error("--pacing requires --counterplay")
+    cohorts = {"targeted": targeted_cases, "diverse": diverse_cases, "full": full_cases}
+    cases = cohorts[args.cohort]()
     if args.case_index:
         selected = set(args.case_index)
         if len(selected) != len(args.case_index) or selected - {case.index for case in cases}:
@@ -306,6 +360,7 @@ def main():
             prefix=args.prefix,
             baseline_path=args.baseline,
             counterplay=args.counterplay,
+            pacing=args.pacing,
         )
         return
     args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -313,7 +368,11 @@ def main():
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         pending = {
             pool.submit(
-                run_case, case, candidate=not args.control, counterplay=args.counterplay
+                run_case,
+                case,
+                candidate=not args.control,
+                counterplay=args.counterplay,
+                pacing=args.pacing,
             ): case
             for case in cases
         }
@@ -332,7 +391,13 @@ def main():
             print(case.index, row["race"], row["route"], row["stage"], row["failure"], flush=True)
     if errors:
         raise RuntimeError(f"Unexpected campaign errors: {sorted(errors)}")
-    load_complete(args.output_dir, cases, candidate=not args.control, counterplay=args.counterplay)
+    load_complete(
+        args.output_dir,
+        cases,
+        candidate=not args.control,
+        counterplay=args.counterplay,
+        pacing=args.pacing,
+    )
 
 
 if __name__ == "__main__":
