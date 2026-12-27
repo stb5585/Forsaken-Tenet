@@ -244,6 +244,18 @@ SCENARIOS = {
         {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 170},
         {"op": "capture", "name": "ray-guarded"},
     ],
+    "behemoth-meteor": [
+        {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 170},
+        {"op": "capture", "name": "before-lethal-hit"},
+        {"op": "key", "key": "1"},
+        {"op": "wait_for", "path": "combat.meteor_reactions", "equals": 1, "frames": 170},
+        {"op": "expect", "path": "combat.living_count", "equals": 0},
+        {"op": "capture", "name": "lethal-meteor"},
+        {"op": "wait_for", "path": "combat.outcome", "equals": "defeat", "frames": 170},
+        {"op": "expect", "path": "combat.reward_xp", "equals": 0},
+        {"op": "expect", "path": "combat.reward_gold", "equals": 0},
+        {"op": "capture", "name": "defeat"},
+    ],
     "red-dragon-breath": [
         {"op": "wait_for", "path": "screen", "equals": "CombatTurnState", "frames": 170},
         {"op": "expect", "path": "combat.late_charge_active", "equals": True},
@@ -753,6 +765,11 @@ def run_session(document: dict, output: Path, seed: int, timeout: int) -> int:
         return 1
 
 
+def scenario_seed(scenario: str) -> int:
+    """Return the built-in seed that exercises the scenario's asserted branch."""
+    return 2 if scenario == "behemoth-meteor" else 42
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group(required=True)
@@ -761,7 +778,7 @@ def main(argv=None) -> int:
     choice.add_argument("--list-scenarios", action="store_true")
     choice.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--output-dir", type=Path)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int)
     parser.add_argument(
         "--timeout",
         type=int,
@@ -778,7 +795,11 @@ def main(argv=None) -> int:
         return execute(args.worker)
     if args.output_dir is None:
         parser.error("--output-dir is required (must not exist)")
-    if not 0 <= args.seed <= 2**32 - 1 or not MIN_TIMEOUT <= args.timeout <= MAX_TIMEOUT:
+    if (
+        args.seed is not None
+        and not 0 <= args.seed <= 2**32 - 1
+        or not MIN_TIMEOUT <= args.timeout <= MAX_TIMEOUT
+    ):
         parser.error(f"seed must be 0–4294967295 and timeout {MIN_TIMEOUT}–{MAX_TIMEOUT} seconds")
     try:
         if args.script:
@@ -793,7 +814,9 @@ def main(argv=None) -> int:
                 "scenario": args.scenario,
                 "steps": SCENARIOS[args.scenario],
             }
-        status = run_session(validate_script(document), args.output_dir, args.seed, args.timeout)
+        document = validate_script(document)
+        seed = args.seed if args.seed is not None else scenario_seed(document["scenario"])
+        status = run_session(document, args.output_dir, seed, args.timeout)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Runtime session: {args.output_dir.resolve() / 'report.json'}")

@@ -884,6 +884,34 @@ class WizardArchvilePolicy(FocusedCounterplayPolicy):
         return super().__call__(engine)
 
 
+class SustainedOrdinaryPolicy(FocusedCounterplayPolicy):
+    """Keep ordinary openings and press opponents that retain most of their health."""
+
+    opening_policy = EncounterReviewPolicy
+
+    def __init__(self):
+        super().__init__()
+        self.opening = self.opening_policy()
+        self.pressure_started = False
+
+    def __call__(self, engine):
+        enemy = engine.defender
+        if not self.pressure_started:
+            self.pressure_started = (
+                engine.total_started_actor_turns >= 14
+                and enemy.health.current > enemy.health.max / 2
+            )
+            if not self.pressure_started:
+                return self.opening(engine)
+        return super().__call__(engine)
+
+
+class PreparedSustainedOrdinaryPolicy(SustainedOrdinaryPolicy):
+    """Use the prepared ordinary opening before switching to pressure."""
+
+    opening_policy = PreparedReviewPolicy
+
+
 class LateWindowPolicy(FocusedCounterplayPolicy):
     """Spend exposed boss opportunities attacking and retain established closed-phase tactics."""
 

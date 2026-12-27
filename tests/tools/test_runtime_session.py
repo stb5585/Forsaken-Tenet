@@ -184,6 +184,7 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
         "jester-masks",
         "iron-golem-vents",
         "beholder-ray",
+        "behemoth-meteor",
         "red-dragon-breath",
         "cerberus-maul",
     ),
@@ -247,6 +248,14 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert "Ray focusing" in warning["combat"]["phase_label"]
         for name in ("ray-warning", "ray-guarded"):
             assert (output / f"{name}.png").is_file()
+    elif scenario == "behemoth-meteor":
+        hit = json.loads((output / "lethal-meteor.json").read_text())
+        assert hit["combat"]["meteor_reactions"] == 1
+        assert hit["combat"]["living_count"] == 0
+        assert state["combat"]["outcome"] == "defeat"
+        assert state["combat"]["reward_xp"] == state["combat"]["reward_gold"] == 0
+        assert state["player"]["health"] == 0
+        assert (output / "lethal-meteor.png").is_file()
     elif scenario in ("red-dragon-breath", "cerberus-maul"):
         assert state["combat"]["late_phase"] == (
             "grounded" if scenario == "red-dragon-breath" else "recovering"

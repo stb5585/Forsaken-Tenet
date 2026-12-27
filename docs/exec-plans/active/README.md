@@ -108,5 +108,7 @@
 
 - [Sorcerer, Wizard and finale readiness](2026-12-27-sorcerer-wizard-finale-readiness.md) — selective recovery, Wizard Archvile survival and earned Death protection.
 
+- [Campaign attrition, pacing and finale access](2026-12-27-campaign-attrition-pacing-and-finale-access.md) — linked and copied encounter comparisons, Jeweler affordability, and the Behemoth lethal-turn replay.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

@@ -1,0 +1,129 @@
+mode,case,race,seed,route,final_class,stage,failure,saved_ending,battles,turns,ordinary_100_plus,blocked_entry_hp,blocked_entry_mp,blocked_enemy_hp,blocked_entry_recovery,curse_at_defeat,thirst_at_first_cure,red_dragon_turns,cerberus_turns,finale_turns,finale_win,jewel_visit_gold,post_shopping_gold,pendant_paid,finale_pendant,invalid_intents
+attrition-2027,18,Human,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wyrm,False,139,774,,277,606,366,HP Potion x1 | Mana Potion x6,,,,,,,,,,,0
+attrition-2027,66,Human,2027,Mage/Sorcerer/Wizard,Wizard,Domingo prefix,defeat: Archvile,False,162,1009,,517,1055,497,Great Health Potion x8 | Great Mana Potion x1 | HP Potion x2 | Health Potion x3 | Mana Potion x6,,,,,,,,,,,0
+attrition-2718,18,Human,2718,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,219,1966,,,,,,,,71,118,104,True,113953,10687,24218,Dharma Pendant,0
+attrition-2718,66,Human,2718,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,219,2046,,,,,,,,71,161,86,True,117561,17666,24218,Dharma Pendant,0
+attrition-8675309,18,Human,8675309,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wyrm,False,142,764,,547,625,76,Mana Potion x8,,,,,,,,,,,0
+attrition-8675309,66,Human,8675309,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wind Myrmidon,False,143,754,,36,585,96,Mana Potion x8,,,,,,,,,,,0
+attrition-original,18,Human,1337,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Behemoth,False,141,715,,218,692,0,Mana Potion x6,,,,,,,,,,,0
+attrition-original,19,Human,1337,Mage/Sorcerer/Wizard,Wizard,Polaris guardians,defeat: Golem,False,150,943,,527,916,124,Great Health Potion x2 | Great Mana Potion x1 | HP Potion x1 | Mana Potion x6,,,,,,,,,,,0
+attrition-original,21,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,192,1562,,,,,,,,74,87,50,True,126226,35845,24218,Dharma Pendant,0
+attrition-original,22,Human,42,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,"exploration defeat: (3, 7, 2)",False,129,651,,,,,,28,,,,,,,,,,0
+attrition-original,62,Human,1337,Mage/Sorcerer/Wizard,Wizard,Polaris guardians,defeat: Basilisk,False,183,1190,,233,662,273,Great Mana Potion x2 | HP Potion x1 | Mana Potion x5,,,,,,,,,,,0
+attrition-original,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,194,1571,,,,,,,,63,104,59,True,135500,56685,24218,Dharma Pendant,0
+attrition-original,66,Human,42,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,"exploration defeat: (3, 5, 2)",False,135,789,,,,,,33,,,,,,,,,,0
+attrition-original,69,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,189,1762,,,,,,,22,61,99,80,True,118200,17589,24218,Dharma Pendant,0
+diverse-control,0,Half Orc,2027,Footpad/Assassin/Ninja,Ninja,Ending complete,,True,178,1075,,,,,,,,17,19,60,True,110367,25280,,Sapphire Locket,0
+diverse-control,1,Half Giant,8675309,Footpad/Inquisitor/Seeker,Seeker,Polaris guardians,defeat: Behemoth,False,156,1397,,337,335,47,HP Potion x1 | Mana Potion x3,,,,,,,,,,,0
+diverse-control,2,Gnome,2027,Footpad/Spell Stealer/Arcane Trickster,Arcane Trickster,True Vesperion,defeat: Vesperion (true-final),False,178,1608,,738,951,3666,Great Mana Potion x4 | HP Potion x2 | Super Health Potion x5,,,43,77,10,False,167808,158621,,Sapphire Locket,0
+diverse-control,3,Elf,8675309,Footpad/Thief/Rogue,Rogue,Ending complete,,True,177,1502,,,,,,,,19,30,85,True,114996,98680,,Sapphire Locket,0
+diverse-control,4,Half Elf,2027,Healer/Bard/Troubadour,Troubadour,Ending complete,,True,179,1767,,,,,,,,88,102,99,True,113933,52645,,Sapphire Locket,0
+diverse-control,5,Dwarf,8675309,Healer/Cleric/Hierophant,Cleric,Domingo prefix,defeat: Mimic,False,113,777,,795,654,73,Elixir x1 | Great Health Potion x4 | Great Mana Potion x1 | Health Potion x10 | Mana Potion x6,,,,,,,,,,,0
+diverse-control,6,Dwarf,2027,Healer/Cleric/Templar,Templar,True Vesperion,defeat: Vesperion (true-final),False,183,2413,,1402,746,3666,Elixir x1 | Great Health Potion x5 | Great Mana Potion x3 | HP Potion x2 | Health Potion x8 | Mana Potion x2 | Super Health Potion x1,,,60,46,7,False,105397,1717,,Sapphire Locket,0
+diverse-control,7,Half Giant,8675309,Healer/Monk/Master Monk,Master Monk,Ending complete,,True,180,1097,,,,,,,,31,48,57,True,118367,37065,,Sapphire Locket,0
+diverse-control,8,Gnome,2027,Healer/Priest/Archbishop,Archbishop,Ending complete,,True,178,1509,,,,,,,,108,73,108,True,186841,185499,,Sapphire Locket,0
+diverse-control,9,Elf,8675309,Mage/Conjurer/Thaumaturgist,Mage,Domingo prefix,defeat: Minotaur,False,8,45,,82,165,58,Health Potion x7 | Mana Potion x3,,,,,,,,,,,0
+diverse-control,10,Elf,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wayward Priest,False,73,258,,43,420,78,Mana Potion x5,,,,,,,,,,,0
+diverse-control,11,Half Elf,8675309,Mage/Spellblade/Knight Enchanter,Spellblade,Domingo prefix,defeat: Steel Predator,False,65,195,,9,477,45,Mana Potion x8,,,,,,,,,,,0
+diverse-control,12,Half Orc,2027,Mage/Warlock/Demonologist,Demonologist,Ending complete,,True,178,1478,,,,,,,,103,171,179,True,116622,43685,,Sapphire Locket,0
+diverse-control,13,Gnome,8675309,Mage/Warlock/Shadowcaster,Shadowcaster,Ending complete,,True,180,887,,,,,,,9,44,90,70,True,176710,103877,,Sapphire Locket,0
+diverse-control,14,Elf,2027,Pathfinder/Diviner/Astromancer,Astromancer,Cerberus,defeat: Cerberus,False,167,1244,,635,1172,365,Elixir x1 | Great Health Potion x2 | Great Mana Potion x1 | HP Potion x2 | Health Potion x7 | Mana Potion x8 | Super Health Potion x1,,,66,118,,,,,,,0
+diverse-control,15,Half Elf,8675309,Pathfinder/Druid/Archdruid,Archdruid,True Vesperion,timeout: Vesperion (true-final),False,181,1763,,934,742,428,Great Mana Potion x3 | HP Potion x1 | Health Potion x2 | Mana Potion x2 | Super Health Potion x5,,,81,92,200,False,107497,22098,,Sapphire Locket,0
+diverse-control,16,Human,2027,Pathfinder/Druid/Lycan,Lycan,Ending complete,,True,175,923,,,,,,,,14,47,40,True,114764,104852,,Sapphire Locket,0
+diverse-control,17,Half Giant,8675309,Pathfinder/Ranger/Beast Master,Beast Master,Ending complete,,True,180,1349,,,,,,,,54,54,71,True,111636,49303,,Sapphire Locket,0
+diverse-control,18,Half Orc,2027,Pathfinder/Shaman/Soulcatcher,Soulcatcher,Ending complete,,True,178,1263,,,,,,,,58,58,105,True,107080,29080,,Sapphire Locket,0
+diverse-control,19,Half Elf,8675309,Warrior/Lancer/Dragoon,Lancer,Domingo prefix,defeat: Steel Predator,False,65,302,,18,270,45,Mana Potion x6,,,,,,,,,,,0
+diverse-control,20,Dwarf,2027,Warrior/Paladin/Crusader,Crusader,True Vesperion,defeat: Vesperion (true-final),False,180,1721,,1245,467,3666,Great Mana Potion x2 | HP Potion x2 | Health Potion x11 | Mana Potion x2,,,71,109,12,False,106187,385,,Sapphire Locket,0
+diverse-control,21,Half Giant,8675309,Warrior/Sentinel/Stalwart Defender,Stalwart Defender,Ending complete,,True,191,1810,,,,,,,,73,74,117,True,115942,4896,,Sapphire Locket,0
+diverse-control,22,Half Orc,2027,Warrior/Weapon Master/Berserker,Berserker,Ending complete,,True,178,1092,,,,,,,,32,31,59,True,111247,24248,,Sapphire Locket,0
+diverse-control,23,Dwarf,8675309,Warrior/Weapon Master/Grandmaster of Arms,Grandmaster of Arms,Ending complete,,True,180,1280,,,,,,,,31,37,55,True,108537,33968,,Sapphire Locket,0
+diverse-control,24,Human,2027,Healer/Cleric/Templar,Templar,True Vesperion,defeat: Vesperion (true-final),False,179,2257,,1278,580,3666,Great Health Potion x10 | Great Mana Potion x4 | HP Potion x2,,,39,42,7,False,107762,3913,,Sapphire Locket,0
+diverse-control,25,Human,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Jester,False,102,457,,439,692,567,Elixir x1 | Health Potion x9 | Mana Potion x8,,,,,,,,,,,0
+diverse-protected,0,Half Orc,2027,Footpad/Assassin/Ninja,Ninja,Ending complete,,True,178,1075,,,,,,,,17,19,60,True,110367,5507,22368,Dharma Pendant,0
+diverse-protected,1,Half Giant,8675309,Footpad/Inquisitor/Seeker,Seeker,Polaris guardians,defeat: Behemoth,False,156,1397,,337,335,47,HP Potion x1 | Mana Potion x3,,,,,,,,,,,0
+diverse-protected,2,Gnome,2027,Footpad/Spell Stealer/Arcane Trickster,Arcane Trickster,Ending complete,,True,178,1739,,,,,,,,43,77,141,True,167808,136746,21875,Dharma Pendant,0
+diverse-protected,3,Elf,8675309,Footpad/Thief/Rogue,Rogue,Ending complete,,True,177,1521,,,,,,,,19,30,104,True,114996,76312,22368,Dharma Pendant,0
+diverse-protected,4,Half Elf,2027,Healer/Bard/Troubadour,Troubadour,Ending complete,,True,179,1786,,,,,,,,88,102,118,True,113933,29729,22916,Dharma Pendant,0
+diverse-protected,5,Dwarf,8675309,Healer/Cleric/Hierophant,Cleric,Domingo prefix,defeat: Mimic,False,113,777,,795,654,73,Elixir x1 | Great Health Potion x4 | Great Mana Potion x1 | Health Potion x10 | Mana Potion x6,,,,,,,,,,,0
+diverse-protected,6,Dwarf,2027,Healer/Cleric/Templar,Templar,Ending complete,,True,183,2480,,,,,,,,60,46,62,True,105397,12737,25000,Dharma Pendant,0
+diverse-protected,7,Half Giant,8675309,Healer/Monk/Master Monk,Master Monk,Ending complete,,True,180,1097,,,,,,,,31,48,57,True,118367,31887,25892,Dharma Pendant,0
+diverse-protected,8,Gnome,2027,Healer/Priest/Archbishop,Archbishop,Ending complete,,True,178,1509,,,,,,,,108,73,108,True,186841,163131,22368,Dharma Pendant,0
+diverse-protected,9,Elf,8675309,Mage/Conjurer/Thaumaturgist,Mage,Domingo prefix,defeat: Minotaur,False,8,45,,82,165,58,Health Potion x7 | Mana Potion x3,,,,,,,,,,,0
+diverse-protected,10,Elf,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wayward Priest,False,73,258,,43,420,78,Mana Potion x5,,,,,,,,,,,0
+diverse-protected,11,Half Elf,8675309,Mage/Spellblade/Knight Enchanter,Spellblade,Domingo prefix,defeat: Steel Predator,False,65,195,,9,477,45,Mana Potion x8,,,,,,,,,,,0
+diverse-protected,12,Half Orc,2027,Mage/Warlock/Demonologist,Demonologist,Ending complete,,True,178,1449,,,,,,,,103,171,150,True,116622,21810,21875,Dharma Pendant,0
+diverse-protected,13,Gnome,8675309,Mage/Warlock/Shadowcaster,Shadowcaster,Ending complete,,True,180,887,,,,,,,9,44,90,70,True,176710,82002,21875,Dharma Pendant,0
+diverse-protected,14,Elf,2027,Pathfinder/Diviner/Astromancer,Astromancer,Cerberus,defeat: Cerberus,False,167,1244,,635,1172,365,Elixir x1 | Great Health Potion x2 | Great Mana Potion x1 | HP Potion x2 | Health Potion x7 | Mana Potion x8 | Super Health Potion x1,,,66,118,,,,,,,0
+diverse-protected,15,Half Elf,8675309,Pathfinder/Druid/Archdruid,Archdruid,True Vesperion,timeout: Vesperion (true-final),False,181,1771,,893,688,227,Great Mana Potion x3 | HP Potion x1 | Health Potion x2 | Mana Potion x2 | Super Health Potion x5,,,81,92,200,False,107497,60848,24218,Dharma Pendant,0
+diverse-protected,16,Human,2027,Pathfinder/Druid/Lycan,Lycan,Ending complete,,True,175,923,,,,,,,,14,47,40,True,114764,84200,20652,Sapphire Locket,0
+diverse-protected,17,Half Giant,8675309,Pathfinder/Ranger/Beast Master,Beast Master,Ending complete,,True,180,1346,,,,,,,,54,54,68,True,111636,26387,22916,Dharma Pendant,0
+diverse-protected,18,Half Orc,2027,Pathfinder/Shaman/Soulcatcher,Soulcatcher,Ending complete,,True,178,1266,,,,,,,,58,58,108,True,107080,7020,25000,Dharma Pendant,0
+diverse-protected,19,Half Elf,8675309,Warrior/Lancer/Dragoon,Lancer,Domingo prefix,defeat: Steel Predator,False,65,302,,18,270,45,Mana Potion x6,,,,,,,,,,,0
+diverse-protected,20,Dwarf,2027,Warrior/Paladin/Crusader,Crusader,Ending complete,,True,180,1799,,,,,,,,71,109,92,True,106187,16952,23529,Dharma Pendant,0
+diverse-protected,21,Half Giant,8675309,Warrior/Sentinel/Stalwart Defender,Stalwart Defender,Ending complete,,True,191,1802,,,,,,,,73,74,103,True,115942,5950,26923,Dharma Pendant,0
+diverse-protected,22,Half Orc,2027,Warrior/Weapon Master/Berserker,Berserker,Ending complete,,True,178,1102,,,,,,,,32,31,69,True,111247,60498,25892,Dharma Pendant,0
+diverse-protected,23,Dwarf,8675309,Warrior/Weapon Master/Grandmaster of Arms,Grandmaster of Arms,Ending complete,,True,180,1284,,,,,,,,31,37,55,True,108537,26718,25892,Dharma Pendant,0
+diverse-protected,24,Human,2027,Healer/Cleric/Templar,Templar,Ending complete,,True,179,2298,,,,,,,,39,42,70,True,107762,4107,24218,Dharma Pendant,0
+diverse-protected,25,Human,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Jester,False,102,457,,439,692,567,Elixir x1 | Health Potion x9 | Mana Potion x8,,,,,,,,,,,0
+late-templar,10,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2843,Archvile 103,,,,,,,47,53,85,True,107920,8241,24218,Dharma Pendant,0
+late-templar,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2593,Archvile 116 | Archvile 159 | Archvile 125,,,,,,,71,41,81,True,108113,9115,24218,Dharma Pendant,0
+late-templar,14,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,210,2347,,,,,,,,55,31,49,True,104990,5659,24218,Dharma Pendant,0
+late-templar,54,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2475,,,,,,,,47,45,67,True,108481,7448,24218,Dharma Pendant,0
+late-templar,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2270,Behemoth 106 | Archvile 103,,,,,,,90,72,76,True,111505,1131,24218,Dharma Pendant,0
+late-templar,61,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,193,2354,,,,,,,19,58,44,64,True,106312,7502,24218,Dharma Pendant,0
+late-wizard,21,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,192,1548,,,,,,,,43,36,36,True,125529,35148,24218,Dharma Pendant,0
+late-wizard,22,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,206,1684,,,,,,,25,26,53,41,True,111893,8918,24218,Dharma Pendant,0
+late-wizard,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Cerberus,defeat: Cerberus,False,181,1383,,730,1250,185,Great Mana Potion x1 | HP Potion x1 | Mana Potion x7 | Super Health Potion x1,,,46,42,,,,,,,0
+late-wizard,69,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,189,1712,,,,,,,21,32,36,83,True,117349,17222,24218,Dharma Pendant,0
+ordinary-and-late-control,10,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2770,,,,,,,,71,56,91,True,107920,7271,24218,Dharma Pendant,0
+ordinary-and-late-control,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2571,Archvile 116 | Archvile 114 | Archvile 114,,,,,,,55,41,81,True,108113,9191,24218,Dharma Pendant,0
+ordinary-and-late-control,14,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,210,2380,,,,,,,,58,42,73,True,105028,5697,24218,Dharma Pendant,0
+ordinary-and-late-control,54,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,230,2575,,,,,,,,95,61,79,True,106927,6960,24218,Dharma Pendant,0
+ordinary-and-late-control,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2167,Behemoth 106,,,,,,,77,39,85,True,111505,1131,24218,Dharma Pendant,0
+ordinary-and-late-control,61,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,193,2418,,,,,,,19,77,87,73,True,106254,5991,24218,Dharma Pendant,0
+ordinary-and-late-control,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,198,1617,,,,,,,,60,56,59,True,138232,59417,24218,Dharma Pendant,0
+ordinary-control,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2571,Archvile 116 | Archvile 114 | Archvile 114,,,,,,,55,41,81,True,108113,9191,24218,Dharma Pendant,0
+ordinary-control,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2167,Behemoth 106,,,,,,,77,39,85,True,111505,1131,24218,Dharma Pendant,0
+ordinary-linked,10,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2493,,,,,,,,90,56,91,True,107644,6784,24218,Dharma Pendant,0
+ordinary-linked,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2259,,,,,,,,55,39,84,True,108113,9191,24218,Dharma Pendant,0
+ordinary-linked,14,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,210,2341,,,,,,,,58,42,82,True,105028,5581,24218,Dharma Pendant,0
+ordinary-linked,54,Human,1337,Healer/Cleric/Templar,Templar,Polaris guardians,"no modeled path from (1, 1, 5) to (17, 3, 5)",False,180,1458,,,,,,,,,,,,,,,,0
+ordinary-linked,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2136,,,,,,,,79,39,82,True,111778,1401,24218,Dharma Pendant,0
+ordinary-linked,61,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,193,2371,,,,,,,19,77,74,73,True,106254,5933,24218,Dharma Pendant,0
+ordinary-linked,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,198,1609,,,,,,,,60,39,71,True,138232,59417,24218,Dharma Pendant,0
+ordinary-pressure,10,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2517,,,,,,,,90,58,91,True,111636,1146,24218,Dharma Pendant,0
+ordinary-pressure,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2291,,,,,,,,55,41,81,True,108113,9191,24218,Dharma Pendant,0
+ordinary-pressure,14,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,210,2338,,,,,,,,58,42,82,True,105064,5655,24218,Dharma Pendant,0
+ordinary-pressure,54,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2502,,,,,,,,103,61,79,True,108222,7129,24218,Dharma Pendant,0
+ordinary-pressure,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2009,,,,,,,,77,29,88,True,111310,936,24218,Dharma Pendant,0
+ordinary-pressure,61,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,193,2400,,,,,,,19,77,74,73,True,106254,5933,24218,Dharma Pendant,0
+ordinary-pressure,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,198,1617,,,,,,,,60,56,59,True,138232,59417,24218,Dharma Pendant,0
+original-sorcerer-control,18,Human,1337,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,False,136,705,,517,645,148,Great Health Potion x1 | Health Potion x1 | Mana Potion x7,,,,,,,,,,,0
+original-sorcerer-control,19,Human,1337,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Earth Myrmidon,False,115,546,,498,747,148,Great Health Potion x3 | Health Potion x2 | Mana Potion x8,,,,,,,,,,,0
+original-sorcerer-control,21,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,192,1577,,,,,,,,74,76,50,True,125413,35032,24218,Dharma Pendant,0
+original-sorcerer-control,22,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,206,1781,,,,,,,25,87,56,74,True,111777,8918,24218,Dharma Pendant,0
+original-sorcerer-control,62,Human,1337,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Behemoth,False,138,730,,281,535,0,Mana Potion x7,,,,,,,,,,,0
+original-sorcerer-control,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,194,1656,,,,,,,,62,104,56,True,129456,8792,24218,Dharma Pendant,0
+original-sorcerer-control,66,Human,42,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Lich,False,131,742,,523,800,232,Great Health Potion x1 | Health Potion x9 | Mana Potion x6,,,,,,,,,,,0
+original-sorcerer-control,69,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,189,1844,,,,,,,21,84,87,68,True,117349,16738,24218,Dharma Pendant,0
+sorcerer-2027-control,18,Human,2027,Mage/Sorcerer/Wizard,Wizard,Domingo prefix,defeat: Displacer Beast,False,160,1060,,541,1125,161,Great Health Potion x6 | Great Mana Potion x1 | HP Potion x2 | Health Potion x4 | Mana Potion x6,,,,,,,,,,,0
+sorcerer-2027-control,66,Human,2027,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Warforged,False,151,890,,34,947,268,Great Mana Potion x1 | HP Potion x1 | Mana Potion x6,,,,,,,,,,,0
+sorcerer-2718-shock-control,18,Human,2718,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Displacer Beast,False,121,627,,298,828,104,Great Mana Potion x1 | Mana Potion x6,,,,,,,,,,,0
+sorcerer-2718-shock-control,21,Human,2718,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Nightmare,False,63,178,,342,536,32,Health Potion x7 | Mana Potion x5,,,,,,,,,,,0
+sorcerer-2718-shock-control,66,Human,2718,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Displacer Beast,False,121,625,,298,828,104,Great Mana Potion x1 | Mana Potion x6,,,,,,,,,,,0
+sorcerer-8675309-control,18,Human,8675309,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wyvern,False,134,702,,481,958,251,Great Health Potion x3 | Health Potion x6 | Mana Potion x8,,,,,,,,,,,0
+sorcerer-8675309-control,66,Human,8675309,Mage/Sorcerer/Wizard,Sorcerer,Domingo prefix,defeat: Wyvern,False,134,683,,479,958,33,Great Health Potion x2 | Health Potion x8 | Mana Potion x8,,,,,,,,,,,0
+templar-combined,10,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2471,,,,,,,,47,42,82,True,111636,1146,24218,Dharma Pendant,0
+templar-combined,13,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,195,2243,,,,,,,,71,47,72,True,108113,9115,24218,Dharma Pendant,0
+templar-combined,14,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,210,2366,,,,,,,,55,31,49,True,104990,5543,24218,Dharma Pendant,0
+templar-combined,54,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,223,2416,,,,,,,,55,48,73,True,108222,7129,24218,Dharma Pendant,0
+templar-combined,56,Human,1337,Healer/Cleric/Templar,Templar,Ending complete,,True,192,2017,,,,,,,,74,39,79,True,111310,936,24218,Dharma Pendant,0
+templar-combined,61,Human,42,Healer/Cleric/Templar,Templar,Ending complete,,True,193,2340,,,,,,,19,58,44,64,True,106312,5953,24218,Dharma Pendant,0
+wizard-combined,21,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,192,1556,,,,,,,,43,39,68,True,125529,35148,24218,Dharma Pendant,0
+wizard-combined,22,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,206,1717,,,,,,,25,26,53,74,True,111893,8976,24218,Dharma Pendant,0
+wizard-combined,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Cerberus,defeat: Cerberus,False,181,1413,,730,1250,375,Great Mana Potion x1 | HP Potion x1 | Mana Potion x7 | Super Health Potion x1,,,46,72,,,,,,,0
+wizard-combined,69,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,189,1758,,,,,,,21,32,53,68,True,117349,16738,24218,Dharma Pendant,0
+wizard-dragon-pressure,21,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,192,1610,,,,,,,,43,87,68,True,125529,35148,24218,Dharma Pendant,0
+wizard-dragon-pressure,22,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,206,1720,,,,,,,25,26,56,74,True,111893,8976,24218,Dharma Pendant,0
+wizard-dragon-pressure,65,Human,1337,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,194,1660,,,,,,,,46,121,56,True,132478,11814,24218,Dharma Pendant,0
+wizard-dragon-pressure,69,Human,42,Mage/Sorcerer/Wizard,Wizard,Ending complete,,True,189,1774,,,,,,,21,32,87,68,True,117349,16738,24218,Dharma Pendant,0

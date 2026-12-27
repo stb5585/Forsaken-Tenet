@@ -48,10 +48,12 @@ from tools.analytics.readiness_policy import (
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
+    PreparedSustainedOrdinaryPolicy,
     ProgressionReviewPolicy,
     SorcererGolemPolicy,
     SorcererGolemShockPolicy,
     StatusReviewPolicy,
+    SustainedOrdinaryPolicy,
     TimedBossGuardPolicy,
     WizardArchvilePolicy,
     benefits_from_mana,
@@ -73,6 +75,10 @@ PACING_STUDIES = (
     "church-return",
     "wizard-archvile",
     "death-protection",
+    "sorcerer-attrition",
+    "late-pressure",
+    "wizard-dragon-pressure",
+    "ordinary-pressure",
 )
 # Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
 NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
@@ -1239,6 +1245,15 @@ class PacingStudyRun(PacingReadyRun):
         cls = self.player.cls.name
         if not self.mid_campaign():
             return None
+        if (
+            "sorcerer-attrition" in self.studies
+            and kind == "ordinary"
+            and cls in {"Sorcerer", "Wizard"}
+            and "Iron Golem" in self.completed
+            and name
+            in {"Earth Myrmidon", "Behemoth", "Lich", "Displacer Beast", "Warforged", "Wyvern"}
+        ):
+            return FocusedCounterplayPolicy
         if (cls, kind, name) == ("Sorcerer", "named", "Iron Golem"):
             if "golem-shock" in self.studies:
                 return SorcererGolemShockPolicy
@@ -1252,6 +1267,23 @@ class PacingStudyRun(PacingReadyRun):
             "Archvile",
         ):
             return WizardArchvilePolicy
+        if "wizard-dragon-pressure" in self.studies and (cls, kind, name) == (
+            "Wizard",
+            "named",
+            "Red Dragon",
+        ):
+            return TimedBossGuardPolicy
+        if (
+            "late-pressure" in self.studies
+            and cls in {"Templar", "Wizard"}
+            and (kind, name)
+            in {
+                ("named", "Red Dragon"),
+                ("named", "Cerberus"),
+                ("true-final", "Vesperion"),
+            }
+        ):
+            return TimedBossGuardPolicy
         if (
             "ordinary" in self.studies
             and kind == "ordinary"
@@ -1263,6 +1295,14 @@ class PacingStudyRun(PacingReadyRun):
             }
         ):
             return FocusedCounterplayPolicy
+        if (
+            "ordinary-pressure" in self.studies
+            and kind == "ordinary"
+            and (cls, name) in {("Templar", "Archvile"), ("Cleric", "Behemoth")}
+        ):
+            if self.preparation == "prepared":
+                return PreparedSustainedOrdinaryPolicy
+            return SustainedOrdinaryPolicy
         if (
             "guard" in self.studies
             and cls == "Templar"

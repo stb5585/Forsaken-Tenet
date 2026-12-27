@@ -60,6 +60,7 @@ with campaign checkpoints for recurring, model-free verification.
 | `red-dragon-breath` | Authored dragon room; guard a telegraphed breath with real input and inspect the grounded window. High-HP fixture isolates presentation. |
 | `cerberus-maul` | Authored Cerberus room; guard the maul with real input and inspect the cooled hide. High-HP fixture isolates presentation. |
 | `beholder-ray` | Authored floor-five ordinary combat; a forced first ray in a high-HP fixture exposes the warning, countdown and actual Defend response. The guarded release is logged and the player survives. Presentation and scheduler evidence, not readiness. |
+| `behemoth-meteor` | Authored floor-five ordinary combat with a lethal True Strike. Seed 2 exercises Behemoth's real death reaction. The replay captures one Meteor and verifies defeat with zero combat rewards. |
 | `spring` | Start on floor three beside the actual locked Spring passage with the accepted Alchemist quest and a key; unlock, walk to the Spring, collect one vial of water, and repeat the interaction without duplicate credit. |
 | `grotto` | Start beside the actual floor-three grotto entrance, with the accepted Seraphine quest but no key. Enter, inspect the basin, explicitly restore the channel, repeat the interaction and return; assert completion and the original Spring door still locked. |
 | `patrol-report` | Read the two actual supply-station records, assert ordered quest updates and popup dismissal, then verify navigation re-arms for the return to town. |

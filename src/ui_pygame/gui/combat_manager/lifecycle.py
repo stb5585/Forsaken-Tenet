@@ -157,7 +157,10 @@ class CombatLifecycleMixin:
                 if singleton and (not primary_enemy.is_alive()):
                     if vesperion_false_final:
                         return self._handle_vesperion_false_final(player_char, primary_enemy)
-                    if not getattr(primary_enemy, "tamed_by_player", False):
+                    if primary_enemy.name == "Behemoth":
+                        # Settle the shared death reaction before choosing victory or defeat.
+                        yield from self._post_turn_processing_flow(player_char, primary_enemy)
+                    elif not getattr(primary_enemy, "tamed_by_player", False):
                         self.combat_view.enemy_dies(primary_enemy)
                     break
                 if vesperion_false_final and self._vesperion_false_final_hp_threshold_met(

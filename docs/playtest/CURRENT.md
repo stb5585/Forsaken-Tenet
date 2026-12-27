@@ -980,6 +980,16 @@ choice. Wear it in true Vesperion and check that the Shadow damage and
 stat drain still resolve, that the instant kill is blocked, and that
 the ending save reloads with the pendant equipped.
 
+The automated Pygame checks exercise the Church menu, the Ice Block cast,
+and Oblivion with and without Dharma on isolated characters. The
+`behemoth-meteor` seed-2 replay captures the reaction and defeat on the same
+lethal turn. For hands-on acceptance, watch the Behemoth reaction with
+enough HP to survive and confirm the normal victory payout. Compare
+active turns and elapsed time at Archvile, and repeat the Church and
+Jeweler tracks from earned characters. In the revised Sorcerer
+routes, note any combat or trap damage before organ failure can start
+and record remaining drinks when either pool is full.
+
 For the late-boss follow-up, compare guarding from the first warning with
 guarding just before the forecasted release. Use a saved Templar or Wizard
 to time active turns and real seconds around the grounded and cooled-hide

@@ -843,10 +843,12 @@ schedule a nonexistent next opportunity; terminal settlement owns
 defeat and grants no victory rewards. The scheduler still rejects
 an empty actor set during an active encounter.
 
-The current Pygame singleton lethal-action branch can exit before generic
-post-turn processing. This execution-path parity question is separate
-from the core correction and remains a manual/runtime follow-up; do not
-interpret the headless death-reaction evidence as UI acceptance.
+The Pygame singleton lethal-hit branch for Behemoth runs the shared
+post-turn processing before choosing the victory or defeat screen. The
+scripted Pygame replay uses a lethal True Strike and observes one Meteor,
+then defeat with zero combat rewards. Ordinary manual verification still
+covers a surviving character and the visibility of the Meteor during the
+enemy's death animation.
 
 ### Ordinary floor-five counterplay
 
