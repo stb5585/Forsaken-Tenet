@@ -28,3 +28,8 @@ Enemy minimum and maximum values are evaluated deterministically from the
 runtime constructors by selecting the lower and upper outcomes of authored
 random ranges. `Class ID` columns distinguish constructors that intentionally
 share the same display name.
+
+Equipment exports include an `Elemental Strike Fraction` column: 0.25 for
+an elemental weapon, 0.0 for an untyped weapon, and blank for non-weapons.
+The remaining strike fraction is physical. The same field is present in
+the enemy natural-equipment export.

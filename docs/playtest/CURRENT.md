@@ -891,3 +891,16 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Explore the additional legal race/class lineages in the diverse cohort;
   note differences from Human bonuses and untrained class-specific actions.
   These deterministic itineraries are screens, not optimal-build claims.
+
+### Elemental weapon strikes
+
+- Inspect an elemental weapon in inventory and the shop. Confirm the
+  75% physical / 25% elemental tooltip is readable without displacing essential
+  item information; elemental armor does not receive weapon damage metadata.
+- Use Earth Hammer against Sandworm, Xorn and Earth Myrmidon. Confirm a
+  damaging contact remains possible, even though their Earth resistance
+  suppresses the rider. Compare a neutral weapon of comparable rating.
+- Try elemental weakness, physical immunity and combined immunity; verify
+  main and offhand hits, criticals, shields, on-hit effects and spell riders.
+  Save an equipped elemental weapon and reload; the damage rule and item
+  identity must survive without a new save field.

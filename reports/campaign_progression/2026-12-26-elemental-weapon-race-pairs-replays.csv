@@ -1,0 +1,8 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp,battle_seed,rested,policy,replay_won,replay_invalid,replay_timeout,replay_turns,replay_hp,replay_enemy_hp
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,991,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,True,EncounterReviewPolicy,False,0,True,200,1019,15
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,991,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,False,StatusReviewPolicy,False,0,True,200,1019,15
+6,Dwarf,Healer/Cleric/Templar,Red Dragon,named,66,Templar,991,1102,541,965,Pernach,Kite Shield,False,True,200,1019,269,15,2945,True,StatusReviewPolicy,False,0,True,200,1019,15
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,50,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,False,ContinuityReviewPolicy,False,0,False,7,0,27
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,50,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,True,ContinuityReviewPolicy,True,0,False,6,302,0
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,50,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,False,ProgressionReviewPolicy,False,0,False,7,0,27
+10,Elf,Mage/Sorcerer/Wizard,Giant Owl,ordinary,39,Sorcerer,50,339,551,702,Kris,Infernal Grimoire,False,False,7,0,521,27,1449492486,True,ProgressionReviewPolicy,True,0,False,6,302,0

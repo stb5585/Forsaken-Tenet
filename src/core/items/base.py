@@ -76,6 +76,11 @@ def item_metadata_lines(item: object) -> list[str]:
     element = getattr(item, "element", None)
     if element:
         lines.append(f"Element: {element}")
+        if getattr(item, "typ", None) == "Weapon":
+            from ..constants import WEAPON_ELEMENTAL_DAMAGE_FRACTION
+
+            percent = int(100 * WEAPON_ELEMENTAL_DAMAGE_FRACTION)
+            lines.append(f"Strike damage: {100 - percent}% Physical / {percent}% {element}")
 
     name = str(getattr(item, "name", "") or "")
     if name == "Svalinn":

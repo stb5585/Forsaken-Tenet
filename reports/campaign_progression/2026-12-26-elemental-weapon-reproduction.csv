@@ -1,0 +1,14 @@
+case,runtime,seed,preparation,stage,failure,ending,enemy,encounter,battle_seed,class,level,weapon,entry_hp,entry_mp,won,timeout,turns,enemy_hp,invalid,rested_replay_wins,rested_replays,continuous_replay_wins,continuous_replays,epilogue_save
+11,baseline,1337,review,Red Dragon,timeout: Sandworm,False,Sandworm,ordinary,290301950,Templar,68,Earth Hammer,1074,571,False,True,200,261,0,0,2,0,2,False
+13,baseline,1337,review,Cerberus,timeout: Earth Myrmidon,False,Sandworm,ordinary,,Templar,69,Earth Hammer,877,612,True,False,9,0,0,0,0,0,0,False
+13,baseline,1337,review,Cerberus,timeout: Earth Myrmidon,False,Earth Myrmidon,ordinary,3951061977,Templar,71,Earth Hammer,1120,948,False,True,200,124,0,0,2,0,2,False
+23,baseline,42,review,Domingo prefix,defeat: Earth Myrmidon,False,Earth Myrmidon,ordinary,2438668388,Sorcerer,59,Kris,498,1076,False,False,1,135,0,0,2,0,2,False
+24,baseline,42,review,Domingo prefix,defeat: Antlion,False,Antlion,ordinary,2151023060,Sorcerer,38,Kris,322,472,False,False,36,77,0,0,2,0,2,False
+58,baseline,42,prepared,Domingo prefix,defeat: Shadow Serpent,False,Shadow Serpent,ordinary,3567379827,Templar,62,War Hammer,950,409,False,False,58,198,0,0,2,0,2,False
+11,split,1337,review,Ending complete,,True,Sandworm,ordinary,,Templar,68,Earth Hammer,1074,571,True,False,11,0,0,0,0,0,0,True
+11,split,1337,review,Ending complete,,True,Vesperion,true-final,2129156238,Templar,80,Great Maul,1110,731,True,False,112,0,0,0,0,0,0,True
+13,split,1337,review,Ending complete,,True,Sandworm,ordinary,,Templar,69,Earth Hammer,877,612,True,False,8,0,0,0,0,0,0,True
+13,split,1337,review,Ending complete,,True,Vesperion,true-final,2129156238,Templar,81,Great Maul,1248,750,True,False,111,0,0,0,0,0,0,True
+23,split,42,review,Domingo prefix,defeat: Earth Myrmidon,False,Earth Myrmidon,ordinary,2438668388,Sorcerer,59,Kris,498,1076,False,False,1,135,0,0,2,0,2,False
+24,split,42,review,Domingo prefix,defeat: Antlion,False,Antlion,ordinary,2151023060,Sorcerer,38,Kris,322,472,False,False,36,77,0,0,2,0,2,False
+58,split,42,prepared,Domingo prefix,defeat: Shadow Serpent,False,Shadow Serpent,ordinary,3567379827,Templar,62,War Hammer,950,409,False,False,58,198,0,0,2,0,2,False

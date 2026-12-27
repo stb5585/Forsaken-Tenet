@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Split elemental weapon strikes into 75% physical and 25% elemental damage,
+  applying the corresponding resistance to each portion separately. Preserve
+  neutral-target damage, contact armor, criticals, on-hit effects and item
+  identity; an immune element no longer nullifies the physical strike.
+  Show the split in item inspection and generated equipment catalogs.
+
 - Add opt-in earned and rested Cerberus class-readiness comparisons for
   Ninja, Wizard and Beast Master using their learned tactics and the
   existing phase windows. Preserve the historical verification policy,

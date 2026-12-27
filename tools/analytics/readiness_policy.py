@@ -12,6 +12,15 @@ from src.core.combat.action_interface import (
     learned_action_presentations,
 )
 from src.core.combat.targeting import TargetScope
+from src.core.constants import weapon_resistance_factor
+
+
+def _weapon_factor(actor, enemy, slot="Weapon"):
+    element = getattr(actor.equipment[slot], "element", None)
+    return weapon_resistance_factor(
+        enemy.resistance.get("Physical", 0),
+        enemy.resistance.get(element, 0) if element else None,
+    )
 
 
 def _active(actor, mapping, name):
@@ -256,7 +265,7 @@ class EncounterReviewPolicy(ExpeditionPolicy):
     """
 
     def attack_score(self, actor, enemy):
-        return super().attack_score(actor, enemy) * max(0, 1 - enemy.resistance.get("Physical", 0))
+        return super().attack_score(actor, enemy) * _weapon_factor(actor, enemy)
 
     def damage_score(self, actor, enemy, ability, action):
         if getattr(ability, "_grounded_damage", False) and enemy.flying:
@@ -272,7 +281,11 @@ class EncounterReviewPolicy(ExpeditionPolicy):
                 1 + ability.cost / max(20, actor.mana.current)
             )
         if action == "Use Skill":
-            score *= max(0, 1 - enemy.resistance.get("Physical", 0))
+            if getattr(ability, "weapon", False) or ability.name == "Kidney Punch":
+                slot = "OffHand" if ability.name == "Kidney Punch" else "Weapon"
+                score *= _weapon_factor(actor, enemy, slot)
+            else:
+                score *= max(0, 1 - enemy.resistance.get("Physical", 0))
         if ability.name == "Ice Lance" and enemy.resistance.get("Ice", 0) < 0:
             # Account for its on-hit extra-damage potential conservatively.
             score *= 1.25
@@ -367,29 +380,12 @@ class PreparedReviewPolicy(ActionEconomyReviewPolicy):
     Ratings are heuristics; the battle engine still owns damage and legality.
     """
 
-    @staticmethod
-    def elemental_factor(actor, enemy, slot="Weapon"):
-        element = getattr(actor.equipment[slot], "element", None)
-        return max(0, 1 - enemy.resistance.get(element, 0)) if element else 1.0
-
-    def attack_score(self, actor, enemy):
-        return super().attack_score(actor, enemy) * self.elemental_factor(actor, enemy)
-
     def damage_score(self, actor, enemy, ability, action):
-        score = super().damage_score(actor, enemy, ability, action)
         raw = getattr(ability, "_raw_data", {}) or {}
-        if raw.get("type") == "WeaponSpell":
+        if raw.get("type") == "WeaponSpell" and not _weapon_factor(actor, enemy):
             # These need a damaging weapon hit before their spell rider.
-            if not self.elemental_factor(actor, enemy):
-                return 0.0
-        elif (
-            action == "Use Skill"
-            and (getattr(ability, "weapon", False) or ability.name == "Kidney Punch")
-            and ability.name != "Shield Slam"
-        ):
-            slot = "OffHand" if ability.name == "Kidney Punch" else "Weapon"
-            score *= self.elemental_factor(actor, enemy, slot)
-        return score
+            return 0.0
+        return super().damage_score(actor, enemy, ability, action)
 
     def __call__(self, engine):
         actor, enemy = engine.attacker, engine.defender
@@ -442,7 +438,7 @@ class NightmareReadinessPolicy(EncounterReviewPolicy):
     def attack_score(self, actor, enemy):
         score = super().attack_score(actor, enemy)
         if self._dual_wield_ranger(actor):
-            score += actor.check_mod("offhand") * max(0, 1 - enemy.resistance.get("Physical", 0))
+            score += actor.check_mod("offhand") * _weapon_factor(actor, enemy, "OffHand")
         return score
 
     def damage_preference(self, actor):
@@ -505,11 +501,7 @@ class CerberusReadinessPolicy(PreparedReviewPolicy):
     def attack_score(self, actor, enemy):
         score = super().attack_score(actor, enemy)
         if actor.equipment["OffHand"].typ == "Weapon":
-            score += (
-                actor.check_mod("offhand")
-                * max(0, 1 - enemy.resistance.get("Physical", 0))
-                * self.elemental_factor(actor, enemy, "OffHand")
-            )
+            score += actor.check_mod("offhand") * _weapon_factor(actor, enemy, "OffHand")
         return score
 
     def damage_preference(self, actor):

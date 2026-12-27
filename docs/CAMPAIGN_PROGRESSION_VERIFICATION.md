@@ -4207,3 +4207,122 @@ Next choose matched controls for the ordinary Antlion/Earth Myrmidon and
 Templar Sandworm/Shadow Serpent attrition in the existing Human cases, and
 use repeated seed/race comparisons for the most severe new class blockers
 before adjusting production class balance. Keep manual acceptance separate.
+
+## Elemental weapon mitigation (PR 161 follow-up)
+
+Five fixed PR 161 Human controls were rerun before implementation: 11 and
+13 (level 68/71 Templar), 23 and 24 (Sorcerer), and 58 (Templar). Each
+reproduced its prior terminal boundary. Sandworm and Earth Myrmidon had
+respectively 261 and 124 HP remaining after 200 turns of Earth Hammer-only
+contact damage. All four copied replays of each stopped at the same timeout,
+including the rested versions. This is a production formula defect, not
+only a policy or equipment-choice problem: the old weapon reduction
+multiplied the entire hit by both (1 - Physical resistance) and
+(1 - elemental resistance), clamping the result to zero.
+
+The user approved splitting the two components. The implementation chooses
+75% physical / 25% elemental from the existing strike budget, with separate
+resistance factors and shared contact armor/remaining mitigations. A 100%
+elemental resistance or absorption cancels the rider, not the base.
+Weakness magnifies only the corresponding component. Untyped contact,
+separate spell/special riders, equipment identities, XP, promotion gates,
+encounter scripts and loot are not rebalanced. The target-aware policy and
+owned-gear diagnostic now estimate mixed resistance instead of treating the
+entire weapon as immune. This is therefore a matched **runtime plus
+resistance-estimator alignment** comparison, not a pure policy-ablation
+experiment.
+
+| Case | Prior terminal | New observed result |
+| --- | --- | --- |
+| 11 | Sandworm timeout, 200 turns, 261 HP | Same earned entry (1074 HP / 571 MP), Earth Hammer wins in 11 turns; ordinary ending at level 80 |
+| 13 | Earth Myrmidon timeout, 200 turns, 124 HP | Preceding Sandworm with identical earned entry (877 HP / 612 MP) wins in 8 rather than 9 turns; subsequent random itinerary diverges; ordinary ending at level 81 |
+| 23 | Earth Myrmidon defeat on first tick | Same defeat without any player action |
+| 24 | Antlion defeat | Same defeat, enemy untouched |
+| 58 | Shadow Serpent defeat | Same defeat, enemy untouched |
+
+The two endings include all six Guardian settlements, ordinary Vesperion,
+and the epilogue save round-trip. Case 13 does not replay the identical
+terminal Earth Myrmidon in the linked itinerary because the prior fight
+consumed different RNG; the real weapon-resolver regression separately
+verifies Earth Hammer deals physical contact damage to Earth Myrmidon.
+Case 11 is an exact matched earned-entry improvement, rather than a
+rested-only success. No invalid intents were observed in these five cases.
+
+A temporary pre-turn trace on case 23 identifies its actual cause:
+Polydipsia at 32 accumulated turns causes organ failure on the first
+Earth Myrmidon tick, including the rested copies. The existing Church of
+Elysia offers Cure Curses; the benchmark's town recovery is not equivalent
+to exercising that service. This is a separate readiness/attrition problem,
+not evidence that the new weapon split fails. Do not weaken Polydipsia or
+the Earth Myrmidon unconditionally. The case 24 Antlion trace shows Boost,
+enemy Double Strike bursts and four stuns, with no offensive player
+action; case 58 repeatedly uses Cleanse against Shadow Serpent's poison
+pressure. Investigate these independently with earned openings and curse
+recovery, rather than folding new encounter coefficients or policies into
+the mixed weapon change.
+
+The [reproduced entry and endpoint receipts](../reports/campaign_progression/2026-12-26-elemental-weapon-reproduction.csv)
+record the five baseline/corrected identities, copied replay counts and
+ending-save verification. A blank battle seed on an ordinary successful
+fight means that the existing receipt did not retain its diagnostic seed.
+
+### Full targeted follow-through and race anchors
+
+All 32 matched Human PR 161 production-control identities completed with
+valid receipts (219 benchmark attempts and 95 copied failure replays).
+The 32 new trajectories retain review/prepared town preparation, with no
+experimental progression-policy adoption. The prior production-control CSV
+is the comparison baseline.
+
+| Intended class | Prior actual final class | Current actual final class | Prior endings | Current endings |
+| --- | ---: | ---: | ---: | ---: |
+| Templar (16) | 12 | 12 | 0 | 3 |
+| Wizard (16) | 2 | 2 | 2 | 2 |
+| Total (32) | 14 | 14 | 2 | 5 |
+
+Both prior Wizard endings were retained; all five endings have epilogue
+save receipts. The two prior Sandworm timeouts and four Earth Myrmidon
+timeouts no longer occur. The six affected routes now yield three endings,
+two Brain Gorger defeats and one Earth Myrmidon defeat (case 17). Case 17
+entered a different Earth Myrmidon fight at level 62 instead of 61 with
+846/940 HP and 790/812 MP, ending in six turns with enemy HP 107; all four
+copied replays (including rested) also lose. A repeated diagnostic pre-turn
+trace confirms organ failure at 34 accumulated Polydipsia turns, with 753
+HP still remaining (847 in the rested copy) immediately before the lethal
+tick. The new result is a persistent-affliction loss, not a zero-damage
+weapon stalemate. This is a changed but still unsuccessful route, not a
+successful encounter clear. Case 14 progressed
+from Cerberus timeout to true Vesperion timeout. The other routes retained
+their earlier terminal enemy/outcome. No invalid intents.
+
+The four matched PR 161 diverse race anchors (with the same experimental
+progression policy used in that previous screen) also completed with valid
+receipts: Dwarf Templar still times out at Red Dragon at level 66; Elf
+Sorcerer still loses to Giant Owl at level 39; both Human counterparts
+attain their intended final class and retain level-81 endings and verified
+saves. These are repeat observations of one seed, not causal estimates of
+racial balance. No new conclusion about all 24 classes, the full 88 Human
+routes or Cambion is justified from this subset.
+
+The next evidence-led priorities are persistent curse readiness (including
+real Church service and exploration ticks), Sorcerer early control and
+earned offensive openings (Antlion), Templar over-cleansing (Shadow
+Serpent), and Brain Gorger/Basilisk/finale readiness. Do not infer those
+need global HP/MP, XP or promotion changes from these receipts.
+
+Reproducible exports: [32 control routes](../reports/campaign_progression/2026-12-26-elemental-weapon-control-routes.csv),
+[benchmarks](../reports/campaign_progression/2026-12-26-elemental-weapon-control-benchmarks.csv),
+[ordinary focus](../reports/campaign_progression/2026-12-26-elemental-weapon-control-ordinary-focus.csv),
+[replays](../reports/campaign_progression/2026-12-26-elemental-weapon-control-replays.csv),
+[race anchors](../reports/campaign_progression/2026-12-26-elemental-weapon-race-pairs-routes.csv),
+[race benchmark attempts](../reports/campaign_progression/2026-12-26-elemental-weapon-race-pairs-benchmarks.csv),
+[race ordinary focus](../reports/campaign_progression/2026-12-26-elemental-weapon-race-pairs-ordinary-focus.csv),
+and [race replays](../reports/campaign_progression/2026-12-26-elemental-weapon-race-pairs-replays.csv).
+
+The new receipts are generated by `tools.campaign_diversity`:
+run the `--cohort targeted --control` matrix, then repeat with
+`--export-dir reports/campaign_progression --baseline
+reports/campaign_progression/2026-12-26-progression-production-control-routes.csv`
+and the control prefix above. The race anchors use `--cohort diverse
+--case-index 6 --case-index 10 --case-index 24 --case-index 25` without
+`--control`, retaining their existing candidate preparation.

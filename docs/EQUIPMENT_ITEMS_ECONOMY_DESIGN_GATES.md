@@ -17,6 +17,14 @@ Save-heavy systems such as durability, identification, item modification, and
 equipment active abilities remain deferred until their serializer, UI, economy,
 and balance contracts are explicitly promoted.
 
+## Elemental weapon inspection
+
+Weapons with a declared element show the physical/elemental damage split in
+item metadata (75%/25%); armor and elemental resistance accessories display
+their own modifiers without a strike split. Existing items retain their
+catalog identities, rating, prices, drops and save representations. The
+combat rule is described in [Combat Balance Design Gates](COMBAT_BALANCE_DESIGN_GATES.md#elemental-weapon-strike-damage).
+
 ## Ranger Crossbows And Ammunition
 
 Ranger and Beast Master can equip the seven Crossbow-subtype off-hand items.

@@ -1,0 +1,40 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+6,Dwarf,Healer/Cleric/Templar,Warforged,ordinary,60,Templar,982,982,851,851,War Hammer,Glagwa,True,False,7,862,791,0
+6,Dwarf,Healer/Cleric/Templar,Brain Gorger,ordinary,60,Templar,850,982,791,851,War Hammer,Glagwa,True,False,14,902,711,0
+6,Dwarf,Healer/Cleric/Templar,Beholder,ordinary,60,Templar,821,982,659,851,War Hammer,Glagwa,True,False,12,765,502,0
+6,Dwarf,Healer/Cleric/Templar,Behemoth,ordinary,61,Templar,988,1002,838,870,War Hammer,Glagwa,True,False,48,786,626,0
+6,Dwarf,Healer/Cleric/Templar,Brain Gorger,ordinary,62,Templar,935,1022,769,889,War Hammer,Glagwa,True,False,13,871,693,0
+6,Dwarf,Healer/Cleric/Templar,Warforged,ordinary,66,Templar,1079,1102,889,965,Pernach,Kite Shield,True,False,5,1066,813,0
+6,Dwarf,Healer/Cleric/Templar,Beholder,ordinary,66,Templar,1066,1102,813,965,Pernach,Kite Shield,True,False,4,1066,769,0
+6,Dwarf,Healer/Cleric/Templar,Sandworm,ordinary,66,Templar,1006,1102,649,965,Pernach,Kite Shield,True,False,12,991,541,0
+24,Human,Healer/Cleric/Templar,Warforged,ordinary,60,Templar,902,902,781,781,War Hammer,Glagwa,True,False,7,806,721,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,61,Templar,794,922,721,796,War Hammer,Glagwa,True,False,17,922,621,0
+24,Human,Healer/Cleric/Templar,Beholder,ordinary,61,Templar,835,922,569,796,War Hammer,Glagwa,True,False,9,778,420,0
+24,Human,Healer/Cleric/Templar,Behemoth,ordinary,62,Templar,942,942,767,811,War Hammer,Glagwa,True,False,18,751,595,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,815,962,674,826,War Hammer,Glagwa,True,False,13,751,598,0
+24,Human,Healer/Cleric/Templar,Warforged,ordinary,66,Templar,1005,1022,795,871,Pernach,Kite Shield,True,False,5,990,719,0
+24,Human,Healer/Cleric/Templar,Beholder,ordinary,66,Templar,990,1022,719,871,Pernach,Kite Shield,True,False,4,990,675,0
+24,Human,Healer/Cleric/Templar,Sandworm,ordinary,66,Templar,936,1022,555,871,Pernach,Kite Shield,True,False,11,902,447,0
+24,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,71,Templar,1122,1122,946,946,Pernach,Kite Shield,True,False,3,1106,902,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,71,Templar,1122,1122,762,946,Pernach,Kite Shield,True,False,7,1122,686,0
+24,Human,Healer/Cleric/Templar,Beholder,ordinary,71,Templar,1122,1122,686,946,Pernach,Kite Shield,True,False,11,972,610,0
+24,Human,Healer/Cleric/Templar,Behemoth,ordinary,71,Templar,972,1122,610,946,Pernach,Kite Shield,True,False,23,1097,484,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,71,Templar,1097,1122,484,946,Pernach,Kite Shield,True,False,7,1058,408,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,71,Templar,1011,1122,611,946,Pernach,Kite Shield,True,False,7,986,535,0
+24,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,75,Templar,1095,1202,826,1006,Pernach,Kite Shield,True,False,7,1023,750,0
+24,Human,Healer/Cleric/Templar,Beholder,ordinary,81,Templar,1305,1322,1052,1096,Morgenstern,Medusa Shield,True,False,4,1305,1008,0
+25,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,60,Wizard,610,610,1152,1152,Kris,Treatise of Balance,True,False,7,610,1102,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,61,Wizard,597,620,1102,1182,Kris,Treatise of Balance,True,False,16,480,1050,0
+25,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,61,Wizard,510,620,1017,1182,Kris,Treatise of Balance,True,False,14,427,890,0
+25,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,62,Wizard,566,630,1162,1212,Kris,Treatise of Balance,True,False,30,345,1123,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,63,Wizard,622,640,1075,1242,Kris,Treatise of Balance,True,False,16,519,1005,0
+25,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,66,Wizard,570,670,1250,1334,Rondel,Dragon Rouge,True,False,4,570,1208,0
+25,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,66,Wizard,567,670,1234,1334,Rondel,Dragon Rouge,True,False,4,489,1192,0
+25,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,71,Wizard,720,720,1491,1491,Kukri,Dragon Rouge,True,False,4,657,1449,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,71,Wizard,605,720,1387,1491,Kukri,Dragon Rouge,True,False,10,518,1291,0
+25,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,71,Wizard,673,720,1291,1491,Kukri,Dragon Rouge,True,False,10,626,1229,0
+25,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,71,Wizard,626,720,1229,1491,Kukri,Dragon Rouge,True,False,24,443,1190,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,71,Wizard,604,720,1190,1491,Kukri,Dragon Rouge,True,False,9,375,1118,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,71,Wizard,663,720,1076,1491,Kukri,Dragon Rouge,True,False,20,595,1471,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,75,Wizard,744,760,1577,1619,Kukri,Dragon Rouge,True,False,8,683,1515,0
+25,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,81,Wizard,764,820,1759,1817,Kukri,Vedas,True,False,4,764,1717,0

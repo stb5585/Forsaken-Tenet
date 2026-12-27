@@ -4,6 +4,29 @@ This is the durable combat architecture and balance decision reference. It
 documents current behavior, locks current defaults, records report questions,
 and gates future combat or balance changes behind explicit one-page specs.
 
+## Elemental weapon strike damage
+
+An equipped weapon (including natural weapons and off-hand weapons) that
+declares an element partitions its existing pre-resistance strike damage:
+75% physical base, 25% of the declared element. Untyped weapons remain
+100% physical. For example, with 100 pre-resistance damage, no armor and no
+other modifiers: neutral resistance yields 100, 50% elemental resistance
+yields 87 after truncation, elemental immunity yields 75, physical immunity
+alone yields 25, and immunity to both yields zero. A weakness amplifies only
+its own share. Resistance above 100% cancels that share instead of healing
+on the weapon contact path; spell and separate special-effect resolution
+remain unchanged.
+
+Armor, contact, shield/stance mechanics, shared weapon modifiers, critical
+hits and damage variance still apply as before to the single combined
+strike. Do not issue two hit events or two on-hit proc opportunities. Retain
+the weapon's elemental hit classification when the elemental component is
+not immune; where it is immune, classify the remaining contact as physical.
+Explicit ability damage-type overrides retain precedence. This is a mixed
+damage mitigation rule, not a new per-component event ledger or save field.
+The same shared fraction informs target-aware readiness scoring; item
+inspection and equipment exports expose it.
+
 ## Review Baseline
 
 ### Combat Architecture

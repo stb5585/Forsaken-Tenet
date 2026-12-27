@@ -12,6 +12,21 @@ DAMAGE_VARIANCE_HIGH: float = 1.15
 # ── Armor / damage reduction ────────────────────────────────────────
 ARMOR_SCALING_FACTOR: int = 50  # dam_red / (dam_red + ARMOR_SCALING_FACTOR)
 MAGIC_DEF_SCALING_FACTOR: int = 60  # m_def / (m_def + MAGIC_DEF_SCALING_FACTOR)
+WEAPON_ELEMENTAL_DAMAGE_FRACTION: float = 0.25
+
+
+def weapon_resistance_factor(physical: float, elemental: float | None = None) -> float:
+    """Keep the physical base and elemental rider independently resistible.
+
+    None denotes an untyped weapon. Resistance above 100% cancels only its
+    own portion; weapon hits do not use the spell absorption/healing path.
+    """
+    physical_factor = max(0.0, 1 - physical)
+    if elemental is None:
+        return physical_factor
+    share = WEAPON_ELEMENTAL_DAMAGE_FRACTION
+    return (1 - share) * physical_factor + share * max(0.0, 1 - elemental)
+
 
 # ── Dodge / defensive caps ──────────────────────────────────────────
 MAX_DODGE_CHANCE: float = 0.75  # hard cap on dodge probability
