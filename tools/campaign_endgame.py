@@ -49,8 +49,11 @@ from tools.analytics.readiness_policy import (
     NightmareReturnPolicy,
     PreparedReviewPolicy,
     ProgressionReviewPolicy,
+    SorcererGolemPolicy,
+    SorcererGolemShockPolicy,
     StatusReviewPolicy,
     TimedBossGuardPolicy,
+    WizardArchvilePolicy,
     benefits_from_mana,
 )
 from tools.analytics.simulation_runner import run_battle
@@ -58,7 +61,19 @@ from tools.campaign_checkpoints import Presentation
 from tools.mid_campaign_readiness import linked_cases
 
 ENDGAME_TRAVEL_LIMIT = 6500
-PACING_STUDIES = ("recovery", "retreat", "ordinary", "late", "windows", "guard")
+PACING_STUDIES = (
+    "recovery",
+    "retreat",
+    "ordinary",
+    "late",
+    "windows",
+    "guard",
+    "golem-readiness",
+    "golem-shock",
+    "church-return",
+    "wizard-archvile",
+    "death-protection",
+)
 # Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
 NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
 
@@ -1129,40 +1144,114 @@ class PacingStudyRun(PacingReadyRun):
         super().__init__(*args, **kwargs)
         self.studies = studies
 
+    def priority_supplies(self, next_enemy, rows):
+        player = self.player
+        if (
+            "death-protection" not in self.studies
+            or next_enemy != "Vesperion"
+            or player.has_status_protection("Death")
+            or self.death_pendant() is not None
+        ):
+            return super().priority_supplies(next_enemy, rows)
+        for name, item, price, _ in rows:
+            if isinstance(item, items.DharmaPendant) and price <= player.gold:
+                player.gold -= price
+                player.modify_inventory(item)
+                return [{"item": name, "price": price, "purpose": "finale Death protection"}]
+        return []
+
+    def death_pendant(self):
+        return next(
+            (
+                stack[0]
+                for stack in self.player.inventory.values()
+                if stack and isinstance(stack[0], (items.DharmaPendant, items.RibbonPendant))
+            ),
+            None,
+        )
+
+    def finale_battle(self, player, enemy, tile):
+        if (
+            "death-protection" in self.studies
+            and isinstance(enemy, enemies.Vesperion)
+            and not CombatManagerCoreMixin._is_vesperion_false_final_combat(player, enemy)
+            and not player.has_status_protection("Death")
+            and (pendant := self.death_pendant()) is not None
+        ):
+            before = resources.snapshot(player)
+            if player.equip("Pendant", pendant):
+                self.log("gear", "finale Death protection", before, item=pendant.name)
+        return super().finale_battle(player, enemy, tile)
+
     def field_recovery(self):
         from src.core.persistent_afflictions import ensure_curses
 
         super().field_recovery()
         player = self.player
         if (
-            "retreat" not in self.studies
+            not {"retreat", "church-return"}.intersection(self.studies)
             or player.cls.name != "Sorcerer"
             or "Iron Golem" not in self.completed
-            or player.mana.current >= player.mana.max
         ):
             return
         curse = ensure_curses(player)["Polydipsia"]
         if not curse["active"] or curse.get("held_turns") or curse.get("exploration_steps", 0) < 9:
             return
-        potion = next(
-            (
-                stack[0]
-                for stack in player.inventory.values()
-                if stack and isinstance(stack[0], items.ManaPotion) and player.usable_item(stack[0])
-            ),
-            None,
-        )
-        if potion is not None:
-            before = resources.snapshot(player)
-            message = potion.use(player)
-            self.log("curse", "Mana Potion for thirst", before, message=message)
+        supplies = [(items.ManaPotion, player.mana)]
+        if "church-return" in self.studies:
+            supplies.extend(((items.HealthPotion, player.health), (items.Elixir, player.health)))
+        for item_type, resource in supplies:
+            if resource.current >= resource.max:
+                continue
+            potion = next(
+                (
+                    stack[0]
+                    for stack in player.inventory.values()
+                    if stack and isinstance(stack[0], item_type) and player.usable_item(stack[0])
+                ),
+                None,
+            )
+            if potion is not None:
+                before = resources.snapshot(player)
+                message = potion.use(player)
+                label = (
+                    "Mana Potion for thirst"
+                    if item_type is items.ManaPotion
+                    else f"{potion.name} for thirst"
+                )
+                self.log("curse", label, before, message=message)
+                return
+
+    def planned_path(self, start, target, *, risk_aware=False):
+        from src.core.persistent_afflictions import has_curse
+
+        if (
+            "church-return" in self.studies
+            and target == resources.ENTRANCE
+            and self.player.cls.name == "Sorcerer"
+            and "Iron Golem" in self.completed
+            and has_curse(self.player, "Polydipsia")
+        ):
+            risk_aware = False
+        return super().planned_path(start, target, risk_aware=risk_aware)
 
     def study_policy(self, kind, name):
         cls = self.player.cls.name
         if not self.mid_campaign():
             return None
-        if "recovery" in self.studies and (cls, kind, name) == ("Sorcerer", "named", "Iron Golem"):
-            return IronGolemRecoveryPolicy
+        if (cls, kind, name) == ("Sorcerer", "named", "Iron Golem"):
+            if "golem-shock" in self.studies:
+                return SorcererGolemShockPolicy
+            if "golem-readiness" in self.studies:
+                return SorcererGolemPolicy
+            if "recovery" in self.studies:
+                return IronGolemRecoveryPolicy
+        if "wizard-archvile" in self.studies and (cls, kind, name) == (
+            "Wizard",
+            "ordinary",
+            "Archvile",
+        ):
+            return WizardArchvilePolicy
         if (
             "ordinary" in self.studies
             and kind == "ordinary"

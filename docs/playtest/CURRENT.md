@@ -962,6 +962,24 @@ consumes the item, and leaves the cure to the Church. Compare an early
 Iron Golem potion against a later potion on the same Sorcerer build and
 record which supplies remain for the return.
 
+On Sorcerer case 22, compare the usual return with the shorter mapped
+return to the Church. Use a Mana Potion with a mana deficit, or a
+Health Potion with an HP deficit, just before the next thirst tick.
+Record the remaining supplies, encounters on each return and whether
+the cure is reachable before organ failure.
+
+On Wizard case 69, keep the earned build and use Ice Block as health
+falls during Archvile's repeated Terrify and Regen. Check whether a
+player can see when to cast, then record HP, MP and turns after the
+fight and during the rest of the return trip.
+
+Check the Jeweler's Pendants tab before and after turning in The Holy
+Relics. Confirm that Sergeant Varr mentions the ward and its source,
+then buy it at the displayed price and verify the charge and equip
+choice. Wear it in true Vesperion and check that the Shadow damage and
+stat drain still resolve, that the instant kill is blocked, and that
+the ending save reloads with the pendant equipped.
+
 For the late-boss follow-up, compare guarding from the first warning with
 guarding just before the forecasted release. Use a saved Templar or Wizard
 to time active turns and real seconds around the grounded and cooled-hide

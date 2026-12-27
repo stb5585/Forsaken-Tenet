@@ -577,6 +577,14 @@ uses the existing finale policy on the current production runtime;
 requires a new output directory and retains terminal failures. Export with
 the same cohort, policy and optional case-index arguments plus
 `--export-dir reports/campaign_progression --prefix <unique-prefix>`.
+With `--control --counterplay --pacing`, repeat `--study` to combine
+Sorcerer Iron Golem recovery (`golem-readiness`) or the Shock priority
+comparison (`golem-shock`), the shorter Church
+return with owned drinks (`church-return`), Wizard Ice Block against
+Archvile (`wizard-archvile`), and a paid Dharma Pendant purchase for
+true Vesperion (`death-protection`). The
+[readiness plan](../docs/exec-plans/active/2026-12-27-sorcerer-wizard-finale-readiness.md)
+lists the matched case IDs and control flags.
 For the targeted cohort, supply `--baseline` pointing to the prior full
 finale-readiness routes CSV. Export rejects wrong identities, invalid
 intents, errors and incomplete receipts. This is a screening design, not

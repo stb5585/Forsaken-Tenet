@@ -840,6 +840,50 @@ class IronGolemRecoveryPolicy(FocusedCounterplayPolicy):
         return 0.65
 
 
+class SorcererGolemPolicy(FocusedCounterplayPolicy):
+    """Use earlier owned recovery without preempting most elemental attacks."""
+
+    def immediate_recovery_threshold(self):
+        return 0.60
+
+    def recovery_elixir_threshold(self):
+        return 0.75
+
+
+class SorcererGolemShockPolicy(SorcererGolemPolicy):
+    """Prioritize the Golem's Electric weakness and use earned Elixirs early."""
+
+    def recovery_elixir_threshold(self):
+        return 0.95
+
+    def damage_score(self, actor, enemy, ability, action):
+        score = super().damage_score(actor, enemy, ability, action)
+        return 3 * score if ability.name == "Shock" else score
+
+
+class WizardArchvilePolicy(FocusedCounterplayPolicy):
+    """Use the Wizard's learned Ice Block when health runs low against Archvile."""
+
+    def __call__(self, engine):
+        actor = engine.attacker
+        if (
+            actor is engine.player
+            and actor.health.current < 0.48 * actor.health.max
+            and not _active(actor, "magic_effects", "Ice Block")
+            and self.turn - self.last_support.get("Ice Block", -10) >= 4
+        ):
+            for entry in learned_action_presentations(actor, engine=engine):
+                if (
+                    entry.choice == "Ice Block"
+                    and entry.enabled
+                    and entry.engine_action in engine.available_actions
+                ):
+                    self.turn += 1
+                    self.last_support["Ice Block"] = self.turn
+                    return engine.prepare_intent(entry.engine_action, entry.choice)
+        return super().__call__(engine)
+
+
 class LateWindowPolicy(FocusedCounterplayPolicy):
     """Spend exposed boss opportunities attacking and retain established closed-phase tactics."""
 

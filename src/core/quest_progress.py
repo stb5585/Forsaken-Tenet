@@ -448,6 +448,12 @@ def has_all_relics(player) -> bool:
     return False
 
 
+def holy_relics_reported(player) -> bool:
+    """Check that the player reported the collection and still holds all six relics."""
+    quest = getattr(player, "quest_dict", {}).get("Main", {}).get(HOLY_RELICS, {})
+    return bool(quest.get("Turned In")) and has_all_relics(player)
+
+
 def _sergeant_main_template(quest_name: str) -> dict[str, Any] | None:
     from src.core.data.data_loader import get_quests
 

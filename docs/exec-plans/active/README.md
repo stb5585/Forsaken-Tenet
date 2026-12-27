@@ -106,5 +106,7 @@
 
 - [Campaign retreat and long fights](2026-12-27-campaign-retreat-and-long-fights.md) — matched Sorcerer recovery, ordinary outliers and late-boss tactics.
 
+- [Sorcerer, Wizard and finale readiness](2026-12-27-sorcerer-wizard-finale-readiness.md) — selective recovery, Wizard Archvile survival and earned Death protection.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

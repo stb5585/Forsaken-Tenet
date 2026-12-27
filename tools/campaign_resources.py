@@ -478,8 +478,8 @@ class CampaignRun:
             for item in stack:
                 p.modify_inventory(item)
         p.storage.clear()
-        purchases = []
         rows = campaign.public_shop_rows(p)
+        purchases = self.priority_supplies(next_enemy, rows)
         # Cheap early supplies are legal even when they exceed 12% of starting gold.
         supply_targets = (
             ((items.HealthPotion, 6), (items.ManaPotion, 3))
@@ -535,6 +535,10 @@ class CampaignRun:
 
     def additional_supplies(self):
         """Opt-in subclass hook after ordinary equipment and supply purchases."""
+        return []
+
+    def priority_supplies(self, next_enemy, rows):
+        """Reserve an opt-in purchase before ordinary shopping spends the budget."""
         return []
 
     def mid_campaign(self):

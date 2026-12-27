@@ -664,7 +664,7 @@
           },
           "Requires": "Uncertain Reports",
           "Start Text": "I've matched your relic against the old ledgers. The names and shapes are damaged, but the pattern is too consistent to ignore. Six reports. Six sealed chambers. Six objects that made wounded soldiers sound like priests and liars at the same time. I won't pretend I understand what they are, but the final threshold reacts to this kind of power. Recover the rest before something down there decides the pattern for us.",
-          "End Text": "Six relics, six reports, and somehow the ledgers make less sense than when we started. Still, the final threshold answers to them. I don't know if they are weapons, keys, or warnings, but they are the only proof we have that the way ahead can be opened and survived.",
+          "End Text": "Six relics, six reports, and somehow the ledgers make less sense than when we started. Still, the final threshold answers to them. I don't know if they are weapons, keys, or warnings, but they are the only proof we have that the way ahead can be opened and survived. Before you go, ask the Jeweler about the Dharma Pendant. It wards against sudden death.",
           "Help Text": "The relics appear tied to sealed chambers and powerful guardians. Recover each one you find; the Sergeant is comparing their markings against old patrol reports.",
           "Reward": [
             "MedusaShield",
