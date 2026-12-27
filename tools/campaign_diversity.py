@@ -342,7 +342,8 @@ def main():
         parser.error("--counterplay requires --control")
     if args.pacing and not args.counterplay:
         parser.error("--pacing requires --counterplay")
-    cases = {"targeted": targeted_cases, "diverse": diverse_cases, "full": full_cases}[args.cohort]()
+    cohorts = {"targeted": targeted_cases, "diverse": diverse_cases, "full": full_cases}
+    cases = cohorts[args.cohort]()
     if args.case_index:
         selected = set(args.case_index)
         if len(selected) != len(args.case_index) or selected - {case.index for case in cases}:
