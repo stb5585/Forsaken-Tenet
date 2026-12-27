@@ -72,3 +72,58 @@ def test_polydipsia_incapacitation_cannot_refresh_stun_or_bypass_recovery():
     message = afflictions.polydipsia_tick(player, rng=SimpleNamespace(random=lambda: 1.0))
     assert player.status_effects["Stun"].active is False
     assert "struggles" in message
+
+
+def test_polydipsia_exploration_clock_save_load_and_church_cure():
+    import json
+
+    from src.core.save_system.player import PlayerDataSerializer
+    from src.core.town_services import cure_church_curses
+
+    player = _player()
+    player.change_location(1, 1, 1)
+    afflictions.apply_curse(player, "Polydipsia")
+    player.record_step(9)
+    player = PlayerDataSerializer.deserialize(
+        json.loads(json.dumps(PlayerDataSerializer.serialize(player))), skip_tiles=True
+    )
+    entry = afflictions.ensure_curses(player)["Polydipsia"]
+    assert entry["exploration_steps"] == 9
+    player.record_step(1)
+    assert entry["turns"] == 1 and entry["exploration_steps"] == 0
+    player.record_step(8)
+    assert "requires" in cure_church_curses(player)
+    assert afflictions.has_curse(player, "Polydipsia")
+    player.to_town()
+    player.town_heal()
+    assert afflictions.has_curse(player, "Polydipsia")
+    gold = player.gold
+    assert "expelled" in cure_church_curses(player)
+    assert player.gold == gold
+    afflictions.apply_curse(player, "Polydipsia")
+    player.record_step(2)
+    assert afflictions.ensure_curses(player)["Polydipsia"]["turns"] == 0
+
+
+def test_polydipsia_legacy_clock_and_water_hold_roundtrip():
+    import json
+
+    from src.core.save_system.player import PlayerDataSerializer
+
+    player = _player()
+    player.persistent_curses = {"Polydipsia": {"active": True, "turns": 20}}
+    bladder = items.WaterBladder()
+    bladder.use(player)
+    player.record_step(9)
+    player = PlayerDataSerializer.deserialize(
+        json.loads(json.dumps(PlayerDataSerializer.serialize(player))), skip_tiles=True
+    )
+    player.record_step(1)
+    entry = afflictions.ensure_curses(player)["Polydipsia"]
+    assert entry["turns"] == 20
+    assert "held_turns" not in entry
+    player.record_step(10)
+    assert entry["turns"] == 21
+    entry["turns"] = 40
+    player.record_step(10)
+    assert not player.is_alive()

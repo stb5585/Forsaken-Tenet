@@ -227,15 +227,11 @@ class PlayerStateMixin:
             )
         from .. import persistent_afflictions as afflictions
 
-        if afflictions.has_curse(self, "Polydipsia"):
-            self._polydipsia_steps = int(getattr(self, "_polydipsia_steps", 0) or 0) + step_count
-            while self._polydipsia_steps >= 10:
-                self._polydipsia_steps -= 10
-                message = afflictions.polydipsia_tick(self)
-                if message:
-                    pending = getattr(self, "_exploration_messages", [])
-                    pending.append(message)
-                    self._exploration_messages = pending
+        messages = afflictions.advance_polydipsia_steps(self, step_count)
+        if messages:
+            pending = getattr(self, "_exploration_messages", [])
+            pending.extend(messages)
+            self._exploration_messages = pending
 
     def record_stairs_used(self, count=1):
         stats = self.ensure_gameplay_stats()

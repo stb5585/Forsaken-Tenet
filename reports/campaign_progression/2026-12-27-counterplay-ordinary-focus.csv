@@ -1,0 +1,337 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp
+10,Human,Healer/Cleric/Templar,Behemoth,ordinary,56,Cleric,696,828,373,719,Serpent Staff,No OffHand,True,False,48,606,277,0
+10,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,687,847,505,733,Serpent Staff,No OffHand,True,False,19,732,425,0
+10,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,732,847,425,733,Serpent Staff,No OffHand,True,False,92,757,233,0
+10,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,757,847,382,733,Serpent Staff,No OffHand,True,False,11,811,322,0
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,58,Cleric,830,866,715,747,Serpent Staff,No OffHand,False,False,14,0,524,16
+11,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,732,845,449,733,Serpent Staff,No OffHand,True,False,48,628,353,0
+11,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,772,845,420,733,Serpent Staff,No OffHand,True,False,16,771,320,0
+11,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,771,845,467,733,Serpent Staff,No OffHand,True,False,92,754,275,0
+11,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,754,845,437,733,Serpent Staff,No OffHand,True,False,11,812,377,0
+11,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,847,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,10
+12,Human,Healer/Cleric/Templar,Behemoth,ordinary,58,Cleric,823,862,457,750,Serpent Staff,No OffHand,True,False,45,579,369,0
+12,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,59,Cleric,726,880,460,765,Serpent Staff,No OffHand,True,False,19,814,380,0
+12,Human,Healer/Cleric/Templar,Behemoth,ordinary,59,Cleric,814,880,555,765,Serpent Staff,No OffHand,True,False,45,475,475,0
+12,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,59,Cleric,865,880,475,765,Serpent Staff,No OffHand,True,False,4,827,443,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,60,Templar,798,902,736,780,War Hammer,Targe,True,False,33,902,561,0
+12,Human,Healer/Cleric/Templar,Sandworm,ordinary,60,Templar,820,902,539,780,War Hammer,Targe,True,False,37,735,447,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,60,Templar,895,902,582,780,War Hammer,Targe,True,False,12,709,550,0
+12,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,883,922,773,795,War Hammer,Glagwa,True,False,18,873,713,0
+12,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,63,Templar,888,962,631,825,War Hammer,Glagwa,True,False,6,854,609,0
+12,Human,Healer/Cleric/Templar,Sandworm,ordinary,64,Templar,982,982,840,840,Pernach,Glagwa,True,False,49,869,728,0
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,949,1002,833,855,Pernach,Glagwa,True,False,27,1002,781,0
+12,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,1002,1002,781,855,Pernach,Glagwa,True,False,27,776,719,0
+12,Human,Healer/Cleric/Templar,Sandworm,ordinary,68,Templar,1062,1062,609,900,Earth Hammer,No OffHand,True,False,11,947,469,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,70,Templar,1102,1102,838,930,Earth Hammer,No OffHand,True,False,14,920,702,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,70,Templar,920,1102,702,930,Earth Hammer,No OffHand,True,False,23,1102,460,0
+12,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,1045,1102,573,930,Earth Hammer,No OffHand,True,False,12,785,551,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,70,Templar,1051,1102,551,930,Earth Hammer,No OffHand,True,False,11,948,529,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,70,Templar,948,1102,529,930,Earth Hammer,No OffHand,True,False,6,948,414,0
+12,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,920,1102,541,930,Earth Hammer,No OffHand,True,False,7,867,519,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,74,Templar,1126,1182,796,990,Earth Hammer,No OffHand,True,False,16,959,691,0
+12,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,981,1182,599,990,Earth Hammer,No OffHand,True,False,16,1182,549,0
+12,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1322,1322,1095,1095,Great Maul,No OffHand,True,False,24,1150,1043,0
+12,Human,Healer/Cleric/Templar,Beholder,ordinary,81,Templar,1150,1322,1043,1095,Great Maul,No OffHand,True,False,6,1150,1021,0
+12,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1150,1322,1021,1095,Great Maul,No OffHand,True,False,27,1322,951,0
+13,Human,Healer/Cleric/Templar,Behemoth,ordinary,61,Templar,920,920,512,798,Spike Maul,No OffHand,True,False,41,801,452,0
+13,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,61,Templar,920,920,430,798,Spike Maul,No OffHand,True,False,13,835,398,0
+13,Human,Healer/Cleric/Templar,Behemoth,ordinary,61,Templar,835,920,600,798,Spike Maul,No OffHand,True,False,69,835,510,0
+13,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,835,920,510,798,Spike Maul,No OffHand,True,False,6,801,488,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,62,Templar,865,940,791,813,Spike Maul,No OffHand,True,False,33,940,616,0
+13,Human,Healer/Cleric/Templar,Sandworm,ordinary,62,Templar,878,940,594,813,Spike Maul,No OffHand,True,False,12,790,454,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,62,Templar,821,940,592,813,Spike Maul,No OffHand,True,False,33,556,423,0
+13,Human,Healer/Cleric/Templar,Warforged,ordinary,63,Templar,911,960,784,828,Spike Maul,No OffHand,True,False,14,847,568,0
+13,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,64,Templar,842,980,464,843,Spike Maul,No OffHand,True,False,6,808,442,0
+13,Human,Healer/Cleric/Templar,Sandworm,ordinary,65,Templar,1000,1000,858,858,Pernach,Glagwa,True,False,9,897,750,0
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,971,1020,851,873,Pernach,Glagwa,True,False,34,644,785,0
+13,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,1040,1040,785,888,Pernach,Glagwa,True,False,22,1040,745,0
+13,Human,Healer/Cleric/Templar,Sandworm,ordinary,69,Templar,936,1080,604,918,Earth Hammer,No OffHand,True,False,13,1055,488,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,71,Templar,1111,1120,856,948,Earth Hammer,No OffHand,True,False,11,1096,720,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,71,Templar,1096,1120,720,948,Earth Hammer,No OffHand,True,False,21,914,540,0
+13,Human,Healer/Cleric/Templar,Behemoth,ordinary,71,Templar,1080,1120,497,948,Earth Hammer,No OffHand,True,False,39,1120,437,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,72,Templar,1120,1140,837,963,Earth Hammer,No OffHand,True,False,11,1014,815,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,72,Templar,1014,1140,815,963,Earth Hammer,No OffHand,True,False,6,1014,700,0
+13,Human,Healer/Cleric/Templar,Behemoth,ordinary,72,Templar,1140,1140,882,963,Earth Hammer,No OffHand,True,False,18,918,840,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,75,Templar,1131,1200,670,1008,Earth Hammer,No OffHand,True,False,25,1143,426,0
+13,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,75,Templar,1200,1200,799,1008,Earth Hammer,No OffHand,True,False,30,922,737,0
+13,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1320,1320,1098,1098,Great Maul,No OffHand,True,False,18,1210,1056,0
+13,Human,Healer/Cleric/Templar,Beholder,ordinary,81,Templar,1210,1320,1056,1098,Great Maul,No OffHand,True,False,6,1210,1034,0
+13,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1210,1320,1034,1098,Great Maul,No OffHand,True,False,24,1067,982,0
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,664,828,559,719,Serpent Staff,No OffHand,True,False,38,647,327,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,828,828,470,719,Serpent Staff,No OffHand,True,False,40,663,366,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,56,Cleric,663,828,366,719,Serpent Staff,No OffHand,True,False,13,828,286,0
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,828,828,469,719,Serpent Staff,No OffHand,True,False,17,798,389,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,798,828,389,719,Serpent Staff,No OffHand,True,False,4,756,357,0
+14,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,822,866,663,747,Serpent Staff,No OffHand,True,False,16,866,583,0
+14,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,934,950,415,803,War Hammer,Glagwa,True,False,1,934,383,0
+14,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,934,950,575,803,War Hammer,Glagwa,True,False,11,834,403,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,783,971,729,817,Pernach,Glagwa,True,False,23,930,689,0
+14,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,884,1013,719,845,Earth Hammer,No OffHand,True,False,24,659,667,0
+14,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,1069,1118,861,915,Earth Hammer,No OffHand,True,False,10,872,839,0
+14,Human,Healer/Cleric/Templar,Behemoth,ordinary,74,Templar,1202,1202,971,971,Earth Hammer,No OffHand,True,False,17,1061,929,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1061,1202,929,971,Earth Hammer,No OffHand,True,False,33,1202,859,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1202,1202,827,971,Earth Hammer,No OffHand,True,False,19,960,795,0
+14,Human,Healer/Cleric/Templar,Basilisk,ordinary,74,Templar,1122,1202,633,971,Earth Hammer,No OffHand,True,False,8,1096,611,0
+14,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,80,Templar,1328,1328,1055,1055,Great Maul,No OffHand,True,False,19,1179,1023,0
+15,Human,Healer/Cleric/Templar,Warforged,ordinary,57,Cleric,788,843,685,737,Serpent Staff,No OffHand,True,False,22,821,501,0
+15,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,821,843,501,737,Serpent Staff,No OffHand,True,False,40,667,397,0
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,843,843,397,737,Serpent Staff,No OffHand,True,False,16,722,297,0
+15,Human,Healer/Cleric/Templar,Warforged,ordinary,57,Cleric,722,843,482,737,Serpent Staff,No OffHand,True,False,17,840,402,0
+15,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,840,843,402,737,Serpent Staff,No OffHand,True,False,4,798,370,0
+15,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,59,Cleric,872,879,735,767,Serpent Staff,No OffHand,True,False,28,879,695,0
+15,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,901,941,468,812,Earth Hammer,No OffHand,True,False,1,901,436,0
+15,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,901,941,436,812,Earth Hammer,No OffHand,True,False,40,715,354,0
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,909,961,805,827,Earth Hammer,No OffHand,True,False,14,763,783,0
+15,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,934,1001,769,857,Earth Hammer,No OffHand,True,False,35,800,695,0
+15,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,994,1101,856,932,Earth Hammer,No OffHand,True,False,10,805,834,0
+15,Human,Healer/Cleric/Templar,Behemoth,ordinary,74,Templar,1181,1181,992,992,Earth Hammer,No OffHand,True,False,17,1041,950,0
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1041,1181,950,992,Earth Hammer,No OffHand,True,False,27,1123,880,0
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1145,1181,848,992,Earth Hammer,No OffHand,True,False,19,884,816,0
+15,Human,Healer/Cleric/Templar,Basilisk,ordinary,74,Templar,1104,1181,676,992,Earth Hammer,No OffHand,True,False,8,1078,654,0
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,80,Templar,1301,1301,1082,1082,Great Maul,No OffHand,True,False,19,1149,1050,0
+16,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,798,862,666,750,Serpent Staff,No OffHand,True,False,18,839,522,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,839,862,522,750,Serpent Staff,No OffHand,True,False,40,693,418,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,58,Cleric,693,862,418,750,Serpent Staff,No OffHand,True,False,13,862,338,0
+16,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,862,862,534,750,Serpent Staff,No OffHand,True,False,17,829,454,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,829,862,454,750,Serpent Staff,No OffHand,True,False,4,787,422,0
+16,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Earth Hammer,No OffHand,True,False,4,864,768,0
+16,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,887,962,481,825,Earth Hammer,No OffHand,True,False,1,887,449,0
+16,Human,Healer/Cleric/Templar,Warforged,ordinary,63,Templar,887,962,449,825,Earth Hammer,No OffHand,True,False,24,890,385,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,930,982,818,840,Earth Hammer,No OffHand,True,False,28,982,768,0
+16,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,939,1002,745,855,Earth Hammer,No OffHand,True,False,24,756,705,0
+16,Human,Healer/Cleric/Templar,Behemoth,ordinary,70,Templar,1043,1102,876,930,Earth Hammer,No OffHand,True,False,10,853,854,0
+16,Human,Healer/Cleric/Templar,Behemoth,ordinary,74,Templar,1182,1182,990,990,Earth Hammer,No OffHand,True,False,17,1042,948,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1042,1182,948,990,Earth Hammer,No OffHand,True,False,27,1124,878,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,74,Templar,1137,1182,846,990,Earth Hammer,No OffHand,True,False,19,876,814,0
+16,Human,Healer/Cleric/Templar,Basilisk,ordinary,74,Templar,1105,1182,674,990,Earth Hammer,No OffHand,True,False,8,1080,652,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1322,1322,1095,1095,Great Maul,No OffHand,True,False,19,1170,1063,0
+17,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,866,920,775,797,Earth Hammer,No OffHand,True,False,27,920,683,0
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,920,920,683,797,Earth Hammer,No OffHand,True,False,12,805,661,0
+17,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,61,Templar,805,920,661,797,Earth Hammer,No OffHand,True,False,22,885,611,0
+17,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,885,920,611,797,Earth Hammer,No OffHand,True,False,20,734,557,0
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,920,920,557,797,Earth Hammer,No OffHand,True,False,16,765,525,0
+17,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,940,940,561,812,Earth Hammer,No OffHand,True,False,1,940,529,0
+17,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,940,940,529,812,Earth Hammer,No OffHand,True,False,38,895,455,0
+17,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,1040,1040,799,887,Earth Hammer,No OffHand,True,False,12,811,777,0
+17,Human,Healer/Cleric/Templar,Behemoth,ordinary,71,Templar,1040,1120,861,947,Earth Hammer,No OffHand,True,False,10,853,839,0
+17,Human,Healer/Cleric/Templar,Behemoth,ordinary,75,Templar,1200,1200,1007,1007,Earth Hammer,No OffHand,True,False,7,1046,985,0
+17,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,75,Templar,1046,1200,985,1007,Earth Hammer,No OffHand,True,False,7,1001,963,0
+17,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,75,Templar,1200,1200,913,1007,Earth Hammer,No OffHand,True,False,19,1099,871,0
+17,Human,Healer/Cleric/Templar,Basilisk,ordinary,75,Templar,1012,1200,639,1007,Earth Hammer,No OffHand,True,False,8,1000,617,0
+17,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,81,Templar,1320,1320,1097,1097,Great Maul,No OffHand,True,False,13,1204,1065,0
+18,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,327,350,510,544,Kris,Infernal Grimoire,True,False,1,327,500,0
+18,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,35,Sorcerer,289,360,358,564,Kris,Infernal Grimoire,True,False,1,289,348,0
+18,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,44,Sorcerer,450,450,596,756,Kris,Treatise of Balance,True,False,4,388,576,0
+18,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,45,Sorcerer,372,460,468,779,Kris,Treatise of Balance,True,False,1,372,458,0
+18,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,48,Sorcerer,394,490,502,848,Rondel,Treatise of Balance,True,False,2,365,492,0
+19,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,327,350,510,544,Kris,Infernal Grimoire,True,False,1,327,500,0
+19,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,35,Sorcerer,289,360,358,564,Kris,Infernal Grimoire,True,False,1,289,348,0
+19,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148
+20,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,359,380,580,604,Kris,Infernal Grimoire,True,False,1,359,570,0
+20,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,39,Sorcerer,356,400,614,646,Kris,Infernal Grimoire,True,False,1,356,604,0
+20,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,590,590,681,1091,Rondel,Treatise of Balance,True,False,22,17,633,0
+20,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74
+21,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,359,380,580,604,Kris,Infernal Grimoire,True,False,1,359,570,0
+21,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,39,Sorcerer,356,400,614,646,Kris,Infernal Grimoire,True,False,1,356,604,0
+21,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,61,Wizard,596,620,728,1178,Rondel,Dragon Rouge,True,False,21,467,686,0
+21,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,61,Wizard,544,620,646,1178,Rondel,Dragon Rouge,True,False,22,620,1160,0
+21,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,61,Wizard,620,620,1160,1178,Rondel,Dragon Rouge,True,False,7,541,1121,0
+21,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,541,620,1121,1178,Rondel,Dragon Rouge,True,False,8,495,1081,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,62,Wizard,539,630,1158,1208,Rondel,Dragon Rouge,True,False,7,539,1029,0
+21,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,62,Wizard,597,630,995,1208,Rondel,Dragon Rouge,True,False,7,557,935,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,62,Wizard,630,630,795,1208,Rondel,Dragon Rouge,True,False,7,610,675,0
+21,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,63,Wizard,610,640,1138,1238,Rondel,Dragon Rouge,True,False,5,428,1088,0
+21,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,64,Wizard,650,650,874,1268,Rondel,Dragon Rouge,True,False,6,622,824,0
+21,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,65,Wizard,660,660,1299,1299,Rondel,Dragon Rouge,True,False,9,627,1249,0
+21,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,66,Wizard,444,670,1025,1330,Rondel,Dragon Rouge,True,False,7,413,983,0
+21,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,66,Wizard,413,670,983,1330,Rondel,Dragon Rouge,True,False,10,218,919,0
+21,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,70,Wizard,605,710,1051,1454,Rondel,Dragon Rouge,True,False,4,551,1009,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,71,Wizard,601,720,1444,1486,Kukri,Dragon Rouge,True,False,4,601,1298,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,71,Wizard,601,720,1298,1486,Kukri,Dragon Rouge,True,False,10,543,1189,0
+21,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,696,730,1161,1518,Kukri,Dragon Rouge,True,False,10,460,1136,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,633,730,1136,1518,Kukri,Dragon Rouge,True,False,7,589,1094,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,589,730,1094,1518,Kukri,Dragon Rouge,True,False,4,589,1052,0
+21,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,642,730,1142,1518,Kukri,Dragon Rouge,True,False,7,427,1114,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,75,Wizard,760,760,1493,1617,Kukri,Dragon Rouge,True,False,7,655,1451,0
+21,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,76,Wizard,690,770,1417,1650,Kukri,Dragon Rouge,True,False,8,519,1355,0
+21,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,81,Wizard,820,820,1820,1820,Kukri,Vedas,True,False,17,573,1738,0
+21,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,81,Wizard,762,820,1738,1820,Kukri,Vedas,True,False,4,762,1696,0
+21,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,81,Wizard,762,820,1696,1820,Kukri,Vedas,True,False,7,745,1634,0
+22,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,337,350,538,544,Kris,Elemental Primer,True,False,1,337,528,0
+23,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,337,350,538,544,Kris,Elemental Primer,True,False,1,337,528,0
+23,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,57,Sorcerer,552,580,1024,1064,Kris,Elemental Primer,True,False,8,474,974,0
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,474,580,974,1064,Kris,Elemental Primer,True,False,28,505,934,0
+23,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,505,580,934,1064,Kris,Elemental Primer,True,False,46,409,798,0
+23,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,57,Sorcerer,557,580,798,1064,Kris,Elemental Primer,True,False,5,524,758,0
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,524,580,758,1064,Kris,Elemental Primer,True,False,6,486,718,0
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,600,600,946,1116,Kris,Elemental Primer,True,False,37,449,906,0
+23,Human,Mage/Sorcerer/Wizard,Shadow Serpent,ordinary,60,Wizard,506,610,732,1148,Kris,Elemental Primer,True,False,7,412,692,0
+23,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,60,Wizard,610,610,692,1148,Kris,Elemental Primer,True,False,5,539,652,0
+23,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,65,Wizard,571,660,977,1299,Rondel,Dragon Rouge,True,False,18,517,959,0
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,367,380,574,604,Kris,Elemental Primer,True,False,1,367,564,0
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,True,False,12,209,452,0
+24,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,58,Sorcerer,550,590,1012,1092,Kris,Elemental Primer,True,False,8,463,962,0
+24,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,58,Sorcerer,590,590,962,1092,Kris,Elemental Primer,True,False,18,370,922,0
+24,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,58,Sorcerer,513,590,922,1092,Kris,Elemental Primer,True,False,61,93,702,0
+24,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,58,Sorcerer,590,590,1092,1092,Kris,Elemental Primer,True,False,5,554,1052,0
+24,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,554,600,1052,1118,Kris,Elemental Primer,True,False,6,512,1012,0
+24,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,60,Wizard,536,610,1005,1150,Kris,Elemental Primer,True,False,45,532,949,0
+24,Human,Mage/Sorcerer/Wizard,Shadow Serpent,ordinary,60,Wizard,504,610,769,1150,Kris,Elemental Primer,True,False,7,402,729,0
+24,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,60,Wizard,567,610,729,1150,Kris,Elemental Primer,True,False,5,486,689,0
+24,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,64,Wizard,612,650,1236,1270,Kris,Dragon Rouge,True,False,16,503,1130,0
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,367,380,574,604,Kris,Elemental Primer,True,False,1,367,564,0
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,True,False,12,209,452,0
+25,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,61,Wizard,590,620,1137,1177,Kris,Treatise of Balance,True,False,7,555,1087,0
+25,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,555,620,1087,1177,Kris,Treatise of Balance,True,False,8,471,1047,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,61,Wizard,620,620,1047,1177,Kris,Treatise of Balance,True,False,10,421,993,0
+25,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,61,Wizard,584,620,993,1177,Kris,Treatise of Balance,True,False,5,543,953,0
+25,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,543,620,953,1177,Kris,Treatise of Balance,True,False,6,536,909,0
+25,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,62,Wizard,630,630,1067,1207,Kris,Treatise of Balance,True,False,13,436,1027,0
+25,Human,Mage/Sorcerer/Wizard,Shadow Serpent,ordinary,62,Wizard,525,630,887,1207,Kris,Treatise of Balance,True,False,13,534,837,0
+25,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,62,Wizard,534,630,837,1207,Kris,Treatise of Balance,True,False,5,488,797,0
+25,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,626,680,957,1359,Rondel,Dragon Rouge,True,False,15,391,907,0
+25,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,622,730,1400,1516,Kukri,Dragon Rouge,True,False,4,557,1369,0
+25,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,75,Wizard,760,760,1615,1615,Kukri,Dragon Rouge,True,False,4,636,1564,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,75,Wizard,636,760,1564,1615,Kukri,Dragon Rouge,True,False,9,481,1502,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,75,Wizard,725,760,1440,1615,Kukri,Dragon Rouge,True,False,5,655,1391,0
+25,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,75,Wizard,177,760,1301,1615,Kukri,Dragon Rouge,True,False,1,177,1281,0
+25,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,81,Wizard,820,820,1813,1813,Kukri,Vedas,True,False,7,746,1771,0
+54,Human,Healer/Cleric/Templar,Behemoth,ordinary,56,Cleric,739,828,408,719,Serpent Staff,No OffHand,True,False,48,484,699,0
+54,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,847,847,611,733,Serpent Staff,No OffHand,True,False,13,707,519,0
+54,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,707,847,519,733,Serpent Staff,No OffHand,True,False,51,729,423,0
+54,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,729,847,423,733,Serpent Staff,No OffHand,True,False,11,782,363,0
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,58,Cleric,826,866,715,747,Serpent Staff,No OffHand,False,False,14,0,524,13
+55,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,775,845,454,733,Serpent Staff,No OffHand,True,False,48,596,358,0
+55,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,705,845,409,733,Serpent Staff,No OffHand,True,False,22,765,277,0
+55,Human,Healer/Cleric/Templar,Behemoth,ordinary,57,Cleric,765,845,439,733,Serpent Staff,No OffHand,True,False,92,754,247,0
+55,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,754,845,405,733,Serpent Staff,No OffHand,True,False,11,812,345,0
+55,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,847,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,7
+56,Human,Healer/Cleric/Templar,Behemoth,ordinary,58,Cleric,823,862,437,750,Serpent Staff,No OffHand,True,False,39,284,373,0
+56,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,59,Cleric,862,880,457,765,Serpent Staff,No OffHand,True,False,28,842,325,0
+56,Human,Healer/Cleric/Templar,Behemoth,ordinary,59,Cleric,842,880,509,765,Serpent Staff,No OffHand,True,False,106,880,741,0
+56,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,59,Cleric,880,880,741,765,Serpent Staff,No OffHand,True,False,4,842,709,0
+56,Human,Healer/Cleric/Templar,Beholder,ordinary,60,Templar,843,902,716,780,Mace,Targe,True,False,33,902,541,0
+56,Human,Healer/Cleric/Templar,Sandworm,ordinary,60,Templar,858,902,509,780,Mace,Targe,True,False,12,722,417,0
+56,Human,Healer/Cleric/Templar,Beholder,ordinary,60,Templar,895,902,529,780,Mace,Targe,True,False,12,709,497,0
+56,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,903,922,763,795,Mace,Glagwa,True,False,5,862,711,0
+56,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,63,Templar,851,962,575,825,Mace,Glagwa,True,False,8,776,467,0
+56,Human,Healer/Cleric/Templar,Sandworm,ordinary,64,Templar,982,982,840,840,Pernach,Glagwa,True,False,9,875,732,0
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Glagwa,False,False,79,0,369,152
+57,Human,Healer/Cleric/Templar,Behemoth,ordinary,61,Templar,846,920,492,798,Spike Maul,No OffHand,True,False,29,889,452,0
+57,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,61,Templar,766,920,430,798,Spike Maul,No OffHand,True,False,16,920,390,0
+57,Human,Healer/Cleric/Templar,Behemoth,ordinary,61,Templar,920,920,599,798,Spike Maul,No OffHand,True,False,38,753,539,0
+57,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,753,920,539,798,Spike Maul,No OffHand,True,False,6,731,487,0
+57,Human,Healer/Cleric/Templar,Beholder,ordinary,62,Templar,910,940,769,813,Spike Maul,No OffHand,True,False,4,910,725,0
+57,Human,Healer/Cleric/Templar,Sandworm,ordinary,62,Templar,870,940,649,813,Spike Maul,No OffHand,True,False,12,779,509,0
+57,Human,Healer/Cleric/Templar,Beholder,ordinary,62,Templar,819,940,435,813,Spike Maul,No OffHand,True,False,33,940,764,0
+57,Human,Healer/Cleric/Templar,Warforged,ordinary,63,Templar,867,960,676,828,Spike Maul,No OffHand,True,False,11,807,504,0
+57,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,64,Templar,843,980,582,843,Spike Maul,No OffHand,True,False,6,807,506,0
+57,Human,Healer/Cleric/Templar,Sandworm,ordinary,65,Templar,1000,1000,858,858,Pernach,Targe,True,False,9,896,750,0
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Targe,False,False,84,0,241,42
+58,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,828,828,411,719,Serpent Staff,No OffHand,True,False,22,758,659,0
+58,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,758,828,659,719,Serpent Staff,No OffHand,True,False,40,744,567,0
+58,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,56,Cleric,744,828,567,719,Serpent Staff,No OffHand,True,False,22,724,435,0
+58,Human,Healer/Cleric/Templar,Warforged,ordinary,56,Cleric,724,828,435,719,Serpent Staff,No OffHand,True,False,17,828,355,0
+58,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,56,Cleric,828,828,498,719,Serpent Staff,No OffHand,True,False,4,786,466,0
+58,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,824,866,663,747,Serpent Staff,No OffHand,True,False,28,768,631,0
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,843,950,516,803,War Hammer,Glagwa,True,False,1,843,484,0
+58,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,843,950,484,803,War Hammer,Glagwa,True,False,11,743,312,0
+58,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,824,971,663,817,Pernach,Glagwa,True,False,23,959,623,0
+58,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,832,1013,675,845,Pernach,No OffHand,False,False,27,0,543,350
+59,Human,Healer/Cleric/Templar,Warforged,ordinary,57,Cleric,689,843,625,737,Serpent Staff,No OffHand,True,False,38,661,393,0
+59,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,843,843,393,737,Serpent Staff,No OffHand,True,False,40,752,677,0
+59,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,57,Cleric,752,843,677,737,Serpent Staff,No OffHand,True,False,34,843,561,0
+59,Human,Healer/Cleric/Templar,Warforged,ordinary,57,Cleric,843,843,561,737,Serpent Staff,No OffHand,True,False,17,811,481,0
+59,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,57,Cleric,811,843,481,737,Serpent Staff,No OffHand,True,False,4,769,449,0
+59,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,59,Cleric,872,879,735,767,Serpent Staff,No OffHand,True,False,11,709,683,0
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,793,941,466,812,Sledgehammer,No OffHand,True,False,1,793,434,0
+59,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,793,941,434,812,Sledgehammer,No OffHand,True,False,11,941,286,0
+59,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,922,961,805,827,Pernach,Glagwa,True,False,23,961,765,0
+59,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,1001,1001,725,857,Pernach,No OffHand,False,False,47,0,453,350
+60,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,862,862,606,750,Serpent Staff,No OffHand,True,False,18,702,454,0
+60,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,702,862,454,750,Serpent Staff,No OffHand,True,False,9,862,394,0
+60,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,58,Cleric,862,862,394,750,Serpent Staff,No OffHand,True,False,28,801,306,0
+60,Human,Healer/Cleric/Templar,Warforged,ordinary,58,Cleric,801,862,502,750,Serpent Staff,No OffHand,True,False,17,862,422,0
+60,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,58,Cleric,862,862,422,750,Serpent Staff,No OffHand,True,False,4,820,390,0
+60,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,60,Templar,902,902,780,780,Mace,No OffHand,True,False,6,819,768,0
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,814,962,449,825,Mace,No OffHand,True,False,1,814,417,0
+60,Human,Healer/Cleric/Templar,Warforged,ordinary,63,Templar,814,962,417,825,Mace,No OffHand,True,False,11,962,269,0
+60,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,943,982,818,840,Pernach,Glagwa,True,False,28,982,768,0
+60,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,972,1002,701,855,Pernach,No OffHand,False,False,47,0,429,350
+61,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,866,920,775,797,Mace,No OffHand,True,False,18,702,603,0
+61,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,920,920,603,797,Mace,No OffHand,True,False,12,804,581,0
+61,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,61,Templar,804,920,581,797,Mace,No OffHand,True,False,22,886,531,0
+61,Human,Healer/Cleric/Templar,Warforged,ordinary,61,Templar,886,920,531,797,Mace,No OffHand,True,False,16,905,379,0
+61,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,61,Templar,905,920,570,797,Mace,No OffHand,True,False,16,749,538,0
+61,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,940,940,538,812,War Hammer,No OffHand,True,False,1,940,506,0
+61,Human,Healer/Cleric/Templar,Warforged,ordinary,62,Templar,940,940,506,812,War Hammer,No OffHand,True,False,9,884,366,0
+61,Human,Healer/Cleric/Templar,Basilisk,ordinary,67,Templar,840,1040,691,887,Pernach,No OffHand,False,False,170,0,269,350
+62,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,327,350,510,544,Kris,Infernal Grimoire,True,False,1,327,500,0
+62,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,35,Sorcerer,289,360,358,564,Kris,Infernal Grimoire,True,False,1,289,348,0
+62,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,44,Sorcerer,450,450,596,756,Kris,Treatise of Balance,True,False,4,388,576,0
+62,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,45,Sorcerer,372,460,468,779,Kris,Treatise of Balance,True,False,1,372,458,0
+62,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,48,Sorcerer,394,490,502,848,Rondel,Treatise of Balance,True,False,2,365,492,0
+63,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,327,350,510,544,Kris,Infernal Grimoire,True,False,1,327,500,0
+63,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,35,Sorcerer,289,360,358,564,Kris,Infernal Grimoire,True,False,1,289,348,0
+63,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148
+64,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,359,380,580,604,Kris,Infernal Grimoire,True,False,1,359,570,0
+64,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,39,Sorcerer,356,400,614,646,Kris,Infernal Grimoire,True,False,1,356,604,0
+64,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,590,590,681,1091,Rondel,Treatise of Balance,True,False,22,17,633,0
+64,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74
+65,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,359,380,580,604,Kris,Infernal Grimoire,True,False,1,359,570,0
+65,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,39,Sorcerer,356,400,614,646,Kris,Infernal Grimoire,True,False,1,356,604,0
+65,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,61,Wizard,507,620,758,1178,Rondel,Dragon Rouge,True,False,18,499,722,0
+65,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,61,Wizard,571,620,682,1178,Rondel,Dragon Rouge,True,False,34,549,1158,0
+65,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,61,Wizard,549,620,1158,1178,Rondel,Dragon Rouge,True,False,7,470,1119,0
+65,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,614,620,1119,1178,Rondel,Dragon Rouge,True,False,8,569,1079,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,62,Wizard,539,630,1168,1208,Rondel,Dragon Rouge,True,False,7,539,1039,0
+65,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,62,Wizard,585,630,1005,1208,Rondel,Dragon Rouge,True,False,12,568,945,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,62,Wizard,512,630,805,1208,Rondel,Dragon Rouge,True,False,7,492,685,0
+65,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,63,Wizard,612,640,1138,1238,Rondel,Dragon Rouge,True,False,5,429,1088,0
+65,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,64,Wizard,650,650,874,1268,Rondel,Dragon Rouge,True,False,6,620,824,0
+65,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,65,Wizard,660,660,1299,1299,Rondel,Dragon Rouge,True,False,9,624,1249,0
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,66,Wizard,484,670,1033,1330,Rondel,Dragon Rouge,True,False,15,354,991,0
+65,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,66,Wizard,354,670,991,1330,Rondel,Dragon Rouge,True,False,10,152,927,0
+65,Human,Mage/Sorcerer/Wizard,Sandworm,ordinary,70,Wizard,583,710,1044,1454,Rondel,Dragon Rouge,True,False,4,529,1002,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,71,Wizard,720,720,1444,1486,Rondel,Dragon Rouge,True,False,4,720,1298,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,71,Wizard,720,720,1298,1486,Rondel,Dragon Rouge,True,False,10,654,1189,0
+65,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,611,730,1123,1518,Rondel,Dragon Rouge,True,False,10,374,1098,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,730,730,1098,1518,Rondel,Dragon Rouge,True,False,7,680,1056,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,680,730,1056,1518,Rondel,Dragon Rouge,True,False,4,680,1014,0
+65,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,637,730,997,1518,Rondel,Dragon Rouge,True,False,7,421,969,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,193,730,849,1518,Rondel,Dragon Rouge,True,False,2,193,829,0
+65,Human,Mage/Sorcerer/Wizard,Beholder,ordinary,72,Wizard,730,730,1276,1518,Rondel,Dragon Rouge,True,False,7,730,1083,0
+65,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,72,Wizard,730,730,1083,1518,Rondel,Dragon Rouge,True,False,20,461,981,0
+65,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,81,Wizard,715,820,1750,1820,Kukri,Vedas,True,False,13,582,1716,0
+66,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,337,350,538,544,Kris,Elemental Primer,True,False,1,337,528,0
+67,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,34,Sorcerer,337,350,538,544,Kris,Elemental Primer,True,False,1,337,528,0
+67,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,57,Sorcerer,548,580,1024,1064,Kris,Elemental Primer,True,False,8,470,974,0
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,470,580,974,1064,Kris,Elemental Primer,True,False,28,472,934,0
+67,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,472,580,934,1064,Kris,Elemental Primer,True,False,58,355,796,0
+67,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,57,Sorcerer,571,580,1024,1064,Kris,Elemental Primer,True,False,5,538,984,0
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,538,580,984,1064,Kris,Elemental Primer,True,False,6,500,944,0
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,596,598,946,1116,Kris,Elemental Primer,True,False,37,433,906,0
+67,Human,Mage/Sorcerer/Wizard,Shadow Serpent,ordinary,60,Wizard,410,607,686,1148,Kris,Elemental Primer,True,False,6,346,668,0
+67,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,60,Wizard,346,607,668,1148,Kris,Elemental Primer,True,False,5,275,628,0
+67,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,63,Wizard,634,634,1238,1238,Kris,Dragon Rouge,True,False,26,551,1100,0
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,367,380,574,604,Kris,Elemental Primer,True,False,1,367,564,0
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,True,False,12,209,452,0
+68,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,58,Sorcerer,554,590,1012,1092,Kris,Elemental Primer,True,False,8,467,962,0
+68,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,58,Sorcerer,587,590,962,1092,Kris,Elemental Primer,True,False,18,366,922,0
+68,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,58,Sorcerer,520,590,922,1092,Kris,Elemental Primer,True,False,28,406,814,0
+68,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,58,Sorcerer,540,590,814,1092,Kris,Elemental Primer,True,False,5,504,774,0
+68,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,58,Sorcerer,504,590,774,1092,Kris,Elemental Primer,True,False,6,462,734,0
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,37,Sorcerer,367,380,574,604,Kris,Elemental Primer,True,False,1,367,564,0
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,True,False,12,209,452,0
+69,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,61,Wizard,590,620,1137,1177,Kris,Treatise of Balance,True,False,7,555,1087,0
+69,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,555,620,1087,1177,Kris,Treatise of Balance,True,False,8,469,1047,0
+69,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,61,Wizard,620,620,1047,1177,Kris,Treatise of Balance,True,False,16,363,949,0
+69,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,61,Wizard,526,620,949,1177,Kris,Treatise of Balance,True,False,5,484,909,0
+69,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,61,Wizard,620,620,909,1177,Kris,Treatise of Balance,True,False,6,613,865,0
+69,Human,Mage/Sorcerer/Wizard,Shadow Serpent,ordinary,62,Wizard,630,630,837,1207,Kris,Treatise of Balance,True,False,24,552,777,0
+69,Human,Mage/Sorcerer/Wizard,Warforged,ordinary,62,Wizard,552,630,777,1207,Kris,Treatise of Balance,True,False,5,505,737,0
+69,Human,Mage/Sorcerer/Wizard,Basilisk,ordinary,67,Wizard,590,680,1079,1359,Rondel,Dragon Rouge,True,False,21,579,1029,0
+69,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,72,Wizard,635,730,1432,1516,Rondel,Dragon Rouge,True,False,4,570,1401,0
+69,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,75,Wizard,760,760,1615,1615,Rondel,Dragon Rouge,True,False,4,644,1564,0
+69,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,75,Wizard,644,760,1564,1615,Rondel,Dragon Rouge,True,False,14,500,1482,0
+69,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,75,Wizard,548,760,1420,1615,Rondel,Dragon Rouge,True,False,14,334,1342,0

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- Persist Polydipsia's partial exploration clock across saves and reset it
+  on cure/reinfection. Warn of water and Church counterplay when cursed.
+  The campaign verifier can explicitly seek the existing Church service
+  through real travel, without granting resources or weakening the curse.
+- Limit Antlion's Double Strike to one burst per encounter, preserving its
+  dual pincers, tunneling, health, rewards and other enemies' skills. Add
+  opt-in matched Sorcerer/Antlion and Templar/Shadow Serpent action-economy
+  verification using legal learned offense and owned recovery items.
+
 - Split elemental weapon strikes into 75% physical and 25% elemental damage,
   applying the corresponding resistance to each portion separately. Preserve
   neutral-target damage, contact armor, criticals, on-hit effects and item

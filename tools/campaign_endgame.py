@@ -41,6 +41,7 @@ from tools.analytics.readiness_policy import (
     EarnedTamingPreparedPolicy,
     EarnedTamingReviewPolicy,
     EncounterReviewPolicy,
+    FocusedCounterplayPolicy,
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
@@ -1003,6 +1004,71 @@ class ProgressionReadyRun(FinaleReadyRun):
         return super().battle_diagnostics(scenario, seed, kind, won)
 
 
+class CounterplayReadyRun(ProgressionReadyRun):
+    """Explicit Church retreat and encounter-scoped action economy."""
+
+    def town_curse_recovery(self):
+        from src.core.town_services import cure_church_curses
+
+        before = resources.snapshot(self.player)
+        if before["curses"]:
+            message = cure_church_curses(self.player)
+            self.log("curse", "Church cure", before, message=message)
+
+    def need_retreat(self):
+        from src.core.persistent_afflictions import has_curse
+
+        return has_curse(self.player, "Polydipsia") or super().need_retreat()
+
+    def field_recovery(self):
+        from src.core.persistent_afflictions import ensure_curses
+
+        super().field_recovery()
+        p = self.player
+        curse = ensure_curses(p)["Polydipsia"]
+        if not curse["active"] or curse.get("held_turns") or curse.get("exploration_steps", 0) < 9:
+            return
+        water = next(
+            (
+                item
+                for item in p.inventory.get("Water Bladder", [])
+                if item.charges > 0 and p.usable_item(item)
+            ),
+            None,
+        )
+        if water is not None:
+            before = resources.snapshot(p)
+            message = water.use(p)
+            self.log("curse", "Water Bladder sip", before, message=message, charges=water.charges)
+
+    def focused(self, kind, name):
+        return (
+            self.mid_campaign()
+            and kind == "ordinary"
+            and (self.player.cls.name, name)
+            in {("Sorcerer", "Antlion"), ("Templar", "Shadow Serpent")}
+        )
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        if self.focused(kind, getattr(enemy, "name", "")):
+            return FocusedCounterplayPolicy
+        return super().battle_policy(kind, enemy=enemy)
+
+    def diagnose_battle(self, room, name, kind):
+        return self.focused(kind, name) or super().diagnose_battle(room, name, kind)
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        if self.focused(kind, scenario.primary_enemy.name):
+            control = super().battle_policy(kind, enemy=scenario.primary_enemy)
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario, seed, policies=(control, FocusedCounterplayPolicy)
+                ),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1289,6 +1355,7 @@ def measure(
     finale_ready=False,
     progression_ready=False,
     progression_diagnostics=False,
+    counterplay_ready=False,
     race="Human",
 ):
     with readiness.seeded(case[2]):
@@ -1327,6 +1394,12 @@ def measure(
             if not finale_ready:
                 raise ValueError("Progression readiness requires finale readiness")
             run_type = ProgressionReadyRun
+        if counterplay_ready:
+            if not finale_ready or not progression_diagnostics or progression_ready:
+                raise ValueError(
+                    "Scoped counterplay requires prior preparation and progression diagnostics"
+                )
+            run_type = CounterplayReadyRun
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         if progression_ready or progression_diagnostics:
             options["progression_ready"] = progression_ready
@@ -1346,6 +1419,19 @@ def measure(
             **(
                 {"progression_ready": progression_ready}
                 if progression_ready or progression_diagnostics
+                else {}
+            ),
+            **(
+                {
+                    "counterplay_ready": True,
+                    "curse_evidence": [
+                        e
+                        for e in run.events
+                        if e["kind"] == "curse"
+                        or (e["kind"] == "retreat" and e["before"]["curses"])
+                    ],
+                }
+                if counterplay_ready
                 else {}
             ),
             "profile": case[1],
@@ -1404,6 +1490,11 @@ def measure(
                 for e in battles
                 if e["before"]["position"][2] >= 5
                 or not e["won"]
+                or (
+                    counterplay_ready
+                    and e["label"] in {"Antlion", "Shadow Serpent"}
+                    and e.get("matched_replays")
+                )
                 or (nightmare_ready and e["label"] == "Nightmare")
                 or (continuity_ready and e.get("encounter") != "ordinary")
             ],

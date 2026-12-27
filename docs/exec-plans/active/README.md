@@ -100,5 +100,7 @@
 
 - [Elemental weapon readiness](2026-12-26-elemental-weapon-readiness.md) — mixed weapon mitigation and matched campaign diagnostics.
 
+- [Persistent curse and class encounter counterplay](2026-12-27-curse-antlion-shadow-serpent.md) — real Church cure, durable curse clock, Antlion burst and Templar action economy.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

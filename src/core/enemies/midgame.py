@@ -865,7 +865,7 @@ class Werewolf2(Werewolf):
 
 class Antlion(Animal):
     """
-    modeled after the boss from FF2 (FFIV)
+    Burrowing predator with one concentrated pincers burst.
     """
 
     def __init__(self):
@@ -902,6 +902,7 @@ class Antlion(Animal):
             },
         }
         self.resistance["Physical"] = 0.25
+        self.single_use_abilities = {"Double Strike"}
         self.action_stack = [
             {"ability": "Attack", "priority": ActionPriority.NORMAL},
             {"ability": "Double Strike", "priority": ActionPriority.NORMAL},

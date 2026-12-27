@@ -411,7 +411,9 @@ class ChurchManager(TownScreenBase):
                 quest_manager.check_and_offer("Priest")
 
             elif church_options[choice_idx] == "Cure Curses":
-                message = afflictions.cure_curses(self.player_char)
+                from ...core.town_services import cure_church_curses
+
+                message = cure_church_curses(self.player_char)
                 ConfirmationPopup(self.presenter, message, show_buttons=False).show(
                     **self.popup_show_kwargs()
                 )

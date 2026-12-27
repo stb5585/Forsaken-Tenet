@@ -168,3 +168,35 @@ def test_town_preparation_respects_form_equipment_gate():
     assert transformation.is_transformed(lycan)
     assert lycan.equipment == gear
     assert not any("slot" in p for p in setup["purchases"])
+
+
+def test_counterplay_scope_and_real_church_recovery():
+    from src.core import enemies, persistent_afflictions
+    from tools.analytics.readiness_policy import FocusedCounterplayPolicy
+
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.CounterplayReadyRun(*case.itinerary, progression_ready=False)
+    p = run.player
+    p.cls.name = "Sorcerer"
+    assert run.battle_policy("ordinary", enemy=enemies.Antlion()) is not FocusedCounterplayPolicy
+    run.completed.append("Nightmare")
+    assert run.battle_policy("ordinary", enemy=enemies.Antlion()) is FocusedCounterplayPolicy
+    assert run.battle_policy("named", enemy=enemies.Antlion()) is not FocusedCounterplayPolicy
+    assert (
+        run.battle_policy("ordinary", enemy=enemies.ShadowSerpent()) is not FocusedCounterplayPolicy
+    )
+    p.cls.name = "Templar"
+    assert run.battle_policy("ordinary", enemy=enemies.ShadowSerpent()) is FocusedCounterplayPolicy
+    assert run.battle_policy("ordinary", enemy=enemies.Antlion()) is not FocusedCounterplayPolicy
+    p.change_location(1, 1, 1)
+    persistent_afflictions.apply_curse(p, "Polydipsia")
+    assert run.need_retreat()
+    p.to_town()
+    p.town_heal()
+    assert persistent_afflictions.has_curse(p, "Polydipsia")
+    run.town_curse_recovery()
+    assert not persistent_afflictions.has_curse(p, "Polydipsia")
+    assert run.events[-1]["label"] == "Church cure"
+    assert run.events[-1]["before"]["curses"]["Polydipsia"]["active"]
+    assert not run.events[-1]["after"]["curses"]
