@@ -4,6 +4,23 @@ This is the durable combat architecture and balance decision reference. It
 documents current behavior, locks current defaults, records report questions,
 and gates future combat or balance changes behind explicit one-page specs.
 
+## Provisional encounter duration targets
+
+The owner clarified that frequent combat must resolve quickly. Ordinary
+encounters should generally finish within 10–20 simulator turns; the
+Minotaur should take about 15–20, with increasingly complex bosses approaching
+50–60 turns. These are review targets, not forced battle termination.
+The initial diagnostic upper bounds are 20 for ordinary fights and Minotaur,
+30 for other early bosses, 40 for middle-floor bosses and 60 for late bosses
+and finale encounters. These intermediate bounds are provisional.
+
+Record all linked battles, including successful early ordinary fights, and
+separate wins, defeats and timeouts when reviewing duration. Compare matched
+earned and rested copies before modifying production coefficients. Preserve
+telegraphs, guard windows, class identity, resource settlement and progression.
+Shorter defeats are not a balance improvement. Do not change XP or rewards
+solely to improve duration.
+
 ## Elemental weapon strike damage
 
 An equipped weapon (including natural weapons and off-hand weapons) that

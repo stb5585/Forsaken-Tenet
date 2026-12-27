@@ -102,5 +102,7 @@
 
 - [Persistent curse and class encounter counterplay](2026-12-27-curse-antlion-shadow-serpent.md) — real Church cure, durable curse clock, Antlion burst and Templar action economy.
 
+- [Campaign pacing and encounter readiness](2026-12-27-campaign-pacing.md) — all-battle duration receipts and scoped matched readiness candidates.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

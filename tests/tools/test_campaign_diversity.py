@@ -200,3 +200,56 @@ def test_counterplay_scope_and_real_church_recovery():
     assert run.events[-1]["label"] == "Church cure"
     assert run.events[-1]["before"]["curses"]["Polydipsia"]["active"]
     assert not run.events[-1]["after"]["curses"]
+
+
+def test_full_matrix_and_advisory_pacing_thresholds():
+    cases = diversity.full_cases()
+    assert len(cases) == 88
+    assert [case.index for case in cases] == list(range(88))
+    assert all(case.race == "Human" for case in cases)
+    assert diversity.turn_target("Minotaur", "named", 1) == 20
+    assert diversity.turn_target("Basilisk", "ordinary", 6) == 20
+    assert diversity.turn_target("Iron Golem", "named", 4) == 40
+    assert diversity.turn_target("Vesperion", "true-final", 6) == 60
+    row = {
+        "race": "Human",
+        "route": "Healer/Cleric/Templar",
+        "pacing_evidence": [
+            {
+                "enemy": "Basilisk",
+                "encounter": "ordinary",
+                "floor": 6,
+                "turns": turns,
+                "won": won,
+                "timeout": False,
+            }
+            for turns, won in ((20, True), (21, True), (100, False))
+        ],
+    }
+    receipts = list(diversity.pacing_rows(56, row))
+    assert [r["over_target"] for r in receipts] == [False, True, True]
+    assert [r["won"] for r in receipts] == [True, True, False]
+
+
+def test_pacing_candidate_scope_preserves_prior_counterplay():
+    from src.core import enemies
+    from tools.analytics.readiness_policy import FocusedCounterplayPolicy
+
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.PacingReadyRun(*case.itinerary, progression_ready=False)
+    p = run.player
+    p.cls.name = "Templar"
+    assert not run.pacing_scope("ordinary", "Basilisk")
+    run.completed.append("Nightmare")
+    assert run.pacing_scope("ordinary", "Basilisk")
+    assert run.battle_policy("ordinary", enemy=enemies.Basilisk()) is FocusedCounterplayPolicy
+    assert run.battle_policy("ordinary", enemy=enemies.ShadowSerpent()) is FocusedCounterplayPolicy
+    assert not run.pacing_scope("named", "Basilisk")
+    p.cls.name = "Cleric"
+    assert run.pacing_scope("ordinary", "Beholder")
+    assert not run.pacing_scope("ordinary", "Basilisk")
+    p.cls.name = "Sorcerer"
+    assert run.pacing_scope("named", "Iron Golem")
+    assert not run.pacing_scope("ordinary", "Iron Golem")
+    assert run.battle_policy("ordinary", enemy=enemies.Antlion()) is FocusedCounterplayPolicy
