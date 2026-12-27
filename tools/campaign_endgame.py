@@ -43,11 +43,14 @@ from tools.analytics.readiness_policy import (
     EarnedTamingReviewPolicy,
     EncounterReviewPolicy,
     FocusedCounterplayPolicy,
+    IronGolemRecoveryPolicy,
+    LateWindowPolicy,
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
     ProgressionReviewPolicy,
     StatusReviewPolicy,
+    TimedBossGuardPolicy,
     benefits_from_mana,
 )
 from tools.analytics.simulation_runner import run_battle
@@ -55,6 +58,7 @@ from tools.campaign_checkpoints import Presentation
 from tools.mid_campaign_readiness import linked_cases
 
 ENDGAME_TRAVEL_LIMIT = 6500
+PACING_STUDIES = ("recovery", "retreat", "ordinary", "late", "windows", "guard")
 # Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
 NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
 
@@ -284,6 +288,11 @@ class EndgameRun(resources.CampaignRun):
     def finale_policy(self, mode, enemy):
         return self.battle_policy("named")
 
+    def finale_diagnostics(self, scenario, seed, won):
+        if not won:
+            return {"matched_replays": resources.diagnostic_replays(scenario, seed)}
+        return {}
+
     def finale_battle(self, player, enemy, tile):
         if isinstance(enemy, enemies.Vesperion):
             mode = (
@@ -336,9 +345,11 @@ class EndgameRun(resources.CampaignRun):
         won = (
             mode != "false-final" and result.winner == player.name and not result.max_turns_reached
         )
-        diagnostics = {}
-        if diagnostic_input is not None and not won:
-            diagnostics["matched_replays"] = resources.diagnostic_replays(diagnostic_input, seed)
+        diagnostics = (
+            self.finale_diagnostics(diagnostic_input, seed, won)
+            if diagnostic_input is not None
+            else {}
+        )
         if companion_before["active"]:
             diagnostics["companion_before"] = companion_before
             diagnostics["companion_after"] = ability_mechanics.snapshot_tamed_companion(
@@ -1111,6 +1122,122 @@ class PacingReadyRun(CounterplayReadyRun):
         return super().battle_diagnostics(scenario, seed, kind, won)
 
 
+class PacingStudyRun(PacingReadyRun):
+    """Apply independent pacing experiments to the established earned itinerary."""
+
+    def __init__(self, *args, studies, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.studies = studies
+
+    def field_recovery(self):
+        from src.core.persistent_afflictions import ensure_curses
+
+        super().field_recovery()
+        player = self.player
+        if (
+            "retreat" not in self.studies
+            or player.cls.name != "Sorcerer"
+            or "Iron Golem" not in self.completed
+            or player.mana.current >= player.mana.max
+        ):
+            return
+        curse = ensure_curses(player)["Polydipsia"]
+        if not curse["active"] or curse.get("held_turns") or curse.get("exploration_steps", 0) < 9:
+            return
+        potion = next(
+            (
+                stack[0]
+                for stack in player.inventory.values()
+                if stack and isinstance(stack[0], items.ManaPotion) and player.usable_item(stack[0])
+            ),
+            None,
+        )
+        if potion is not None:
+            before = resources.snapshot(player)
+            message = potion.use(player)
+            self.log("curse", "Mana Potion for thirst", before, message=message)
+
+    def study_policy(self, kind, name):
+        cls = self.player.cls.name
+        if not self.mid_campaign():
+            return None
+        if "recovery" in self.studies and (cls, kind, name) == ("Sorcerer", "named", "Iron Golem"):
+            return IronGolemRecoveryPolicy
+        if (
+            "ordinary" in self.studies
+            and kind == "ordinary"
+            and (cls, name)
+            in {
+                ("Templar", "Archvile"),
+                ("Wizard", "Archvile"),
+                ("Cleric", "Behemoth"),
+            }
+        ):
+            return FocusedCounterplayPolicy
+        if (
+            "guard" in self.studies
+            and cls == "Templar"
+            and kind == "named"
+            and name in TimedBossGuardPolicy.SKILLS
+        ):
+            return TimedBossGuardPolicy
+        late_target = (
+            cls == "Templar"
+            and (kind, name)
+            in {("named", "Red Dragon"), ("named", "Cerberus"), ("true-final", "Vesperion")}
+        ) or (cls, kind, name) == ("Wizard", "named", "Cerberus")
+        if "late" in self.studies and late_target:
+            return FocusedCounterplayPolicy
+        if "windows" in self.studies and (
+            late_target
+            or (cls, kind, name) == ("Wizard", "named", "Red Dragon")
+            or (
+                cls in {"Ninja", "Grandmaster of Arms"}
+                and (kind, name) == ("true-final", "Vesperion")
+            )
+        ):
+            return LateWindowPolicy
+        return None
+
+    def battle_policy(self, kind="ordinary", *, enemy=None):
+        return self.study_policy(kind, getattr(enemy, "name", "")) or super().battle_policy(
+            kind, enemy=enemy
+        )
+
+    def diagnose_battle(self, room, name, kind):
+        return self.study_policy(kind, name) is not None or super().diagnose_battle(
+            room, name, kind
+        )
+
+    def battle_diagnostics(self, scenario, seed, kind, won):
+        enemy = scenario.primary_enemy
+        candidate = self.study_policy(kind, enemy.name)
+        if candidate is not None:
+            control = super().battle_policy(kind, enemy=enemy)
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario, seed, policies=(control, candidate)
+                ),
+                "battle_seed": seed,
+            }
+        return super().battle_diagnostics(scenario, seed, kind, won)
+
+    def finale_policy(self, mode, enemy):
+        return self.study_policy(mode, enemy.name) or super().finale_policy(mode, enemy)
+
+    def finale_diagnostics(self, scenario, seed, won):
+        enemy = scenario.primary_enemy
+        candidate = self.study_policy(scenario.mode, enemy.name)
+        if candidate is not None:
+            control = super().finale_policy(scenario.mode, enemy)
+            return {
+                "matched_replays": resources.diagnostic_replays(
+                    scenario, seed, policies=(control, candidate)
+                )
+            }
+        return super().finale_diagnostics(scenario, seed, won)
+
+
 class CambionAccessRun(EndgameRun):
     """Distinct optional branch: earn the Chalice and enter Cambion, not a normal-route prerequisite."""
 
@@ -1433,6 +1560,7 @@ def measure(
     pacing_ready=False,
     collect_pacing=False,
     race="Human",
+    studies=(),
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1483,6 +1611,15 @@ def measure(
         options = {"prefix_only": prefix_only} if nightmare_ready else {}
         if progression_ready or progression_diagnostics:
             options["progression_ready"] = progression_ready
+        if studies:
+            if (
+                not pacing_ready
+                or set(studies) - set(PACING_STUDIES)
+                or {"late", "windows"}.issubset(studies)
+            ):
+                raise ValueError("Pacing studies require the established pacing experiment")
+            run_type = PacingStudyRun
+            options["studies"] = frozenset(studies)
         run = run_type(*case, diagnose=True, race=race, **options)
         run.collect_pacing = collect_pacing or pacing_ready
         with resources.headless_settlement(run):
@@ -1497,6 +1634,7 @@ def measure(
         return {
             "route": "/".join(case[0]),
             "race": run.player.race.name,
+            **({"studies": sorted(studies)} if studies else {}),
             **(
                 {"progression_ready": progression_ready}
                 if progression_ready or progression_diagnostics

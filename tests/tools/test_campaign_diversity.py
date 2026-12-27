@@ -334,3 +334,85 @@ def test_pacing_candidate_scope_preserves_prior_counterplay():
     assert run.pacing_scope("named", "Iron Golem")
     assert not run.pacing_scope("ordinary", "Iron Golem")
     assert run.battle_policy("ordinary", enemy=enemies.Antlion()) is FocusedCounterplayPolicy
+
+
+def test_pacing_studies_scope_earlier_recovery_and_true_finale():
+    from src.core import enemies
+    from tools.analytics.readiness_policy import (
+        FocusedCounterplayPolicy,
+        IronGolemRecoveryPolicy,
+    )
+
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.PacingStudyRun(
+            *case.itinerary, progression_ready=False, studies={"recovery", "ordinary", "late"}
+        )
+    run.player.cls.name = "Sorcerer"
+    assert run.battle_policy("named", enemy=enemies.IronGolem()) is not IronGolemRecoveryPolicy
+    run.completed.append("Nightmare")
+    assert run.battle_policy("named", enemy=enemies.IronGolem()) is IronGolemRecoveryPolicy
+    assert run.study_policy("ordinary", "Iron Golem") is None
+    run.player.cls.name = "Templar"
+    assert run.battle_policy("ordinary", enemy=enemies.Archvile()) is FocusedCounterplayPolicy
+    assert run.study_policy("named", "Red Dragon") is FocusedCounterplayPolicy
+    assert run.study_policy("true-final", "Vesperion") is FocusedCounterplayPolicy
+    assert run.study_policy("false-final", "Vesperion") is None
+    run.player.cls.name = "Cleric"
+    assert run.study_policy("ordinary", "Behemoth") is FocusedCounterplayPolicy
+    assert run.study_policy("named", "Red Dragon") is None
+
+
+def test_retreat_study_uses_owned_mana_once_before_the_thirst_tick():
+    from src.core import items, persistent_afflictions
+
+    case = diversity.targeted_cases()[0]
+    with readiness.seeded(42):
+        run = endgame.PacingStudyRun(*case.itinerary, progression_ready=False, studies={"retreat"})
+    player = run.player
+    player.cls.name = "Sorcerer"
+    player.change_location(1, 1, 4)
+    player.mana.current = player.mana.max - 1
+    potion = items.ManaPotion()
+    player.modify_inventory(potion)
+    persistent_afflictions.apply_curse(player, "Polydipsia")
+    thirst = persistent_afflictions.ensure_curses(player)["Polydipsia"]
+    thirst["exploration_steps"] = 9
+    run.completed.append("Nightmare")
+    run.field_recovery()
+    assert potion in player.inventory[potion.name]
+    run.completed.append("Iron Golem")
+    run.field_recovery()
+    assert player.mana.current == player.mana.max
+    assert potion.name not in player.inventory
+    assert thirst["held_turns"] == 1
+    assert run.events[-1]["label"] == "Mana Potion for thirst"
+    player.modify_inventory(items.ManaPotion())
+    player.mana.current -= 1
+    run.field_recovery()
+    assert len(player.inventory[potion.name]) == 1
+
+
+def test_timed_boss_guard_uses_forecast_then_guards_if_release_is_next():
+    from src.core import enemies
+    from tools.analytics.readiness_policy import TimedBossGuardPolicy
+
+    dragon = enemies.RedDragon()
+    breath = dragon.spellbook["Skills"]["Dragon Breath (Fire)"]
+    breath.charging = True
+    breath.charge_turns = 2
+    engine = SimpleNamespace(
+        defender=dragon,
+        encounter=SimpleNamespace(members=[dragon]),
+        current_actor_id="player",
+        focus_target_id="dragon",
+    )
+    policy = TimedBossGuardPolicy()
+    engine.timeline_entries = lambda _: [
+        SimpleNamespace(actor_id=actor) for actor in ("player", "dragon", "player", "dragon")
+    ]
+    assert not policy.should_guard(engine)
+    breath.charge_turns = 1
+    assert policy.should_guard(engine)
+    engine.timeline_entries = lambda _: []
+    assert policy.should_guard(engine)

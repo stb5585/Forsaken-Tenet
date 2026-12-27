@@ -598,3 +598,13 @@ and mitigation that emit no event may appear only in the resource traces.
 Rested copies begin with full HP and mana drawn from the same earned entry.
 The encounter seed, inventory, gear, build, and existing afflictions are
 carried over. See the [campaign pacing plan](../docs/exec-plans/active/2026-12-27-campaign-pacing.md).
+
+With `--control --counterplay --pacing`, repeat `--study` to combine
+independent comparisons. `recovery` heals earlier against Iron Golem,
+`retreat` uses owned Mana Potions to hold a pending thirst tick,
+`ordinary` tests immediate offense against the measured Archvile and
+Behemoth cases, and `guard` uses the visible timeline and countdown for
+Templar Red Dragon and Cerberus guards. Compare `late` immediate offense
+and `windows` exposed-phase offense in separate runs. Use distinct raw
+directories and repeat the same flags for export. For a seed holdout,
+use `--seed` on a subset with one case per otherwise identical itinerary.

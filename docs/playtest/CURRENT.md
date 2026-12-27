@@ -955,3 +955,16 @@ Check whether players can identify the exposed window from the label and log.
 | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
 
 Human playtest sessions for this round are pending.
+
+For the retreat follow-up, spend an owned Mana Potion while below full mana
+with the next Polydipsia tick due. Check that the drink postpones one tick,
+consumes the item, and leaves the cure to the Church. Compare an early
+Iron Golem potion against a later potion on the same Sorcerer build and
+record which supplies remain for the return.
+
+For the late-boss follow-up, compare guarding from the first warning with
+guarding just before the forecasted release. Use a saved Templar or Wizard
+to time active turns and real seconds around the grounded and cooled-hide
+windows. In the true finale, exercise Oblivion while wearing a Dharma or
+Ribbon Pendant, and record the Shadow hit, survival, and stat drain when
+they occur. See the [matched follow-up](../CAMPAIGN_PROGRESSION_VERIFICATION.md#sorcerer-recovery-and-long-fight-follow-up).

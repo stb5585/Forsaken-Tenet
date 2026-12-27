@@ -1,0 +1,95 @@
+study,case,battle_seed,route_seed,enemy,character_class,variant,rested,won,turns,hp_left,mp_left,enemy_hp,consumables
+boss-phase,2,2255,1337,Red Dragon,Ninja,control,False,True,31,726,390,0,1
+boss-phase,2,2255,1337,Red Dragon,Ninja,control,True,True,46,706,336,0,1
+boss-phase,2,2255,1337,Red Dragon,Ninja,seven grounded opportunities,False,True,32,720,372,0,1
+boss-phase,2,2255,1337,Red Dragon,Ninja,seven grounded opportunities,True,True,32,720,426,0,1
+boss-phase,13,2255,1337,Red Dragon,Templar,control,False,True,55,933,442,0,1
+boss-phase,13,2255,1337,Red Dragon,Templar,control,True,True,55,933,504,0,1
+boss-phase,13,2255,1337,Red Dragon,Templar,seven grounded opportunities,False,True,63,728,506,0,1
+boss-phase,13,2255,1337,Red Dragon,Templar,seven grounded opportunities,True,True,63,728,568,0,1
+boss-phase,14,960,42,Red Dragon,Templar,control,False,True,58,542,335,0,1
+boss-phase,14,960,42,Red Dragon,Templar,control,True,True,42,890,557,0,1
+boss-phase,14,960,42,Red Dragon,Templar,seven grounded opportunities,False,True,47,683,239,0,1
+boss-phase,14,960,42,Red Dragon,Templar,seven grounded opportunities,True,True,135,488,13,0,3
+boss-phase,30,960,42,Red Dragon,Beast Master,control,False,True,19,561,621,0,0
+boss-phase,30,960,42,Red Dragon,Beast Master,control,True,True,19,561,686,0,0
+boss-phase,30,960,42,Red Dragon,Beast Master,seven grounded opportunities,False,True,19,561,621,0,0
+boss-phase,30,960,42,Red Dragon,Beast Master,seven grounded opportunities,True,True,19,561,686,0,0
+boss-phase,41,960,42,Red Dragon,Grandmaster of Arms,control,False,True,20,490,674,0,0
+boss-phase,41,960,42,Red Dragon,Grandmaster of Arms,control,True,True,20,569,744,0,0
+boss-phase,41,960,42,Red Dragon,Grandmaster of Arms,seven grounded opportunities,False,True,20,490,674,0,0
+boss-phase,41,960,42,Red Dragon,Grandmaster of Arms,seven grounded opportunities,True,True,20,569,744,0,0
+boss-phase,56,2255,1337,Red Dragon,Templar,control,False,True,93,839,213,0,2
+boss-phase,56,2255,1337,Red Dragon,Templar,control,True,True,79,521,375,0,1
+boss-phase,56,2255,1337,Red Dragon,Templar,seven grounded opportunities,False,True,71,813,341,0,2
+boss-phase,56,2255,1337,Red Dragon,Templar,seven grounded opportunities,True,True,71,922,407,0,2
+boss-phase,65,2255,1337,Red Dragon,Wizard,control,False,True,88,435,1097,0,4
+boss-phase,65,2255,1337,Red Dragon,Wizard,control,True,True,88,435,1217,0,4
+boss-phase,65,2255,1337,Red Dragon,Wizard,seven grounded opportunities,False,False,122,0,1124,555,7
+boss-phase,65,2255,1337,Red Dragon,Wizard,seven grounded opportunities,True,False,122,0,1244,555,7
+boss-phase,78,2255,1337,Red Dragon,Grandmaster of Arms,control,False,True,74,760,528,0,2
+boss-phase,78,2255,1337,Red Dragon,Grandmaster of Arms,control,True,True,68,724,650,0,2
+boss-phase,78,2255,1337,Red Dragon,Grandmaster of Arms,seven grounded opportunities,False,True,64,504,538,0,1
+boss-phase,78,2255,1337,Red Dragon,Grandmaster of Arms,seven grounded opportunities,True,True,87,647,620,0,2
+boss-phase,2,2129156238,1337,Vesperion,Ninja,25% exposed vulnerability,False,True,65,694,448,0,1
+boss-phase,2,2129156238,1337,Vesperion,Ninja,25% exposed vulnerability,True,True,58,699,399,0,1
+boss-phase,2,2129156238,1337,Vesperion,Ninja,control,False,True,72,902,544,0,2
+boss-phase,2,2129156238,1337,Vesperion,Ninja,control,True,True,72,825,802,0,2
+boss-phase,13,2129156238,1337,Vesperion,Templar,25% exposed vulnerability,False,False,15,0,672,3666,1
+boss-phase,13,2129156238,1337,Vesperion,Templar,25% exposed vulnerability,True,False,15,0,970,3666,1
+boss-phase,13,2129156238,1337,Vesperion,Templar,control,False,False,15,0,672,3666,1
+boss-phase,13,2129156238,1337,Vesperion,Templar,control,True,False,15,0,970,3666,1
+boss-phase,14,833763637,42,Vesperion,Templar,25% exposed vulnerability,False,True,49,753,138,0,0
+boss-phase,14,833763637,42,Vesperion,Templar,25% exposed vulnerability,True,True,49,753,413,0,0
+boss-phase,14,833763637,42,Vesperion,Templar,control,False,True,49,867,138,0,0
+boss-phase,14,833763637,42,Vesperion,Templar,control,True,True,49,867,413,0,0
+boss-phase,30,833763637,42,Vesperion,Beast Master,25% exposed vulnerability,False,True,69,896,871,0,4
+boss-phase,30,833763637,42,Vesperion,Beast Master,25% exposed vulnerability,True,True,61,593,575,0,2
+boss-phase,30,833763637,42,Vesperion,Beast Master,control,False,True,65,834,367,0,3
+boss-phase,30,833763637,42,Vesperion,Beast Master,control,True,True,77,899,550,0,3
+boss-phase,41,833763637,42,Vesperion,Grandmaster of Arms,25% exposed vulnerability,False,True,90,979,736,0,3
+boss-phase,41,833763637,42,Vesperion,Grandmaster of Arms,25% exposed vulnerability,True,True,67,1083,811,0,2
+boss-phase,41,833763637,42,Vesperion,Grandmaster of Arms,control,False,True,83,692,908,0,2
+boss-phase,41,833763637,42,Vesperion,Grandmaster of Arms,control,True,True,67,1083,811,0,2
+boss-phase,56,2129156238,1337,Vesperion,Templar,25% exposed vulnerability,False,True,58,790,15,0,2
+boss-phase,56,2129156238,1337,Vesperion,Templar,25% exposed vulnerability,True,True,58,790,343,0,2
+boss-phase,56,2129156238,1337,Vesperion,Templar,control,False,True,73,1142,1063,0,3
+boss-phase,56,2129156238,1337,Vesperion,Templar,control,True,True,73,1142,1063,0,3
+boss-phase,78,2129156238,1337,Vesperion,Grandmaster of Arms,25% exposed vulnerability,False,True,74,720,974,0,2
+boss-phase,78,2129156238,1337,Vesperion,Grandmaster of Arms,25% exposed vulnerability,True,True,74,550,864,0,2
+boss-phase,78,2129156238,1337,Vesperion,Grandmaster of Arms,control,False,True,100,703,914,0,2
+boss-phase,78,2129156238,1337,Vesperion,Grandmaster of Arms,control,True,True,74,827,704,0,2
+golem-vent-recovery,19,2277,1337,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,True,35,334,641,0,2
+golem-vent-recovery,19,2277,1337,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,35,367,845,0,2
+golem-vent-recovery,19,2277,1337,Iron Golem,Sorcerer,VentRecoveryPolicy,False,True,59,282,617,0,5
+golem-vent-recovery,19,2277,1337,Iron Golem,Sorcerer,VentRecoveryPolicy,True,True,35,421,845,0,2
+golem-vent-recovery,22,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,False,24,0,550,708,1
+golem-vent-recovery,22,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,61,8,780,0,7
+golem-vent-recovery,22,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,False,False,24,0,550,708,1
+golem-vent-recovery,22,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,True,True,59,99,808,0,7
+golem-vent-recovery,66,2967,2027,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,True,59,273,475,0,4
+golem-vent-recovery,66,2967,2027,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,61,277,787,0,3
+golem-vent-recovery,66,2967,2027,Iron Golem,Sorcerer,VentRecoveryPolicy,False,True,77,269,799,0,8
+golem-vent-recovery,66,2967,2027,Iron Golem,Sorcerer,VentRecoveryPolicy,True,True,74,165,783,0,7
+golem-vent-recovery,66,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,False,62,0,486,2,6
+golem-vent-recovery,66,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,56,60,784,0,6
+golem-vent-recovery,66,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,False,False,24,0,550,710,1
+golem-vent-recovery,66,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,True,False,49,0,820,294,6
+golem-vent-recovery,66,8676249,8675309,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,True,64,267,440,0,7
+golem-vent-recovery,66,8676249,8675309,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,64,264,798,0,7
+golem-vent-recovery,66,8676249,8675309,Iron Golem,Sorcerer,VentRecoveryPolicy,False,True,61,255,818,0,6
+golem-vent-recovery,66,8676249,8675309,Iron Golem,Sorcerer,VentRecoveryPolicy,True,True,43,266,818,0,4
+golem-vent-recovery,69,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,False,True,87,118,803,0,7
+golem-vent-recovery,69,982,42,Iron Golem,Sorcerer,FocusedCounterplayPolicy,True,True,87,124,983,0,7
+golem-vent-recovery,69,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,False,True,80,59,815,0,7
+golem-vent-recovery,69,982,42,Iron Golem,Sorcerer,VentRecoveryPolicy,True,True,80,62,995,0,7
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Dharma Pendant fixed,False,True,72,908,570,0,3
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Dharma Pendant fixed,True,True,78,917,122,0,2
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Dharma Pendant legacy,False,False,15,0,672,3666,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Dharma Pendant legacy,True,False,15,0,970,3666,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Ribbon Pendant fixed,False,True,75,1074,778,0,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Ribbon Pendant fixed,True,True,72,1043,938,0,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Ribbon Pendant legacy,False,True,75,1074,778,0,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,Ribbon Pendant legacy,True,True,72,1043,938,0,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,earned,False,False,15,0,672,3666,1
+oblivion-protection,13,2129156238,1337,Vesperion,Templar,earned,True,False,15,0,970,3666,1

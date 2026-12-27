@@ -758,11 +758,20 @@ class ProgressionReviewPolicy(ContinuityReviewPolicy):
 class FocusedCounterplayPolicy(ProgressionReviewPolicy):
     """Spend actionable turns against Antlion and Shadow Serpent, not on minor upkeep."""
 
+    def immediate_recovery_threshold(self):
+        return 0.45
+
+    def recovery_elixir_threshold(self):
+        return 0.50
+
+    def should_guard(self, engine):
+        return guardable_enemy_charge_active(engine.defender)
+
     def __call__(self, engine):
         actor, enemy = engine.attacker, engine.defender
         if (
             actor is not engine.player
-            or guardable_enemy_charge_active(enemy)
+            or self.should_guard(engine)
             or any(
                 _active(actor, "status_effects", status) for status in ("Doom", "Blind", "Silence")
             )
@@ -776,10 +785,12 @@ class FocusedCounterplayPolicy(ProgressionReviewPolicy):
         }
         hp = actor.health.current / max(1, actor.health.max)
         mp = actor.mana.current / max(1, actor.mana.max)
-        if hp <= 0.45:
+        if hp <= self.immediate_recovery_threshold():
             if "Use Item" in actions:
                 supply = (
-                    _best_supply(actor, items.Elixir) if mp <= 0.5 else None
+                    _best_supply(actor, items.Elixir)
+                    if mp <= self.recovery_elixir_threshold()
+                    else None
                 ) or self.health_supply(actor)
                 if supply:
                     self.turn += 1
@@ -817,3 +828,64 @@ class FocusedCounterplayPolicy(ProgressionReviewPolicy):
             if supply:
                 return engine.prepare_intent("Use Item", supply)
         return engine.prepare_intent("Attack")
+
+
+class IronGolemRecoveryPolicy(FocusedCounterplayPolicy):
+    """Test recovery ahead of a forced-attack window against Iron Golem."""
+
+    def immediate_recovery_threshold(self):
+        return 0.72
+
+    def recovery_elixir_threshold(self):
+        return 0.65
+
+
+class LateWindowPolicy(FocusedCounterplayPolicy):
+    """Spend exposed boss opportunities attacking and retain established closed-phase tactics."""
+
+    def __init__(self):
+        super().__init__()
+        self.closed_policy = None
+
+    def __call__(self, engine):
+        enemy = engine.defender
+        if (
+            getattr(enemy, "flight_phase", None) == "grounded"
+            or getattr(enemy, "maul_phase", None) == "recovering"
+            or getattr(enemy, "final_pattern", None) == "exposed"
+        ):
+            return super().__call__(engine)
+        if self.closed_policy is None:
+            self.closed_policy = (
+                CerberusReadinessPolicy()
+                if enemy.name == "Cerberus" and engine.attacker.cls.name == "Wizard"
+                else EncounterReviewPolicy()
+            )
+        return self.closed_policy(engine)
+
+
+class TimedBossGuardPolicy(FocusedCounterplayPolicy):
+    """Use the visible timeline to guard at the last predicted safe opportunity."""
+
+    SKILLS = {"Red Dragon": "Dragon Breath (Fire)", "Cerberus": "Three-Headed Maul"}
+
+    def should_guard(self, engine):
+        if not super().should_guard(engine):
+            return False
+        enemy = engine.defender
+        skill = enemy.spellbook["Skills"].get(self.SKILLS.get(enemy.name))
+        if skill is None or not skill.charging or len(engine.encounter.members) != 1:
+            return True
+        remaining = skill.charge_turns
+        if remaining < 1:
+            return True
+        # The first entry is the current player opportunity. Guard now if
+        # the forecast reaches release before the player can act again.
+        for entry in engine.timeline_entries(8)[1:]:
+            if entry.actor_id == engine.current_actor_id:
+                return False
+            if entry.actor_id == engine.focus_target_id:
+                remaining -= 1
+                if remaining == 0:
+                    return True
+        return True
