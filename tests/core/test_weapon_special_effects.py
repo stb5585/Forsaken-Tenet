@@ -80,6 +80,36 @@ def create_test_character(name="TestChar", level_num=10):
     return char
 
 
+@pytest.mark.parametrize(
+    ("pendant", "immunity", "poisoned"),
+    [
+        (items.NoPendant, [], True),
+        (items.AntidotePendant, [], False),
+        (items.RibbonPendant, [], False),
+        (items.NoPendant, ["Poison"], False),
+        (items.NoPendant, ["Status-Poison"], False),
+    ],
+)
+def test_snake_fang_poison_respects_equipped_and_innate_protection(
+    monkeypatch, pendant, immunity, poisoned
+):
+    fang = items.SnakeFang2()
+    attacker = create_test_character("Basilisk")
+    target = create_test_character("Templar")
+    target.equipment["Pendant"] = pendant()
+    target.status_immunity = immunity
+    rolls = iter((100, 0))
+    monkeypatch.setattr("src.core.items.weapons.random.randint", lambda *_: next(rolls))
+    result = CombatResult(action="Attack", actor=attacker, target=target, crit=2)
+    group = CombatResultGroup(action="Attack")
+    group.add(result)
+
+    fang.special_effect(group)
+
+    assert target.status_effects["Poison"].active is poisoned
+    assert ("Poison" in result.effects_applied["Status"]) is poisoned
+
+
 def test_vampire_bite_life_steal(monkeypatch):
     """Test that VampireBite drains health on critical hits."""
     attacker = create_test_character("Vampire", level_num=10)

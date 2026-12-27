@@ -149,6 +149,15 @@ class BalanceReport:
     def _result_payload(result: CombatStats) -> dict[str, object]:
         """Convert nested simulation diagnostics to JSON-compatible values."""
         payload = result.__dict__.copy()
+        # Campaign receipts own these fields. Preserve the balance report schema.
+        for field in (
+            "action_counts",
+            "damage_by_source",
+            "healing_by_side",
+            "blocked_damage_by_side",
+            "status_events",
+        ):
+            payload.pop(field)
         payload["timeline_trace"] = [
             diagnostic.export_payload() for diagnostic in result.timeline_trace
         ]

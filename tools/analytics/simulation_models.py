@@ -49,6 +49,11 @@ class CombatStats:
     final_readiness: dict[str, float] = field(default_factory=dict)
     readiness_is_monotonic: bool = True
     max_consecutive_actor_turns: int = 0
+    action_counts: dict[str, int] = field(default_factory=dict)
+    damage_by_source: dict[str, int] = field(default_factory=dict)
+    healing_by_side: dict[str, int] = field(default_factory=dict)
+    blocked_damage_by_side: dict[str, int] = field(default_factory=dict)
+    status_events: dict[str, int] = field(default_factory=dict)
 
     @property
     def hp_remaining_percent(self) -> float:

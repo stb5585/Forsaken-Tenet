@@ -581,3 +581,20 @@ For the targeted cohort, supply `--baseline` pointing to the prior full
 finale-readiness routes CSV. Export rejects wrong identities, invalid
 intents, errors and incomplete receipts. This is a screening design, not
 a full factorial race/seed study or proof of optimal builds.
+
+Use `--cohort full` for all 88 original Human itineraries. Use
+`--control --counterplay` for the PR #163 tactics, and add `--pacing` to
+compare immediate offense for Templar/Basilisk, Cleric/Beholder, and
+Sorcerer/Iron Golem. The route CSV's `pacing` value identifies the itinerary.
+`pacing_ready` records use of the experimental tactics.
+
+The pacing CSV includes linked battles, scripted transitions, and canonical
+dungeon depth. Optional maps retain their raw location IDs. The duration
+summary groups turns by encounter type and outcome using nearest-rank p90.
+Raw battle and copied replay evidence carries measured action counts,
+damage, resource use, emitted healing and block amounts, and status events.
+Status durations are the values emitted at application. Direct HP changes
+and mitigation that emit no event may appear only in the resource traces.
+Rested copies begin with full HP and mana drawn from the same earned entry.
+The encounter seed, inventory, gear, build, and existing afflictions are
+carried over. See the [campaign pacing plan](../docs/exec-plans/active/2026-12-27-campaign-pacing.md).

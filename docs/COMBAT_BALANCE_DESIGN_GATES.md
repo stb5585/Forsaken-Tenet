@@ -6,20 +6,38 @@ and gates future combat or balance changes behind explicit one-page specs.
 
 ## Provisional encounter duration targets
 
-The owner clarified that frequent combat must resolve quickly. Ordinary
-encounters should generally finish within 10–20 simulator turns; the
-Minotaur should take about 15–20, with increasingly complex bosses approaching
-50–60 turns. These are review targets, not forced battle termination.
-The initial diagnostic upper bounds are 20 for ordinary fights and Minotaur,
-30 for other early bosses, 40 for middle-floor bosses and 60 for late bosses
-and finale encounters. These intermediate bounds are provisional.
+Frequent combat should resolve quickly. These provisional targets guide
+review using scheduled actor opportunities, including those lost to control
+or spent on phase transitions.
 
-Record all linked battles, including successful early ordinary fights, and
-separate wins, defeats and timeouts when reviewing duration. Compare matched
+| Encounter | Target turns |
+| --- | ---: |
+| Standard enemy | 10–20 |
+| Challenging regular enemy | About 20 |
+| Minotaur | 15–20 |
+| Early campaign boss | 20–30 |
+| Mid-campaign boss | 30–40 |
+| Late campaign boss | 40–50 |
+| Most complex late-game boss | 50–60 |
+
+Investigate normal regular encounters at 100 turns or more. The automated
+screen uses 50 turns as the upper threshold for late named bosses and 60 for
+the finale, including the Guardian trials.
+
+Record all linked battles, including successful early ordinary fights. Review
+wins, defeats, timeouts, draws and scripted transitions as distinct outcomes.
+Record elapsed time separately during Pygame playtests. Compare matched
 earned and rested copies before modifying production coefficients. Preserve
 telegraphs, guard windows, class identity, resource settlement and progression.
 Shorter defeats are not a balance improvement. Do not change XP or rewards
 solely to improve duration.
+
+### Snake Fang poison protection
+
+Snake Fang and its upgraded variant check the shared Poison status protection
+rule before the contact rider. This covers innate immunity and equipped mods
+such as the Antidote Pendant and Ribbon Pendant. Poison resistance still
+gates the proc and reduces its poison damage.
 
 ## Elemental weapon strike damage
 

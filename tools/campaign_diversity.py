@@ -5,10 +5,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
+from math import ceil
 from pathlib import Path
+from statistics import median
 
+from src.core.constants import dungeon_depth
 from src.core.progression.service import race_allows_promotion
 from src.core.races import races_dict
 from tools import campaign_endgame as endgame
@@ -165,20 +169,96 @@ def turn_target(enemy, encounter, floor):
         return 30
     if floor <= 4:
         return 40
-    return 60
+    return 50
 
 
 def pacing_rows(case, row):
     """Preserve losses and timeouts separately from successful pacing outliers."""
+    legacy_transition = any(
+        battle["kind"] == "transition" for battle in row.get("battle_evidence", [])
+    )
+    legacy_losses = iter(
+        battle
+        for battle in row.get("battle_evidence", [])
+        if battle["kind"] == "battle" and not battle["won"] and not battle["timeout"]
+    )
     for battle in row.get("pacing_evidence", []):
-        target = turn_target(battle["enemy"], battle["encounter"], battle["floor"])
+        floor = dungeon_depth(battle["floor"])
+        target = turn_target(battle["enemy"], battle["encounter"], floor)
+        outcome = battle.get("outcome")
+        if outcome is None:
+            if legacy_transition and battle["encounter"] == "false-final":
+                outcome = "transition"
+            elif battle["timeout"]:
+                outcome = "timeout"
+            elif battle["won"]:
+                outcome = "victory"
+            else:
+                loss = next(legacy_losses, None)
+                if loss and (loss["label"], loss["encounter"]) == (
+                    battle["enemy"],
+                    battle["encounter"],
+                ):
+                    outcome = "draw" if loss["terminal_hp"] == loss["enemy_hp"] == 0 else "defeat"
+                else:
+                    outcome = "unclassified_loss"
         yield {
             "case": case,
             "race": row["race"],
             "route": row["route"],
-            **battle,
+            "enemy": battle["enemy"],
+            "encounter": battle["encounter"],
+            "floor": floor,
+            "level": battle.get("level", ""),
+            "class": battle.get("class", ""),
+            "won": battle["won"],
+            "timeout": battle["timeout"],
+            "turns": battle["turns"],
+            "outcome": outcome,
+            **{
+                field: battle.get(field, "")
+                for field in (
+                    "location_x",
+                    "location_y",
+                    "location_z",
+                    "battle_seed",
+                    "entry_hp",
+                    "entry_hp_max",
+                    "entry_mp",
+                    "entry_mp_max",
+                    "entry_enemy_hp",
+                    "terminal_hp",
+                    "terminal_mp",
+                    "enemy_hp",
+                    "consumables",
+                    "terminal_form",
+                )
+            },
+            "telemetry": (
+                json.dumps(battle["telemetry"], sort_keys=True) if "telemetry" in battle else ""
+            ),
             "target_max": target,
             "over_target": battle["turns"] > target,
+        }
+
+
+def duration_summary(rows):
+    """Group battle lengths by encounter category and outcome, using nearest-rank p90."""
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["encounter"], row["outcome"]].append(row)
+    for (encounter, outcome), battles in sorted(groups.items()):
+        turns = sorted(battle["turns"] for battle in battles)
+        count = len(turns)
+        yield {
+            "encounter": encounter,
+            "outcome": outcome,
+            "count": count,
+            "min_turns": turns[0],
+            "median_turns": median(turns),
+            "p90_turns": turns[ceil(0.90 * count) - 1],
+            "max_turns": turns[-1],
+            "over_target": sum(battle["over_target"] for battle in battles),
         }
 
 
@@ -210,14 +290,15 @@ def export(
     summaries, benchmarks, replays, focus, curses, durations = [], [], [], [], [], []
     for i, row in rows.items():
         old = baseline.get(i, {})
-        durations.extend(pacing_rows(i, row))
+        route_durations = list(pacing_rows(i, row))
+        durations.extend(route_durations)
         summaries.append(
             {
                 **followthrough_row(i, row),
                 "race": row["race"],
                 "candidate": candidate,
                 **({"counterplay": True} if counterplay else {}),
-                **({"pacing": True} if pacing else {}),
+                **({"pacing_ready": True} if pacing else {}),
                 "prior_failure": old.get("failure", ""),
                 "prior_ending": old.get("ending", ""),
                 "gold": row["gold"],
@@ -228,6 +309,8 @@ def export(
                 "ending_save_roundtrip": any(
                     e["label"] == "Epilogue save round-trip" for e in row["interaction_evidence"]
                 ),
+                "linked_encounters": len(route_durations),
+                "linked_turns": sum(battle["turns"] for battle in route_durations),
             }
         )
         for event in row.get("curse_evidence", []):
@@ -303,6 +386,14 @@ def export(
                             "replay_turns": replay["turns"],
                             "replay_hp": replay["hp_left"],
                             "replay_enemy_hp": replay["enemy_hp"],
+                            "replay_mp": replay["mp_left"],
+                            "replay_entry_hp": replay.get("entry_hp", ""),
+                            "replay_entry_mp": replay.get("entry_mp", ""),
+                            "replay_outcome": replay.get("outcome", ""),
+                            "replay_consumables": replay.get("consumables", ""),
+                            "replay_telemetry": json.dumps(
+                                replay.get("telemetry", {}), sort_keys=True
+                            ),
                         }
                     )
     output.mkdir(parents=True, exist_ok=True)
@@ -312,6 +403,7 @@ def export(
         ("replays", replays),
         ("ordinary-focus", focus),
         ("pacing", durations),
+        ("duration-summary", list(duration_summary(durations))),
     ):
         write(output, prefix, name, evidence)
     if counterplay:

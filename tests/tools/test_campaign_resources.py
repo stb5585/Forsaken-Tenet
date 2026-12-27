@@ -469,6 +469,10 @@ def test_matched_replays_do_not_credit_or_restore_the_earned_run():
             (True, "ActionEconomyReviewPolicy"),
             (False, "ActionEconomyReviewPolicy"),
         }
+        assert {(r["rested"], r["entry_hp"], r["entry_mp"]) for r in results} == {
+            (False, 1, 0),
+            (True, player.health.max, player.mana.max),
+        }
         assert resources.snapshot(player) == before
         assert enemy.health.current == enemy_hp
         assert room.enemy is enemy

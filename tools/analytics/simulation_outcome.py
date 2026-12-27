@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import TYPE_CHECKING
 
 from .simulation_models import CombatStats
@@ -143,4 +144,9 @@ def build_battle_stats(
         },
         readiness_is_monotonic=metrics.readiness_is_monotonic,
         max_consecutive_actor_turns=metrics.max_consecutive_actor_turns,
+        action_counts=dict(Counter(metrics.action_sequence)),
+        damage_by_source=dict(metrics.damage_by_actor),
+        healing_by_side=dict(metrics.healing_by_side),
+        blocked_damage_by_side=dict(metrics.blocked_damage_by_side),
+        status_events=dict(metrics.status_events),
     )

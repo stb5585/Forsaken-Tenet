@@ -1,12 +1,16 @@
 """Race eligibility, stable case identity and strict evidence contracts."""
 
+import csv
 import json
+from types import SimpleNamespace
 
 import pytest
 
+from src.core.constants import FOUNDRY_LEVEL
 from tools import campaign_diversity as diversity
 from tools import campaign_endgame as endgame
 from tools import campaign_progression as campaign
+from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import ProgressionReviewPolicy
 from tools.mid_campaign_readiness import linked_cases
@@ -207,9 +211,11 @@ def test_full_matrix_and_advisory_pacing_thresholds():
     assert len(cases) == 88
     assert [case.index for case in cases] == list(range(88))
     assert all(case.race == "Human" for case in cases)
+    assert len({case.identity for case in cases}) == len(cases)
     assert diversity.turn_target("Minotaur", "named", 1) == 20
     assert diversity.turn_target("Basilisk", "ordinary", 6) == 20
     assert diversity.turn_target("Iron Golem", "named", 4) == 40
+    assert diversity.turn_target("Cerberus", "named", 6) == 50
     assert diversity.turn_target("Vesperion", "true-final", 6) == 60
     row = {
         "race": "Human",
@@ -226,9 +232,84 @@ def test_full_matrix_and_advisory_pacing_thresholds():
             for turns, won in ((20, True), (21, True), (100, False))
         ],
     }
+    row["battle_evidence"] = [
+        {
+            "kind": "battle",
+            "encounter": "ordinary",
+            "label": "Basilisk",
+            "won": False,
+            "timeout": False,
+            "terminal_hp": 0,
+            "enemy_hp": 350,
+        }
+    ]
     receipts = list(diversity.pacing_rows(56, row))
     assert [r["over_target"] for r in receipts] == [False, True, True]
     assert [r["won"] for r in receipts] == [True, True, False]
+    assert [r["outcome"] for r in receipts] == ["victory", "victory", "defeat"]
+
+
+def test_pacing_receipt_uses_room_depth_and_explicit_terminal_outcome():
+    before = {"level": 45, "class": "Cleric", "hp": 40, "hp_max": 90, "mp": 20, "mp_max": 50}
+    event = {
+        "before": before,
+        "location": [1, 2, FOUNDRY_LEVEL],
+        "label": "Vesperion",
+        "encounter": "false-final",
+        "won": False,
+        "timeout": False,
+        "turns": 57,
+        "battle_seed": 42,
+        "entry_enemy_hp": 200,
+        "terminal_hp": 20,
+        "terminal_mp": 10,
+        "enemy_hp": 150,
+        "consumables": 1,
+        "telemetry": {},
+    }
+    for winner, capped, expected in (
+        ("transition", False, "transition"),
+        ("draw", True, "timeout"),
+        ("draw", False, "draw"),
+        ("Tester", False, "victory"),
+        ("Vesperion", False, "defeat"),
+    ):
+        result = SimpleNamespace(winner=winner, max_turns_reached=capped)
+        outcome = resources.combat_outcome(result, "Tester")
+        receipt = endgame.pacing_receipt({**event, "outcome": outcome})
+        assert receipt["floor"] == 4
+        assert receipt["location_z"] == FOUNDRY_LEVEL
+        assert receipt["outcome"] == expected
+
+
+def test_pacing_export_preserves_itinerary_identity(tmp_path, monkeypatch):
+    case = diversity.targeted_cases()[0]
+    row = dict(zip(("route", "profile", "seed", "preparation", "pacing"), case.identity))
+    row.update(
+        race=case.race,
+        stage="stopped",
+        failure="defeat",
+        level=50,
+        **{"class": "Cleric"},
+        promotion_tier=1,
+        invalid_intents=0,
+        completed_bosses="",
+        gold=0,
+        travel=0,
+        retreats=0,
+        affinity={},
+        story={"main_story_complete": False, "guardian_trials_completed": {}},
+        interaction_evidence=[],
+        battle_evidence=[],
+    )
+    monkeypatch.setattr(diversity, "load_complete", lambda *args, **kwargs: {case.index: row})
+    diversity.export(
+        tmp_path, (case,), candidate=False, output=tmp_path, prefix="test", pacing=True
+    )
+    with (tmp_path / "test-routes.csv").open(newline="") as stream:
+        exported = next(csv.DictReader(stream))
+    assert diversity.identity(exported) == case.identity
+    assert exported["pacing_ready"] == "True"
 
 
 def test_pacing_candidate_scope_preserves_prior_counterplay():
