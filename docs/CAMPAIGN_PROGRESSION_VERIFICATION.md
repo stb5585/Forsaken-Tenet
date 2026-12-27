@@ -4455,3 +4455,134 @@ Formatting, import order, Ruff, context, dependency, asset budget, taxonomy,
 strict typing, compile and deterministic contact-fit checks passed. Catalog
 exports regenerated without tracked changes; all three spreadsheet-export
 tests passed. Full source coverage and hosted CI are separate review gates.
+
+## Campaign duration and PR 164 validation
+
+The merged PR 164 control (`6443a06e`) reproduces all 32 PR 163 itineraries,
+8 endings, 258 benchmark attempts, and 498 copied replays. The opt-in
+immediate-offense experiment finishes 18 of those 32 routes, including all
+eight control completions. The ten new endings were the four Cleric Beholder
+stops and the six Templar Basilisk stops. Every ending includes the epilogue
+save round-trip. Both cohorts recorded zero invalid intents.
+
+| Linked encounters | Control | Immediate offense |
+| --- | ---: | ---: |
+| Total | 4,991 | 5,453 |
+| Victories | 4,958 | 5,420 |
+| Losses | 24 | 14 |
+| Scripted transitions | 9 | 19 |
+| Ordinary victory turns (min / median / p90 / max) | 1 / 4 / 13 / 125 | 1 / 4 / 15 / 114 |
+| Named victory turns (min / median / p90 / max) | 7 / 29 / 90 / 191 | 7 / 33.5 / 94 / 184 |
+| Linked turns, median among completed routes | 2,419 | 2,422 |
+
+The two victory distributions include different downstream encounters because
+more candidate routes continue. The matching unit for tactical claims is
+the copied earned entry with the same enemy, seed, equipment, build,
+inventory and afflictions. The rested copy refills HP and MP. Later recovery,
+loot, and route draws can differ after a linked tactic changes.
+
+### Matched counterplay findings
+
+- **Templar and Basilisk.** Cases 56–61 lost in 27–170 turns, with four
+  leaving the Basilisk at its full 350 HP. The control repeatedly cast
+  Cleanse after new Poison applications. All six entered curse-free.
+  The candidate guards the gaze and spends safe opportunities on
+  Smite. All six first blocking fights become wins in 9–37 turns, five
+  within 12. Across all 32 candidate-entry Basilisk copies the candidate
+  wins every earned and rested replay, with a 12-turn median in both.
+  The prepared control wins 7/16 earned and 8/16 rested on its matched
+  entries. The review control wins all 16 of its matched entries, with
+  victory medians of 23 earned and 20.5 rested.
+- **Cleric and Beholder.** In cases 10, 11, 54 and 55, the control opens
+  with Divine Protection and lands two Smites before Fear and enemy damage
+  end the 14-turn fights with 7–16 enemy HP. The same build wins in seven
+  turns with three immediate Smites in all four cases, earned and rested.
+  The later guarded Beholder fights take 18 turns. The Pygame ray fixture
+  passes its telegraph and guard assertions. The control failure is
+  sensitive to action order, so the encounter keeps its burst and control.
+- **Sorcerer and Iron Golem.** The scoped tactic prioritizes Shock or Ice
+  Lance around the construct's existing defense phases. On 16 identical
+  copied entries, wins rise from 12 to 14 earned and 14 to 16 rested.
+  Winning medians move from 93.5 to 35 earned and 92 to 40 rested. Cases 18
+  and 62 advance past the Golem in 35 turns and stop at Behemoth and Earth
+  Myrmidon. Case 22 loses in 24 turns with 708 HP left after Goad forced
+  six attacks. Case 66 loses in 62 turns with two HP left and wins its
+  rested copy. Both entered with 558 MP. Earlier potion use and an opening
+  Mirror Image can win both earned copies in exploratory replays. Those
+  choices also lose some matched rested copies and exceed 40 turns. Keep
+  these experiments opt-in while testing Goad, potion timing and recovery
+  on independent builds and seeds.
+
+### Production correction and remaining outliers
+
+Snake Fang's poison rider used a legacy immunity list and bypassed
+equipped protection. The fixed rider checks the canonical Poison
+protection rule before its existing contest. The Antidote Pendant,
+Ribbon Pendant, and innate Poison immunity now block that rider. The
+ordinary unprotected roll, direct damage, and Basilisk's gaze are retained.
+Cases 56–61 entered with Ruby or Sapphire Lockets. The tactic comparison
+above uses the merged baseline before the fix.
+
+To isolate the production rule, copy the case 56 and 58 entry states,
+equip the Antidote Pendant in both copies, and replay with the same enemy
+seed under the merged and fixed Snake Fang handlers. This is a prepared
+equipment fixture. With the existing prepared policy on both versions,
+case 56 changes from a loss at 84 turns earned and 86 rested to a win at
+9 turns in both. Case 58 changes from a 194-turn earned loss to a 30-turn
+win. Its rested copy wins in 17 turns on the merged handler and 27 on the
+fixed handler. The losing baseline copies cast Cleanse 23–61 times.
+The fixed earned copies cast it zero times.
+
+Five ordinary attempts reach 100 turns in each targeted cohort. Control
+includes a 170-turn Basilisk loss. Victories still include Archvile and
+Behemoth outliers. Matched Archvile copies on cases 13 and 17 demonstrate
+the cost of repeated Charge and upkeep against retaliatory armor and Regen.
+An exploratory immediate-offense replay keeps all six wins and moves the
+earned range from 44–114 to 10–47 turns, with lower remaining HP. This
+supports a tactical-policy diagnosis with a resource tradeoff. Case 56's
+106-turn Behemoth win includes 19 basic attacks, nine Devotional Rebukes and
+three enemy Berserk casts. The Cleric finishes with 741 MP after entering
+with 509 and spending an Elixir and a Great Health Potion. Compare control
+and action selection on the same entry before changing its reaction or
+damage rules. Among candidate victories, the median is 71 for Jester,
+123.5 for Red Dragon, 107 for Cerberus, and 110 for true Vesperion. Assess
+the time inside meaningful phase windows before choosing boss tuning.
+
+Minotaur and Barghest arrivals remain level 10 and 20. Nightmare arrives at
+30–34, Iron Golem at 48–57, Red Dragon at 65–67, Cerberus at 70–72, and
+Vesperion at 80–82 across the two targeted cohorts. Jester appears at 52
+and Red Dragon above the approximate level-60 benchmark. Track those
+deviations against route progression and promotion timing independently
+of the battle-duration diagnosis.
+
+The [campaign pacing plan](exec-plans/active/2026-12-27-campaign-pacing.md)
+records the commands and the [Pygame acceptance queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
+contains the manual scenarios and log template.
+
+### Expanded verification and receipts
+
+- The 88-route Human control reaches 61 endings with verified epilogues.
+  It records 15,610 linked attempts, including 62 scripted transitions
+  and 27 losses. All 88 reach Nightmare with the first promotion, and all
+  67 Red Dragon arrivals have the second promotion. Six ordinary attempts
+  last at least 100 turns.
+- The 26-route diverse control reaches 15 endings across seven races and
+  all 24 terminal class paths. It has 11 stops, including one true-finale
+  timeout. The six matched race/seed sensitivity routes keep their control
+  endpoints under the scoped tactic and fixed runtime.
+- The seven-route earned Cambion recheck settles six routes and preserves
+  their blessings through save/load. Case 47 stops at Merzhin. All seven
+  earn the Chalice and enter Cambion.
+- Fourteen targeted cases were replayed after the production fix under
+  each policy. Both 14-case repeats match their pre-fix route endpoints,
+  final resources and completed encounters. The prepared Pendant study
+  above isolates the runtime behavior change.
+
+Route and duration CSVs are checked in for the
+[targeted control](../reports/campaign_progression/2026-12-27-pacing-control-routes.csv),
+[targeted experiment](../reports/campaign_progression/2026-12-27-pacing-candidate-routes.csv),
+[full Human cohort](../reports/campaign_progression/2026-12-27-pacing-full-routes.csv),
+[diverse cohort](../reports/campaign_progression/2026-12-27-pacing-diverse-routes.csv),
+and [Cambion recheck](../reports/campaign_progression/2026-12-27-pacing-cambion.csv).
+Regenerate per-encounter and copied-replay CSVs from the raw cohorts using
+the canonical exporter documented in the plan.

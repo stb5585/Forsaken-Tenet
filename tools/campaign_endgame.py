@@ -23,6 +23,7 @@ from unittest.mock import patch
 from src.core import chalice, enemies, items, main_story, map_tiles, opening_story, quest_progress
 from src.core.classes import ability_mechanics
 from src.core.combat.encounter import CombatEncounter
+from src.core.constants import dungeon_depth
 from src.core.events import event_bus
 from src.core.save_system import PlayerDataSerializer
 from src.ui_pygame.gui import barracks, confirmation_popup, inn, quest_manager
@@ -318,6 +319,7 @@ class EndgameRun(resources.CampaignRun):
         diagnostic_input = (
             copy.deepcopy(scenario) if self.diagnose and mode != "false-final" else None
         )
+        entry_enemy_hp = enemy.health.current
         previous_bus = event_bus._global_event_bus
         try:
             with readiness.seeded(seed):
@@ -360,6 +362,16 @@ class EndgameRun(resources.CampaignRun):
             actions=[resources.normalize_action_trace(a) for a in result.action_sequence],
             statuses=result.status_effects_applied,
             enemy_opportunities=scenario.script.get("enemy_turns", 0),
+            **(
+                {
+                    "location": [tile.x, tile.y, tile.z],
+                    "entry_enemy_hp": entry_enemy_hp,
+                    "outcome": resources.combat_outcome(result, player.name),
+                    "telemetry": resources.combat_telemetry(result),
+                }
+                if self.collect_pacing
+                else {}
+            ),
             **diagnostics,
         )
         if result.invalid_intents or (not transition and not won):
@@ -1370,6 +1382,38 @@ class ContinuityCambionRun(ContinuityReadyRun, CambionAccessRun):
         super().optional_after_dragon()
 
 
+def pacing_receipt(event):
+    """Summarize one linked fight using the battle room and terminal state."""
+    before = event["before"]
+    x, y, location_z = event["location"]
+    return {
+        "enemy": event["label"],
+        "encounter": event["encounter"],
+        "floor": dungeon_depth(location_z),
+        "location_x": x,
+        "location_y": y,
+        "location_z": location_z,
+        "level": before["level"],
+        "class": before["class"],
+        "won": event["won"],
+        "timeout": event["timeout"],
+        "outcome": event["outcome"],
+        "turns": event["turns"],
+        "battle_seed": event["battle_seed"],
+        "entry_hp": before["hp"],
+        "entry_hp_max": before["hp_max"],
+        "entry_mp": before["mp"],
+        "entry_mp_max": before["mp_max"],
+        "entry_enemy_hp": event["entry_enemy_hp"],
+        "terminal_hp": event["terminal_hp"],
+        "terminal_mp": event["terminal_mp"],
+        "enemy_hp": event["enemy_hp"],
+        "consumables": event["consumables"],
+        "terminal_form": event.get("terminal_form", event["label"]),
+        "telemetry": event["telemetry"],
+    }
+
+
 def measure(
     case,
     *,
@@ -1440,6 +1484,7 @@ def measure(
         if progression_ready or progression_diagnostics:
             options["progression_ready"] = progression_ready
         run = run_type(*case, diagnose=True, race=race, **options)
+        run.collect_pacing = collect_pacing or pacing_ready
         with resources.headless_settlement(run):
             try:
                 run.run()
@@ -1524,19 +1569,7 @@ def measure(
             **(
                 {
                     "pacing_ready": pacing_ready,
-                    "pacing_evidence": [
-                        {
-                            "enemy": e["label"],
-                            "encounter": e["encounter"],
-                            "floor": e["before"]["position"][2],
-                            "level": e["before"]["level"],
-                            "class": e["before"]["class"],
-                            "won": e["won"],
-                            "timeout": e["timeout"],
-                            "turns": e["turns"],
-                        }
-                        for e in battles
-                    ],
+                    "pacing_evidence": [pacing_receipt(e) for e in battles],
                 }
                 if collect_pacing or pacing_ready
                 else {}

@@ -112,6 +112,34 @@ def normalize_action_trace(action):
     return f"{actor}={intent}"
 
 
+def combat_telemetry(result):
+    """Summarize measured combat events, with stable action labels."""
+    return {
+        "damage_to_enemies": sum(result.damage_by_combatant.values()),
+        "damage_to_player": result.total_damage_taken,
+        "damage_by_source": result.damage_by_source,
+        "action_counts": {
+            normalize_action_trace(action): count for action, count in result.action_counts.items()
+        },
+        "healing_events_hp": result.healing_by_side,
+        "blocked_damage": result.blocked_damage_by_side,
+        "status_events": result.status_events,
+        "misses": result.misses,
+        "max_non_progress_streak": result.max_non_progress_streak,
+    }
+
+
+def combat_outcome(result, player_name):
+    """Classify the simulator's terminal result without treating draws as defeats."""
+    if result.winner == "transition":
+        return "transition"
+    if result.max_turns_reached:
+        return "timeout"
+    if result.winner == "draw":
+        return "draw"
+    return "victory" if result.winner == player_name else "defeat"
+
+
 def snapshot(player):
     return {
         "position": [player.location_x, player.location_y, player.location_z],
@@ -248,6 +276,8 @@ class CampaignRun:
 
     def town_story(self):
         """Optional authored story interactions during a real town visit."""
+
+    collect_pacing = False
 
     def __init__(
         self,
@@ -580,6 +610,13 @@ class CampaignRun:
         roster = [defeat_credit_name(member.enemy) for member in encounter.members]
         diagnose = self.diagnose and self.diagnose_battle(room, original_name, kind)
         diagnostic_input = copy.deepcopy(scenario) if diagnose else None
+        telemetry = {}
+        if self.collect_pacing:
+            telemetry = {
+                "battle_seed": seed,
+                "location": [room.x, room.y, room.z],
+                "entry_enemy_hp": sum(member.enemy.health.current for member in encounter.members),
+            }
         previous_bus = event_bus._global_event_bus
         try:
             with readiness.seeded(seed):
@@ -598,6 +635,10 @@ class CampaignRun:
             if diagnostic_input is not None
             else {}
         )
+        if self.collect_pacing:
+            telemetry.update(
+                outcome=combat_outcome(result, p.name), telemetry=combat_telemetry(result)
+            )
         self.log(
             "battle",
             original_name,
@@ -613,7 +654,7 @@ class CampaignRun:
             enemy_hp=sum(result.enemy_hp_remaining.values()),
             invalid=result.invalid_intents,
             consumables=result.consumables_used,
-            **diagnostics,
+            **{**telemetry, **diagnostics},
             **(
                 {
                     "actions": [
@@ -1317,6 +1358,8 @@ def diagnostic_replays(scenario, seed, *, tactics=False, prepared=False, policie
                 if rested:
                     candidate.player.health.current = candidate.player.health.max
                     candidate.player.mana.current = candidate.player.mana.max
+                entry_hp = candidate.player.health.current
+                entry_mp = candidate.player.mana.current
                 result = run_battle(
                     candidate,
                     MAX_TURNS,
@@ -1338,6 +1381,11 @@ def diagnostic_replays(scenario, seed, *, tactics=False, prepared=False, policie
                 "hp_left": result.player_hp_remaining,
                 "mp_left": result.player_mana_remaining,
                 "enemy_hp": sum(result.enemy_hp_remaining.values()),
+                "entry_hp": entry_hp,
+                "entry_mp": entry_mp,
+                "outcome": combat_outcome(result, candidate.player.name),
+                "consumables": result.consumables_used,
+                "telemetry": combat_telemetry(result),
                 "statuses": result.status_effects_applied,
                 "actions": [normalize_action_trace(action) for action in result.action_sequence],
             }

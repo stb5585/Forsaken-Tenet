@@ -1,0 +1,12 @@
+encounter,outcome,count,min_turns,median_turns,p90_turns,max_turns,over_target
+chest,victory,32,5,10.0,17,28,0
+false-final,transition,19,4,5,5,5,0
+guardian,victory,38,9,13.0,41,41,0
+instance,victory,160,1,4.0,13,45,2
+named,defeat,5,24,45,77,77,2
+named,victory,366,7,33.5,94,184,143
+ordinary,defeat,8,6,20.0,48,48,4
+ordinary,victory,4787,1,4,15,114,300
+reflection,victory,19,10,34,54,54,0
+true-final,defeat,1,9,9,9,9,0
+true-final,victory,18,50,110.0,127,164,16

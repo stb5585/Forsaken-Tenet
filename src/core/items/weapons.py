@@ -2126,11 +2126,10 @@ class SnakeFang(NaturalWeapon):
     def special_effect(self, results: CombatResultGroup) -> None:
         result = results[-1]
         resist = result.target.check_mod("resist", enemy=result.actor, typ="Poison")
-        if resist < 1 and not any(
-            [
-                "Status-Poison" in result.target.status_immunity,
-                "Status-All" in result.target.status_immunity,
-            ]
+        if (
+            resist < 1
+            and not result.target.has_status_protection("Poison")
+            and "Status-Poison" not in result.target.status_immunity
         ):
             if random.randint(
                 (result.actor.check_mod("speed", enemy=result.target) * result.crit) // 2,

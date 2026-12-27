@@ -118,6 +118,9 @@ _EVENT_TYPES = (
     EventType.SKILL_USE,
     EventType.ATTACK,
     EventType.STATUS_APPLIED,
+    EventType.STATUS_REMOVED,
+    EventType.HEALING_DONE,
+    EventType.BLOCK,
     EventType.CRITICAL_HIT,
     EventType.MISS,
     EventType.DAMAGE_DEALT,
@@ -134,6 +137,9 @@ class SimulationMetrics:
         self.encounter = encounter
         self.abilities_used: dict[str, int] = defaultdict(int)
         self.status_applied: dict[str, int] = defaultdict(int)
+        self.status_events: dict[str, int] = defaultdict(int)
+        self.healing_by_side: dict[str, int] = defaultdict(int)
+        self.blocked_damage_by_side: dict[str, int] = defaultdict(int)
         self.crits = 0
         self.misses = 0
         self.damage_by_actor: dict[str, int] = defaultdict(int)
@@ -246,16 +252,28 @@ class SimulationMetrics:
                     self.record_analytics_text(nm)
             elif ev.type == EventType.ATTACK:
                 self.abilities_used["Attack"] += 1
-            elif ev.type == EventType.STATUS_APPLIED:
+            elif ev.type in (EventType.STATUS_APPLIED, EventType.STATUS_REMOVED):
                 nm = ev.data.get("status_name")
                 if nm:
-                    self.status_applied[str(nm)] += 1
+                    side = self.side(getattr(ev, "target", None))
+                    duration = ev.data.get("duration", 0)
+                    self.status_events[f"{side}:{ev.type.name}:{nm}:{duration}"] += 1
+                    if ev.type == EventType.STATUS_APPLIED:
+                        self.status_applied[str(nm)] += 1
+            elif ev.type == EventType.HEALING_DONE:
+                self.healing_by_side[self.side(getattr(ev, "target", None))] += int(
+                    ev.data.get("amount", 0)
+                )
+            elif ev.type == EventType.BLOCK:
+                self.blocked_damage_by_side[self.side(getattr(ev, "actor", None))] += int(
+                    ev.data.get("damage_blocked", 0)
+                )
             elif ev.type == EventType.CRITICAL_HIT:
                 self.crits += 1
             elif ev.type == EventType.MISS:
                 self.misses += 1
             elif ev.type == EventType.DAMAGE_DEALT:
-                actor = getattr(ev, "actor", None) or ev.data.get("actor")
+                actor = ev.data.get("actor")
                 dmg = int(ev.data.get("damage", 0) or 0)
                 if actor and dmg > 0:
                     self.damage_by_actor[str(actor)] += dmg
@@ -282,3 +300,8 @@ class SimulationMetrics:
                     )
         except (AttributeError, KeyError, TypeError, ValueError) as exc:
             logger.warning("Ignoring malformed simulator analytics event: %s", exc)
+
+    def side(self, actor: object) -> str:
+        if actor is self.player:
+            return "player"
+        return "enemy" if id(actor) in self.target_labels else "other"

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Honor equipped and innate Poison protection for the Snake Fang contact
+  rider, including the Basilisk's upgraded fangs.
+- Preserve campaign itinerary IDs in pacing exports. Use canonical dungeon
+  depths, include battle telemetry, and record scripted transitions as their
+  own outcome.
+
 - Persist Polydipsia's partial exploration clock across saves and reset it
   on cure/reinfection. Warn of water and Church counterplay when cursed.
   The campaign verifier can explicitly seek the existing Church service

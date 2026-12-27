@@ -924,3 +924,34 @@ Automated lifecycle coverage does not close these manual acceptance items:
   recovery needs. Do not generalize this result to disabling or lethal
   statuses or unrelated encounters. Continue beyond the encounter to check
   downstream Beholder, Brain Gorger, Basilisk and finale readiness.
+
+## Campaign duration and class counterplay
+
+Launch `FORSAKEN_TENET_DATA_DIR=<disposable-playtest-directory> ./.venv/bin/python game_pygame.py`
+from the checkout with a real display and sound device. Use fresh progression
+for the opening and continuous tracks. An existing current-schema save copied
+into the disposable directory can shorten a targeted session. Record the save
+reference and how it was earned.
+
+| Track | Reproduction and observations |
+| --- | --- |
+| Early dungeon | Start a fresh Human character, follow the patrol reports, and time five ordinary fights and Minotaur. Record level, animation and menu delays, and whether the telegraph changes the chosen action. |
+| Templar against Basilisk | Case 56 reaches Basilisk at (13, 0) on floor five with 970 HP and 811 MP. Compare entries with and without owned Stone and Poison protection. After the gaze warning, compare guard followed by Smite against repeated upkeep. Track Stone, Poison, any travel curse, and remaining resources. |
+| Cleric against Beholder | Case 10 reaches Beholder at (1, 4) on floor five with 830 HP and 715 MP. Compare opening protection with immediate offense on matched gear. Record whether the focused ray warning and Defend response are clear without reading the code. |
+| Sorcerer against Iron Golem | Case 18 reaches Iron Golem at (0, 2) on floor four with 433 HP and 748 MP. Record Shock or Ice Lance, remaining mana, exposure during Goad, early healing, the vent window, and the repair warning. Use the actual spell tree and supplies acquired along the way. |
+| Long continuous route | Visit one optional instance, keep an earned companion through an ordinary defeat and real town recovery, and record both promotions, first blockers, town trips, and the ending or Cambion settlement if reached. |
+
+Use `tools.campaign_diversity --cohort targeted --control --counterplay --case-index <ID>`
+with the execution plan's output arguments to recover the route's encounter
+seed, starting resources, gear and prior battle sequence. The Pygame
+`beholder-ray` and `iron-golem-vents` runtime-session scenarios provide short
+presentation references. Their fixtures are for inspecting the telegraphs.
+The captured Beholder warning shows the countdown and the Defend instruction.
+The Iron Golem capture shows the Core exposed label and the force-field
+collapse message. The sprite still shows a blue shield during that window.
+Check whether players can identify the exposed window from the label and log.
+
+| Build and save | Race, class, level | Route and encounter | Starting HP, MP, supplies and companions | Turns | Elapsed time in seconds | Outcome and counterplay | Issue, severity and reproduction | Recommendation and recheck |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+
+Human playtest sessions for this round are pending.

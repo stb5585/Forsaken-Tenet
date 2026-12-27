@@ -606,9 +606,10 @@ separately. The expanded benchmark includes every terminal class path and every
 race, with two matched Human race counterparts. It fixes harness handling of
 persistent transformation without changing the production form mechanics.
 
-**Next:** prioritize earned resource and action-economy blockers in remaining
-Templar and Sorcerer routes, then use the diverse failures to select matched
-race/seed controls for the early Conjurer, Bard, and Cleric branches and late
-true-finale class readiness. Keep Pygame Behemoth lethal-turn parity and manual
-acceptance separate. The proposed empowered final at 90–95 remains separate.
-These automated screens are not completed playtests.
+**Campaign pacing validation:** the [matched comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#campaign-duration-and-pr-164-validation)
+reproduces 8/32 control endings and records 18/32 with scoped tactics.
+Prioritize remaining earned-resource and action-economy failures for Sorcerer
+at Iron Golem, the Archvile and Behemoth duration outliers, and true Vesperion
+pacing. Use diverse failures to select matched race and seed controls.
+Pygame Behemoth lethal-turn parity and [manual acceptance](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
+remain open. The empowered final at 90–95 retains its separate design gate.
