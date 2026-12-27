@@ -38,6 +38,7 @@ from src.core.constants import (
     WATCHPOST_ENTRANCE,
     WATCHPOST_LEVEL,
     dungeon_depth,
+    weapon_resistance_factor,
 )
 from src.core.enemies.identity import defeat_credit_name
 from src.core.events import event_bus
@@ -1245,21 +1246,22 @@ def owned_counterplay_gear(scenario):
     changes = {}
     weapon = player.equipment["Weapon"]
     if weapon.element and enemy.resistance.get(weapon.element, 0) >= 1:
+
+        def score(item):
+            return item.damage * weapon_resistance_factor(
+                enemy.resistance.get("Physical", 0),
+                enemy.resistance.get(item.element, 0) if item.element else None,
+            )
+
         alternatives = [
             item
             for item in owned
             if isinstance(item, items.Weapon)
             and player.can_equip_item(item, "Weapon")
-            and enemy.resistance.get(item.element or "Physical", 0) < 1
+            and score(item) > score(weapon)
         ]
         if alternatives:
-            best = max(
-                alternatives,
-                key=lambda item: (
-                    item.damage * (1 - enemy.resistance.get(item.element or "Physical", 0)),
-                    item.name,
-                ),
-            )
+            best = max(alternatives, key=lambda item: (score(item), item.name))
             if player.equip("Weapon", best):
                 changes["Weapon"] = best.name
     if enemy.equipment["Weapon"].name == "Gaze":

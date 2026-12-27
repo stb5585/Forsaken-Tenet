@@ -494,6 +494,11 @@ def test_owned_counterplay_gear_uses_only_legal_inventory():
         original = resources.snapshot(player)
         copied = deepcopy(player)
         scenario = SimpleNamespace(player=copied, primary_enemy=enemies.Xorn())
+        # Elemental immunity no longer justifies replacing a stronger weapon
+        # with any neutral alternative. Only a real score improvement does.
+        assert resources.owned_counterplay_gear(scenario) == {}
+        assert copied.equipment["Weapon"].name == hammer.name
+        copied.inventory[spare.name][0].damage = 80
         assert resources.owned_counterplay_gear(scenario) == {"Weapon": spare.name}
         assert copied.equipment["Weapon"].name == spare.name
         assert spare.name not in copied.inventory

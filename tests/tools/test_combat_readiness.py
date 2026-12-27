@@ -261,7 +261,11 @@ def test_prepared_review_scores_elemental_immunity_and_absorption():
     player.equipment["Weapon"] = items.EarthHammer()
     policy = PreparedReviewPolicy()
     for enemy in (enemies.Xorn(), enemies.EarthMyrmidon()):
-        assert EncounterReviewPolicy().attack_score(player, enemy) > 0
+        expected = player.check_mod("weapon") * 0.75 * (1 - enemy.resistance.get("Physical", 0))
+        assert EncounterReviewPolicy().attack_score(player, enemy) == pytest.approx(expected)
+        assert policy.attack_score(player, enemy) == pytest.approx(expected)
+        assert policy.damage_score(player, enemy, abilities.DoubleStrike(), "Use Skill") > 0
+        enemy.resistance["Physical"] = 1
         assert policy.attack_score(player, enemy) == 0
         assert policy.damage_score(player, enemy, abilities.DoubleStrike(), "Use Skill") == 0
     neutral = enemies.Goblin()

@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from src.core import abilities, companions, enemies, items
 from src.core.classes.astromancer import LEARNABLE_SPELL_RANKS
+from src.core.constants import WEAPON_ELEMENTAL_DAMAGE_FRACTION
 from src.core.data.content_store import load_json_data
 from src.core.enemies.catalog import (
     FIXED_LOCATION_HINTS,
@@ -397,6 +398,11 @@ def _item_rows() -> list[tuple[Any, ...]]:
                 getattr(item, "random_drop", True),
                 getattr(item, "unequip", False),
                 item.description,
+                (
+                    WEAPON_ELEMENTAL_DAMAGE_FRACTION
+                    if isinstance(item, items.Weapon) and item.element
+                    else (0.0 if isinstance(item, items.Weapon) else "")
+                ),
             )
         )
     return sorted(rows, key=lambda row: (str(row[2]), str(row[3]), str(row[0]), str(row[1])))
@@ -424,6 +430,7 @@ def _render_item_exports() -> dict[Path, str]:
         "Random Drop",
         "Unequipped",
         "Description",
+        "Elemental Strike Fraction",
     )
     rows = _item_rows()
     categories = {
@@ -698,6 +705,7 @@ def _render_enemy_exports() -> dict[Path, str]:
             "Random Drop",
             "Unequipped",
             "Description",
+            "Elemental Strike Fraction",
         ),
         natural_rows,
     )

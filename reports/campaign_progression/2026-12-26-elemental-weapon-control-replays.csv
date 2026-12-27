@@ -1,0 +1,96 @@
+case,race,route,enemy,encounter,level,class,hp,hp_max,mp,mp_max,weapon,offhand,won,timeout,turns,terminal_hp,terminal_mp,enemy_hp,battle_seed,rested,policy,replay_won,replay_invalid,replay_timeout,replay_turns,replay_hp,replay_enemy_hp
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,False,EncounterReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,True,EncounterReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,False,ProgressionReviewPolicy,False,0,False,14,0,62
+10,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,62,3528940623,True,ProgressionReviewPolicy,False,0,False,14,0,62
+14,Human,Healer/Cleric/Templar,Vesperion,true-final,80,Templar,1162,1328,606,1055,Great Maul,No OffHand,False,True,200,1075,871,41,833763637,True,EncounterReviewPolicy,True,0,False,174,1184,0
+14,Human,Healer/Cleric/Templar,Vesperion,true-final,80,Templar,1162,1328,606,1055,Great Maul,No OffHand,False,True,200,1075,871,41,833763637,False,StatusReviewPolicy,False,0,True,200,1326,530
+14,Human,Healer/Cleric/Templar,Vesperion,true-final,80,Templar,1162,1328,606,1055,Great Maul,No OffHand,False,True,200,1075,871,41,833763637,True,StatusReviewPolicy,False,0,True,200,1120,641
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,961,961,805,827,Earth Hammer,No OffHand,False,False,14,0,783,173,2154106733,False,EncounterReviewPolicy,False,0,False,14,0,173
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,961,961,805,827,Earth Hammer,No OffHand,False,False,14,0,783,173,2154106733,True,EncounterReviewPolicy,False,0,False,14,0,173
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,961,961,805,827,Earth Hammer,No OffHand,False,False,14,0,783,173,2154106733,False,ProgressionReviewPolicy,False,0,False,20,0,196
+15,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,63,Templar,961,961,805,827,Earth Hammer,No OffHand,False,False,14,0,783,173,2154106733,True,ProgressionReviewPolicy,False,0,False,20,0,196
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,803,982,818,840,Earth Hammer,No OffHand,False,False,25,0,764,130,2154106733,False,EncounterReviewPolicy,False,0,False,25,0,130
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,803,982,818,840,Earth Hammer,No OffHand,False,False,25,0,764,130,2154106733,True,EncounterReviewPolicy,False,0,False,25,0,224
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,803,982,818,840,Earth Hammer,No OffHand,False,False,25,0,764,130,2154106733,False,ProgressionReviewPolicy,True,0,False,16,774,0
+16,Human,Healer/Cleric/Templar,Brain Gorger,ordinary,64,Templar,803,982,818,840,Earth Hammer,No OffHand,False,False,25,0,764,130,2154106733,True,ProgressionReviewPolicy,True,0,False,16,952,0
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,62,Templar,846,940,790,812,Earth Hammer,No OffHand,False,False,6,0,790,107,479324587,False,EncounterReviewPolicy,False,0,False,6,0,107
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,62,Templar,846,940,790,812,Earth Hammer,No OffHand,False,False,6,0,790,107,479324587,True,EncounterReviewPolicy,False,0,False,6,0,107
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,62,Templar,846,940,790,812,Earth Hammer,No OffHand,False,False,6,0,790,107,479324587,False,ProgressionReviewPolicy,False,0,False,6,0,107
+17,Human,Healer/Cleric/Templar,Earth Myrmidon,ordinary,62,Templar,846,940,790,812,Earth Hammer,No OffHand,False,False,6,0,790,107,479324587,True,ProgressionReviewPolicy,False,0,False,6,0,107
+18,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,344,581,619,1064,Rondel,Treatise of Balance,False,False,13,0,605,0,3051657353,False,ContinuityReviewPolicy,False,0,False,13,0,0
+18,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,344,581,619,1064,Rondel,Treatise of Balance,False,False,13,0,605,0,3051657353,True,ContinuityReviewPolicy,True,0,False,22,9,0
+18,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,344,581,619,1064,Rondel,Treatise of Balance,False,False,13,0,605,0,3051657353,False,ProgressionReviewPolicy,False,0,False,13,0,0
+18,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,57,Sorcerer,344,581,619,1064,Rondel,Treatise of Balance,False,False,13,0,605,0,3051657353,True,ProgressionReviewPolicy,True,0,False,22,9,0
+19,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,False,ContinuityReviewPolicy,False,0,False,46,0,148
+19,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,True,ContinuityReviewPolicy,True,0,False,61,359,0
+19,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,False,ProgressionReviewPolicy,False,0,False,46,0,148
+19,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,True,ProgressionReviewPolicy,True,0,False,61,359,0
+20,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74,1844343024,False,ContinuityReviewPolicy,False,0,False,10,0,74
+20,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74,1844343024,True,ContinuityReviewPolicy,True,0,False,31,245,0
+20,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74,1844343024,False,ProgressionReviewPolicy,False,0,False,10,0,74
+20,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,59,Sorcerer,191,600,1041,1117,Rondel,Treatise of Balance,False,False,10,0,1011,74,1844343024,True,ProgressionReviewPolicy,True,0,False,31,245,0
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,498,600,1076,1116,Kris,Elemental Primer,False,False,1,0,1076,135,2438668388,False,ContinuityReviewPolicy,False,0,False,1,0,135
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,498,600,1076,1116,Kris,Elemental Primer,False,False,1,0,1076,135,2438668388,True,ContinuityReviewPolicy,False,0,False,1,0,135
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,498,600,1076,1116,Kris,Elemental Primer,False,False,1,0,1076,135,2438668388,False,ProgressionReviewPolicy,False,0,False,1,0,135
+23,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,498,600,1076,1116,Kris,Elemental Primer,False,False,1,0,1076,135,2438668388,True,ProgressionReviewPolicy,False,0,False,1,0,135
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ContinuityReviewPolicy,False,0,False,36,0,77
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ContinuityReviewPolicy,False,0,False,44,0,77
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ProgressionReviewPolicy,False,0,False,36,0,77
+24,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ProgressionReviewPolicy,False,0,False,44,0,77
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ContinuityReviewPolicy,False,0,False,36,0,77
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ContinuityReviewPolicy,False,0,False,44,0,77
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ProgressionReviewPolicy,False,0,False,36,0,77
+25,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ProgressionReviewPolicy,False,0,False,44,0,77
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,66,3528940623,False,PreparedReviewPolicy,False,0,False,14,0,66
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,66,3528940623,True,PreparedReviewPolicy,False,0,False,14,0,66
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,66,3528940623,False,ProgressionReviewPolicy,False,0,False,14,0,66
+54,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,826,885,715,761,Serpent Staff,No OffHand,False,False,14,0,524,66,3528940623,True,ProgressionReviewPolicy,False,0,False,14,0,66
+55,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,843,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,1,3528940623,False,PreparedReviewPolicy,False,0,False,14,0,1
+55,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,843,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,1,3528940623,True,PreparedReviewPolicy,False,0,False,14,0,1
+55,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,843,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,1,3528940623,False,ProgressionReviewPolicy,False,0,False,14,0,1
+55,Human,Healer/Cleric/Templar,Beholder,ordinary,59,Cleric,843,883,729,761,Serpent Staff,No OffHand,False,False,14,0,538,1,3528940623,True,ProgressionReviewPolicy,False,0,False,14,0,1
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Glagwa,False,False,79,0,369,141,74082996,False,PreparedReviewPolicy,False,0,False,79,0,141
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Glagwa,False,False,79,0,369,141,74082996,True,PreparedReviewPolicy,False,0,False,82,0,141
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Glagwa,False,False,79,0,369,141,74082996,False,ProgressionReviewPolicy,False,0,False,37,0,26
+56,Human,Healer/Cleric/Templar,Basilisk,ordinary,65,Templar,970,1002,811,855,Pernach,Glagwa,False,False,79,0,369,141,74082996,True,ProgressionReviewPolicy,False,0,False,37,0,26
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,True,200,446,361,152,74082996,False,PreparedReviewPolicy,False,0,True,200,446,152
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,True,200,446,361,152,74082996,True,PreparedReviewPolicy,False,0,True,200,446,152
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,True,200,446,361,152,74082996,False,ProgressionReviewPolicy,False,0,False,86,0,43
+57,Human,Healer/Cleric/Templar,Basilisk,ordinary,66,Templar,990,1020,829,873,Pernach,Glagwa,False,True,200,446,361,152,74082996,True,ProgressionReviewPolicy,False,0,False,86,0,43
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,409,803,War Hammer,Glagwa,False,False,58,0,17,198,3567379827,False,PreparedReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,409,803,War Hammer,Glagwa,False,False,58,0,17,198,3567379827,True,PreparedReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,409,803,War Hammer,Glagwa,False,False,58,0,17,198,3567379827,False,ProgressionReviewPolicy,False,0,False,58,0,198
+58,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,950,950,409,803,War Hammer,Glagwa,False,False,58,0,17,198,3567379827,True,ProgressionReviewPolicy,False,0,False,58,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,793,941,466,812,Sledgehammer,No OffHand,False,False,50,0,122,198,3567379827,False,PreparedReviewPolicy,False,0,False,50,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,793,941,466,812,Sledgehammer,No OffHand,False,False,50,0,122,198,3567379827,True,PreparedReviewPolicy,False,0,False,55,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,793,941,466,812,Sledgehammer,No OffHand,False,False,50,0,122,198,3567379827,False,ProgressionReviewPolicy,False,0,False,50,0,198
+59,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,62,Templar,793,941,466,812,Sledgehammer,No OffHand,False,False,50,0,122,198,3567379827,True,ProgressionReviewPolicy,False,0,False,55,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,855,962,597,825,Mace,No OffHand,False,False,56,0,213,198,3567379827,False,PreparedReviewPolicy,False,0,False,56,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,855,962,597,825,Mace,No OffHand,False,False,56,0,213,198,3567379827,True,PreparedReviewPolicy,False,0,False,60,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,855,962,597,825,Mace,No OffHand,False,False,56,0,213,198,3567379827,False,ProgressionReviewPolicy,False,0,False,56,0,198
+60,Human,Healer/Cleric/Templar,Shadow Serpent,ordinary,63,Templar,855,962,597,825,Mace,No OffHand,False,False,56,0,213,198,3567379827,True,ProgressionReviewPolicy,False,0,False,60,0,198
+62,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,81,581,613,1064,Rondel,Treatise of Balance,False,False,5,0,593,268,1844343024,False,ContinuityReviewPolicy,False,0,False,5,0,268
+62,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,81,581,613,1064,Rondel,Treatise of Balance,False,False,5,0,593,268,1844343024,True,ContinuityReviewPolicy,True,0,False,25,120,0
+62,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,81,581,613,1064,Rondel,Treatise of Balance,False,False,5,0,593,268,1844343024,False,ProgressionReviewPolicy,False,0,False,5,0,268
+62,Human,Mage/Sorcerer/Wizard,Brain Gorger,ordinary,57,Sorcerer,81,581,613,1064,Rondel,Treatise of Balance,False,False,5,0,593,268,1844343024,True,ProgressionReviewPolicy,True,0,False,25,120,0
+63,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,False,ContinuityReviewPolicy,False,0,False,46,0,148
+63,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,True,ContinuityReviewPolicy,True,0,False,64,238,0
+63,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,False,ProgressionReviewPolicy,False,0,False,46,0,148
+63,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,57,Sorcerer,540,581,747,1062,Rondel,Treatise of Balance,False,False,46,0,707,148,3467154133,True,ProgressionReviewPolicy,True,0,False,64,238,0
+64,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,430,590,681,1091,Rondel,Treatise of Balance,False,False,21,0,648,116,3051657353,False,ContinuityReviewPolicy,False,0,False,21,0,116
+64,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,430,590,681,1091,Rondel,Treatise of Balance,False,False,21,0,648,116,3051657353,True,ContinuityReviewPolicy,True,0,False,22,16,0
+64,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,430,590,681,1091,Rondel,Treatise of Balance,False,False,21,0,648,116,3051657353,False,ProgressionReviewPolicy,False,0,False,21,0,116
+64,Human,Mage/Sorcerer/Wizard,Behemoth,ordinary,58,Sorcerer,430,590,681,1091,Rondel,Treatise of Balance,False,False,21,0,648,116,3051657353,True,ProgressionReviewPolicy,True,0,False,22,16,0
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,598,598,1076,1116,Kris,Elemental Primer,False,False,6,0,1046,135,2438668388,False,ContinuityReviewPolicy,False,0,False,6,0,135
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,598,598,1076,1116,Kris,Elemental Primer,False,False,6,0,1046,135,2438668388,True,ContinuityReviewPolicy,False,0,False,6,0,135
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,598,598,1076,1116,Kris,Elemental Primer,False,False,6,0,1046,135,2438668388,False,ProgressionReviewPolicy,False,0,False,6,0,135
+67,Human,Mage/Sorcerer/Wizard,Earth Myrmidon,ordinary,59,Sorcerer,598,598,1076,1116,Kris,Elemental Primer,False,False,6,0,1046,135,2438668388,True,ProgressionReviewPolicy,False,0,False,6,0,135
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ContinuityReviewPolicy,False,0,False,36,0,77
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ContinuityReviewPolicy,False,0,False,44,0,77
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ProgressionReviewPolicy,False,0,False,36,0,77
+68,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ProgressionReviewPolicy,False,0,False,44,0,77
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ContinuityReviewPolicy,False,0,False,36,0,77
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ContinuityReviewPolicy,False,0,False,44,0,77
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,False,ProgressionReviewPolicy,False,0,False,36,0,77
+69,Human,Mage/Sorcerer/Wizard,Antlion,ordinary,38,Sorcerer,322,390,472,625,Kris,Elemental Primer,False,False,36,0,450,77,2151023060,True,ProgressionReviewPolicy,False,0,False,44,0,77

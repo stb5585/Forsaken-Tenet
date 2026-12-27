@@ -13,6 +13,7 @@ from ..constants import (
     DAMAGE_VARIANCE_HIGH,
     DAMAGE_VARIANCE_LOW,
     MAGIC_DEF_SCALING_FACTOR,
+    weapon_resistance_factor,
 )
 from .models import BLEED_MELEE_DAMAGE_TAKEN_MULTIPLIER, _class_name
 
@@ -336,8 +337,9 @@ class CharacterDefenseMixin:
 
         damage = chalice.boosted_damage(self, damage, "Physical", weapon=True)
 
-        # Elemental + physical resistance
-        e_resist = 0
+        # Split the existing strike budget; neither resistance cancels the
+        # other component. Contact armor still mitigates the entire strike.
+        e_resist = None
         if self.equipment[att].element:
             e_resist = defender.check_mod("resist", enemy=self, typ=self.equipment[att].element)
         p_resist = defender.check_mod(
@@ -348,8 +350,7 @@ class CharacterDefenseMixin:
             0,
             int(
                 damage
-                * (1 - p_resist)
-                * (1 - e_resist)
+                * weapon_resistance_factor(p_resist, e_resist)
                 * (1 - (dam_red / (dam_red + ARMOR_SCALING_FACTOR)))
             ),
         )
@@ -523,8 +524,15 @@ class CharacterDefenseMixin:
 
         # Emit damage event
         damage_type = damage_type_override or "Physical"
-        if damage_type_override is None and self.equipment[att].element:
-            damage_type = self.equipment[att].element
+        element = self.equipment[att].element
+        if (
+            damage_type_override is None
+            and element
+            and defender.check_mod("resist", enemy=self, typ=element) < 1
+        ):
+            # Retain the weapon's elemental identity for on-hit effects, but
+            # do not report elemental damage when that component was immune.
+            damage_type = element
         self._emit_damage_event(
             defender,
             damage,

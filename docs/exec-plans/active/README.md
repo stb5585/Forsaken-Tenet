@@ -98,5 +98,7 @@
 
 - [Templar, Sorcerer and diverse progression](2026-12-26-progression-diversity.md) — matched targeted paths, full promotion graph/race screen and bounded construct repair.
 
+- [Elemental weapon readiness](2026-12-26-elemental-weapon-readiness.md) — mixed weapon mitigation and matched campaign diagnostics.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

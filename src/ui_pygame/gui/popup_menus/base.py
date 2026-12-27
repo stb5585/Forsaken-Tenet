@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pygame
 
+from src.core.items import item_metadata_lines
 from src.paths import PYGAME_ASSETS_DIR
 from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.icon_manager import IconManager
@@ -411,6 +412,11 @@ class BasePopupMenu:
             if key == "weight" and hide_zero_weight and self._is_zero(value):
                 continue
             rows.append((key.capitalize(), value))
+        if getattr(item, "typ", None) == "Weapon" and getattr(item, "element", None):
+            for line in item_metadata_lines(item):
+                label, _, value = line.partition(": ")
+                if label == "Strike damage":
+                    rows.append((label, value))
         return rows
 
     @staticmethod

@@ -1999,3 +1999,21 @@ def test_campaign_objective_is_visible_without_any_accepted_quests(monkeypatch):
     popup.draw_details(player)
     assert "Uncertain Reports" in " ".join(presenter.normal_font.render_calls)
     assert "Rewards:" not in presenter.normal_font.render_calls
+
+
+def test_inventory_and_equipment_details_show_elemental_strike_split(monkeypatch):
+    _patch_visuals(monkeypatch)
+    presenter = _make_presenter()
+    parent = _make_parent()
+    for popup in (
+        popup_menus.InventoryPopupMenu(presenter, parent),
+        popup_menus.EquipmentPopupMenu(presenter, parent),
+    ):
+        rows = popup.detail_attribute_rows(items.EarthHammer())
+        assert ("Strike damage", "75% Physical / 25% Earth") in rows
+        assert not any(
+            label == "Strike damage" for label, _ in popup.detail_attribute_rows(items.FireChain())
+        )
+        assert not any(
+            label == "Strike damage" for label, _ in popup.detail_attribute_rows(items.WarHammer())
+        )
