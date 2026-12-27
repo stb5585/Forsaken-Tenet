@@ -52,14 +52,21 @@ def apply_curse(
     if name not in CURSE_NAMES:
         raise ValueError(f"Unknown curse: {name}")
     entry = ensure_curses(character)[name]
+    newly_applied = not entry["active"]
     entry.update({"active": True, "turns": 0, "source": source})
+    if name == "Polydipsia" and newly_applied:
+        entry["exploration_steps"] = 0
+        entry.pop("held_turns", None)
     if caster is not None:
         casters = getattr(character, "_persistent_curse_casters", None)
         if not isinstance(casters, dict):
             casters = {}
             character._persistent_curse_casters = casters
         casters[name] = caster
-    return f"{character.name} is afflicted by Curse of {name}.\n"
+    message = f"{character.name} is afflicted by Curse of {name}.\n"
+    if name == "Polydipsia" and newly_applied:
+        message += "Water delays the thirst; seek the Church of Elysia to expel the curse.\n"
+    return message
 
 
 def cure_curses(character: Any) -> str:
@@ -200,6 +207,23 @@ def polydipsia_tick(character: Any, *, rng: Any = random) -> str:
         character.status_effects["Fear"].duration = 1
         return f"Whispering voices fill {character.name} with fear.\n"
     return f"{character.name}'s unnatural thirst worsens.\n"
+
+
+def advance_polydipsia_steps(character: Any, steps: int) -> list[str]:
+    """Advance one curse turn per ten steps; retain the partial clock in saves."""
+    entry = ensure_curses(character)["Polydipsia"]
+    if not entry["active"] or not character.is_alive():
+        return []
+    remainder = max(0, min(9, int(entry.get("exploration_steps", 0) or 0)))
+    ticks, entry["exploration_steps"] = divmod(remainder + max(0, steps), 10)
+    messages = []
+    for _ in range(ticks):
+        if not character.is_alive():
+            break
+        message = polydipsia_tick(character)
+        if message:
+            messages.append(message)
+    return messages
 
 
 def swarms_tick(character: Any, *, rng: Any = random) -> str:

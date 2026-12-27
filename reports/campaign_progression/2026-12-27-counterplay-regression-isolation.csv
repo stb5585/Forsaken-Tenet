@@ -1,0 +1,7 @@
+case,phase,failure,ending,stage,level,retreats
+11,merged-control-recorded,,True,Ending complete,80,2
+11,curse-and-policy-only,,True,Ending complete,80,2
+11,with-antlion-burst-limit,defeat: Beholder,False,Domingo prefix,59,2
+18,merged-control-recorded,defeat: Behemoth,False,Domingo prefix,57,2
+18,curse-and-policy-only,defeat: Iron Golem,False,Domingo prefix,49,1
+18,with-antlion-burst-limit,defeat: Iron Golem,False,Domingo prefix,49,1

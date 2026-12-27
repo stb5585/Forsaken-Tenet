@@ -104,7 +104,7 @@ def diverse_cases():
     return tuple(cases)
 
 
-def run_case(case, *, candidate):
+def run_case(case, *, candidate, counterplay=False):
     """Execute the actual linked route with only the scoped policy changed."""
     return endgame.measure_worker(
         case.itinerary,
@@ -114,10 +114,11 @@ def run_case(case, *, candidate):
         finale_ready=True,
         progression_ready=candidate,
         progression_diagnostics=True,
+        counterplay_ready=counterplay,
     )
 
 
-def load_complete(directory, cases, *, candidate):
+def load_complete(directory, cases, *, candidate, counterplay=False):
     """Require precisely the expected case identities and policy receipts."""
     expected = {case.index: case for case in cases}
     paths = list(directory.glob("route-*.json"))
@@ -135,6 +136,7 @@ def load_complete(directory, cases, *, candidate):
             identity(row) != expected[i].identity
             or row["race"] != expected[i].race
             or row.get("progression_ready") is not candidate
+            or row.get("counterplay_ready", False) is not counterplay
             or not row.get("finale_ready")
             or row["invalid_intents"]
         ):
@@ -147,9 +149,9 @@ def load_complete(directory, cases, *, candidate):
     return rows
 
 
-def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
+def export(directory, cases, *, candidate, output, prefix, baseline_path=None, counterplay=False):
     """Keep separate compact route, milestone and copied-battle receipts."""
-    rows = load_complete(directory, cases, candidate=candidate)
+    rows = load_complete(directory, cases, candidate=candidate, counterplay=counterplay)
     baseline = {}
     if baseline_path:
         with baseline_path.open(newline="") as stream:
@@ -160,7 +162,7 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
         for case in cases:
             if case.race != "Human" or identity(baseline[case.index]) != case.identity:
                 raise ValueError(f"Baseline identity mismatch: {case.index}")
-    summaries, benchmarks, replays, focus = [], [], [], []
+    summaries, benchmarks, replays, focus, curses = [], [], [], [], []
     for i, row in rows.items():
         old = baseline.get(i, {})
         summaries.append(
@@ -168,6 +170,7 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
                 **followthrough_row(i, row),
                 "race": row["race"],
                 "candidate": candidate,
+                **({"counterplay": True} if counterplay else {}),
                 "prior_failure": old.get("failure", ""),
                 "prior_ending": old.get("ending", ""),
                 "gold": row["gold"],
@@ -180,6 +183,23 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
                 ),
             }
         )
+        for event in row.get("curse_evidence", []):
+            curses.append(
+                {
+                    "case": i,
+                    "race": row["race"],
+                    "event": event["label"],
+                    "position": json.dumps(event["before"]["position"]),
+                    "before": json.dumps(event["before"]["curses"], sort_keys=True),
+                    "after": json.dumps(event["after"]["curses"], sort_keys=True),
+                    "hp_before": event["before"]["hp"],
+                    "hp_after": event["after"]["hp"],
+                    "gold_before": event["before"]["gold"],
+                    "gold_after": event["after"]["gold"],
+                    "charges": event.get("charges", ""),
+                    "message": event.get("message", "").strip(),
+                }
+            )
         for battle in row["battle_evidence"]:
             before = battle["before"]
             fields = {
@@ -219,9 +239,10 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
                 "Behemoth",
                 "Sandworm",
                 "Basilisk",
+                "Shadow Serpent",
             }:
                 focus.append(fields)
-            if not battle["won"] and battle["kind"] == "battle":
+            if (not battle["won"] or counterplay) and battle["kind"] == "battle":
                 for replay in battle.get("matched_replays", []):
                     replays.append(
                         {
@@ -245,6 +266,8 @@ def export(directory, cases, *, candidate, output, prefix, baseline_path=None):
         ("ordinary-focus", focus),
     ):
         write(output, prefix, name, evidence)
+    if counterplay:
+        write(output, prefix, "curses", curses)
     print(f"{len(summaries)} routes, {len(benchmarks)} benchmarks, {len(replays)} copied replays")
 
 
@@ -254,11 +277,18 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--control", action="store_true")
+    parser.add_argument(
+        "--counterplay",
+        action="store_true",
+        help="Scoped counterplay with prior preparation; requires --control",
+    )
     parser.add_argument("--case-index", type=int, action="append")
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--prefix", default="progression-readiness")
     parser.add_argument("--baseline", type=Path)
     args = parser.parse_args()
+    if args.counterplay and not args.control:
+        parser.error("--counterplay requires --control")
     cases = targeted_cases() if args.cohort == "targeted" else diverse_cases()
     if args.case_index:
         selected = set(args.case_index)
@@ -275,12 +305,18 @@ def main():
             output=args.export_dir,
             prefix=args.prefix,
             baseline_path=args.baseline,
+            counterplay=args.counterplay,
         )
         return
     args.output_dir.mkdir(parents=True, exist_ok=False)
     errors = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        pending = {pool.submit(run_case, case, candidate=not args.control): case for case in cases}
+        pending = {
+            pool.submit(
+                run_case, case, candidate=not args.control, counterplay=args.counterplay
+            ): case
+            for case in cases
+        }
         for future in as_completed(pending):
             case = pending[future]
             try:
@@ -296,7 +332,7 @@ def main():
             print(case.index, row["race"], row["route"], row["stage"], row["failure"], flush=True)
     if errors:
         raise RuntimeError(f"Unexpected campaign errors: {sorted(errors)}")
-    load_complete(args.output_dir, cases, candidate=not args.control)
+    load_complete(args.output_dir, cases, candidate=not args.control, counterplay=args.counterplay)
 
 
 if __name__ == "__main__":

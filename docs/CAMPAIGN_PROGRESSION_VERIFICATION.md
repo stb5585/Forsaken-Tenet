@@ -4326,3 +4326,132 @@ reports/campaign_progression/2026-12-26-progression-production-control-routes.cs
 and the control prefix above. The race anchors use `--cohort diverse
 --case-index 6 --case-index 10 --case-index 24 --case-index 25` without
 `--control`, retaining their existing candidate preparation.
+
+## Persistent curse and ordinary encounter counterplay (PR 162 follow-up)
+
+Merged control: `995f53819a870b708f40cd3274ab24f519114941`.
+The initial five replays reproduced cases 17/23 (Earth Myrmidon while
+cursed), 24 (Antlion) and 58/59 (Shadow Serpent). Three independent
+interventions were staged rather than adjusting global class ratings.
+
+**Persistent curse.** Exploration already advanced Polydipsia every ten
+actual walking steps, but the fractional clock lived in a transient player
+attribute. It now belongs to the saved curse record; missing fields in older
+saves mean zero accumulated steps. Actual combat ticks, the water hold,
+thresholds 11/21/31/41 and lethal organ failure are unchanged. Cure/reinfection
+cannot retain a stale exploration fraction. A newly afflicted character gets
+explicit water/Church guidance. Town entry alone still does not cure anything;
+the production Church and the verifier share the explicit free cure service.
+Verification performs a real exposed return with the existing route/retreat
+budget and drinks water only if owned, charged and usable. This is neither
+free dungeon recovery nor a guarantee that a distant return will survive.
+
+Cases 17 and 23 defeat their former Earth Myrmidon stop in both the policy-only
+and final implementations. Case 17 retreats with one accumulated tick,
+reaches town at tick 21 (plus five steps), receives the Church cure, and
+completes the ending/save at level 81. Case 23 receives two Church cures
+(at ticks 24 and 14) and progresses to Red Dragon, where it loses.
+
+**Antlion.** At the matched level-38 case 24 entry (322/390 HP, 472/625 MP,
+Kris and Elemental Primer), the merged control opens with Boost, loses in 36
+turns with Antlion at 77 HP, and fails both copied continuous and rested
+control replays. Immediate Fireball alone still loses at the same entry:
+five Double Strikes and four Stun applications leave no sustained attack
+opportunity; rested focused policy wins in ten turns. Limit Double Strike
+to one application per Antlion encounter via the existing AI history/reset.
+Keep both pincers, ordinary attacks, Tunnel/Surface, armor, resistance and
+rewards; other enemies and the player skill are unchanged. The actual same
+entry now wins in 12 turns with 209 HP; the old policy on the modified
+continuous entry wins in 58 turns (82 HP); focused rested wins in ten turns.
+The linked route reaches the Polaris Guardian sequence and loses to Golem.
+
+**Shadow Serpent.** At the recorded prepared entries in cases 58/59, the
+historical policy fails both rested and continuous copies, spending many
+actions on repeated Cleanse and defensive upkeep. The scoped Templar
+policy uses the already-learned Smite against the existing Holy weakness.
+Both policy-only linked entries win in one turn, as do their focused
+continuous and rested copies. No Serpent, Smite, Poison, Holy, healing,
+or equipment coefficient is changed. The focused policy prioritizes
+immediate legal offensive actions over minor upkeep only for the
+two class/enemy pairs after Nightmare, retains disabling-status cure
+priority, and spends owned recovery items when necessary. It is a bounded
+readiness heuristic, not an optimal policy for severe poison or every
+encounter.
+
+**Regression isolation.** One prior ending (case 11) becomes a Beholder
+defeat when the runtime Antlion change is included; with curse and
+focused policy only it still completes. The change affects the linked
+upstream resource trajectory, not Beholder's authored behavior. Case 18
+now loses to Iron Golem rather than Behemoth even without the Antlion
+limit; focused offensive spend changes the carried-resource/progression
+trajectory. These regressions are retained in the evidence, not erased
+by selecting different seeds or granting resources.
+
+The targeted matrix uses fixed original Human case IDs 10–25 and 54–69,
+not a new race sample or the full 88-route corpus. Reproduce the final run:
+
+```sh
+python -m tools.campaign_diversity --cohort targeted --control --counterplay \
+  --workers 6 --output-dir tmp/curse-counterplay
+python -m tools.campaign_diversity --cohort targeted --control --counterplay \
+  --output-dir tmp/curse-counterplay --export-dir reports/campaign_progression \
+  --prefix 2026-12-27-counterplay \
+  --baseline reports/campaign_progression/2026-12-26-elemental-weapon-control-routes.csv
+```
+
+The policy-only receipts were measured before the Antlion AI limit.
+The matched copied entry replays isolate policy effects within a single
+runtime revision; linked route changes reflect all resulting travel,
+resource, and combat outcomes, not a direct global difficulty estimate.
+See [five-case isolation](../reports/campaign_progression/2026-12-27-counterplay-isolation.csv)
+and [regression isolation](../reports/campaign_progression/2026-12-27-counterplay-regression-isolation.csv).
+
+### Completed matched matrix
+
+All 32 receipts, 258 benchmark attempts and 498 copied-battle replays
+completed with zero invalid intents. All eight completed endings include
+the serialized epilogue round trip. This is a net gain of three endings
+(5/32 to 8/32): Templar 3/16 to 6/16, Wizard 2/16 unchanged. Cases
+14–17 newly complete (case 14 formerly timed out at true Vesperion);
+case 11 loses its prior ending. No terminal combat timeouts remain in
+this targeted cohort. The two prior Earth Myrmidon defeats unrelated
+to the reproduced curse cases still stop there.
+
+All four former Antlion terminal failures advance (24/67 to Golem in
+the Polaris sequence, 25 to ordinary true Vesperion, 68 to Lich and 69
+to Archvile). All three former Shadow Serpent terminal failures advance
+to Basilisk. In copied final-runtime focused replays, all 34 Sorcerer
+Antlion entries and all eight Templar Shadow Serpent entries win with
+their actual carried resources and also when rested. These counts
+include repeat encounters along a route, not independent character seeds.
+Fifteen routes receive 20 actual Church cures; three curse-driven or
+curse-present retreat events are recorded. No exploration Water Bladder
+sip is used by this sample, so its timing is regression-tested rather
+than demonstrated by the campaign receipts.
+
+Of the remaining 24 route stops, six occur at Basilisk, four each at
+Beholder and Iron Golem, two each at Earth Myrmidon, Brain Gorger and
+ordinary Golem; one each at Red Dragon, Lich, Archvile and true Vesperion.
+Cases 18 and 62 stop earlier at Iron Golem than in the prior matrix.
+These are regression/readiness priorities, not evidence to change XP,
+promotion, all-scope control rules, or global class damage. Minotaur
+and Barghest remain level 10 and 20 on all 32 routes; Nightmare is
+level 30–34; Cerberus is level 70–72 on ten attempts. Remaining
+benchmark variation reflects actual earned routes and settlement, rather
+than changed progression coefficients. A fresh 88-route and diverse
+race/Cambion screen remains necessary before broader balance claims.
+
+Evidence: [routes](../reports/campaign_progression/2026-12-27-counterplay-routes.csv),
+[benchmark attempts](../reports/campaign_progression/2026-12-27-counterplay-benchmarks.csv),
+[ordinary focus](../reports/campaign_progression/2026-12-27-counterplay-ordinary-focus.csv),
+[copied replays](../reports/campaign_progression/2026-12-27-counterplay-replays.csv),
+and [Church/curse ledger](../reports/campaign_progression/2026-12-27-counterplay-curses.csv).
+The earlier five-case isolation and two regression-isolation CSVs retain
+the intermediate no-Antlion-limit outcomes.
+
+Validation: 193 focused tests plus the additional action-economy regression
+passed; all 23 runtime smoke and 41 extended gameplay scenarios passed.
+Formatting, import order, Ruff, context, dependency, asset budget, taxonomy,
+strict typing, compile and deterministic contact-fit checks passed. Catalog
+exports regenerated without tracked changes; all three spreadsheet-export
+tests passed. Full source coverage and hosted CI are separate review gates.

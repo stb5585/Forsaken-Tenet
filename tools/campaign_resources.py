@@ -130,6 +130,11 @@ def snapshot(player):
         "equipment": {key: value.name for key, value in player.equipment.items()},
         "nodes": sorted(player.progression.purchased_node_ids),
         "steps": player.gameplay_stats.get("steps_taken", 0),
+        "curses": {
+            name: dict(entry)
+            for name, entry in getattr(player, "persistent_curses", {}).items()
+            if isinstance(entry, dict) and entry.get("active")
+        },
     }
 
 
@@ -410,6 +415,9 @@ class CampaignRun:
         if granted:
             self.log("storage", "quartermaster milestone supplies", before, rewards=granted)
 
+    def town_curse_recovery(self):
+        """Optional explicit Church service, distinct from town healing."""
+
     def town(self, next_enemy, quests=(), *, discoveries=()):
         p = self.player
         if not p.in_town():
@@ -418,6 +426,7 @@ class CampaignRun:
         p.to_town()
         p.town_heal()
         self.log("recovery", "town entry (free)", before)
+        self.town_curse_recovery()
         for name in discoveries:
             category, definition = self.quest_types[name]
             if not quest_progress.can_offer_authored_quest(p, name, definition):
@@ -1016,6 +1025,7 @@ class CampaignRun:
             p.to_town()
             p.town_heal()
             self.log("recovery", "town entry (free)", before)
+            self.town_curse_recovery()
         category, definition = self.quest_types[name]
         if not quest_progress.can_offer_authored_quest(p, name, definition):
             raise RouteStopped(f"patrol report unavailable: {name}")

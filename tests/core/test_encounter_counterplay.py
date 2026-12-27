@@ -916,3 +916,16 @@ def test_warforged_silence_is_finite_and_single_use_without_global_change():
     assert construct.spellbook["Spells"]["Silence"]._effects[0].effect.duration == 3
     assert "Silence" in construct.single_use_abilities
     assert abilities.Silence()._effects[0].effect.duration == -1
+
+
+def test_antlion_double_strike_burst_is_once_per_encounter():
+    player = TestGameState.create_player(class_name="Warrior")
+    enemy = enemies.Antlion()
+    room = map_tiles.CavePath(10, 10, 3)
+    assert enemy.single_use_abilities == {"Double Strike"}
+    assert set(enemy.spellbook["Skills"]) == {"Double Strike", "Tunnel", "Surface"}
+    enemy.action_stack = [{"ability": "Double Strike", "priority": ActionPriority.HIGH}]
+    assert enemy.options(player, ["Attack"], room) == ("Use Skill", "Double Strike")
+    assert enemy.options(player, ["Attack"], room) != ("Use Skill", "Double Strike")
+    enemy.effects(end=True)
+    assert enemy.options(player, ["Attack"], room) == ("Use Skill", "Double Strike")

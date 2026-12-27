@@ -904,3 +904,23 @@ Automated lifecycle coverage does not close these manual acceptance items:
   main and offhand hits, criticals, shields, on-hit effects and spell riders.
   Save an equipped elemental weapon and reload; the damage rule and item
   identity must survive without a new save field.
+
+
+## Persistent curse and ordinary class encounter acceptance
+
+- Acquire Polydipsia from an actual enemy; verify the water/Church warning.
+  Track combat turns and ten-step exploration ticks. Save at nine steps
+  and reload; the next step must advance the same curse clock. Drink an
+  owned Water Bladder sip and confirm exactly one subsequent tick is held.
+  Town entry heals but does not cure; visit the Church and explicitly select
+  Cure Curses. Reacquire the curse and confirm a fresh clock. A prolonged
+  exposed return must remain dangerous.
+- On a promoted Sorcerer facing Antlion, record HP/MP and owned supplies.
+  Try immediate elemental offense rather than opening with Boost; compare
+  rested and travel-worn entries. Verify the Antlion spends Double Strike
+  at most once but remains a dual-pincers tunneling enemy.
+- On Templar, compare a Shadow Serpent fight prioritizing Smite (Holy
+  weakness) with repeated Cleanse. Record poison, damage, mana and actual
+  recovery needs. Do not generalize this result to disabling or lethal
+  statuses or unrelated encounters. Continue beyond the encounter to check
+  downstream Beholder, Brain Gorger, Basilisk and finale readiness.

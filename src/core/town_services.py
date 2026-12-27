@@ -42,3 +42,12 @@ def quest_giver_is_available(player, giver: str) -> bool:
     if giver == "Mara Vale":
         return thieves_guild_is_open(player)
     return True
+
+
+def cure_church_curses(player) -> str:
+    """Offer the existing free Church cure only to a living town visitor."""
+    from . import persistent_afflictions
+
+    if not player.in_town() or not player.is_alive():
+        return "Cure Curses requires a living visitor at the Church.\n"
+    return persistent_afflictions.cure_curses(player)

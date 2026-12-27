@@ -753,3 +753,67 @@ class ProgressionReviewPolicy(ContinuityReviewPolicy):
                             self.turn += 1
                             return engine.prepare_intent(entry.engine_action, entry.choice)
         return super().__call__(engine)
+
+
+class FocusedCounterplayPolicy(ProgressionReviewPolicy):
+    """Spend actionable turns against Antlion and Shadow Serpent, not on minor upkeep."""
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if (
+            actor is not engine.player
+            or guardable_enemy_charge_active(enemy)
+            or any(
+                _active(actor, "status_effects", status) for status in ("Doom", "Blind", "Silence")
+            )
+        ):
+            return super().__call__(engine)
+        actions = engine.available_actions
+        learned = {
+            entry.choice: entry
+            for entry in learned_action_presentations(actor, engine=engine)
+            if entry.enabled and entry.engine_action in actions
+        }
+        hp = actor.health.current / max(1, actor.health.max)
+        mp = actor.mana.current / max(1, actor.mana.max)
+        if hp <= 0.45:
+            if "Use Item" in actions:
+                supply = (
+                    _best_supply(actor, items.Elixir) if mp <= 0.5 else None
+                ) or self.health_supply(actor)
+                if supply:
+                    self.turn += 1
+                    return engine.prepare_intent("Use Item", supply)
+            if "Heal" in learned:
+                self.turn += 1
+                return engine.prepare_intent(learned["Heal"].engine_action, "Heal")
+        if "Pickup Weapon" in actions and actor.is_disarmed() and actor.cls.name == "Templar":
+            self.turn += 1
+            return engine.prepare_intent("Pickup Weapon")
+        scores = []
+        for name, entry in learned.items():
+            if entry.engine_action not in ("Cast Spell", "Use Skill"):
+                continue
+            ability = actor.spellbook[
+                "Spells" if entry.engine_action == "Cast Spell" else "Skills"
+            ][name]
+            if engine.target_scope_for_action(entry.engine_action, name) not in (
+                TargetScope.SINGLE_OPPONENT,
+                TargetScope.ALL_OPPONENTS,
+            ):
+                continue
+            if (getattr(ability, "_raw_data", {}) or {}).get("charge_time"):
+                continue
+            score = self.damage_score(actor, enemy, ability, entry.engine_action)
+            if score > 0:
+                scores.append((score, name))
+        self.turn += 1
+        if scores:
+            score, name = max(scores)
+            if score >= self.attack_score(actor, enemy) * self.damage_preference(actor):
+                return engine.prepare_intent(learned[name].engine_action, name)
+        if mp <= 0.18 and "Use Item" in actions:
+            supply = _best_supply(actor, items.ManaPotion)
+            if supply:
+                return engine.prepare_intent("Use Item", supply)
+        return engine.prepare_intent("Attack")

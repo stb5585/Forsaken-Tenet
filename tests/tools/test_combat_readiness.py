@@ -605,3 +605,39 @@ def test_shield_role_uses_legal_affordable_gear_without_granting_items():
         assert player.equipment["Weapon"].handed == 1
         assert before - player.gold == sum(p["price"] for p in result["purchases"])
         assert player.gold >= 0
+
+
+def test_focused_policy_uses_holy_offense_instead_of_minor_poison_loop(monkeypatch):
+    from src.core.combat.targeting import TargetScope
+    from tools.analytics import readiness_policy
+
+    player = campaign.new_player("Healer")
+    player.cls.name = "Templar"
+    player.equipment["Weapon"] = items.WarHammer()
+    player.spellbook["Spells"]["Smite"] = abilities.Smite()
+    player.mana.current = max(player.mana.current, abilities.Smite().cost)
+    player.status_effects["Poison"].active = True
+    player.status_effects["Poison"].duration = 2
+    player.status_effects["Poison"].extra = 1
+    player.modify_inventory(items.Antidote())
+    enemy = enemies.ShadowSerpent()
+    engine = SimpleNamespace(
+        player=player,
+        attacker=player,
+        defender=enemy,
+        available_actions=["Attack", "Cast Spell", "Use Item"],
+        target_scope_for_action=lambda *_: TargetScope.SINGLE_OPPONENT,
+        prepare_intent=lambda *args: args,
+    )
+    monkeypatch.setattr(
+        readiness_policy,
+        "learned_action_presentations",
+        lambda *a, **kw: [
+            SimpleNamespace(choice="Smite", enabled=True, engine_action="Cast Spell")
+        ],
+    )
+    assert readiness_policy.FocusedCounterplayPolicy()(engine) == ("Cast Spell", "Smite")
+    assert player.inventory["Antidote"]
+    player.status_effects["Doom"].active = True
+    player.modify_inventory(items.PhoenixDown())
+    assert readiness_policy.FocusedCounterplayPolicy()(engine) == ("Use Item", "Phoenix Down")
