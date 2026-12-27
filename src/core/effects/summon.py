@@ -676,7 +676,7 @@ class OblivionEffect(Effect):
             return
 
         # ── Instant kill chance ─────────────────────────────────────
-        if "Death" not in target.status_immunity and random.random() < self.kill_chance:
+        if not target.has_status_protection("Death") and random.random() < self.kill_chance:
             resist = target.check_mod("resist", enemy=actor, typ="Death")
             if resist < 1:
                 target.health.current = 0

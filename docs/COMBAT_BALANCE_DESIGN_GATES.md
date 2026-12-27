@@ -967,6 +967,10 @@ levels or promotion requirements.
   The authored first confrontation explicitly uses the original ratings,
   AI and no additional phase cadence. The rematch restores Defend and class
   commands via the shared fixed-combat action list, retaining Flee.
+- Oblivion's instant-kill roll consults the shared Death protection rule.
+  The Dharma Pendant and Ribbon Pendant block that roll. Shadow damage,
+  the death-resistance check and stat drain on a surviving target still
+  resolve through the existing spell effect.
 
 All three phase counters advance only on active enemy opportunities after
 the shared status/death checks. Poison immunity remains in all windows.

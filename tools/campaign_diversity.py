@@ -7,7 +7,7 @@ import csv
 import json
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import ceil
 from pathlib import Path
 from statistics import median
@@ -109,7 +109,7 @@ def diverse_cases():
     return tuple(cases)
 
 
-def run_case(case, *, candidate, counterplay=False, pacing=False):
+def run_case(case, *, candidate, counterplay=False, pacing=False, studies=()):
     """Execute the actual linked route with only the scoped policy changed."""
     return endgame.measure_worker(
         case.itinerary,
@@ -122,10 +122,11 @@ def run_case(case, *, candidate, counterplay=False, pacing=False):
         counterplay_ready=counterplay,
         pacing_ready=pacing,
         collect_pacing=True,
+        studies=studies,
     )
 
 
-def load_complete(directory, cases, *, candidate, counterplay=False, pacing=False):
+def load_complete(directory, cases, *, candidate, counterplay=False, pacing=False, studies=()):
     """Require precisely the expected case identities and policy receipts."""
     expected = {case.index: case for case in cases}
     paths = list(directory.glob("route-*.json"))
@@ -145,6 +146,7 @@ def load_complete(directory, cases, *, candidate, counterplay=False, pacing=Fals
             or row.get("progression_ready") is not candidate
             or row.get("counterplay_ready", False) is not counterplay
             or row.get("pacing_ready", False) is not pacing
+            or row.get("studies", []) != sorted(studies)
             or not row.get("finale_ready")
             or row["invalid_intents"]
         ):
@@ -272,10 +274,16 @@ def export(
     baseline_path=None,
     counterplay=False,
     pacing=False,
+    studies=(),
 ):
     """Keep separate compact route, milestone and copied-battle receipts."""
     rows = load_complete(
-        directory, cases, candidate=candidate, counterplay=counterplay, pacing=pacing
+        directory,
+        cases,
+        candidate=candidate,
+        counterplay=counterplay,
+        pacing=pacing,
+        studies=studies,
     )
     baseline = {}
     if baseline_path:
@@ -299,6 +307,7 @@ def export(
                 "candidate": candidate,
                 **({"counterplay": True} if counterplay else {}),
                 **({"pacing_ready": True} if pacing else {}),
+                **({"studies": ";".join(sorted(studies))} if studies else {}),
                 "prior_failure": old.get("failure", ""),
                 "prior_ending": old.get("ending", ""),
                 "gold": row["gold"],
@@ -425,6 +434,8 @@ def main():
     parser.add_argument(
         "--pacing", action="store_true", help="Opt-in Basilisk, Beholder and Iron Golem tactics"
     )
+    parser.add_argument("--study", action="append", choices=endgame.PACING_STUDIES, default=[])
+    parser.add_argument("--seed", type=int, help="Use an independent deterministic route seed")
     parser.add_argument("--case-index", type=int, action="append")
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--prefix", default="progression-readiness")
@@ -434,6 +445,10 @@ def main():
         parser.error("--counterplay requires --control")
     if args.pacing and not args.counterplay:
         parser.error("--pacing requires --counterplay")
+    if args.study and (not args.pacing or len(args.study) != len(set(args.study))):
+        parser.error("Pacing studies require --pacing and distinct study names")
+    if {"late", "windows"}.issubset(args.study):
+        parser.error("--study late and --study windows are separate late-boss comparisons")
     cohorts = {"targeted": targeted_cases, "diverse": diverse_cases, "full": full_cases}
     cases = cohorts[args.cohort]()
     if args.case_index:
@@ -441,6 +456,15 @@ def main():
         if len(selected) != len(args.case_index) or selected - {case.index for case in cases}:
             parser.error("Invalid or duplicated case index")
         cases = tuple(case for case in cases if case.index in selected)
+    if args.seed is not None:
+        cases = tuple(
+            replace(case, itinerary=(*case.itinerary[:2], args.seed, *case.itinerary[3:]))
+            for case in cases
+        )
+        if len({(case.race, case.identity) for case in cases}) != len(cases):
+            parser.error(
+                "--seed makes the selected itineraries identical; select one per itinerary"
+            )
     if args.workers < 1:
         parser.error("Workers must be positive")
     if args.export_dir:
@@ -453,6 +477,7 @@ def main():
             baseline_path=args.baseline,
             counterplay=args.counterplay,
             pacing=args.pacing,
+            studies=args.study,
         )
         return
     args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -465,6 +490,7 @@ def main():
                 candidate=not args.control,
                 counterplay=args.counterplay,
                 pacing=args.pacing,
+                studies=args.study,
             ): case
             for case in cases
         }
@@ -489,6 +515,7 @@ def main():
         candidate=not args.control,
         counterplay=args.counterplay,
         pacing=args.pacing,
+        studies=args.study,
     )
 
 

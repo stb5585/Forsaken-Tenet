@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Honor equipped and innate Death protection against Oblivion's instant-kill
+  roll. A hit still deals its Shadow damage and can drain the survivor's stats.
+- Add opt-in campaign comparisons for Sorcerer recovery and retreat, long
+  ordinary fights, and late-boss openings and guard timing.
+
 - Honor equipped and innate Poison protection for the Snake Fang contact
   rider, including the Basilisk's upgraded fangs.
 - Preserve campaign itinerary IDs in pacing exports. Use canonical dungeon

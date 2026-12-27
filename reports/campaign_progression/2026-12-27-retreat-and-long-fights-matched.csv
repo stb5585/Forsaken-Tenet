@@ -1,0 +1,565 @@
+mode,route_seed,case,class,enemy,encounter,level,battle_seed,rested,policy,replay_won,replay_turns,replay_entry_hp,replay_entry_mp,replay_hp,replay_mp,replay_enemy_hp,replay_consumables
+recovery,1337,18,Sorcerer,Iron Golem,named,49,2277,False,FocusedCounterplayPolicy,True,35,433,748,289,682,0,3
+recovery,1337,18,Sorcerer,Iron Golem,named,49,2277,True,FocusedCounterplayPolicy,True,40,500,872,247,794,0,3
+recovery,1337,18,Sorcerer,Iron Golem,named,49,2277,False,IronGolemRecoveryPolicy,True,43,433,748,25,664,0,3
+recovery,1337,18,Sorcerer,Iron Golem,named,49,2277,True,IronGolemRecoveryPolicy,True,43,500,872,219,788,0,3
+recovery,1337,19,Sorcerer,Iron Golem,named,50,2277,False,FocusedCounterplayPolicy,True,35,467,689,334,641,0,2
+recovery,1337,19,Sorcerer,Iron Golem,named,50,2277,True,FocusedCounterplayPolicy,True,35,510,893,367,845,0,2
+recovery,1337,19,Sorcerer,Iron Golem,named,50,2277,False,IronGolemRecoveryPolicy,True,53,467,689,235,629,0,6
+recovery,1337,19,Sorcerer,Iron Golem,named,50,2277,True,IronGolemRecoveryPolicy,True,35,510,893,421,845,0,2
+recovery,1337,21,Sorcerer,Iron Golem,named,56,2277,False,FocusedCounterplayPolicy,True,33,560,952,292,904,0,1
+recovery,1337,21,Sorcerer,Iron Golem,named,56,2277,True,FocusedCounterplayPolicy,True,33,570,1042,302,994,0,1
+recovery,1337,21,Sorcerer,Iron Golem,named,56,2277,False,IronGolemRecoveryPolicy,True,46,560,952,421,900,0,5
+recovery,1337,21,Sorcerer,Iron Golem,named,56,2277,True,IronGolemRecoveryPolicy,True,46,570,1042,421,990,0,5
+recovery,42,22,Sorcerer,Iron Golem,named,48,982,False,FocusedCounterplayPolicy,False,24,399,558,0,550,708,1
+recovery,42,22,Sorcerer,Iron Golem,named,48,982,True,FocusedCounterplayPolicy,True,61,490,848,8,780,0,7
+recovery,42,22,Sorcerer,Iron Golem,named,48,982,False,IronGolemRecoveryPolicy,True,59,399,558,243,800,0,8
+recovery,42,22,Sorcerer,Iron Golem,named,48,982,True,IronGolemRecoveryPolicy,False,60,490,848,0,808,282,7
+recovery,1337,62,Sorcerer,Iron Golem,named,49,2277,False,FocusedCounterplayPolicy,True,35,433,748,289,682,0,3
+recovery,1337,62,Sorcerer,Iron Golem,named,49,2277,True,FocusedCounterplayPolicy,True,40,500,872,247,794,0,3
+recovery,1337,62,Sorcerer,Iron Golem,named,49,2277,False,IronGolemRecoveryPolicy,True,43,433,748,25,664,0,3
+recovery,1337,62,Sorcerer,Iron Golem,named,49,2277,True,IronGolemRecoveryPolicy,True,43,500,872,219,788,0,3
+recovery,1337,65,Sorcerer,Iron Golem,named,56,2277,False,FocusedCounterplayPolicy,True,48,560,952,323,892,0,4
+recovery,1337,65,Sorcerer,Iron Golem,named,56,2277,True,FocusedCounterplayPolicy,True,51,570,1042,265,978,0,4
+recovery,1337,65,Sorcerer,Iron Golem,named,56,2277,False,IronGolemRecoveryPolicy,True,51,560,952,376,900,0,7
+recovery,1337,65,Sorcerer,Iron Golem,named,56,2277,True,IronGolemRecoveryPolicy,True,53,570,1042,505,986,0,7
+recovery,42,66,Sorcerer,Iron Golem,named,48,982,False,FocusedCounterplayPolicy,False,62,402,558,0,486,2,6
+recovery,42,66,Sorcerer,Iron Golem,named,48,982,True,FocusedCounterplayPolicy,True,56,490,848,60,784,0,6
+recovery,42,66,Sorcerer,Iron Golem,named,48,982,False,IronGolemRecoveryPolicy,True,53,402,558,323,804,0,7
+recovery,42,66,Sorcerer,Iron Golem,named,48,982,True,IronGolemRecoveryPolicy,True,59,490,848,117,804,0,6
+recovery,42,69,Sorcerer,Iron Golem,named,57,982,False,FocusedCounterplayPolicy,True,87,569,887,118,803,0,7
+recovery,42,69,Sorcerer,Iron Golem,named,57,982,True,FocusedCounterplayPolicy,True,87,580,1067,124,983,0,7
+recovery,42,69,Sorcerer,Iron Golem,named,57,982,False,IronGolemRecoveryPolicy,False,86,569,887,0,807,165,7
+recovery,42,69,Sorcerer,Iron Golem,named,57,982,True,IronGolemRecoveryPolicy,False,86,580,1067,0,987,165,7
+both,1337,18,Sorcerer,Iron Golem,named,49,2277,False,FocusedCounterplayPolicy,True,35,433,748,289,682,0,3
+both,1337,18,Sorcerer,Iron Golem,named,49,2277,True,FocusedCounterplayPolicy,True,40,500,872,247,794,0,3
+both,1337,18,Sorcerer,Iron Golem,named,49,2277,False,IronGolemRecoveryPolicy,True,43,433,748,25,664,0,3
+both,1337,18,Sorcerer,Iron Golem,named,49,2277,True,IronGolemRecoveryPolicy,True,43,500,872,219,788,0,3
+both,1337,19,Sorcerer,Iron Golem,named,50,2277,False,FocusedCounterplayPolicy,True,35,467,689,334,641,0,2
+both,1337,19,Sorcerer,Iron Golem,named,50,2277,True,FocusedCounterplayPolicy,True,35,510,893,367,845,0,2
+both,1337,19,Sorcerer,Iron Golem,named,50,2277,False,IronGolemRecoveryPolicy,True,53,467,689,235,629,0,6
+both,1337,19,Sorcerer,Iron Golem,named,50,2277,True,IronGolemRecoveryPolicy,True,35,510,893,421,845,0,2
+both,1337,21,Sorcerer,Iron Golem,named,56,2277,False,FocusedCounterplayPolicy,True,33,560,952,292,904,0,1
+both,1337,21,Sorcerer,Iron Golem,named,56,2277,True,FocusedCounterplayPolicy,True,33,570,1042,302,994,0,1
+both,1337,21,Sorcerer,Iron Golem,named,56,2277,False,IronGolemRecoveryPolicy,True,46,560,952,421,900,0,5
+both,1337,21,Sorcerer,Iron Golem,named,56,2277,True,IronGolemRecoveryPolicy,True,46,570,1042,421,990,0,5
+both,42,22,Sorcerer,Iron Golem,named,48,982,False,FocusedCounterplayPolicy,False,24,399,558,0,550,708,1
+both,42,22,Sorcerer,Iron Golem,named,48,982,True,FocusedCounterplayPolicy,True,61,490,848,8,780,0,7
+both,42,22,Sorcerer,Iron Golem,named,48,982,False,IronGolemRecoveryPolicy,True,59,399,558,243,800,0,8
+both,42,22,Sorcerer,Iron Golem,named,48,982,True,IronGolemRecoveryPolicy,False,60,490,848,0,808,282,7
+both,1337,62,Sorcerer,Iron Golem,named,49,2277,False,FocusedCounterplayPolicy,True,35,433,748,289,682,0,3
+both,1337,62,Sorcerer,Iron Golem,named,49,2277,True,FocusedCounterplayPolicy,True,40,500,872,247,794,0,3
+both,1337,62,Sorcerer,Iron Golem,named,49,2277,False,IronGolemRecoveryPolicy,True,43,433,748,25,664,0,3
+both,1337,62,Sorcerer,Iron Golem,named,49,2277,True,IronGolemRecoveryPolicy,True,43,500,872,219,788,0,3
+both,1337,65,Sorcerer,Iron Golem,named,56,2277,False,FocusedCounterplayPolicy,True,48,560,952,323,892,0,4
+both,1337,65,Sorcerer,Iron Golem,named,56,2277,True,FocusedCounterplayPolicy,True,51,570,1042,265,978,0,4
+both,1337,65,Sorcerer,Iron Golem,named,56,2277,False,IronGolemRecoveryPolicy,True,51,560,952,376,900,0,7
+both,1337,65,Sorcerer,Iron Golem,named,56,2277,True,IronGolemRecoveryPolicy,True,53,570,1042,505,986,0,7
+both,42,66,Sorcerer,Iron Golem,named,48,982,False,FocusedCounterplayPolicy,False,62,402,558,0,486,2,6
+both,42,66,Sorcerer,Iron Golem,named,48,982,True,FocusedCounterplayPolicy,True,56,490,848,60,784,0,6
+both,42,66,Sorcerer,Iron Golem,named,48,982,False,IronGolemRecoveryPolicy,True,53,402,558,323,804,0,7
+both,42,66,Sorcerer,Iron Golem,named,48,982,True,IronGolemRecoveryPolicy,True,59,490,848,117,804,0,6
+both,42,69,Sorcerer,Iron Golem,named,57,982,False,FocusedCounterplayPolicy,True,87,569,887,118,803,0,7
+both,42,69,Sorcerer,Iron Golem,named,57,982,True,FocusedCounterplayPolicy,True,87,580,1067,124,983,0,7
+both,42,69,Sorcerer,Iron Golem,named,57,982,False,IronGolemRecoveryPolicy,False,86,569,887,0,807,165,7
+both,42,69,Sorcerer,Iron Golem,named,57,982,True,IronGolemRecoveryPolicy,False,86,580,1067,0,987,165,7
+holdout-both,2027,18,Sorcerer,Iron Golem,named,49,2967,False,FocusedCounterplayPolicy,True,59,421,551,274,475,0,4
+holdout-both,2027,18,Sorcerer,Iron Golem,named,49,2967,True,FocusedCounterplayPolicy,True,61,500,871,283,787,0,3
+holdout-both,2027,18,Sorcerer,Iron Golem,named,49,2967,False,IronGolemRecoveryPolicy,True,64,421,551,421,807,0,7
+holdout-both,2027,18,Sorcerer,Iron Golem,named,49,2967,True,IronGolemRecoveryPolicy,True,80,500,871,201,775,0,7
+holdout-both,2027,66,Sorcerer,Iron Golem,named,49,2967,False,FocusedCounterplayPolicy,True,59,430,551,273,475,0,4
+holdout-both,2027,66,Sorcerer,Iron Golem,named,49,2967,True,FocusedCounterplayPolicy,True,61,500,871,277,787,0,3
+holdout-both,2027,66,Sorcerer,Iron Golem,named,49,2967,False,IronGolemRecoveryPolicy,False,81,430,551,0,791,131,8
+holdout-both,2027,66,Sorcerer,Iron Golem,named,49,2967,True,IronGolemRecoveryPolicy,True,80,500,871,195,775,0,7
+holdout2-both,8675309,18,Sorcerer,Iron Golem,named,49,8676249,False,FocusedCounterplayPolicy,True,67,488,512,133,436,0,7
+holdout2-both,8675309,18,Sorcerer,Iron Golem,named,49,8676249,True,FocusedCounterplayPolicy,True,67,500,870,137,794,0,7
+holdout2-both,8675309,18,Sorcerer,Iron Golem,named,49,8676249,False,IronGolemRecoveryPolicy,True,69,488,512,285,814,0,8
+holdout2-both,8675309,18,Sorcerer,Iron Golem,named,49,8676249,True,IronGolemRecoveryPolicy,True,59,500,870,345,806,0,7
+holdout2-both,8675309,66,Sorcerer,Iron Golem,named,49,8676249,False,FocusedCounterplayPolicy,True,64,488,512,267,440,0,7
+holdout2-both,8675309,66,Sorcerer,Iron Golem,named,49,8676249,True,FocusedCounterplayPolicy,True,64,500,870,264,798,0,7
+holdout2-both,8675309,66,Sorcerer,Iron Golem,named,49,8676249,False,IronGolemRecoveryPolicy,True,74,488,512,158,806,0,8
+holdout2-both,8675309,66,Sorcerer,Iron Golem,named,49,8676249,True,IronGolemRecoveryPolicy,True,74,500,870,149,782,0,7
+ordinary,1337,10,Cleric,Behemoth,ordinary,56,3051657353,False,EncounterReviewPolicy,True,48,696,373,606,277,0,0
+ordinary,1337,10,Cleric,Behemoth,ordinary,56,3051657353,True,EncounterReviewPolicy,True,42,828,719,324,647,0,0
+ordinary,1337,10,Cleric,Behemoth,ordinary,56,3051657353,False,FocusedCounterplayPolicy,True,22,696,373,785,699,0,1
+ordinary,1337,10,Cleric,Behemoth,ordinary,56,3051657353,True,FocusedCounterplayPolicy,True,19,828,719,489,619,0,0
+ordinary,1337,10,Cleric,Behemoth,ordinary,57,814736212,False,EncounterReviewPolicy,True,60,826,403,692,295,0,0
+ordinary,1337,10,Cleric,Behemoth,ordinary,57,814736212,True,EncounterReviewPolicy,True,89,847,733,667,577,0,0
+ordinary,1337,10,Cleric,Behemoth,ordinary,57,814736212,False,FocusedCounterplayPolicy,True,37,826,403,603,223,0,1
+ordinary,1337,10,Cleric,Behemoth,ordinary,57,814736212,True,FocusedCounterplayPolicy,True,34,847,733,260,553,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,3927111254,False,EncounterReviewPolicy,True,58,922,489,965,349,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,3927111254,True,EncounterReviewPolicy,True,58,1118,915,828,803,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,3927111254,False,FocusedCounterplayPolicy,True,27,922,489,548,233,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,3927111254,True,FocusedCounterplayPolicy,True,27,1118,915,744,659,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,1067609998,False,EncounterReviewPolicy,True,87,1003,502,1103,312,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,1067609998,True,EncounterReviewPolicy,True,93,1118,915,1118,715,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,1067609998,False,FocusedCounterplayPolicy,True,27,1003,502,753,374,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,70,1067609998,True,FocusedCounterplayPolicy,True,27,1118,915,868,787,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,74,3032752764,False,EncounterReviewPolicy,True,89,1123,949,1181,749,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,74,3032752764,True,EncounterReviewPolicy,True,80,1202,971,1014,799,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,74,3032752764,False,FocusedCounterplayPolicy,True,55,1123,949,911,597,0,1
+ordinary,1337,10,Templar,Archvile,ordinary,74,3032752764,True,FocusedCounterplayPolicy,True,52,1202,971,1066,651,0,1
+ordinary,1337,10,Templar,Archvile,ordinary,74,4111675519,False,EncounterReviewPolicy,True,61,1025,492,993,400,0,1
+ordinary,1337,10,Templar,Archvile,ordinary,74,4111675519,True,EncounterReviewPolicy,True,58,1202,971,928,869,0,0
+ordinary,1337,10,Templar,Archvile,ordinary,74,4111675519,False,FocusedCounterplayPolicy,True,47,1025,492,943,300,0,1
+ordinary,1337,10,Templar,Archvile,ordinary,74,4111675519,True,FocusedCounterplayPolicy,True,44,1202,971,601,779,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,71,3927111254,False,EncounterReviewPolicy,True,110,906,540,1104,290,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,71,3927111254,True,EncounterReviewPolicy,True,90,1120,948,1107,758,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,71,3927111254,False,FocusedCounterplayPolicy,True,10,906,540,732,412,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,71,3927111254,True,FocusedCounterplayPolicy,True,10,1120,948,946,820,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,72,1067609998,False,EncounterReviewPolicy,True,83,1078,819,1016,679,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,72,1067609998,True,EncounterReviewPolicy,True,83,1140,963,1016,823,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,72,1067609998,False,FocusedCounterplayPolicy,True,21,1078,819,861,691,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,72,1067609998,True,FocusedCounterplayPolicy,True,21,1140,963,923,835,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,3032752764,False,EncounterReviewPolicy,True,114,1197,932,1200,690,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,3032752764,True,EncounterReviewPolicy,True,114,1200,1008,1200,766,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,3032752764,False,FocusedCounterplayPolicy,True,44,1197,932,719,676,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,3032752764,True,FocusedCounterplayPolicy,True,44,1200,1008,722,752,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,4111675519,False,EncounterReviewPolicy,True,114,1200,754,1200,492,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,4111675519,True,EncounterReviewPolicy,True,114,1200,1008,1200,746,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,4111675519,False,FocusedCounterplayPolicy,True,47,1200,754,732,562,0,0
+ordinary,1337,13,Templar,Archvile,ordinary,75,4111675519,True,FocusedCounterplayPolicy,True,47,1200,1008,732,816,0,0
+ordinary,42,17,Templar,Archvile,ordinary,72,2080482313,False,EncounterReviewPolicy,True,44,1140,839,1118,779,0,0
+ordinary,42,17,Templar,Archvile,ordinary,72,2080482313,True,EncounterReviewPolicy,True,44,1140,962,1118,902,0,0
+ordinary,42,17,Templar,Archvile,ordinary,72,2080482313,False,FocusedCounterplayPolicy,True,38,1140,839,628,679,0,0
+ordinary,42,17,Templar,Archvile,ordinary,72,2080482313,True,FocusedCounterplayPolicy,True,38,1140,962,628,802,0,0
+ordinary,42,17,Templar,Archvile,ordinary,75,3981923658,False,EncounterReviewPolicy,True,106,1099,871,1012,639,0,0
+ordinary,42,17,Templar,Archvile,ordinary,75,3981923658,True,EncounterReviewPolicy,True,83,1200,1007,1131,835,0,0
+ordinary,42,17,Templar,Archvile,ordinary,75,3981923658,False,FocusedCounterplayPolicy,True,41,1099,871,728,679,0,0
+ordinary,42,17,Templar,Archvile,ordinary,75,3981923658,True,FocusedCounterplayPolicy,True,41,1200,1007,829,815,0,0
+ordinary,1337,54,Cleric,Behemoth,ordinary,56,3051657353,False,PreparedReviewPolicy,True,48,739,408,484,699,0,1
+ordinary,1337,54,Cleric,Behemoth,ordinary,56,3051657353,True,PreparedReviewPolicy,True,51,828,719,452,639,0,1
+ordinary,1337,54,Cleric,Behemoth,ordinary,56,3051657353,False,FocusedCounterplayPolicy,True,13,739,408,394,348,0,0
+ordinary,1337,54,Cleric,Behemoth,ordinary,56,3051657353,True,FocusedCounterplayPolicy,True,13,828,719,483,659,0,0
+ordinary,1337,54,Cleric,Behemoth,ordinary,57,814736212,False,PreparedReviewPolicy,True,80,754,486,278,697,0,1
+ordinary,1337,54,Cleric,Behemoth,ordinary,57,814736212,True,PreparedReviewPolicy,True,89,847,733,630,585,0,1
+ordinary,1337,54,Cleric,Behemoth,ordinary,57,814736212,False,FocusedCounterplayPolicy,True,48,754,486,137,653,0,1
+ordinary,1337,54,Cleric,Behemoth,ordinary,57,814736212,True,FocusedCounterplayPolicy,True,34,847,733,241,553,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,58,3051657353,False,PreparedReviewPolicy,True,39,823,437,284,373,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,58,3051657353,True,PreparedReviewPolicy,True,27,862,750,631,714,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,58,3051657353,False,FocusedCounterplayPolicy,True,13,823,437,503,377,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,58,3051657353,True,FocusedCounterplayPolicy,True,13,862,750,542,690,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,59,814736212,False,PreparedReviewPolicy,True,89,842,523,836,387,0,2
+ordinary,1337,56,Cleric,Behemoth,ordinary,59,814736212,True,PreparedReviewPolicy,True,89,880,765,836,629,0,2
+ordinary,1337,56,Cleric,Behemoth,ordinary,59,814736212,False,FocusedCounterplayPolicy,True,28,842,523,404,343,0,0
+ordinary,1337,56,Cleric,Behemoth,ordinary,59,814736212,True,FocusedCounterplayPolicy,True,28,880,765,442,585,0,0
+ordinary,1337,56,Templar,Archvile,ordinary,70,3927111254,False,PreparedReviewPolicy,True,50,1095,646,896,348,0,0
+ordinary,1337,56,Templar,Archvile,ordinary,70,3927111254,True,PreparedReviewPolicy,True,50,1102,930,896,632,0,0
+ordinary,1337,56,Templar,Archvile,ordinary,70,3927111254,False,FocusedCounterplayPolicy,True,50,1095,646,991,866,0,1
+ordinary,1337,56,Templar,Archvile,ordinary,70,3927111254,True,FocusedCounterplayPolicy,True,50,1102,930,991,514,0,1
+ordinary,1337,56,Templar,Archvile,ordinary,70,1067609998,False,PreparedReviewPolicy,True,53,908,689,1102,437,0,0
+ordinary,1337,56,Templar,Archvile,ordinary,70,1067609998,True,PreparedReviewPolicy,True,61,1102,930,1079,506,0,0
+ordinary,1337,56,Templar,Archvile,ordinary,70,1067609998,False,FocusedCounterplayPolicy,True,53,908,689,663,273,0,1
+ordinary,1337,56,Templar,Archvile,ordinary,70,1067609998,True,FocusedCounterplayPolicy,True,53,1102,930,807,514,0,1
+ordinary,42,61,Templar,Archvile,ordinary,72,2080482313,False,PreparedReviewPolicy,True,49,923,789,1140,505,0,0
+ordinary,42,61,Templar,Archvile,ordinary,72,2080482313,True,PreparedReviewPolicy,True,35,1140,962,1124,804,0,0
+ordinary,42,61,Templar,Archvile,ordinary,72,2080482313,False,FocusedCounterplayPolicy,True,15,923,789,707,693,0,0
+ordinary,42,61,Templar,Archvile,ordinary,72,2080482313,True,FocusedCounterplayPolicy,True,15,1140,962,924,866,0,0
+ordinary,42,61,Templar,Archvile,ordinary,75,3981923658,False,PreparedReviewPolicy,True,46,1154,819,1123,553,0,0
+ordinary,42,61,Templar,Archvile,ordinary,75,3981923658,True,PreparedReviewPolicy,True,46,1200,1007,1123,741,0,0
+ordinary,42,61,Templar,Archvile,ordinary,75,3981923658,False,FocusedCounterplayPolicy,True,41,1154,819,694,659,0,0
+ordinary,42,61,Templar,Archvile,ordinary,75,3981923658,True,FocusedCounterplayPolicy,True,41,1200,1007,740,847,0,0
+ordinary,1337,65,Wizard,Archvile,ordinary,71,3927111254,False,PreparedReviewPolicy,True,28,672,1108,613,1040,0,1
+ordinary,1337,65,Wizard,Archvile,ordinary,71,3927111254,True,PreparedReviewPolicy,True,16,720,1487,435,1453,0,0
+ordinary,1337,65,Wizard,Archvile,ordinary,71,3927111254,False,FocusedCounterplayPolicy,True,58,672,1108,645,1075,0,2
+ordinary,1337,65,Wizard,Archvile,ordinary,71,3927111254,True,FocusedCounterplayPolicy,True,43,720,1487,586,1460,0,1
+ordinary,1337,65,Wizard,Archvile,ordinary,72,1067609998,False,PreparedReviewPolicy,True,22,717,966,427,1510,0,1
+ordinary,1337,65,Wizard,Archvile,ordinary,72,1067609998,True,PreparedReviewPolicy,True,22,730,1519,440,1510,0,1
+ordinary,1337,65,Wizard,Archvile,ordinary,72,1067609998,False,FocusedCounterplayPolicy,True,40,717,966,375,931,0,2
+ordinary,1337,65,Wizard,Archvile,ordinary,72,1067609998,True,FocusedCounterplayPolicy,True,40,730,1519,388,1484,0,2
+ordinary,42,69,Wizard,Archvile,ordinary,72,2080482313,False,PreparedReviewPolicy,True,43,730,1401,445,1321,0,1
+ordinary,42,69,Wizard,Archvile,ordinary,72,2080482313,True,PreparedReviewPolicy,True,43,730,1516,445,1436,0,1
+ordinary,42,69,Wizard,Archvile,ordinary,72,2080482313,False,FocusedCounterplayPolicy,True,22,730,1401,334,1385,0,0
+ordinary,42,69,Wizard,Archvile,ordinary,72,2080482313,True,FocusedCounterplayPolicy,True,22,730,1516,334,1500,0,0
+ordinary,42,69,Wizard,Archvile,ordinary,75,3981923658,False,PreparedReviewPolicy,False,33,483,1262,0,1209,466,0
+ordinary,42,69,Wizard,Archvile,ordinary,75,3981923658,True,PreparedReviewPolicy,False,44,760,1615,0,1553,138,0
+ordinary,42,69,Wizard,Archvile,ordinary,75,3981923658,False,FocusedCounterplayPolicy,False,36,483,1262,0,1247,120,0
+ordinary,42,69,Wizard,Archvile,ordinary,75,3981923658,True,FocusedCounterplayPolicy,True,37,760,1615,250,1597,0,0
+late,1337,10,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,733,883,561,0,0
+late,1337,10,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+late,1337,10,Templar,Red Dragon,named,65,2255,False,FocusedCounterplayPolicy,True,69,1013,733,848,717,0,1
+late,1337,10,Templar,Red Dragon,named,65,2255,True,FocusedCounterplayPolicy,True,77,1013,845,644,301,0,1
+late,1337,10,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,134,1014,570,1118,268,0,0
+late,1337,10,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,134,1118,915,1118,613,0,0
+late,1337,10,Templar,Cerberus,named,70,2164,False,FocusedCounterplayPolicy,True,48,1014,570,781,154,0,1
+late,1337,10,Templar,Cerberus,named,70,2164,True,FocusedCounterplayPolicy,True,45,1118,915,911,531,0,1
+late,1337,10,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,103,1221,710,1146,371,0,0
+late,1337,10,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,130,1328,1055,1069,789,0,0
+late,1337,10,Templar,Vesperion,true-final,80,2129156238,False,FocusedCounterplayPolicy,True,61,1221,710,1328,959,0,1
+late,1337,10,Templar,Vesperion,true-final,80,2129156238,True,FocusedCounterplayPolicy,True,61,1328,1055,1328,523,0,1
+late,1337,13,Templar,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,141,1040,826,676,634,0,0
+late,1337,13,Templar,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,141,1040,888,676,696,0,0
+late,1337,13,Templar,Red Dragon,named,67,2255,False,FocusedCounterplayPolicy,True,55,1040,826,933,442,0,1
+late,1337,13,Templar,Red Dragon,named,67,2255,True,FocusedCounterplayPolicy,True,55,1040,888,933,504,0,1
+late,1337,13,Templar,Cerberus,named,72,2164,False,EncounterReviewPolicy,True,84,993,725,1130,523,0,0
+late,1337,13,Templar,Cerberus,named,72,2164,True,EncounterReviewPolicy,True,95,1140,963,902,741,0,0
+late,1337,13,Templar,Cerberus,named,72,2164,False,FocusedCounterplayPolicy,True,41,993,725,1089,931,0,1
+late,1337,13,Templar,Cerberus,named,72,2164,True,FocusedCounterplayPolicy,True,47,1140,963,912,515,0,1
+late,1337,13,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,111,1246,800,1175,446,0,1
+late,1337,13,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,75,1320,1098,1073,806,0,0
+late,1337,13,Templar,Vesperion,true-final,81,2129156238,False,FocusedCounterplayPolicy,False,15,1246,800,0,672,3666,1
+late,1337,13,Templar,Vesperion,true-final,81,2129156238,True,FocusedCounterplayPolicy,False,15,1320,1098,0,970,3666,1
+late,42,14,Templar,Red Dragon,named,65,960,False,EncounterReviewPolicy,True,184,837,655,576,401,0,0
+late,42,14,Templar,Red Dragon,named,65,960,True,EncounterReviewPolicy,True,79,1013,845,853,745,0,0
+late,42,14,Templar,Red Dragon,named,65,960,False,FocusedCounterplayPolicy,True,58,837,655,542,335,0,1
+late,42,14,Templar,Red Dragon,named,65,960,True,FocusedCounterplayPolicy,True,42,1013,845,890,557,0,1
+late,42,14,Templar,Cerberus,named,70,869,False,EncounterReviewPolicy,True,94,1109,729,1118,517,0,0
+late,42,14,Templar,Cerberus,named,70,869,True,EncounterReviewPolicy,True,94,1118,915,1118,703,0,0
+late,42,14,Templar,Cerberus,named,70,869,False,FocusedCounterplayPolicy,True,29,1109,729,690,473,0,0
+late,42,14,Templar,Cerberus,named,70,869,True,FocusedCounterplayPolicy,True,29,1118,915,699,659,0,0
+late,42,14,Templar,Vesperion,true-final,80,833763637,False,EncounterReviewPolicy,True,118,1328,780,1307,447,0,0
+late,42,14,Templar,Vesperion,true-final,80,833763637,True,EncounterReviewPolicy,True,118,1328,1055,1307,722,0,0
+late,42,14,Templar,Vesperion,true-final,80,833763637,False,FocusedCounterplayPolicy,True,49,1328,780,867,138,0,0
+late,42,14,Templar,Vesperion,true-final,80,833763637,True,FocusedCounterplayPolicy,True,49,1328,1055,867,413,0,0
+late,42,17,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,170,889,703,1040,431,0,0
+late,42,17,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,151,1040,887,899,655,0,0
+late,42,17,Templar,Red Dragon,named,67,960,False,FocusedCounterplayPolicy,True,109,889,703,570,727,0,2
+late,42,17,Templar,Red Dragon,named,67,960,True,FocusedCounterplayPolicy,True,103,1040,887,754,503,0,2
+late,42,17,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,90,1064,719,1054,537,0,0
+late,42,17,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,111,1140,962,1140,730,0,0
+late,42,17,Templar,Cerberus,named,72,869,False,FocusedCounterplayPolicy,True,44,1064,719,1031,399,0,1
+late,42,17,Templar,Cerberus,named,72,869,True,FocusedCounterplayPolicy,True,42,1140,962,565,642,0,0
+late,42,17,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,94,1320,849,1130,397,0,0
+late,42,17,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,94,1320,1097,1130,645,0,0
+late,42,17,Templar,Vesperion,true-final,81,833763637,False,FocusedCounterplayPolicy,True,61,1320,849,707,137,0,1
+late,42,17,Templar,Vesperion,true-final,81,833763637,True,FocusedCounterplayPolicy,True,61,1320,1097,707,385,0,1
+late,1337,21,Wizard,Cerberus,named,72,2164,False,CerberusReadinessPolicy,True,118,610,1076,637,1514,0,0
+late,1337,21,Wizard,Cerberus,named,72,2164,True,CerberusReadinessPolicy,True,90,730,1518,392,1510,0,0
+late,1337,21,Wizard,Cerberus,named,72,2164,False,FocusedCounterplayPolicy,False,69,610,1076,0,1016,199,4
+late,1337,21,Wizard,Cerberus,named,72,2164,True,FocusedCounterplayPolicy,True,58,730,1518,411,1462,0,3
+late,1337,54,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,679,883,507,0,0
+late,1337,54,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+late,1337,54,Templar,Red Dragon,named,65,2255,False,FocusedCounterplayPolicy,True,79,1013,679,568,103,0,1
+late,1337,54,Templar,Red Dragon,named,65,2255,True,FocusedCounterplayPolicy,True,79,1013,845,568,269,0,1
+late,1337,54,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,94,896,675,819,453,0,0
+late,1337,54,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,91,1118,915,1006,713,0,0
+late,1337,54,Templar,Cerberus,named,70,2164,False,FocusedCounterplayPolicy,True,56,896,675,637,195,0,1
+late,1337,54,Templar,Cerberus,named,70,2164,True,FocusedCounterplayPolicy,True,39,1118,915,628,563,0,0
+late,1337,54,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,103,1328,681,1296,336,0,0
+late,1337,54,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,103,1328,1055,1296,710,0,0
+late,1337,54,Templar,Vesperion,true-final,80,2129156238,False,FocusedCounterplayPolicy,True,64,1328,681,924,959,0,3
+late,1337,54,Templar,Vesperion,true-final,80,2129156238,True,FocusedCounterplayPolicy,True,70,1328,1055,691,57,0,2
+late,1337,56,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,125,900,789,841,587,0,0
+late,1337,56,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,106,1002,855,936,701,0,1
+late,1337,56,Templar,Red Dragon,named,65,2255,False,FocusedCounterplayPolicy,True,93,900,789,839,213,0,2
+late,1337,56,Templar,Red Dragon,named,65,2255,True,FocusedCounterplayPolicy,True,79,1002,855,521,375,0,1
+late,1337,56,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,188,1102,685,983,271,0,1
+late,1337,56,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,188,1102,930,983,516,0,1
+late,1337,56,Templar,Cerberus,named,70,2164,False,FocusedCounterplayPolicy,True,48,1102,685,728,269,0,1
+late,1337,56,Templar,Cerberus,named,70,2164,True,FocusedCounterplayPolicy,True,48,1102,930,728,514,0,1
+late,1337,56,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,73,1322,740,1322,284,0,0
+late,1337,56,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,73,1322,1095,1322,639,0,0
+late,1337,56,Templar,Vesperion,true-final,81,2129156238,False,FocusedCounterplayPolicy,True,73,1322,740,1142,1063,0,3
+late,1337,56,Templar,Vesperion,true-final,81,2129156238,True,FocusedCounterplayPolicy,True,73,1322,1095,1142,1063,0,3
+late,42,61,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,122,985,606,1037,426,0,0
+late,42,61,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,122,1040,887,1037,707,0,0
+late,42,61,Templar,Red Dragon,named,67,960,False,FocusedCounterplayPolicy,True,74,985,606,495,190,0,1
+late,42,61,Templar,Red Dragon,named,67,960,True,FocusedCounterplayPolicy,True,74,1040,887,550,471,0,1
+late,42,61,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,188,935,483,1140,874,0,1
+late,42,61,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,90,1140,962,1076,780,0,0
+late,42,61,Templar,Cerberus,named,72,869,False,FocusedCounterplayPolicy,True,63,935,483,582,706,0,1
+late,42,61,Templar,Cerberus,named,72,869,True,FocusedCounterplayPolicy,True,63,1140,962,598,482,0,1
+late,42,61,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,100,1288,880,1120,582,0,0
+late,42,61,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,100,1320,1097,1120,799,0,0
+late,42,61,Templar,Vesperion,true-final,81,833763637,False,FocusedCounterplayPolicy,True,58,1288,880,1085,761,0,3
+late,42,61,Templar,Vesperion,true-final,81,833763637,True,FocusedCounterplayPolicy,True,64,1320,1097,771,341,0,1
+late,1337,65,Wizard,Cerberus,named,72,2164,False,CerberusReadinessPolicy,True,76,612,982,610,1501,0,1
+late,1337,65,Wizard,Cerberus,named,72,2164,True,CerberusReadinessPolicy,True,76,730,1519,610,1501,0,1
+late,1337,65,Wizard,Cerberus,named,72,2164,False,FocusedCounterplayPolicy,True,44,612,982,336,901,0,4
+late,1337,65,Wizard,Cerberus,named,72,2164,True,FocusedCounterplayPolicy,True,36,730,1519,350,1438,0,1
+late,42,69,Wizard,Cerberus,named,72,869,False,CerberusReadinessPolicy,True,118,587,1279,606,1476,0,3
+late,42,69,Wizard,Cerberus,named,72,869,True,CerberusReadinessPolicy,True,84,730,1516,620,1507,0,1
+late,42,69,Wizard,Cerberus,named,72,869,False,FocusedCounterplayPolicy,True,47,587,1279,369,1198,0,4
+late,42,69,Wizard,Cerberus,named,72,869,True,FocusedCounterplayPolicy,True,41,730,1516,373,1435,0,2
+windows,1337,2,Ninja,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,51,755,643,662,283,0,2
+windows,1337,2,Ninja,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,51,781,710,662,350,0,2
+windows,1337,2,Ninja,Cerberus,named,70,2164,False,CerberusReadinessPolicy,True,42,755,643,750,305,0,2
+windows,1337,2,Ninja,Cerberus,named,70,2164,True,CerberusReadinessPolicy,True,34,781,710,665,450,0,1
+windows,1337,2,Ninja,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,72,782,517,902,544,0,2
+windows,1337,2,Ninja,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,72,902,820,825,802,0,2
+windows,1337,2,Ninja,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,True,75,782,517,495,496,0,1
+windows,1337,2,Ninja,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,True,72,902,820,523,291,0,1
+windows,1337,10,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,733,883,561,0,0
+windows,1337,10,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+windows,1337,10,Templar,Red Dragon,named,65,2255,False,LateWindowPolicy,True,71,1013,733,839,705,0,1
+windows,1337,10,Templar,Red Dragon,named,65,2255,True,LateWindowPolicy,True,90,1013,845,461,289,0,1
+windows,1337,10,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,134,1014,570,1118,268,0,0
+windows,1337,10,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,134,1118,915,1118,613,0,0
+windows,1337,10,Templar,Cerberus,named,70,2164,False,LateWindowPolicy,True,56,1014,570,1092,216,0,2
+windows,1337,10,Templar,Cerberus,named,70,2164,True,LateWindowPolicy,True,61,1118,915,1118,413,0,0
+windows,1337,10,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,103,1221,710,1149,371,0,0
+windows,1337,10,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,130,1328,1055,1072,789,0,0
+windows,1337,10,Templar,Vesperion,true-final,80,2129156238,False,LateWindowPolicy,True,76,1221,710,853,915,0,1
+windows,1337,10,Templar,Vesperion,true-final,80,2129156238,True,LateWindowPolicy,True,85,1328,1055,1253,561,0,0
+windows,1337,13,Templar,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,141,1040,826,676,634,0,0
+windows,1337,13,Templar,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,141,1040,888,676,696,0,0
+windows,1337,13,Templar,Red Dragon,named,67,2255,False,LateWindowPolicy,True,55,1040,826,933,442,0,1
+windows,1337,13,Templar,Red Dragon,named,67,2255,True,LateWindowPolicy,True,55,1040,888,933,504,0,1
+windows,1337,13,Templar,Cerberus,named,72,2164,False,EncounterReviewPolicy,True,84,993,725,1130,523,0,0
+windows,1337,13,Templar,Cerberus,named,72,2164,True,EncounterReviewPolicy,True,95,1140,963,902,741,0,0
+windows,1337,13,Templar,Cerberus,named,72,2164,False,LateWindowPolicy,True,41,993,725,844,397,0,0
+windows,1337,13,Templar,Cerberus,named,72,2164,True,LateWindowPolicy,True,39,1140,963,1140,635,0,0
+windows,1337,13,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,152,1320,810,1242,486,0,0
+windows,1337,13,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,152,1320,1098,1242,774,0,0
+windows,1337,13,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,False,15,1320,810,0,736,3666,1
+windows,1337,13,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,False,15,1320,1098,0,1024,3666,1
+windows,42,14,Templar,Red Dragon,named,65,960,False,EncounterReviewPolicy,True,184,837,655,576,401,0,0
+windows,42,14,Templar,Red Dragon,named,65,960,True,EncounterReviewPolicy,True,79,1013,845,853,745,0,0
+windows,42,14,Templar,Red Dragon,named,65,960,False,LateWindowPolicy,True,58,837,655,542,335,0,1
+windows,42,14,Templar,Red Dragon,named,65,960,True,LateWindowPolicy,True,42,1013,845,890,557,0,1
+windows,42,14,Templar,Cerberus,named,70,869,False,EncounterReviewPolicy,True,94,1109,729,1118,517,0,0
+windows,42,14,Templar,Cerberus,named,70,869,True,EncounterReviewPolicy,True,94,1118,915,1118,703,0,0
+windows,42,14,Templar,Cerberus,named,70,869,False,LateWindowPolicy,True,42,1109,729,991,397,0,1
+windows,42,14,Templar,Cerberus,named,70,869,True,LateWindowPolicy,True,42,1118,915,991,583,0,1
+windows,42,14,Templar,Vesperion,true-final,80,833763637,False,EncounterReviewPolicy,True,94,1328,780,1133,338,0,0
+windows,42,14,Templar,Vesperion,true-final,80,833763637,True,EncounterReviewPolicy,True,94,1328,1055,1133,613,0,0
+windows,42,14,Templar,Vesperion,true-final,80,833763637,False,LateWindowPolicy,True,70,1328,780,1067,959,0,1
+windows,42,14,Templar,Vesperion,true-final,80,833763637,True,LateWindowPolicy,True,79,1328,1055,988,282,0,0
+windows,42,17,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,170,889,703,1040,431,0,0
+windows,42,17,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,151,1040,887,899,655,0,0
+windows,42,17,Templar,Red Dragon,named,67,960,False,LateWindowPolicy,True,77,889,703,913,791,0,2
+windows,42,17,Templar,Red Dragon,named,67,960,True,LateWindowPolicy,True,119,1040,887,802,471,0,1
+windows,42,17,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,90,1064,719,1054,537,0,0
+windows,42,17,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,111,1140,962,1140,730,0,0
+windows,42,17,Templar,Cerberus,named,72,869,False,LateWindowPolicy,True,44,1064,719,1031,399,0,1
+windows,42,17,Templar,Cerberus,named,72,869,True,LateWindowPolicy,True,42,1140,962,565,642,0,0
+windows,42,17,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,118,1320,849,1299,513,0,0
+windows,42,17,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,118,1320,1097,1299,761,0,0
+windows,42,17,Templar,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,64,1320,849,806,343,0,1
+windows,42,17,Templar,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,64,1320,1097,806,591,0,1
+windows,1337,21,Wizard,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,62,680,1195,452,1051,0,3
+windows,1337,21,Wizard,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,62,680,1361,452,1217,0,3
+windows,1337,21,Wizard,Red Dragon,named,67,2255,False,LateWindowPolicy,True,77,680,1195,428,1137,0,3
+windows,1337,21,Wizard,Red Dragon,named,67,2255,True,LateWindowPolicy,True,77,680,1361,428,1303,0,3
+windows,1337,21,Wizard,Cerberus,named,72,2164,False,CerberusReadinessPolicy,True,130,610,1114,638,1494,0,0
+windows,1337,21,Wizard,Cerberus,named,72,2164,True,CerberusReadinessPolicy,True,78,730,1518,383,1506,0,1
+windows,1337,21,Wizard,Cerberus,named,72,2164,False,LateWindowPolicy,True,84,610,1114,480,1490,0,2
+windows,1337,21,Wizard,Cerberus,named,72,2164,True,LateWindowPolicy,True,84,730,1518,620,1510,0,3
+windows,42,41,Grandmaster of Arms,Cerberus,named,70,869,False,EncounterReviewPolicy,True,30,907,704,881,644,0,0
+windows,42,41,Grandmaster of Arms,Cerberus,named,70,869,True,EncounterReviewPolicy,True,30,918,854,892,794,0,0
+windows,42,41,Grandmaster of Arms,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,83,1041,574,692,908,0,2
+windows,42,41,Grandmaster of Arms,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,67,1083,1008,1083,811,0,2
+windows,42,41,Grandmaster of Arms,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,47,1041,574,782,914,0,1
+windows,42,41,Grandmaster of Arms,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,44,1083,1008,867,761,0,1
+windows,42,52,Ninja,Cerberus,named,72,869,False,EncounterReviewPolicy,True,24,655,637,566,487,0,0
+windows,42,52,Ninja,Cerberus,named,72,869,True,EncounterReviewPolicy,True,24,803,730,714,580,0,0
+windows,42,52,Ninja,Cerberus,named,72,869,False,CerberusReadinessPolicy,True,44,655,637,765,299,0,2
+windows,42,52,Ninja,Cerberus,named,72,869,True,CerberusReadinessPolicy,True,37,803,730,715,444,0,1
+windows,42,52,Ninja,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,124,902,413,696,622,0,2
+windows,42,52,Ninja,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,77,902,820,753,241,0,1
+windows,42,52,Ninja,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,112,902,413,562,292,0,4
+windows,42,52,Ninja,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,86,902,820,825,796,0,4
+windows,1337,54,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,679,883,507,0,0
+windows,1337,54,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+windows,1337,54,Templar,Red Dragon,named,65,2255,False,LateWindowPolicy,True,95,1013,679,877,91,0,2
+windows,1337,54,Templar,Red Dragon,named,65,2255,True,LateWindowPolicy,True,95,1013,845,877,257,0,2
+windows,1337,54,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,91,1118,678,1004,476,0,0
+windows,1337,54,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,91,1118,915,1004,713,0,0
+windows,1337,54,Templar,Cerberus,named,70,2164,False,LateWindowPolicy,True,61,1118,678,1118,188,0,1
+windows,1337,54,Templar,Cerberus,named,70,2164,True,LateWindowPolicy,True,61,1118,915,1118,425,0,1
+windows,1337,54,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,127,1131,691,1209,417,0,0
+windows,1337,54,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,130,1328,1055,1062,789,0,0
+windows,1337,54,Templar,Vesperion,true-final,80,2129156238,False,LateWindowPolicy,True,85,1131,691,1224,959,0,2
+windows,1337,54,Templar,Vesperion,true-final,80,2129156238,True,LateWindowPolicy,True,70,1328,1055,1189,589,0,1
+windows,1337,56,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,125,900,789,841,587,0,0
+windows,1337,56,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,106,1002,855,936,701,0,1
+windows,1337,56,Templar,Red Dragon,named,65,2255,False,LateWindowPolicy,True,77,900,789,584,265,0,1
+windows,1337,56,Templar,Red Dragon,named,65,2255,True,LateWindowPolicy,True,106,1002,855,720,351,0,1
+windows,1337,56,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,188,1089,670,983,256,0,1
+windows,1337,56,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,188,1102,930,983,516,0,1
+windows,1337,56,Templar,Cerberus,named,70,2164,False,LateWindowPolicy,True,39,1089,670,927,424,0,1
+windows,1337,56,Templar,Cerberus,named,70,2164,True,LateWindowPolicy,True,45,1102,930,711,554,0,0
+windows,1337,56,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,73,1322,784,1322,328,0,0
+windows,1337,56,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,73,1322,1095,1322,639,0,0
+windows,1337,56,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,True,88,1322,784,756,1051,0,2
+windows,1337,56,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,True,88,1322,1095,1320,1063,0,2
+windows,42,61,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,122,985,606,1037,426,0,0
+windows,42,61,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,122,1040,887,1037,707,0,0
+windows,42,61,Templar,Red Dragon,named,67,960,False,LateWindowPolicy,True,77,985,606,908,791,0,2
+windows,42,61,Templar,Red Dragon,named,67,960,True,LateWindowPolicy,True,77,1040,887,471,459,0,1
+windows,42,61,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,162,937,483,1131,934,0,1
+windows,42,61,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,90,1140,962,1078,780,0,0
+windows,42,61,Templar,Cerberus,named,72,869,False,LateWindowPolicy,True,87,937,483,678,866,0,3
+windows,42,61,Templar,Cerberus,named,72,869,True,LateWindowPolicy,True,71,1140,962,536,450,0,1
+windows,42,61,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,106,1289,850,1085,542,0,0
+windows,42,61,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,106,1320,1097,1085,789,0,0
+windows,42,61,Templar,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,67,1289,850,827,312,0,1
+windows,42,61,Templar,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,67,1320,1097,827,559,0,1
+windows,1337,65,Wizard,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,88,605,1241,435,1097,0,4
+windows,1337,65,Wizard,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,88,680,1361,435,1217,0,4
+windows,1337,65,Wizard,Red Dragon,named,67,2255,False,LateWindowPolicy,True,60,605,1241,392,1161,0,2
+windows,1337,65,Wizard,Red Dragon,named,67,2255,True,LateWindowPolicy,True,60,680,1361,427,1281,0,2
+windows,1337,65,Wizard,Cerberus,named,72,2164,False,CerberusReadinessPolicy,True,87,612,982,406,1463,0,1
+windows,1337,65,Wizard,Cerberus,named,72,2164,True,CerberusReadinessPolicy,True,87,730,1519,406,1463,0,1
+windows,1337,65,Wizard,Cerberus,named,72,2164,False,LateWindowPolicy,True,56,612,982,540,1481,0,2
+windows,1337,65,Wizard,Cerberus,named,72,2164,True,LateWindowPolicy,True,39,730,1519,429,1394,0,1
+windows,42,69,Wizard,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,77,580,1029,508,839,0,4
+windows,42,69,Wizard,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,37,680,1359,429,1245,0,0
+windows,42,69,Wizard,Red Dragon,named,67,960,False,LateWindowPolicy,True,38,580,1029,407,949,0,2
+windows,42,69,Wizard,Red Dragon,named,67,960,True,LateWindowPolicy,True,38,680,1359,503,1266,0,2
+windows,42,69,Wizard,Cerberus,named,72,869,False,CerberusReadinessPolicy,True,84,596,1279,570,1507,0,1
+windows,42,69,Wizard,Cerberus,named,72,869,True,CerberusReadinessPolicy,True,147,730,1516,565,1485,0,2
+windows,42,69,Wizard,Cerberus,named,72,869,False,LateWindowPolicy,True,87,596,1279,475,1498,0,3
+windows,42,69,Wizard,Cerberus,named,72,869,True,LateWindowPolicy,True,30,730,1516,386,1442,0,1
+windows,1337,78,Grandmaster of Arms,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,40,918,432,657,342,0,0
+windows,1337,78,Grandmaster of Arms,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,40,918,854,657,764,0,0
+windows,1337,78,Grandmaster of Arms,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,100,1044,575,703,914,0,2
+windows,1337,78,Grandmaster of Arms,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,74,1068,994,827,704,0,2
+windows,1337,78,Grandmaster of Arms,Vesperion,true-final,80,2129156238,False,LateWindowPolicy,True,48,1044,575,704,900,0,2
+windows,1337,78,Grandmaster of Arms,Vesperion,true-final,80,2129156238,True,LateWindowPolicy,True,43,1068,994,619,842,0,1
+guard,1337,10,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,733,883,561,0,0
+guard,1337,10,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+guard,1337,10,Templar,Red Dragon,named,65,2255,False,TimedBossGuardPolicy,True,47,1013,733,465,253,0,0
+guard,1337,10,Templar,Red Dragon,named,65,2255,True,TimedBossGuardPolicy,True,47,1013,845,465,365,0,0
+guard,1337,10,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,134,1014,551,1118,249,0,0
+guard,1337,10,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,134,1118,915,1118,613,0,0
+guard,1337,10,Templar,Cerberus,named,70,2164,False,TimedBossGuardPolicy,True,53,1014,551,680,71,0,1
+guard,1337,10,Templar,Cerberus,named,70,2164,True,TimedBossGuardPolicy,True,48,1118,915,864,467,0,1
+guard,1337,10,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,109,1224,710,1126,361,0,0
+guard,1337,10,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,130,1328,1055,1060,789,0,0
+guard,1337,10,Templar,Vesperion,true-final,80,2129156238,False,LateWindowPolicy,True,82,1224,710,867,756,0,1
+guard,1337,10,Templar,Vesperion,true-final,80,2129156238,True,LateWindowPolicy,True,85,1328,1055,974,422,0,0
+guard,1337,13,Templar,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,141,1040,826,676,634,0,0
+guard,1337,13,Templar,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,141,1040,888,676,696,0,0
+guard,1337,13,Templar,Red Dragon,named,67,2255,False,TimedBossGuardPolicy,True,71,1040,826,1040,856,0,1
+guard,1337,13,Templar,Red Dragon,named,67,2255,True,TimedBossGuardPolicy,True,71,1040,888,1040,856,0,1
+guard,1337,13,Templar,Cerberus,named,72,2164,False,EncounterReviewPolicy,True,121,993,751,851,469,0,0
+guard,1337,13,Templar,Cerberus,named,72,2164,True,EncounterReviewPolicy,True,95,1140,963,902,741,0,0
+guard,1337,13,Templar,Cerberus,named,72,2164,False,TimedBossGuardPolicy,True,41,993,751,917,367,0,1
+guard,1337,13,Templar,Cerberus,named,72,2164,True,TimedBossGuardPolicy,True,47,1140,963,914,515,0,1
+guard,1337,13,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,111,1248,799,1179,445,0,1
+guard,1337,13,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,75,1320,1098,1073,806,0,0
+guard,1337,13,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,False,15,1248,799,0,691,3666,1
+guard,1337,13,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,False,15,1320,1098,0,990,3666,1
+guard,42,14,Templar,Red Dragon,named,65,960,False,EncounterReviewPolicy,True,184,837,655,576,401,0,0
+guard,42,14,Templar,Red Dragon,named,65,960,True,EncounterReviewPolicy,True,79,1013,845,853,745,0,0
+guard,42,14,Templar,Red Dragon,named,65,960,False,TimedBossGuardPolicy,True,55,837,655,590,239,0,1
+guard,42,14,Templar,Red Dragon,named,65,960,True,TimedBossGuardPolicy,True,55,1013,845,819,333,0,1
+guard,42,14,Templar,Cerberus,named,70,869,False,EncounterReviewPolicy,True,94,1109,729,1118,517,0,0
+guard,42,14,Templar,Cerberus,named,70,869,True,EncounterReviewPolicy,True,94,1118,915,1118,703,0,0
+guard,42,14,Templar,Cerberus,named,70,869,False,TimedBossGuardPolicy,True,31,1109,729,674,409,0,0
+guard,42,14,Templar,Cerberus,named,70,869,True,TimedBossGuardPolicy,True,31,1118,915,683,595,0,0
+guard,42,14,Templar,Vesperion,true-final,80,833763637,False,EncounterReviewPolicy,True,118,1317,780,1310,447,0,0
+guard,42,14,Templar,Vesperion,true-final,80,833763637,True,EncounterReviewPolicy,True,118,1328,1055,1310,722,0,0
+guard,42,14,Templar,Vesperion,true-final,80,833763637,False,LateWindowPolicy,True,70,1317,780,1059,959,0,1
+guard,42,14,Templar,Vesperion,true-final,80,833763637,True,LateWindowPolicy,True,79,1328,1055,978,282,0,0
+guard,1337,54,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,109,1013,679,883,507,0,0
+guard,1337,54,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,109,1013,845,883,673,0,0
+guard,1337,54,Templar,Red Dragon,named,65,2255,False,TimedBossGuardPolicy,True,47,1013,679,461,199,0,0
+guard,1337,54,Templar,Red Dragon,named,65,2255,True,TimedBossGuardPolicy,True,47,1013,845,461,365,0,0
+guard,1337,54,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,156,1118,539,1118,177,0,0
+guard,1337,54,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,156,1118,915,1118,553,0,0
+guard,1337,54,Templar,Cerberus,named,70,2164,False,TimedBossGuardPolicy,True,45,1118,539,894,123,0,1
+guard,1337,54,Templar,Cerberus,named,70,2164,True,TimedBossGuardPolicy,True,45,1118,915,894,499,0,1
+guard,1337,54,Templar,Vesperion,true-final,80,2129156238,False,EncounterReviewPolicy,True,103,1328,678,1295,333,0,0
+guard,1337,54,Templar,Vesperion,true-final,80,2129156238,True,EncounterReviewPolicy,True,103,1328,1055,1295,710,0,0
+guard,1337,54,Templar,Vesperion,true-final,80,2129156238,False,LateWindowPolicy,True,79,1328,678,943,959,0,2
+guard,1337,54,Templar,Vesperion,true-final,80,2129156238,True,LateWindowPolicy,True,73,1328,1055,1087,520,0,1
+guard,1337,56,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,125,900,789,841,587,0,0
+guard,1337,56,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,106,1002,855,936,701,0,1
+guard,1337,56,Templar,Red Dragon,named,65,2255,False,TimedBossGuardPolicy,True,90,900,789,882,53,0,2
+guard,1337,56,Templar,Red Dragon,named,65,2255,True,TimedBossGuardPolicy,True,87,1002,855,509,215,0,1
+guard,1337,56,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,188,1089,456,983,42,0,1
+guard,1337,56,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,188,1102,930,983,516,0,1
+guard,1337,56,Templar,Cerberus,named,70,2164,False,TimedBossGuardPolicy,True,72,1089,456,885,8,0,2
+guard,1337,56,Templar,Cerberus,named,70,2164,True,TimedBossGuardPolicy,True,56,1102,930,644,418,0,1
+guard,1337,56,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,94,1322,784,1042,592,0,0
+guard,1337,56,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,94,1322,1095,1042,903,0,0
+guard,1337,56,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,True,64,1322,784,1254,926,0,2
+guard,1337,56,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,True,85,1322,1095,776,251,0,1
+guard,42,61,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,122,985,606,1037,426,0,0
+guard,42,61,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,122,1040,887,1037,707,0,0
+guard,42,61,Templar,Red Dragon,named,67,960,False,TimedBossGuardPolicy,True,58,985,606,828,823,0,1
+guard,42,61,Templar,Red Dragon,named,67,960,True,TimedBossGuardPolicy,True,42,1040,887,470,567,0,0
+guard,42,61,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,162,937,483,1131,934,0,1
+guard,42,61,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,90,1140,962,1078,780,0,0
+guard,42,61,Templar,Cerberus,named,72,869,False,TimedBossGuardPolicy,True,44,937,483,751,67,0,1
+guard,42,61,Templar,Cerberus,named,72,869,True,TimedBossGuardPolicy,True,39,1140,962,546,578,0,0
+guard,42,61,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,100,1289,850,1121,552,0,0
+guard,42,61,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,100,1320,1097,1121,799,0,0
+guard,42,61,Templar,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,67,1289,850,925,312,0,1
+guard,42,61,Templar,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,67,1320,1097,925,559,0,1
+stacked,1337,13,Templar,Red Dragon,named,67,2255,False,EncounterReviewPolicy,True,141,1040,826,676,634,0,0
+stacked,1337,13,Templar,Red Dragon,named,67,2255,True,EncounterReviewPolicy,True,141,1040,888,676,696,0,0
+stacked,1337,13,Templar,Red Dragon,named,67,2255,False,LateWindowPolicy,True,55,1040,826,933,442,0,1
+stacked,1337,13,Templar,Red Dragon,named,67,2255,True,LateWindowPolicy,True,55,1040,888,933,504,0,1
+stacked,1337,13,Templar,Archvile,ordinary,71,3927111254,False,EncounterReviewPolicy,True,116,907,540,1080,280,0,0
+stacked,1337,13,Templar,Archvile,ordinary,71,3927111254,True,EncounterReviewPolicy,True,90,1120,948,1107,758,0,0
+stacked,1337,13,Templar,Archvile,ordinary,71,3927111254,False,FocusedCounterplayPolicy,True,10,907,540,733,412,0,0
+stacked,1337,13,Templar,Archvile,ordinary,71,3927111254,True,FocusedCounterplayPolicy,True,10,1120,948,946,820,0,0
+stacked,1337,13,Templar,Archvile,ordinary,72,1067609998,False,EncounterReviewPolicy,True,159,1079,606,1003,256,0,0
+stacked,1337,13,Templar,Archvile,ordinary,72,1067609998,True,EncounterReviewPolicy,True,159,1140,963,1003,613,0,0
+stacked,1337,13,Templar,Archvile,ordinary,72,1067609998,False,FocusedCounterplayPolicy,True,21,1079,606,862,478,0,0
+stacked,1337,13,Templar,Archvile,ordinary,72,1067609998,True,FocusedCounterplayPolicy,True,21,1140,963,923,835,0,0
+stacked,1337,13,Templar,Cerberus,named,72,2164,False,EncounterReviewPolicy,True,95,1140,848,898,626,0,0
+stacked,1337,13,Templar,Cerberus,named,72,2164,True,EncounterReviewPolicy,True,95,1140,963,898,741,0,0
+stacked,1337,13,Templar,Cerberus,named,72,2164,False,LateWindowPolicy,True,39,1140,848,1140,520,0,0
+stacked,1337,13,Templar,Cerberus,named,72,2164,True,LateWindowPolicy,True,39,1140,963,1140,635,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,3032752764,False,EncounterReviewPolicy,True,125,1197,932,1129,670,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,3032752764,True,EncounterReviewPolicy,True,125,1200,1008,1129,746,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,3032752764,False,FocusedCounterplayPolicy,True,38,1197,932,776,772,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,3032752764,True,FocusedCounterplayPolicy,True,38,1200,1008,779,848,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,4111675519,False,EncounterReviewPolicy,True,47,1200,380,1051,278,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,4111675519,True,EncounterReviewPolicy,True,47,1200,1008,1051,906,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,4111675519,False,FocusedCounterplayPolicy,True,47,1200,380,735,188,0,0
+stacked,1337,13,Templar,Archvile,ordinary,75,4111675519,True,FocusedCounterplayPolicy,True,47,1200,1008,735,816,0,0
+stacked,1337,13,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,111,1246,800,1173,446,0,1
+stacked,1337,13,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,75,1320,1098,1070,806,0,0
+stacked,1337,13,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,True,90,1246,800,1303,938,0,3
+stacked,1337,13,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,True,81,1320,1098,641,328,0,1
+stacked,1337,56,Cleric,Behemoth,ordinary,58,3051657353,False,PreparedReviewPolicy,True,39,823,437,284,373,0,0
+stacked,1337,56,Cleric,Behemoth,ordinary,58,3051657353,True,PreparedReviewPolicy,True,27,862,750,631,714,0,0
+stacked,1337,56,Cleric,Behemoth,ordinary,58,3051657353,False,FocusedCounterplayPolicy,True,13,823,437,503,377,0,0
+stacked,1337,56,Cleric,Behemoth,ordinary,58,3051657353,True,FocusedCounterplayPolicy,True,13,862,750,542,690,0,0
+stacked,1337,56,Cleric,Behemoth,ordinary,59,814736212,False,PreparedReviewPolicy,True,89,842,523,836,387,0,2
+stacked,1337,56,Cleric,Behemoth,ordinary,59,814736212,True,PreparedReviewPolicy,True,89,880,765,836,629,0,2
+stacked,1337,56,Cleric,Behemoth,ordinary,59,814736212,False,FocusedCounterplayPolicy,True,28,842,523,404,343,0,0
+stacked,1337,56,Cleric,Behemoth,ordinary,59,814736212,True,FocusedCounterplayPolicy,True,28,880,765,442,585,0,0
+stacked,1337,56,Templar,Red Dragon,named,65,2255,False,EncounterReviewPolicy,True,125,905,789,844,587,0,0
+stacked,1337,56,Templar,Red Dragon,named,65,2255,True,EncounterReviewPolicy,True,95,1002,855,1002,723,0,1
+stacked,1337,56,Templar,Red Dragon,named,65,2255,False,LateWindowPolicy,True,79,905,789,465,233,0,1
+stacked,1337,56,Templar,Red Dragon,named,65,2255,True,LateWindowPolicy,True,106,1002,855,813,791,0,2
+stacked,1337,56,Templar,Archvile,ordinary,70,3927111254,False,PreparedReviewPolicy,True,50,1095,650,1102,384,0,1
+stacked,1337,56,Templar,Archvile,ordinary,70,3927111254,True,PreparedReviewPolicy,True,50,1102,930,896,632,0,0
+stacked,1337,56,Templar,Archvile,ordinary,70,3927111254,False,FocusedCounterplayPolicy,True,50,1095,650,991,866,0,1
+stacked,1337,56,Templar,Archvile,ordinary,70,3927111254,True,FocusedCounterplayPolicy,True,50,1102,930,991,514,0,1
+stacked,1337,56,Templar,Archvile,ordinary,70,1067609998,False,PreparedReviewPolicy,True,53,907,689,1102,437,0,0
+stacked,1337,56,Templar,Archvile,ordinary,70,1067609998,True,PreparedReviewPolicy,True,56,1102,930,1083,570,0,0
+stacked,1337,56,Templar,Archvile,ordinary,70,1067609998,False,FocusedCounterplayPolicy,True,47,907,689,761,337,0,1
+stacked,1337,56,Templar,Archvile,ordinary,70,1067609998,True,FocusedCounterplayPolicy,True,50,1102,930,866,546,0,1
+stacked,1337,56,Templar,Cerberus,named,70,2164,False,EncounterReviewPolicy,True,169,999,474,885,870,0,1
+stacked,1337,56,Templar,Cerberus,named,70,2164,True,EncounterReviewPolicy,True,169,1102,930,881,548,0,0
+stacked,1337,56,Templar,Cerberus,named,70,2164,False,LateWindowPolicy,True,39,999,474,847,228,0,1
+stacked,1337,56,Templar,Cerberus,named,70,2164,True,LateWindowPolicy,True,29,1102,930,560,694,0,0
+stacked,1337,56,Templar,Archvile,ordinary,74,3032752764,False,PreparedReviewPolicy,True,44,1133,946,1023,680,0,0
+stacked,1337,56,Templar,Archvile,ordinary,74,3032752764,True,PreparedReviewPolicy,True,44,1182,990,1023,724,0,0
+stacked,1337,56,Templar,Archvile,ordinary,74,3032752764,False,FocusedCounterplayPolicy,True,58,1133,946,814,562,0,1
+stacked,1337,56,Templar,Archvile,ordinary,74,3032752764,True,FocusedCounterplayPolicy,True,55,1182,990,924,638,0,1
+stacked,1337,56,Templar,Archvile,ordinary,74,4111675519,False,PreparedReviewPolicy,True,44,1182,726,1009,542,0,1
+stacked,1337,56,Templar,Archvile,ordinary,74,4111675519,True,PreparedReviewPolicy,True,44,1182,990,1009,806,0,1
+stacked,1337,56,Templar,Archvile,ordinary,74,4111675519,False,FocusedCounterplayPolicy,True,44,1182,726,536,534,0,0
+stacked,1337,56,Templar,Archvile,ordinary,74,4111675519,True,FocusedCounterplayPolicy,True,44,1182,990,536,798,0,0
+stacked,1337,56,Templar,Vesperion,true-final,81,2129156238,False,EncounterReviewPolicy,True,94,1322,776,1033,584,0,0
+stacked,1337,56,Templar,Vesperion,true-final,81,2129156238,True,EncounterReviewPolicy,True,94,1322,1095,1033,903,0,0
+stacked,1337,56,Templar,Vesperion,true-final,81,2129156238,False,LateWindowPolicy,True,88,1322,776,1309,1063,0,3
+stacked,1337,56,Templar,Vesperion,true-final,81,2129156238,True,LateWindowPolicy,True,88,1322,1095,1320,1063,0,2
+stacked,42,61,Templar,Red Dragon,named,67,960,False,EncounterReviewPolicy,True,122,985,606,1037,426,0,0
+stacked,42,61,Templar,Red Dragon,named,67,960,True,EncounterReviewPolicy,True,122,1040,887,1037,707,0,0
+stacked,42,61,Templar,Red Dragon,named,67,960,False,LateWindowPolicy,True,77,985,606,908,791,0,2
+stacked,42,61,Templar,Red Dragon,named,67,960,True,LateWindowPolicy,True,77,1040,887,471,459,0,1
+stacked,42,61,Templar,Archvile,ordinary,72,2080482313,False,PreparedReviewPolicy,True,49,916,789,1140,505,0,0
+stacked,42,61,Templar,Archvile,ordinary,72,2080482313,True,PreparedReviewPolicy,True,35,1140,962,1124,804,0,0
+stacked,42,61,Templar,Archvile,ordinary,72,2080482313,False,FocusedCounterplayPolicy,True,15,916,789,700,693,0,0
+stacked,42,61,Templar,Archvile,ordinary,72,2080482313,True,FocusedCounterplayPolicy,True,15,1140,962,924,866,0,0
+stacked,42,61,Templar,Cerberus,named,72,869,False,EncounterReviewPolicy,True,111,1079,671,1140,439,0,0
+stacked,42,61,Templar,Cerberus,named,72,869,True,EncounterReviewPolicy,True,90,1140,962,1078,780,0,0
+stacked,42,61,Templar,Cerberus,named,72,869,False,LateWindowPolicy,True,74,1079,671,947,159,0,2
+stacked,42,61,Templar,Cerberus,named,72,869,True,LateWindowPolicy,True,71,1140,962,536,450,0,1
+stacked,42,61,Templar,Archvile,ordinary,75,3981923658,False,PreparedReviewPolicy,True,38,1200,815,1200,549,0,0
+stacked,42,61,Templar,Archvile,ordinary,75,3981923658,True,PreparedReviewPolicy,True,38,1200,1007,1200,741,0,0
+stacked,42,61,Templar,Archvile,ordinary,75,3981923658,False,FocusedCounterplayPolicy,True,41,1200,815,738,655,0,0
+stacked,42,61,Templar,Archvile,ordinary,75,3981923658,True,FocusedCounterplayPolicy,True,41,1200,1007,738,847,0,0
+stacked,42,61,Templar,Vesperion,true-final,81,833763637,False,EncounterReviewPolicy,True,106,1289,881,1083,573,0,0
+stacked,42,61,Templar,Vesperion,true-final,81,833763637,True,EncounterReviewPolicy,True,106,1320,1097,1083,789,0,0
+stacked,42,61,Templar,Vesperion,true-final,81,833763637,False,LateWindowPolicy,True,67,1289,881,920,343,0,1
+stacked,42,61,Templar,Vesperion,true-final,81,833763637,True,LateWindowPolicy,True,67,1320,1097,920,559,0,1

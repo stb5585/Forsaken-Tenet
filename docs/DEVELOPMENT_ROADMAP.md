@@ -608,8 +608,12 @@ persistent transformation without changing the production form mechanics.
 
 **Campaign pacing validation:** the [matched comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#campaign-duration-and-pr-164-validation)
 reproduces 8/32 control endings and records 18/32 with scoped tactics.
-Prioritize remaining earned-resource and action-economy failures for Sorcerer
-at Iron Golem, the Archvile and Behemoth duration outliers, and true Vesperion
-pacing. Use diverse failures to select matched race and seed controls.
+The [retreat and long-fight follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#sorcerer-recovery-and-long-fight-follow-up)
+isolates Polydipsia on the return from the Sorcerer Iron Golem leg, identifies
+ordinary tactics that clear the 100-turn outliers in the matched screen,
+and validates faster Templar Red Dragon and Cerberus counterplay using the
+forecast. Prioritize preserving supplies on independent Sorcerer routes,
+the Wizard Archvile outlier, and earned Death protection and pacing at the
+true finale. Use the separate rule probes before revising boss phases.
 Pygame Behemoth lethal-turn parity and [manual acceptance](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
 remain open. The empowered final at 90–95 retains its separate design gate.

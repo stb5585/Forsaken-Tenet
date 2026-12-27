@@ -10844,6 +10844,29 @@ class TestOblivionEffect:
         if result.hit:
             assert target.is_alive()
 
+    @pytest.mark.parametrize(
+        ("pendant", "survives"),
+        [("NoPendant", False), ("DharmaPendant", True), ("RibbonPendant", True)],
+    )
+    def test_instant_kill_respects_equipped_protection(self, monkeypatch, pendant, survives):
+        from src.core import items
+        from src.core.combat.combat_result import CombatResult
+        from src.core.effects import OblivionEffect
+
+        user, target = self._make_combatants()
+        target.equipment["Pendant"] = getattr(items, pendant)()
+        monkeypatch.setattr(target, "handle_defenses", lambda *args, **kwargs: (True, "", 100))
+        monkeypatch.setattr(target, "damage_reduction", lambda *args, **kwargs: (True, "", 100))
+        result = CombatResult(action="Oblivion", actor=user, target=target)
+
+        OblivionEffect(kill_chance=1.0).apply(user, target, result)
+
+        assert result.damage == 100
+        assert target.is_alive() is survives
+        if survives:
+            assert target.health.current == 400
+            assert target.stats.strength == 17
+
 
 class TestGrandHeistEffect:
     """Kobalos ultimate: steal gold + debuff + Gold Toss."""

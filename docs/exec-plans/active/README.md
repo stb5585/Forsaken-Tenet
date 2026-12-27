@@ -104,5 +104,7 @@
 
 - [Campaign pacing and encounter readiness](2026-12-27-campaign-pacing.md) — validated scoped tactics, Poison protection correction, expanded cohort evidence and manual follow-up.
 
+- [Campaign retreat and long fights](2026-12-27-campaign-retreat-and-long-fights.md) — matched Sorcerer recovery, ordinary outliers and late-boss tactics.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

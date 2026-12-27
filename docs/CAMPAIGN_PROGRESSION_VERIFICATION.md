@@ -4586,3 +4586,101 @@ Route and duration CSVs are checked in for the
 and [Cambion recheck](../reports/campaign_progression/2026-12-27-pacing-cambion.csv).
 Regenerate per-encounter and copied-replay CSVs from the raw cohorts using
 the canonical exporter documented in the plan.
+
+## Sorcerer recovery and long-fight follow-up
+
+The [follow-up plan](exec-plans/active/2026-12-27-campaign-retreat-and-long-fights.md)
+uses PR 165's immediate offense as the linked control. Copied fights hold the
+entry, enemy and battle seed fixed. Rested copies refill HP and MP.
+
+### Sorcerer combat recovery and the return to the Church
+
+| Eight original Sorcerer routes | Iron Golem wins | Endings |
+| --- | ---: | ---: |
+| Control | 6 | 2 |
+| Earlier combat recovery only | 7 | 2 |
+| Timed owned drinks only | 6 | 2 |
+| Both | 7 | 3 |
+
+The earlier recovery policy won cases 22 and 66 in 59 and 53 turns and
+regressed case 69 to an 86-turn defeat. In copies it raised earned wins
+from 6/8 to 7/8 and lowered rested wins from 8/8 to 6/8. Earned winning
+medians rose from 35 to 51 turns and from three to six consumables. The
+original failures did not reach the travel experiment with the
+drink-only flag. Earlier recovery alone left both routes exposed to
+lethal Polydipsia during the return. With both flags, each used four
+owned Mana Potions while mana was below full and a thirst tick was
+imminent. Both reached the Church and received its real cure. Case 22
+completed the ending and case 66 reached Behemoth.
+
+On seed 2027, the combined policy regressed one of two reached Iron Golems.
+On seed 8675309 the same two entrants won with either policy, and the
+candidate added two and ten turns without changing their first blockers.
+A separate experiment
+that spent the extra recovery only during sealed armor kept case 69's
+Golem win and lost both original failing entries. Keep these recovery
+choices as sensitivity tests. A viable rule needs to preserve winning
+entries and their return supplies as well as clearing the Golem.
+
+### Long ordinary fights
+
+On 14 matched Templar Archvile entries, immediate offense retained all
+wins and moved the earned median from 72 to 41 turns. The rested median
+moved from 70.5 to 41. On six matched Cleric Behemoth entries, the earned
+median moved from 54 to 25 and the rested median from 70 to 23.5. All six
+copies won under both policies. Both candidates had lower median remaining
+health across their matched inputs. Wizard Archvile copies had the
+same earned win count and longer winning fights, so the evidence is
+specific to the Templar and Cleric patterns.
+
+Across eight linked routes, ordinary-only tactics removed all five
+100-turn ordinary attempts and reduced endings from seven to five.
+Case 54 ran out of Old Keys with no modeled path and case 56 timed out
+against Cerberus. The three-case combined ordinary and late-window check
+retained all three endings across the same 580 linked encounters,
+removed four 100-turn ordinary attempts, and reduced total turns from
+7,651 to 6,763. Use these receipts for matched follow-through before
+promoting ordinary changes to a default tactic.
+
+### Late bosses and Oblivion
+
+Templar immediate offense reduced the earned Cerberus median from 94 to
+48 turns on seven winning pairs and Red Dragon from 125 to 74 on seven
+winning pairs. True Vesperion's median among wins fell from 103 to 61,
+with one of seven victories becoming a loss. Immediate offense also lost
+one Wizard Cerberus entry. The phase-window comparison kept all three
+Wizard Cerberus wins and all seven Templar Cerberus wins, with earned
+medians of 84 and 44 turns respectively. Grandmaster true-finale wins
+fell from a 91.5-turn median to 47.5 on two pairs. Across 14 linked
+routes the window policy kept 12 of 13 control completions. The remaining
+loss was Templar case 13 in the true finale.
+
+In case 13, Oblivion ended the immediate-offense fight at turn 15
+with Vesperion at 3,666 HP. A deterministic hit fixture reproduced
+Oblivion's instant-kill roll bypassing the Dharma and Ribbon Pendants.
+The production fix uses the shared Death protection check after damage.
+On a copy of the exact case 13 entry with a staged Dharma Pendant in both
+versions, the old handler still lost in 15 turns. The fixed handler won
+in 72 earned and 78 rested turns. The earned case carried neither
+pendant. This equipment fixture isolates the rule, while the linked
+comparisons show the still-open readiness issue.
+
+The forecast-based guard study used the visible charge countdown and
+projected turn order. Across six matched Templar entries it kept every
+Red Dragon and Cerberus win, with earned medians of 56.5 and 44.5 turns
+versus 123.5 and 145. Rested winning medians moved from 109 to 51 and
+114.5 to 46. Five linked routes completed. Case 13 still stopped at the
+true finale. Four of the six Red Dragon candidate wins are above 50 turns.
+
+Two encounter-rule probes help bound the remaining tuning. Extending
+Red Dragon's grounded window from five to seven opportunities shortened
+some Templar wins, but changed a winning Wizard entry into a loss under
+both resource conditions. Increasing Vesperion's exposed vulnerability
+from 10% to 25% kept six of seven wins in each condition, with the earned
+winning median moving from 72.5 to 67. A Grandmaster's 83-turn win grew to
+90, while another fell from 100 to 74. These are sensitivity receipts.
+Keep the authored phase windows and coefficients for human comparison.
+
+Evidence is checked in as [linked routes](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-routes.csv),
+[matched combat copies](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-matched.csv),
+and [encounter-rule and equipment probes](../reports/campaign_progression/2026-12-27-retreat-and-long-fights-probes.csv).
