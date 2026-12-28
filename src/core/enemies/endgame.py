@@ -269,10 +269,6 @@ class Behemoth(Aberration):
         self.level.pro_level = 5
         self.picture = "behemoth.txt"
 
-    @property
-    def encounter_phase_label(self) -> str:
-        return "Meteor may trigger on defeat"
-
     def special_effects(self, target: Character) -> str:
         """Has a 60% chance to cast Meteor on death"""
         special_str = ""
@@ -2013,7 +2009,7 @@ class RedDragon(Dragon):
         breath = self.spellbook["Skills"]["Dragon Breath (Fire)"]
         if breath.charging:
             return f"Fire breath charging ({breath.charge_turns})"
-        return "Airborne" if self.flight_phase == "airborne" else "Grounded — scales exposed"
+        return None
 
     def _set_flight_phase(self, phase: str) -> None:
         self.flight_phase = phase
@@ -2050,10 +2046,7 @@ class RedDragon(Dragon):
                 return True, ""
             if "Dragon Breath (Fire)" in self._used_single_use_abilities or self._phase_turns >= 2:
                 self._set_flight_phase("grounded")
-                return (
-                    False,
-                    "Red Dragon lands, panting. Its exposed scales are vulnerable to physical, ice and water attacks.\n",
-                )
+                return False, ""
             self._phase_turns += 1
             self.action_stack = [
                 row
@@ -2064,9 +2057,7 @@ class RedDragon(Dragon):
         self._phase_turns += 1
         if self._phase_turns > 5:
             self._set_flight_phase("airborne")
-            return False, "Red Dragon takes flight; prepare for another fire breath.\n"
-        if self._phase_turns == 5:
-            return True, "Red Dragon spreads its wings, preparing to take flight.\n"
+            return False, ""
         return True, ""
 
     def effects(self, end: bool = False) -> str | None:

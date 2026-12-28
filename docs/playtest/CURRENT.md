@@ -596,7 +596,7 @@ Automated lifecycle coverage does not close these manual acceptance items:
   moonlight shifts, reward and fight duration.
 - At level 25, optionally attack Pseudodragon; Gold Toss should occur no more
   than once and deduct the thrown gold from loot. Other attacks remain.
-- At level 30 after first promotion, read Nightmare's landing/takeoff warnings;
+- At level 30 after first promotion, observe Nightmare's flight cycle;
   use Tremor during the grounded window, Ice against its weakness, and
   defense/recovery before flight. Check the opportunity cost, incapacitation
   pause and combat log. Verify victory, relic settlement and actual floor-three
@@ -936,13 +936,16 @@ Automated lifecycle coverage does not close these manual acceptance items:
 
 ## Campaign duration and class counterplay
 
-- At Nightmare on Footpad or Inquisitor, confirm the airborne Sleep warning
-  and grounded physical opening remain readable. Try using owned healing
+- At Nightmare on Footpad or Inquisitor, confirm the flight phases advance
+  without text notifications. Try using owned healing
   during flight, then spend grounded turns on Piercing Strike. Record HP
   and remaining supplies on the return from the boss.
-- At Behemoth with Seeker, confirm the Meteor warning is visible during the
-  fight. Enter one fight depleted and one with earned health supplies. Record
+- At Behemoth with Seeker, observe the death reaction when it occurs.
+  Enter one fight depleted and one with earned health supplies. Record
   the player's HP just before the finishing blow and after the reaction.
+- In the Funhouse, fight a Copycat with a Ranger carrying a Detect spell
+  and several combat spells. Verify its copied choices are combat actions
+  and that Detect still works when cast during exploration.
 - At Cerberus with Knight Enchanter, build Blade Charges with an available
   spell, Defend before the Maul releases, then compare a charged strike and
   Ice Lance during the cooled window. Repeat the timed Defend and grounded

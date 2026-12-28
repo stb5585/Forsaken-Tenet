@@ -29,6 +29,7 @@ def _make_player():
 
     # Blacklisted / special-context abilities (should not be copied)
     player.spellbook["Spells"]["Teleport"] = abilities.Teleport()
+    player.spellbook["Spells"]["Detect Animal"] = abilities.DetectAnimal()
     player.spellbook["Skills"]["Slot Machine"] = abilities.SlotMachine()
 
     # Over-cost ability (force skip by inflating cost on the source instance)
@@ -72,7 +73,7 @@ def test_copycat_clones_abilities_not_same_instances():
     assert copied_charge is not player.spellbook["Skills"]["Charge"]
 
 
-def test_copycat_only_copies_affordable_non_blacklisted():
+def test_copycat_only_copies_affordable_combat_abilities():
     from src.core.enemies import Copycat
 
     player = _make_player()
@@ -89,6 +90,8 @@ def test_copycat_only_copies_affordable_non_blacklisted():
         getattr(ab, "_class_name", ab.__class__.__name__) != "SlotMachine"
         for ab in enemy.spellbook.get("Skills", {}).values()
     )
+    assert "Detect Animal" not in enemy.spellbook["Spells"]
+    assert all(row["ability"] != "Detect Animal" for row in enemy.action_stack)
 
     # Ensure over-cost source did not get copied
     assert all(getattr(ab, "cost", 0) < 9999 for ab in enemy.spellbook.get("Spells", {}).values())

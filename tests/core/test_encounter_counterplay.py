@@ -461,28 +461,28 @@ def test_nightmare_phase_cycle_uses_real_pre_turn_and_pauses_when_stunned():
     engine.start_battle()
     engine.attacker, engine.defender = enemy, player
     assert enemy.flying and enemy.resistance["Physical"] == 0.5
-    assert enemy.encounter_phase_label == "Airborne — sleep threat"
+    assert getattr(enemy, "encounter_phase_label", None) is None
     assert engine.pre_turn().can_act
     warning = engine.pre_turn()
-    assert warning.can_act and "preparing to land" in warning.effects_text
+    assert warning.can_act and not warning.effects_text
     enemy.status_effects["Stun"].active = True
     enemy.status_effects["Stun"].duration = 1
     assert not engine.pre_turn().can_act
     assert enemy.flying
     before = (player.health.current, enemy.health.current, enemy.mana.current)
     land = engine.pre_turn()
-    assert not land.can_act and "lands" in land.inactive_reason
+    assert not land.can_act and not land.inactive_reason
     assert before == (player.health.current, enemy.health.current, enemy.mana.current)
     assert not enemy.flying
-    assert enemy.encounter_phase_label == "Grounded — physical opening"
+    assert getattr(enemy, "encounter_phase_label", None) is None
     assert enemy.resistance["Physical"] == 0.25
     assert {row["ability"] for row in enemy.action_stack}.isdisjoint({"Sleep", "Nightmare Fuel"})
     assert engine.pre_turn().can_act
     assert engine.pre_turn().can_act
     warning = engine.pre_turn()
-    assert warning.can_act and "preparing to take flight" in warning.effects_text
+    assert warning.can_act and not warning.effects_text
     lift = engine.pre_turn()
-    assert not lift.can_act and "takes flight" in lift.inactive_reason
+    assert not lift.can_act and not lift.inactive_reason
     assert enemy.flying and enemy.resistance["Physical"] == 0.5
     assert {row["ability"] for row in enemy.action_stack} >= {"Sleep", "Nightmare Fuel"}
     assert "Stomp" not in {row["ability"] for row in enemy.action_stack}
@@ -594,7 +594,7 @@ def test_iron_golem_repair_is_one_bounded_enemy_opportunity_not_player_reaction(
             "flight_phase",
             "airborne",
             "grounded",
-            "lands",
+            None,
         ),
         (
             enemies.Cerberus,
@@ -633,7 +633,11 @@ def test_late_boss_interruption_opens_finite_vulnerability_window(
         assert getattr(enemy, phase_attr) == initial
         assert charge in enemy._used_single_use_abilities
         transition = engine.pre_turn()
-        assert not transition.can_act and warning in transition.inactive_reason
+        assert not transition.can_act
+        if warning is None:
+            assert not transition.inactive_reason and enemy.encounter_phase_label is None
+        else:
+            assert warning in transition.inactive_reason
         assert getattr(enemy, phase_attr) == exposed
         assert enemy.resistance["Physical"] == 0
         assert enemy.combat.defense < old_defense
@@ -653,7 +657,10 @@ def test_late_boss_interruption_opens_finite_vulnerability_window(
         assert enemy._phase_turns == 0
         for _ in range(5):
             assert engine.pre_turn().can_act
-        assert not engine.pre_turn().can_act
+        transition = engine.pre_turn()
+        assert not transition.can_act
+        if isinstance(enemy, enemies.RedDragon):
+            assert not transition.inactive_reason and enemy.encounter_phase_label is None
         assert getattr(enemy, phase_attr) == initial
         assert charge not in enemy._used_single_use_abilities
         assert enemy.combat.defense == old_defense

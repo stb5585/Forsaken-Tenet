@@ -5080,8 +5080,8 @@ the prepared expanded-instance itinerary, Cockatrice, the automatic
 Funhouse trap, and the PR 171 Cleric/Hierophant policy. The candidate
 uses only learned actions, owned gear and supplies bought with earned
 gold. The selective study flags control the benchmark decisions.
-Earlier Surge training, duplicate replacement at the Harmony cap, and
-the two encounter labels are gameplay changes.
+Earlier Surge training and duplicate replacement at the Harmony cap
+are gameplay changes.
 
 - **Knight Enchanter.** Hold Defend for the threatening Maul or breath
   opportunity. Use the remaining turns for offense, including the cooled
@@ -5146,8 +5146,8 @@ true Vesperion went from a timeout to a 146-turn win at carried HP/MP,
 and from 184 to 120 turns at full HP/MP. These comparisons reuse the
 same gear, training, enemy and seed within each copied pair.
 
-The SDL replay confirmed the grounded Nightmare cue and visible
-Behemoth Meteor warning. The
+The SDL replays exercise the Nightmare and Red Dragon flight cycles
+and Behemoth's actual Meteor reaction. The
 [playtest queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
 records hands-on checks for the new choices.
 

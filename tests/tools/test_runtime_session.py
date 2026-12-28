@@ -217,10 +217,12 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
     elif scenario == "nightmare-flight":
         assert state["combat"]["nightmare_phase"] == "airborne"
         assert state["combat"]["nightmare_flying"] is True
+        assert state["combat"]["phase_label"] is None
         for name in ("nightmare-airborne", "nightmare-grounded", "nightmare-takeoff"):
             assert (output / f"{name}.png").is_file()
         grounded = json.loads((output / "nightmare-grounded.json").read_text())
         assert grounded["combat"]["nightmare_flying"] is False
+        assert grounded["combat"]["phase_label"] is None
     elif scenario == "jester-masks":
         assert state["combat"]["jester_form"] == "amber"
         assert state["combat"]["jester_picture"] == "jester1.png"
@@ -249,6 +251,8 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         for name in ("ray-warning", "ray-guarded"):
             assert (output / f"{name}.png").is_file()
     elif scenario == "behemoth-meteor":
+        before = json.loads((output / "before-lethal-hit.json").read_text())
+        assert before["combat"]["phase_label"] is None
         hit = json.loads((output / "lethal-meteor.json").read_text())
         assert hit["combat"]["meteor_reactions"] == 1
         assert hit["combat"]["living_count"] == 0
@@ -262,6 +266,8 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         )
         assert state["combat"]["late_charge_guarded"] is True
         assert state["combat"]["late_charge_active"] is False
+        if scenario == "red-dragon-breath":
+            assert state["combat"]["phase_label"] is None
         assert 0 < state["player"]["health"] < state["player"]["health_max"]
         warning = json.loads((output / "charge-warning.json").read_text())
         assert warning["combat"]["late_charge_warning"] is True
