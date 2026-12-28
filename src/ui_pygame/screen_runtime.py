@@ -462,8 +462,10 @@ class ScreenRuntime:
         transitioned = False
         for event in events:
             if self.presenter is not None:
-                self.presenter.handle_display_event(event)
+                handled = self.presenter.handle_display_event(event)
                 self.surface = self.presenter.screen
+                if handled:
+                    continue
             if event.type == pygame.JOYDEVICEADDED:
                 self._open_controller(event.device_index)
                 continue

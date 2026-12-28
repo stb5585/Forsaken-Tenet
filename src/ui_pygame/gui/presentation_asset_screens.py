@@ -357,6 +357,7 @@ class StoryCardSequence(_PresentationScreenBase):
         self._scaled_images: dict[
             tuple[int, tuple[int, int]], tuple[pygame.Surface, tuple[int, int]]
         ] = {}
+        self._story_veil: pygame.Surface | None = None
         self._page_started_ms = 0
         self._page_complete = False
 
@@ -393,9 +394,15 @@ class StoryCardSequence(_PresentationScreenBase):
             self.screen.fill((9, 9, 14))
         else:
             self.screen.blit(*image)
-        veil = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        veil.fill((4, 5, 10, 76))
-        self.screen.blit(veil, (0, 0))
+        size = (self.width, self.height)
+        if self._story_veil is None or self._story_veil.get_size() != size:
+            self._story_veil = pygame.Surface(size, pygame.SRCALPHA)
+            self._story_veil.fill((4, 5, 10, 76))
+            shade_top = max(0, self._story_body_rect().top - self.height // 36)
+            self._story_veil.fill(
+                (2, 3, 5, 149), pygame.Rect(0, shade_top, self.width, self.height - shade_top)
+            )
+        self.screen.blit(self._story_veil, (0, 0))
 
     def _visible_character_count(self, now_ms: int) -> int:
         if not self.pages:

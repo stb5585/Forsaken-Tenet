@@ -13,6 +13,7 @@ from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 from src.ui_pygame.screen_runtime import ScreenInput
 
 from ..confirmation_popup import draw_popup_close_button, popup_close_rect
+from ..menu_layout import menu_unit
 from ..shared_flow import SharedScreen, run_screen, sync_view
 
 ITEM_ART_DIR = PYGAME_ASSETS_DIR / "item_art"
@@ -476,6 +477,9 @@ class BasePopupMenu:
         overlay.fill((0, 0, 0, 180))
         self.screen.blit(overlay, (0, 0))
 
+    def title_top(self):
+        return self.popup_rect.top + menu_unit(self.presenter, 16)
+
     def draw_frame(self, help_text=None):
         """Draw the shared character-popup frame, title, close button, and footer."""
         pygame.draw.rect(self.screen, self.BLACK, self.popup_rect)
@@ -486,7 +490,7 @@ class BasePopupMenu:
         title_text = self.title_font.render(self.title, True, self.GOLD)
         self.screen.blit(
             title_text,
-            (self.popup_rect.centerx - title_text.get_width() // 2, self.popup_rect.top + 16),
+            (self.popup_rect.centerx - title_text.get_width() // 2, self.title_top()),
         )
 
         help_str = self.help_footer() if help_text is None else help_text

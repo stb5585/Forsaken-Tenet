@@ -4,7 +4,7 @@ Character creation screen for race selection.
 
 import pygame
 
-from .creation_theme import draw_creation_background, draw_creation_panel
+from .creation_theme import draw_creation_background, draw_creation_details, draw_creation_panel
 from .menu_layout import menu_unit, touch_target_height
 from .shared_flow import run_screen, selection_screen
 
@@ -97,215 +97,42 @@ class RaceSelectionScreen:
         race_name = self.races[self.current_selection]
         race = self.race_data[race_name]
 
-        x = self.details_rect.left + 20
-        line_height = 18
+        traits = []
+        for trait in ("virtue", "sin"):
+            if entry := race.get(trait):
+                traits.append(f"{trait.title()}: {entry['name']}. {entry['description']}")
 
-        # Fixed Y positions for each section
-        name_y = self.details_rect.top + 20
-        desc_y = name_y + 35
-        stats_y = self.details_rect.top + 175  # Fixed position
-        resist_y = self.details_rect.top + 350  # Fixed position
-        classes_y = self.details_rect.top + 500  # Fixed position
-
-        # Race name as title
-        name_text = self.normal_font.render(race_name, True, self.GOLD)
-        self.screen.blit(name_text, (x, name_y))
-
-        # Description (limited to fixed height)
-        if "description" in race:
-            desc_lines = race["description"].split("\n")
-            y = desc_y
-            max_desc_lines = 5  # Limit description to 5 lines
-            line_count = 0
-            for line in desc_lines:
-                if line.strip() and line_count < max_desc_lines:
-                    text = self.small_font.render(line, True, self.WHITE)
-                    self.screen.blit(text, (x, y))
-                    y += line_height
-                    line_count += 1
-
-        # Base Stats section (fixed position)
-        if "stats" in race:
-            stats_header = self.small_font.render("Base Stats", True, self.GOLD)
-            self.screen.blit(stats_header, (x, stats_y))
-
-            stats = race["stats"]
-
-            # Two columns of stats with fixed pixel positions for alignment
-            col1_x = x
-            col2_x = x + 180  # Fixed position for second column
-            col1_y = stats_y + line_height + 5
-            col2_y = stats_y + line_height + 5
-
-            # Left column - base attributes
-            col1_stats = [
-                ("strength", "Strength"),
-                ("intelligence", "Intelligence"),
-                ("wisdom", "Wisdom"),
-                ("constitution", "Constitution"),
-                ("charisma", "Charisma"),
-                ("dexterity", "Dexterity"),
-            ]
-            for stat_key, stat_label in col1_stats:
-                if stat_key in stats:
-                    # Render label and value at fixed positions
-                    label_text = self.small_font.render(stat_label, True, self.WHITE)
-                    self.screen.blit(label_text, (col1_x, col1_y))
-
-                    value_text = self.small_font.render(str(stats[stat_key]), True, self.WHITE)
-                    self.screen.blit(value_text, (col1_x + 120, col1_y))
-
-                    col1_y += line_height - 2
-
-            # Right column - combat stats
-            col2_stats = [
-                ("health", "Health"),
-                ("mana", "Mana"),
-                ("attack", "Attack"),
-                ("defense", "Defense"),
-                ("magic", "Magic"),
-                ("magic_defense", "Magic Defense"),
-            ]
-            for stat_key, stat_label in col2_stats:
-                if stat_key in stats:
-                    # Render label and value at fixed positions
-                    label_text = self.small_font.render(stat_label, True, self.WHITE)
-                    self.screen.blit(label_text, (col2_x, col2_y))
-
-                    value_text = self.small_font.render(str(stats[stat_key]), True, self.WHITE)
-                    self.screen.blit(value_text, (col2_x + 120, col2_y))
-
-                    col2_y += line_height - 2
-
-        # Resistances section (fixed position)
-        if "resistance" in race:
-            resist_header = self.small_font.render("Resistances", True, self.GOLD)
-            self.screen.blit(resist_header, (x, resist_y))
-
-            resistances = race["resistance"]
-
-            col1_x = x
-            col2_x = x + 180  # Fixed position for second column
-            col1_y = resist_y + line_height + 5
-            col2_y = resist_y + line_height + 5
-
-            # Left column resistances
-            col1_resists = [
-                ("fire", "Fire"),
-                ("electric", "Electric"),
-                ("earth", "Earth"),
-                ("shadow", "Shadow"),
-                ("poison", "Poison"),
-            ]
-            for resist_key, resist_label in col1_resists:
-                if resist_key in resistances:
-                    label_text = self.small_font.render(resist_label, True, self.WHITE)
-                    self.screen.blit(label_text, (col1_x, col1_y))
-
-                    value_text = self.small_font.render(
-                        f"{resistances[resist_key]:.1f}", True, self.WHITE
-                    )
-                    self.screen.blit(value_text, (col1_x + 120, col1_y))
-
-                    col1_y += line_height - 2
-
-            # Right column resistances
-            col2_resists = [
-                ("ice", "Ice"),
-                ("water", "Water"),
-                ("wind", "Wind"),
-                ("holy", "Holy"),
-                ("physical", "Physical"),
-            ]
-            for resist_key, resist_label in col2_resists:
-                if resist_key in resistances:
-                    label_text = self.small_font.render(resist_label, True, self.WHITE)
-                    self.screen.blit(label_text, (col2_x, col2_y))
-
-                    value_text = self.small_font.render(
-                        f"{resistances[resist_key]:.1f}", True, self.WHITE
-                    )
-                    self.screen.blit(value_text, (col2_x + 120, col2_y))
-
-                    col2_y += line_height - 2
-
-        # Available Base Classes section (fixed position)
-        if "available_classes" in race:
-            classes_header = self.small_font.render("Available Base Classes", True, self.GOLD)
-            self.screen.blit(classes_header, (x, classes_y))
-
-            y = classes_y + line_height + 5
-            classes_str = ", ".join(race["available_classes"])
-            # Word wrap the classes
-            words = classes_str.split(", ")
-            current_line = []
-            for word in words:
-                current_line.append(word)
-                line = ", ".join(current_line)
-                line_width = self.small_font.size(line)[0]
-                if line_width > self.details_rect.width - 60:
-                    current_line.pop()
-                    line = ", ".join(current_line)
-                    text = self.small_font.render(line, True, self.WHITE)
-                    self.screen.blit(text, (x, y))
-                    y += line_height
-                    current_line = [word]
-
-            if current_line:
-                line = ", ".join(current_line)
-                text = self.small_font.render(line, True, self.WHITE)
-                self.screen.blit(text, (x, y))
-
-        # Virtue / Sin (bottom anchored so it doesn't collide with stats/resistances)
-        if race.get("virtue") or race.get("sin"):
-
-            def _wrap_lines(s: str, max_px: int) -> list[str]:
-                words = (s or "").split()
-                out = []
-                line = ""
-                for w in words:
-                    test = f"{line} {w}".strip()
-                    if self.small_font.size(test)[0] <= max_px:
-                        line = test
-                    else:
-                        if line:
-                            out.append(line)
-                        line = w
-                if line:
-                    out.append(line)
-                return out
-
-            max_px = self.details_rect.width - 60
-            virtue = race.get("virtue") or {}
-            sin = race.get("sin") or {}
-
-            trait_lines = 1  # header
-            if virtue.get("name"):
-                trait_lines += 1 + min(2, len(_wrap_lines(virtue.get("description", ""), max_px)))
-            if sin.get("name"):
-                trait_lines += 1 + min(2, len(_wrap_lines(sin.get("description", ""), max_px)))
-
-            trait_y = self.details_rect.bottom - 20 - (trait_lines * (line_height - 2))
-            trait_header = self.small_font.render("Virtue / Sin", True, self.GOLD)
-            self.screen.blit(trait_header, (x, trait_y))
-            trait_y += line_height
-
-            if virtue.get("name"):
-                vname = self.small_font.render(f"Virtue: {virtue.get('name','')}", True, self.WHITE)
-                self.screen.blit(vname, (x, trait_y))
-                trait_y += line_height - 2
-                for ln in _wrap_lines(virtue.get("description", ""), max_px)[:2]:
-                    self.screen.blit(self.small_font.render(ln, True, self.GRAY), (x + 12, trait_y))
-                    trait_y += line_height - 2
-            if sin.get("name"):
-                self.screen.blit(
-                    self.small_font.render(f"Sin: {sin.get('name','')}", True, self.WHITE),
-                    (x, trait_y),
-                )
-                trait_y += line_height - 2
-                for ln in _wrap_lines(sin.get("description", ""), max_px)[:2]:
-                    self.screen.blit(self.small_font.render(ln, True, self.GRAY), (x + 12, trait_y))
-                    trait_y += line_height - 2
+        draw_creation_details(
+            self.presenter,
+            self.details_rect,
+            race_name,
+            race.get("description", ""),
+            [
+                (
+                    "Base Stats",
+                    [
+                        (key.replace("_", " ").title(), str(value))
+                        for key, value in race.get("stats", {}).items()
+                    ],
+                ),
+                (
+                    "Resistances",
+                    [
+                        (key.title(), f"{value:.1f}%")
+                        for key, value in race.get("resistance", {}).items()
+                    ],
+                ),
+                (
+                    "Available Base Classes",
+                    (
+                        [", ".join(race["available_classes"])]
+                        if race.get("available_classes")
+                        else []
+                    ),
+                ),
+                ("Virtue / Sin", traits),
+            ],
+        )
 
     def draw_race_list(self):
         """Draw the race list panel."""

@@ -16,6 +16,9 @@ class DummySurface:
         self._size = size
         self.text = text
 
+    def get_height(self):
+        return self._size[1]
+
     def get_rect(self, **kwargs):
         rect = pygame.Rect(0, 0, *self._size)
         for key, value in kwargs.items():

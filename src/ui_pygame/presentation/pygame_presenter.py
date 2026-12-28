@@ -108,6 +108,9 @@ class PygamePresenter(GamePresenter):
         pygame.font.init()
 
         self.fullscreen = fullscreen
+        self._windowed_resolution = (width, height)
+        self._fullscreen_resolution: tuple[int, int] | None = None
+        self._fullscreen_key_held = False
         if fullscreen:
             width, height = self._desktop_render_size((width, height))
             self.screen = pygame.display.set_mode((width, height), pygame.FULLSCREEN)
@@ -116,13 +119,7 @@ class PygamePresenter(GamePresenter):
         self._refresh_display_configuration()
         pygame.display.set_caption("The Forsaken Tenet - Combat")
 
-        # Fonts
-        self.title_font = pygame.font.Font(None, self.layout_metrics.font_size(48))
-        self.large_font = pygame.font.Font(None, self.layout_metrics.font_size(36))
-        self.normal_font = pygame.font.Font(None, self.layout_metrics.font_size(24))
-        self.small_font = pygame.font.Font(None, self.layout_metrics.font_size(18))
-        self.story_font = _artistic_story_font(self.layout_metrics.font_size(34))
-        self.story_title_font = _artistic_story_font(self.layout_metrics.font_size(44), title=True)
+        self._refresh_display_fonts()
 
         # Clock for FPS control
         self.clock = pygame.time.Clock()
@@ -188,25 +185,71 @@ class PygamePresenter(GamePresenter):
         self.layout_metrics = LayoutMetrics(self.display_configuration)
 
     def handle_display_event(self, event) -> bool:
-        """Refresh native display metrics after a fullscreen-size notification."""
-        if getattr(event, "type", None) not in {pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED}:
-            return False
-        self._refresh_display_configuration()
-        return True
+        """Handle the global fullscreen shortcut and synchronize display geometry."""
+        if event.type in (pygame.KEYDOWN, pygame.KEYUP) and event.key == pygame.K_F11:
+            if event.type == pygame.KEYUP:
+                self._fullscreen_key_held = False
+            elif not self._fullscreen_key_held:
+                self._fullscreen_key_held = True
+                self.toggle_fullscreen()
+            return True
+        if event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+            surface = pygame.display.get_surface() or self.screen
+            if surface is not self.screen or surface.get_size() != (self.width, self.height):
+                self.screen = surface
+                self._refresh_display_configuration()
+                self._refresh_display_fonts()
+        return False
+
+    def toggle_fullscreen(self) -> None:
+        fullscreen = not self.fullscreen
+        resolution = self._fullscreen_resolution if fullscreen else self._windowed_resolution
+        self.apply_display_mode(fullscreen=fullscreen, resolution=resolution)
+
+    def resolution_choices(self) -> list[tuple[str, tuple[int, int] | None]]:
+        """List available resolutions for the current display mode."""
+        presets = [
+            (800, 600),
+            (1024, 768),
+            (1366, 768),
+            (1920, 1080),
+            (2560, 1440),
+            (3840, 2160),
+        ]
+        desktop = self._desktop_render_size((self.width, self.height))
+        modes = pygame.display.list_modes() if self.fullscreen else -1
+        if modes == -1:
+            sizes = [size for size in presets if size[0] <= desktop[0] and size[1] <= desktop[1]]
+        else:
+            sizes = [size for size in presets if size in modes]
+        sizes = sorted({*sizes, (self.width, self.height)})
+        choices: list[tuple[str, tuple[int, int] | None]] = []
+        if self.fullscreen:
+            choices.append((f"Desktop ({desktop[0]} × {desktop[1]})", None))
+            sizes = [size for size in sizes if size != desktop]
+        return choices + [(f"{width} × {height}", (width, height)) for width, height in sizes]
 
     def apply_display_mode(
         self, *, fullscreen: bool, resolution: tuple[int, int] | None = None
     ) -> None:
-        """Recreate the native display surface for a user-selected display mode."""
-        self.fullscreen = fullscreen
+        """Apply a resolution and remember it for the selected display mode."""
         if fullscreen:
-            size = self._desktop_render_size(resolution or (self.width, self.height))
+            size = resolution or self._desktop_render_size((self.width, self.height))
             self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
+            self._fullscreen_resolution = resolution
         else:
             if resolution is None:
                 raise ValueError("windowed display mode requires a resolution")
             self.screen = pygame.display.set_mode(resolution)
+            if self.fullscreen and self.screen.get_size() != resolution:
+                # SDL can restore the old fullscreen size on the first windowed call.
+                self.screen = pygame.display.set_mode(resolution)
+            self._windowed_resolution = resolution
+        self.fullscreen = fullscreen
         self._refresh_display_configuration()
+        self._refresh_display_fonts()
+
+    def _refresh_display_fonts(self) -> None:
         self.title_font = pygame.font.Font(None, self.layout_metrics.font_size(48))
         self.large_font = pygame.font.Font(None, self.layout_metrics.font_size(36))
         self.normal_font = pygame.font.Font(None, self.layout_metrics.font_size(24))

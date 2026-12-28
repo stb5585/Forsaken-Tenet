@@ -3132,15 +3132,25 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = current_tile
     manager.running = True
     transition_calls = []
+    original_screen = manager.presenter.screen
+    story_frame = pygame.Surface((100, 60))
+    story_frame.fill((74, 90, 112))
+    monkeypatch.setattr(manager.presenter, "screen", story_frame)
     manager._show_town_entry_loading_screen_flow = (
         lambda *_args, **_kwargs: transition_calls.append("town-loading")
     )
 
     class FakeConfirmTown:
-        def __init__(self, *_args, **_kwargs):
-            pass
+        def __init__(self, _presenter, message, **_kwargs):
+            self.message = message
 
-        def show(self, **_kwargs):
+        def show(self, **kwargs):
+            if "teleported back" in self.message:
+                # Simulate a display change while the return notice is open.
+                replacement = pygame.Surface((180, 100))
+                monkeypatch.setattr(manager.presenter, "screen", replacement)
+                kwargs["background_draw_func"]()
+                assert replacement.get_at((0, 0))[:3] == (74, 90, 112)
             transition_calls.append("popup")
             return True
 
@@ -3155,6 +3165,7 @@ def test_additional_tile_intro_effect_menu_and_render_error_branches(monkeypatch
     assert manager.running is False
     assert any("teleported back to town" in msg.lower() for msg in manager.messages)
     assert transition_calls == ["popup", "town-loading"]
+    monkeypatch.setattr(manager.presenter, "screen", original_screen)
 
     player.location_z = 1
     player.world_dict[(player.location_x, player.location_y, player.location_z)] = StairsUpTile()

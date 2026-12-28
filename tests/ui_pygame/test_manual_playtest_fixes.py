@@ -84,7 +84,12 @@ def menu_game(presenter, in_town):
     game.presenter = presenter
     game.player_char = TestGameState.create_player(class_name="Warrior", level=2)
     game.player_char.location_z = 0 if in_town else 1
-    game.debug_mode = game.fullscreen = False
+    game.debug_mode = False
+    presenter.fullscreen = False
+    presenter.resolution_choices = lambda: [
+        ("1024 × 768", (1024, 768)),
+        ("1366 × 768", (1366, 768)),
+    ]
     return game
 
 
@@ -140,7 +145,7 @@ def test_menu_settings_children_apply_resize_and_return_without_nested_runtime(u
     assert runtime.current.view.title == "Settings"
     runtime.current.view.current_selection = 0
     frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_RETURN))
-    assert runtime.current.view.title == "Window Size"
+    assert runtime.current.view.title == "Resolution"
     runtime.current.view.current_selection = 1
     frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_RETURN))
     assert applied == [{"fullscreen": False, "resolution": (1366, 768)}]
@@ -251,3 +256,57 @@ def test_long_quest_rewards_are_clipped_and_details_scroll_without_changing_ques
     frame(runtime, pygame.event.Event(pygame.VIDEORESIZE, size=(800, 600)))
     assert 0 <= view.detail_scroll <= view.detail_scroll_max
     runtime.quit()
+
+
+def test_fullscreen_key_refreshes_open_resolution_picker_without_selecting(ui):
+    from src.ui_pygame.gui.runtime_state import FlowState
+
+    presenter, _, frame, _ = ui
+    game = menu_game(presenter, False)
+    presenter.resolution_choices = lambda: (
+        [("Desktop", None)] if presenter.fullscreen else [("1024 × 768", (1024, 768))]
+    )
+
+    def display(event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
+            presenter.fullscreen = True
+            return True
+        return False
+
+    presenter.handle_display_event = display
+    flow = game._display_settings_flow()
+    runtime = app(presenter, FlowState(game, flow, next(flow)))
+    frame(runtime)
+    frame(runtime, key(pygame.K_RETURN))
+    assert runtime.current.view.options == ["1024 × 768", "Back"]
+    frame(runtime, key(pygame.K_RETURN, False), key(pygame.K_F11))
+    frame(runtime)
+    assert runtime.current.view.options == ["Desktop", "Back"]
+    runtime.quit()
+
+
+def test_town_loader_completion_does_not_present_a_dungeon_frame(ui):
+    from src.ui_pygame.gui.dungeon_runtime import DungeonExplorationState, DungeonLoadingState
+
+    presenter, _, frame, _ = ui
+    dungeon_frames = []
+    manager = SimpleNamespace(
+        presenter=presenter,
+        player_char=SimpleNamespace(in_town=lambda: True, quit=False),
+        running=True,
+        _load_dungeon_background=lambda: None,
+        _render=lambda: dungeon_frames.append("dungeon"),
+        _mark_view_dirty=lambda: None,
+        _detach_dungeon_background_provider=lambda: None,
+        reset_message_log=lambda: None,
+    )
+    state = DungeonExplorationState(manager)
+    state.started = state.ready = True
+    runtime = app(presenter, state)
+    runtime.push(DungeonLoadingState(manager, "Returning to town...", duration=0))
+    frame(runtime)
+    assert runtime.current is state
+    assert not state.present_frame
+    assert dungeon_frames == []
+    frame(runtime)
+    assert not runtime.running

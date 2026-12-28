@@ -10,7 +10,7 @@ from src.core.player import DIRECTIONS
 from src.ui_common.input import UiCommand
 from src.ui_pygame.input_adapter import dungeon_command_for_key
 
-from ..confirmation_popup import ChoicePopup
+from ..confirmation_popup import ChoicePopup, capture_popup_backdrop
 from ..dungeon_hud import DungeonHUD
 from ..dungeon_renderer import DungeonRenderer
 from ..dungeon_runtime import DungeonExplorationState, DungeonMapState
@@ -419,7 +419,10 @@ class DungeonExplorationMixin:
                     self.presenter, "You've been teleported back to town!", show_buttons=False
                 )
                 yield popup.configure(
-                    flush_events=True, require_key_release=True, min_display_ms=300
+                    background_draw_func=capture_popup_backdrop(self.presenter),
+                    flush_events=True,
+                    require_key_release=True,
+                    min_display_ms=300,
                 )
             except Exception:
                 pass

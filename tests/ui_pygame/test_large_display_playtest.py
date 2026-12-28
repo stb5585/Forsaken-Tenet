@@ -36,17 +36,17 @@ def _presenter(size):
 def test_settings_and_shared_popup_rows_fit_scaled_fonts(size):
     presenter = _presenter(size)
     options = [
-        "Windowed 1024 x 768",
-        "Windowed 1366 x 768",
-        "Windowed 1920 x 1080",
-        "Fullscreen (active display)",
+        "Desktop (3840 × 2160)",
+        "1366 × 768",
+        "1920 × 1080",
+        "2560 × 1440",
         "Back",
     ]
     popup = ChoicePopup(
         presenter,
-        "Window Size",
+        "Resolution",
         options,
-        "Choose a window size or fullscreen display.",
+        "Choose a resolution for the active display mode.",
     )
     rows = popup.option_rects()
     assert presenter.screen.get_rect().contains(popup.popup_rect)
@@ -255,3 +255,73 @@ def test_character_action_rows_start_below_scaled_heading(size):
     assert all(row.top >= heading_bottom + unit(10) for row in rows)
     assert all(view.actions_rect.contains(row) for row in rows)
     assert all(left.right <= right.left for left, right in zip(rows, rows[1:]))
+
+
+@pytest.mark.parametrize("size", [(800, 600), (1366, 768), (3840, 2160)])
+def test_creation_details_and_bestiary_header_fit_rendered_text(size):
+    from src.core.classes import classes_dict
+    from src.core.races import races_dict
+    from src.ui_pygame.gui.character_naming import CharacterNamingScreen
+    from src.ui_pygame.gui.class_selection import ClassSelectionScreen
+    from src.ui_pygame.gui.popup_menus.journals import BestiaryPopupMenu
+    from src.ui_pygame.gui.race_selection import RaceSelectionScreen
+
+    presenter = _presenter(size)
+    naming = CharacterNamingScreen(presenter, "Human", "Warrior")
+    naming.draw_preview()
+    portrait = naming.portrait_preview_rect()
+    assert naming.preview_rect.contains(portrait)
+    assert portrait.height >= presenter.layout_metrics.unit(320)
+    assert naming.previous_portrait_rect.right < portrait.left
+    assert naming.next_portrait_rect.left > portrait.right
+    male, female = naming.sex_button_rects.values()
+    assert male.right < female.left
+    assert male.top > portrait.bottom
+    assert male.width > presenter.normal_font.size("Female")[0]
+
+    bestiary = BestiaryPopupMenu(presenter, None)
+    assert bestiary.summary_top() >= bestiary.title_top() + presenter.title_font.get_height()
+    assert bestiary.list_rect.top >= bestiary.summary_top() + presenter.small_font.get_height()
+    assert bestiary.details_rect.top == bestiary.list_rect.top
+
+    class TextCanvas:
+        def __init__(self):
+            self.rects = []
+
+        def blit(self, surface, position):
+            self.rects.append(surface.get_rect(topleft=position))
+
+    races = RaceSelectionScreen(presenter)
+    races.set_races(races_dict)
+    classes = ClassSelectionScreen(presenter)
+    classes.set_classes("Human", races_dict["Human"](), classes_dict)
+    for view, choices, draw in (
+        (races, races.races, races.draw_race_details),
+        (classes, classes.available_classes, classes.draw_class_details),
+    ):
+        canvas = TextCanvas()
+        presenter.screen = canvas
+        for index in range(len(choices)):
+            canvas.rects.clear()
+            view.current_selection = index
+            draw()
+            assert canvas.rects
+            assert all(view.details_rect.contains(rect) for rect in canvas.rects)
+            assert all(
+                not left.colliderect(right)
+                for index, left in enumerate(canvas.rects)
+                for right in canvas.rects[index + 1 :]
+            )
+
+
+def test_story_card_backing_reaches_bottom_edge():
+    from src.ui_pygame.gui.presentation_asset_screens import StoryCardSequence
+
+    presenter = _presenter((1366, 768))
+    card = StoryCardSequence(presenter, ["The road to Silvana."])
+    artwork = pygame.Surface(presenter.screen.get_size())
+    artwork.fill((200, 200, 200))
+    card.images = [artwork]
+    card.draw(force_complete=True)
+    assert card.screen.get_at((0, card.height - 1)) == card.screen.get_at((0, card.height - 25))
+    assert card.screen.get_at((0, card.height - 1)).r < card.screen.get_at((0, 0)).r

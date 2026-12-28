@@ -5,6 +5,7 @@ import pygame
 from src.core import enemies, items, quest_progress
 from src.ui_common.input import UiCommand
 
+from ..menu_layout import menu_unit
 from ..town_base import wrap_text_to_pixel_width
 from .base import BasePopupMenu
 
@@ -579,23 +580,28 @@ class BestiaryPopupMenu(BasePopupMenu):
         self._enemy_cache: dict[str, enemies.Enemy | None] = {}
         self._hint_cache: dict[tuple[str, bool], tuple[list[str], list[str]]] = {}
         self.summary_text = "Seen: 0 | Defeated: 0 | Detailed: 0"
+
+    def summary_top(self):
+        return self.title_top() + self.title_font.get_height() + menu_unit(self.presenter, 6)
+
+    def _layout(self):
+        super()._layout()
         self.popup_rect = pygame.Rect(
-            int(self.width * 0.05),
-            int(self.height * 0.08),
-            int(self.width * 0.9),
-            int(self.height * 0.82),
+            self.width * 5 // 100,
+            self.height * 8 // 100,
+            self.width * 90 // 100,
+            self.height * 82 // 100,
         )
+        margin = menu_unit(self.presenter, 24)
+        gap = menu_unit(self.presenter, 16)
+        body_top = self.summary_top() + self.small_font.get_height() + menu_unit(self.presenter, 12)
+        body_height = self.popup_rect.bottom - body_top - menu_unit(self.presenter, 48)
         self.list_rect = pygame.Rect(
-            self.popup_rect.left + 24,
-            self.popup_rect.top + 72,
-            int(self.popup_rect.width * 0.34),
-            self.popup_rect.height - 120,
+            self.popup_rect.left + margin, body_top, self.popup_rect.width // 3, body_height
         )
+        details_left = self.list_rect.right + gap
         self.details_rect = pygame.Rect(
-            self.popup_rect.left + int(self.popup_rect.width * 0.37),
-            self.popup_rect.top + 72,
-            int(self.popup_rect.width * 0.58) - 32,
-            self.popup_rect.height - 120,
+            details_left, body_top, self.popup_rect.right - margin - details_left, body_height
         )
 
     @staticmethod
@@ -711,7 +717,7 @@ class BestiaryPopupMenu(BasePopupMenu):
         super().draw_popup(player_char)
         summary = self.small_font.render(self.summary_text, True, self.LIGHT_GRAY)
         self.screen.blit(
-            summary, (self.popup_rect.centerx - summary.get_width() // 2, self.popup_rect.top + 48)
+            summary, (self.popup_rect.centerx - summary.get_width() // 2, self.summary_top())
         )
 
     @classmethod

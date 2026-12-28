@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Manual playtest display and return flow](2026-12-28-manual-playtest-display-flow.md) — fullscreen, creation, story, Bestiary, town-return presentation, and ability icon review.
+
 - [Manual playtest follow-up](2026-12-21-manual-playtest-followup.md) — large-display presentation, icons and quest feedback.
 
 - [Large-display playtest layout fixes](2026-12-20-large-display-layout.md) — shared dialogs, shop and tavern presentation.

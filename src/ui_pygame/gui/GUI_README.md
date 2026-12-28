@@ -70,6 +70,10 @@ New runtime states must push children rather than call these adapters.
 The runtime owns event collection, frame pacing, and display flips. Migrated draw
 helpers do not flip. Pass the presenter to `ScreenRuntime` so display notifications
 and surface replacements are forwarded before input hit testing and rendering.
+The desktop game starts fullscreen at the desktop resolution. F11 switches
+modes before screen input is dispatched. Settings > Resolution changes the
+active mode’s resolution. Each mode remembers its own resolution for the
+session. `--windowed` starts a windowed session.
 The selector and its modal rebind fonts, dimensions, and hitboxes, including parent
 background rendering while a modal is active. A standalone legacy confirmation
 with a captured background keeps that still image; a redraw callback is required
@@ -199,7 +203,13 @@ unrevealed nodes keep the question mark. See `tools/build_ability_icons.py` for
 retained painted motifs, catalog coverage, and reproducible PNG/SVG/JSON output.
 
 Main-menu Settings supplies a live title-art renderer to its choice children;
-the title view rebinds display metrics/fonts without losing its source artwork.
+the title view rebinds display metrics and fonts while retaining its source
+artwork. Title options use the shared serif display face over the illustration.
+Race and class details wrap against the panel width and advance by rendered font
+heights. Portraits preserve their aspect ratio and leave room for the carousel
+and selection controls. The Bestiary summary has its own row below the title.
+A return-to-town notice freezes the last scene, then yields town loading before
+town dialogue. Timmy’s discovery restores the story artwork for that notice.
 Combat displays causal action/post-turn text before defeat announcements and
 holds victory results for 900 ms after the death fade before opening rewards.
 Player defeat uses a 900 ms hold before its popup.

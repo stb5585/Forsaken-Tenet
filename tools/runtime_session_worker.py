@@ -23,7 +23,7 @@ def create_scene(scenario):
     from src.ui_pygame.gui.story_scene import PLAYER_PORTRAIT_KEY, StoryBeat, StorySceneScreen
     from src.ui_pygame.gui.town_navigation import TownNavigationScreen
 
-    game = PygameGame()
+    game = PygameGame(fullscreen=False)
     presenter = game.presenter
     if scenario in ("application", "application-load"):
         from src.ui_pygame.gui.runtime_state import FlowState

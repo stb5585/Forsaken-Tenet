@@ -331,16 +331,17 @@ def test_cleanup_clears_background_provider_when_presenter_cleanup_fails(monkeyp
     assert quit_calls == [True]
 
 
-def test_display_settings_uses_popup_and_applies_selected_native_mode(monkeypatch):
+def test_display_settings_applies_resolution_in_current_mode(monkeypatch):
     """The display selector remains an in-style modal and applies immediately."""
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     applied = []
     game.presenter = SimpleNamespace(
         apply_display_mode=lambda **kwargs: applied.append(kwargs),
+        fullscreen=True,
+        resolution_choices=lambda: [("Desktop", None), ("1366 × 768", (1366, 768))],
         story_dialogue_cps=35,
     )
-    game.fullscreen = False
-    selections = iter([0, 1, 4, 2])
+    selections = iter([0, 1, 2, 2])
     popup_calls = []
 
     class FakeChoicePopup:
@@ -356,11 +357,11 @@ def test_display_settings_uses_popup_and_applies_selected_native_mode(monkeypatc
     monkeypatch.setattr(pygame_game, "ChoicePopup", FakeChoicePopup)
 
     assert game.show_display_settings() is True
-    assert applied == [{"fullscreen": False, "resolution": (1366, 768)}]
-    assert game.fullscreen is False
+    assert applied == [{"fullscreen": True, "resolution": (1366, 768)}]
+    assert game.presenter.fullscreen is True
     assert popup_calls[0][0] == "Settings"
-    assert popup_calls[0][1] == ("Window Size", "Dialogue Speed: Normal", "Back")
-    assert popup_calls[1][0] == "Window Size"
+    assert popup_calls[0][1] == ("Resolution", "Dialogue Speed: Normal", "Back")
+    assert popup_calls[1][0] == "Resolution"
     assert popup_calls[1][1][-1] == "Back"
 
 
@@ -394,7 +395,8 @@ def test_settings_updates_and_persists_story_dialogue_speed(monkeypatch):
 
 def test_init_build_character_and_default_character(monkeypatch):
     class FakePresenter:
-        def __init__(self):
+        def __init__(self, *, fullscreen):
+            assert fullscreen is True
             self.screen = SimpleNamespace()
             self.event_bus = "bus"
             self.height = 480
@@ -1913,7 +1915,7 @@ def test_thieves_guild_shop_is_closed_before_level_10_even_after_exploring(monke
 
 def test_special_event_message_override_uses_popup_text(monkeypatch):
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
-    game.presenter = SimpleNamespace()
+    game.presenter = SimpleNamespace(screen=pygame_game.pygame.Surface((32, 32)))
     game.player_char = SimpleNamespace(location_z=0)
     game.dungeon_manager = None
     popup_messages = []
@@ -1954,6 +1956,9 @@ def test_timmy_special_event_uses_staged_dungeon_scene(monkeypatch):
             self.beats = ()
             scenes.append(self)
 
+        def draw_scene_background(self):
+            self.backdrop_restored = True
+
         def show_dialogue(self, beats):
             self.beats = tuple(beats)
 
@@ -1968,6 +1973,7 @@ def test_timmy_special_event_uses_staged_dungeon_scene(monkeypatch):
     game.special_event("Timmy")
 
     assert len(scenes) == 1
+    assert scenes[0].backdrop_restored
     assert scenes[0].title == "The Dungeon — A Voice in the Rubble"
     assert scenes[0].kwargs["background_image"] == "dungeon.png"
     assert scenes[0].kwargs["participants"] == ("Timmy",)
