@@ -936,6 +936,25 @@ Automated lifecycle coverage does not close these manual acceptance items:
 
 ## Campaign duration and class counterplay
 
+- At Nightmare on Footpad or Inquisitor, confirm the airborne Sleep warning
+  and grounded physical opening remain readable. Try using owned healing
+  during flight, then spend grounded turns on Piercing Strike. Record HP
+  and remaining supplies on the return from the boss.
+- At Behemoth with Seeker, confirm the Meteor warning is visible during the
+  fight. Enter one fight depleted and one with earned health supplies. Record
+  the player's HP just before the finishing blow and after the reaction.
+- At Cerberus with Knight Enchanter, build Blade Charges with an available
+  spell, Defend before the Maul releases, then compare a charged strike and
+  Ice Lance during the cooled window. Repeat the timed Defend and grounded
+  attack sequence at Red Dragon with Hierophant. Track defensive casts,
+  damage during openings and healing used.
+- Train Fourfold Surge on a level-75 Archdruid with Storm Memory. Fill
+  Harmony using Bolt, then use Regrowth or gain Stone in combat and verify
+  that the new aspect replaces a duplicate. Confirm the action becomes
+  available with two distinct aspects. Spend during Vesperion's exposed
+  phase. At Archvile, try a ranged action while the shadow armor is up
+  and melee when it fades.
+
 - On a level-35 Conjurer, train Nightmare Fuel and use it from Skills
   against a sleeping enemy. Repeat using a shortcut carried over from
   an older Conjurer or Thaumaturgist save. Check the skill label,

@@ -1489,9 +1489,17 @@ ARCHDRUID_TREE_NODE_SPECS = (
                 "Magic",
                 1,
             ),
-            ("fourfoldsurge", "ability", "FourfoldSurge", None, None, None, 1),
         ),
     ),
+    {
+        "id": "fourfoldsurge",
+        "kind": "ability",
+        "identifier": "FourfoldSurge",
+        "lane": "Storm",
+        "position": (3, 6),
+        "level": 75,
+        "prerequisites": ("storm-memory",),
+    },
 )
 
 LYCAN_TREE_NODE_SPECS = (

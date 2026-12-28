@@ -134,8 +134,18 @@ def add_aspect(character: Any, aspect: str, *, incoming: bool = False) -> str:
     cap = cap_for(character, "aspect_harmony")
     aspects = _aspect_counts(character)
     total = sum(aspects.values())
+    order = state.setdefault("aspect_harmony_order", [])
+    if not isinstance(order, list):
+        order = list(order)
+        state["aspect_harmony_order"] = order
+    replaced = None
     if total >= cap:
-        return "Aspect Harmony is capped.\n"
+        if aspect not in aspects:
+            replaced = next((name for name in order if aspects.get(name, 0) > 1), None)
+        if replaced is None:
+            return "Aspect Harmony is capped.\n"
+        aspects[replaced] -= 1
+        order.remove(replaced)
     gain = 1
     current_round = int(state.get("action_round", 0) or 0)
     effect = getattr(character, "class_effects", {}).get("Power Up")
@@ -149,11 +159,9 @@ def add_aspect(character: Any, aspect: str, *, incoming: bool = False) -> str:
         gain += 1
         state["aspect_gain_round"] = current_round
     aspects[aspect] = aspects.get(aspect, 0) + gain
-    order = state.setdefault("aspect_harmony_order", [])
-    if not isinstance(order, list):
-        order = list(order)
-        state["aspect_harmony_order"] = order
     order.extend([aspect] * gain)
+    if replaced:
+        return f"{character.name} replaces a duplicate {replaced} charge with {aspect} Aspect Harmony.\n"
     suffix = f" (+{gain})" if gain > 1 else ""
     return f"{character.name} represents {aspect} Aspect Harmony{suffix}.\n"
 

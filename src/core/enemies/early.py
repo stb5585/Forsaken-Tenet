@@ -2153,6 +2153,12 @@ class Nightmare(Fiend):
         self._flight_turns = 0
         self._all_flight_actions = self.action_stack
 
+    @property
+    def encounter_phase_label(self) -> str | None:
+        if not self.use_flight_phases:
+            return None
+        return "Airborne — sleep threat" if self.flying else "Grounded — physical opening"
+
     def prepare_encounter_turn(self, target: Character | None = None) -> tuple[bool, str]:
         """Advance on an active owner opportunity; transitions forfeit the action."""
         if not self.use_flight_phases:

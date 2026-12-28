@@ -629,9 +629,11 @@ and the separate empowered finale design gate remain open.
 
 The [diverse balance audit](CAMPAIGN_PROGRESSION_VERIFICATION.md#diverse-campaign-balance-audit-after-pr-168)
 covers 106 legal race/class pairings. The [Nightmare Fuel repair](CAMPAIGN_PROGRESSION_VERIFICATION.md#conjurer-nightmare-fuel-dispatch-repair)
-clears the three Conjurer execution errors. Prioritize the repeated
-Hierophant Funhouse and holdout
-Basilisk stops, and long Knight Enchanter Cerberus and Archdruid
-Vesperion fights. Human Lycan's quick Red Dragon wins repeat across
+clears the three Conjurer execution errors. The
+[Hierophant attrition pass](CAMPAIGN_PROGRESSION_VERIFICATION.md#cleric-and-hierophant-attrition)
+addressed the Funhouse and Basilisk with earned tactics. The
+[four-class pass](CAMPAIGN_PROGRESSION_VERIFICATION.md#four-class-campaign-balance)
+checks Knight Enchanter Cerberus, Archdruid Vesperion, Hierophant Red Dragon,
+and Seeker Nightmare. Human Lycan's quick Red Dragon wins repeat across
 seeds. Compare Rogue control and Dwarf Grandmaster late-boss
 counterplay in the same hands-on pass.

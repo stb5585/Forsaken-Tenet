@@ -5071,3 +5071,104 @@ the action, and the absorption label under Sight. SDL replays exercise
 the Cleanse menu and Unicorn label in the active dungeon combat display. The
 [playtest queue](playtest/CURRENT.md#funhouse-attrition-and-ordinary-blocker-acceptance)
 tracks hands-on acceptance.
+
+## Four-class campaign balance
+
+The matched comparison starts from the PR 171 merge. It pairs the same
+18 legal race/class routes on seeds 8675309 and 314159. Both arms retain
+the prepared expanded-instance itinerary, Cockatrice, the automatic
+Funhouse trap, and the PR 171 Cleric/Hierophant policy. The candidate
+uses only learned actions, owned gear and supplies bought with earned
+gold. The selective study flags control the benchmark decisions.
+Earlier Surge training, duplicate replacement at the Harmony cap, and
+the two encounter labels are gameplay changes.
+
+- **Knight Enchanter.** Hold Defend for the threatening Maul or breath
+  opportunity. Use the remaining turns for offense, including the cooled
+  or grounded window. For Spellblade at Jester, spend turns on damage,
+  recovery and retrieving a disarmed weapon.
+- **Archdruid.** Use Regrowth before acute damage can overwhelm recovery
+  and avoid melee into Archvile's active shadow armor. At level 75, the
+  earned study trains Storm Memory and Fourfold Surge. An incoming distinct
+  aspect can replace a duplicate at full Harmony, so repeating a spell
+  can no longer fill the meter in a way that blocks a second aspect.
+  The candidate uses offensive Surge during an exposed phase.
+- **Hierophant.** Use the visible timeline to Defend for Red Dragon's breath
+  release and apply offensive pressure in the other turns.
+- **Seeker.** Fund a small Great Health Potion reserve from the post-Watchpost
+  purse, prioritize recovery in Nightmare's airborne phase, and press the
+  grounded target. The Knight Enchanter route also buys that reserve, with
+  its earlier caster continuing to use Ice Lance where effective. At Cerberus,
+  use the Maul's forecast and the cooled window; at Behemoth, press when able
+  and use available recovery. The Meteor reaction and damage rules carry through.
+
+### Results
+
+| Path | Seed 8675309 control → candidate | Seed 314159 control → candidate | Total |
+| --- | --- | --- | --- |
+| Knight Enchanter | 0/5 → 4/5 | 1/5 → 3/5 | 1/10 → 7/10 |
+| Archdruid | 0/3 → 3/3 | 0/3 → 1/3 | 0/6 → 4/6 |
+| Hierophant | 4/4 → 4/4 | 2/4 → 4/4 | 6/8 → 8/8 |
+| Seeker | 1/6 → 4/6 | 3/6 → 4/6 | 4/12 → 8/12 |
+| **Total** | **5/18 → 15/18** | **6/18 → 12/18** | **11/36 → 27/36** |
+
+All 72 runs had zero invalid intents. The exporter checked each completed
+ending for an epilogue save round-trip. Every control completion was retained.
+The [route receipts](../reports/campaign_progression/2026-12-28-four-class-balance-routes.csv)
+retain the per-race failures and the stage and level where each one stopped.
+
+- **Knight Enchanter.** Human and Gnome turned 200-turn Cerberus timeouts
+  into wins in 47 and 45 turns on the primary seed and both finished.
+  Half Elf still fell at Nightmare on that seed. Elf and Gnome stopped
+  at Basilisk as Spellblades on the holdout.
+- **Archdruid.** Half Elf's primary true finale went from a 200-turn
+  timeout to a 146-turn win with seven Surges. The candidate's exposed
+  windows and earlier training helped Elf and Human complete on the same
+  seed. On the holdout, Half Elf went from defeat at Jester to a 157-turn
+  true-finale win with nine Surges. Human still timed out with 479 enemy
+  HP left, and Elf stopped at Warforged.
+- **Hierophant.** Dwarf and Human cleared their holdout Red Dragon in
+  55 and 70 turns after timing out at 200. Both verified the ending.
+- **Seeker.** Human and Half Elf cleared their primary Nightmare failures.
+  Half Giant got past Behemoth and finished on the primary seed. Gnome
+  finished on the holdout. Elf and Gnome still fell at Nightmare on the
+  primary seed. Elf still fell to a Funhouse Mimic and Half Giant to
+  Mind Flayer on the holdout.
+
+Copied fights on the primary candidate's earned builds separated tactics
+from recovery. Human Seeker's Nightmare went from a 61-turn defeat to a
+60-turn win at carried HP/MP, and from 41 to 35 turns at full HP/MP.
+Dwarf Hierophant's Red Dragon went from 194 to 61 turns at carried HP/MP
+and from a timeout to a 53-turn win at full HP/MP. Half Elf Archdruid's
+true Vesperion went from a timeout to a 146-turn win at carried HP/MP,
+and from 184 to 120 turns at full HP/MP. These comparisons reuse the
+same gear, training, enemy and seed within each copied pair.
+
+The SDL replay confirmed the grounded Nightmare cue and visible
+Behemoth Meteor warning. The
+[playtest queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
+records hands-on checks for the new choices.
+
+### Reproduction
+
+Run from the repository root, changing the output directory and seed for
+each run. Omit `--study four-class-balance --study archdruid-surge` for the
+policy control. To reproduce the pre-change production control, use the
+PR 171 merge revision. Remove `--linked-only` and select a small subset
+for copied comparisons at carried and full HP/MP.
+
+```bash
+export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+export FORSAKEN_TENET_DATA_DIR="$(mktemp -d)"
+./.venv/bin/python -m tools.campaign_diversity --cohort race-grid \
+  --control --counterplay --pacing --linked-only \
+  --study windows --study death-protection --study ordinary-pressure \
+  --study guard --study wizard-dragon-pressure --study cleric-attrition \
+  --study four-class-balance --study archdruid-surge \
+  --case-index 1 --case-index 5 --case-index 11 --case-index 15 \
+  --case-index 30 --case-index 31 --case-index 32 --case-index 33 \
+  --case-index 34 --case-index 46 --case-index 47 --case-index 48 \
+  --case-index 63 --case-index 64 --case-index 65 --case-index 66 \
+  --case-index 78 --case-index 79 --seed 8675309 --workers 4 \
+  --output-dir /tmp/four-class-8675309
+```

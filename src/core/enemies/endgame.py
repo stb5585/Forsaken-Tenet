@@ -269,6 +269,10 @@ class Behemoth(Aberration):
         self.level.pro_level = 5
         self.picture = "behemoth.txt"
 
+    @property
+    def encounter_phase_label(self) -> str:
+        return "Meteor may trigger on defeat"
+
     def special_effects(self, target: Character) -> str:
         """Has a 60% chance to cast Meteor on death"""
         special_str = ""

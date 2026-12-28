@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Make Fourfold Surge trainable at level 75 after Storm Memory. A new aspect
+  can replace a duplicate when Harmony is full.
+- Label Nightmare's grounded opening and warn of Behemoth's possible
+  Meteor on defeat.
 - Show what Cleanse can remove in combat and identify elemental absorption
   on visible enemy combat labels.
 - Route Conjurer's Nightmare Fuel through skill actions and repair its

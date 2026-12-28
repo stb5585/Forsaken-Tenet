@@ -461,6 +461,7 @@ def test_nightmare_phase_cycle_uses_real_pre_turn_and_pauses_when_stunned():
     engine.start_battle()
     engine.attacker, engine.defender = enemy, player
     assert enemy.flying and enemy.resistance["Physical"] == 0.5
+    assert enemy.encounter_phase_label == "Airborne — sleep threat"
     assert engine.pre_turn().can_act
     warning = engine.pre_turn()
     assert warning.can_act and "preparing to land" in warning.effects_text
@@ -473,6 +474,7 @@ def test_nightmare_phase_cycle_uses_real_pre_turn_and_pauses_when_stunned():
     assert not land.can_act and "lands" in land.inactive_reason
     assert before == (player.health.current, enemy.health.current, enemy.mana.current)
     assert not enemy.flying
+    assert enemy.encounter_phase_label == "Grounded — physical opening"
     assert enemy.resistance["Physical"] == 0.25
     assert {row["ability"] for row in enemy.action_stack}.isdisjoint({"Sleep", "Nightmare Fuel"})
     assert engine.pre_turn().can_act

@@ -2214,12 +2214,11 @@ balance through `Fourfold Surge`.
   `Venom` comes from poison application or poison nature pressure; `Stone` from
   surviving or mitigating physical pressure; `Growth` from meaningful healing
   or `Tree of Life`; and `Storm` from Electric/Wind damage or storm utility.
-- Balance reward: reward distinct represented aspects more than repeated
-  stacks. Two distinct aspects unlock `Fourfold Surge`; all four aspects add
-  `15%` numeric strength.
-- New active skill: add `Fourfold Surge`. It requires at least two represented
-  aspects and MP, then spends all represented Aspect Harmony for a conservative
-  nature payoff based on the aspects represented.
+- Balance reward: a new aspect replaces the oldest duplicate at full Harmony.
+  Four distinct aspects add `15%` numeric strength.
+- `Fourfold Surge` is trainable at level 75 after Storm Memory. Combat
+  availability requires at least two represented aspects and enough MP.
+  A cast spends all represented Harmony for the typed nature payoff.
 - Surge riders: `Venom` adds poison or rider pressure, `Stone` adds mitigation
   or Defense support, `Growth` adds healing or cleanse support, and `Storm`
   adds Electric/Wind damage or Speed pressure. Boss, immunity, and Class Ring

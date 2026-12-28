@@ -655,6 +655,8 @@ spec changes them; numeric tuning remains separately gated.
   and a takeoff opportunity without an attack. Grounded physical resistance is
   25% instead of 50%; Earth attacks can connect, Stomp is ground-only and
   Sleep/Nightmare Fuel are airborne-only. Incapacitation pauses the cycle.
+  The combat label identifies the airborne Sleep threat and the grounded
+  physical opening.
   Fire immunity, ice weakness, tier and 432 live HP remain unchanged.
   General flight behavior for other creatures remains deferred.
   See [intended-tier review](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
@@ -841,6 +843,8 @@ immunities, countermeasures and rewards remain live. The ordinary chest
 Mimic and other users of Lick/Slot Machine keep their original rules.
 
 ### Behemoth death reaction settlement
+
+The combat label warns that Meteor may trigger on defeat.
 
 Behemoth's existing death-only Meteor is a single 60% opportunity, not a
 separate roll for both generic post-action effects and the late-death
