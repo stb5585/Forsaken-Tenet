@@ -484,6 +484,10 @@ class PlayerDataSerializer:
             name: AbilitySerializer.deserialize(ability_name)
             for name, ability_name in data["spellbook"]["Skills"].items()
         }
+        # Earlier saves put the Conjurer's Nightmare Fuel skill in Spells.
+        if data["spellbook"]["Spells"].get("Nightmare Fuel") == "nightmare_fuel":
+            nightmare_fuel = player.spellbook["Spells"].pop("Nightmare Fuel")
+            player.spellbook["Skills"].setdefault("Nightmare Fuel", nightmare_fuel)
         for name, rank in player.progression.ability_ranks.items():
             ability = player.spellbook["Skills"].get(name)
             if ability is not None:

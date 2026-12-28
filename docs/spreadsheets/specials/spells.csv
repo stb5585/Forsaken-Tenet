@@ -120,7 +120,6 @@ Napalm,Napalm,Spells,Spell,Fire,Fire,24,Mana,1.0,,single_opponent,False,True,,De
 Nature Shield,NatureShield,Spells,Spell,Support,Nature,28,Mana,1.0,,single_opponent,False,True,,Archdruid,,False,,Conjure life-orbs that intercept attack spells and heal you.
 Netherchar,Netherchar,Spells,Spell,Fire,Fire,28,Mana,1.0,,single_opponent,False,True,,Demonologist,,False,,"Flames rise beneath the enemy, dealing Fire damage and setting it ablaze."
 Nightmare,Nightmare,Spells,Spell,Shadow,Shadow,24,Mana,1.0,,single_opponent,False,True,,Shadowcaster,,False,,Twist fear into shadow damage against the enemy.
-Nightmare Fuel,NightmareFuel,Spells,Skill,Offensive,,20,Mana,1.0,,single_opponent,False,True,,Conjurer,Mad Waitress; Night Hag; Nightmare,False,,"Invade the enemy's dreams, messing with their mind and dealing damage."
 Noxious Mist,NoxiousMist,Spells,Spell,Poison,Nature,14,Mana,1.0,,all_opponents,False,True,,Druid,,False,,Deal Poison damage to all enemies and possibly Poison each target.
 Nullify Poison,NullifyPoison,Spells,Spell,Support,Nature,6,Mana,1.0,,single_opponent,False,True,,Pathfinder,,False,,Cure the target's poison effect.
 Oblivion,Oblivion,Spells,Spell,Shadow,,50,Mana,4.0,5,single_opponent,False,True,,,Vesperion,False,,"Tears open a rift to the void, unleashing pure darkness that may annihilate the target outright or drain their very essence."

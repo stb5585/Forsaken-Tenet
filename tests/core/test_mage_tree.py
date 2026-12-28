@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from src.core import abilities, companions, enemies, items, races
+from src.core import abilities, companions, enemies, items, map_tiles, races
 from src.core.classes import Mage, promotion_kits
+from src.core.combat.action_interface import (
+    action_reference_for_ability,
+    assign_shortcut,
+    shortcut_presentations,
+)
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
 from src.core.progression import (
@@ -520,6 +525,42 @@ def test_conjurer_adopts_sleep_and_mirror_image_when_already_known():
 
     assert statuses["conjurer.ability.sleep"].state == NodeState.OWNED
     assert statuses["conjurer.ability.mirror-image"].state == NodeState.OWNED
+
+
+@pytest.mark.parametrize("legacy_spellbook", [False, True])
+def test_conjurer_nightmare_fuel_dispatches_as_skill_after_save_load(legacy_spellbook):
+    player = _player("Conjurer", level=35)
+    name = "Nightmare Fuel"
+    assert purchase_node(player, "conjurer.ability.mirror-image").success
+    assert purchase_node(player, "conjurer.ability.nightmare-fuel").success
+    skill = player.spellbook["Skills"][name]
+    assert name not in player.spellbook["Spells"]
+    assign_shortcut(player, 0, action_reference_for_ability(skill))
+
+    saved = PlayerDataSerializer.serialize(player)
+    assert saved["spellbook"]["Skills"][name] == "nightmare_fuel"
+    if legacy_spellbook:
+        saved["spellbook"]["Spells"][name] = saved["spellbook"]["Skills"].pop(name)
+    restored = PlayerDataSerializer.deserialize(saved, skip_tiles=True)
+    assert name not in restored.spellbook["Spells"]
+    assert restored.spellbook["Skills"][name].ability_id == "nightmare_fuel"
+    assert "conjurer.ability.nightmare-fuel" in restored.progression.purchased_node_ids
+
+    enemy = enemies.Goblin()
+    enemy.stats.wisdom = 1
+    enemy.status_effects["Sleep"].active = True
+    enemy.status_effects["Sleep"].duration = 2
+    restored.state = "fight"
+    engine = BattleEngine(restored, enemy, map_tiles.CavePath(1, 5, 4))
+    engine.attacker, engine.defender = restored, enemy
+    action = shortcut_presentations(restored, engine=engine)[0].action
+    assert action is not None and action.enabled and action.engine_action == "Use Skill"
+    assert action.choice == name
+    mana, hp = restored.mana.current, enemy.health.current
+    result = engine.execute_intent(engine.prepare_intent(action.engine_action, action.choice))
+    assert result.committed
+    assert restored.mana.current == mana - 20
+    assert enemy.health.current < hp
 
 
 def test_thaumaturgist_tree_carries_animal_and_six_conjurer_callings():

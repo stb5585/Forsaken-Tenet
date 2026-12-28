@@ -1037,7 +1037,7 @@ skill_dict = {
         "25": [ManaSlice2, ArcaneRiposte, EchoingBlade],
         "30": [QuickRecharge, TruePiercingStrike, TripleStrike],
     },
-    "Conjurer": {"25": [PluralConjuration]},
+    "Conjurer": {"5": NightmareFuel, "25": [PluralConjuration]},
     "Thaumaturgist": {
         "1": [
             HealSummon,
@@ -1529,7 +1529,7 @@ spell_dict = {
     },
     "Conjurer": {
         "1": [FloatingCrystal, Sleep, MirrorImage, ConjureHumanoid],
-        "5": [Torchlight, Silence, NightmareFuel, ConjureMonster],
+        "5": [Torchlight, Silence, ConjureMonster],
         "10": [Banish, ConjureSpirit],
         "15": [WeakenMind, ConjureElixir, ConjureFiend, Volitation],
         "25": [ConjureCelestial, Teleport],

@@ -4971,3 +4971,30 @@ Rogue Archvile and 200-turn Dwarf Hierophant Basilisk. There are no
 100-turn ordinary fights in the primary grid. Hands-on validation
 should compare the easy boss openings and these ordinary sustain
 loops before changing shared skills or enemy coefficients.
+
+### Conjurer Nightmare Fuel dispatch repair
+
+The learned Nightmare Fuel node now places the existing ability in
+Skills, where the battle engine invokes its `use()` implementation.
+Save loading moves the old spellbook entry to Skills. The shortcut's
+`nightmare_fuel` reference still resolves to that one learned ability.
+
+| Audit case | Seed | Result after the dispatch repair |
+| --- | ---: | --- |
+| 57 Human Thaumaturgist | 8675309 | Ending and save round-trip verified |
+| 58 Half Elf Thaumaturgist | 8675309 | Defeat at Wyrm |
+| 59 Gnome Thaumaturgist | 314159 | Defeat at Cerberus |
+
+All three former crash cases completed the campaign verifier with
+zero invalid intents. The focused regression trains through the real
+tree, loads both current and old spellbook placement, resolves the
+saved shortcut and deals damage to a sleeping target for 20 MP.
+A headless Pygame check on the old save also displayed and executed
+the corrected skill shortcut through the combat menu.
+
+To reproduce, use `tools.campaign_diversity --cohort race-grid
+--linked-only --control --counterplay --pacing --study windows
+--study death-protection --study ordinary-pressure --study guard
+--study wizard-dragon-pressure` with a new output directory. Select
+cases 57 and 58 with repeated `--case-index` flags. In a separate run
+select case 59 and pass `--seed 314159`.
