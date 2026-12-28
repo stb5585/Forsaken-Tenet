@@ -60,6 +60,7 @@ from .early import (
     Panther2,
     Pseudodragon,
     Quasit,
+    RatKing,
     RedSlime,
     Satyr,
     Scarecrow,

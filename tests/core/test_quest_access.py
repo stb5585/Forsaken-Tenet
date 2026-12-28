@@ -267,6 +267,7 @@ def test_every_authored_quest_can_be_offered_with_story_access_and_open_services
     giver, name, definition
 ):
     player = _player()
+    player.quest_dict["Side"]["Rat Trap"] = {"Turned In": True}
     if minimum_level := definition.get("Minimum Level"):
         from src.core.progression import award_experience, cumulative_experience_for_level
 

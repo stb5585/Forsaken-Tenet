@@ -311,6 +311,22 @@ using the Jester's Funhouse and Realm of Cambion as examples. Define their
 entry, difficulty, rewards, story and save-state behavior before implementation;
 this note does not approve a particular map or balance change.
 
+
+### Thirsty Dog basement
+
+The optional basement opens from the tavern once Oren's Rat King contract is
+accepted. Its separate map ID maps to encounter depth zero. The stone storage
+room has a 4×4 walkable footprint and shelved perimeter walls. Inspect the far
+corner to accept or decline passage through the crumbling wall. The other side
+leads through switchback dirt tunnels and returns through the same breach.
+The entry stairs return to Oren's tavern.
+
+Ordinary encounters stay singleton. The storage room is quiet. The tunnels
+use Giant Rats, with an 8% eligible chance of a young Wererat after reaching
+level 7 in the deeper bends. Young Wererats have weaker physical stats and
+fight in rat form. The fixed Rat King lair uses ordinary guard retreat and
+save persistence, with a single quest trophy for Oren on victory.
+
 ## Same-floor danger tiers — December 2026
 
 The owner confirmed that `CavePath2` is the harder portion of the **same**

@@ -60,6 +60,8 @@
 
 - [Opening-floor progression and combat balance](2026-12-24-opening-floor-balance.md) — entry XP, early supplies, encounter pressure and matched linked verification.
 
+- [Oren’s basement and opening playtest follow-up](2026-12-28-oren-basement-playtest.md)
+
 - [Early campaign attrition and floor-two readiness](2026-12-24-early-campaign-attrition.md) — diagnose route survival, resources and Nightmare readiness after PR #138.
 
 - [Pre-Nightmare promotion pacing](2026-12-24-pre-nightmare-progression.md) — owner-approved normal-path promotion target, early authored content and staged XP redistribution; implemented in PR 141; manual acceptance remains open.

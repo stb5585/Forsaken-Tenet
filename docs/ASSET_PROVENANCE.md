@@ -68,6 +68,17 @@ stored as transparent `enemy_combat_sprites/war_turtle_shell.png`; the reference
 method, and final prompt are recorded in
 [`assets/war-turtle-shell-generation.txt`](assets/war-turtle-shell-generation.txt).
 
+
+The Rat King sprite, quest trophy, and Thirsty Dog shelving were created
+with Codex imagegen on December 28, 2026. The sprite uses the game's Giant Rat
+as a style reference. The shelving texture was generated from a text prompt
+for timber shelves, grain sacks, jars, and a stone cellar wall. The wrapped
+trophy uses the new Rat King as its reference. All three ship as 512×512
+PNGs. The sprite and trophy retain alpha channels. Runtime paths are
+`enemy_combat_sprites/rat_king.png`,
+`dungeon_tiles/walls/basement_shelves.png`, and
+`item_art/materials/quest/rat_king_head.png`.
+
 ## Audio
 
 `src/ui_pygame/assets/sounds/` and `src/ui_pygame/assets/music/` are required

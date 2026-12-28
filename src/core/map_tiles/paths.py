@@ -5,6 +5,8 @@ from src.core.randomness import gameplay_random as random
 from .. import enemies, items, thieves_guild
 from ..combat import CombatEncounter
 from ..constants import (
+    BASEMENT_BREACH,
+    BASEMENT_TUNNEL_ENTRY,
     CONSERVATORY_ENTRANCE,
     CONSERVATORY_EXIT,
     CONSERVATORY_GUARDS,
@@ -236,6 +238,45 @@ class InstancePassage(MapTile):
         target.visited = True
         target.adjacent_visited(player)
         return True
+
+
+class BasementPassage(InstancePassage):
+    """Connect the crumbling corner to the burrow beyond the wall."""
+
+    endpoints = {
+        BASEMENT_BREACH: (BASEMENT_TUNNEL_ENTRY, "east"),
+        BASEMENT_TUNNEL_ENTRY: (BASEMENT_BREACH, "south"),
+    }
+
+    def intro_text(self, game):
+        if (self.x, self.y, self.z) == BASEMENT_BREACH:
+            return "A shelving unit has pulled away from the corner. Press O to inspect it."
+        return "The gap leads back to the shelves. Press O to return to the basement."
+
+
+class BasementStorage(MapTile):
+    """Quiet storage space off the tavern stairs."""
+
+    def modify_player(self, game):
+        self.visited = True
+        self.adjacent_visited(game.player_char)
+
+    def available_actions(self, player_char):
+        return []
+
+
+class BasementShelves(BasementStorage):
+    """Keep shelving against the walls of the open storage room."""
+
+    def intro_text(self, game):
+        return "Sacks of flour and sealed jars fill the shelves. A sack has been gnawed through."
+
+
+class BasementStairs(BasementStorage):
+    """Return from the tavern basement to town."""
+
+    def intro_text(self, game):
+        return "These stairs lead back to the Thirsty Dog. Press O to leave."
 
 
 class WatchpostPassage(InstancePassage):
@@ -583,6 +624,14 @@ class Wall(MapTile):
         return []
 
 
+class BasementShelfWall(Wall):
+    """A stone storage wall fitted with timber shelving."""
+
+
+class BasementBurrowWall(Wall):
+    """An earthen boundary between tunnel bends."""
+
+
 class FakeWall(Wall):
 
     def __init__(self, x, y, z):
@@ -785,6 +834,16 @@ class StrangeDraftTile(EmptyCavePath):
         if not nature_totems.is_nature_totem_class(game.player_char):
             return ""
         return nature_communion_text(game.player_char, "Wind")
+
+
+class BasementTunnel(CavePath):
+    """Roll a singleton from the burrow's own encounter pool."""
+
+    def enter_combat(self, player_char):
+        # Keep rare Wererats in the deeper bends and out of low-level routes.
+        wererat = self.y >= 5 and player_char.player_level() >= 7 and random.random() < 0.08
+        self.enemy = enemies.Wererat(young=True) if wererat else enemies.GiantRat()
+        player_char.state = "fight"
 
 
 class CavePath0(CavePath):

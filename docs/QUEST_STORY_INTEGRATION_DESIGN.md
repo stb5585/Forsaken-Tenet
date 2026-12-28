@@ -472,6 +472,15 @@ skilled or well-equipped players are acceptable. Recent lower-level
 automated wins do not by themselves establish a new target curve. No
 subsequent boss level targets are assumed from this clarification.
 
+
+Oren's **The Rat King** opens immediately after **Rat Trap** is turned in.
+A kitchen hand reports that a larger rat attacked while they fetched flour,
+and Oren offers the investigation. The briefing is recorded on Rat Trap so
+returning to Oren after a decline or reload retains the offer. Players with
+a previously settled Rat Trap can receive the same briefing from Oren.
+Accepting the contract opens the basement door at the tavern. Return the Rat
+King's head to Oren through the normal collection turn-in.
+
 Expand early authored investigations and instance-like locations, and
 redistribute some of the existing 500,000-XP final Holy Relics reward into
 earlier chapter milestones. Keep the aggregate six-relic quest and final

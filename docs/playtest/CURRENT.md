@@ -64,6 +64,21 @@ manual travel/combat playthrough.
   Check Footpad/Minotaur and promoted Nightmare specifically, since
   automated arrival at the benchmark does not establish combat readiness.
 
+
+## Thirsty Dog basement acceptance
+
+- Bring six Rat Tails to Oren. Confirm the kitchen-hand scene and immediate
+  offer after settlement. Decline once, then accept on a later visit.
+- Use **Basement** in the tavern and inspect the corner behind the shelves.
+  Decline the breach, enter on a second inspection, then retrace the route.
+- Verify Giant Rat encounters are limited to the tunnels and look for the
+  rare young Wererat in the deeper bends at level 7 or later. Record starting
+  HP and resources, turns, damage, and whether retreat was available.
+- Defeat the Rat King, verify the head is retained across save and reload,
+  and return through the cellar stairs to turn it in to Oren only once.
+- At 800×600, 1366×768, and 4K, check both portrait displays, the save-load
+  progress dialog, the level-up summary, the Patrol Record, and combat banners.
+
 ## Authored combat readiness acceptance
 
 - Use a new save and the normal campaign route. Approach Liora by following

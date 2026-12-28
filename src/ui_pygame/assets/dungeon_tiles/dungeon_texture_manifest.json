@@ -43,6 +43,7 @@
     "floor_roots_sparse": "floors/roots_sparse.png",
     "floor_spring": "floors/underground_spring.png",
     "wall": "walls/brick.png",
+    "wall_basement_shelves": "walls/basement_shelves.png",
     "wall_deep": "walls/stone_deep.png",
     "wall_funhouse": "walls/funhouse.png",
     "wall_funhouse_boundary": "walls/funhouse_boundary.png",

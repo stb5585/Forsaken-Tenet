@@ -1065,6 +1065,10 @@ class TextureLibrary:
 
     def get_wall_key(self, tile) -> str:
         tile_type = type(tile).__name__ if tile else ""
+        if tile_type == "BasementShelfWall":
+            return self._texture_or_default("wall_basement_shelves", "wall")
+        if tile_type == "BasementBurrowWall":
+            return "floor"
         if tile_type == "FunhouseBoundaryWall":
             return self._texture_or_default("wall_funhouse_boundary", "wall_funhouse")
         if tile_type in ("FunhouseWall", "MirrorWall"):

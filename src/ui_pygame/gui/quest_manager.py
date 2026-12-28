@@ -11,6 +11,7 @@ import textwrap
 from typing import Any
 
 from src.core import chalice, items, main_story, quest_progress
+from src.core.constants import BASEMENT_QUEST
 from src.core.player.combat import has_special_power_reward
 from src.core.town import (
     RESPONSE_MAP,
@@ -349,6 +350,18 @@ class QuestManager:
         qdata = self.player_char.quest_dict[typ][quest_name]
         if not qdata.get("Completed") or qdata.get("Turned In"):
             return
+        if typ == "Progression":
+            if quest_name == "The Broken Patrol Line" and self.player_char.player_level() < 10:
+                self._show_hint(
+                    "Return to Sergeant Varr with the full report once you reach level 10."
+                )
+                return
+            if quest_name in ("A Lantern Kept Lit", "The Broken Patrol Line"):
+                # Pending quest records from current saves retain their old reward snapshot.
+                tier = "1" if quest_name == "A Lantern Kept Lit" else "10"
+                qdata["Experience"] = quest_dict["Sergeant"]["Progression"][tier][quest_name][
+                    "Experience"
+                ]
         reward = qdata.get("Reward", [])
         reward_num = qdata.get("Reward Number", 1)
         if reward == ["Power Up"] and not has_special_power_reward(self.player_char):
@@ -610,6 +623,39 @@ class QuestManager:
         qdata["Turned In"] = True
 
         quest_progress.handle_quest_turn_in(self.player_char, quest_name)
+        if quest_name == "Rat Trap":
+            offer = quest_dict["Barkeep"]["Side"]["2"][BASEMENT_QUEST]
+            if self._can_offer_quest(BASEMENT_QUEST, offer, "Side"):
+                self._offer("Barkeep", BASEMENT_QUEST, offer, "Side")
+
+    def _show_basement_briefing(self) -> None:
+        rat_trap = self.player_char.quest_dict["Side"]["Rat Trap"]
+        if rat_trap.get("Basement Briefed"):
+            return
+        scene = StorySceneScreen(
+            self.presenter,
+            "The Thirsty Dog — Below the Kitchen",
+            participants=("Oren",),
+            background_image="tavern.jpg",
+            player_char=self.player_char,
+        )
+        scene.show_dialogue(
+            (
+                StoryBeat(
+                    "Narrator", "A kitchen hand comes through the swinging door, one sleeve torn."
+                ),
+                StoryBeat(
+                    "Kitchen hand",
+                    "I went down for the flour. A rat the size of a dog came off the shelves at me. I dropped the sack and ran.",
+                    portrait_name="",
+                ),
+                StoryBeat(
+                    "Oren",
+                    "Leave the stock. I'll keep everyone upstairs. Will you go down and see where it came from?",
+                ),
+            )
+        )
+        rat_trap["Basement Briefed"] = True
 
     def _remove_lucky_locket_for_bad_dream(self) -> None:
         """Remove Joffrey's locket when the Waitress takes it during turn-in."""
@@ -934,6 +980,8 @@ class QuestManager:
         return bool(self._show_popup(popup))
 
     def _offer(self, giver: str, quest_name: str, q: dict[str, Any], typ: str) -> bool:
+        if quest_name == BASEMENT_QUEST:
+            self._show_basement_briefing()
         barghest_briefing = quest_name == "Cry Havoc!"
         if barghest_briefing:
             accepted = self._offer_barghest_briefing()

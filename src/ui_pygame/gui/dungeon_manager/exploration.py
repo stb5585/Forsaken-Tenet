@@ -6,6 +6,7 @@ import pygame
 
 from src.core import map_tiles, quest_progress
 from src.core.abilities import detects_encounter
+from src.core.constants import BASEMENT_LEVEL
 from src.core.player import DIRECTIONS
 from src.ui_common.input import UiCommand
 from src.ui_pygame.input_adapter import dungeon_command_for_key
@@ -38,6 +39,8 @@ class DungeonExplorationMixin:
                 current_tile,
                 (
                     map_tiles.InstancePassage,
+                    map_tiles.BasementShelves,
+                    map_tiles.BasementStairs,
                     map_tiles.PatrolRecordTile,
                     map_tiles.GrottoPoolTile,
                     map_tiles.GrottoChannelTile,
@@ -749,7 +752,10 @@ class DungeonExplorationMixin:
         self._cached_frame = None
         self._mark_view_dirty()
         self._sync_dungeon_music()
-        if hasattr(self.player_char, "in_town") and callable(self.player_char.in_town):
+        in_basement = self.player_char.location_z == BASEMENT_LEVEL
+        if in_basement:
+            msg = "Entering the Thirsty Dog basement..."
+        elif hasattr(self.player_char, "in_town") and callable(self.player_char.in_town):
             msg = (
                 "Descending further into the dungeon..."
                 if self.player_char.in_town()
@@ -771,7 +777,9 @@ class DungeonExplorationMixin:
             self._show_dungeon_loading_screen_flow(msg, duration=1.25, preparation=preparation)
         )
         self._suppress_navigation_input(ms=350)
-        self.add_message("You enter the dungeon...")
+        self.add_message(
+            "You enter the Thirsty Dog basement." if in_basement else "You enter the dungeon..."
+        )
         self.add_message(f"Facing: {self.player_char.facing}")
         if getattr(self.game, "debug_mode", False):
             self.add_message(

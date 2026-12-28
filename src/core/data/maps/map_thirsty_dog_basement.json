@@ -1,0 +1,72 @@
+{
+  "height": 9,
+  "width": 13,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "tileheight": 32,
+  "tilewidth": 32,
+  "type": "map",
+  "layers": [
+    {
+      "name": "Tiles",
+      "type": "tilelayer",
+      "height": 9,
+      "width": 13,
+      "data": [
+        1, 8, 8, 1, 8, 1, 9, 9, 9, 9, 9, 9, 9,
+        8, 3, 2, 2, 4, 1, 4, 7, 7, 7, 7, 7, 9,
+        8, 2, 2, 2, 3, 8, 9, 9, 9, 9, 9, 7, 9,
+        1, 2, 2, 2, 2, 1, 7, 7, 7, 7, 7, 7, 9,
+        1, 5, 2, 2, 2, 1, 7, 9, 9, 9, 9, 9, 9,
+        1, 1, 1, 1, 1, 1, 7, 7, 7, 7, 7, 7, 9,
+        1, 1, 1, 1, 1, 1, 9, 9, 9, 9, 9, 7, 9,
+        1, 1, 1, 1, 1, 1, 6, 7, 7, 7, 7, 7, 9,
+        1, 1, 1, 1, 1, 1, 9, 9, 9, 9, 9, 9, 9
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "Thirsty Dog Basement",
+      "tiles": [
+        {
+          "id": 0,
+          "type": "Wall"
+        },
+        {
+          "id": 1,
+          "type": "BasementStorage"
+        },
+        {
+          "id": 2,
+          "type": "BasementShelves"
+        },
+        {
+          "id": 3,
+          "type": "BasementPassage"
+        },
+        {
+          "id": 4,
+          "type": "BasementStairs"
+        },
+        {
+          "id": 5,
+          "type": "RatKingBossRoom"
+        },
+        {
+          "id": 6,
+          "type": "BasementTunnel"
+        },
+        {
+          "id": 7,
+          "type": "BasementShelfWall"
+        },
+        {
+          "id": 8,
+          "type": "BasementBurrowWall"
+        }
+      ]
+    }
+  ]
+}

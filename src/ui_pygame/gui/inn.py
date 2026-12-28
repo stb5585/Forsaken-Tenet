@@ -6,6 +6,7 @@ Implements the core tavern logic from town.py adapted for Pygame presenter.
 import random
 
 from src.core import main_story, opening_story, quest_access, quest_progress
+from src.core.constants import BASEMENT_QUEST
 from src.core.town import (
     MAX_ACTIVE_BOUNTIES,
     PATRON_DIALOGUES,
@@ -44,8 +45,6 @@ class InnManager(TownScreenBase):
 
     def visit_inn(self):
         """Visit the inn/tavern - integrates with The Thirsty Dog tavern."""
-        inn_options = ["Talk to Patrons", "Bounty Board", "Leave"]
-
         inn_screen = LocationMenuScreen(
             self.presenter,
             "The Thirsty Dog Tavern",
@@ -58,14 +57,18 @@ class InnManager(TownScreenBase):
         self._show_late_relic_scene()
 
         while True:
+            inn_options = ["Talk to Patrons", "Bounty Board"]
+            if BASEMENT_QUEST in self.player_char.quest_dict.get("Side", {}):
+                inn_options.append("Basement")
+            inn_options.append("Leave")
             choice_idx = inn_screen.navigate(
                 inn_options,
                 reset_cursor=False,
                 flush_events=True,
                 require_key_release=True,
             )
-
-            if choice_idx is None or choice_idx == 2:  # Leave
+            choice = inn_options[choice_idx] if choice_idx is not None else "Leave"
+            if choice == "Leave":
                 if self._show_hooded_triangulus_response():
                     break
                 popup = ConfirmationPopup(
@@ -73,12 +76,12 @@ class InnManager(TownScreenBase):
                 )
                 popup.show(**self.popup_show_kwargs())
                 break
-
-            elif choice_idx == 0:  # Talk to patrons
+            if choice == "Talk to Patrons":
                 self.talk_to_patrons()
-
-            elif choice_idx == 1:  # Bounty Board
+            elif choice == "Bounty Board":
                 self.show_bounty_board()
+            elif choice == "Basement":
+                return "basement"
 
     def _show_first_relic_aftermath(self) -> None:
         """Show the one-time tavern debate after the Triangulus report."""
