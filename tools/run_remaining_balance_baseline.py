@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from tools.development_resources import suite_cli
+from tools.development_process import run_group
+from tools.development_resources import setting, suite_cli
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -206,16 +206,14 @@ def run_baseline_bundle(
             stderr_path.write_text("", encoding="utf-8")
             returncode = 0
         else:
-            completed = subprocess.run(
-                command.command(python_executable),
-                cwd=PROJECT_ROOT,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            stdout_path.write_text(completed.stdout, encoding="utf-8")
-            stderr_path.write_text(completed.stderr, encoding="utf-8")
-            returncode = completed.returncode
+            with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
+                returncode = run_group(
+                    command.command(python_executable),
+                    cwd=PROJECT_ROOT,
+                    stdout=stdout,
+                    stderr=stderr,
+                    timeout=setting("RUN_TIMEOUT_SECONDS", 14400),
+                )
         results.append(
             {
                 "label": command.label,

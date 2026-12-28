@@ -6,10 +6,13 @@ import fcntl
 import json
 import os
 import resource
+import subprocess
 import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
+
+from tools.development_process import run_group
 
 MIB = 1024**2
 ACTIVE = "FORSAKEN_TENET_DEVELOPMENT_RUN"
@@ -91,8 +94,9 @@ def run_slot(label: str):
         status = "interrupted"
         os.environ[ACTIVE] = label
         try:
-            yield
-            status = "finished"
+            outcome = {"status": "failed"}
+            yield lock.fileno(), outcome
+            status = outcome["status"]
         finally:
             os.environ.pop(ACTIVE, None)
             with (state / "runs.jsonl").open("a") as receipts:
@@ -117,13 +121,36 @@ def run_slot(label: str):
 
 def suite_cli(main):
     """Run a heavy CLI within the current suite or acquire the host slot."""
-    if os.environ.get(ACTIVE):
+    if os.environ.get(ACTIVE) or any(arg in ("-h", "--help") for arg in sys.argv[1:]):
         return main()
     label = sys.argv[0].rsplit("/", 1)[-1]
     try:
-        with run_slot(label):
+        with run_slot(label) as (lease_fd, outcome):
             effective_workers(1, 1)
-            return main()
-    except ValueError as exc:
+            environment = dict(os.environ)
+            for key in (
+                "OPENBLAS_NUM_THREADS",
+                "OMP_NUM_THREADS",
+                "MKL_NUM_THREADS",
+                "RAYON_NUM_THREADS",
+            ):
+                environment[key] = "1"
+            try:
+                code = run_group(
+                    [sys.executable, *sys.orig_argv[1:]],
+                    timeout=setting("RUN_TIMEOUT_SECONDS", 14400),
+                    pass_to_watchdog=(lease_fd,),
+                    env=environment,
+                )
+            except KeyboardInterrupt:
+                outcome["status"] = "cancelled"
+                return 130
+            except subprocess.TimeoutExpired:
+                outcome["status"] = "timeout"
+                print(f"{label}: development run deadline exceeded", file=sys.stderr)
+                return 124
+            outcome["status"] = "passed" if code == 0 else "failed"
+            return code if code >= 0 else 128 - code
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"{label}: {exc}", file=sys.stderr)
         return 2
