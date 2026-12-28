@@ -1003,3 +1003,79 @@ class TimedBossGuardPolicy(FocusedCounterplayPolicy):
                 if remaining == 0:
                     return True
         return True
+
+
+class NightmareExpeditionPolicy(FocusedCounterplayPolicy):
+    """Use weaker airborne turns for recovery and press the grounded target."""
+
+    def immediate_recovery_threshold(self):
+        return 0.55
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if (
+            actor is engine.player
+            and actor.cls.name in {"Footpad", "Inquisitor"}
+            and enemy.flight_phase == "airborne"
+            and actor.health.current <= 0.75 * actor.health.max
+            and "Use Item" in engine.available_actions
+            and (supply := self.health_supply(actor))
+        ):
+            self.turn += 1
+            return engine.prepare_intent("Use Item", supply)
+        return super().__call__(engine)
+
+
+class ArchdruidPressurePolicy(ClericAttritionPolicy):
+    """Use Regrowth before damage becomes lethal and attack through legal types."""
+
+    def attack_score(self, actor, enemy):
+        if getattr(enemy, "shadow_armor_active", False):
+            return 0.0
+        return super().attack_score(actor, enemy)
+
+    def damage_score(self, actor, enemy, ability, action):
+        if getattr(enemy, "shadow_armor_active", False) and getattr(ability, "weapon", False):
+            return 0.0
+        return super().damage_score(actor, enemy, ability, action)
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if actor is engine.player and not self.needs_status_response(actor):
+            learned = {
+                entry.choice: entry
+                for entry in learned_action_presentations(actor, engine=engine)
+                if entry.enabled and entry.engine_action in engine.available_actions
+            }
+            if (
+                "Regrowth" in learned
+                and not _active(actor, "magic_effects", "Regen")
+                and actor.health.current
+                <= (0.55 if enemy.name == "Vesperion" else 0.70) * actor.health.max
+            ):
+                self.turn += 1
+                return engine.prepare_intent(learned["Regrowth"].engine_action, "Regrowth")
+            if "Fourfold Surge" in learned and (
+                getattr(enemy, "final_pattern", None) == "exposed"
+                or (enemy.name == "Archvile" and not enemy.shadow_armor_active)
+            ):
+                from src.core.classes.promotion_kits import combat_state
+
+                aspects = combat_state(actor).get("aspect_harmony", {})
+                if len(aspects) >= 2 and {"Storm", "Venom"}.intersection(aspects):
+                    self.turn += 1
+                    return engine.prepare_intent(
+                        learned["Fourfold Surge"].engine_action, "Fourfold Surge"
+                    )
+            if (
+                getattr(enemy, "shadow_armor_active", False)
+                and "Defend" in engine.available_actions
+                and not any(
+                    self.damage_score(actor, enemy, spell, "Cast Spell") > 0
+                    for name, spell in actor.spellbook["Spells"].items()
+                    if name in learned
+                )
+            ):
+                self.turn += 1
+                return engine.prepare_intent("Defend")
+        return super().__call__(engine)

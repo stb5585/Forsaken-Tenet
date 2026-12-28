@@ -38,7 +38,8 @@ class CombatOutcomeMixin:
         if pre.died_from_effects:
             return None
         if not pre.can_act:
-            self.combat_view.add_combat_message(pre.inactive_reason.strip())
+            if pre.inactive_reason.strip():
+                self.combat_view.add_combat_message(pre.inactive_reason.strip())
             self._flush_result_frame(player_char, enemy)
             return None
         yield CombatPauseState(self, player_char, enemy, ENEMY_PRE_ACTION_HOLD_FRAMES / 60)

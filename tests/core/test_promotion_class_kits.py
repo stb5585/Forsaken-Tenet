@@ -9,8 +9,10 @@ from src.core.classes import (
     lycan,
     promotion_kits,
 )
+from src.core.combat.action_interface import learned_action_presentations
 from src.core.combat.combat_result import CombatResult
 from src.core.progression import ABILITY_TREES, ensure_progression
+from src.core.progression.service import purchase_node
 from src.core.save_system import PlayerDataSerializer
 from tests.test_framework import TestGameState
 
@@ -887,6 +889,44 @@ def test_aspect_harmony_tracks_charges_and_preserves_latest_clean_aspect():
     message = abilities.FourfoldSurge().use(archdruid, target)
     assert "Harmony Bonus preserves Growth" in message
     assert promotion_kits.combat_state(archdruid)["aspect_harmony"] == {"Growth": 1}
+
+
+def test_fourfold_surge_is_trainable_at_75_and_new_aspects_can_refresh_a_full_meter():
+    archdruid = TestGameState.create_player(
+        class_name="Archdruid", race_name="Human", level=74, mana=(100, 100)
+    )
+    progression = ensure_progression(archdruid)
+    progression.unspent_points = 20
+    surge_id = "archdruid.ability.fourfoldsurge"
+    for node_id in (
+        "archdruid.ability.bolt",
+        "archdruid.ability.windswept",
+        "archdruid.talent.storm-memory",
+    ):
+        if node_id not in progression.purchased_node_ids:
+            assert purchase_node(archdruid, node_id).success
+    assert not purchase_node(archdruid, surge_id).success
+    progression.level = 75
+    assert purchase_node(archdruid, surge_id).success
+
+    def surge_entry():
+        return next(
+            entry
+            for entry in learned_action_presentations(archdruid)
+            if entry.choice == "Fourfold Surge"
+        )
+
+    for _ in range(4):
+        promotion_kits.begin_action(archdruid, action="Cast Spell", choice="Bolt")
+        promotion_kits.add_aspect(archdruid, "Storm")
+    assert not surge_entry().enabled
+    promotion_kits.begin_action(archdruid, action="Cast Spell", choice="Regrowth")
+    assert "replaces a duplicate Storm" in promotion_kits.add_aspect(archdruid, "Growth")
+    assert promotion_kits.combat_state(archdruid)["aspect_harmony"] == {"Storm": 3, "Growth": 1}
+    assert surge_entry().enabled
+    surge = archdruid.spellbook["Skills"]["Fourfold Surge"]
+    assert "spends Growth, Storm" in surge.use(archdruid, enemies.Goblin())
+    assert not surge_entry().enabled
 
 
 def test_matching_totem_cast_gains_after_success_and_not_on_miss():

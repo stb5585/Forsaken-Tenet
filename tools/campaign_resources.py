@@ -383,7 +383,7 @@ class CampaignRun:
 
     def build(self):
         campaign.advance_build(self.player, self.route)
-        campaign.spend_spare_combat_points(self.player, self.route)
+        self.spend_combat_points()
         priorities = (
             ("wisdom", "intel", "con")
             if readiness.is_caster(self.player)
@@ -393,6 +393,9 @@ class CampaignRun:
             stat = priorities[self.player.progression.unspent_attribute_points % len(priorities)]
             if not readiness.increase_attribute(self.player, stat).success:
                 raise ValueError(f"Cannot spend earned attribute on {stat}")
+
+    def spend_combat_points(self):
+        campaign.spend_spare_combat_points(self.player, self.route)
 
     def sell_supplies(self):
         """Sell spare non-quest ordinary loot with the public resale price."""

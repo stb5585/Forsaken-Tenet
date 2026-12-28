@@ -2889,7 +2889,11 @@ class Copycat(FunhouseMinion):
             for key, ab in src.items():
                 if ab is None:
                     continue
-                if bool(getattr(ab, "passive", False)):
+                if (
+                    getattr(ab, "passive", False)
+                    or getattr(ab, "exploration_cast", False)
+                    or not getattr(ab, "combat", True)
+                ):
                     continue
                 try:
                     action_id = AbilitySerializer.serialize(ab)

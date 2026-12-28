@@ -453,6 +453,9 @@ def snapshot(game, runtime, frame):
                 for member in engine.encounter.members
             ],
         }
+        result["combat"]["phase_label"] = getattr(
+            engine.encounter.primary_enemy, "encounter_phase_label", None
+        )
         if getattr(engine.encounter.primary_enemy, "use_flight_phases", False):
             enemy = engine.encounter.primary_enemy
             result["combat"]["nightmare_phase"] = enemy.flight_phase
@@ -475,16 +478,13 @@ def snapshot(game, runtime, frame):
             result["combat"]["jester_form"] = enemy._jester_form
             result["combat"]["jester_next_form"] = enemy._jester_next_form
             result["combat"]["jester_picture"] = enemy.picture
-            result["combat"]["phase_label"] = enemy.encounter_phase_label
         if hasattr(enemy, "armor_phase"):
             result["combat"]["golem_phase"] = enemy.armor_phase
             result["combat"]["golem_turns"] = enemy._armor_turns
-            result["combat"]["phase_label"] = enemy.encounter_phase_label
         ray = enemy.spellbook.get("Skills", {}).get("Focused Disintegrate")
         if ray is not None:
             result["combat"]["ray_charging"] = ray.charging
             result["combat"]["ray_turns"] = ray.charge_turns
-            result["combat"]["phase_label"] = enemy.encounter_phase_label
             result["combat"]["ray_warning"] = any(
                 "focusing its disintegration ray" in line for line in combat.combat_view.combat_log
             )
@@ -497,7 +497,6 @@ def snapshot(game, runtime, frame):
                 "Dragon Breath (Fire)" if is_dragon else "Three-Headed Maul"
             ]
             result["combat"]["late_phase"] = enemy.flight_phase if is_dragon else enemy.maul_phase
-            result["combat"]["phase_label"] = enemy.encounter_phase_label
             result["combat"]["late_charge_active"] = charge.charging
             result["combat"]["late_charge_warning"] = any(
                 ("inhaling deeply" if is_dragon else "rearing all three heads") in line

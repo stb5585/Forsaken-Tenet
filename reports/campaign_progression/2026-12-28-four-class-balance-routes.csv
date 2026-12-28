@@ -1,0 +1,109 @@
+seed,case,mode,race,route,ending,stage,class_at_stop,level,failure,invalid_intents,travel_steps,retreats
+8675309,1,control,Half Giant,Footpad/Inquisitor/Seeker,False,Polaris guardians,Seeker,65,defeat: Behemoth,0,2560,1
+8675309,5,control,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,11,control,Half Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,35,defeat: Steel Predator,0,567,1
+8675309,15,control,Half Elf,Pathfinder/Druid/Archdruid,False,True Vesperion,Archdruid,80,timeout: Vesperion (true-final),0,3538,1
+8675309,30,control,Human,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,34,defeat: Nightmare,0,538,0
+8675309,31,control,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,32,control,Half Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,34,defeat: Nightmare,0,538,0
+8675309,33,control,Gnome,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,34,control,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3430,0
+8675309,46,control,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3508,1
+8675309,47,control,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,48,control,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,63,control,Human,Mage/Spellblade/Knight Enchanter,False,Cerberus,Knight Enchanter,71,timeout: Cerberus,0,3162,1
+8675309,64,control,Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,51,defeat: Jester,0,1361,0
+8675309,65,control,Gnome,Mage/Spellblade/Knight Enchanter,False,Cerberus,Knight Enchanter,71,timeout: Cerberus,0,3162,1
+8675309,66,control,Half Orc,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,35,defeat: Orc,0,565,1
+8675309,78,control,Human,Pathfinder/Druid/Archdruid,False,Cerberus,Archdruid,75,defeat: Archvile,0,3289,1
+8675309,79,control,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Druid,51,defeat: Jester,0,1361,0
+8675309,1,candidate,Half Giant,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3674,1
+8675309,5,candidate,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,11,candidate,Half Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,34,defeat: Nightmare,0,538,0
+8675309,15,candidate,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3538,1
+8675309,30,candidate,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3538,1
+8675309,31,candidate,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,32,candidate,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3538,1
+8675309,33,candidate,Gnome,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,34,candidate,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3430,0
+8675309,46,candidate,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3508,1
+8675309,47,candidate,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,48,candidate,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,63,candidate,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+8675309,64,candidate,Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3674,1
+8675309,65,candidate,Gnome,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,66,candidate,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,78,candidate,Human,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+8675309,79,candidate,Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3430,0
+314159,1,control,Half Giant,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,60,defeat: Mind Flayer,0,1852,1
+314159,5,control,Dwarf,Healer/Cleric/Hierophant,False,Red Dragon,Hierophant,66,timeout: Red Dragon,0,2775,0
+314159,11,control,Half Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Knight Enchanter,61,defeat: Behemoth,0,1845,1
+314159,15,control,Half Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Druid,51,defeat: Jester,0,1361,0
+314159,30,control,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,31,control,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,51,defeat: Mimic,0,1460,1
+314159,32,control,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,33,control,Gnome,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+314159,34,control,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,46,control,Human,Healer/Cleric/Hierophant,False,Red Dragon,Hierophant,67,timeout: Red Dragon,0,2775,0
+314159,47,control,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,48,control,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3500,1
+314159,63,control,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3538,1
+314159,64,control,Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,51,defeat: Jester,0,1361,0
+314159,65,control,Gnome,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Knight Enchanter,61,defeat: Behemoth,0,1845,1
+314159,66,control,Half Orc,Mage/Spellblade/Knight Enchanter,False,Red Dragon,Knight Enchanter,66,timeout: Red Dragon,0,3097,2
+314159,78,control,Human,Pathfinder/Druid/Archdruid,False,True Vesperion,Archdruid,81,timeout: Vesperion (true-final),0,3430,0
+314159,79,control,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Druid,51,defeat: Jester,0,1361,0
+314159,1,candidate,Half Giant,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,60,defeat: Mind Flayer,0,1744,0
+314159,5,candidate,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,11,candidate,Half Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,15,candidate,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+314159,30,candidate,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,31,candidate,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,51,defeat: Mimic,0,1352,0
+314159,32,candidate,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,33,candidate,Gnome,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3774,2
+314159,34,candidate,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,46,candidate,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,47,candidate,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,48,candidate,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3500,1
+314159,63,candidate,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3538,1
+314159,64,candidate,Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,61,defeat: Basilisk,0,1735,0
+314159,65,candidate,Gnome,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Knight Enchanter,61,defeat: Basilisk,0,1843,1
+314159,66,candidate,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,78,candidate,Human,Pathfinder/Druid/Archdruid,False,True Vesperion,Archdruid,81,timeout: Vesperion (true-final),0,3430,0
+314159,79,candidate,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Archdruid,61,defeat: Warforged,0,1732,0
+8675309,1,post-copycat,Half Giant,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3674,1
+8675309,5,post-copycat,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,11,post-copycat,Half Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,34,defeat: Nightmare,0,538,0
+8675309,15,post-copycat,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3538,1
+8675309,30,post-copycat,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3538,1
+8675309,31,post-copycat,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,32,post-copycat,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3538,1
+8675309,33,post-copycat,Gnome,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,34,post-copycat,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3430,0
+8675309,46,post-copycat,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3508,1
+8675309,47,post-copycat,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,48,post-copycat,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,63,post-copycat,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+8675309,64,post-copycat,Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3674,1
+8675309,65,post-copycat,Gnome,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,66,post-copycat,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,78,post-copycat,Human,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+8675309,79,post-copycat,Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3430,0
+314159,1,post-copycat,Half Giant,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,60,defeat: Mind Flayer,0,1744,0
+314159,5,post-copycat,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,11,post-copycat,Half Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,15,post-copycat,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+314159,30,post-copycat,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,31,post-copycat,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,51,defeat: Mimic,0,1352,0
+314159,32,post-copycat,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,33,post-copycat,Gnome,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3774,2
+314159,34,post-copycat,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,46,post-copycat,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,47,post-copycat,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,48,post-copycat,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3500,1
+314159,63,post-copycat,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3538,1
+314159,64,post-copycat,Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,61,defeat: Basilisk,0,1735,0
+314159,65,post-copycat,Gnome,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Knight Enchanter,61,defeat: Basilisk,0,1843,1
+314159,66,post-copycat,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,78,post-copycat,Human,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+314159,79,post-copycat,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Archdruid,61,defeat: Warforged,0,1732,0

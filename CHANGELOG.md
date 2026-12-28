@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Make Fourfold Surge trainable at level 75 after Storm Memory. A new aspect
+  can replace a duplicate when Harmony is full.
+- Keep flight transitions out of the combat log and enemy labels.
+- Prevent the Funhouse Copycat from copying exploration-only abilities.
 - Show what Cleanse can remove in combat and identify elemental absorption
   on visible enemy combat labels.
 - Route Conjurer's Nightmare Fuel through skill actions and repair its

@@ -25,6 +25,7 @@ from src.core.classes import ability_mechanics
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import dungeon_depth
 from src.core.events import event_bus
+from src.core.progression.service import purchase_node
 from src.core.save_system import PlayerDataSerializer
 from src.ui_pygame.gui import barracks, confirmation_popup, inn, quest_manager
 from src.ui_pygame.gui.combat_manager.constants import VESPERION_FALSE_FINAL_ENEMY_TURNS
@@ -37,6 +38,7 @@ from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import (
+    ArchdruidPressurePolicy,
     CerberusReadinessPolicy,
     ClericAttritionPolicy,
     ContinuityReviewPolicy,
@@ -47,6 +49,7 @@ from tools.analytics.readiness_policy import (
     FunhouseMimicAttritionPolicy,
     IronGolemRecoveryPolicy,
     LateWindowPolicy,
+    NightmareExpeditionPolicy,
     NightmareReadinessPolicy,
     NightmareReturnPolicy,
     PreparedReviewPolicy,
@@ -82,6 +85,8 @@ PACING_STUDIES = (
     "wizard-dragon-pressure",
     "ordinary-pressure",
     "cleric-attrition",
+    "four-class-balance",
+    "archdruid-surge",
 )
 # Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
 NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
@@ -1153,20 +1158,56 @@ class PacingStudyRun(PacingReadyRun):
         super().__init__(*args, **kwargs)
         self.studies = studies
 
+    def spend_combat_points(self):
+        if "archdruid-surge" in self.studies and self.player.cls.name == "Archdruid":
+            node = campaign.TREE_NODES["archdruid.ability.fourfoldsurge"]
+            if self.player.player_level() >= node.payload["level_requirement"]:
+                for node_id in campaign.prerequisite_order(self.player, node):
+                    if not purchase_node(self.player, node_id).success:
+                        break
+        super().spend_combat_points()
+
     def priority_supplies(self, next_enemy, rows):
         player = self.player
+        purchases = super().priority_supplies(next_enemy, rows)
+        if (
+            "four-class-balance" in self.studies
+            and self.route[-1] in {"Knight Enchanter", "Seeker"}
+            and next_enemy == "Nightmare"
+            and player.quest_dict.get("Side", {}).get(campaign.WATCHPOST_QUEST, {}).get("Turned In")
+        ):
+            return purchases + self.nightmare_reserve(rows)
         if (
             "death-protection" not in self.studies
             or next_enemy != "Vesperion"
             or player.has_status_protection("Death")
             or self.death_pendant() is not None
         ):
-            return super().priority_supplies(next_enemy, rows)
+            return purchases
         for name, item, price, _ in rows:
             if isinstance(item, items.DharmaPendant) and price <= player.gold:
                 player.gold -= price
                 player.modify_inventory(item)
-                return [{"item": name, "price": price, "purpose": "finale Death protection"}]
+                purchases.append(
+                    {"item": name, "price": price, "purpose": "finale Death protection"}
+                )
+                break
+        return purchases
+
+    def nightmare_reserve(self, rows):
+        player = self.player
+        owned = len(player.inventory.get("Great Health Potion", ()))
+        budget = player.gold // 5
+        for name, item, price, _ in rows:
+            if type(item) is items.GreatHealthPotion:
+                count = min(max(0, 3 - owned), budget // price)
+                for _ in range(count):
+                    player.gold -= price
+                    player.modify_inventory(type(item)())
+                return [
+                    {"item": name, "price": price, "purpose": "Nightmare reserve"}
+                    for _ in range(count)
+                ]
         return []
 
     def death_pendant(self):
@@ -1246,6 +1287,29 @@ class PacingStudyRun(PacingReadyRun):
 
     def study_policy(self, kind, name):
         cls = self.player.cls.name
+        if "four-class-balance" in self.studies:
+            if kind == "named":
+                if self.route[-1] in {"Knight Enchanter", "Seeker"} and name == "Nightmare":
+                    return NightmareExpeditionPolicy
+                if name == "Jester":
+                    if (cls, self.route[-1]) == ("Druid", "Archdruid"):
+                        return ArchdruidPressurePolicy
+                    if (cls, self.route[-1]) == ("Spellblade", "Knight Enchanter"):
+                        return ClericAttritionPolicy
+            if (cls, kind, name) in {
+                ("Knight Enchanter", "named", "Cerberus"),
+                ("Knight Enchanter", "named", "Red Dragon"),
+                ("Hierophant", "named", "Red Dragon"),
+                ("Seeker", "named", "Cerberus"),
+            }:
+                return TimedBossGuardPolicy
+            if (cls, kind, name) in {
+                ("Archdruid", "ordinary", "Archvile"),
+                ("Archdruid", "true-final", "Vesperion"),
+            }:
+                return ArchdruidPressurePolicy
+            if (cls, kind, name) == ("Seeker", "ordinary", "Behemoth"):
+                return ClericAttritionPolicy
         if not self.mid_campaign():
             return None
         if "cleric-attrition" in self.studies and cls in {"Cleric", "Hierophant"}:

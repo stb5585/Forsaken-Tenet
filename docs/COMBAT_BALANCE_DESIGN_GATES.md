@@ -649,12 +649,14 @@ spec changes them; numeric tuning remains separately gated.
 - DnD-style dice roll conversion.
 - Charisma or alternate-stat experience modifiers.
 - Silence edge cases beyond current `abilities_suppressed()` behavior.
-- Nightmare now has encounter-local, telegraphed flight phases: two active
-  airborne attack opportunities (warning on the second), a landing opportunity
-  without an attack, three grounded attack opportunities (warning on the third),
-  and a takeoff opportunity without an attack. Grounded physical resistance is
+- Nightmare has encounter-local flight phases: two active airborne attack
+  opportunities, a landing opportunity without an attack, three grounded
+  attack opportunities, and a takeoff opportunity without an attack.
+  Grounded physical resistance is
   25% instead of 50%; Earth attacks can connect, Stomp is ground-only and
   Sleep/Nightmare Fuel are airborne-only. Incapacitation pauses the cycle.
+  Flight transitions run without text announcements. A dedicated visual
+  indicator is future presentation work.
   Fire immunity, ice weakness, tier and 432 live HP remain unchanged.
   General flight behavior for other creatures remains deferred.
   See [intended-tier review](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
@@ -839,8 +841,13 @@ per damage-over-time tick and at most 50% of base stat for stat increases.
 Existing longer effects are not shortened. The card draw, luck reversals,
 immunities, countermeasures and rewards remain live. The ordinary chest
 Mimic and other users of Lick/Slot Machine keep their original rules.
+The Funhouse Copycat mirrors combat actions. Exploration-only abilities
+such as Detect Animal are excluded from its copy pool.
 
 ### Behemoth death reaction settlement
+
+Players discover the death reaction when it occurs in combat. Do not add
+advance notifications that reveal hidden enemy reactions or vulnerabilities.
 
 Behemoth's existing death-only Meteor is a single 60% opportunity, not a
 separate roll for both generic post-action effects and the late-death
@@ -912,7 +919,8 @@ four-token Funhouse and level benchmarks are not changed by this slice.
   grounded defense and magic defense are 50, with ice/water weakness and
   normal physical/earth resistance. Guard halves the breath's raw damage;
   legal interruption also spends the charge. Five active enemy opportunities
-  in the grounded phase, with a final warning; no charge while grounded.
+  in the grounded phase. The flight transitions run without announcements,
+  and no new breath charge starts while grounded.
   One Regen (6% base coefficient, two ticks), Doublecast and Mortal Strike
   per encounter. Keep the transformation's original equipment and abilities.
 - Cerberus: base HP 2500 → 1800, MP 500 → 280, attack 151 → 88,

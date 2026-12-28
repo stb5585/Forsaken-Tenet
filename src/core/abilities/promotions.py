@@ -515,6 +515,14 @@ class FourfoldSurge(_PromotionActive):
 
         return promotion_kits.fourfold_surge(user, target)
 
+    def is_available(self, user: Character, target: Character | None = None) -> bool:
+        from ..classes import promotion_kits
+
+        return (
+            promotion_kits.class_name(user) == "Archdruid"
+            and len(promotion_kits._aspect_counts(user)) >= 2
+        )
+
 
 class TotemSurge(_PromotionActive):
     def __init__(self):

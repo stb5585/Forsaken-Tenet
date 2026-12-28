@@ -596,7 +596,7 @@ Automated lifecycle coverage does not close these manual acceptance items:
   moonlight shifts, reward and fight duration.
 - At level 25, optionally attack Pseudodragon; Gold Toss should occur no more
   than once and deduct the thrown gold from loot. Other attacks remain.
-- At level 30 after first promotion, read Nightmare's landing/takeoff warnings;
+- At level 30 after first promotion, observe Nightmare's flight cycle;
   use Tremor during the grounded window, Ice against its weakness, and
   defense/recovery before flight. Check the opportunity cost, incapacitation
   pause and combat log. Verify victory, relic settlement and actual floor-three
@@ -936,6 +936,28 @@ Automated lifecycle coverage does not close these manual acceptance items:
 
 ## Campaign duration and class counterplay
 
+- At Nightmare on Footpad or Inquisitor, confirm the flight phases advance
+  without text notifications. Try using owned healing
+  during flight, then spend grounded turns on Piercing Strike. Record HP
+  and remaining supplies on the return from the boss.
+- At Behemoth with Seeker, observe the death reaction when it occurs.
+  Enter one fight depleted and one with earned health supplies. Record
+  the player's HP just before the finishing blow and after the reaction.
+- In the Funhouse, fight a Copycat with a Ranger carrying a Detect spell
+  and several combat spells. Verify its copied choices are combat actions
+  and that Detect still works when cast during exploration.
+- At Cerberus with Knight Enchanter, build Blade Charges with an available
+  spell, Defend before the Maul releases, then compare a charged strike and
+  Ice Lance during the cooled window. Repeat the timed Defend and grounded
+  attack sequence at Red Dragon with Hierophant. Track defensive casts,
+  damage during openings and healing used.
+- Train Fourfold Surge on a level-75 Archdruid with Storm Memory. Fill
+  Harmony using Bolt, then use Regrowth or gain Stone in combat and verify
+  that the new aspect replaces a duplicate. Confirm the action becomes
+  available with two distinct aspects. Spend during Vesperion's exposed
+  phase. At Archvile, try a ranged action while the shadow armor is up
+  and melee when it fades.
+
 - On a level-35 Conjurer, train Nightmare Fuel and use it from Skills
   against a sleeping enemy. Repeat using a shortcut carried over from
   an older Conjurer or Thaumaturgist save. Check the skill label,
@@ -1013,6 +1035,14 @@ Cerberus, and Dwarf Grandmaster on the two late named bosses. Record
 whether repeated Prone or a strong attack removes meaningful decisions
 despite a fast finish. Compare on the holdout before drawing a
 conclusion about the class across the campaign.
+
+The [reliable class audit](../CAMPAIGN_PROGRESSION_VERIFICATION.md#reliable-class-balance-audit)
+isolates repeated Prone on Red Dragon and Cerberus. With Elf or Gnome
+Rogue, compare regular Stumble Upon use with another learned attack.
+Record how often the enemy loses an active opportunity. On Human Lycan,
+compare normal attacks and Mortal Strike at both bosses. On Berserker,
+track whether early pressure or a late boss accounts for the unusually
+low consumable use across completed routes.
 
 For the late-boss follow-up, compare guarding from the first warning with
 guarding just before the forecasted release. Use a saved Templar or Wizard

@@ -2166,23 +2166,8 @@ class Nightmare(Fiend):
             self.flying = not airborne
             self.resistance["Physical"] = 0.25 if airborne else 0.5
             self._set_flight_actions()
-            if airborne:
-                return (
-                    False,
-                    "Nightmare lands; its hooves touch stone and its physical resistance weakens.\n",
-                )
-            return False, "Nightmare takes flight, rising beyond ground-shaking attacks.\n"
+            return False, ""
         self._set_flight_actions()
-        if self._flight_turns == duration:
-            if airborne:
-                return (
-                    True,
-                    "Nightmare folds its wings, preparing to land on its next active turn.\n",
-                )
-            return (
-                True,
-                "Nightmare spreads its wings, preparing to take flight on its next active turn.\n",
-            )
         return True, ""
 
     def _set_flight_actions(self):

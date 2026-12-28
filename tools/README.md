@@ -598,6 +598,11 @@ records the paired cohorts and the Jeweler and Behemoth checks.
 Use `--study cleric-attrition` to compare Cleric and Hierophant tactics at the
 Funhouse Mimics, Jester, Unicorn and Basilisk. See the
 [paired attrition results](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#cleric-and-hierophant-attrition).
+Use `--study four-class-balance` to compare the Knight Enchanter, Archdruid,
+Hierophant and Seeker policies. Add `--study archdruid-surge` to prioritize
+earned Fourfold Surge training from level 75. The
+[four-class comparison](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#four-class-campaign-balance)
+records matched cohorts, controls and encounter outcomes.
 For the targeted cohort, supply `--baseline` pointing to the prior full
 finale-readiness routes CSV. Export rejects wrong identities, invalid
 intents, errors and incomplete receipts. This is a screening design, not
