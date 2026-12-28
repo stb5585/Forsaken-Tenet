@@ -891,7 +891,7 @@
             "Gold"
           ],
           "Reward Number": 600,
-          "Experience": 2100,
+          "Experience": 1000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -902,6 +902,7 @@
       "10": {
         "The Broken Patrol Line": {
           "Level Gated": false,
+          "Minimum Level": 10,
           "Who": "Sergeant",
           "Type": "Locate",
           "What": "Checkpoint sign",
@@ -967,7 +968,7 @@
             "Gold"
           ],
           "Reward Number": 1500,
-          "Experience": 17750,
+          "Experience": 18850,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",

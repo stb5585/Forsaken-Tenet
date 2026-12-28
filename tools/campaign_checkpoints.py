@@ -357,6 +357,7 @@ class CampaignHarness:
 
         with (
             patch.object(inn, "StorySceneScreen", partial(Presentation, self.transcript)),
+            patch.object(quest_manager, "StorySceneScreen", partial(Presentation, self.transcript)),
             patch.object(barracks, "StorySceneScreen", partial(Presentation, self.transcript)),
         ):
             self.step = "opening"

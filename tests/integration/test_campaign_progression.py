@@ -174,8 +174,8 @@ def test_post_promotion_redistribution_preserves_early_reports_and_reward_budget
     quests = progression.quest_catalog()
     assert quests["Uncertain Reports"]["Experience"] == 8500
     assert [quests[name]["Experience"] for name in progression.PATROL_REPORTS] == [
-        2100,
-        17750,
+        1000,
+        18850,
         11000,
         31200,
     ]
