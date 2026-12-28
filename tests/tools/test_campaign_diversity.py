@@ -44,6 +44,26 @@ def test_illegal_race_path_and_base_rejected():
     assert player.cls.name == "Mage"
 
 
+def test_race_grid_covers_every_legal_pair_on_matched_itineraries():
+    original = diversity.diverse_cases()
+    grid = diversity.race_grid_cases()
+    assert grid[: len(original)] == original
+    assert [case.index for case in grid] == list(range(len(grid)))
+    itins = {case.itinerary[0]: case.itinerary for case in original}
+    assert all(case.itinerary == itins[case.itinerary[0]] for case in grid)
+    actual = {(case.itinerary[0], case.race) for case in grid}
+    assert len(actual) == len(grid)
+    expected = set()
+    for path in campaign.class_routes():
+        for name, create in diversity.races_dict.items():
+            race = create()
+            if path[0] in race.cls_res["Base"] and diversity.race_allows_promotion(
+                race, 1, path[1]
+            ):
+                expected.add((path, name))
+    assert actual == expected
+
+
 def test_progression_policy_is_opt_in_and_uses_actual_class():
     case = diversity.targeted_cases()[0]
     with readiness.seeded(42):

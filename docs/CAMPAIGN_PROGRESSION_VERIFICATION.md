@@ -4849,3 +4849,124 @@ Ice Block against Archvile, and force contact and the kill roll on
 Oblivion. The Dharma wearer survives while the Shadow damage and stat
 drain still appear in the combat log. Hands-on timing and clarity
 checks remain in the [playtest queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay).
+
+## Diverse campaign balance audit after PR 168
+
+The [audit plan](exec-plans/active/2026-12-28-diverse-campaign-balance.md)
+records the seeds, policies, and export commands. Each race on a class
+path uses that path's same starting seed, optional itinerary and
+preparation. The standard cohort has 26 cases. The extended grid
+includes all 106 legal race/class combinations across the 24 paths.
+
+### Effect of the merge and the opt-in tactics
+
+The 26 canonical rows from the PR 167 and PR 168 merges agree on linked
+combat, resources, story and route outcomes under the same policy
+(`windows` and `death-protection`). Both yield 17 verified endings,
+3,982 linked encounters, and 31,809 scheduled turns. The Behemoth
+lethal-turn correction belongs to Pygame. Its runtime replay verifies
+the Meteor separately from these headless campaigns.
+
+| Same 26 diverse cases | Verified endings | Linked turns | Red Dragon median | Cerberus median | True Vesperion median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Merged control | 17 | 31,809 | 54 | 56 | 70 |
+| Scoped tactics | 17 | 31,785 | 58 | 56.5 | 85 |
+| Stacked tactics | 17 | 31,749 | 58 | 56.5 | 70 |
+
+Only Dwarf and Human Templars change in the canonical cohort. The
+scoped Dwarf route takes 60 → 71 turns on Red Dragon and 46 → 55 on
+Cerberus. The Human takes 39 → 61 on Red Dragon, 42 → 39 on Cerberus,
+and 70 → 85 on true Vesperion. The stacked approach brings the two
+true finales to 50 and 58 turns, respectively. These net totals are
+small beside the changes to individual fights. The
+[canonical comparison CSV](../reports/campaign_progression/2026-12-28-diverse-balance-canonical.csv)
+retains all four modes.
+
+### All legal race/class pairings
+
+Both policies produce the same 63 verified endings out of 106 starts,
+with 41 gameplay stops and two execution errors. Six routes differ in
+their linked fights. Across 15,504 encounters per policy, scheduled
+turns move from 113,642 to 113,459. Winning boss medians move from
+47 to 45.5 for Red Dragon, 52.5 to 54 for Cerberus, and 83 to 84 for
+true Vesperion. The [race grid CSV](../reports/campaign_progression/2026-12-28-diverse-balance-grid.csv)
+records all outcomes, including technical stops.
+
+| Matched case | Earlier policy | Scoped policy | Stacked policy |
+| --- | --- | --- | --- |
+| Half Elf Wizard | Red Dragon 103, Cerberus 38, Vesperion 35 | 23, 38, 35 | 23, 94, 53 |
+| Half Orc Wizard | 59, 74, 42 | 40, 57, 42 | 40, 94, 41 |
+| Half Elf Templar | 48, 44, 87 | 27, 65, 84 | 27, 65, 78 |
+| Gnome Templar | Red Dragon 61, Cerberus 42, defeat to Mind Flayer | 63, 74, same first blocker | 63, 74, same first blocker |
+
+The Wizard Dragon-only tactic helps both Wizard finishers. Applying
+the whole stack costs both of them turns at Cerberus. The broader
+Templar and Wizard stack keeps five of nine endings in that subset,
+the same five as both grid policies.
+
+### Difficulty to prioritize
+
+| Path | Scoped endings | Evidence |
+| --- | ---: | --- |
+| Hierophant | 0/4 | Every race loses to the Funhouse Mimic. On seed 314159, Human times out at Jester and Dwarf times out at an ordinary Basilisk with 483 HP and the enemy at 312 HP after 60 Cleanse casts. |
+| Knight Enchanter | 0/5 | Human and Gnome reach Cerberus and time out at 200 turns with 626 and 724 HP left. The other three lose before second promotion. |
+| Archdruid | 0/3 | Half Elf times out at Vesperion with 896 HP and the boss at 227 HP after 68 Bolt casts. Human falls to Archvile and Elf to Jester. Half Elf and Elf both fall to Jester on the holdout. |
+| Seeker | 1/6 | Half Orc finishes. Human, Elf, Half Elf and Gnome die at Nightmare, and Half Giant dies at Behemoth. Human finishes on the holdout while Half Giant falls to Mind Flayer. |
+| Thaumaturgist | 0/4 | Elf and Gnome lose to Minotaur. Human and Half Elf encounter the Conjurer action dispatch error. |
+
+The Funhouse accounts for 11 first stops at the Mimic and five at
+Jester. Removing only that optional detour on the primary Hierophant
+itinerary lets Human and Dwarf complete the ending. Half Elf and Gnome
+then time out at Unicorn as Clerics. Nightmare accounts for eight first
+stops across the grid. The timeout examples with hundreds of HP remaining
+point to damage or action selection. The earned character still has to
+survive the preceding route to reach those fights.
+
+Conjurer learns Nightmare Fuel into `Spells`, but the ability
+factory returns a skill with `use()`. Human and Half Elf hit the
+missing `cast()` error on the main seed, and Gnome hits it on the
+holdout. The Human crash was reproduced against Brown Slime on floor
+four. An isolated probe places the already learned ability in
+`Skills` after training. Human then finishes, Half Elf loses to
+Wyrm, and Gnome loses to Cerberus. The probe outcomes are recorded
+separately from the merged grid.
+
+### Where the bosses may be too easy
+
+The low-pressure screen requires a win below the lower turn target
+(40 for Red Dragon and Cerberus, 50 for true Vesperion), at least 75%
+HP remaining, and zero combat consumables. Fourteen scoped grid routes
+have at least one such fight.
+
+- **Human Lycan gives the strongest repeat signal.** Red Dragon takes
+  14 and 17 turns at 95% and 83% HP on the two seeds, with no consumables.
+  The holdout Cerberus also takes 21 turns with 78% HP and no consumables.
+  Mortal Strike accounts for most attacks in each of these fights.
+- **Rogue merits encounter-specific review.** All five races finish,
+  and Red Dragon takes 19–26 turns with zero consumables and at least
+  83% HP in the primary grid. Elf and Gnome both spend 30 turns on
+  Cerberus without recorded damage. Stumble Upon repeatedly leaves the
+  bosses prone. Elf Cerberus takes 79 turns on the holdout, and its
+  Archvile and true finale take 120 and 128.
+- **Dwarf Grandmaster of Arms beats Red Dragon in 31 turns on both
+  seeds and Cerberus in 37 and 34, with zero consumables in these four
+  fights.** True Vesperion takes 55 and 57 turns and uses consumables.
+- **Half Orc Ninja is seed-sensitive.** It wins the primary Red Dragon
+  in 17 turns with 84% HP and no consumables. On the holdout it falls
+  to Mind Flayer, while Human Ninja reverses the matchup and finishes.
+
+Beast Master and Berserker each finish on all six legal races, and
+Arcane Trickster and Rogue finish on all five. The strongest raw
+completion counts include Half Orc at 13/15 and Dwarf at 7/8. Elf
+finishes four of 15 starts. Those race totals span different legal
+lineages. The matched class rows and holdouts carry more weight for
+balance decisions.
+
+The [holdout and diagnostic CSV](../reports/campaign_progression/2026-12-28-diverse-balance-holdout.csv)
+records seven endings from 19 selected starts, with 11 gameplay stops
+and one execution error, followed by the separate routing and Funhouse
+comparisons. The holdout also catches the 120-turn Elf
+Rogue Archvile and 200-turn Dwarf Hierophant Basilisk. There are no
+100-turn ordinary fights in the primary grid. Hands-on validation
+should compare the easy boss openings and these ordinary sustain
+loops before changing shared skills or enemy coefficients.

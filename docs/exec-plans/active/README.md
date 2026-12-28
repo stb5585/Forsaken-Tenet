@@ -110,5 +110,7 @@
 
 - [Campaign attrition, pacing and finale access](2026-12-27-campaign-attrition-pacing-and-finale-access.md) — linked and copied encounter comparisons, Jeweler affordability, and the Behemoth lethal-turn replay.
 
+- [Diverse campaign balance after PR 168](2026-12-28-diverse-campaign-balance.md) — full cohort and legal class/race grid, matched race comparisons, and difficulty outliers.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

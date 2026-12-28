@@ -990,6 +990,16 @@ Jeweler tracks from earned characters. In the revised Sorcerer
 routes, note any combat or trap damage before organ failure can start
 and record remaining drinks when either pool is full.
 
+The [diverse balance audit](../CAMPAIGN_PROGRESSION_VERIFICATION.md#diverse-campaign-balance-audit-after-pr-168)
+adds matched tracks for the Funhouse Mimic on Hierophant, sustained
+Basilisk at seed 314159, Cerberus on Human and Gnome Knight Enchanter,
+and the half-elf Archdruid finale. For the low-pressure cases, keep the
+earned build and time Human Lycan at Red Dragon, Elf and Gnome Rogue at
+Cerberus, and Dwarf Grandmaster on the two late named bosses. Record
+whether repeated Prone or a strong attack removes meaningful decisions
+despite a fast finish. Compare on the holdout before drawing a
+conclusion about the class across the campaign.
+
 For the late-boss follow-up, compare guarding from the first warning with
 guarding just before the forecasted release. Use a saved Templar or Wizard
 to time active turns and real seconds around the grounded and cooled-hide
