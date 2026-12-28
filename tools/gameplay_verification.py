@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import signal
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.development_process import run_group
+from tools.development_resources import suite_cli
 from tools.runtime_session import DEFAULT_TIMEOUT, SCENARIOS, VERSION, scenario_seed, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,24 +90,9 @@ def checkout_identity() -> dict:
 def execute_child(command: list[str], env: dict, log: Path, timeout: int) -> int:
     """Bound each entire process group, including the runtime supervisor's SDL worker."""
     with log.open("w", encoding="utf-8") as stream:
-        process = subprocess.Popen(
-            command,
-            cwd=ROOT,
-            env=env,
-            stdout=stream,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
+        return run_group(
+            command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout
         )
-        try:
-            return process.wait(timeout=timeout)
-        except BaseException:
-            # Also clean up descendants if an interactive invocation is interrupted.
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
-            raise
 
 
 def validate_evidence(case: Case, evidence: Path) -> int:
@@ -278,7 +264,14 @@ def run_matrix(profile: str, output: Path) -> dict:
     for index, case in enumerate(cases):
         report["cases"][index]["status"] = "running"
         write_summary(output, report)
-        result = run_case(case, output)
+        try:
+            result = run_case(case, output)
+        except KeyboardInterrupt:
+            report["cases"][index]["status"] = "cancelled"
+            report["status"] = "cancelled"
+            report["elapsed_seconds"] = round(time.monotonic() - started, 3)
+            write_summary(output, report)
+            raise
         report["cases"][index] = result
         print(
             f"{result['status'].upper()} {case.id} ({result['elapsed_seconds']:.1f}s)", flush=True
@@ -301,6 +294,8 @@ def main(argv=None) -> int:
         parser.error("the verification supervisor requires POSIX process groups")
     try:
         report = run_matrix(args.profile, args.output_dir)
+    except KeyboardInterrupt:
+        return 130
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Evidence: {args.output_dir.resolve() / 'report.json'}")
@@ -308,4 +303,4 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

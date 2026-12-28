@@ -23,6 +23,8 @@ from pathlib import Path
 # Allow running as a script from repo root without installing as a package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.development_resources import suite_cli
+
 try:
     # Analytics suite needs access to consumables for "use items under pressure".
     # Keep this import near the top so failures are obvious (instead of silently
@@ -1160,7 +1162,6 @@ def main() -> int:
             for key in requested
         }
 
-    sim = CombatSimulator()
     summaries: list[MatchupSummary] = []
     pair_results_by_key = defaultdict(list)
     pair_actor_ratios_by_key = defaultdict(list)
@@ -1273,6 +1274,7 @@ def main() -> int:
             return player
 
         for enemy_label, enemy_factory in enemy_factories:
+            sim = CombatSimulator()
             if pair_mode:
                 report = sim.run_simulations(
                     make_player,
@@ -1449,4 +1451,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 # Keep the supervisor free of game/pygame imports: src.paths binds at import time.
+from tools.development_process import run_group
+
 VERSION = 1
 MAX_STEPS = 200
 MAX_FRAMES = 1800
@@ -736,23 +738,24 @@ def run_session(document: dict, output: Path, seed: int, timeout: int) -> int:
     )
     try:
         with (output / "worker.log").open("w", encoding="utf-8") as log:
-            result = subprocess.run(
+            returncode = run_group(
                 [sys.executable, "-m", "tools.runtime_session", "--worker", str(output)],
                 env=env,
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 timeout=timeout,
-                check=False,
             )
         current = json.loads((output / "report.json").read_text(encoding="utf-8"))
-        if result.returncode or current["status"] != "passed":
+        if returncode or current["status"] != "passed":
             if current["status"] != "failed":
-                current.update(
-                    status="failed", error=f"worker exited with code {result.returncode}"
-                )
+                current.update(status="failed", error=f"worker exited with code {returncode}")
             write_json(output / "report.json", current)
             return 1
         return 0
+    except KeyboardInterrupt:
+        report.update(status="cancelled", error="Runtime session interrupted")
+        write_json(output / "report.json", report)
+        return 130
     except subprocess.TimeoutExpired:
         report.update(
             status="timeout", error=f"worker exceeded {timeout}s; see trace.jsonl and worker.log"

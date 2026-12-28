@@ -5,12 +5,12 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from math import ceil
 from pathlib import Path
-from statistics import median
+from tempfile import TemporaryDirectory
 
 from src.core.constants import dungeon_depth
 from src.core.progression.service import race_allows_promotion
@@ -18,6 +18,8 @@ from src.core.races import races_dict
 from tools import campaign_endgame as endgame
 from tools import campaign_progression as campaign
 from tools.campaign_endgame_report import write
+from tools.development_pool import atomic_json, completed
+from tools.development_resources import effective_workers, suite_cli
 from tools.finale_readiness_report import BENCHMARKS
 from tools.mid_campaign_readiness import linked_cases
 from tools.nightmare_readiness_report import followthrough_row, identity
@@ -146,7 +148,7 @@ def run_case(case, *, candidate, counterplay=False, pacing=False, studies=(), di
     )
 
 
-def load_complete(directory, cases, *, candidate, counterplay=False, pacing=False, studies=()):
+def iter_complete(directory, cases, *, candidate, counterplay=False, pacing=False, studies=()):
     """Require precisely the expected case identities and policy receipts."""
     expected = {case.index: case for case in cases}
     paths = list(directory.glob("route-*.json"))
@@ -157,7 +159,6 @@ def load_complete(directory, cases, *, candidate, counterplay=False, pacing=Fals
         or list(directory.glob("error-*.txt"))
     ):
         raise ValueError("Incomplete cohort or execution errors")
-    rows = {}
     for i, path in sorted(files.items()):
         row = json.loads(path.read_text())
         if (
@@ -175,8 +176,12 @@ def load_complete(directory, cases, *, candidate, counterplay=False, pacing=Fals
             event["label"] == "Epilogue save round-trip" for event in row["interaction_evidence"]
         ):
             raise ValueError(f"Ending without save receipt: {i}")
-        rows[i] = row
-    return rows
+        yield i, row
+
+
+def load_complete(directory, cases, **options):
+    """Load validated rows for consumers that need random access."""
+    return dict(iter_complete(directory, cases, **options))
 
 
 def turn_target(enemy, encounter, floor):
@@ -266,21 +271,35 @@ def pacing_rows(case, row):
 
 def duration_summary(rows):
     """Group battle lengths by encounter category and outcome, using nearest-rank p90."""
-    groups = defaultdict(list)
+    groups = defaultdict(Counter)
+    exceeded = Counter()
     for row in rows:
-        groups[row["encounter"], row["outcome"]].append(row)
-    for (encounter, outcome), battles in sorted(groups.items()):
-        turns = sorted(battle["turns"] for battle in battles)
-        count = len(turns)
+        key = row["encounter"], row["outcome"]
+        groups[key][row["turns"]] += 1
+        exceeded[key] += row["over_target"]
+    for (encounter, outcome), histogram in sorted(groups.items()):
+        count = sum(histogram.values())
+
+        def rank(index):
+            for turns, frequency in sorted(histogram.items()):
+                index -= frequency
+                if index <= 0:
+                    return turns
+            raise ValueError("Turn rank exceeds histogram size")
+
         yield {
             "encounter": encounter,
             "outcome": outcome,
             "count": count,
-            "min_turns": turns[0],
-            "median_turns": median(turns),
-            "p90_turns": turns[ceil(0.90 * count) - 1],
-            "max_turns": turns[-1],
-            "over_target": sum(battle["over_target"] for battle in battles),
+            "min_turns": min(histogram),
+            "median_turns": (
+                rank((count + 1) // 2)
+                if count % 2
+                else (rank(count // 2) + rank(count // 2 + 1)) / 2
+            ),
+            "p90_turns": rank(ceil(0.90 * count)),
+            "max_turns": max(histogram),
+            "over_target": exceeded[encounter, outcome],
         }
 
 
@@ -297,7 +316,7 @@ def export(
     studies=(),
 ):
     """Keep separate compact route, milestone and copied-battle receipts."""
-    rows = load_complete(
+    rows = iter_complete(
         directory,
         cases,
         candidate=candidate,
@@ -315,129 +334,153 @@ def export(
         for case in cases:
             if case.race != "Human" or identity(baseline[case.index]) != case.identity:
                 raise ValueError(f"Baseline identity mismatch: {case.index}")
-    summaries, benchmarks, replays, focus, curses, durations = [], [], [], [], [], []
-    for i, row in rows.items():
-        old = baseline.get(i, {})
-        route_durations = list(pacing_rows(i, row))
-        durations.extend(route_durations)
-        summaries.append(
-            {
-                **followthrough_row(i, row),
-                "race": row["race"],
-                "candidate": candidate,
-                **({"counterplay": True} if counterplay else {}),
-                **({"pacing_ready": True} if pacing else {}),
-                **({"studies": ";".join(sorted(studies))} if studies else {}),
-                "prior_failure": old.get("failure", ""),
-                "prior_ending": old.get("ending", ""),
-                "gold": row["gold"],
-                "travel": row["travel"],
-                "retreats": row["retreats"],
-                "fire_affinity": row["affinity"].get("Fire", 0),
-                "guardian_trials": sum(row["story"]["guardian_trials_completed"].values()),
-                "ending_save_roundtrip": any(
-                    e["label"] == "Epilogue save round-trip" for e in row["interaction_evidence"]
-                ),
-                "linked_encounters": len(route_durations),
-                "linked_turns": sum(battle["turns"] for battle in route_durations),
-            }
-        )
-        for event in row.get("curse_evidence", []):
-            curses.append(
+    output.mkdir(parents=True, exist_ok=True)
+    counts = Counter()
+    with TemporaryDirectory(dir=output) as staging:
+        staged = Path(staging)
+
+        def append(name, records):
+            if not records:
+                return
+            filename = staged / f"{prefix}-{name}.csv"
+            header = not filename.exists()
+            with filename.open("a", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(records[0]), lineterminator="\n")
+                if header:
+                    writer.writeheader()
+                writer.writerows(records)
+            counts[name] += len(records)
+
+        for i, row in rows:
+            summaries, benchmarks, replays, focus, curses = [], [], [], [], []
+            old = baseline.get(i, {})
+            route_durations = list(pacing_rows(i, row))
+            summaries.append(
                 {
-                    "case": i,
+                    **followthrough_row(i, row),
                     "race": row["race"],
-                    "event": event["label"],
-                    "position": json.dumps(event["before"]["position"]),
-                    "before": json.dumps(event["before"]["curses"], sort_keys=True),
-                    "after": json.dumps(event["after"]["curses"], sort_keys=True),
-                    "hp_before": event["before"]["hp"],
-                    "hp_after": event["after"]["hp"],
-                    "gold_before": event["before"]["gold"],
-                    "gold_after": event["after"]["gold"],
-                    "charges": event.get("charges", ""),
-                    "message": event.get("message", "").strip(),
+                    "candidate": candidate,
+                    **({"counterplay": True} if counterplay else {}),
+                    **({"pacing_ready": True} if pacing else {}),
+                    **({"studies": ";".join(sorted(studies))} if studies else {}),
+                    "prior_failure": old.get("failure", ""),
+                    "prior_ending": old.get("ending", ""),
+                    "gold": row["gold"],
+                    "travel": row["travel"],
+                    "retreats": row["retreats"],
+                    "fire_affinity": row["affinity"].get("Fire", 0),
+                    "guardian_trials": sum(row["story"]["guardian_trials_completed"].values()),
+                    "ending_save_roundtrip": any(
+                        e["label"] == "Epilogue save round-trip"
+                        for e in row["interaction_evidence"]
+                    ),
+                    "linked_encounters": len(route_durations),
+                    "linked_turns": sum(battle["turns"] for battle in route_durations),
                 }
             )
-        for battle in row["battle_evidence"]:
-            before = battle["before"]
-            fields = {
-                "case": i,
-                "race": row["race"],
-                "route": row["route"],
-                "enemy": battle["label"],
-                "encounter": battle["encounter"],
-                "level": before["level"],
-                "class": before["class"],
-                "hp": before["hp"],
-                "hp_max": before["hp_max"],
-                "mp": before["mp"],
-                "mp_max": before["mp_max"],
-                "weapon": before["equipment"]["Weapon"],
-                "offhand": before["equipment"]["OffHand"],
-                "won": battle["won"],
-                "timeout": battle["timeout"],
-                "turns": battle["turns"],
-                "terminal_hp": battle["terminal_hp"],
-                "terminal_mp": battle["terminal_mp"],
-                "enemy_hp": battle["enemy_hp"],
-            }
-            if battle["label"] in BENCHMARKS or battle["encounter"] in {
-                "guardian",
-                "reflection",
-                "false-final",
-                "true-final",
-            }:
-                benchmarks.append(fields)
-            if battle["label"] in {
-                "Warforged",
-                "Beholder",
-                "Antlion",
-                "Brain Gorger",
-                "Earth Myrmidon",
-                "Behemoth",
-                "Sandworm",
-                "Basilisk",
-                "Shadow Serpent",
-            }:
-                focus.append(fields)
-            if (not battle["won"] or counterplay) and battle["kind"] == "battle":
-                for replay in battle.get("matched_replays", []):
-                    replays.append(
-                        {
-                            **fields,
-                            "battle_seed": battle.get("battle_seed", ""),
-                            "rested": replay["rested"],
-                            "policy": replay["policy"],
-                            "replay_won": replay["won"],
-                            "replay_invalid": replay["invalid"],
-                            "replay_timeout": replay["timeout"],
-                            "replay_turns": replay["turns"],
-                            "replay_hp": replay["hp_left"],
-                            "replay_enemy_hp": replay["enemy_hp"],
-                            "replay_mp": replay["mp_left"],
-                            "replay_entry_hp": replay.get("entry_hp", ""),
-                            "replay_entry_mp": replay.get("entry_mp", ""),
-                            "replay_outcome": replay.get("outcome", ""),
-                            "replay_consumables": replay.get("consumables", ""),
-                            "replay_telemetry": json.dumps(
-                                replay.get("telemetry", {}), sort_keys=True
-                            ),
-                        }
-                    )
-    output.mkdir(parents=True, exist_ok=True)
-    for name, evidence in (
-        ("routes", summaries),
-        ("benchmarks", benchmarks),
-        ("replays", replays),
-        ("ordinary-focus", focus),
-        ("pacing", durations),
-        ("duration-summary", list(duration_summary(durations))),
-    ):
-        write(output, prefix, name, evidence)
-    if counterplay:
-        write(output, prefix, "curses", curses)
-    print(f"{len(summaries)} routes, {len(benchmarks)} benchmarks, {len(replays)} copied replays")
+            for event in row.get("curse_evidence", []):
+                curses.append(
+                    {
+                        "case": i,
+                        "race": row["race"],
+                        "event": event["label"],
+                        "position": json.dumps(event["before"]["position"]),
+                        "before": json.dumps(event["before"]["curses"], sort_keys=True),
+                        "after": json.dumps(event["after"]["curses"], sort_keys=True),
+                        "hp_before": event["before"]["hp"],
+                        "hp_after": event["after"]["hp"],
+                        "gold_before": event["before"]["gold"],
+                        "gold_after": event["after"]["gold"],
+                        "charges": event.get("charges", ""),
+                        "message": event.get("message", "").strip(),
+                    }
+                )
+            for battle in row["battle_evidence"]:
+                before = battle["before"]
+                fields = {
+                    "case": i,
+                    "race": row["race"],
+                    "route": row["route"],
+                    "enemy": battle["label"],
+                    "encounter": battle["encounter"],
+                    "level": before["level"],
+                    "class": before["class"],
+                    "hp": before["hp"],
+                    "hp_max": before["hp_max"],
+                    "mp": before["mp"],
+                    "mp_max": before["mp_max"],
+                    "weapon": before["equipment"]["Weapon"],
+                    "offhand": before["equipment"]["OffHand"],
+                    "won": battle["won"],
+                    "timeout": battle["timeout"],
+                    "turns": battle["turns"],
+                    "terminal_hp": battle["terminal_hp"],
+                    "terminal_mp": battle["terminal_mp"],
+                    "enemy_hp": battle["enemy_hp"],
+                }
+                if battle["label"] in BENCHMARKS or battle["encounter"] in {
+                    "guardian",
+                    "reflection",
+                    "false-final",
+                    "true-final",
+                }:
+                    benchmarks.append(fields)
+                if battle["label"] in {
+                    "Warforged",
+                    "Beholder",
+                    "Antlion",
+                    "Brain Gorger",
+                    "Earth Myrmidon",
+                    "Behemoth",
+                    "Sandworm",
+                    "Basilisk",
+                    "Shadow Serpent",
+                }:
+                    focus.append(fields)
+                if (not battle["won"] or counterplay) and battle["kind"] == "battle":
+                    for replay in battle.get("matched_replays", []):
+                        replays.append(
+                            {
+                                **fields,
+                                "battle_seed": battle.get("battle_seed", ""),
+                                "rested": replay["rested"],
+                                "policy": replay["policy"],
+                                "replay_won": replay["won"],
+                                "replay_invalid": replay["invalid"],
+                                "replay_timeout": replay["timeout"],
+                                "replay_turns": replay["turns"],
+                                "replay_hp": replay["hp_left"],
+                                "replay_enemy_hp": replay["enemy_hp"],
+                                "replay_mp": replay["mp_left"],
+                                "replay_entry_hp": replay.get("entry_hp", ""),
+                                "replay_entry_mp": replay.get("entry_mp", ""),
+                                "replay_outcome": replay.get("outcome", ""),
+                                "replay_consumables": replay.get("consumables", ""),
+                                "replay_telemetry": json.dumps(
+                                    replay.get("telemetry", {}), sort_keys=True
+                                ),
+                            }
+                        )
+            append("routes", summaries)
+            append("benchmarks", benchmarks)
+            append("replays", replays)
+            append("ordinary-focus", focus)
+            append("pacing", route_durations)
+            if counterplay:
+                append("curses", curses)
+        if counts["pacing"]:
+            with (staged / f"{prefix}-pacing.csv").open(newline="") as stream:
+                records = (
+                    {**row, "turns": int(row["turns"]), "over_target": row["over_target"] == "True"}
+                    for row in csv.DictReader(stream)
+                )
+                write(staged, prefix, "duration-summary", list(duration_summary(records)))
+        for filename in staged.iterdir():
+            filename.replace(output / filename.name)
+    print(
+        f"{counts['routes']} routes, {counts['benchmarks']} benchmarks, "
+        f"{counts['replays']} copied replays"
+    )
 
 
 def main():
@@ -512,9 +555,11 @@ def main():
         return
     args.output_dir.mkdir(parents=True, exist_ok=False)
     errors = []
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        pending = {
-            pool.submit(
+    workers = effective_workers(args.workers, len(cases))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+
+        def submit(executor, case):
+            return executor.submit(
                 run_case,
                 case,
                 candidate=not args.control,
@@ -522,11 +567,9 @@ def main():
                 pacing=args.pacing,
                 studies=args.study,
                 diagnose=not args.linked_only,
-            ): case
-            for case in cases
-        }
-        for future in as_completed(pending):
-            case = pending[future]
+            )
+
+        for case, future in completed(pool, cases, submit, workers=workers):
             try:
                 row = future.result()
             except Exception as exc:
@@ -534,9 +577,7 @@ def main():
                 (args.output_dir / f"error-{case.index:03d}.txt").write_text(str(exc))
                 print(f"ERROR {case.index}: {exc}", flush=True)
                 continue
-            (args.output_dir / f"route-{case.index:03d}.json").write_text(
-                json.dumps(row, indent=2, default=str)
-            )
+            atomic_json(args.output_dir / f"route-{case.index:03d}.json", row)
             print(case.index, row["race"], row["route"], row["stage"], row["failure"], flush=True)
     if errors:
         raise RuntimeError(f"Unexpected campaign errors: {sorted(errors)}")
@@ -551,4 +592,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

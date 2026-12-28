@@ -18,6 +18,8 @@ from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_endgame import FinaleScenario
+from tools.development_pool import ordered_map
+from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import ROUTES
 
 BENCHMARKS = (("Merzhin", 60), ("Vesperion", 80))
@@ -211,12 +213,13 @@ def main():
         )
     ]
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    workers = effective_workers(args.workers, len(cases))
     with (
-        ProcessPoolExecutor(max_workers=args.workers) as pool,
+        ProcessPoolExecutor(max_workers=workers) as pool,
         args.output.open("x", newline="") as stream,
     ):
         writer = None
-        for row in pool.map(measure, cases):
+        for row in ordered_map(pool, measure, cases, workers=workers):
             if writer is None:
                 writer = csv.DictWriter(stream, fieldnames=list(row), lineterminator="\n")
                 writer.writeheader()
@@ -226,4 +229,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

@@ -19,6 +19,8 @@ from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
+from tools.development_pool import json_array, ordered_map
+from tools.development_resources import effective_workers, suite_cli
 
 ROUTES = {"Ninja", "Templar", "Wizard", "Beast Master", "Grandmaster of Arms"}
 LINKED_CASES = (
@@ -277,7 +279,8 @@ def main():
     args = parser.parse_args()
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    workers = effective_workers(args.workers, args.workers)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
         if args.linked or args.tactical_subset or args.gear_subset or args.behemoth_subset:
             cases = linked_cases(args.preparation)
             if args.tactical_subset or args.gear_subset or args.behemoth_subset:
@@ -289,9 +292,18 @@ def main():
                 cases = [
                     case for case in cases if (case[0][-1], case[1], case[2], case[-1]) in selected
                 ]
-            rows = list(pool.map(linked_probe, cases))
-            (out / "routes.json").write_text(json.dumps(rows) + "\n", encoding="utf-8")
-            resources.write_csv(out / "summary.csv", (resources.summarize(row) for row in rows))
+            summaries = []
+
+            def linked_rows():
+                for row in ordered_map(pool, linked_probe, cases, workers=workers):
+                    summaries.append(resources.summarize(row))
+                    yield row
+
+            temporary = out / "routes.json.partial"
+            with temporary.open("w", encoding="utf-8") as stream:
+                json_array(stream, linked_rows())
+            temporary.replace(out / "routes.json")
+            resources.write_csv(out / "summary.csv", summaries)
         elif args.ordinary_rested or args.beholder_response:
             enemies_to_probe = (
                 (("Beholder", enemies.Beholder),) if args.beholder_response else ORDINARY_BLOCKERS
@@ -311,7 +323,9 @@ def main():
             ]
             rows = [
                 row
-                for pair in pool.map(partial(ordinary_probe, policies=policies), cases)
+                for pair in ordered_map(
+                    pool, partial(ordinary_probe, policies=policies), cases, workers=workers
+                )
                 for row in pair
             ]
             filename = "beholder-response.csv" if args.beholder_response else "ordinary-rested.csv"
@@ -342,7 +356,7 @@ def main():
                 for seed in (42, 1337)
                 for funhouse in (False, True)
             ]
-            rows = list(pool.map(mimic_probe, cases))
+            rows = list(ordered_map(pool, mimic_probe, cases, workers=workers))
             resources.write_csv(out / "rested.csv", rows)
             for level in (45, 52):
                 for variant in ("former", "token"):
@@ -353,4 +367,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

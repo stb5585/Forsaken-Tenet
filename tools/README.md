@@ -1,5 +1,51 @@
 # Development Tools
 
+See the [development tooling resource audit](../docs/exec-plans/active/2026-12-28-development-resource-audit.md)
+for worker defaults, subprocess ownership, and the proposed workstation limits.
+
+## Development workload limits
+
+On Linux, campaign and balance study CLIs and standalone gameplay verification
+share one account-wide heavy-run slot across checkouts. The slot and JSONL
+run receipts live in `~/.local/state/forsaken-tenet/development/` or under
+`XDG_STATE_HOME`. A second independent launch exits with a message. Composite
+commands run their own children within the outer slot.
+
+Campaign pools default to one worker. The effective count is bounded by the
+request, CPU affinity, the workload size where known, and a RAM estimate.
+Swap is excluded. Commands return an error if they cannot admit one worker.
+A missing RAM metric falls back to one worker. The defaults below are
+configurable per launch through environment variables.
+
+| Variable | Default |
+| --- | ---: |
+| `FORSAKEN_TENET_MAX_WORKERS` | 4 |
+| `FORSAKEN_TENET_MEMORY_BUDGET_MIB` | 8192 |
+| `FORSAKEN_TENET_MEMORY_RESERVE_MIB` | 2048 |
+| `FORSAKEN_TENET_PARENT_MEMORY_MIB` | 256 |
+| `FORSAKEN_TENET_WORKER_MEMORY_MIB` | 1024 |
+| `FORSAKEN_TENET_RUN_TIMEOUT_SECONDS` | 14400 |
+
+The launcher sets native library thread limits to one for the managed
+workload. Use `python -m black --workers 1` for multi-file formatting in
+an interactive session. The fixed code verification and Game CI use that
+cap. The regular pytest command remains serial.
+
+The launcher supervises its workload process group and an independent
+watchdog cleans up that group if the launcher dies. Interruptions can leave
+partial evidence. Completed endgame and diversity route receipts use atomic
+renames. Managed runs record duration, process and child RSS high-water
+marks, the effective pool size and peak outstanding futures. RSS figures
+are individual process maxima. They cannot be added to obtain the
+simultaneous memory peak of the whole workload.
+
+Admission limits are estimates. A hard tree-wide memory limit requires
+running inside a memory-limited systemd unit or container. The existing
+rootless Podman agent path already applies hard limits. Direct pytest,
+editor tasks and other unwrapped commands do not take the heavy-run slot.
+The watchdog owns its process group, including descendants that remain in
+that group. Managed nested launchers have their own watchdogs.
+
 ## Agent Context Gate
 
 ```bash

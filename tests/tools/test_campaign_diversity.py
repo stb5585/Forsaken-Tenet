@@ -322,7 +322,9 @@ def test_pacing_export_preserves_itinerary_identity(tmp_path, monkeypatch):
         interaction_evidence=[],
         battle_evidence=[],
     )
-    monkeypatch.setattr(diversity, "load_complete", lambda *args, **kwargs: {case.index: row})
+    monkeypatch.setattr(
+        diversity, "iter_complete", lambda *args, **kwargs: iter([(case.index, row)])
+    )
     diversity.export(
         tmp_path, (case,), candidate=False, output=tmp_path, prefix="test", pacing=True
     )

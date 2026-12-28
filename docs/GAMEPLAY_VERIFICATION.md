@@ -21,11 +21,14 @@ supervisor uses the same Python executable to launch each case in a fresh
 process, sets dummy video/audio drivers and a unique writable game-data path,
 and does not read normal player saves. Campaign saves are retained inside the
 case evidence directory. Every case has an outer 105-second wall-clock
-deadline (runtime workers retain their own 90-second deadline); the supervisor
-kills its process group on outer timeout and continues to the next case.
-Python exit status is 0 only if all cases pass with matching evidence, 1 for a
-failed/timeout case, and 2 for invalid invocation or output path. An interrupted
-run retains running/pending statuses rather than claiming success.
+deadline, and runtime workers retain their own 90-second deadline. The
+supervisor cleans up each case's process group and continues after a case
+timeout. Python exits 0 when all cases pass with matching evidence, 1 for a
+failed or timed-out case, and 2 for invalid invocation or output path.
+Handled interruptions return 130 and record cancellation when the case
+supervisor can update its report. Abrupt termination can leave the last
+recorded running and pending statuses. The CLI shares the workstation's
+[heavy-run slot](../tools/README.md#development-workload-limits).
 
 ## Profiles and coverage
 

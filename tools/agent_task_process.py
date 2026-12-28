@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
-import signal
 import subprocess
 import time
 from pathlib import Path
+
+from tools.development_process import interrupt_on_term, stop_group
 
 MAX_LOG_BYTES = 8 * 1024 * 1024
 MYPY_TARGETS = (
@@ -137,7 +138,7 @@ def run_process(
     process = None
     error = None
     try:
-        with log.open("wb") as stream:
+        with interrupt_on_term(), log.open("wb") as stream:
             with stdin.open("rb") if stdin else open(os.devnull, "rb") as input_file:
                 process = subprocess.Popen(
                     command,
@@ -166,10 +167,7 @@ def run_process(
                 finally:
                     # A child may outlive its CLI leader. Clean up the entire group
                     # even after the leader exits so later attempts cannot race it.
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
+                    stop_group(process.pid)
                     process.wait(timeout=10)
                     if on_spawn:
                         on_spawn(None)
@@ -201,7 +199,18 @@ def verification_commands(task: dict, python: Path, workspace: Path) -> list[tup
     commands += [
         (
             "black",
-            [executable, "-m", "black", "--check", "src", "tests", "tools", "game_pygame.py"],
+            [
+                executable,
+                "-m",
+                "black",
+                "--workers",
+                "1",
+                "--check",
+                "src",
+                "tests",
+                "tools",
+                "game_pygame.py",
+            ],
         ),
         (
             "isort",

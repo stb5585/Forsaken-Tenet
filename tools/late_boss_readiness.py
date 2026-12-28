@@ -15,6 +15,8 @@ from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 from tools.campaign_endgame import measure
+from tools.development_pool import ordered_map
+from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import ROUTES, linked_cases
 
 # Predeclared representative itineraries: previous wins, failures, the four
@@ -125,7 +127,8 @@ def main():
     if args.finale_subset and args.mode != "linked":
         parser.error("--finale-subset requires linked mode")
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    workers = effective_workers(args.workers, args.workers)
+    with ProcessPoolExecutor(max_workers=workers) as pool:
         if args.mode in ("rested", "guardian-rested"):
             probes = [
                 (route, seed, *benchmark)
@@ -138,7 +141,7 @@ def main():
             ]
             with (args.output_dir / "rested.csv").open("w", newline="") as stream:
                 writer = None
-                for rows in pool.map(rested, probes):
+                for rows in ordered_map(pool, rested, probes, workers=workers):
                     if writer is None:
                         writer = csv.DictWriter(
                             stream, fieldnames=list(rows[0]), lineterminator="\n"
@@ -151,7 +154,10 @@ def main():
             selected = list(enumerate(cases()))
             if args.finale_subset:
                 selected = [(i, case) for i, case in selected if i in FINALE_CASE_INDICES]
-            for (index, _), row in zip(selected, pool.map(measure, (case for _, case in selected))):
+            for (index, _), row in zip(
+                selected,
+                ordered_map(pool, measure, (case for _, case in selected), workers=workers),
+            ):
                 (args.output_dir / f"route-{index:03d}.json").write_text(
                     json.dumps(row, indent=2, default=str)
                 )
@@ -159,4 +165,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))
