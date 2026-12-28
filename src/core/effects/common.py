@@ -910,6 +910,11 @@ class DynamicMultiDebuffEffect(Effect):
                 )
 
 
+def active_cleanse_statuses(target: Character) -> tuple[str, ...]:
+    """Return the active status entries removed by Cleanse."""
+    return tuple(name for name, status in target.status_effects.items() if status.active)
+
+
 class CleanseEffect(Effect):
     """Clears all ``status_effects`` (Blind, Stun, Sleep, Poison, etc.)."""
 
@@ -920,17 +925,16 @@ class CleanseEffect(Effect):
             and bool(result.extra.get("use_kwargs", {}).get("fam", False))
         )
         reversed_count = 0
-        for name in list(target.status_effects):
-            if target.status_effects[name].active:
-                duration = max(1, int(target.status_effects[name].duration or 0))
-                target.status_effects[name].active = False
-                result.effects_applied.setdefault("Cleansed", []).append(name)
-                if reverse:
-                    reversed_count += 1
-                    buff = target.stat_effects["Defense"]
-                    buff.active = True
-                    buff.duration = max(duration, int(buff.duration or 0))
-                    buff.extra = max(1, int(getattr(target.stats, "con", 10) * 0.10))
+        for name in active_cleanse_statuses(target):
+            duration = max(1, int(target.status_effects[name].duration or 0))
+            target.status_effects[name].active = False
+            result.effects_applied.setdefault("Cleansed", []).append(name)
+            if reverse:
+                reversed_count += 1
+                buff = target.stat_effects["Defense"]
+                buff.active = True
+                buff.duration = max(duration, int(buff.duration or 0))
+                buff.extra = max(1, int(getattr(target.stats, "con", 10) * 0.10))
         if reversed_count:
             result.extra.setdefault("messages", []).append(
                 f"Uno Reverse Card turns {reversed_count} affliction(s) into protection.\n"

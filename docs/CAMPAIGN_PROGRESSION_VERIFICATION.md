@@ -4998,3 +4998,76 @@ To reproduce, use `tools.campaign_diversity --cohort race-grid
 --study wizard-dragon-pressure` with a new output directory. Select
 cases 57 and 58 with repeated `--case-index` flags. In a separate run
 select case 59 and pass `--seed 314159`.
+
+## Cleric and Hierophant attrition
+
+The comparison reran the four legal Hierophant paths on the PR 170 merge.
+Each pair retained the race, seed, earned preparation, expanded instances,
+patrols, Cockatrice and the Funhouse trap. The test policy uses an available
+cure for Doom, prioritizes offense and earlier HP recovery against the
+token Mimics, and retrieves a disarmed weapon against Jester. It uses
+non-Holy offense against Unicorn and guards Basilisk's forecast gaze
+without repeatedly curing brief or survivable effects. It retains existing
+combat rules and resources.
+
+| Seed | Race | Control through the Funhouse | Scoped tactics through the Funhouse |
+| --- | --- | --- | --- |
+| 8675309 | Dwarf | First Mimic defeat | Ending and save round-trip verified |
+| 8675309 | Human | First Mimic defeat | Ending and save round-trip verified |
+| 8675309 | Half Elf | First Mimic defeat | Ending and save round-trip verified |
+| 8675309 | Gnome | First Mimic defeat | Ending and save round-trip verified |
+| 314159 | Dwarf | First Basilisk timeout | Red Dragon timeout, 647 enemy HP left |
+| 314159 | Human | Jester timeout | Red Dragon timeout, 66 enemy HP left |
+| 314159 | Half Elf | Third Mimic defeat | Ending and save round-trip verified |
+| 314159 | Gnome | Third Mimic defeat | Ending and save round-trip verified |
+
+The study yielded six verified endings out of eight, up from zero with the
+same route through the trap. Every candidate collected four tokens and
+defeated Jester. All 16 runs recorded zero invalid intents.
+
+- **Funhouse.** On 8675309 the four first Mimics took 16–22 turns with one
+  Cleanse cast each. Jester took 33–118 turns across both seeds. Human's
+  holdout went from a 200-turn Jester timeout to a win in 80.
+- **Unicorn.** The Half Elf and Gnome controls with an alternate benchmark
+  itinerary that skipped the trap had previously timed out after 200 turns
+  and spent 43 and 42 casts on Smite respectively. Through the trap with
+  the scoped tactics, each won its first two Unicorns in 13 and 7 turns.
+  The encounters downstream of different itineraries carry different gear,
+  XP and supplies.
+- **Basilisk.** The Dwarf holdout used Cleanse 60 times and dealt zero
+  damage in the 200-turn control. With the candidate, it won in 24 turns
+  with zero Cleanse casts. Across the four holdout candidates, the first
+  Basilisk took 21–28 turns. The Gnome cleared three on the linked route.
+- **Red Dragon.** All eight candidates reached the dragon. On the holdout,
+  the Dwarf and Human timed out with 1,058 and 848 HP left, respectively.
+  The Gnome won in 198 turns. These results leave a late-fight pacing
+  problem to address separately.
+
+Copied fights on the Dwarf holdout's earned entry builds confirmed the result.
+The third Mimic went from a 26-turn defeat to a 14-turn victory at carried
+HP/MP. At full HP/MP, the control won in 23 turns and the candidate in 14.
+The first Basilisk timed out under the control in both conditions. The
+candidate won in 24 turns at carried resources and 22 at full HP/MP.
+
+### Reproduce the attrition comparison
+
+Run from the repository root. Omit `--study cleric-attrition` for the matched
+control and repeat with seed 314159. Use a new output directory for each run.
+Remove `--linked-only` to collect copied encounter comparisons.
+
+```bash
+export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+export FORSAKEN_TENET_DATA_DIR="$(mktemp -d)"
+./.venv/bin/python -m tools.campaign_diversity --cohort race-grid \
+  --control --counterplay --pacing --linked-only \
+  --study windows --study death-protection --study ordinary-pressure \
+  --study guard --study wizard-dragon-pressure --study cleric-attrition \
+  --case-index 5 --case-index 46 --case-index 47 --case-index 48 \
+  --seed 8675309 --workers 4 --output-dir /tmp/cleric-trap-8675309
+```
+
+Combat display regressions cover what Cleanse removes, continuing to allow
+the action, and the absorption label under Sight. SDL replays exercise
+the Cleanse menu and Unicorn label in the active dungeon combat display. The
+[playtest queue](playtest/CURRENT.md#funhouse-attrition-and-ordinary-blocker-acceptance)
+tracks hands-on acceptance.

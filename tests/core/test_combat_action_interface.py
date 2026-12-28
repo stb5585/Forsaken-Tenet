@@ -4,6 +4,8 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
+from src.core.abilities import Cleanse
+from src.core.abilities.descriptions import described_selection_text
 from src.core.abilities.utility import Rally
 from src.core.combat.action_interface import (
     SHORTCUT_SLOT_COUNT,
@@ -15,7 +17,9 @@ from src.core.combat.action_interface import (
     normalize_shortcuts,
     shortcut_presentations,
 )
+from src.core.combat.combat_result import CombatResult
 from src.core.contracts import ActionAvailabilityCode, TimelineEntry
+from src.core.effects.common import CleanseEffect
 
 
 def _player() -> SimpleNamespace:
@@ -104,6 +108,35 @@ def test_engine_owned_target_scope_marks_single_target_action_without_a_target()
 
     assert entry.availability.code is ActionAvailabilityCode.NO_LEGAL_TARGET
     assert "No legal target" in entry.display_label
+
+
+def test_cleanse_combat_preview_matches_the_statuses_removed_by_the_effect():
+    player = _player()
+    player.mana.current = 30
+    cleanse = Cleanse()
+    player.spellbook = {"Spells": {"Cleanse": cleanse}}
+    player.status_effects = {
+        "Poison": SimpleNamespace(active=True, duration=2),
+        "Blind": SimpleNamespace(active=True, duration=1),
+        "Doom": SimpleNamespace(active=False, duration=0),
+    }
+    player.physical_effects = {"Prone": SimpleNamespace(active=True, duration=2)}
+    engine = SimpleNamespace()
+
+    entry = learned_action_presentations(player, engine=engine)[0]
+    assert entry.description.startswith("Clears active statuses: Poison, Blind.")
+    assert described_selection_text(player, cleanse, in_combat=True).startswith(
+        "Clears active statuses: Poison, Blind."
+    )
+    result = CombatResult("Cleanse")
+    CleanseEffect().apply(player, player, result)
+
+    assert result.effects_applied["Cleansed"] == ["Poison", "Blind"]
+    assert player.physical_effects["Prone"].active
+    after = learned_action_presentations(player, engine=engine)[0]
+    assert after.enabled
+    assert after.description.startswith("No active statuses to remove.")
+    assert "No active statuses" not in learned_action_presentations(player)[0].description
 
 
 def test_class_resource_actions_remain_visible_through_magic_suppression():

@@ -38,11 +38,13 @@ from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import (
     CerberusReadinessPolicy,
+    ClericAttritionPolicy,
     ContinuityReviewPolicy,
     EarnedTamingPreparedPolicy,
     EarnedTamingReviewPolicy,
     EncounterReviewPolicy,
     FocusedCounterplayPolicy,
+    FunhouseMimicAttritionPolicy,
     IronGolemRecoveryPolicy,
     LateWindowPolicy,
     NightmareReadinessPolicy,
@@ -79,6 +81,7 @@ PACING_STUDIES = (
     "late-pressure",
     "wizard-dragon-pressure",
     "ordinary-pressure",
+    "cleric-attrition",
 )
 # Intended-tier routes arrive at 30–31; optional Watchpost routes arrive at 34+.
 NIGHTMARE_SORCERER_TIER_MAX_LEVEL = 31
@@ -1245,6 +1248,15 @@ class PacingStudyRun(PacingReadyRun):
         cls = self.player.cls.name
         if not self.mid_campaign():
             return None
+        if "cleric-attrition" in self.studies and cls in {"Cleric", "Hierophant"}:
+            if (kind, name) == ("chest", "Mimic") and self.player.location_z == 7:
+                return FunhouseMimicAttritionPolicy
+            if (kind, name) in {
+                ("ordinary", "Unicorn"),
+                ("ordinary", "Basilisk"),
+                ("named", "Jester"),
+            }:
+                return ClericAttritionPolicy
         if (
             "sorcerer-attrition" in self.studies
             and kind == "ordinary"

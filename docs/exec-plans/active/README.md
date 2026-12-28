@@ -112,5 +112,7 @@
 
 - [Diverse campaign balance after PR 168](2026-12-28-diverse-campaign-balance.md) — full cohort and legal class/race grid, matched race comparisons, and difficulty outliers.
 
+- [Cleric and Hierophant attrition](2026-12-28-cleric-hierophant-attrition.md) — Funhouse survival, combat feedback, and matched Unicorn and Basilisk routes.
+
 See the [plan lifecycle](../README.md). Add or remove entries as plans change
 state; the [roadmap](../../DEVELOPMENT_ROADMAP.md) still owns priority.

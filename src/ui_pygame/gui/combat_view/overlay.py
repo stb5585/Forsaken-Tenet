@@ -353,19 +353,8 @@ class CombatOverlayMixin:
             enemy,
             has_sight,
         )
-        if not hidden_by_invisibility:
-            # Enemy name label at top of sprite
-            font = pygame.font.Font(None, 36)
-            label = presented_enemy_combat_label(enemy, has_sight)
-            name_surf = font.render(label, True, (255, 255, 255))
-            # Add shadow for better readability
-            shadow_surf = font.render(label, True, (0, 0, 0))
-            name_rect = name_surf.get_rect(center=(center_x, center_y - enemy_size - 40))
-            shadow_rect = shadow_surf.get_rect(center=(center_x + 2, center_y - enemy_size - 38))
-            self.screen.blit(shadow_surf, shadow_rect)
-            self.screen.blit(name_surf, name_rect)
-
-        # Enemy HP/MP bars above name (only visible with sight)
+        label_y = center_y - enemy_size - 40
+        # Enemy HP/MP bars above the name are visible with Sight.
         if has_sight:
             bar_width = 250
             bar_height = 25
@@ -419,10 +408,20 @@ class CombatOverlayMixin:
                 self.screen.blit(mp_surf, mp_rect)
                 resource_bottom = mp_y + bar_height
 
-            # Status icons under the HP bar
+            label_y = resource_bottom + 16
             icons = self._collect_status_icons(enemy)
             if icons:
-                self._render_status_icons(icons, bar_x, resource_bottom + 8, max_width=bar_width)
+                self._render_status_icons(icons, bar_x, label_y + 16, max_width=bar_width)
+
+        if not hidden_by_invisibility:
+            font = pygame.font.Font(None, 36)
+            label = self._truncate_text(
+                font, presented_enemy_combat_label(enemy, has_sight), view_width - 24
+            )
+            name_surf = font.render(label, True, (255, 255, 255))
+            shadow_surf = font.render(label, True, (0, 0, 0))
+            self.screen.blit(shadow_surf, shadow_surf.get_rect(center=(center_x + 2, label_y + 2)))
+            self.screen.blit(name_surf, name_surf.get_rect(center=(center_x, label_y)))
 
         self._render_active_impact_effects()
         self._render_floating_texts()

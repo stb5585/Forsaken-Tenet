@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Show what Cleanse can remove in combat and identify elemental absorption
+  on visible enemy combat labels.
 - Route Conjurer's Nightmare Fuel through skill actions and repair its
   spellbook placement when loading existing characters.
 - Honor equipped and innate Death protection against Oblivion's instant-kill
