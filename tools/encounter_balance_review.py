@@ -14,6 +14,7 @@ from src.core.progression import award_experience, cumulative_experience_for_lev
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, ReadinessPolicy
+from tools.development_resources import effective_workers, suite_cli
 from tools.opening_floor_readiness import INTENDED_CASES
 
 VARIANTS = {
@@ -142,7 +143,7 @@ def main():
         for variant in VARIANTS[name]
         if not args.variant or variant in args.variant
     ]
-    with ProcessPoolExecutor(max_workers=args.workers) as executor:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as executor:
         rows = list(executor.map(measure, cases))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="") as stream:
@@ -157,4 +158,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

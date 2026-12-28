@@ -26,6 +26,7 @@ from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools import early_campaign_budget as early
 from tools.analytics.readiness_policy import EncounterReviewPolicy
+from tools.development_resources import effective_workers, suite_cli
 
 BENCHMARKS = (
     ("Cockatrice", 35, enemies.Cockatrice),
@@ -377,7 +378,7 @@ def main():
             else ("baseline",)
         )
     ]
-    with ProcessPoolExecutor(max_workers=args.workers) as executor:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as executor:
         trials = list(executor.map(probe, cases))
     write_rows(args.output_dir / "rested.csv", trials)
     for name, target, _ in BENCHMARKS:
@@ -400,4 +401,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

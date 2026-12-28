@@ -19,6 +19,7 @@ from tools import campaign_progression as campaign
 from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
+from tools.development_resources import effective_workers, suite_cli
 
 ROUTES = {"Ninja", "Templar", "Wizard", "Beast Master", "Grandmaster of Arms"}
 LINKED_CASES = (
@@ -277,7 +278,7 @@ def main():
     args = parser.parse_args()
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, args.workers)) as pool:
         if args.linked or args.tactical_subset or args.gear_subset or args.behemoth_subset:
             cases = linked_cases(args.preparation)
             if args.tactical_subset or args.gear_subset or args.behemoth_subset:
@@ -353,4 +354,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

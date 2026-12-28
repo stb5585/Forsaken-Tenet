@@ -45,6 +45,7 @@ from tools.analytics.combat_simulator import CombatSimulator
 from tools.analytics.simulation_policy import select_default_action
 from tools.analytics.simulation_runner import run_battle
 from tools.analytics.simulation_scenario import SimulationScenario
+from tools.development_resources import suite_cli
 
 PROFILES = ("named", "exploration", "watchpost", "spring", "grotto", "spring-grotto")
 WATCHPOST_PROFILES = {"watchpost", "spring", "grotto", "spring-grotto"}
@@ -899,4 +900,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

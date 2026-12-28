@@ -15,6 +15,7 @@ from src.core.progression import award_experience, cumulative_experience_for_lev
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import CerberusReadinessPolicy, EncounterReviewPolicy
+from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import ROUTES
 from tools.nightmare_readiness_report import IDENTITY, identity
 
@@ -321,7 +322,7 @@ def main():
         (route, seed) for route in campaign.class_routes() if route[-1] in ROUTES for seed in SEEDS
     ]
     with (
-        ProcessPoolExecutor(max_workers=args.workers) as pool,
+        ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as pool,
         args.output.open("x", newline="") as stream,
     ):
         writer = None
@@ -335,4 +336,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

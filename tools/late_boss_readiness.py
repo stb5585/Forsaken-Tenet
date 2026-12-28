@@ -15,6 +15,7 @@ from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 from tools.campaign_endgame import measure
+from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import ROUTES, linked_cases
 
 # Predeclared representative itineraries: previous wins, failures, the four
@@ -125,7 +126,7 @@ def main():
     if args.finale_subset and args.mode != "linked":
         parser.error("--finale-subset requires linked mode")
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, args.workers)) as pool:
         if args.mode in ("rested", "guardian-rested"):
             probes = [
                 (route, seed, *benchmark)
@@ -159,4 +160,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

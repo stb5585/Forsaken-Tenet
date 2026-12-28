@@ -17,6 +17,7 @@ from src.core.combat import CombatEncounter
 from tests.test_framework import TestGameState
 from tools import run_balance_suite
 from tools.analytics.combat_simulator import CombatSimulator
+from tools.development_resources import suite_cli
 
 BASE_CLASSES = ("Warrior", "Mage", "Footpad", "Healer", "Pathfinder")
 HARD_CONTROL_ABILITIES = {
@@ -354,4 +355,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

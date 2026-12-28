@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.development_resources import suite_cli
+
 # Allow running as a script from repo root without installing as a package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -1449,4 +1451,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

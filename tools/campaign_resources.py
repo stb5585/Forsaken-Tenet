@@ -58,6 +58,7 @@ from tools.analytics.readiness_policy import (
 )
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
+from tools.development_resources import suite_cli
 
 PROFILES = ("ordinary", "instances", "expanded", "expanded-instances")
 EARLY_INSTANCES = ("instances", "expanded-instances")
@@ -1609,4 +1610,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

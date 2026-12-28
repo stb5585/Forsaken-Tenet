@@ -201,7 +201,18 @@ def verification_commands(task: dict, python: Path, workspace: Path) -> list[tup
     commands += [
         (
             "black",
-            [executable, "-m", "black", "--check", "src", "tests", "tools", "game_pygame.py"],
+            [
+                executable,
+                "-m",
+                "black",
+                "--workers",
+                "1",
+                "--check",
+                "src",
+                "tests",
+                "tools",
+                "game_pygame.py",
+            ],
         ),
         (
             "isort",

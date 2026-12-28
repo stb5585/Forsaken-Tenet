@@ -1,5 +1,8 @@
 # Development Tools
 
+See the [development tooling resource audit](../docs/exec-plans/active/2026-12-28-development-resource-audit.md)
+for worker defaults, subprocess ownership, and the proposed workstation limits.
+
 ## Agent Context Gate
 
 ```bash

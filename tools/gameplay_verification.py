@@ -12,6 +12,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.development_resources import suite_cli
 from tools.runtime_session import DEFAULT_TIMEOUT, SCENARIOS, VERSION, scenario_seed, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -308,4 +309,4 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(suite_cli(main))

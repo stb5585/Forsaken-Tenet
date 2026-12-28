@@ -65,6 +65,7 @@ from tools.analytics.readiness_policy import (
 )
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
+from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import linked_cases
 
 ENDGAME_TRAVEL_LIMIT = 6500
@@ -2056,7 +2057,7 @@ def main():
         selected = [(i, case[:2] + (args.seed,) + case[3:]) for i, case in selected]
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(selected))) as pool:
         rows = {}
         worker = partial(
             measure_worker,
@@ -2123,4 +2124,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))

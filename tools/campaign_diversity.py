@@ -18,6 +18,7 @@ from src.core.races import races_dict
 from tools import campaign_endgame as endgame
 from tools import campaign_progression as campaign
 from tools.campaign_endgame_report import write
+from tools.development_resources import effective_workers, suite_cli
 from tools.finale_readiness_report import BENCHMARKS
 from tools.mid_campaign_readiness import linked_cases
 from tools.nightmare_readiness_report import followthrough_row, identity
@@ -512,7 +513,7 @@ def main():
         return
     args.output_dir.mkdir(parents=True, exist_ok=False)
     errors = []
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as pool:
         pending = {
             pool.submit(
                 run_case,
@@ -551,4 +552,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(suite_cli(main))
