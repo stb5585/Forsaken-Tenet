@@ -408,6 +408,15 @@ presentation remain outside the exhaustive scope of this slice. See
 [the execution plan](exec-plans/active/2026-12-22-combat-exception-boundaries.md)
 for verification and handoff.
 
+## Combat Counterplay Feedback
+
+The player-facing Cleanse description in combat lists the currently active
+status entries the cast would clear, including an empty-state message.
+The player's selection remains available when legal. Enemy combat labels
+identify elemental absorption (resistance above 100%),
+using the existing Sight rules. For example, a Unicorn absorbs the Holy
+rider from Smite. The weapon hit and the Holy rider resolve separately.
+
 ## Enemy Ability Prerequisites
 
 Enemy priority, legacy, and fallback candidate pools share deterministic

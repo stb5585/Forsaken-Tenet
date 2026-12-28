@@ -100,7 +100,7 @@ class AbilitySelectionMixin:
             (
                 name,
                 f"{name} (MP: {getattr(spell, 'cost', 0)})",
-                described_selection_text(player_char, spell),
+                described_selection_text(player_char, spell, in_combat=True),
             )
             for name, spell in player_char.spellbook["Spells"].items()
             if not getattr(spell, "passive", False)

@@ -2037,8 +2037,9 @@ def test_render_enemy_in_dungeon_uses_combat_sprite_manager_not_combat_artwork(m
     player = _make_character()
     calls = []
     enemy = SimpleNamespace(
-        name="Giant Rat",
-        picture="giantrat.txt",
+        name="Unicorn",
+        picture="unicorn.txt",
+        resistance={"Holy": 1.5, "Poison": 1.0},
         health=SimpleNamespace(current=8, max=12),
         flying=False,
         tunnel=False,
@@ -2049,7 +2050,7 @@ def test_render_enemy_in_dungeon_uses_combat_sprite_manager_not_combat_artwork(m
         class_effects={},
     )
     view.enemy_combat_sprite_manager = SimpleNamespace(
-        get_sprite_key_for_enemy=lambda _enemy: "giant_rat",
+        get_sprite_key_for_enemy=lambda _enemy: "unicorn",
         get_combat_scale_for_enemy=lambda _enemy: 1.25,
         get_scaled_sprite_by_key=lambda key, size: calls.append((key, size))
         or DummySurface(size, text="dungeon-combat-sprite"),
@@ -2067,9 +2068,20 @@ def test_render_enemy_in_dungeon_uses_combat_sprite_manager_not_combat_artwork(m
 
     view.render_enemy_in_dungeon(player, enemy)
 
-    assert calls == [("giant_rat", (400, 400))]
+    assert calls == [("unicorn", (400, 400))]
     assert any(
         getattr(surface, "text", "") == "dungeon-combat-sprite"
+        for surface, _pos, _args, _kwargs in view.screen.blit_calls
+    )
+    assert not any(
+        "Absorb" in getattr(surface, "text", "")
+        for surface, _pos, _args, _kwargs in view.screen.blit_calls
+    )
+
+    view.render_enemy_in_dungeon(player, enemy, show_enemy_details=True)
+
+    assert any(
+        getattr(surface, "text", "") == "Unicorn · Absorb Holy"
         for surface, _pos, _args, _kwargs in view.screen.blit_calls
     )
 

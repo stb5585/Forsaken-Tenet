@@ -675,6 +675,8 @@ Automated lifecycle coverage does not close these manual acceptance items:
 
 ## Funhouse attrition and ordinary blocker acceptance
 
+- Step onto the active floor-four teleporter. Verify the trap triggers
+  immediately and presents the entry scene on the Funhouse floor.
 - At level 45, prepare using genuinely earned funds and owned healing and
   status cures. Enter the Funhouse, verify the four unique token chests
   and unchanged gate and exit. Compare late entry above level 50: token
@@ -689,6 +691,13 @@ Automated lifecycle coverage does not close these manual acceptance items:
   build, with the same owned consumables. Try appropriate cures, equipment,
   elements and control; record action and status history rather than
   assuming a heuristic failure establishes an overtuned enemy.
+- On a Cleric or Hierophant, inspect a Unicorn with Sight and check that
+  `Absorb Holy` is visible. Compare Smite with a neutral weapon attack. Against
+  Basilisk, Defend during the gaze warning, check Cleanse in All Actions and
+  Select Spell with Poison active and after it clears, and use the next
+  safe opening to attack. In the Funhouse, check Cleanse while the Mimic's
+  Doom countdown is active and use owned healing before opening the next
+  chest. Check readability at the smallest supported window size.
 
 ## Jester and Iron Golem counterplay acceptance
 

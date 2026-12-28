@@ -767,14 +767,17 @@ class FocusedCounterplayPolicy(ProgressionReviewPolicy):
     def should_guard(self, engine):
         return guardable_enemy_charge_active(engine.defender)
 
+    def needs_status_response(self, actor):
+        return any(
+            _active(actor, "status_effects", status) for status in ("Doom", "Blind", "Silence")
+        )
+
     def __call__(self, engine):
         actor, enemy = engine.attacker, engine.defender
         if (
             actor is not engine.player
             or self.should_guard(engine)
-            or any(
-                _active(actor, "status_effects", status) for status in ("Doom", "Blind", "Silence")
-            )
+            or self.needs_status_response(actor)
         ):
             return super().__call__(engine)
         actions = engine.available_actions
@@ -828,6 +831,45 @@ class FocusedCounterplayPolicy(ProgressionReviewPolicy):
             if supply:
                 return engine.prepare_intent("Use Item", supply)
         return engine.prepare_intent("Attack")
+
+
+class ClericAttritionPolicy(FocusedCounterplayPolicy):
+    """Use neutral damage through Holy absorption and pressure through brief ailments."""
+
+    def damage_score(self, actor, enemy, ability, action):
+        if enemy.name == "Unicorn" and getattr(ability, "subtyp", "") == "Holy":
+            return 0.0
+        return super().damage_score(actor, enemy, ability, action)
+
+    def needs_status_response(self, actor):
+        # Blind and Silence leave an attack or spell available. Stop for Doom
+        # or poison whose remaining damage threatens the current health pool.
+        poison = actor.status_effects.get("Poison")
+        return _active(actor, "status_effects", "Doom") or bool(
+            poison
+            and poison.active
+            and 1.5 * poison.extra * poison.duration >= actor.health.current
+        )
+
+    def __call__(self, engine):
+        actor, enemy = engine.attacker, engine.defender
+        if (
+            actor is engine.player
+            and enemy.name == "Jester"
+            and actor.is_disarmed()
+            and "Pickup Weapon" in engine.available_actions
+            and not self.needs_status_response(actor)
+        ):
+            self.turn += 1
+            return engine.prepare_intent("Pickup Weapon")
+        return super().__call__(engine)
+
+
+class FunhouseMimicAttritionPolicy(ClericAttritionPolicy):
+    """Answer Doom before it expires and use the health already carried into the trap."""
+
+    def immediate_recovery_threshold(self):
+        return 0.60
 
 
 class IronGolemRecoveryPolicy(FocusedCounterplayPolicy):

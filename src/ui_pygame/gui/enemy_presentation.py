@@ -61,12 +61,22 @@ def presented_enemy_name(enemy, has_sight: bool) -> str:
 
 
 def presented_enemy_combat_label(enemy, has_sight: bool) -> str:
-    """Display an authored encounter phase without rewriting enemy identity."""
+    """Display the visible encounter phase and elemental absorption."""
     name = presented_enemy_name(enemy, has_sight)
     if name == UNSEEN_FORCE_LABEL:
         return name
     phase = getattr(enemy, "encounter_phase_label", None)
-    return f"{name} · {phase}" if phase else name
+    if phase:
+        name = f"{name} · {phase}"
+    if has_sight:
+        absorbed = [
+            element
+            for element, value in (getattr(enemy, "resistance", {}) or {}).items()
+            if isinstance(value, (int, float)) and value > 1
+        ]
+        if absorbed:
+            name = f"{name} · Absorb {', '.join(absorbed)}"
+    return name
 
 
 def redact_hidden_enemy_identities(

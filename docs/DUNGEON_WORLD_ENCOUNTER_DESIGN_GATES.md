@@ -153,6 +153,8 @@ authored behavior remains the compatibility baseline:
 - guaranteed Funhouse Mimic Chest behavior: the distinct capped token
   encounter always grants one token on victory, independently of random
   loot; four unique chests remain necessary for the Jester gate;
+- stepping onto the active floor-four Funhouse teleporter triggers the trap
+  immediately. Defeating the Jester opens the return route;
 - loot popup presentation;
 - inventory grant timing;
 - empty chest fallback.

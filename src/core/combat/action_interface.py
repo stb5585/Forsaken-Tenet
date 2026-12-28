@@ -249,7 +249,7 @@ def learned_action_presentations(
                     engine_action=engine_action,
                     choice=name,
                 ),
-                description=composed_description(player, ability),
+                description=composed_description(player, ability, in_combat=engine is not None),
                 reference=reference,
                 icon_key=ability_icon_key(book, ability),
             )

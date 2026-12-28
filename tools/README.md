@@ -595,6 +595,9 @@ and `late-pressure` or `wizard-dragon-pressure` for forecast guard
 comparisons. The
 [attrition and pacing plan](../docs/exec-plans/active/2026-12-27-campaign-attrition-pacing-and-finale-access.md)
 records the paired cohorts and the Jeweler and Behemoth checks.
+Use `--study cleric-attrition` to compare Cleric and Hierophant tactics at the
+Funhouse Mimics, Jester, Unicorn and Basilisk. See the
+[paired attrition results](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#cleric-and-hierophant-attrition).
 For the targeted cohort, supply `--baseline` pointing to the prior full
 finale-readiness routes CSV. Export rejects wrong identities, invalid
 intents, errors and incomplete receipts. This is a screening design, not

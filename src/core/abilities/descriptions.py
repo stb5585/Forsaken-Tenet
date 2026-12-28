@@ -100,18 +100,28 @@ def ability_modifications(character: Any, ability: Any) -> tuple[AbilityModifica
     return tuple(modifiers)
 
 
-def composed_description(character: Any, ability: Any) -> str:
-    """Return base details plus current conjuration availability and capacity."""
+def composed_description(character: Any, ability: Any, *, in_combat: bool = False) -> str:
+    """Return base details plus current ability-specific context."""
     from ..classes import mage_mechanics
 
     description = str(getattr(ability, "description", "") or "")
+    if in_combat and getattr(ability, "ability_id", None) == "cleanse":
+        from ..effects.common import active_cleanse_statuses
+
+        statuses = active_cleanse_statuses(character)
+        removals = (
+            f"Clears active statuses: {', '.join(statuses)}."
+            if statuses
+            else "No active statuses to remove."
+        )
+        return f"{removals}\n{description}"
     details = mage_mechanics.conjuration_description(character, ability)
     return f"{description}\n\n{details}" if details else description
 
 
-def described_selection_text(character: Any, ability: Any) -> str:
+def described_selection_text(character: Any, ability: Any, *, in_combat: bool = False) -> str:
     """Return compact ability details for combat selection overlays."""
-    description = composed_description(character, ability)
+    description = composed_description(character, ability, in_combat=in_combat)
     modifiers = ability_modifications(character, ability)
     if not modifiers:
         return description
