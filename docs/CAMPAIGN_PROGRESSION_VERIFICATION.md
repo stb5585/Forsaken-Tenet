@@ -5136,7 +5136,9 @@ retain the per-race failures and the stage and level where each one stopped.
   Mind Flayer on the holdout.
 
 Copied fights on the primary candidate's earned builds separated tactics
-from recovery. Human Seeker's Nightmare went from a 61-turn defeat to a
+from recovery. Gnome Knight Enchanter's Cerberus went from 153 to 45
+turns at carried HP/MP and from a timeout to a 45-turn win at full HP/MP.
+Human Seeker's Nightmare went from a 61-turn defeat to a
 60-turn win at carried HP/MP, and from 41 to 35 turns at full HP/MP.
 Dwarf Hierophant's Red Dragon went from 194 to 61 turns at carried HP/MP
 and from a timeout to a 53-turn win at full HP/MP. Half Elf Archdruid's

@@ -1499,6 +1499,7 @@ ARCHDRUID_TREE_NODE_SPECS = (
         "position": (3, 6),
         "level": 75,
         "prerequisites": ("storm-memory",),
+        "connector_channel_columns": {"storm-memory": 3.5},
     },
 )
 
