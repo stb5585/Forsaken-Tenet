@@ -41,6 +41,9 @@ class RecordingFont:
         self.render_calls.append(text)
         return DummySurface((max(8, len(text) * 8), 20), text=text)
 
+    def get_height(self):
+        return 20
+
     def size(self, text):
         return (max(8, len(text) * 8), 20)
 
@@ -64,6 +67,7 @@ def _make_presenter():
         height=700,
         title_font=RecordingFont(),
         normal_font=RecordingFont(),
+        story_title_font=RecordingFont(),
         small_font=RecordingFont(),
         clock=SimpleNamespace(tick=lambda _fps: None),
     )
@@ -85,7 +89,7 @@ def test_main_menu_draw_and_navigation(monkeypatch):
 
     draw_calls = []
     monkeypatch.setattr(
-        "src.ui_pygame.gui.main_menu.pygame.draw.rect",
+        "src.ui_pygame.gui.main_menu.pygame.draw.line",
         lambda *_args, **_kwargs: draw_calls.append((_args, _kwargs)),
     )
     flip_calls = []
@@ -111,8 +115,8 @@ def test_main_menu_draw_and_navigation(monkeypatch):
     assert "The Forsaken Tenet" not in presenter.title_font.render_calls
 
     screen.draw_menu()
-    assert "New Game" in presenter.normal_font.render_calls
-    assert "Load Game" in presenter.normal_font.render_calls
+    assert "New Game" in presenter.story_title_font.render_calls
+    assert "Load Game" in presenter.story_title_font.render_calls
     assert draw_calls
 
     screen.draw()
@@ -219,7 +223,7 @@ def test_main_menu_navigate_uses_screen_runtime(monkeypatch):
     runtime_calls = []
 
     class FakeRuntime:
-        def __init__(self, surface, initial_screen, *, frames_per_second):
+        def __init__(self, surface, initial_screen, *, frames_per_second, presenter):
             runtime_calls.append((surface, initial_screen, frames_per_second))
             self.screen = initial_screen
 

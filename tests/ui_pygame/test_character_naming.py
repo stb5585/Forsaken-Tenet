@@ -46,6 +46,9 @@ class RecordingFont:
     def get_height(self):
         return self._height
 
+    def size(self, text):
+        return (max(8, len(text) * 8), self._height)
+
 
 class RecordingScreen:
     def __init__(self):
@@ -199,8 +202,8 @@ def test_character_naming_portrait_preview_preserves_aspect_ratio():
 
     portrait_rect = screen.portrait_preview_rect()
 
-    assert portrait_rect.width == 225
-    assert portrait_rect.height == 400
+    assert portrait_rect.width == int(portrait_rect.height * 225 / 400)
+    assert screen.preview_rect.contains(portrait_rect)
 
 
 def test_character_naming_navigation_confirm_and_cancel(monkeypatch):

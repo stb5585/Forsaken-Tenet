@@ -33,6 +33,25 @@ def _get_safe_background_surface(presenter, screen):
     return screen.copy()
 
 
+def capture_popup_backdrop(presenter):
+    """Freeze the visible scene for a modal, including across a display change."""
+    frame = presenter.screen.copy()
+    scaled = frame
+
+    def draw():
+        nonlocal scaled
+        screen = presenter.screen
+        if scaled.get_size() != screen.get_size():
+            scaled = (
+                frame
+                if frame.get_size() == screen.get_size()
+                else pygame.transform.smoothscale(frame, screen.get_size())
+            )
+        screen.blit(scaled, (0, 0))
+
+    return draw
+
+
 def popup_close_rect(popup_rect: pygame.Rect) -> pygame.Rect:
     """Return the shared close-button hitbox for popup chrome."""
     return pygame.Rect(popup_rect.right - 30, popup_rect.top + 8, 20, 20)

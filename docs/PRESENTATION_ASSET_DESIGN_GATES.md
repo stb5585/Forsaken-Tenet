@@ -40,7 +40,9 @@ class/race selection behavior.
 
 New Game intro text uses reusable illustrated story cards. Each card shows only
 slow-printed story text over full-screen art: no title, text box, page counter,
-or continue label. Complete passages are wrapped before their characters are
+or continue label. A translucent readability band extends from above the prose
+to the bottom edge of the art. Opening dialogue’s dark backing also extends to
+the viewport bottom. Complete passages are wrapped before their characters are
 revealed so a partly typed word never jumps between lines. Every card fades in
 and out. Keyboard confirm or mouse click first completes the current passage
 and a second activation advances; Escape may skip the remaining story sequence
@@ -585,6 +587,30 @@ category/stat/promotion artwork uses the same retained painted source. The 731-e
 painted source art and recipes, with frame/pixel uniqueness and coverage checks.
 Inspect closely related spells at 32/44/64 px and in learned, blocked, and disabled
 states during manual acceptance. Keep runtime output inside the existing budget.
+
+
+### Ability Icon Semantic Review
+
+Manual playtest found main subjects that were hard to associate with ability
+effects, and secondary motifs that repeated the primary subject or suggested the
+wrong role. The atlas currently uses the secondary artwork for visual variation.
+Review type markers as a proposed design before revising the recipes.
+
+| Visual layer | Review criteria |
+| --- | --- |
+| Main artwork | Show the action and its distinguishing effect with one dominant silhouette. Give related abilities a shared visual language and distinguish their behavior with composition. |
+| Type marker | Evaluate a single fixed corner marker for player-facing roles such as offense, protection, restoration, control, utility, and summoning. Assign it from the ability’s primary effect. Omit it when a role is unclear or the marker would add no information. Reuse the same glyph for the same role and distinguish glyphs by shape. |
+| Rank and state | Keep rank legible and apart from any type marker. Check both against available, locked, and disabled treatments. Keep the name and tooltip as readable references for exact mechanics. |
+
+Start with Adrenaline and Bullionaire, the Heal rank family, and the Conjure
+Potion / Conjure Elixir pair. For each sampled icon, record the ability ID,
+actual effect and targeting, current subject and secondary motif, likely
+interpretation before reading the tooltip, and a proposed correction. Compare
+adjacent choices in the progression tree and quick slots at 32, 44, and 64 px
+with color and in grayscale. Review the samples in game before approving a
+role vocabulary or changing the atlas. Use the existing
+[atlas builder and asset checks](../tools/README.md#ability-portrait-atlas)
+for approved art revisions.
 
 
 ## Asset cache retention

@@ -604,8 +604,9 @@ def test_bestiary_popup_undetailed_boss_does_not_suggest_vision(monkeypatch):
     popup.draw_details(player)
 
     assert "Details unknown." in presenter.normal_font.render_calls
-    assert "Boss details cannot be revealed" in presenter.small_font.render_calls
-    assert "with Vision." in presenter.small_font.render_calls
+    assert "Boss details cannot be revealed with Vision." in " ".join(
+        presenter.small_font.render_calls
+    )
     assert (
         "Use Vision while fighting this enemy to reveal bestiary details."
         not in presenter.small_font.render_calls

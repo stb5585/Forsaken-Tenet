@@ -8,10 +8,12 @@ from pathlib import Path
 import pygame
 
 from src.ui_common.input import UiCommand
+from src.ui_common.text import wrap_text_to_width
 from src.ui_pygame.assets.portrait_manager import PORTRAIT_ROOT, PortraitManager
 
 from .confirmation_popup import ConfirmationPopup
 from .creation_theme import draw_creation_background, draw_creation_panel
+from .menu_layout import menu_unit
 from .shared_flow import SharedScreen, run_screen
 from .town_base import TownColors
 
@@ -49,6 +51,7 @@ class CharacterNamingScreen:
         self.portrait_variant_count = self.portrait_manager.variant_count()
         self.selected_portrait_variant = random.randrange(self.portrait_variant_count)
         self.portrait = self.load_portrait()
+        self._fitted_portrait: pygame.Surface | None = None
         self.previous_portrait_rect: pygame.Rect | None = None
         self.next_portrait_rect: pygame.Rect | None = None
         self.sex_button_rects: dict[str, pygame.Rect] = {}
@@ -82,6 +85,7 @@ class CharacterNamingScreen:
             self.selected_portrait_variant + delta
         ) % self.portrait_variant_count
         self.portrait = self.load_portrait()
+        self._fitted_portrait = None
 
     def select_sex(self, sex: str) -> None:
         selected = self.normalized_sex(sex)
@@ -89,13 +93,14 @@ class CharacterNamingScreen:
             return
         self.sex = selected
         self.portrait = self.load_portrait()
+        self._fitted_portrait = None
 
     def calculate_rects(self) -> None:
         header_height = self.height // 12
         self.header_rect = pygame.Rect(0, 0, self.width, header_height)
 
-        margin = max(24, self.width // 32)
-        gap = max(20, self.width // 48)
+        margin = menu_unit(self.presenter, 28)
+        gap = menu_unit(self.presenter, 20)
         content_top = self.header_rect.bottom
         content_height = self.height - content_top
         panel_width = (self.width - margin * 2 - gap) // 2
@@ -121,14 +126,21 @@ class CharacterNamingScreen:
         if self.portrait is not None:
             source_width, source_height = self.portrait.get_size()
 
-        max_width = min(self.preview_rect.width - 48, 280)
-        max_height = min(max(120, self.preview_rect.height - 190), 400)
+        max_width = max(1, self.preview_rect.width - 2 * menu_unit(self.presenter, 70))
+        reserved = (
+            menu_unit(self.presenter, 120)
+            + self.small_font.get_height()
+            + 3 * self.normal_font.get_height()
+        )
+        max_height = max(
+            1, min(menu_unit(self.presenter, 440), self.preview_rect.height - reserved)
+        )
         scale = min(max_width / source_width, max_height / source_height)
         portrait_width = max(1, int(source_width * scale))
         portrait_height = max(1, int(source_height * scale))
         portrait_rect = pygame.Rect(0, 0, portrait_width, portrait_height)
         portrait_rect.centerx = self.preview_rect.centerx
-        portrait_rect.top = self.preview_rect.top + 30
+        portrait_rect.top = self.preview_rect.top + menu_unit(self.presenter, 20)
         return portrait_rect
 
     def draw_preview(self) -> None:
@@ -144,8 +156,14 @@ class CharacterNamingScreen:
         pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, portrait_rect, 2)
 
         if self.portrait is not None:
-            fitted = pygame.transform.smoothscale(self.portrait, portrait_rect.size)
-            self.screen.blit(fitted, portrait_rect)
+            if (
+                self._fitted_portrait is None
+                or self._fitted_portrait.get_size() != portrait_rect.size
+            ):
+                self._fitted_portrait = pygame.transform.smoothscale(
+                    self.portrait, portrait_rect.size
+                )
+            self.screen.blit(self._fitted_portrait, portrait_rect)
             pygame.draw.rect(self.screen, self.colors.BORDER_COLOR, portrait_rect, 2)
         else:
             placeholder = self.small_font.render("Portrait", True, self.colors.GRAY)
@@ -159,16 +177,17 @@ class CharacterNamingScreen:
             ("Race", self.race_name),
             ("Class", self.class_name),
         )
-        y = sex_bottom + 22
-        label_x = self.preview_rect.left + 48
-        value_x = self.preview_rect.right - 48
+        y = sex_bottom + menu_unit(self.presenter, 16)
+        padding = menu_unit(self.presenter, 24)
+        label_x = self.preview_rect.left + padding
+        value_x = self.preview_rect.right - padding
         for label, value in details:
             label_text = self.normal_font.render(label, True, self.colors.GRAY)
             value_text = self.normal_font.render(value, True, self.colors.WHITE)
             self.screen.blit(label_text, (label_x, y))
             value_rect = value_text.get_rect(right=value_x, top=y)
             self.screen.blit(value_text, value_rect)
-            y += self.normal_font.get_height() + 16
+            y += self.normal_font.get_height() + menu_unit(self.presenter, 8)
 
     def draw_portrait_controls(self, portrait_rect: pygame.Rect) -> int:
         self.previous_portrait_rect = None
@@ -177,16 +196,17 @@ class CharacterNamingScreen:
         if self.portrait_variant_count <= 1:
             return count_bottom
 
-        button_size = 42
+        button_size = menu_unit(self.presenter, 42)
+        gap = menu_unit(self.presenter, 12)
         center_y = portrait_rect.centery
         self.previous_portrait_rect = pygame.Rect(
-            max(self.preview_rect.left + 12, portrait_rect.left - button_size - 12),
+            portrait_rect.left - button_size - gap,
             center_y - button_size // 2,
             button_size,
             button_size,
         )
         self.next_portrait_rect = pygame.Rect(
-            min(self.preview_rect.right - button_size - 12, portrait_rect.right + 12),
+            portrait_rect.right + gap,
             center_y - button_size // 2,
             button_size,
             button_size,
@@ -203,18 +223,19 @@ class CharacterNamingScreen:
             self.colors.GRAY,
         )
         count_rect = count_text.get_rect(
-            centerx=portrait_rect.centerx, top=portrait_rect.bottom + 8
+            centerx=portrait_rect.centerx,
+            top=portrait_rect.bottom + menu_unit(self.presenter, 8),
         )
         self.screen.blit(count_text, count_rect)
         return count_rect.bottom
 
     def draw_sex_buttons(self, top_y: int) -> int:
-        button_width = min(140, max(96, (self.preview_rect.width - 128) // 2))
-        button_height = 38
-        gap = 18
+        gap = menu_unit(self.presenter, 16)
+        button_width = min(menu_unit(self.presenter, 140), (self.preview_rect.width - gap * 3) // 2)
+        button_height = max(menu_unit(self.presenter, 38), self.normal_font.get_height() + gap)
         total_width = button_width * 2 + gap
         start_x = self.preview_rect.centerx - total_width // 2
-        y = top_y + 14
+        y = top_y + menu_unit(self.presenter, 12)
         self.sex_button_rects = {}
         for index, option in enumerate(SEX_OPTIONS):
             rect = pygame.Rect(
@@ -240,38 +261,47 @@ class CharacterNamingScreen:
             self.background_draw_func,
         )
 
-        x = self.name_rect.left + 42
-        title_y = self.name_rect.top + 52
+        padding = menu_unit(self.presenter, 24)
+        x = self.name_rect.left + padding
+        title_y = self.name_rect.top + padding
         title = self.title_font.render("Choose a Name", True, self.colors.GOLD)
         self.screen.blit(title, (x, title_y))
 
-        input_width = self.name_rect.width - 84
-        input_height = max(64, self.large_font.get_height() + 28)
-        input_rect = pygame.Rect(x, title_y + title.get_height() + 42, input_width, input_height)
+        input_width = self.name_rect.width - padding * 2
+        input_height = self.large_font.get_height() + padding
+        input_rect = pygame.Rect(
+            x, title_y + title.get_height() + padding, input_width, input_height
+        )
         pygame.key.set_text_input_rect(input_rect)
         pygame.draw.rect(self.screen, self.colors.DARK_GRAY, input_rect)
         pygame.draw.rect(self.screen, self.colors.GOLD, input_rect, 2)
 
         display_text = f"{self.text}{getattr(self, 'composition', '')}_"
-        available_width = input_rect.width - 36
+        available_width = input_rect.width - padding
         entry_font = self.large_font
         if entry_font.render(display_text, True, self.colors.WHITE).get_width() > available_width:
             entry_font = self.normal_font
         if entry_font.render(display_text, True, self.colors.WHITE).get_width() > available_width:
             entry_font = self.small_font
         name_surface = entry_font.render(display_text, True, self.colors.WHITE)
-        name_rect = name_surface.get_rect(left=input_rect.left + 18, centery=input_rect.centery)
+        name_rect = name_surface.get_rect(
+            left=input_rect.left + padding // 2, centery=input_rect.centery
+        )
         self.screen.blit(name_surface, name_rect)
 
-        hint = self.small_font.render(
-            "ENTER: Confirm   BACKSPACE: Delete   ESC: Back", True, self.colors.GRAY
-        )
-        hint_rect = hint.get_rect(left=x, top=input_rect.bottom + 24)
-        self.screen.blit(hint, hint_rect)
+        hint_y = input_rect.bottom + menu_unit(self.presenter, 12)
+        for line in wrap_text_to_width(
+            "Enter to confirm. Backspace to delete. Esc to go back.",
+            lambda text: self.small_font.size(text)[0],
+            input_width,
+        ):
+            hint = self.small_font.render(line, True, self.colors.GRAY)
+            self.screen.blit(hint, (x, hint_y))
+            hint_y += hint.get_height() + menu_unit(self.presenter, 2)
 
         current_name = self.text if self.text else "Hero"
         preview = self.normal_font.render(f"Created as {current_name}", True, self.colors.GOLD)
-        preview_rect = preview.get_rect(left=x, bottom=self.name_rect.bottom - 46)
+        preview_rect = preview.get_rect(left=x, bottom=self.name_rect.bottom - padding)
         self.screen.blit(preview, preview_rect)
 
     def draw(self) -> None:

@@ -708,3 +708,30 @@ def test_input_confirmation_and_basic_render_helpers(monkeypatch):
     assert "Map View (Not Implemented)" in presenter.large_font.render_calls
     assert "Hero" in presenter.title_font.render_calls
     assert any(text.startswith("Level:") for text in presenter.normal_font.render_calls)
+
+
+def test_f11_restores_each_display_mode_resolution_and_ignores_repeat(monkeypatch):
+    bundle = _install_presenter_fakes(monkeypatch, fullscreen=True)
+    presenter = bundle.presenter
+    monkeypatch.setattr(presenter, "_refresh_display_fonts", lambda: None)
+    presenter.apply_display_mode(fullscreen=True, resolution=(1366, 768))
+
+    press = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F11)
+    release = pygame.event.Event(pygame.KEYUP, key=pygame.K_F11)
+    assert presenter.handle_display_event(press)
+    assert presenter.handle_display_event(press)
+    assert not presenter.fullscreen
+    presenter.apply_display_mode(fullscreen=False, resolution=(800, 600))
+    assert presenter.handle_display_event(release)
+    assert presenter.handle_display_event(press)
+    assert presenter.fullscreen
+    assert presenter.handle_display_event(release)
+    assert presenter.handle_display_event(press)
+    assert bundle.mode_calls == [
+        ((1920, 1080), (pygame.FULLSCREEN,)),
+        ((1366, 768), (pygame.FULLSCREEN,)),
+        ((640, 480), ()),
+        ((800, 600), ()),
+        ((1366, 768), (pygame.FULLSCREEN,)),
+        ((800, 600), ()),
+    ]

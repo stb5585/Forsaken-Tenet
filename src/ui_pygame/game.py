@@ -24,7 +24,7 @@ from .gui.barracks import BarracksManager
 from .gui.character_naming import CharacterNamingScreen
 from .gui.church import ChurchManager
 from .gui.class_selection import ClassSelectionScreen
-from .gui.confirmation_popup import ChoicePopup, ConfirmationPopup
+from .gui.confirmation_popup import ChoicePopup, ConfirmationPopup, capture_popup_backdrop
 from .gui.dungeon_manager import DungeonManager
 from .gui.game_menu import GameMenuState
 from .gui.inn import InnManager
@@ -134,18 +134,16 @@ class PygameGame:
         remote_playtest_controls=False,
         remote_playtest_input_diagnostics=False,
         remote_playtest_performance_diagnostics=False,
-        fullscreen=False,
+        fullscreen=True,
     ):
         pygame.init()
-        presenter_kwargs = {"fullscreen": True} if fullscreen else {}
-        self.presenter = PygamePresenter(**presenter_kwargs)
+        self.presenter = PygamePresenter(fullscreen=fullscreen)
         self.presenter.game = self  # Expose game to presenter for managers (bounties, etc.)
         self.event_bus = self.presenter.event_bus  # Use the same event bus as presenter
         self.debug_mode = debug_mode
         self.remote_playtest_controls = remote_playtest_controls
         self.remote_playtest_input_diagnostics = remote_playtest_input_diagnostics
         self.remote_playtest_performance_diagnostics = remote_playtest_performance_diagnostics
-        self.fullscreen = fullscreen
         self._random_combat = True
         self.load_files = SaveManager.list_saves()
         self.races_dict = races_dict
@@ -232,28 +230,12 @@ class PygameGame:
             else:
                 message = name
 
-        # Show message-only popup (any key to continue)
-        # Pass a background draw function that maintains current screen state
-        def draw_current_screen():
-            """Redraw the current game state (dungeon or town) to screen."""
-            try:
-                if self.dungeon_manager and self.player_char.location_z > 0:
-                    # In dungeon: render the dungeon view
-                    self.dungeon_manager._render()
-                else:
-                    # In town: render town (currently just black, which is fine)
-                    # The TownMenuScreen would be responsible for drawing if we're in town UI
-                    pass
-            except (AttributeError, pygame.error):
-                return
-
-        if name == "Funhouse Entry":
-            if self.presenter and self.dungeon_manager:
-                yield FunhouseEntryState(self.presenter, draw_current_screen)
+        if name == "Funhouse Entry" and self.presenter and self.dungeon_manager:
+            yield FunhouseEntryState(self.presenter, self.dungeon_manager._render)
 
         popup = ConfirmationPopup(self.presenter, message, show_buttons=False, slow_print=True)
         yield popup.configure(
-            background_draw_func=draw_current_screen,
+            background_draw_func=capture_popup_backdrop(self.presenter),
             flush_events=True,
             require_key_release=True,
             min_display_ms=300,
@@ -299,6 +281,8 @@ class PygameGame:
                 ),
             )
         )
+
+        scene.draw_scene_background()
 
     def debug_level_up(self):
         return run_flow(self, self._debug_level_up_flow())
@@ -500,36 +484,41 @@ class PygameGame:
 
     def _display_settings_flow(self, background_draw_func=None):
         """Let players adjust display mode and persistent dialogue speed."""
-        choices = (
-            ("Windowed 1024 x 768", False, (1024, 768)),
-            ("Windowed 1366 x 768", False, (1366, 768)),
-            ("Windowed 1920 x 1080", False, (1920, 1080)),
-            ("Fullscreen (active display)", True, None),
-        )
         changed = False
         while True:
             dialogue_cps = int(getattr(self.presenter, "story_dialogue_cps", 35))
             selection = yield ChoicePopup(
                 self.presenter,
                 "Settings",
-                ["Window Size", f"Dialogue Speed: {dialogue_speed_label(dialogue_cps)}", "Back"],
-                "Choose a setting to change.",
+                ["Resolution", f"Dialogue Speed: {dialogue_speed_label(dialogue_cps)}", "Back"],
+                "F11 toggles fullscreen and windowed mode.",
             ).configure(background_draw_func=background_draw_func)
             if selection is None or selection == 2:
                 return changed
             if selection == 0:
                 while True:
-                    display_selection = yield ChoicePopup(
+                    fullscreen = self.presenter.fullscreen
+                    choices = self.presenter.resolution_choices()
+                    picker = ChoicePopup(
                         self.presenter,
-                        "Window Size",
+                        "Resolution",
                         [choice[0] for choice in choices] + ["Back"],
-                        "Choose a window size or fullscreen display.",
+                        "Choose a resolution for the active display mode.",
                     ).configure(background_draw_func=background_draw_func)
+
+                    def refresh_if_mode_changed(_elapsed, expected_mode=fullscreen, state=picker):
+                        if expected_mode != self.presenter.fullscreen:
+                            return state.finish()
+                        return None
+
+                    picker.on_update = refresh_if_mode_changed
+                    display_selection = yield picker
+                    if fullscreen != self.presenter.fullscreen:
+                        continue
                     if display_selection is None or display_selection == len(choices):
                         break
-                    _label, fullscreen, resolution = choices[display_selection]
+                    _label, resolution = choices[display_selection]
                     self.presenter.apply_display_mode(fullscreen=fullscreen, resolution=resolution)
-                    self.fullscreen = fullscreen
                     changed = True
                 continue
 
@@ -1985,9 +1974,11 @@ def main() -> int:
         action="store_true",
         help="Print periodic dungeon render/cache timings (requires --remote-playtest-controls)",
     )
-    parser.add_argument(
-        "--fullscreen", action="store_true", help="Use the landscape logical fullscreen display"
+    display_mode = parser.add_mutually_exclusive_group()
+    display_mode.add_argument(
+        "--fullscreen", action="store_true", help="Start fullscreen (default)"
     )
+    display_mode.add_argument("--windowed", action="store_true", help="Start in windowed mode")
     args = parser.parse_args()
 
     install_signal_handlers()
@@ -2009,7 +2000,9 @@ def main() -> int:
                 "--remote-playtest-performance-diagnostics requires --remote-playtest-controls"
             )
         game_kwargs = {"debug_mode": args.debug}
-        if args.fullscreen:
+        if args.windowed:
+            game_kwargs["fullscreen"] = False
+        elif args.fullscreen:
             game_kwargs["fullscreen"] = True
         if args.remote_playtest_controls:
             game_kwargs["remote_playtest_controls"] = True

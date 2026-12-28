@@ -183,8 +183,9 @@ Exit gate:
 
 State: `In Progress — native-resolution dungeon exploration`
 
-Fullscreen now selects the active desktop or virtual-display resolution and
-draws directly to that native Pygame surface. `pygame.SCALED` is not used by
+The desktop game starts fullscreen at the active desktop or virtual-display
+resolution and draws directly to that native Pygame surface. F11 changes
+display mode. The Resolution setting applies to the active mode. `pygame.SCALED` is not used by
 the migrated rendering path. The 1024x768 reference size is layout vocabulary,
 not a low-resolution frame that is enlarged after drawing. `DisplayConfiguration`
 and `LayoutMetrics` define the render viewport, aspect ratio, breakpoint, and

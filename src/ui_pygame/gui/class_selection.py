@@ -4,7 +4,7 @@ Character creation screen for class selection.
 
 import pygame
 
-from .creation_theme import draw_creation_background, draw_creation_panel
+from .creation_theme import draw_creation_background, draw_creation_details, draw_creation_panel
 from .menu_layout import menu_unit, touch_target_height
 from .shared_flow import run_screen, selection_screen
 
@@ -111,121 +111,33 @@ class ClassSelectionScreen:
         class_name = self.available_classes[self.current_selection]
         class_info = self.class_data[class_name]
 
-        x = self.details_rect.left + 20
-        line_height = 18
-
-        # Fixed Y positions for consistent layout
-        name_y = self.details_rect.top + 20
-        desc_y = name_y + 35
-        stats_y = self.details_rect.top + 175
-        equip_y = self.details_rect.top + 350
-        promo_y = self.details_rect.top + 500
-
-        # Class name as title
-        name_text = self.normal_font.render(class_name, True, self.GOLD)
-        self.screen.blit(name_text, (x, name_y))
-
-        # Description (limit lines to avoid pushing sections)
-        if "description" in class_info:
-            desc_lines = class_info["description"].split("\n")
-            y_desc = desc_y
-            max_desc_lines = 5
-            line_count = 0
-            for line in desc_lines:
-                if line.strip() and line_count < max_desc_lines:
-                    text = self.small_font.render(line, True, self.WHITE)
-                    self.screen.blit(text, (x, y_desc))
-                    y_desc += line_height
-                    line_count += 1
-
-        # Starting Stats section (fixed position)
-        if "stats" in class_info:
-            stats_header = self.small_font.render("Starting Stats", True, self.GOLD)
-            self.screen.blit(stats_header, (x, stats_y))
-
-            stats = class_info["stats"]
-
-            col1_x = x
-            col2_x = x + 180
-            col1_y = stats_y + line_height + 5
-            col2_y = stats_y + line_height + 5
-
-            col1_stats = [
-                ("strength", "Strength"),
-                ("intelligence", "Intelligence"),
-                ("wisdom", "Wisdom"),
-                ("constitution", "Constitution"),
-                ("charisma", "Charisma"),
-                ("dexterity", "Dexterity"),
-            ]
-            for stat_key, stat_label in col1_stats:
-                if stat_key in stats:
-                    stat_val = stats[stat_key]["base"]
-                    bonus = stats[stat_key]["bonus"]
-                    display = f"{stat_val}(+{bonus})" if bonus >= 0 else f"{stat_val}({bonus})"
-                    label_text = self.small_font.render(stat_label, True, self.WHITE)
-                    value_text = self.small_font.render(display, True, self.WHITE)
-                    self.screen.blit(label_text, (col1_x, col1_y))
-                    self.screen.blit(value_text, (col1_x + 120, col1_y))
-                    col1_y += line_height - 2
-
-            col2_stats = [
-                ("health", "Health"),
-                ("mana", "Mana"),
-                ("attack", "Attack"),
-                ("defense", "Defense"),
-                ("magic", "Magic"),
-                ("magic_defense", "Magic Defense"),
-            ]
-            for stat_key, stat_label in col2_stats:
-                if stat_key in stats:
-                    stat_val = stats[stat_key]["base"]
-                    bonus = stats[stat_key]["bonus"]
-                    display = f"{stat_val}(+{bonus})" if bonus >= 0 else f"{stat_val}({bonus})"
-                    label_text = self.small_font.render(stat_label, True, self.WHITE)
-                    value_text = self.small_font.render(display, True, self.WHITE)
-                    self.screen.blit(label_text, (col2_x, col2_y))
-                    self.screen.blit(value_text, (col2_x + 120, col2_y))
-                    col2_y += line_height - 2
-
-        # Equipment Restrictions section (fixed position)
-        if "equipment_restrictions" in class_info:
-            equip_header = self.small_font.render("Equipment Restrictions", True, self.GOLD)
-            self.screen.blit(equip_header, (x, equip_y))
-            y_equip = equip_y + line_height + 5
-            restrictions = class_info["equipment_restrictions"]
-            for equip_type, allowed_types in restrictions.items():
-                if allowed_types:
-                    types_str = ", ".join(allowed_types)
-                    equip_text = self.small_font.render(
-                        f"{equip_type.capitalize()}: {types_str}", True, self.WHITE
-                    )
-                    self.screen.blit(equip_text, (x, y_equip))
-                    y_equip += line_height
-
-        # Available Promotions section (fixed position)
-        if "promotions" in class_info and class_info["promotions"]:
-            promo_header = self.small_font.render("Available Promotions", True, self.GOLD)
-            self.screen.blit(promo_header, (x, promo_y))
-            y_promo = promo_y + line_height + 5
-            promo_str = ", ".join(class_info["promotions"])
-            words = promo_str.split(", ")
-            current_line = []
-            for word in words:
-                current_line.append(word)
-                line = ", ".join(current_line)
-                line_width = self.small_font.size(line)[0]
-                if line_width > self.details_rect.width - 60:
-                    current_line.pop()
-                    line = ", ".join(current_line)
-                    text = self.small_font.render(line, True, self.WHITE)
-                    self.screen.blit(text, (x, y_promo))
-                    y_promo += line_height
-                    current_line = [word]
-            if current_line:
-                line = ", ".join(current_line)
-                text = self.small_font.render(line, True, self.WHITE)
-                self.screen.blit(text, (x, y_promo))
+        draw_creation_details(
+            self.presenter,
+            self.details_rect,
+            class_name,
+            class_info.get("description", ""),
+            [
+                (
+                    "Starting Stats",
+                    [
+                        (key.replace("_", " ").title(), f"{stat['base']}({stat['bonus']:+})")
+                        for key, stat in class_info.get("stats", {}).items()
+                    ],
+                ),
+                (
+                    "Equipment Restrictions",
+                    [
+                        f"{slot.capitalize()}: {', '.join(types)}"
+                        for slot, types in class_info.get("equipment_restrictions", {}).items()
+                        if types
+                    ],
+                ),
+                (
+                    "Available Promotions",
+                    ([", ".join(class_info["promotions"])] if class_info.get("promotions") else []),
+                ),
+            ],
+        )
 
     def draw_class_list(self):
         """Draw the class list panel."""

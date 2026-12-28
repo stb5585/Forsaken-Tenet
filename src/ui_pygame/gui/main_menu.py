@@ -55,7 +55,11 @@ class MainMenuScreen:
         """Return clickable rectangles for the current menu options."""
         options = options if options is not None else self.options
         width, height = menu_viewport_size(self.presenter)
-        target_height = touch_target_height(self.presenter)
+        font = getattr(self.presenter, "story_title_font", self.normal_font)
+        target_height = max(
+            touch_target_height(self.presenter),
+            font.get_height() + menu_unit(self.presenter, 12),
+        )
         row_gap = menu_unit(self.presenter, 8, minimum=6)
         menu_width = min(menu_unit(self.presenter, 480), width - menu_unit(self.presenter, 48))
         line_height = target_height + row_gap
@@ -63,7 +67,7 @@ class MainMenuScreen:
         menu_y = height - menu_height - menu_unit(self.presenter, 36)
         rects = []
         for i, option in enumerate(options):
-            text_width, text_height = self.normal_font.size(option)
+            text_width, text_height = font.size(option)
             option_width = min(
                 menu_width - menu_unit(self.presenter, 24),
                 max(menu_unit(self.presenter, 180), text_width + menu_unit(self.presenter, 42)),
@@ -134,35 +138,25 @@ class MainMenuScreen:
 
     def draw_menu(self):
         """Draw the menu options."""
-        width, height = menu_viewport_size(self.presenter)
-        target_height = touch_target_height(self.presenter)
-        row_gap = menu_unit(self.presenter, 8, minimum=6)
-        menu_width = min(menu_unit(self.presenter, 480), width - menu_unit(self.presenter, 48))
-        line_height = target_height + row_gap
-        menu_height = max(1, len(self.options)) * line_height + menu_unit(self.presenter, 28)
-        menu_x = width // 2 - menu_width // 2
-        menu_y = height - menu_height - menu_unit(self.presenter, 36)
-
-        panel = pygame.Surface((menu_width, menu_height), pygame.SRCALPHA)
-        panel.fill((0, 0, 0, 150))
-        self.screen.blit(panel, (menu_x, menu_y))
-
-        option_rects = self.option_rects()
-        for i, option in enumerate(self.options):
-            y = menu_y + menu_unit(self.presenter, 14) + i * line_height
-            text = self.normal_font.render(
-                option, True, self.BLACK if i == self.current_option else self.WHITE
-            )
-
-            # Highlight selected option
-            if i == self.current_option:
-                pygame.draw.rect(self.screen, self.WHITE, option_rects[i])
-                pygame.draw.rect(self.screen, self.GOLD, option_rects[i], 1)
-                text_rect = text.get_rect(centerx=width // 2, top=y)
-                self.screen.blit(text, text_rect)
-            else:
-                text_rect = text.get_rect(centerx=width // 2, top=y)
-                self.screen.blit(text, text_rect)
+        font = getattr(self.presenter, "story_title_font", self.normal_font)
+        shadow_offset = menu_unit(self.presenter, 2, minimum=1)
+        for i, (option, option_rect) in enumerate(zip(self.options, self.option_rects())):
+            selected = i == self.current_option
+            label = font.render(option, True, (255, 219, 143) if selected else (218, 199, 160))
+            text_rect = label.get_rect(center=option_rect.center)
+            shadow = font.render(option, True, self.BLACK)
+            self.screen.blit(shadow, text_rect.move(0, shadow_offset))
+            self.screen.blit(label, text_rect)
+            if selected:
+                y = text_rect.bottom + shadow_offset
+                span = text_rect.width // 3
+                pygame.draw.line(
+                    self.screen,
+                    self.GOLD,
+                    (text_rect.centerx - span, y),
+                    (text_rect.centerx + span, y),
+                    shadow_offset,
+                )
 
     def draw(self):
         """Draw the entire main menu for legacy callers."""
@@ -263,5 +257,10 @@ class MainMenuScreen:
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
-        ScreenRuntime(self.screen, self, frames_per_second=30).run()
+        ScreenRuntime(
+            self.screen,
+            self,
+            frames_per_second=30,
+            presenter=(self.presenter if hasattr(self.presenter, "handle_display_event") else None),
+        ).run()
         return self.selected_option

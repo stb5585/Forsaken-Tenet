@@ -740,13 +740,30 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - At 4K, descend into a dungeon and inspect the character name, class, level,
   XP and resource bars, compass and map for overlap, including with temporary
   status, encumbrance and combat HUD elements. Check minimap interaction.
-- Open Settings from both title and dungeon menus. Use Window Size to switch
-  between fullscreen and windowed modes, return to Settings, and change
-  Dialogue Speed. Check back/cancel and navigation in each submenu.
+- Confirm a normal launch starts fullscreen. Press F11 on the title,
+  in the dungeon, and with a popup open. In each mode, open Settings >
+  Resolution and choose a size. Toggle twice and confirm each mode restores
+  its chosen size. Check Dialogue Speed and cancellation in both modes.
 - On the affected monitor and computer, compare fullscreen and windowed
   navigation, combat responsiveness and exit-from-fullscreen latency. Note
   resolution, hardware, OS and visible stutter; dummy SDL rendering timings do
   not establish actual presentation or display-mode transition performance.
+
+## Title, creation, and story follow-up
+
+- Compare the title at 800×600, 1366×768, and 3840×2160. Check readability of
+  the serif options over the artwork and matching keyboard and pointer focus.
+- Navigate race and class details at each size. Confirm all sections remain
+  readable. Cycle portraits and switch sex on the name screen while toggling
+  fullscreen, then finish character creation. Check that the portrait, arrows,
+  sex controls, and name entry reflow together.
+- Inspect the opening cards and tavern dialogue at fullscreen. The backing
+  should reach the bottom edge. Open an empty and populated Bestiary and
+  check separation between the title, summary, and entry panels.
+- Rescue Timmy from a cave tile. After discovery dialogue, the return notice
+  should appear over the story artwork, followed by loading and then the town
+  reunion dialogue. Repeat a different non-stair return with a notice and
+  check that the originating view stays in place until dismissal.
 
 ## Large-display playtest follow-up
 
@@ -756,9 +773,9 @@ Automated lifecycle coverage does not close these manual acceptance items:
 - Finish a battle at fullscreen and confirm the dim overlay reaches all edges;
   repeat after switching display modes. Check that the Escape menu remains the
   route from town to the main menu.
-- Review ability icons against ability effects, including Adrenaline and
-  Bullionaire, at quick-slot and progression-screen sizes. The generated atlas
-  still uses broad subject categories and needs human semantic review.
+- Use the [ability icon semantic review](../PRESENTATION_ASSET_DESIGN_GATES.md#ability-icon-semantic-review)
+  to record unclear ability subjects and misleading secondary motifs in the
+  quick slots and progression tree.
 - Open a locked chest before accepting Mara's Loose Ends; the recovered Chest
   Lock should use neutral wording and make the existing quest offer available.
   Confirm that accepting and completing it still works with existing saves.

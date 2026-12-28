@@ -196,6 +196,9 @@ class DungeonExplorationState(RuntimeState):
     def render(self, surface):
         self.sync()
         manager = self.view
+        if not manager.running or manager.player_char.in_town():
+            self.present_frame = False
+            return
         self.present_frame = bool(
             manager.view_dirty or manager.ui_dirty or manager._cached_view is None
         )

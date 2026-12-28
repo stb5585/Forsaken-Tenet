@@ -223,7 +223,7 @@ class StorySceneScreen(TownScreenBase):
         except (AttributeError, OSError, TypeError, ValueError, pygame.error):
             return None
 
-    def _draw_scene_background(self) -> None:
+    def draw_scene_background(self) -> None:
         if self.background_draw_func is not None:
             self.background_draw_func()
         else:
@@ -508,7 +508,7 @@ class StorySceneScreen(TownScreenBase):
         if not displayed_beats or displayed_beats[-1] != beat:
             displayed_beats.append(beat)
         self._stage_for_beat(beat)
-        self._draw_scene_background()
+        self.draw_scene_background()
         title_rect, dialogue_rect, portrait_rects = self._layout()
 
         self.draw_semi_transparent_panel(title_rect, alpha=165)
@@ -538,7 +538,10 @@ class StorySceneScreen(TownScreenBase):
                 active_speaker=active_speaker,
             )
 
-        self.draw_semi_transparent_panel(dialogue_rect, alpha=226)
+        dialogue_backing = pygame.Rect(
+            0, dialogue_rect.top, self.width, self.height - dialogue_rect.top
+        )
+        self.draw_semi_transparent_panel(dialogue_backing, alpha=226)
         pygame.draw.line(
             self.screen,
             (174, 130, 32),
