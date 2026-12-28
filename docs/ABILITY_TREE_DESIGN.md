@@ -510,6 +510,10 @@ or stat requirements differ.
   discipline. Development occupies rows 0-5, row 6 is reserved for connector
   routing, and the outer Calling/Construct alternatives enter the promotion
   card from its sides.
+- Nightmare Fuel is an active Conjurer skill that costs 20 MP and
+  damages sleeping targets. Its node and shortcut keep the same IDs.
+  Loading an existing character moves the learned ability from Spells
+  to Skills when the save stores it in the old category.
 - Floating Crystal siphons `10%` of maximum MP after each caster turn, bursts
   after storing `30%` of maximum MP, and multiplies the stored mana by
   `1 + spell power / 100` for its damage. Torchlight halves the random

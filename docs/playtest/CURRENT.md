@@ -927,6 +927,11 @@ Automated lifecycle coverage does not close these manual acceptance items:
 
 ## Campaign duration and class counterplay
 
+- On a level-35 Conjurer, train Nightmare Fuel and use it from Skills
+  against a sleeping enemy. Repeat using a shortcut carried over from
+  an older Conjurer or Thaumaturgist save. Check the skill label,
+  the 20 MP charge, and the combat log when the target is awake or asleep.
+
 Launch `FORSAKEN_TENET_DATA_DIR=<disposable-playtest-directory> ./.venv/bin/python game_pygame.py`
 from the checkout with a real display and sound device. Use fresh progression
 for the opening and continuous tracks. An existing current-schema save copied

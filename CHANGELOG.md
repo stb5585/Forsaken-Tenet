@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Route Conjurer's Nightmare Fuel through skill actions and repair its
+  spellbook placement when loading existing characters.
 - Honor equipped and innate Death protection against Oblivion's instant-kill
   roll. A hit still deals its Shadow damage and can drain the survivor's stats.
 - Add opt-in campaign comparisons for Sorcerer recovery and retreat, long

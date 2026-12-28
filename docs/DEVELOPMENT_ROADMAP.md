@@ -628,8 +628,9 @@ and the Archdruid finale timeout. [Manual acceptance](playtest/CURRENT.md#campai
 and the separate empowered finale design gate remain open.
 
 The [diverse balance audit](CAMPAIGN_PROGRESSION_VERIFICATION.md#diverse-campaign-balance-audit-after-pr-168)
-covers 106 legal race/class pairings. Prioritize the Conjurer Nightmare
-Fuel dispatch error, the repeated Hierophant Funhouse and holdout
+covers 106 legal race/class pairings. The [Nightmare Fuel repair](CAMPAIGN_PROGRESSION_VERIFICATION.md#conjurer-nightmare-fuel-dispatch-repair)
+clears the three Conjurer execution errors. Prioritize the repeated
+Hierophant Funhouse and holdout
 Basilisk stops, and long Knight Enchanter Cerberus and Archdruid
 Vesperion fights. Human Lycan's quick Red Dragon wins repeat across
 seeds. Compare Rogue control and Dwarf Grandmaster late-boss

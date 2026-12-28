@@ -324,6 +324,7 @@ Mystical Vitality,MysticalVitality,Skills,Skill,Power Up,,0,,1.0,,single_opponen
 Natural Attunement,NaturalAttunement,Skills,Skill,Enhance,,5,Mana,1.0,,single_opponent,False,True,,Pathfinder,,False,,"Attune to nature, increasing Defense and Magic Defense."
 Night Moves,NightMoves,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,,Mephit can cast two spells per turn while Shade of Ahool is active.
 Night Terror,NightTerror,Skills,Skill,Power Up,,0,,1.0,,single_opponent,True,True,,Shadowcaster,,False,Terrify,"Increase Terrify damage by 25%, or by 50% when the target is asleep."
+Nightmare Fuel,NightmareFuel,Skills,Skill,Offensive,,20,Mana,1.0,,single_opponent,False,True,,Conjurer,Mad Waitress; Night Hag; Nightmare,False,,"Invade the enemy's dreams, messing with their mind and dealing damage."
 Novel Shielding,NovelShielding,Skills,Skill,Class,,20,Mana,1.0,,single_opponent,False,True,,Spellblade,,False,,Create a three-turn shield with strength equal to twice the power of the equipped Tome.
 Oath's Judgment,OathsJudgment,Skills,Skill,Class,,0,Oath Conviction,1.0,,single_opponent,False,True,,Paladin,,False,,Spend all Oath Conviction on a weapon technique shaped by the sworn vow.
 Oath's Shelter,OathsShelter,Skills,Skill,Class,,0,Oath Conviction,1.0,,single_opponent,False,True,,Paladin,,False,,Spend all Oath Conviction on protection shaped by the sworn vow.
