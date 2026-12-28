@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, Callable
 import pygame
 
 from src.core.events import EventType, get_event_bus
+from src.ui_common.text import wrap_text_to_width
 from src.ui_pygame.gui.mouse_helpers import hit_index, is_left_click, mouse_position
 from src.ui_pygame.screen_runtime import get_events
 from src.ui_pygame.user_settings import load_dialogue_speed
@@ -1197,19 +1198,30 @@ class PygamePresenter(GamePresenter):
 
     def draw_progress_popup_frame(self, header: str, message: str, progress: float) -> None:
         """Render the existing progress popup without polling or presenting the display."""
-        # Popup dimensions and position
-        popup_width = max(420, self.width // 2 - 100)
-        popup_height = 180
-        popup_x = (self.width - popup_width) // 2
-        popup_y = (self.height - popup_height) // 2
-
-        # Progress bar geometry
-        bar_margin = 20
+        unit = self.layout_metrics.unit
+        padding = unit(24)
+        width = min(unit(700), self.width - 2 * padding)
+        header_text = self.normal_font.render(header, True, GOLD)
+        messages = [
+            self.small_font.render(line, True, WHITE)
+            for line in wrap_text_to_width(
+                message, lambda value: self.small_font.size(value)[0], width - 2 * padding
+            )
+        ]
+        gap = unit(8)
+        height = (
+            4 * padding
+            + header_text.get_height()
+            + unit(24)
+            + sum(line.get_height() + gap for line in messages)
+        )
+        popup_rect = pygame.Rect(0, 0, width, height)
+        popup_rect.center = (self.width // 2, self.height // 2)
         bar_rect = pygame.Rect(
-            popup_x + bar_margin,
-            popup_y + popup_height - 60,
-            popup_width - 2 * bar_margin,
-            24,
+            popup_rect.left + padding,
+            popup_rect.bottom - padding - unit(24),
+            width - 2 * padding,
+            unit(24),
         )
 
         # Dim background
@@ -1218,19 +1230,15 @@ class PygamePresenter(GamePresenter):
         self.screen.blit(overlay, (0, 0))
 
         # Popup background
-        popup_rect = pygame.Rect(popup_x, popup_y, popup_width, popup_height)
         pygame.draw.rect(self.screen, (20, 20, 20), popup_rect)
         pygame.draw.rect(self.screen, WHITE, popup_rect, 2)
 
-        # Header
-        header_text = self.normal_font.render(header, True, GOLD)
-        header_rect = header_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 12)
+        header_rect = header_text.get_rect(centerx=popup_rect.centerx, top=popup_rect.top + padding)
         self.screen.blit(header_text, header_rect)
-
-        # Message
-        msg_text = self.small_font.render(message, True, WHITE)
-        msg_rect = msg_text.get_rect(centerx=popup_rect.centerx, top=popup_y + 60)
-        self.screen.blit(msg_text, msg_rect)
+        y = header_rect.bottom + padding
+        for line in messages:
+            self.screen.blit(line, line.get_rect(centerx=popup_rect.centerx, top=y))
+            y += line.get_height() + gap
 
         # Progress bar background and border
         pygame.draw.rect(self.screen, DARK_GRAY, bar_rect)

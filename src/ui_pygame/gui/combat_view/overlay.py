@@ -975,21 +975,25 @@ class CombatOverlayMixin:
         if not line:
             return
 
-        available_width = self.combat_width - 56
-        if available_width <= 0:
+        unit = self.native_unit
+        available_width = self.combat_width - unit(40)
+        if available_width <= unit(60):
             return
 
-        title_font = pygame.font.Font(None, 20)
-        body_font = pygame.font.Font(None, 19)
-        title_text = "Incoming"
-        title_surf = title_font.render(title_text, True, (246, 238, 216))
-        body_text = self._truncate_text(body_font, line, max(120, available_width - 128))
+        title_font = pygame.font.Font(None, unit(20))
+        body_font = pygame.font.Font(None, unit(19))
+        title_surf = title_font.render("Incoming", True, (246, 238, 216))
+        inset = unit(44)
+        body_text = self._truncate_text(body_font, line, available_width - inset - unit(12))
         body_surf = body_font.render(body_text, True, self.colors["telegraph"])
 
-        width = min(max(title_surf.get_width() + body_surf.get_width() + 102, 340), available_width)
-        height = 46
-        x = max(20, (self.combat_width - width) // 2)
-        y = 205 if overlay else 74
+        width = min(
+            max(title_surf.get_width(), body_surf.get_width(), unit(220)) + inset + unit(12),
+            available_width,
+        )
+        height = title_surf.get_height() + body_surf.get_height() + unit(18)
+        x = (self.combat_width - width) // 2
+        y = unit(236 if overlay else 86)
         rect = pygame.Rect(x, y, width, height)
 
         self._draw_panel_surface(
@@ -1003,8 +1007,13 @@ class CombatOverlayMixin:
         pygame.draw.rect(
             self.screen,
             (132, 58, 42),
-            pygame.Rect(rect.left + 10, rect.top + 9, 7, rect.height - 18),
+            pygame.Rect(rect.left + unit(10), rect.top + unit(9), unit(7), rect.height - unit(18)),
         )
-        pygame.draw.circle(self.screen, self.colors["telegraph"], (rect.left + 30, rect.centery), 5)
-        self.screen.blit(title_surf, (rect.left + 44, rect.top + 6))
-        self.screen.blit(body_surf, (rect.left + 44, rect.top + 24))
+        pygame.draw.circle(
+            self.screen, self.colors["telegraph"], (rect.left + unit(30), rect.centery), unit(5)
+        )
+        title_y = rect.top + unit(6)
+        self.screen.blit(title_surf, (rect.left + inset, title_y))
+        self.screen.blit(
+            body_surf, (rect.left + inset, title_y + title_surf.get_height() + unit(4))
+        )

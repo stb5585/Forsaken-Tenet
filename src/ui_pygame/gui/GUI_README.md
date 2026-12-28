@@ -225,6 +225,12 @@ surfaces and magical glow shared with category, stat, and promotion icons. The b
 composes painted secondary motifs and rank badges without name abbreviations; source assets
 stay under `tools/artwork/`, outside the runtime asset payload.
 
+Character and load portraits fit the available panel while preserving their
+aspect ratio. The save-load progress and level-up dialogs measure their text
+and reserve separate regions for headings, body text, and controls.
+Information popups reserve a body between the title and scroll hint.
+Combat banners size from the active display metrics and rendered text.
+
 ### Large-display layout follow-up
 
 Choice and confirmation dialogs, reward selectors, and the shared character

@@ -1874,12 +1874,19 @@ class DungeonHUD:
 
     def _render_combat_indicator(self, enemy, y_offset):
         """Render combat mode indicator at top of HUD."""
-        x_margin = self.hud_x + 20
-
-        # Combat banner background
-        banner_width = self.hud_width - 40
-        banner_height = 50
-        banner_rect = pygame.Rect(x_margin - 10, y_offset - 5, banner_width + 20, banner_height)
+        padding = self._unit(8)
+        heading = self.title_font.render("COMBAT", True, (255, 255, 255))
+        subtitle = None
+        if enemy:
+            player = getattr(self, "_combat_indicator_player_char", None)
+            name = presented_enemy_name(enemy, player is not None and player_has_sight(player))
+            subtitle = self.small_font.render(f"vs. {name}", True, (255, 200, 200))
+        height = heading.get_height() + 2 * padding
+        if subtitle is not None:
+            height += subtitle.get_height() + padding
+        banner_rect = pygame.Rect(
+            self.hud_x + padding, y_offset, self.hud_width - 2 * padding, height
+        )
 
         # Pulsing effect for combat indicator
         pulse = abs((pygame.time.get_ticks() % 1000) / 1000.0 - 0.5) * 2  # 0 to 1 and back
@@ -1894,27 +1901,11 @@ class DungeonHUD:
         # Border
         pygame.draw.rect(self.screen, (220, 50, 50), banner_rect, 3)
 
-        # "COMBAT" text
-        combat_font = pygame.font.Font(None, 32)
-        combat_text = combat_font.render("** COMBAT **", True, (255, 255, 255))
-        text_rect = combat_text.get_rect(center=(self.hud_x + self.hud_width // 2, y_offset + 10))
-        self.screen.blit(combat_text, text_rect)
-
-        # Enemy name below
-        if enemy:
-            enemy_font = pygame.font.Font(None, 24)
-            player_char = getattr(self, "_combat_indicator_player_char", None)
-            has_sight = player_char is not None and player_has_sight(player_char)
-            enemy_name = presented_enemy_name(enemy, has_sight)
-            enemy_text = enemy_font.render(
-                f"vs. {enemy_name}",
-                True,
-                (255, 200, 200),
+        title_rect = heading.get_rect(centerx=banner_rect.centerx, top=banner_rect.top + padding)
+        self.screen.blit(heading, title_rect)
+        if subtitle is not None:
+            self.screen.blit(
+                subtitle,
+                subtitle.get_rect(centerx=banner_rect.centerx, top=title_rect.bottom + padding),
             )
-            enemy_rect = enemy_text.get_rect(
-                center=(self.hud_x + self.hud_width // 2, y_offset + 32)
-            )
-            self.screen.blit(enemy_text, enemy_rect)
-
-        y_offset += banner_height + 5
-        return y_offset
+        return banner_rect.bottom + padding

@@ -41,6 +41,12 @@ class RecordingFont:
     def __init__(self):
         self.render_calls = []
 
+    def get_height(self):
+        return 20
+
+    def size(self, text):
+        return max(8, len(text) * 8), self.get_height()
+
     def render(self, text, _antialias, _color):
         self.render_calls.append(text)
         return DummySurface((max(8, len(text) * 8), 20), text=text)
@@ -110,7 +116,7 @@ def test_level_up_popup_prepares_draws_and_shows(monkeypatch):
     )
     popup.draw_popup()
     assert "LEVEL UP!" in presenter.title_font.render_calls
-    assert "Click or press any key to continue..." in presenter.small_font.render_calls
+    assert any("continue" in text for text in presenter.small_font.render_calls)
     assert draw_calls
 
     presenter.get_background_surface = lambda: "bg-surface"
