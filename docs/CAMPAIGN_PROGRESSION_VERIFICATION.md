@@ -4925,8 +4925,9 @@ survive the preceding route to reach those fights.
 Conjurer learns Nightmare Fuel into `Spells`, but the ability
 factory returns a skill with `use()`. Human and Half Elf hit the
 missing `cast()` error on the main seed, and Gnome hits it on the
-holdout. The Human crash was reproduced against Brown Slime on floor
-four. An isolated probe places the already learned ability in
+holdout. Both main-seed cases reproduce the same crash on the PR 167
+merge against Brown Slime at (1, 5) on floor four. An isolated probe
+places the already learned ability in
 `Skills` after training. Human then finishes, Half Elf loses to
 Wyrm, and Gnome loses to Cerberus. The probe outcomes are recorded
 separately from the merged grid.

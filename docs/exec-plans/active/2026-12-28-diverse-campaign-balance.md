@@ -97,3 +97,5 @@ remain identical. These four outcomes are in the diagnostic CSV.
   suites passed 81 tests.
 - `./.venv/bin/python -m tools.runtime_session --scenario behemoth-meteor --output-dir <new-directory>`
   passed on the merge revision.
+- `./.venv/bin/python -m tools.gameplay_verification --profile extended --output-dir <new-directory>`
+  passed all 42 cases on the audit tooling commit.
