@@ -101,6 +101,11 @@ still apply. The character pays the listed price and chooses whether to
 equip the pendant in place of their current accessory. This gives
 characters on the main route a predictable way to prepare for Oblivion.
 
+The diverse follow-up reached this purchase on 18 routes across all seven
+races. Each could afford the displayed price before buying other equipment.
+Six matched controls would have had insufficient gold after their usual
+purchases. See the [affordability receipts](CAMPAIGN_PROGRESSION_VERIFICATION.md#jeweler-affordability-and-headless-pygame).
+
 ### Opening-floor starter access — December 2026
 
 The opening-floor balance slice following PR #137 changes public Blacksmith

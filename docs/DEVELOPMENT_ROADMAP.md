@@ -618,5 +618,11 @@ verifies a paid Dharma Pendant and the original Templar finale. Follow
 the remaining Sorcerer blockers with the supplies carried beyond Iron
 Golem, recheck the 100-turn Archvile and Behemoth fights in linked play,
 and time the late bosses before revising phase rules.
-Pygame Behemoth lethal-turn parity and [manual acceptance](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
-remain open. The empowered final at 90–95 retains its separate design gate.
+The [post-Golem and pacing follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-golem-attrition-combat-duration-and-finale-access)
+recovers two independent Sorcerer endings, removes the four reproduced
+100-turn outliers without losing a completion in that cohort, and
+verifies the Behemoth lethal turn in Pygame. The diverse Jeweler check
+finds enough gold before shopping at every arrival. Prioritize resource
+continuity on cursed returns, Wizard Cerberus after faster Dragon fights,
+and the Archdruid finale timeout. [Manual acceptance](playtest/CURRENT.md#campaign-duration-and-class-counterplay)
+and the separate empowered finale design gate remain open.

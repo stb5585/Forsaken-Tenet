@@ -212,6 +212,7 @@ def create_scene(scenario):
         "jester-masks",
         "iron-golem-vents",
         "beholder-ray",
+        "behemoth-meteor",
         "red-dragon-breath",
         "cerberus-maul",
     ):
@@ -223,13 +224,15 @@ def create_scene(scenario):
             "jester-masks": (map_tiles.JesterBossRoom, enemies.Jester),
             "iron-golem-vents": (map_tiles.IronGolemBossRoom, enemies.IronGolem),
             "beholder-ray": (map_tiles.CavePath, enemies.Beholder),
+            "behemoth-meteor": (map_tiles.CavePath, enemies.Behemoth),
             "red-dragon-breath": (map_tiles.RedDragonBossRoom, enemies.RedDragon),
             "cerberus-maul": (map_tiles.CerberusBossRoom, enemies.Cerberus),
         }[scenario]
         tile = next(
             tile
             for tile in player.world_dict.values()
-            if isinstance(tile, room_type) and (scenario != "beholder-ray" or tile.z == 5)
+            if isinstance(tile, room_type)
+            and (scenario not in ("beholder-ray", "behemoth-meteor") or tile.z == 5)
         )
         player.location_x, player.location_y, player.location_z = tile.x, tile.y, tile.z
         player.health.current = player.health.max = 4000
@@ -256,6 +259,26 @@ def create_scene(scenario):
                 },
                 *attack_only,
             ]
+        elif scenario == "behemoth-meteor":
+            # A lethal first hit isolates the real death-only reaction.
+            from src.core import abilities
+            from src.core.combat.action_interface import (
+                assign_shortcut,
+                learned_action_presentations,
+            )
+
+            player.stats.dex = 80
+            player.stats.strength = 50
+            player.equipment["Weapon"] = items.Morgenstern()
+            strike = abilities.TrueStrike()
+            player.spellbook["Skills"][strike.name] = strike
+            reference = next(
+                action.reference
+                for action in learned_action_presentations(player)
+                if action.choice == strike.name
+            )
+            assign_shortcut(player, 0, reference)
+            player.health.current = enemy.health.current = enemy.health.max = 1
         elif scenario in ("red-dragon-breath", "cerberus-maul"):
             # Actual authored opening and guard release; isolate the exposed
             # window from unrelated control or burst spells in this UI fixture.
@@ -436,6 +459,18 @@ def snapshot(game, runtime, frame):
             result["combat"]["nightmare_flying"] = enemy.flying
             result["combat"]["nightmare_turns"] = enemy._flight_turns
         enemy = engine.encounter.primary_enemy
+        if enemy.name == "Behemoth":
+            result["combat"]["meteor_reactions"] = sum(
+                "unleashes a powerful attack as it dies" in line
+                for line in combat.combat_view.combat_log
+            )
+            outcome = engine._completed_outcome
+            if outcome is not None:
+                result["combat"].update(
+                    outcome=outcome.result,
+                    reward_xp=outcome.total_experience,
+                    reward_gold=outcome.total_gold,
+                )
         if hasattr(enemy, "_jester_form"):
             result["combat"]["jester_form"] = enemy._jester_form
             result["combat"]["jester_next_form"] = enemy._jester_next_form

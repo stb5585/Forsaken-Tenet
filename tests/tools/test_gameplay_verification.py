@@ -26,7 +26,9 @@ def test_profiles_cover_each_catalog_and_repeat_campaign_only():
     assert set(standard) < set(extended)
     assert len({case.id for case in extended}) == len(extended)
     assert len(extended) == 2 * len(CAMPAIGN_SCENARIOS) + len(RUNTIME_SCENARIOS)
-    assert {case.seed for case in extended if case.family == "runtime"} == {42}
+    runtime_seeds = {case.scenario: case.seed for case in extended if case.family == "runtime"}
+    assert runtime_seeds.pop("behemoth-meteor") == 2
+    assert set(runtime_seeds.values()) == {42}
     assert {case.seed for case in extended if case.family == "campaign"} == {42, 1337}
     with pytest.raises(ValueError, match="Unknown verification profile"):
         verification.matrix("missing")

@@ -12,7 +12,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.runtime_session import DEFAULT_TIMEOUT, SCENARIOS, VERSION, write_json
+from tools.runtime_session import DEFAULT_TIMEOUT, SCENARIOS, VERSION, scenario_seed, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
 # A deliberate, reviewed matrix. A regression test requires campaign catalog parity.
@@ -66,7 +66,7 @@ def matrix(profile: str) -> tuple[Case, ...]:
     seeds = (1337, 42) if profile == "extended" else (1337,)
     return tuple(
         Case("campaign", scenario, seed) for seed in seeds for scenario in CAMPAIGN_SCENARIOS
-    ) + tuple(Case("runtime", scenario, 42) for scenario in SCENARIOS)
+    ) + tuple(Case("runtime", scenario, scenario_seed(scenario)) for scenario in SCENARIOS)
 
 
 def checkout_identity() -> dict:

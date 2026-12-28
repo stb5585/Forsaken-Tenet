@@ -585,6 +585,12 @@ Archvile (`wizard-archvile`), and a paid Dharma Pendant purchase for
 true Vesperion (`death-protection`). The
 [readiness plan](../docs/exec-plans/active/2026-12-27-sorcerer-wizard-finale-readiness.md)
 lists the matched case IDs and control flags.
+Use `sorcerer-attrition` to compare immediate offense after Iron Golem,
+`ordinary-pressure` to compare sustained Archvile and Behemoth fights,
+and `late-pressure` or `wizard-dragon-pressure` for forecast guard
+comparisons. The
+[attrition and pacing plan](../docs/exec-plans/active/2026-12-27-campaign-attrition-pacing-and-finale-access.md)
+records the paired cohorts and the Jeweler and Behemoth checks.
 For the targeted cohort, supply `--baseline` pointing to the prior full
 finale-readiness routes CSV. Export rejects wrong identities, invalid
 intents, errors and incomplete receipts. This is a screening design, not

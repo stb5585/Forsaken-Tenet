@@ -4771,3 +4771,81 @@ covers the actual Jeweler visit, Archvile survival and the Church return.
 4. Recheck earned Jeweler affordability and protection in additional
    classes and races, and verify the Pygame Behemoth lethal-turn parity
    case during the same acceptance pass.
+
+## Post-Golem attrition, combat duration and finale access
+
+The [execution plan](exec-plans/active/2026-12-27-campaign-attrition-pacing-and-finale-access.md)
+records the study flags. The [linked receipts](../reports/campaign_progression/2026-12-27-campaign-attrition-routes.csv)
+track first blockers, turn counts, paid stock and verified endings.
+The [matched receipts](../reports/campaign_progression/2026-12-27-campaign-attrition-matched.csv)
+hold the earned build, enemy and seed fixed, then repeat with full HP and MP.
+
+### Post-Golem Sorcerer progression
+
+| Blocker | Earned entry evidence | Immediate-offense copy |
+| --- | --- | --- |
+| Earth Myrmidon | Cases 18 and 19 spend their openings on Mirror Image and Boost. Goad and repeated Shield Slam or Tremor leave both enemies at 148 HP. | Both win on the first opportunity. |
+| Behemoth | Case 62 arrives with 281/570 HP and no healing potions. The lethal hit kills Behemoth and the linked route still falls. | Wins in 7 turns. |
+| Lich | Case 66 dies in 21 turns with the enemy still at 232 HP and Health Potions still carried. | Wins in 14 turns. |
+| Displacer Beast and Wyvern | On independent seeds, upkeep and potion use delay attacks even with ample mana. | All five copies win. |
+| Warforged | Seed 2027 case 66 arrives with 34/603 HP and dies before its first action. | Both policies lose earned. Immediate offense wins the rested copy. |
+
+Immediate offense recovers nine of ten earned losses in copies. In the
+linked comparisons, both seed 2718 cases progress from Displacer Beast
+defeats to verified endings. The original eight gain progress past
+Earth Myrmidon, Behemoth and Lich, with three endings versus four in the
+control. Cases 22 and 66 fall on cursed returns at 28 and 33 Polydipsia
+turns respectively, both with full mana and no health potions. The 2027
+Warforged route gets past that leg and stops at Archvile. Both 8675309
+routes get past Wyvern and stop at Wyrm or Wind Myrmidon. These linked
+outcomes keep general post-Golem pressure an opt-in comparison.
+
+### Ordinary fights and the late bosses
+
+Immediate offense removes all four reproduced 100-turn fights but
+leaves case 54 without a legal route once its Old Keys run out.
+The sustained-fight policy keeps the usual opening and uses immediate
+offense once at least 14 scheduled opportunities have passed and the
+enemy still has more than half its HP. In the seven-route comparison
+it preserves all seven endings. On the same positions and battle seeds,
+the three Templar Archvile fights go from 116/114/114 to 30/38/44
+turns and the Cleric Behemoth goes from 106 to 51. Total linked combat
+turns fall from 16,498 to 15,674.
+
+| Linked comparison | Endings | Red Dragon winning median | Cerberus winning median | True Vesperion winning median |
+| --- | ---: | ---: | ---: | ---: |
+| Templar control | 6/6 | 74 | 49 | 80 |
+| Templar forecast guard and sustained ordinary pressure | 6/6 | 56.5 | 43 | 72.5 |
+| Wizard control | 4/4 | 79 | 81.5 | 62 |
+| Wizard forecast guard on Red Dragon only | 4/4 | 37.5 | 87 | 68 |
+| Wizard forecast guard across all three fights | 3/4 | 37.5 | 36 | 41 |
+
+Wizard late pressure retains all four earned and rested matched
+Cerberus victories, but case 65 loses its actual linked Cerberus with
+either immediate pressure or the phase-window policy after the faster
+Dragon. Keeping the established Cerberus tactic preserves the ending
+and takes 121 turns on that route. Templar Red Dragon and true
+Vesperion still exceed their targets in most linked runs. Preserve the
+existing phase rules while comparing Wizard defense and resources
+between the Dragon and Cerberus, and Templar offense during exposed
+Vesperion turns.
+
+### Jeweler affordability and headless Pygame
+
+In the 26-route diverse cohort, all 18 Jeweler arrivals across all seven
+races could buy Dharma. Listed prices ranged from 20,652 to 26,923 gold.
+The lowest pre-purchase balance was 105,397. Six control characters had
+less than the pendant's price after their usual purchases, so
+prioritizing the pendant still matters. Verified endings rise from
+13/26 to 17/26. Arcane Trickster, both Templars and Crusader now finish.
+Archdruid reaches the 200-turn timeout with or without the pendant.
+Keep the current price and unlock.
+
+In the seed-2 Pygame replay the merged baseline settles victory after
+a lethal True Strike on Behemoth. The patched screen logs one Meteor
+and settles defeat with no XP or loot. Separate headless fixture checks
+drive the Church menu after a potion holds a thirst tick, select learned
+Ice Block against Archvile, and force contact and the kill roll on
+Oblivion. The Dharma wearer survives while the Shadow damage and stat
+drain still appear in the combat log. Hands-on timing and clarity
+checks remain in the [playtest queue](playtest/CURRENT.md#campaign-duration-and-class-counterplay).
