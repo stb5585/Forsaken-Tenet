@@ -6,6 +6,8 @@ adapter: it invokes that suite from a selected checkout, records compact per-see
 JSONL plus suite text, and supports named singleton opponents missing from the
 stock list. It never edits the selected checkout or gameplay values. Run it in a
 fresh Python process, with the project virtual environment and `PYTHONHASHSEED=0`.
+Managed balance study commands share the
+[development workload slot and resource limits](../tools/README.md#development-workload-limits).
 
 ```bash
 PYTHONHASHSEED=0 ./.venv/bin/python tools/capture_balance_suite.py --root /tmp/balance-before --output reports/balance_baselines/priest_before.jsonl --tier base --level 10 --classes Footpad --enemy-classes WaywardPriest --iters 100 --seed 1337

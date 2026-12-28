@@ -148,8 +148,9 @@ Scripts are validated before launching, with a 64 KiB input, 200-step limit,
 1,800-frame upper budget, and 90-second default wall deadline (1–180 seconds,
 configurable with `--timeout`). An isolated subprocess forces dummy video/audio,
 a new absolute `FORSAKEN_TENET_DATA_DIR`, and seeded Python/gameplay RNGs.
-The supervisor kills a timed-out worker and preserves earlier artifacts.
-Exit 0 = passed, 1 = runtime/assertion failure or timeout, 2 = invalid invocation.
+The supervisor cleans up the worker group and preserves earlier artifacts.
+Exit 0 = passed, 1 = runtime/assertion failure or timeout, 2 = invalid
+invocation, and 130 = handled interruption.
 The reserved internal worker entry is not an end-user API.
 
 ## Evidence limits and next use

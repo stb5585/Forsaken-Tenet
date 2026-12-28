@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -14,6 +13,8 @@ from src.core.progression import award_experience, cumulative_experience_for_lev
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, ReadinessPolicy
+from tools.campaign_resources import write_csv
+from tools.development_pool import ordered_map, tally_wins
 from tools.development_resources import effective_workers, suite_cli
 from tools.opening_floor_readiness import INTENDED_CASES
 
@@ -143,18 +144,17 @@ def main():
         for variant in VARIANTS[name]
         if not args.variant or variant in args.variant
     ]
-    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as executor:
-        rows = list(executor.map(measure, cases))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    workers = effective_workers(args.workers, len(cases))
+    totals, wins = Counter(), Counter()
+    if cases:
+        with ProcessPoolExecutor(max_workers=workers) as executor:
+            rows = ordered_map(executor, measure, cases, workers=workers)
+            write_csv(args.output, tally_wins(rows, ("enemy", "variant"), totals, wins))
     for name, variants in VARIANTS.items():
         for variant in variants:
-            group = [r for r in rows if r["enemy"] == name and r["variant"] == variant]
-            if group:
-                print(f"{name} {variant}: {sum(r['won'] for r in group)}/{len(group)} wins")
+            group = (name, variant)
+            if totals[group]:
+                print(f"{name} {variant}: {wins[group]}/{totals[group]} wins")
 
 
 if __name__ == "__main__":

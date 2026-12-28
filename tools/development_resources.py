@@ -79,11 +79,35 @@ def effective_workers(requested: int, task_count: int) -> int:
     return min(requested, ceiling, slots)
 
 
+def state_directory() -> Path:
+    """Locate the account's development state."""
+    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+    return state / "forsaken-tenet" / "development"
+
+
+def pool_receipt(workers: int, peak: int) -> None:
+    """Record a configured pool size and observed outstanding-future peak."""
+    label = os.environ.get(ACTIVE)
+    if label:
+        with (state_directory() / "runs.jsonl").open("a") as receipts:
+            print(
+                json.dumps(
+                    {
+                        "suite": label,
+                        "pid": os.getpid(),
+                        "event": "pool",
+                        "effective_workers": workers,
+                        "peak_outstanding": peak,
+                    }
+                ),
+                file=receipts,
+            )
+
+
 @contextmanager
 def run_slot(label: str):
     """Serialize heavy CLI runs across checkouts and append resource receipts."""
-    state = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
-    state = state / "forsaken-tenet" / "development"
+    state = state_directory()
     state.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (state / "heavy.lock").open("a") as lock:
         try:

@@ -135,7 +135,7 @@ def build_battle_stats(
         max_turns_reached=(
             not transition and turns >= max_turns and char1.is_alive() and bool(living_enemies)
         ),
-        timeline_trace=tuple(metrics.timeline_trace[-80:]),
+        timeline_trace=tuple(metrics.timeline_trace),
         final_readiness={
             actor_id: float(ready_at)
             for actor_id, ready_at in sorted(

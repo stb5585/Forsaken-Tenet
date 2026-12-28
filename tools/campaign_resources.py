@@ -14,6 +14,7 @@ import csv
 import heapq
 import json
 import random
+import tempfile
 from collections import Counter
 from contextlib import contextmanager
 from functools import partial
@@ -58,6 +59,7 @@ from tools.analytics.readiness_policy import (
 )
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
+from tools.development_pool import json_array
 from tools.development_resources import suite_cli
 
 PROFILES = ("ordinary", "instances", "expanded", "expanded-instances")
@@ -1549,13 +1551,15 @@ def ledger_rows(report):
 
 
 def write_csv(path, rows):
-    rows = list(rows)
-    if not rows:
+    rows = iter(rows)
+    first = next(rows, None)
+    if first is None:
         raise ValueError("No campaign rows to write")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer = csv.DictWriter(stream, fieldnames=list(first), lineterminator="\n")
         writer.writeheader()
+        writer.writerow(first)
         writer.writerows(rows)
 
 
@@ -1576,37 +1580,55 @@ def main():
         help="Replay isolated copies of selected mid-campaign battles",
     )
     args = parser.parse_args()
-    rows = []
-    for route in campaign.class_routes():
-        if route[-1] not in (args.route or readiness.ROUTES):
-            continue
-        for seed in args.seed or [1337, 42]:
-            for exploration in args.exploration or ["weak-first"]:
-                for profile in args.profile or ("ordinary", "instances"):
-                    row = measure(
-                        route,
-                        profile,
-                        seed,
-                        exploration,
-                        args.preparation,
-                        args.pacing,
-                        diagnose=args.diagnose,
-                    )
-                    rows.append(row)
-                    print(
-                        route[-1],
-                        profile,
-                        seed,
-                        exploration,
-                        row["failure"] or "completed",
-                        flush=True,
-                    )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
-    if args.summary:
-        write_csv(args.summary, (summarize(row) for row in rows))
-    if args.ledger:
-        write_csv(args.ledger, (event for row in rows for event in ledger_rows(row)))
+
+    def measured_rows():
+        for route in campaign.class_routes():
+            if route[-1] not in (args.route or readiness.ROUTES):
+                continue
+            for seed in args.seed or [1337, 42]:
+                for exploration in args.exploration or ["weak-first"]:
+                    for profile in args.profile or ("ordinary", "instances"):
+                        row = measure(
+                            route,
+                            profile,
+                            seed,
+                            exploration,
+                            args.preparation,
+                            args.pacing,
+                            diagnose=args.diagnose,
+                        )
+                        print(
+                            route[-1],
+                            profile,
+                            seed,
+                            exploration,
+                            row["failure"] or "completed",
+                            flush=True,
+                        )
+                        yield row
+
+    summaries = []
+    with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as ledger:
+
+        def observed_rows():
+            for row in measured_rows():
+                if args.summary:
+                    summaries.append(summarize(row))
+                if args.ledger:
+                    for event in ledger_rows(row):
+                        print(json.dumps(event), file=ledger)
+                yield row
+
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        temporary = args.output.with_name(args.output.name + ".partial")
+        with temporary.open("w", encoding="utf-8") as stream:
+            json_array(stream, observed_rows())
+        temporary.replace(args.output)
+        if args.summary:
+            write_csv(args.summary, summaries)
+        if args.ledger:
+            ledger.seek(0)
+            write_csv(args.ledger, (json.loads(line) for line in ledger))
 
 
 if __name__ == "__main__":

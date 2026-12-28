@@ -15,6 +15,7 @@ from src.core.progression import award_experience, cumulative_experience_for_lev
 from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import CerberusReadinessPolicy, EncounterReviewPolicy
+from tools.development_pool import ordered_map
 from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import ROUTES
 from tools.nightmare_readiness_report import IDENTITY, identity
@@ -321,12 +322,13 @@ def main():
     cases = [
         (route, seed) for route in campaign.class_routes() if route[-1] in ROUTES for seed in SEEDS
     ]
+    workers = effective_workers(args.workers, len(cases))
     with (
-        ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as pool,
+        ProcessPoolExecutor(max_workers=workers) as pool,
         args.output.open("x", newline="") as stream,
     ):
         writer = None
-        for rows in pool.map(staged, cases):
+        for rows in ordered_map(pool, staged, cases, workers=workers):
             if writer is None:
                 writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
                 writer.writeheader()

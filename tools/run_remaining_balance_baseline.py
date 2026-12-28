@@ -10,12 +10,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from tools.development_process import run_group
-from tools.development_resources import setting, suite_cli
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+from tools.development_process import run_group
+from tools.development_resources import setting, suite_cli
 
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "reports" / "balance_baselines"
 DEFAULT_PYTHON = "./.venv/bin/python"

@@ -1,12 +1,12 @@
 # Development tooling resource and subprocess audit
 
-Status: Proposed
+Status: Review-ready
 
-The audit is complete on `09d9c2a3` (PR #174). The implementation phases below
-are proposed for review. The scope is checkout tooling, its subprocesses, and
+The audit baseline is `09d9c2a3` (PR #174). The findings below describe that
+revision. The implementation is summarized under [Delivery](#delivery). The scope is checkout tooling, its subprocesses, and
 the local and CI entry points that invoke them. Preserve deterministic seeds,
 gameplay and save contracts, and the identity, ordering, and meaning of existing
-evidence. The audit made documentation changes only.
+evidence. The original audit made documentation changes only.
 
 ## Incident evidence
 
@@ -297,3 +297,24 @@ Full cohorts, representative peak-memory budgets and the systemd integration
 remain implementation acceptance work. The next proposed patch is the
 explicit Black cap and lightweight run receipts, followed by the lifecycle and
 bounded submission changes.
+
+## Delivery
+
+- Added a single local slot for managed heavy suites, a RAM-aware worker
+  ceiling and explicit one-worker Black invocations in both fixed profiles.
+- Added process group supervision and an independent EOF watchdog. Synthetic
+  tests cover surviving descendants on normal leader exit and supervisor
+  SIGKILL. The baseline bundle streams stdout and stderr to files.
+- Bounded outstanding results across all eight campaign pools. Endgame and
+  diversity persist atomic case receipts. Diversity export reads one route at
+  a time and computes turn percentiles from histograms. Linked resources and
+  readiness stream their route arrays. Combat traces retain the exported
+  80-turn tail and the balance driver releases prior matchup results.
+- Run receipts include duration, RSS high-water marks, effective workers and
+  outstanding submissions. Per-suite calibration and a managed cgroup
+  integration with aggregate peaks are follow-up work. Some downstream
+  report-only exporters still retain full cohorts.
+
+See the [current tooling guide](../../../tools/README.md#development-workload-limits)
+for settings, operating scope, and receipt locations. Historical worker counts
+in campaign evidence describe the commands used at the time.

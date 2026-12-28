@@ -8,7 +8,6 @@ a continuous earned-resource run. Compare against the linked route evidence.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -26,6 +25,8 @@ from tools import campaign_progression as campaign
 from tools import combat_readiness as readiness
 from tools import early_campaign_budget as early
 from tools.analytics.readiness_policy import EncounterReviewPolicy
+from tools.campaign_resources import write_csv
+from tools.development_pool import ordered_map, tally_wins
 from tools.development_resources import effective_workers, suite_cli
 
 BENCHMARKS = (
@@ -318,14 +319,6 @@ def probe(case):
     }
 
 
-def write_rows(path, rows):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -346,8 +339,8 @@ def main():
         for seed in SEEDS
         for row in budget(route, profile, seed)
     ]
-    write_rows(args.output_dir / "budget.csv", rows)
-    write_rows(
+    write_csv(args.output_dir / "budget.csv", rows)
+    write_csv(
         args.output_dir / "expansion.csv",
         [
             row
@@ -357,9 +350,9 @@ def main():
             for row in budget(route, profile, seed, expansion=True, skip_jester=skip)
         ],
     )
-    write_rows(args.output_dir / "curve.csv", curve_comparison(routes[0], SEEDS[0]))
+    write_csv(args.output_dir / "curve.csv", curve_comparison(routes[0], SEEDS[0]))
     if args.budget_only:
-        write_rows(
+        write_csv(
             args.output_dir / "pacing.csv",
             [row for route in routes for seed in SEEDS for row in pacing_projection(route, seed)],
         )
@@ -378,25 +371,24 @@ def main():
             else ("baseline",)
         )
     ]
-    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(cases))) as executor:
-        trials = list(executor.map(probe, cases))
-    write_rows(args.output_dir / "rested.csv", trials)
+    workers = effective_workers(args.workers, len(cases))
+    totals, wins = Counter(), Counter()
+    if cases:
+        with ProcessPoolExecutor(max_workers=workers) as executor:
+            rows = ordered_map(executor, probe, cases, workers=workers)
+            write_csv(
+                args.output_dir / "rested.csv",
+                tally_wins(rows, ("enemy", "level", "additional_gold", "variant"), totals, wins),
+            )
     for name, target, _ in BENCHMARKS:
         for level in sorted({target, OBSERVED_LEVELS.get(name, target)}):
             for allowance in args.allowance or [SHOP_ALLOWANCE]:
                 for variant in ("baseline", VARIANTS.get(name)):
-                    subset = [
-                        row
-                        for row in trials
-                        if row["enemy"] == name
-                        and row["level"] == level
-                        and row["additional_gold"] == allowance
-                        and row["variant"] == variant
-                    ]
-                    if subset:
+                    group = (name, level, allowance, variant)
+                    if totals[group]:
                         print(
                             f"{name} L{level} {allowance}g {variant}: "
-                            f"{sum(row['won'] for row in subset)}/{len(subset)} wins"
+                            f"{wins[group]}/{totals[group]} wins"
                         )
 
 

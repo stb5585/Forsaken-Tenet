@@ -15,8 +15,6 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.development_resources import suite_cli
-
 
 def load_checkout_simulator(root: Path):
     """Import the selected checkout's simulator, including pre-relocation trees."""
@@ -305,4 +303,8 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __package__:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from tools.development_resources import suite_cli
+
     raise SystemExit(suite_cli(main))

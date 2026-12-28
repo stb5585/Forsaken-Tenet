@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import TYPE_CHECKING
 
 from src.core.events.event_bus import EventType, GameEvent
@@ -150,7 +150,7 @@ class SimulationMetrics:
         self.total_damage_taken = 0
         self.pending_item_uses: dict[str, int] = {}
         self.action_sequence: list[str] = []
-        self.timeline_trace: list[TimelineTurnDiagnostic] = []
+        self.timeline_trace: deque[TimelineTurnDiagnostic] = deque(maxlen=80)
         self.readiness_is_monotonic = True
         self.previous_ready_at: float | None = None
         self.previous_actor_id: str | None = None

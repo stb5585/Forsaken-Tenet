@@ -13,7 +13,7 @@ import json
 import random
 import re
 import traceback
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -65,6 +65,7 @@ from tools.analytics.readiness_policy import (
 )
 from tools.analytics.simulation_runner import run_battle
 from tools.campaign_checkpoints import Presentation
+from tools.development_pool import atomic_json, completed
 from tools.development_resources import effective_workers, suite_cli
 from tools.mid_campaign_readiness import linked_cases
 
@@ -2057,7 +2058,8 @@ def main():
         selected = [(i, case[:2] + (args.seed,) + case[3:]) for i, case in selected]
     # Never mix stale raw rows with a smaller or interrupted cohort.
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    with ProcessPoolExecutor(max_workers=effective_workers(args.workers, len(selected))) as pool:
+    workers = effective_workers(args.workers, len(selected))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
         rows = {}
         worker = partial(
             measure_worker,
@@ -2072,12 +2074,14 @@ def main():
             post_cerberus_ready=args.post_cerberus_ready,
             finale_ready=args.finale_ready,
         )
+
         # Save each terminal receipt as soon as it is available. An unusually
         # long early case must not hide later results if a job is interrupted.
-        pending = {pool.submit(worker, case): index for index, case in selected}
+        def submit(executor, indexed_case):
+            return executor.submit(worker, indexed_case[1])
+
         errors = []
-        for future in as_completed(pending):
-            index = pending[future]
+        for (index, _), future in completed(pool, selected, submit, workers=workers):
             try:
                 row = future.result()
             except Exception as exc:
@@ -2095,9 +2099,7 @@ def main():
                 row["failure"],
                 flush=True,
             )
-            (args.output_dir / f"route-{index:03d}.json").write_text(
-                json.dumps(row, indent=2, default=str)
-            )
+            atomic_json(args.output_dir / f"route-{index:03d}.json", row)
             rows[index] = {
                 key: value
                 for key, value in row.items()
