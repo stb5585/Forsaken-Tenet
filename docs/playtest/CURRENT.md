@@ -1036,6 +1036,14 @@ whether repeated Prone or a strong attack removes meaningful decisions
 despite a fast finish. Compare on the holdout before drawing a
 conclusion about the class across the campaign.
 
+The [reliable class audit](../CAMPAIGN_PROGRESSION_VERIFICATION.md#reliable-class-balance-audit)
+isolates repeated Prone on Red Dragon and Cerberus. With Elf or Gnome
+Rogue, compare regular Stumble Upon use with another learned attack.
+Record how often the enemy loses an active opportunity. On Human Lycan,
+compare normal attacks and Mortal Strike at both bosses. On Berserker,
+track whether early pressure or a late boss accounts for the unusually
+low consumable use across completed routes.
+
 For the late-boss follow-up, compare guarding from the first warning with
 guarding just before the forecasted release. Use a saved Templar or Wizard
 to time active turns and real seconds around the grounded and cooled-hide

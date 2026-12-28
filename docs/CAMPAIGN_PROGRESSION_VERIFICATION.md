@@ -5117,6 +5117,12 @@ ending for an epilogue save round-trip. Every control completion was retained.
 The [route receipts](../reports/campaign_progression/2026-12-28-four-class-balance-routes.csv)
 retain the per-race failures and the stage and level where each one stopped.
 
+The Copycat fix from the reliable-class follow-up prompted a rerun of all
+36 candidates. The `post-copycat` receipts retain all 27 endings and add a
+Human Archdruid holdout ending, for 28 total. The Human won true Vesperion in
+191 turns. Excluding exploration abilities from the copy pool can change
+ordinary encounter outcomes and resources carried later in the route.
+
 - **Knight Enchanter.** Human and Gnome turned 200-turn Cerberus timeouts
   into wins in 47 and 45 turns on the primary seed and both finished.
   Half Elf still fell at Nightmare on that seed. Elf and Gnome stopped
@@ -5174,3 +5180,107 @@ export FORSAKEN_TENET_DATA_DIR="$(mktemp -d)"
   --case-index 78 --case-index 79 --seed 8675309 --workers 4 \
   --output-dir /tmp/four-class-8675309
 ```
+
+## Reliable class balance audit
+
+This pass separates finishing the campaign reliably from winning a specific
+boss with little pressure. It replays all 31 legal race routes for Arcane
+Trickster, Beast Master, Berserker, Grandmaster of Arms, Lycan and Rogue
+on each route's primary seed and on 314159. A third seed, 271828, screens
+15 selected routes that previously finished or showed low boss pressure.
+The original preparation and the automatic Funhouse trap apply to each run.
+The third-seed subset is targeted, so its aggregate should be compared
+within the selected cases.
+
+A low-pressure result uses the existing screen: fewer than 40 turns at
+Red Dragon or Cerberus, or 50 at true Vesperion, while retaining at least
+75% HP and spending zero combat consumables. For the class-level view,
+ending verification takes precedence, with ordinary fight duration, supplies
+and retreats recorded alongside the boss results.
+
+The third seed reproduced a distinct failure in the Funhouse Copycat on
+Half Giant, Dwarf and Half Orc on the Beast Master path. The enemy copied an
+exploration-only Detect spell, and its combat dispatch raised a TypeError.
+The copy pool now accepts combat abilities only. The fault is tracked as an
+execution failure in the pre-fix runs, and the post-fix cohort determines
+balance outcomes.
+
+### Campaign results
+
+| Class | Original seed | Holdout 314159 | Targeted 271828 | Total endings | Median consumables on completed routes |
+| --- | --- | --- | --- | --- | --- |
+| Berserker | 6/6 | 6/6 | 2/2 | 14/14 | 6 |
+| Grandmaster of Arms | 5/6 | 6/6 | 3/3 | 14/15 | 14.5 |
+| Beast Master | 6/6 | 5/6 | 3/3 | 14/15 | 19 |
+| Arcane Trickster | 5/5 | 2/5 | — | 7/10 | 18 |
+| Rogue | 5/5 | 3/5 | 2/4 | 10/14 | 19 |
+| Lycan | 2/3 | 2/3 | 2/3 | 6/9 | 10.5 |
+| **Total** | **29/31** | **24/31** | **12/15** | **65/77** | — |
+
+The [route and boss receipts](../reports/campaign_progression/2026-12-28-reliable-class-audit-routes.csv)
+retain every first blocker. All 77 route receipts had zero invalid
+intents. All three post-fix Beast Master cases at 271828 finished.
+
+- Berserker was the only undefeated class in the tested sample. Few of
+  those wins met the low-pressure screen. Grandmaster of Arms lost a
+  Half Giant at the Funhouse Mimic on the original seed. Beast Master
+  lost a Half Elf at Basilisk on 314159.
+- Arcane Trickster had no low-pressure late boss receipts. Gnome fell
+  at a Mimic and Elf and Half Elf fell at Mind Flayer on 314159.
+- Rogue met the low-pressure screen in seven Red Dragon wins, but Elf
+  and Gnome never reached that fight on 271828 because of Archvile.
+  Human and Half Orc finished both holdouts.
+- Human Lycan finished on all three seeds and met the low-pressure
+  screen at Red Dragon in 14, 17 and 19 turns with zero consumables.
+  Half Elf also had three low-pressure Red Dragon wins, yet lost at the
+  true finale on the original seed. Elf died to a different ordinary
+  enemy on each holdout.
+
+### Reproduction
+
+Use the four-class campaign command above, preserving the study flags and
+selecting these case indices. Each run needs a fresh output directory.
+
+| Seed | Case indices |
+| --- | --- |
+| 2027 | 2, 16, 22, 35–38, 80, 81, 96–100 |
+| 8675309 | 3, 17, 23, 39–42, 82–86, 101–105 |
+| 314159 | All 31 indices in the first two rows |
+| 271828 | 3, 16, 17, 22, 23, 39, 41, 42, 80, 81, 85, 86, 100, 101, 105 |
+
+The copied fight controls reuse the linked entrant and battle seed with both
+carried HP/MP and full HP/MP. To test an alternative action, the comparator
+returns zero for the named attack in the existing policy's damage score, then
+lets that policy select among the other learned actions. For the Prone
+sensitivity, the comparator adds Prone protection to the copied boss while
+leaving Stumble Upon available with its normal hit and damage.
+
+### What reduces boss pressure
+
+**Rogue's repeatable Prone is the clearest lever.** On the primary seed, Elf
+and Gnome Rogue each finished Red Dragon in 19 turns and Cerberus in 30
+with zero recorded Cerberus damage. Giving the copied bosses Prone protection
+while leaving Stumble Upon available took Red Dragon to 80 and 81 turns and
+Cerberus to 85 turns for both races. In the holdout Elf fight, the same change
+took Red Dragon from 31 to 80 and Cerberus from 79 to 105. All of these copied
+fights still ended in victory. Test a limited repeat-control response in
+these encounters before touching the Rogue's ordinary fights. The Prone
+protection is a diagnostic probe.
+
+**Human Lycan's Red Dragon remains quick with basic attacks.** The copied
+carried-resource Red Dragon fights take 14 and 17 turns on seeds 2027 and
+314159. Suppressing Mortal Strike in the policy takes those wins to 17
+and 19 turns. At Cerberus, the same test takes a 47-turn win to a timeout
+on 2027 and a 21-turn win to a 39-turn win on 314159. The early Dragon
+advantage is wider than Mortal Strike, while Cerberus is substantially
+more sensitive to that move.
+
+**Dwarf Grandmaster of Arms and Berserker merit different reads.** Dwarf
+Grandmaster clears Red Dragon in 31 turns on the first two seeds and
+Cerberus in 37 and 34, all without combat consumables. On 271828 the
+same path takes 52 and 60 turns with one consumable in each fight, then
+wins true Vesperion in 32 turns with two consumables. Several Berserker
+Cerberus wins meet the screen, but ordinary route reliability and late-boss
+pressure should be monitored separately. Charge is common to the fast
+Warrior-line wins, so the receipts support comparing its contribution
+in the named encounters before changing a class-wide coefficient.

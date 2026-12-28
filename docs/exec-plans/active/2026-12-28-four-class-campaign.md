@@ -9,4 +9,6 @@ in both arms and keep the Funhouse trap, enemy rules and save compatibility.
 - [x] Compare legal phase-aware offense, recovery, and earned class training.
 - [x] Verify linked completions, remaining blockers and SDL feedback.
 - [x] Record [the route comparison and reproduction](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#four-class-campaign-balance).
+- [x] Remove advance enemy reaction and flight announcements, and audit
+  reliably completing routes on independent seeds.
 - [ ] Complete [hands-on acceptance](../../playtest/CURRENT.md#campaign-duration-and-class-counterplay).

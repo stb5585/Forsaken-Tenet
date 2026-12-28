@@ -634,6 +634,8 @@ clears the three Conjurer execution errors. The
 addressed the Funhouse and Basilisk with earned tactics. The
 [four-class pass](CAMPAIGN_PROGRESSION_VERIFICATION.md#four-class-campaign-balance)
 checks Knight Enchanter Cerberus, Archdruid Vesperion, Hierophant Red Dragon,
-and Seeker Nightmare. Human Lycan's quick Red Dragon wins repeat across
-seeds. Compare Rogue control and Dwarf Grandmaster late-boss
-counterplay in the same hands-on pass.
+and Seeker Nightmare. The
+[reliable class audit](CAMPAIGN_PROGRESSION_VERIFICATION.md#reliable-class-balance-audit)
+compares the strongest completion paths across seeds and isolates boss
+pressure from individual actions. Carry those results into the hands-on
+pass before changing class coefficients.

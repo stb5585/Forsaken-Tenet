@@ -71,3 +71,39 @@ seed,case,mode,race,route,ending,stage,class_at_stop,level,failure,invalid_inten
 314159,66,candidate,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
 314159,78,candidate,Human,Pathfinder/Druid/Archdruid,False,True Vesperion,Archdruid,81,timeout: Vesperion (true-final),0,3430,0
 314159,79,candidate,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Archdruid,61,defeat: Warforged,0,1732,0
+8675309,1,post-copycat,Half Giant,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3674,1
+8675309,5,post-copycat,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,11,post-copycat,Half Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,34,defeat: Nightmare,0,538,0
+8675309,15,post-copycat,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3538,1
+8675309,30,post-copycat,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3538,1
+8675309,31,post-copycat,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,32,post-copycat,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3538,1
+8675309,33,post-copycat,Gnome,Footpad/Inquisitor/Seeker,False,Domingo prefix,Footpad,34,defeat: Nightmare,0,538,0
+8675309,34,post-copycat,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,80,,0,3430,0
+8675309,46,post-copycat,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3508,1
+8675309,47,post-copycat,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,48,post-copycat,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,80,,0,3518,1
+8675309,63,post-copycat,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+8675309,64,post-copycat,Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3674,1
+8675309,65,post-copycat,Gnome,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,66,post-copycat,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,80,,0,3430,0
+8675309,78,post-copycat,Human,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+8675309,79,post-copycat,Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,80,,0,3430,0
+314159,1,post-copycat,Half Giant,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,60,defeat: Mind Flayer,0,1744,0
+314159,5,post-copycat,Dwarf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,11,post-copycat,Half Elf,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,15,post-copycat,Half Elf,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+314159,30,post-copycat,Human,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,31,post-copycat,Elf,Footpad/Inquisitor/Seeker,False,Domingo prefix,Inquisitor,51,defeat: Mimic,0,1352,0
+314159,32,post-copycat,Half Elf,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,33,post-copycat,Gnome,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3774,2
+314159,34,post-copycat,Half Orc,Footpad/Inquisitor/Seeker,True,Ending complete,Seeker,81,,0,3430,0
+314159,46,post-copycat,Human,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,47,post-copycat,Half Elf,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3430,0
+314159,48,post-copycat,Gnome,Healer/Cleric/Hierophant,True,Ending complete,Hierophant,81,,0,3500,1
+314159,63,post-copycat,Human,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3538,1
+314159,64,post-copycat,Elf,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Spellblade,61,defeat: Basilisk,0,1735,0
+314159,65,post-copycat,Gnome,Mage/Spellblade/Knight Enchanter,False,Domingo prefix,Knight Enchanter,61,defeat: Basilisk,0,1843,1
+314159,66,post-copycat,Half Orc,Mage/Spellblade/Knight Enchanter,True,Ending complete,Knight Enchanter,81,,0,3430,0
+314159,78,post-copycat,Human,Pathfinder/Druid/Archdruid,True,Ending complete,Archdruid,81,,0,3430,0
+314159,79,post-copycat,Elf,Pathfinder/Druid/Archdruid,False,Domingo prefix,Archdruid,61,defeat: Warforged,0,1732,0
