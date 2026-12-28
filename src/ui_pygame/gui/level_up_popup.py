@@ -6,7 +6,9 @@ Displays level up bonuses in a popup overlay.
 import pygame
 
 from src.ui_common.input import UiCommand
+from src.ui_common.text import wrap_text_to_width
 
+from .menu_layout import menu_unit
 from .shared_flow import SharedScreen, run_screen
 
 
@@ -41,11 +43,6 @@ class LevelUpPopup:
         self.title_font = (
             presenter.title_font if hasattr(presenter, "title_font") else pygame.font.Font(None, 56)
         )
-        self.header_font = (
-            presenter.header_font
-            if hasattr(presenter, "header_font")
-            else pygame.font.Font(None, 36)
-        )
         self.normal_font = (
             presenter.normal_font
             if hasattr(presenter, "normal_font")
@@ -55,16 +52,52 @@ class LevelUpPopup:
             presenter.small_font if hasattr(presenter, "small_font") else pygame.font.Font(None, 22)
         )
 
-        # Calculate content height
         self.content_lines = self._prepare_content()
-        self.popup_width = 600
-        # Fixed height for consistency
-        self.popup_height = 500
-        self.popup_x = (self.width - self.popup_width) // 2
-        self.popup_y = (self.height - self.popup_height) // 2
-        self.popup_rect = pygame.Rect(
-            self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        self.scroll_offset = 0
+        self._layout()
+
+    def _layout(self):
+        """Measure all text before sizing the popup and its scrollable body."""
+
+        def unit(value):
+            return menu_unit(self.presenter, value)
+
+        self.padding = unit(20)
+        self.gap = unit(6)
+        width = min(unit(600), self.width - 2 * self.padding)
+        self.title_text = self.title_font.render("LEVEL UP!", True, self.GOLD)
+        styles = {
+            "header": (self.normal_font, self.WHITE),
+            "subheader": (self.normal_font, self.WHITE),
+            "gain": (self.normal_font, self.GAIN_COLOR),
+            "ability": (self.normal_font, self.GOLD),
+        }
+        self.rows = []
+        self.line_height = self.normal_font.get_height() + self.gap
+        for kind, text in self.content_lines:
+            if kind == "spacer":
+                self.rows.append((kind, None))
+                continue
+            font, color = styles[kind]
+            for line in wrap_text_to_width(
+                text,
+                lambda value, font=font: font.size(value)[0],
+                width - 2 * self.padding - self.gap,
+            ):
+                self.rows.append((kind, font.render(line, True, color)))
+
+        chrome_height = (
+            self.title_text.get_height() + self.small_font.get_height() + 4 * self.padding
         )
+        available = self.height - 2 * self.padding - chrome_height
+        self.visible_count = min(len(self.rows), max(1, available // self.line_height))
+        self.max_scroll = len(self.rows) - self.visible_count
+        self.scroll_offset = min(self.scroll_offset, self.max_scroll)
+        self.popup_width = width
+        self.popup_height = chrome_height + self.visible_count * self.line_height
+        self.popup_x = (self.width - width) // 2
+        self.popup_y = (self.height - self.popup_height) // 2
+        self.popup_rect = pygame.Rect(self.popup_x, self.popup_y, width, self.popup_height)
 
     def _prepare_content(self):
         """Prepare the content lines to display."""
@@ -119,27 +152,26 @@ class LevelUpPopup:
                 self.screen.blit(background, (0, 0))
             self.draw_popup()
 
-        def layout():
-            self.popup_x = (self.width - self.popup_width) // 2
-            self.popup_y = (self.height - self.popup_height) // 2
-            self.popup_rect = pygame.Rect(
-                self.popup_x, self.popup_y, self.popup_width, self.popup_height
-            )
+        def handle(event):
+            delta = -event.scroll
+            if event.pressed and event.command in (UiCommand.NAVIGATE_UP, UiCommand.NAVIGATE_DOWN):
+                delta = -1 if event.command is UiCommand.NAVIGATE_UP else 1
+            if delta and self.max_scroll:
+                self.scroll_offset = max(0, min(self.max_scroll, self.scroll_offset + delta))
+                return None
+            if event.pressed and (
+                event.source == "keyboard"
+                or event.button == 1
+                or event.command in (UiCommand.CONFIRM, UiCommand.CANCEL)
+            ):
+                return state.finish()
+            return None
 
         state = SharedScreen(
             self,
             draw,
-            lambda event: (
-                state.finish()
-                if event.pressed
-                and (
-                    event.source == "keyboard"
-                    or event.button == 1
-                    or event.command in (UiCommand.CONFIRM, UiCommand.CANCEL)
-                )
-                else None
-            ),
-            layout=layout,
+            handle,
+            layout=self._layout,
             flush_events=flush_events,
             require_key_release=require_key_release,
         )
@@ -171,39 +203,32 @@ class LevelUpPopup:
         pygame.draw.rect(self.screen, self.POPUP_BG, self.popup_rect)
         pygame.draw.rect(self.screen, self.GOLD, self.popup_rect, 3)
 
-        # Draw title
-        title_text = self.title_font.render("LEVEL UP!", True, self.GOLD)
-        title_rect = title_text.get_rect(center=(self.popup_rect.centerx, self.popup_rect.top + 35))
-        self.screen.blit(title_text, title_rect)
-
-        # Draw content
-        y = self.popup_rect.top + 80
-        for line_type, text in self.content_lines:
-            if line_type == "spacer":
-                y += 15
-            elif line_type == "header":
-                surface = self.header_font.render(text, True, self.WHITE)
-                rect = surface.get_rect(center=(self.popup_rect.centerx, y))
-                self.screen.blit(surface, rect)
-                y += 40
-            elif line_type == "subheader":
-                surface = self.normal_font.render(text, True, self.WHITE)
-                self.screen.blit(surface, (self.popup_x + 40, y))
-                y += 35
-            elif line_type == "gain":
-                surface = self.normal_font.render(text, True, self.GAIN_COLOR)
-                self.screen.blit(surface, (self.popup_x + 60, y))
-                y += 30
-            elif line_type == "ability":
-                surface = self.normal_font.render(text, True, self.GOLD)
-                self.screen.blit(surface, (self.popup_x + 60, y))
-                y += 30
-
-        # Draw instruction
-        instruction_text = self.small_font.render(
-            "Click or press any key to continue...", True, self.GRAY
+        title_rect = self.title_text.get_rect(
+            centerx=self.popup_rect.centerx, top=self.popup_rect.top + self.padding
         )
-        instruction_rect = instruction_text.get_rect(
-            center=(self.popup_rect.centerx, self.popup_rect.bottom - 20)
+        self.screen.blit(self.title_text, title_rect)
+        y = title_rect.bottom + self.padding
+        for kind, surface in self.rows[
+            self.scroll_offset : self.scroll_offset + self.visible_count
+        ]:
+            if surface is not None:
+                if kind == "header":
+                    position = surface.get_rect(centerx=self.popup_rect.centerx, top=y)
+                else:
+                    indent = self.gap if kind in ("gain", "ability") else 0
+                    position = (self.popup_rect.left + self.padding + indent, y)
+                self.screen.blit(surface, position)
+            y += self.line_height
+
+        hint = (
+            "Scroll for more • Enter to continue"
+            if self.max_scroll
+            else "Click or press any key to continue..."
         )
-        self.screen.blit(instruction_text, instruction_rect)
+        instruction = self.small_font.render(hint, True, self.GRAY)
+        self.screen.blit(
+            instruction,
+            instruction.get_rect(
+                centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - self.padding
+            ),
+        )

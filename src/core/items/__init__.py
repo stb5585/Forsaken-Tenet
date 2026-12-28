@@ -253,6 +253,7 @@ from .misc import (
     Phylactery,
     PowerCore,
     RampartsOdeSheet,
+    RatKingHead,
     RatTail,
     RealityFragment,
     Relic1,

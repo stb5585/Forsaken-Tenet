@@ -858,6 +858,20 @@ can be drawn from these stopped routes.
 
 ## Opening-floor progression and combat balance
 
+The December 28 manual pass supersedes the early XP split in the historical
+comparisons below. A Lantern Kept Lit now settles for 1,000 XP. The Broken
+Patrol Line opens at level 10 and settles for 18,850 XP, preserving the combined
+19,850 XP across both reports. Pending saves use the current reward when
+turned in. Levels already earned remain intact.
+
+Matched continuous opening routes across the five base classes and seeds 42
+and 1337 moved the first chest from level 10 to levels 7–8. Seven of ten
+routes defeated the Minotaur with the revised split, compared with eight
+of ten at the old split. The other revised routes lost ordinary encounters
+before the boss. The continuous comparison uses the contract itinerary,
+with the optional basement excluded from its XP budget.
+
+
 The owner directed this slice after merging PR #137. The target is a playable
 start with meaningful preparation and readable first-boss pressure; no
 change to story order, optional instances, global XP curve, later boss

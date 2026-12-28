@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from src.core import map_tiles, opening_story, quest_progress
+from src.core.progression import award_experience, cumulative_experience_for_level
 from src.core.save_system import PlayerDataSerializer
 from src.ui_pygame.gui import quest_manager
 from tools import campaign_progression as campaign
@@ -60,6 +61,9 @@ def test_patrol_reports_reachable_and_settle_once(name, discover_first, monkeypa
         player.change_location(*start)
         quest_progress.record_location(player, start)
     player.to_town()
+    if name == "The Broken Patrol Line":
+        assert not quest_progress.can_offer_authored_quest(player, name, q)
+        award_experience(player, cumulative_experience_for_level(10))
     assert quest_progress.can_offer_authored_quest(player, name, q)
     for pos in positions:
         # Every record can be reached before any boss or locked door is cleared.
@@ -79,6 +83,8 @@ def test_patrol_reports_reachable_and_settle_once(name, discover_first, monkeypa
     if discover_first:
         assert manager._offer("Sergeant", name, q, "Progression")
     assert player.quest_dict["Progression"][name]["Completed"]
+    if name == "A Lantern Kept Lit":
+        player.quest_dict["Progression"][name]["Experience"] = 2100  # Pending old-save reward.
     xp, gold = player.progression.total_xp, player.gold
     assert manager.turn_in_completed_quest(name, "Progression", show_end_text=False)
     assert player.progression.total_xp == xp + q["Experience"]

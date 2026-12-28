@@ -607,7 +607,11 @@ def test_show_progress_popup_uses_smooth_time_based_fill(monkeypatch):
     filled_widths = []
 
     def recording_rect(_surface, color, rect, width=0):
-        if color == pygame_presenter.GRAY and width == 0 and rect.height == 20:
+        if (
+            color == pygame_presenter.GRAY
+            and width == 0
+            and rect.height == presenter.layout_metrics.unit(24) - 4
+        ):
             filled_widths.append(rect.width)
 
     monkeypatch.setattr(

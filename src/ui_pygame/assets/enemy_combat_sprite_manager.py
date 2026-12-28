@@ -54,6 +54,7 @@ class EnemyCombatSpriteManager:
         "Merzhin",
         "Minotaur",
         "Nightmare",
+        "Rat King",
         "Red Dragon",
         "The Devil",
         "Wendigo",

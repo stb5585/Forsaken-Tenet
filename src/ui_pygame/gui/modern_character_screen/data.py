@@ -38,20 +38,9 @@ class CharacterDataMixin:
                 source_width, source_height = surface_width, surface_height
 
         metrics = self.presenter.layout_metrics
-        max_width = min(
-            source_width,
-            max(metrics.unit(150), self.character_panel_rect.width // 2 - metrics.unit(12)),
-        )
-        max_height = min(
-            source_height,
-            max(
-                metrics.unit(120),
-                self.character_panel_rect.height
-                - (y - self.character_panel_rect.top)
-                - reserved_bottom,
-            ),
-        )
-        scale = min(max_width / source_width, max_height / source_height, 1.0)
+        max_width = min(metrics.unit(225), self.character_panel_rect.width // 2 - metrics.unit(12))
+        max_height = min(metrics.unit(400), self.character_panel_rect.bottom - y - reserved_bottom)
+        scale = min(max_width / source_width, max_height / source_height)
         portrait_width = max(1, int(source_width * scale))
         portrait_height = max(1, int(source_height * scale))
         return pygame.Rect(

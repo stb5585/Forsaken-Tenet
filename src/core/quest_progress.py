@@ -575,7 +575,7 @@ def can_offer_authored_quest(
 def follow_up_is_ready(player, definition: dict[str, Any]) -> bool:
     """Wait for exploration after the required quest's reward claim, when recorded."""
     required = definition.get("Requires")
-    if not required:
+    if not required or definition.get("Immediate Follow-up"):
         return True
     steps = int(getattr(player, "gameplay_stats", {}).get("steps_taken", 0) or 0)
     for category in AUTHORED_QUEST_CATEGORIES:
@@ -588,6 +588,9 @@ def follow_up_is_ready(player, definition: dict[str, Any]) -> bool:
 
 def _meets_authored_quest_requirements(player, quest_name: str, definition: dict[str, Any]) -> bool:
     """Evaluate current prerequisites before permanently unlocking an offer."""
+    minimum_level = definition.get("Minimum Level")
+    if minimum_level is not None and player.player_level() < int(minimum_level):
+        return False
     floor = definition.get("Requires Dungeon Floor")
     if floor is not None and not has_reached_dungeon_floor(player, int(floor)):
         return False

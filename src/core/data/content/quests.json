@@ -45,6 +45,27 @@
           "Town Lead": "Oren is losing food to the rats near town. Ask him what proof he wants brought back."
         }
       },
+      "2": {
+        "The Rat King": {
+          "Level Gated": false,
+          "Who": "Barkeep",
+          "Type": "Collect",
+          "What": "RatKingHead",
+          "Total": 1,
+          "Start Text": "Go down through the tavern's basement door and find what attacked my kitchen hand. Bring me its head so I know the cellar is safe.",
+          "End Text": "Look at those teeth. I'll have the wall braced before we move the sacks back. Here, for keeping my people safe.",
+          "Help Text": "Use the Basement option at the Thirsty Dog. Look behind the shelves in the far corner, follow the burrow, and bring the Rat King's head back to Oren.",
+          "Reward": ["Gold"],
+          "Reward Number": 220,
+          "Experience": 200,
+          "Completed": false,
+          "Turned In": false,
+          "Requires": "Rat Trap",
+          "Immediate Follow-up": true,
+          "Requires Access": "town",
+          "Town Lead": "Oren needs help with a disturbance in the Thirsty Dog's basement."
+        }
+      },
       "40": {
         "Knock Back a Couple Brewskis": {
           "Level Gated": false,
@@ -891,7 +912,7 @@
             "Gold"
           ],
           "Reward Number": 600,
-          "Experience": 2100,
+          "Experience": 1000,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -902,6 +923,7 @@
       "10": {
         "The Broken Patrol Line": {
           "Level Gated": false,
+          "Minimum Level": 10,
           "Who": "Sergeant",
           "Type": "Locate",
           "What": "Checkpoint sign",
@@ -967,7 +989,7 @@
             "Gold"
           ],
           "Reward Number": 1500,
-          "Experience": 17750,
+          "Experience": 18850,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",

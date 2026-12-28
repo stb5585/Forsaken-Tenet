@@ -108,6 +108,52 @@ def test_tavern_room_background_rebuilds_after_resize(monkeypatch):
     assert view.screen.get_at((0, 1079))[:3] == (70, 85, 100)
 
 
+@pytest.mark.parametrize("size", [(800, 600), (3840, 2160)])
+def test_patrol_record_and_level_up_reserve_unobstructed_text(size):
+    from src.ui_pygame.gui.information_popup import InformationPopup
+    from src.ui_pygame.gui.level_up_popup import LevelUpPopup
+
+    presenter = _presenter(size)
+    record = InformationPopup(
+        presenter,
+        "A slate beside the crate reads: Keep the return lantern lit.",
+        title="Patrol Record",
+    )
+    state = record.configure(require_key_release=False)
+    state.enter()
+    state.render(presenter.screen)
+    assert record.title_top + presenter.title_font.get_height() < record.body_rect.top
+    assert record.body_rect.bottom < record.footer_top
+    assert record.footer_top + presenter.small_font.get_height() < record.popup_rect.bottom
+
+    level = LevelUpPopup(
+        presenter,
+        dict(
+            new_level=10,
+            health_gain=72,
+            mana_gain=60,
+            attack_gain=17,
+            defense_gain=10,
+            magic_gain=7,
+            magic_def_gain=11,
+            new_abilities=["+3 progression points"],
+            spell_upgrades=[],
+            skill_upgrades=[],
+        ),
+    )
+    level.draw_popup()
+    assert presenter.screen.get_rect().contains(level.popup_rect)
+    assert level.visible_count == len(level.rows)
+    assert all(
+        text is None
+        or (
+            text.get_height() < level.line_height
+            and text.get_width() <= level.popup_rect.width - 2 * level.padding
+        )
+        for _, text in level.rows
+    )
+
+
 @pytest.mark.parametrize("size", [(1024, 768), (3840, 2160)])
 def test_confirmation_and_reward_dialogs_scale_with_fonts(size):
     presenter = _presenter(size)

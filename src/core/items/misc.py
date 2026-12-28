@@ -1207,6 +1207,19 @@ class InscribedSpellScroll(Scroll):
         return use_str
 
 
+class RatKingHead(Misc):
+    """Proof of Oren’s basement hunt."""
+
+    def __init__(self):
+        super().__init__(
+            name="Rat King's Head",
+            description="A broad rat head with broken incisors and flour matted into its whiskers.",
+            value=0,
+            rarity=1,
+            subtyp="Quest",
+        )
+
+
 class RatTail(Misc):
 
     def __init__(self):

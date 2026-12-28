@@ -45,9 +45,10 @@ manual travel/combat playthrough.
 ## Early patrol progression acceptance
 
 - After the opening ledger, accept A Lantern Kept Lit, read the supply
-  tally and lantern note, and return to Caedmon before Minotaur (level 10).
-  Continue The Broken Patrol Line through its three records and return
-  before Barghest (about level 20).
+  tally and lantern note, and return to Sergeant Varr. On a fresh character,
+  record the level at the first chest and after exploring the level-zero
+  encounter area and settling the early quests. At level 10, accept The
+  Broken Patrol Line and return all three records before Barghest.
 - Report Triangulus, follow the existing dialogue delay, and enter floor
   two. Read the refuge records in A Place to Rest, return to town, and
   check level-25 readiness before optional Pseudodragon. Finish The
@@ -62,6 +63,21 @@ manual travel/combat playthrough.
   are existing-map investigations, not fully differentiated instance maps.
   Check Footpad/Minotaur and promoted Nightmare specifically, since
   automated arrival at the benchmark does not establish combat readiness.
+
+
+## Thirsty Dog basement acceptance
+
+- Bring six Rat Tails to Oren. Confirm the kitchen-hand scene and immediate
+  offer after settlement. Decline once, then accept on a later visit.
+- Use **Basement** in the tavern and inspect the corner behind the shelves.
+  Decline the breach, enter on a second inspection, then retrace the route.
+- Verify Giant Rat encounters are limited to the tunnels and look for the
+  rare young Wererat in the deeper bends at level 7 or later. Record starting
+  HP and resources, turns, damage, and whether retreat was available.
+- Defeat the Rat King, verify the head is retained across save and reload,
+  and return through the cellar stairs to turn it in to Oren only once.
+- At 800×600, 1366×768, and 4K, check both portrait displays, the save-load
+  progress dialog, the level-up summary, the Patrol Record, and combat banners.
 
 ## Authored combat readiness acceptance
 

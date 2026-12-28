@@ -96,7 +96,23 @@ def test_map_tile_facade_preserves_all_split_classes():
         "InstanceRecordTile",
         "InstanceGuardBossRoom",
     }
-    added_classes = watchpost_classes | grotto_classes | patrol_classes | middle_instance_classes
+    basement_classes = {
+        "BasementBurrowWall",
+        "BasementPassage",
+        "BasementShelves",
+        "BasementShelfWall",
+        "BasementStairs",
+        "BasementStorage",
+        "BasementTunnel",
+        "RatKingBossRoom",
+    }
+    added_classes = (
+        watchpost_classes
+        | grotto_classes
+        | patrol_classes
+        | middle_instance_classes
+        | basement_classes
+    )
     assert added_classes <= exports.keys()
     assert len(exports.keys() - added_classes) == 85
     for name, implementation in exports.items():

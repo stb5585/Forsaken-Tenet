@@ -12,6 +12,7 @@ import pygame
 from src.core import items, main_story, opening_story, quest_progress, thieves_guild, town_services
 from src.core.character import Combat, Level, Resource, Stats
 from src.core.classes import archdruid, class_rings, classes_dict
+from src.core.constants import BASEMENT_QUEST, BASEMENT_STAIRS
 from src.core.data.data_loader import get_intro_story, get_special_events
 from src.core.player import summarize_gameplay_stat_groups
 from src.core.races import races_dict
@@ -1860,8 +1861,21 @@ class PygameGame:
 
     def visit_inn(self):
         """Visit the Inn/Tavern - managed by InnManager."""
-        self._play_location_music("inn")
-        self.inn_manager.visit_inn()
+        while not self.player_char.quit:
+            self._play_location_music("inn")
+            if self.inn_manager.visit_inn() != "basement":
+                return
+            if BASEMENT_QUEST not in self.player_char.quest_dict.get("Side", {}):
+                return
+            (
+                self.player_char.location_x,
+                self.player_char.location_y,
+                self.player_char.location_z,
+            ) = BASEMENT_STAIRS
+            self.player_char.facing = "north"
+            self.enter_dungeon()
+            if not self.player_char.in_town():
+                return
 
     def enter_dungeon(self):
         """Run this application flow at a standalone boundary."""

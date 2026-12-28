@@ -165,6 +165,14 @@ class InstanceGuardBossRoom(BossRoom):
         self.enemy = self.enemy_factory
 
 
+class RatKingBossRoom(InstanceGuardBossRoom):
+    """The fixed encounter at the far end of the root tunnels."""
+
+    enemy_factory = enemies.RatKing
+    safe_approach = (1, 0)
+    encounter_text = "Something big drags a flour sack into a nest of roots and chewed cloth."
+
+
 class WatchpostGuardBossRoom(InstanceGuardBossRoom):
     """Shared watchpost guard identity."""
 

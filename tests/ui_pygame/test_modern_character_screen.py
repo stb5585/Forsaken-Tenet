@@ -2608,7 +2608,8 @@ def test_modern_character_menu_renders_with_and_without_portrait_assets(monkeypa
 
     atlas_surface = pygame.Surface((225, 400), pygame.SRCALPHA)
     frame = screen.portrait_frame_rect(screen.character_panel_rect.top + 52, atlas_surface)
-    assert frame.size == (225, 400)
+    assert screen.character_panel_rect.contains(frame)
+    assert abs(frame.width / frame.height - 225 / 400) < 0.01
 
     presenter.small_font.render_calls.clear()
     screen.load_portrait = lambda _player: None

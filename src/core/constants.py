@@ -136,7 +136,13 @@ FOUNDRY_EXIT = (4, 11, FOUNDRY_LEVEL)
 FOUNDRY_RECORDS = ((2, 10, FOUNDRY_LEVEL), (6, 6, FOUNDRY_LEVEL))
 FOUNDRY_GUARDS = ((4, 8, FOUNDRY_LEVEL), (4, 4, FOUNDRY_LEVEL))
 FOUNDRY_RELEASE = (4, 2, FOUNDRY_LEVEL)
+BASEMENT_LEVEL = 14
+BASEMENT_STAIRS = (1, 4, BASEMENT_LEVEL)
+BASEMENT_BREACH = (4, 1, BASEMENT_LEVEL)
+BASEMENT_TUNNEL_ENTRY = (6, 1, BASEMENT_LEVEL)
+BASEMENT_QUEST = "The Rat King"
 INSTANCE_NAMES = {
+    BASEMENT_LEVEL: "Thirsty Dog Basement",
     WATCHPOST_LEVEL: "Abandoned Watchpost",
     GROTTO_LEVEL: "Rootbound Grotto",
     CONSERVATORY_LEVEL: "Hollow Conservatory",
@@ -147,6 +153,7 @@ INSTANCE_NAMES = {
 def dungeon_depth(location_z: int) -> int:
     """Resolve depth-scaled mechanics for a location ID, not a new dungeon floor."""
     return {
+        BASEMENT_LEVEL: 0,
         WATCHPOST_LEVEL: WATCHPOST_ENTRANCE[2],
         GROTTO_LEVEL: GROTTO_ENTRANCE[2],
         CONSERVATORY_LEVEL: CONSERVATORY_ENTRANCE[2],

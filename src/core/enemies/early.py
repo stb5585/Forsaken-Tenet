@@ -230,6 +230,40 @@ class GiantRat(Animal):
         self.picture = "giantrat.txt"
 
 
+class RatKing(Animal):
+    """An oversized rat that defends its nest below the Thirsty Dog."""
+
+    def __init__(self):
+        super().__init__(
+            name="Rat King",
+            health=44,
+            mana=3,
+            strength=9,
+            intel=3,
+            wisdom=4,
+            con=9,
+            charisma=6,
+            dex=12,
+            attack=9,
+            defense=10,
+            magic=2,
+            magic_def=6,
+            exp=110,
+        )
+        self.equipment = {
+            "Weapon": items.Bite(),
+            "Armor": items.NoArmor(),
+            "OffHand": items.NoOffHand(),
+            "Ring": items.NoRing(),
+            "Pendant": items.NoPendant(),
+        }
+        self.gold = 30
+        self.inventory["Rat King's Head"] = [items.RatKingHead]
+        self.action_stack = [{"ability": "Attack", "priority": ActionPriority.NORMAL}]
+        self.level.pro_level = 0
+        self.picture = "giantrat.txt"
+
+
 class Goblin(Humanoid):
 
     def __init__(self, *, experience_range=(28, 38)):
@@ -1467,22 +1501,25 @@ class Direwolf2(Direwolf):
 
 class Wererat(Monster):
 
-    def __init__(self):
+    def __init__(self, *, young=False):
+        health_range = (11, 14) if young else (14, 17)
+        experience_range = (38, 48) if young else (57, 94)
+        strength, dexterity, attack, defense = (8, 13, 5, 8) if young else (14, 18, 11, 14)
         super().__init__(
             name="Wererat",
-            health=random.randint(14, 17),
+            health=random.randint(*health_range),
             mana=4,
-            strength=14,
+            strength=strength,
             intel=6,
             wisdom=12,
             con=11,
             charisma=8,
-            dex=18,
-            attack=11,
-            defense=14,
+            dex=dexterity,
+            attack=attack,
+            defense=defense,
             magic=7,
             magic_def=11,
-            exp=random.randint(57, 94),
+            exp=random.randint(*experience_range),
         )
         self.equipment = {
             "Weapon": items.Bite(),
@@ -1507,6 +1544,9 @@ class Wererat(Monster):
                 },
             },
         ]
+        if young:
+            self.action_stack = self.action_stack[:1]
+            self.transform = []
         self.level.pro_level = 2
         self.picture = "giantrat.txt"
 

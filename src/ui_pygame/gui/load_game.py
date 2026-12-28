@@ -97,32 +97,30 @@ class LoadGameScreen:
 
         info = self.save_data[self.current_selection]
 
-        padding = 20
-        title_y = self.char_info_rect.top + 14
+        padding = menu_unit(self.presenter, 20)
+        title_y = self.char_info_rect.top + menu_unit(self.presenter, 14)
         title = self.normal_font.render("Character", True, self.GOLD)
         self.screen.blit(title, (self.char_info_rect.left + padding, title_y))
 
-        content_top = title_y + self.normal_font.get_height() + 16
+        content_top = title_y + self.normal_font.get_height() + menu_unit(self.presenter, 16)
         content_left = self.char_info_rect.left + padding
-        content_width = self.char_info_rect.width - (padding * 2)
-        portrait_column_width = min(225, max(110, content_width * 2 // 5))
-
+        content_width = self.char_info_rect.width - 2 * padding
+        max_width = min(menu_unit(self.presenter, 225), content_width * 2 // 5)
+        details_x = content_left
         portrait = self._portrait_for_save_info(info)
         if portrait is not None:
-            src_w = max(1, portrait.get_width())
-            src_h = max(1, portrait.get_height())
-            target_w = min(portrait_column_width, max(1, int(src_w * 400 / src_h)))
-            target_h = min(400, max(1, int(src_h * (target_w / src_w))))
-            portrait_rect = pygame.Rect(content_left, content_top, target_w, target_h)
-            pygame.draw.rect(self.screen, self.GRAY, portrait_rect)
-            try:
-                portrait = pygame.transform.smoothscale(portrait, (target_w, target_h))
-            except Exception:
-                pass
-            self.screen.blit(portrait, portrait_rect)
+            src_w, src_h = portrait.get_size()
+            max_height = min(
+                menu_unit(self.presenter, 400), self.char_info_rect.bottom - content_top - padding
+            )
+            scale = min(max_width / src_w, max_height / src_h)
+            size = (max(1, int(src_w * scale)), max(1, int(src_h * scale)))
+            portrait_rect = pygame.Rect((content_left, content_top), size)
+            fitted = pygame.transform.smoothscale(portrait, size)
+            self.screen.blit(fitted, portrait_rect)
             pygame.draw.rect(self.screen, self.BORDER_COLOR, portrait_rect, 2)
+            details_x = portrait_rect.right + menu_unit(self.presenter, 18)
 
-        details_x = content_left + portrait_column_width + 18
         details_width = self.char_info_rect.right - padding - details_x
         y = content_top
         name_text = self.large_font.render(info["name"], True, self.GOLD)

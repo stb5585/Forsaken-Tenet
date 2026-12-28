@@ -11,6 +11,7 @@ from src.core import (
     opening_story,
     quest_progress,
 )
+from src.core.constants import BASEMENT_BREACH
 from src.core.player import DIRECTIONS
 from src.paths import PYGAME_ASSETS_DIR
 
@@ -51,6 +52,21 @@ class DungeonInteractionMixin:
                 self.add_message("The cairn stands beside Joffrey's last chalk mark.")
                 return
         current_tile = self.get_current_tile()
+        if isinstance(current_tile, map_tiles.BasementStairs):
+            yield from self._show_town_entry_loading_screen_flow("Returning to the Thirsty Dog...")
+            self.player_char.to_town()
+            self.running = False
+            return
+        if (
+            isinstance(current_tile, map_tiles.BasementPassage)
+            and (current_tile.x, current_tile.y, current_tile.z) == BASEMENT_BREACH
+        ):
+            decision = yield from self._show_dungeon_choice_flow(
+                "Behind the shelves, the wall crumbles into a low dirt burrow. Climb through?",
+                ["Climb through", "Stay here"],
+            )
+            if decision != 0:
+                return
         # The explicit passage interaction takes priority over adjacent objects.
         if isinstance(current_tile, map_tiles.InstancePassage):
             if current_tile.traverse(self.player_char):

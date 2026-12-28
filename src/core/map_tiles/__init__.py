@@ -27,6 +27,7 @@ from .bosses import (
     MinotaurBossRoom,
     NightmareBossRoom,
     PseudodragonBossRoom,
+    RatKingBossRoom,
     RedDragonBossRoom,
     ThievesGuildTrialBossRoom,
     WatchpostGuardBossRoom,
@@ -67,6 +68,13 @@ from .gathering import (
     harvest_gathering_node,
 )
 from .paths import (
+    BasementBurrowWall,
+    BasementPassage,
+    BasementShelfWall,
+    BasementShelves,
+    BasementStairs,
+    BasementStorage,
+    BasementTunnel,
     BonePileTile,
     BossPath,
     BrokenGearTile,

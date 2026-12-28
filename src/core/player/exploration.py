@@ -5,6 +5,7 @@ from src.paths import MAP_FILES_DIR
 
 from .. import thieves_guild
 from ..constants import (
+    BASEMENT_LEVEL,
     CONSERVATORY_LEVEL,
     FOUNDRY_LEVEL,
     GROTTO_LEVEL,
@@ -76,6 +77,7 @@ class PlayerExplorationMixin:
             files_by_level[GROTTO_LEVEL] = grotto_path
 
         for level, filename in (
+            (BASEMENT_LEVEL, "map_thirsty_dog_basement.json"),
             (CONSERVATORY_LEVEL, "map_hollow_conservatory.json"),
             (FOUNDRY_LEVEL, "map_silent_foundry.json"),
         ):

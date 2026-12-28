@@ -204,6 +204,7 @@ FUNHOUSE_ENEMY_SPECS: tuple[EnemySpec, ...] = (
 )
 
 FIXED_LOCATION_HINTS: dict[str, tuple[str, ...]] = {
+    "Rat King": ("Thirsty Dog Basement Lair",),
     "Flame Wisp": ("Fire Path",),
     "Mimic": ("Chests", "Funhouse Mimic Chest"),
     "Fuath": ("Underground Spring",),
@@ -229,6 +230,7 @@ FIXED_LOCATION_HINTS: dict[str, tuple[str, ...]] = {
 
 BOSS_DROP_ENEMY_NAMES = frozenset(
     {
+        "Rat King",
         "Minotaur",
         "Barghest",
         "Pseudodragon",
