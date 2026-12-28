@@ -109,7 +109,26 @@ def diverse_cases():
     return tuple(cases)
 
 
-def run_case(case, *, candidate, counterplay=False, pacing=False, studies=()):
+def race_grid_cases():
+    """Extend the diverse cohort with every legal race on the same class itinerary."""
+    diverse = diverse_cases()
+    cases = list(diverse)
+    represented = {(case.race, case.itinerary[0]) for case in cases}
+    for template in diverse[: len(DIVERSE_RACES)]:
+        path = template.itinerary[0]
+        base, first, _ = path
+        for race_name, create_race in races_dict.items():
+            race = create_race()
+            if (
+                (race_name, path) not in represented
+                and base in race.cls_res["Base"]
+                and race_allows_promotion(race, 1, first)
+            ):
+                cases.append(Case(len(cases), race_name, template.itinerary))
+    return tuple(cases)
+
+
+def run_case(case, *, candidate, counterplay=False, pacing=False, studies=(), diagnose=True):
     """Execute the actual linked route with only the scoped policy changed."""
     return endgame.measure_worker(
         case.itinerary,
@@ -123,6 +142,7 @@ def run_case(case, *, candidate, counterplay=False, pacing=False, studies=()):
         pacing_ready=pacing,
         collect_pacing=True,
         studies=studies,
+        diagnose=diagnose,
     )
 
 
@@ -422,7 +442,9 @@ def export(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cohort", choices=("targeted", "diverse", "full"), required=True)
+    parser.add_argument(
+        "--cohort", choices=("targeted", "diverse", "full", "race-grid"), required=True
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--control", action="store_true")
@@ -436,6 +458,9 @@ def main():
     )
     parser.add_argument("--study", action="append", choices=endgame.PACING_STUDIES, default=[])
     parser.add_argument("--seed", type=int, help="Use an independent deterministic route seed")
+    parser.add_argument(
+        "--linked-only", action="store_true", help="Collect linked telemetry without copied replays"
+    )
     parser.add_argument("--case-index", type=int, action="append")
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--prefix", default="progression-readiness")
@@ -449,7 +474,12 @@ def main():
         parser.error("Pacing studies require --pacing and distinct study names")
     if {"late", "windows"}.issubset(args.study):
         parser.error("--study late and --study windows are separate late-boss comparisons")
-    cohorts = {"targeted": targeted_cases, "diverse": diverse_cases, "full": full_cases}
+    cohorts = {
+        "targeted": targeted_cases,
+        "diverse": diverse_cases,
+        "full": full_cases,
+        "race-grid": race_grid_cases,
+    }
     cases = cohorts[args.cohort]()
     if args.case_index:
         selected = set(args.case_index)
@@ -491,6 +521,7 @@ def main():
                 counterplay=args.counterplay,
                 pacing=args.pacing,
                 studies=args.study,
+                diagnose=not args.linked_only,
             ): case
             for case in cases
         }

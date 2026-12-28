@@ -571,7 +571,11 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.campaign
 
 The targeted cohort retains the 32 original Human Templar/Wizard route IDs;
 the diverse cohort contains all 24 terminal-class options, seven races and two
-same-itinerary Human race comparisons. Its IDs are separate. `--control`
+same-itinerary Human race comparisons. `--cohort race-grid` preserves
+the 26 diverse IDs and adds every other legal race/class pairing.
+All races on the same class path use the same seed, itinerary and
+preparation. Use `--linked-only` to skip copied replays while collecting
+linked turns, resources, outcomes and save receipts. `--control`
 uses the existing finale policy on the current production runtime;
 `--case-index` permits duplicate-free named cohort subsets. CLI execution
 requires a new output directory and retains terminal failures. Export with

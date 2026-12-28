@@ -1690,6 +1690,7 @@ def measure(
     collect_pacing=False,
     race="Human",
     studies=(),
+    diagnose=True,
 ):
     with readiness.seeded(case[2]):
         run_type = (
@@ -1749,7 +1750,7 @@ def measure(
                 raise ValueError("Pacing studies require the established pacing experiment")
             run_type = PacingStudyRun
             options["studies"] = frozenset(studies)
-        run = run_type(*case, diagnose=True, race=race, **options)
+        run = run_type(*case, diagnose=diagnose, race=race, **options)
         run.collect_pacing = collect_pacing or pacing_ready
         with resources.headless_settlement(run):
             try:
