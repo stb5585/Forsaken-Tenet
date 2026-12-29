@@ -79,7 +79,8 @@ cover both small and 4K displays and a real storefront visit at each checkpoint.
 
 Headless captures at 800×600, 1366×768 and 3840×2160 show both patrol
 props, the Character Created and Character workspace screens, the progression
-tree, and a Patrol Ledgers choice. The focused tests cover overflow navigation,
+tree, and the Patrol Ledgers choice. The production Barracks replay chose
+all three entries and recorded the ledger review. The focused tests cover overflow navigation,
 real buy rows, story-based potion stock, and exploration-based quest offers.
 A seeded opening replay across all Human base classes reached the first chest
 at level 7 in all ten runs. Seven cleared Minotaur. One Healer and two Mage

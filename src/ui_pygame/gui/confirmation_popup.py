@@ -626,9 +626,9 @@ class ChoicePopup:
         for index, line in enumerate(visible):
             if font.size(line)[0] <= width and (index != count - 1 or len(lines) <= count):
                 continue
-            while line and font.size(line + "…")[0] > width:
+            while line and font.size(line + "...")[0] > width:
                 line = line[:-1]
-            visible[index] = line.rstrip() + "…"
+            visible[index] = line.rstrip() + "..."
         return visible
 
     def _layout(self):
@@ -646,9 +646,9 @@ class ChoicePopup:
         body_h = self.normal_font.get_height()
         foot_h = self.small_font.get_height()
 
-        instructions = "↑ / ↓  Choose     Enter  Confirm"
+        instructions = "Up/Down: Choose | Enter: Confirm"
         if self.allow_cancel:
-            instructions += "     Esc  Return"
+            instructions += " | Esc: Return"
         self._footer_lines = wrap_text_to_pixel_width(instructions, self.small_font, text_width)
         footer_h = len(self._footer_lines) * foot_h
         text_budget = max(
@@ -662,7 +662,11 @@ class ChoicePopup:
             max(1, (text_budget - (body_h if self.header_message else 0)) // title_h),
         )
         self._header_lines = self._limit_lines(
-            wrap_text_to_pixel_width(self.header_message, self.normal_font, text_width),
+            (
+                wrap_text_to_pixel_width(self.header_message, self.normal_font, text_width)
+                if self.header_message
+                else []
+            ),
             self.normal_font,
             text_width,
             max(1, (text_budget - len(self.prompt_lines) * title_h) // body_h),

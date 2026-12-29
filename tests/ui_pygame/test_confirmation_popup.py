@@ -350,7 +350,9 @@ def test_choice_popup_draw_and_show_cover_wrap_navigation_and_escape(monkeypatch
 
     popup.draw_popup("background", do_flip=False)
     assert len(popup._header_lines) >= 1
-    assert "↑ / ↓ Choose Enter Confirm Esc Return" in presenter.small_font.render_calls
+    assert "Up/Down: Choose | Enter: Confirm | Esc: Return" in " ".join(
+        presenter.small_font.render_calls
+    )
 
     event_batches = iter(
         [

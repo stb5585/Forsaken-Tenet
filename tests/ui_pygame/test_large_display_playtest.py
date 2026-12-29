@@ -78,6 +78,8 @@ def test_story_choice_follows_selected_row_without_overlapping_footer(size):
         [f"Patrol report {index}. " * 5 for index in range(30)],
     )
     assert 0.50 * size[0] <= popup.popup_rect.width <= 0.56 * size[0]
+    assert popup._header_lines == []
+    assert popup._footer_lines[0].startswith("Up/Down")
     assert not popup.option_rects()[-1].height
     popup.current_selection = len(popup.options) - 1
     visible = [rect for rect in popup.option_rects() if rect.height]
