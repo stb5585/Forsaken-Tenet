@@ -107,6 +107,7 @@ def test_character_created_screen_draws_summary_and_accepts_keyboard(monkeypatch
         portrait_variant=2,
         health=SimpleNamespace(max=42),
         mana=SimpleNamespace(max=31),
+        stats=SimpleNamespace(strength=8, intel=17, wisdom=15, con=9, charisma=12, dex=13),
         equipment={"OffHand": SimpleNamespace(typ="Armor")},
         check_mod=lambda mod: {
             "weapon": 14,
@@ -138,6 +139,16 @@ def test_character_created_screen_draws_summary_and_accepts_keyboard(monkeypatch
     assert "Mage" in rendered
     assert "42" in rendered
     assert "31" in rendered
+    assert {
+        "Core Attributes",
+        "Strength",
+        "Intelligence",
+        "Wisdom",
+        "Constitution",
+        "Charisma",
+        "Dexterity",
+        "17",
+    } <= set(rendered)
     assert "Combat Stats" in rendered
     assert "Starting Equipment" in rendered
     assert "Off Hand" in rendered

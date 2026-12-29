@@ -6,6 +6,19 @@ from .menu_layout import menu_unit
 from .town_base import TownColors
 
 
+def core_attribute_rows(player_char) -> list[tuple[str, str]]:
+    """Return the six primary attributes in character-screen order."""
+    stats = getattr(player_char, "stats", None)
+    return [
+        ("Strength", str(getattr(stats, "strength", 0))),
+        ("Intelligence", str(getattr(stats, "intel", 0))),
+        ("Wisdom", str(getattr(stats, "wisdom", 0))),
+        ("Constitution", str(getattr(stats, "con", 0))),
+        ("Charisma", str(getattr(stats, "charisma", 0))),
+        ("Dexterity", str(getattr(stats, "dex", 0))),
+    ]
+
+
 def fit_preview_text(font, text, color, width):
     """Fit a preview label or item name inside its allotted column."""
     text = str(text)

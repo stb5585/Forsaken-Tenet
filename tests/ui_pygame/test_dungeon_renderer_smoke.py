@@ -1801,10 +1801,15 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
     }
 
     rendered_tiles = []
+    anchors = []
     original_render_special_tile = scene_renderer._render_special_tile
 
-    def recording_render_special_tile(tile, rect, darkness, depth, side=None, lateral_view=False):
+    def recording_render_special_tile(
+        tile, rect, darkness, depth, side=None, lateral_view=False, floor_anchor=None
+    ):
         rendered_tiles.append((type(tile).__name__ if tile else None, depth, side, lateral_view))
+        if isinstance(tile, CrystalClusterTile):
+            anchors.append(floor_anchor)
         return original_render_special_tile(
             tile,
             rect,
@@ -1812,6 +1817,7 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
             depth,
             side=side,
             lateral_view=lateral_view,
+            floor_anchor=floor_anchor,
         )
 
     scene_renderer._render_special_tile = recording_render_special_tile
@@ -1819,6 +1825,7 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
     scene_renderer.render(player, world)
 
     assert ("CrystalClusterTile", 2, "left", True) in rendered_tiles
+    assert len(anchors) == 1 and screen.get_rect().collidepoint(anchors[0])
 
     pygame.quit()
 
@@ -2975,9 +2982,11 @@ def test_scene_renderer_places_center_decorative_prop_on_next_floor_slot():
 
     rendered = []
 
-    def recording_render_special_tile(tile, rect, darkness, depth, side=None, lateral_view=False):
+    def recording_render_special_tile(
+        tile, rect, darkness, depth, side=None, lateral_view=False, floor_anchor=None
+    ):
         if isinstance(tile, BonePileTile):
-            rendered.append((rect.copy(), depth, side, lateral_view))
+            rendered.append((rect.copy(), depth, side, lateral_view, floor_anchor))
 
     scene_renderer._render_special_tile = recording_render_special_tile
     scene_renderer.render(player, world)
@@ -2993,7 +3002,8 @@ def test_scene_renderer_places_center_decorative_prop_on_next_floor_slot():
     ).bounding_rect()
 
     assert rendered
-    rect, depth, side, lateral_view = rendered[0]
+    rect, depth, side, lateral_view, floor_anchor = rendered[0]
+    assert floor_anchor == rect.center
     assert depth == 2
     assert side is None
     assert lateral_view is False

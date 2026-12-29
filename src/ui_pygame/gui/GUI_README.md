@@ -240,6 +240,14 @@ combat renderer. The critical-health cue caches just the viewport edges.
 
 ### Large-display layout follow-up
 
+Simple choices and story responses share a centered panel that uses about half
+the viewport width. Prompt, response rows, and control hints each reserve
+space based on the active fonts. Rows wrap and follow selection when they
+exceed the available height. The Character workspace centers tab and action
+labels, and progression nodes show check and plus marks for learned and
+available nodes. Character Created uses the same six core attributes as the
+Character workspace alongside its starting equipment preview.
+
 Choice and confirmation dialogs, reward selectors, and the shared character
 popup use display-scaled spacing and font-measured row heights. Shop and storage
 browsers place columns from scaled padding and measured labels, wrap descriptions

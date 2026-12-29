@@ -13,6 +13,7 @@ from src.ui_pygame.gui.confirmation_popup import (
 )
 from src.ui_pygame.gui.popup_menus.base import BasePopupMenu
 from src.ui_pygame.gui.shop_screen import ShopScreen
+from src.ui_pygame.gui.story_scene import StoryChoicePopup
 from src.ui_pygame.gui.tavern_patrons import TavernPatronScreen
 from src.ui_pygame.gui.town_base import wrap_text_to_pixel_width
 
@@ -66,6 +67,26 @@ def test_settings_and_shared_popup_rows_fit_scaled_fonts(size):
     assert menu.line_height >= presenter.normal_font.get_height()
     assert menu_rows[0].bottom <= menu_rows[1].top
     assert menu.list_rect.top >= menu.popup_rect.top + presenter.title_font.get_height()
+
+
+@pytest.mark.parametrize("size", [(800, 600), (3840, 2160)])
+def test_story_choice_follows_selected_row_without_overlapping_footer(size):
+    presenter = _presenter(size)
+    popup = StoryChoicePopup(
+        presenter,
+        "Which patrol entry do you inspect?",
+        [f"Patrol report {index}. " * 5 for index in range(30)],
+    )
+    assert 0.50 * size[0] <= popup.popup_rect.width <= 0.56 * size[0]
+    assert not popup.option_rects()[-1].height
+    popup.current_selection = len(popup.options) - 1
+    visible = [rect for rect in popup.option_rects() if rect.height]
+    assert popup.option_rects()[-1].height
+    assert visible[0].top >= popup._options_top
+    assert visible[-1].bottom < popup._footer_top
+    assert all(before.bottom < after.top for before, after in zip(visible, visible[1:]))
+    assert presenter.screen.get_rect().contains(popup.popup_rect)
+    popup.draw(do_flip=False)
 
 
 @pytest.mark.parametrize("size", [(1024, 768), (3840, 2160)])

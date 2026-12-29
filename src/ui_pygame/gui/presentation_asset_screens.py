@@ -13,7 +13,7 @@ from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 from src.ui_pygame.assets.portrait_manager import PortraitManager
 
-from .character_preview import draw_character_preview, fit_preview_text
+from .character_preview import core_attribute_rows, draw_character_preview, fit_preview_text
 from .creation_theme import draw_creation_background
 from .menu_layout import menu_unit
 from .modern_character_screen.models import EQUIPMENT_SLOT_ORDER
@@ -297,7 +297,10 @@ class CharacterCreatedScreen(_PresentationScreenBase):
             self.portrait,
             self._attr_name(getattr(self.player_char, "name", None), "Hero"),
             self._summary_rows(),
-            (("Combat Stats", self._combat_rows()),),
+            (
+                ("Core Attributes", core_attribute_rows(self.player_char)),
+                ("Combat Stats", self._combat_rows()),
+            ),
         )
         self._draw_starting_equipment(equipment)
 

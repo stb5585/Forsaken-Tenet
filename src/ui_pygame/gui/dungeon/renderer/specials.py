@@ -49,28 +49,32 @@ class RendererSpecialTileMixin:
             )
             if visible_depth.center is not None and "StairsUp" in center_type:
                 rect = self._get_center_stairs_up_render_rect(zones, visible_depth.depth + 1)
-            if visible_depth.center is not None and (
+            prop = self._is_grounded_prop(visible_depth.center)
+            floor_sized = (
                 "LadderDown" in center_type
                 or "StairsDown" in center_type
                 or self._get_decorative_floor_sprite_key(center_type) is not None
-            ):
+            )
+            floor_anchor = None
+            if floor_sized or prop:
                 floor_depth = visible_depth.depth + 1
                 floor_zone = zones.get(floor_depth)
                 if floor_zone is None:
                     continue
                 floor_quad = self._get_center_floor_slot_quad(
-                    zone=floor_zone,
-                    depth=floor_depth,
-                    slot_suffix="x0",
+                    zone=floor_zone, depth=floor_depth, slot_suffix="x0"
                 )
-                floor_bounds = floor_quad.bounding_rect()
-                rect = pygame.Rect(
-                    round(floor_bounds.x),
-                    round(floor_bounds.y),
-                    max(1, round(floor_bounds.w)),
-                    max(1, round(floor_bounds.h)),
-                )
-                render_depth = floor_depth
+                if prop:
+                    floor_anchor = self._floor_prop_center(floor_quad)
+                if floor_sized:
+                    bounds = floor_quad.bounding_rect()
+                    rect = pygame.Rect(
+                        round(bounds.x),
+                        round(bounds.y),
+                        max(1, round(bounds.w)),
+                        max(1, round(bounds.h)),
+                    )
+                    render_depth = floor_depth
             if (
                 visible_depth.center is not None
                 and "WarpPoint" in type(visible_depth.center).__name__
@@ -81,6 +85,7 @@ class RendererSpecialTileMixin:
                 rect,
                 darkness=self._get_layer_darkness(visible_depth.depth),
                 depth=render_depth,
+                **({"floor_anchor": floor_anchor} if floor_anchor is not None else {}),
             )
 
         self._render_center_floor_special_tiles(scene, zones)
@@ -386,6 +391,10 @@ class RendererSpecialTileMixin:
                 max(1, round(render_rect.w)),
                 max(1, round(render_rect.h)),
             )
+        floor_anchor = None
+        if zone is not None and self._is_grounded_prop(tile):
+            floor, _, _ = self._get_side_special_surface_geometry(zone, next_zone, side, depth)
+            floor_anchor = self._floor_prop_center(floor)
         clip_rect = self._get_side_special_clip_rect(rect, tile, side, center_tile=center_tile)
         previous_clip = self.screen.get_clip()
         try:
@@ -398,6 +407,7 @@ class RendererSpecialTileMixin:
                 depth=render_depth,
                 side=side,
                 lateral_view=True,
+                **({"floor_anchor": floor_anchor} if floor_anchor is not None else {}),
             )
         finally:
             self.screen.set_clip(previous_clip)
@@ -469,6 +479,19 @@ class RendererSpecialTileMixin:
         if field_rect.width > 0 and field_rect.height > 0:
             self._get_jester_force_field_body(field_rect.size, alpha)
 
+    def _is_grounded_prop(self, tile) -> bool:
+        return isinstance(tile, map_tiles.PatrolRecordTile) or (
+            self._get_decorative_floor_sprite_key(type(tile).__name__) is not None
+        )
+
+    @staticmethod
+    def _floor_prop_center(quad: Quad) -> tuple[int, int]:
+        """Find the visual center of the projected tile footprint."""
+        return (
+            round(sum(x for x, _ in quad.points) / 4),
+            round(sum(y for _, y in quad.points) / 4),
+        )
+
     def _render_special_tile(
         self,
         tile,
@@ -477,6 +500,7 @@ class RendererSpecialTileMixin:
         depth: int,
         side: str | None = None,
         lateral_view: bool = False,
+        floor_anchor: tuple[int, int] | None = None,
     ) -> None:
         if tile is None:
             return
@@ -521,7 +545,14 @@ class RendererSpecialTileMixin:
                 (6, 9, 1): "patrol_lantern_slate",
             }.get(record_position, "broken_gear")
             self._render_floor_sprite(
-                prop, rect, darkness, depth, "patrol_record", side, lateral_view
+                prop,
+                rect,
+                darkness,
+                depth,
+                "patrol_record",
+                side,
+                lateral_view,
+                floor_anchor=floor_anchor,
             )
             return
 
@@ -535,6 +566,7 @@ class RendererSpecialTileMixin:
                 kind="decorative_prop",
                 side=side,
                 lateral_view=lateral_view,
+                floor_anchor=floor_anchor,
             )
             return
 
@@ -817,6 +849,7 @@ class RendererSpecialTileMixin:
         kind: str,
         side: str | None = None,
         lateral_view: bool = False,
+        floor_anchor: tuple[int, int] | None = None,
     ) -> None:
         size_ratio = self._get_floor_sprite_ratio(depth, kind)
         size_ratio *= self._get_floor_sprite_texture_scale(texture_key)
@@ -855,6 +888,8 @@ class RendererSpecialTileMixin:
             )
 
         if kind in {"patrol_record", "decorative_prop"}:
+            if floor_anchor is not None:
+                sprite_rect.midbottom = floor_anchor
             self._draw_floor_contact(sprite_rect, darkness)
             darkness *= 0.6
 

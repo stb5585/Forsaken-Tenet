@@ -10,6 +10,7 @@ from src.core import items
 from src.core.classes import ability_mechanics, grandmaster
 from src.core.constants import INSTANCE_NAMES
 
+from ..character_preview import core_attribute_rows
 from ..status_icons import active_resist_effect_names
 from .models import (
     EQUIPMENT_SLOT_ORDER,
@@ -522,15 +523,7 @@ class CharacterDataMixin:
         return height
 
     def build_core_attributes(self, player_char) -> list[tuple[str, str]]:
-        stats = getattr(player_char, "stats", None)
-        return [
-            ("Strength", str(getattr(stats, "strength", 0))),
-            ("Intelligence", str(getattr(stats, "intel", 0))),
-            ("Wisdom", str(getattr(stats, "wisdom", 0))),
-            ("Constitution", str(getattr(stats, "con", 0))),
-            ("Charisma", str(getattr(stats, "charisma", 0))),
-            ("Dexterity", str(getattr(stats, "dex", 0))),
-        ]
+        return core_attribute_rows(player_char)
 
     def attack_display(self, player_char) -> str:
         main_attack = self._check_mod(player_char, "weapon")
