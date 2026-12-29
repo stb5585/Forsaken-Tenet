@@ -32,3 +32,27 @@ def test_completed_bounds_outstanding_work():
     assert pool.submitted == 3
     assert sorted([(item, future), *pairs], key=lambda pair: pair[0])[-1][1].result() == "7"
     assert pool.submitted == 8
+
+
+def test_json_array_reader_handles_rows_larger_than_input_buffer():
+    from io import StringIO
+
+    from tools.development_pool import json_array, read_json_array
+
+    rows = [{"value": "Ω" * 100_000}, {"value": '",]'}]
+    stream = StringIO()
+    json_array(stream, rows)
+    stream.seek(0)
+    assert list(read_json_array(stream)) == rows
+
+
+def test_json_array_reader_rejects_malformed_and_trailing_content():
+    from io import StringIO
+
+    import pytest
+
+    from tools.development_pool import read_json_array
+
+    for payload in ('[{"v":1}', '[{"v":1},]', "[] extra", "{}", ""):
+        with pytest.raises(ValueError):
+            list(read_json_array(StringIO(payload)))

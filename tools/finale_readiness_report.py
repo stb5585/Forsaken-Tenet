@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from tools.campaign_endgame_report import write
-from tools.continuity_report import load
+from tools.continuity_report import index_receipts
 from tools.nightmare_readiness_report import followthrough_row
 
 BENCHMARKS = {
@@ -28,15 +28,12 @@ def load_complete(directory, baseline):
         raise ValueError("Expected all 88 prior continuity case identities")
     if list(directory.glob("error-*.txt")):
         raise ValueError("Unexpected execution errors in finale cohort")
-    rows = load(directory, baseline, set(baseline))
-    if any(
-        not row.get("finale_ready")
-        or not row.get("cerberus_ready")
-        or not row.get("companion_ready")
-        for row in rows.values()
-    ):
-        raise ValueError("Expected prospective finale policy on every route")
-    return rows
+
+    def validate(row):
+        if not all(row.get(name) for name in ("finale_ready", "cerberus_ready", "companion_ready")):
+            raise ValueError("Expected prospective finale policy on every route")
+
+    return index_receipts(directory, baseline, set(baseline), validate=validate)
 
 
 def companion_fields(state):
@@ -169,7 +166,7 @@ def main():
         raise ValueError("Duplicate baseline cases")
     linked = load_complete(args.linked, baseline)
     summaries, benchmarks, companion_battles, replays = [], [], [], []
-    for i, row in sorted(linked.items()):
+    for i, row in linked.items():
         summaries.append(route_row(i, row, baseline[i]))
         for event in row["battle_evidence"]:
             before = event["before"]

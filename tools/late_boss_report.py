@@ -5,6 +5,8 @@ import csv
 import json
 from pathlib import Path
 
+from tools.campaign_endgame_report import RouteReceipts
+
 TARGETS = ("Red Dragon", "Cerberus", "Triangulus Echo")
 GUARDIAN_TARGETS = (*TARGETS, "Infinitas Echo", "Reflection Psychopomp", "Vesperion")
 ROUTE_KEYS = ("route", "profile", "seed", "preparation", "pacing")
@@ -25,8 +27,14 @@ def read_rested(path, expected=40):
 
 
 def read_linked(path, expected=22):
-    rows = [json.loads(p.read_text()) for p in sorted(path.glob("route-*.json"))]
-    return indexed(rows, ROUTE_KEYS, expected)
+    files = sorted(path.glob("route-*.json"))
+    keys = {}
+    for file in files:
+        row = json.loads(file.read_text(encoding="utf-8"))
+        keys[tuple(row[key] for key in ROUTE_KEYS)] = file
+    if len(keys) != len(files) or len(keys) != expected:
+        raise ValueError(f"Expected {expected} unique receipts for {ROUTE_KEYS}")
+    return RouteReceipts(keys)
 
 
 def pairs(before, after):
@@ -179,9 +187,9 @@ def main():
                 args.output_dir / "prefix.csv",
                 prefix_rows(baseline, read_linked(args.prefix_linked)),
             )
-        baseline = {
-            key: row for key, row in baseline.items() if row["story"]["liminal_gap_entered"]
-        }
+        baseline = baseline.subset(
+            key for key, row in baseline.items() if row["story"]["liminal_gap_entered"]
+        )
         if len(baseline) != 8:
             raise ValueError("Expected eight Liminal arrivals in baseline")
     for before, after in pairs(baseline, candidate):

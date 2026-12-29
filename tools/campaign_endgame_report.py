@@ -3,16 +3,45 @@
 import argparse
 import csv
 import json
+from collections.abc import Mapping
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+class RouteReceipts(Mapping):
+    """Keep a validated index of receipt paths and decode rows as needed."""
+
+    def __init__(self, paths):
+        self.paths = dict(paths)
+
+    def __iter__(self):
+        return iter(self.paths)
+
+    def __len__(self):
+        return len(self.paths)
+
+    def __getitem__(self, key):
+        return json.loads(self.paths[key].read_text(encoding="utf-8"))
+
+    def subset(self, keys):
+        """Select keys in the caller's order without decoding their receipts."""
+        return RouteReceipts((key, self.paths[key]) for key in keys)
 
 
 def write(out, prefix, name, rows):
-    if not rows:
+    rows = iter(rows)
+    first = next(rows, None)
+    if first is None:
         return
-    with (out / f"{prefix}-{name}.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
+    target = out / f"{prefix}-{name}.csv"
+    with TemporaryDirectory(dir=target.parent) as temporary:
+        path = Path(temporary) / "report.csv"
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(first), lineterminator="\n")
+            writer.writeheader()
+            writer.writerow(first)
+            writer.writerows(rows)
+        path.replace(target)
 
 
 def main():

@@ -71,3 +71,47 @@ def json_array(stream, rows):
         stream.write(",\n" if index else "\n")
         json.dump(row, stream, default=str)
     stream.write("\n]\n")
+
+
+def read_json_array(stream):
+    """Decode a report array incrementally, releasing each completed route."""
+    decoder = json.JSONDecoder()
+    chunk_size = 65536
+    buffer = ""
+
+    def space():
+        nonlocal buffer
+        while not (buffer := buffer.lstrip()):
+            buffer = stream.read(chunk_size)
+            if not buffer:
+                return
+
+    space()
+    if not buffer.startswith("["):
+        raise ValueError("Expected JSON report array")
+    buffer = buffer[1:]
+    space()
+    if not buffer.startswith("]"):
+        while True:
+            while True:
+                try:
+                    row, end = decoder.raw_decode(buffer)
+                    break
+                except json.JSONDecodeError:
+                    chunk = stream.read(max(chunk_size, len(buffer)))
+                    if not chunk:
+                        raise
+                    buffer += chunk
+            buffer = buffer[end:]
+            yield row
+            space()
+            if buffer.startswith("]"):
+                break
+            if not buffer.startswith(","):
+                raise ValueError("Expected comma or closing bracket in JSON report")
+            buffer = buffer[1:]
+            space()
+    buffer = buffer[1:]
+    space()
+    if buffer:
+        raise ValueError("Unexpected content after JSON report array")
