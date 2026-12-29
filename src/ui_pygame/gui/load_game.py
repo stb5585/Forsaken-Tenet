@@ -9,6 +9,7 @@ from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.portrait_manager import PortraitManager
 from src.ui_pygame.screen_runtime import ScreenInput, ScreenRuntime, ScreenTransition
 
+from .character_preview import draw_character_preview
 from .confirmation_popup import ConfirmationPopup
 from .input_guards import (
     prepare_runtime_input,
@@ -97,88 +98,28 @@ class LoadGameScreen:
 
         info = self.save_data[self.current_selection]
 
-        padding = menu_unit(self.presenter, 20)
-        title_y = self.char_info_rect.top + menu_unit(self.presenter, 14)
-        title = self.normal_font.render("Character", True, self.GOLD)
-        self.screen.blit(title, (self.char_info_rect.left + padding, title_y))
-
-        content_top = title_y + self.normal_font.get_height() + menu_unit(self.presenter, 16)
-        content_left = self.char_info_rect.left + padding
-        content_width = self.char_info_rect.width - 2 * padding
-        max_width = min(menu_unit(self.presenter, 225), content_width * 2 // 5)
-        details_x = content_left
-        portrait = self._portrait_for_save_info(info)
-        if portrait is not None:
-            src_w, src_h = portrait.get_size()
-            max_height = min(
-                menu_unit(self.presenter, 400), self.char_info_rect.bottom - content_top - padding
-            )
-            scale = min(max_width / src_w, max_height / src_h)
-            size = (max(1, int(src_w * scale)), max(1, int(src_h * scale)))
-            portrait_rect = pygame.Rect((content_left, content_top), size)
-            fitted = pygame.transform.smoothscale(portrait, size)
-            self.screen.blit(fitted, portrait_rect)
-            pygame.draw.rect(self.screen, self.BORDER_COLOR, portrait_rect, 2)
-            details_x = portrait_rect.right + menu_unit(self.presenter, 18)
-
-        details_width = self.char_info_rect.right - padding - details_x
-        y = content_top
-        name_text = self.large_font.render(info["name"], True, self.GOLD)
-        self.screen.blit(name_text, (details_x, y))
-        y += self.large_font.get_height() + 12
-
-        summary_rows = [
-            ("LEVEL", info["level"]),
-            ("RACE", info["race"]),
-            ("CLASS", info["class"]),
-            ("SEX", info.get("sex", "Unknown")),
-            ("EXPERIENCE", f"{info.get('experience', 0):,} XP"),
-            ("GOLD", f"{info.get('gold', 0):,}G"),
+        rows = [
+            ("Level", info["level"]),
+            ("Race", info["race"]),
+            ("Class", info["class"]),
+            ("Sex", info.get("sex", "Unknown")),
+            ("Experience", f"{info.get('experience', 0):,} XP"),
+            ("Gold", f"{info.get('gold', 0):,}G"),
         ]
         if info.get("location"):
-            summary_rows.append(("LOCATION", info["location"]))
-        y = self._draw_preview_rows(summary_rows, details_x, y, details_width)
-
-        if info.get("stats"):
-            y += 10
-            section = self.normal_font.render("Core Attributes", True, self.GOLD)
-            self.screen.blit(section, (details_x, y))
-            y += self.normal_font.get_height() + 6
-            stat_rows = list(info["stats"].items())
-            y = self._draw_preview_grid(stat_rows, details_x, y, details_width)
-
-        detail_rows = [
-            *info.get("vitals", {}).items(),
-            *info.get("combat_stats", {}).items(),
-        ]
-        if detail_rows:
-            y += 10
-            section = self.normal_font.render("Combat", True, self.GOLD)
-            self.screen.blit(section, (details_x, y))
-            y += self.normal_font.get_height() + 6
-            self._draw_preview_grid(detail_rows, details_x, y, details_width)
-
-    def _draw_preview_rows(self, rows, x, y, width):
-        """Draw right-aligned value rows for the save preview."""
-        for label, value in rows:
-            label_text = self.small_font.render(f"{label}:", True, self.GRAY)
-            value_text = self.small_font.render(str(value), True, self.WHITE)
-            self.screen.blit(label_text, (x, y))
-            value_x = max(x, x + width - value_text.get_width())
-            self.screen.blit(value_text, (value_x, y))
-            y += self.small_font.get_height() + 4
-        return y
-
-    def _draw_preview_grid(self, rows, x, y, width):
-        """Draw compact preview rows, collapsing to one column on narrow screens."""
-        column_count = 2 if width >= 400 else 1
-        column_width = max(1, width // column_count)
-        for index in range(0, len(rows), column_count):
-            for column, (label, value) in enumerate(rows[index : index + column_count]):
-                text = self.small_font.render(f"{label}: {value}", True, self.WHITE)
-                self.screen.blit(text, (x + (column * column_width), y))
-            y += self.small_font.get_height() + 4
-        return y
+            rows.append(("Location", info["location"]))
+        sections = (
+            ("Core Attributes", tuple(info.get("stats", {}).items())),
+            ("Combat", (*info.get("vitals", {}).items(), *info.get("combat_stats", {}).items())),
+        )
+        draw_character_preview(
+            self.presenter,
+            self.char_info_rect,
+            self._portrait_for_save_info(info),
+            info["name"],
+            rows,
+            tuple((name, values) for name, values in sections if values),
+        )
 
     def _portrait_for_save_info(self, info):
         """Return a save preview portrait, falling back silently when unavailable."""

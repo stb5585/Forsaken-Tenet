@@ -182,18 +182,18 @@ def test_load_game_draw_helpers_and_data_loading(monkeypatch):
         getattr(surface, "text", None) == "scaled-portrait"
         for surface, _pos in presenter.screen.blit_calls
     )
-    assert "Character" in presenter.normal_font.render_calls
-    assert "LEVEL:" in presenter.small_font.render_calls
+    assert "Hero" in presenter.normal_font.render_calls
+    assert "Level" in presenter.small_font.render_calls
     assert "Human" in presenter.small_font.render_calls
     assert "Female" in presenter.small_font.render_calls
     assert "Warrior" in presenter.small_font.render_calls
     assert "123 XP" in presenter.small_font.render_calls
     assert "77G" in presenter.small_font.render_calls
     assert "Core Attributes" in presenter.normal_font.render_calls
-    assert "STR: 10" in presenter.small_font.render_calls
+    assert "STR" in presenter.small_font.render_calls
     assert "Combat" in presenter.normal_font.render_calls
-    assert "HP: 31/40" in presenter.small_font.render_calls
-    assert "Attack: 14" in presenter.small_font.render_calls
+    assert "31/40" in presenter.small_font.render_calls
+    assert "Attack" in presenter.small_font.render_calls
 
     screen.draw_file_list()
     assert "Save Files" in presenter.small_font.render_calls

@@ -76,6 +76,12 @@ class RecordingScreen:
 
 
 class RecordingFont:
+    def get_height(self):
+        return 18
+
+    def size(self, text):
+        return max(8, len(text) * 8), self.get_height()
+
     def render(self, text, _antialias, _color):
         width = max(8, len(text) * 8)
         height = 18

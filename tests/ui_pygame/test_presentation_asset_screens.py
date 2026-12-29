@@ -139,6 +139,8 @@ def test_character_created_screen_draws_summary_and_accepts_keyboard(monkeypatch
     assert "42" in rendered
     assert "31" in rendered
     assert "Combat Stats" in rendered
+    assert "Starting Equipment" in rendered
+    assert "Off Hand" in rendered
     assert "Attack" in rendered
     assert "Magic Defense" in rendered
     assert "14" in rendered

@@ -360,7 +360,7 @@ def test_creation_details_and_bestiary_header_fit_rendered_text(size):
             )
 
 
-def test_story_card_backing_reaches_bottom_edge():
+def test_story_card_art_has_no_backing_behind_text():
     from src.ui_pygame.gui.presentation_asset_screens import StoryCardSequence
 
     presenter = _presenter((1366, 768))
@@ -370,4 +370,33 @@ def test_story_card_backing_reaches_bottom_edge():
     card.images = [artwork]
     card.draw(force_complete=True)
     assert card.screen.get_at((0, card.height - 1)) == card.screen.get_at((0, card.height - 25))
-    assert card.screen.get_at((0, card.height - 1)).r < card.screen.get_at((0, 0)).r
+    assert card.screen.get_at((0, card.height - 1)) == artwork.get_at((0, 0))
+
+
+@pytest.mark.parametrize("size", [(800, 600), (3840, 2160)])
+def test_dungeon_transition_uses_scaled_bar_and_separate_text_rows(monkeypatch, size):
+    from src.ui_pygame.gui.dungeon_runtime import DungeonLoadingState
+
+    presenter = _presenter(size)
+    state = DungeonLoadingState(
+        SimpleNamespace(presenter=presenter, _load_dungeon_background=lambda: None),
+        "Returning to the Thirsty Dog",
+    )
+    rectangles = []
+    original = pygame.draw.rect
+
+    def record(surface, color, rect, *args):
+        rectangles.append((color, pygame.Rect(rect)))
+        return original(surface, color, rect, *args)
+
+    monkeypatch.setattr(pygame.draw, "rect", record)
+    state.elapsed = state.duration / 2
+    state.render(presenter.screen)
+
+    bar = next(rect for color, rect in rectangles if color == (31, 26, 22))
+    fill = next(rect for color, rect in rectangles if color == (218, 165, 32))
+    assert bar.height == presenter.layout_metrics.unit(34)
+    assert bar.contains(fill)
+    assert fill.width == (bar.width - 2 * max(2, presenter.layout_metrics.unit(2))) // 2
+    assert bar.top > presenter.title_font.get_height()
+    assert bar.bottom + presenter.small_font.get_height() < presenter.height
