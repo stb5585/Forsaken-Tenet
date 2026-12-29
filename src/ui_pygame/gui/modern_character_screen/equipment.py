@@ -280,14 +280,14 @@ class CharacterEquipmentMixin:
             if index == self.current_selection:
                 pygame.draw.rect(self.screen, self.colors.HIGHLIGHT_BG, rect)
                 pygame.draw.rect(self.screen, self.colors.GOLD, rect, 1)
-            self._draw_text(
-                option,
-                self.small_font,
+            font = self.small_font
+            label = self._fit_text(option, font, rect.width - 16)
+            surface = font.render(
+                label,
+                True,
                 self.colors.GOLD if index == self.current_selection else self.colors.WHITE,
-                rect.left + 8,
-                rect.centery - self.small_font.get_height() // 2,
-                rect.width - 16,
             )
+            self.screen.blit(surface, surface.get_rect(center=rect.center))
 
     def draw_all(self, player_char, do_flip=True):
         self._progression_player = player_char

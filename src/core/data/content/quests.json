@@ -886,9 +886,9 @@
                 1
               ],
               "Requires Read": true,
-              "Help Text": "From the town stairs, take the first step east and examine the supply tally.",
+              "Help Text": "Search the passages around the town stairs for the patrol supply crate and read its tally.",
               "Next Stage": "lantern",
-              "Progress Text": "Turn north from the crate and read the lantern slate. Return to Sergeant Varr."
+              "Progress Text": "Look for the lantern slate and its empty lamp in the passages around the town stairs. Return to Sergeant Varr after reading it."
             },
             "lantern": {
               "Title": "Read the lantern slate",
@@ -901,18 +901,18 @@
                 1
               ],
               "Requires Read": true,
-              "Help Text": "Turn north from the crate and read the lantern slate. Return to Sergeant Varr.",
+              "Help Text": "Look for the lantern slate and its empty lamp in the passages around the town stairs. Return to Sergeant Varr after reading it.",
               "Completion Text": "The patrol account is complete. Return to Sergeant Varr."
             }
           },
-          "Start Text": "The entry patrol has not resupplied. Look just beyond the town stairs, then along the northern branch. Copy the supply tally and the lantern slate before following the patrol any farther.",
+          "Start Text": "The entry patrol has not resupplied. Search the passages around the town stairs for its supply crate and lantern slate. Copy both and bring them back.",
           "End Text": "They left supplies for the stragglers. Good. We can restock the station before sending another patrol. Take the expedition stipend.",
-          "Help Text": "From the town stairs, take the first step east and examine the supply tally.",
+          "Help Text": "Search the passages around the town stairs for the patrol supply crate and read its tally.",
           "Reward": [
             "Gold"
           ],
           "Reward Number": 600,
-          "Experience": 1000,
+          "Experience": 750,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -989,7 +989,7 @@
             "Gold"
           ],
           "Reward Number": 1500,
-          "Experience": 18850,
+          "Experience": 19100,
           "Completed": false,
           "Turned In": false,
           "Requires Access": "town",
@@ -1547,7 +1547,7 @@
           "Experience": 300,
           "Completed": false,
           "Turned In": false,
-          "Requires Access": "blacksmith_open",
+          "Requires Access": "outer_paths",
           "Town Lead": "Mara Vale is trying to trace some missing crates. She could use someone willing to ask around."
         }
       },

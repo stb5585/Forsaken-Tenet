@@ -1,46 +1,57 @@
-"""Shared opening requirements for town services and their quest givers."""
+"""Stock rules for public town shops and the dungeon Secret Shop."""
 
-MAGIC_SHOP_MIN_LEVEL = 3
-BLACKSMITH_MIN_LEVEL = 3
-JEWELER_MIN_LEVEL = 10
-THIEVES_GUILD_MIN_LEVEL = 10
+from . import items, quest_progress
 
-
-def _player_level(player) -> int:
-    level = getattr(player, "player_level", None)
-    return level() if callable(level) else 0
+# Each report can restore the full corresponding stock tier in older saves.
+STOCK_RARITY = (0.90, 0.80, 0.70, 0.60, 0.50, 0.40)
+STOCK_RELICS = quest_progress.RELIC_NAMES[1:4]
 
 
-def blacksmith_is_open(player) -> bool:
-    """Return whether Griswold can receive visitors."""
-    return _player_level(player) >= BLACKSMITH_MIN_LEVEL
+def shop_stock_tier(player) -> int:
+    """Resolve the latest reached story checkpoint from durable quest evidence."""
+    story = getattr(player, "main_story", {}) or {}
+    quests = getattr(player, "quest_dict", {}) or {}
+    main = quests.get("Main", {})
+    holy = main.get(quest_progress.HOLY_RELICS, {})
+    inventory = getattr(player, "special_inventory", {}) or {}
+    if holy.get("Turned In"):
+        return 5
+    for tier, name in reversed(tuple(enumerate(STOCK_RELICS, start=3))):
+        if (
+            story.get(f"{name.lower()}_report_seen")
+            or holy.get(f"{name} Recovered")
+            or name in inventory
+        ):
+            return tier
+    if (
+        main.get(quest_progress.UNCERTAIN_REPORTS, {}).get("Turned In")
+        or holy.get("Triangulus Recovered")
+        or "Triangulus" in inventory
+    ):
+        return 2
+    if any(
+        quests.get(category, {}).get("The Butcher", {}).get("Turned In")
+        for category in quest_progress.AUTHORED_QUEST_CATEGORIES
+    ):
+        return 1
+    return 0
 
 
-def magic_shop_is_open(player) -> bool:
-    """Return whether Seraphine can receive visitors at the Magic Shop."""
-    return _player_level(player) >= MAGIC_SHOP_MIN_LEVEL
-
-
-def jeweler_is_open(player) -> bool:
-    """Return whether the Jeweler can receive visitors."""
-    return _player_level(player) >= JEWELER_MIN_LEVEL
-
-
-def thieves_guild_is_open(player) -> bool:
-    """Keep the public Guild counter behind its original level requirement."""
-    return _player_level(player) >= THIEVES_GUILD_MIN_LEVEL
-
-
-def quest_giver_is_available(player, giver: str) -> bool:
-    """Prevent offers and town leads from pointing at a closed counter."""
-    if giver == "Seraphine Voss":
-        return magic_shop_is_open(player)
-    if giver == "Jeweler":
-        return jeweler_is_open(player)
-    if giver == "Griswold":
-        return blacksmith_is_open(player)
-    if giver == "Mara Vale":
-        return thieves_guild_is_open(player)
+def shop_item_available(player, item, *, tier: int, secret=False, ignore_stock=False) -> bool:
+    """Apply the same catalog rules to buy rows and category visibility."""
+    restriction = getattr(item, "restriction", None)
+    class_name = getattr(getattr(player, "cls", None), "name", None)
+    if restriction and class_name not in restriction:
+        return False
+    if secret:
+        return 0.2 <= item.rarity <= 0.5
+    if player.in_town():
+        if item.name == "Old Key":
+            return False
+        if not ignore_stock and item.rarity < STOCK_RARITY[tier]:
+            if isinstance(item, items.DharmaPendant):
+                return quest_progress.holy_relics_reported(player)
+            return False
     return True
 
 

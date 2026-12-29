@@ -10,6 +10,8 @@
     "fungus_patch": "special_tiles/fungus_patch.png",
     "fungus_patch_dense": "special_tiles/fungus_patch_dense.png",
     "fungus_patch_sparse": "special_tiles/fungus_patch_sparse.png",
+    "patrol_lantern_slate": "special_tiles/patrol_lantern_slate.png",
+    "patrol_supply_crate": "special_tiles/patrol_supply_crate.png",
     "root_fungus_patch": "special_tiles/root_fungus_patch.png",
     "root_growth": "special_tiles/root_growth.png",
     "root_growth_dense": "special_tiles/root_growth_dense.png",

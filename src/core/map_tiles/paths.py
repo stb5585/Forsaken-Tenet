@@ -350,7 +350,7 @@ class PatrolEvidenceTile(PatrolRecordTile):
             6,
             9,
             1,
-        ): "A slate beside the crate reads: 'Keep the return lantern lit. If anyone is late, leave their supplies here.' Someone has set an empty lamp beneath it.",
+        ): "A patrol slate reads: 'Keep the return lantern lit. If anyone is late, leave their supplies here.' Someone has set an empty lamp beneath it.",
         (
             3,
             13,
@@ -393,8 +393,12 @@ class PatrolEvidenceTile(PatrolRecordTile):
         ): "A burned satchel holds the last leg of the survey: the horse was seen beyond the southern passage. The report urges the next traveler to return with provisions before attempting pursuit.",
     }
 
+    def __init__(self, x, y, z, *, record_position=None):
+        super().__init__(x, y, z)
+        self.record_position = record_position or (x, y, z)
+
     def record_text(self):
-        return self.RECORDS[(self.x, self.y, self.z)]
+        return self.RECORDS[self.record_position]
 
 
 class GrottoPassage(InstancePassage):

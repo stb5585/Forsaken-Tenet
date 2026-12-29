@@ -598,6 +598,7 @@ def test_shield_role_uses_legal_affordable_gear_without_granting_items():
         award_experience(player, cumulative_experience_for_level(45))
         campaign.advance_build(player, route)
         assert player.cls.name == "Cleric"
+        player.main_story["hexagonum_report_seen"] = True
         player.gold = 25000
         before = player.gold
         result = readiness.prepare(player, route, [], {}, "Iron Golem", prefer_shield=True)

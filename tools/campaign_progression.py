@@ -15,7 +15,7 @@ from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
-from src.core import companions, enemies, items, main_story, quest_progress, town_services
+from src.core import companions, enemies, items, main_story, quest_progress
 from src.core.classes import classes_dict, mage_mechanics, transformation, wizard
 from src.core.combat.battle_engine import BattleEngine
 from src.core.combat.encounter import CombatEncounter
@@ -332,21 +332,18 @@ def public_shop_rows(player) -> list[tuple]:
             ShopManager._health_potion_item_classes(manager),
             ShopManager._mana_potion_item_classes(manager),
         ]
-        if town_services.blacksmith_is_open(player):
-            groups.extend(catalog["Weapon"]["1-Handed"].values())
-            groups.extend(
-                group for name, group in catalog["Weapon"]["2-Handed"].items() if name != "Staff"
-            )
-            groups.extend(catalog["Armor"].values())
-            groups.extend(catalog["Helmet"].values())
-            groups.append(catalog["OffHand"]["Shield"])
-        if town_services.magic_shop_is_open(player):
-            groups.append(catalog["Weapon"]["2-Handed"].get("Staff", []))
-            groups.append(catalog["OffHand"].get("Tome", []))
-            groups.append(catalog["OffHand"].get("Rod", []))
-            groups.append(ShopManager._musical_instrument_item_classes(manager))
-        if town_services.jeweler_is_open(player):
-            groups.extend(catalog["Accessory"].values())
+        groups.extend(catalog["Weapon"]["1-Handed"].values())
+        groups.extend(
+            group for name, group in catalog["Weapon"]["2-Handed"].items() if name != "Staff"
+        )
+        groups.extend(catalog["Armor"].values())
+        groups.extend(catalog["Helmet"].values())
+        groups.append(catalog["OffHand"]["Shield"])
+        groups.append(catalog["Weapon"]["2-Handed"].get("Staff", []))
+        groups.append(catalog["OffHand"].get("Tome", []))
+        groups.append(catalog["OffHand"].get("Rod", []))
+        groups.append(ShopManager._musical_instrument_item_classes(manager))
+        groups.extend(catalog["Accessory"].values())
         return [row for group in groups for row in ShopScreen._build_buy_rows(screen, group)]
     finally:
         player.location_x, player.location_y, player.location_z = position
@@ -364,10 +361,9 @@ def counterplay_shop_rows(player) -> list[tuple]:
     )
     manager = SimpleNamespace(player_char=player)
     groups = [ShopManager._status_item_classes(manager)]
-    if town_services.magic_shop_is_open(player):
-        groups.append(
-            [cls for cls in items.items_dict["Misc"]["Scroll"] if cls is not items.BlankScroll]
-        )
+    groups.append(
+        [cls for cls in items.items_dict["Misc"]["Scroll"] if cls is not items.BlankScroll]
+    )
     return [row for group in groups for row in ShopScreen._build_buy_rows(screen, group)]
 
 
@@ -645,6 +641,9 @@ def project(
         raise ValueError(f"Unknown class route: {route}")
     with using_random_source(random.Random(seed)):
         player = new_player(route[0])
+        player.dungeon_trap_seed = seed
+        with using_random_source(random.Random(seed)):
+            player.load_tiles()
         factories = enemy_factories(player.world_dict)
         quests = quest_catalog()
         checkpoints = []
@@ -736,6 +735,10 @@ def project(
                     checkpoint["collected_relic"] = collected.relic.name
                 for name in milestone.quests:
                     rewards.append(credit_quest(player, name, quests))
+                    if name == "The Butcher":
+                        player.quest_dict["Progression"][name] = dict(
+                            quests[name], Completed=True, **{"Turned In": True}
+                        )
                     advance_build(player, route)
                 if milestone.enemy == "Mad Waitress":
                     # Explicit assumed-success fixture for a guaranteed, non-XP
@@ -759,7 +762,9 @@ def project(
         )
         if not quest_progress.has_all_relics(player):
             raise RuntimeError("The modeled campaign has not collected all six relics")
-        settlement = credit_quest(player, "The Holy Relics", quests)
+        settlement = credit_quest(player, quest_progress.HOLY_RELICS, quests)
+        # The modeled report unlocks the same town stock as a real turn-in.
+        quest_progress.ensure_holy_relics_quest(player, completed=True, turned_in=True)
         checkpoints.append(
             {
                 "floor": 6,

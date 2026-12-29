@@ -12,8 +12,10 @@ from .input_guards import (
     release_guard_allows_input,
     runtime_input_armed,
 )
+from .menu_layout import menu_unit
 from .mouse_helpers import hit_index, is_left_click, mouse_position
 from .shared_flow import SharedScreen, run_screen, selection_screen
+from .town_base import wrap_text_to_pixel_width
 
 QUANTITY_INSTRUCTIONS = (
     "Type selected digit | BACKSPACE: Clear digit | Arrows / Scroll: Adjust | "
@@ -456,7 +458,14 @@ class ChoicePopup:
     """Popup for selecting one option from a list."""
 
     def __init__(
-        self, presenter, title: str, options: list[str], header_message: str | None = None
+        self,
+        presenter,
+        title: str,
+        options: list[str],
+        header_message: str | None = None,
+        *,
+        allow_cancel: bool = True,
+        show_close: bool = True,
     ):
         self.presenter = presenter
         self.screen = presenter.screen
@@ -465,6 +474,8 @@ class ChoicePopup:
         self.title = title
         self.options = options
         self.header_message = header_message or ""
+        self.allow_cancel = allow_cancel
+        self.show_close = show_close
 
         # Colors
         self.BLACK = (0, 0, 0)
@@ -476,93 +487,83 @@ class ChoicePopup:
         self.POPUP_BG = (20, 20, 30)
 
         # Fonts
-        self.title_font = presenter.title_font
+        self.title_font = getattr(presenter, "title_font", None) or presenter.large_font
         self.normal_font = presenter.normal_font
         self.small_font = presenter.small_font
 
         # State
         self.current_selection = 0
+        self._first_visible = 0
 
         # Layout
         self._layout()
 
     def option_rects(self) -> list[pygame.Rect]:
         """Return clickable option rectangles."""
-        y = self._options_top
-        return [
-            pygame.Rect(
-                self.popup_x + self._padding,
-                y + i * self._row_height,
-                self.popup_width - 2 * self._padding,
-                self._row_height,
-            )
-            for i, _option in enumerate(self.options)
+        heights = [
+            min(height, self._options_height) + self.row_gap for height in self.option_heights
         ]
-
-    def _wrap_text(self, text: str, max_width: int) -> list[str]:
-        if not text:
-            return []
-        words = text.split()
-        lines = []
-        current_line = []
-        for word in words:
-            current_line.append(word)
-            line = " ".join(current_line)
-            if self.normal_font.size(line)[0] > max_width:
-                current_line.pop()
-                if current_line:
-                    lines.append(" ".join(current_line))
-                current_line = [word]
-        if current_line:
-            lines.append(" ".join(current_line))
-        return lines
+        first = min(self._first_visible, self.current_selection)
+        while (
+            sum(heights[first : self.current_selection + 1]) - self.row_gap > self._options_height
+        ):
+            first += 1
+        self._first_visible = first
+        rows = [pygame.Rect(0, 0, 0, 0) for _ in self.options]
+        y = self._options_top
+        for index in range(first, len(rows)):
+            height = heights[index] - self.row_gap
+            if y + height > self._options_top + self._options_height:
+                break
+            rows[index] = pygame.Rect(
+                self.popup_rect.left + self._padding,
+                y,
+                self.popup_width - 2 * self._padding,
+                height,
+            )
+            y += heights[index]
+        return rows
 
     def _get_background_surface(self):
         return _get_safe_background_surface(self.presenter, self.screen)
 
+    def _draw_lines(self, lines, font, color, y):
+        for line in lines:
+            surface = font.render(line, True, color)
+            self.screen.blit(surface, surface.get_rect(centerx=self.popup_rect.centerx, top=y))
+            y += font.get_height()
+
     def draw_popup(self, background_surface, do_flip: bool = True):
-        self.screen.blit(background_surface, (0, 0))
-
-        overlay = pygame.Surface((self.width, self.height))
-        overlay.set_alpha(180)
-        overlay.fill((0, 0, 0))
-        self.screen.blit(overlay, (0, 0))
-
+        if background_surface is not self.screen:
+            self.screen.blit(background_surface, (0, 0))
+        draw_fullscreen_overlay(self.screen, 180)
         pygame.draw.rect(self.screen, self.POPUP_BG, self.popup_rect)
-        pygame.draw.rect(self.screen, self.BORDER_COLOR, self.popup_rect, 3)
-        draw_popup_close_button(self.screen, self.popup_rect, self.small_font)
+        pygame.draw.rect(self.screen, self.BORDER_COLOR, self.popup_rect, 2)
+        if self.allow_cancel and self.show_close:
+            draw_popup_close_button(self.screen, self.popup_rect, self.small_font)
 
-        title_text = self.title_font.render(self.title, True, self.GOLD)
-        title_rect = title_text.get_rect(centerx=self.popup_rect.centerx, top=self._title_top)
-        self.screen.blit(title_text, title_rect)
+        self._draw_lines(self.prompt_lines, self.title_font, self.GOLD, self._title_top)
+        self._draw_lines(self._header_lines, self.normal_font, self.WHITE, self._header_top)
+        for index, (rect, lines) in enumerate(zip(self.option_rects(), self.option_lines)):
+            if not rect.height:
+                continue
+            selected = index == self.current_selection
+            if selected:
+                pygame.draw.rect(self.screen, self.HIGHLIGHT_BG, rect)
+            outline = self.GOLD if selected else (96, 96, 104)
+            pygame.draw.rect(self.screen, outline, rect, 2)
+            line_count = max(
+                1, (rect.height - 2 * self.row_padding) // self.normal_font.get_height()
+            )
+            visible_lines = self._limit_lines(
+                lines, self.normal_font, rect.width - 2 * self._padding, line_count
+            )
+            top = rect.centery - len(visible_lines) * self.normal_font.get_height() // 2
+            self._draw_lines(
+                visible_lines, self.normal_font, self.GOLD if selected else self.WHITE, top
+            )
 
-        y = self._header_top
-        for line in self._header_lines:
-            text = self.normal_font.render(line, True, self.WHITE)
-            text_rect = text.get_rect(centerx=self.popup_rect.centerx)
-            text_rect.y = y
-            self.screen.blit(text, text_rect)
-            y += self._header_line_height
-
-        for i, option in enumerate(self.options):
-            if i == self.current_selection:
-                option_rect = self.option_rects()[i]
-                pygame.draw.rect(self.screen, self.HIGHLIGHT_BG, option_rect)
-                pygame.draw.rect(self.screen, self.GOLD, option_rect, 2)
-                color = self.GOLD
-            else:
-                color = self.WHITE
-            text = self.normal_font.render(option, True, color)
-            text_rect = text.get_rect(center=self.option_rects()[i].center)
-            self.screen.blit(text, text_rect)
-
-        instr = "UP/DOWN: Navigate  ENTER: Select  ESC: Cancel"
-        instr_text = self.small_font.render(instr, True, self.GRAY)
-        instr_rect = instr_text.get_rect(
-            centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - self._padding // 2
-        )
-        self.screen.blit(instr_text, instr_rect)
-
+        self._draw_lines(self._footer_lines, self.small_font, self.BORDER_COLOR, self._footer_top)
         if do_flip:
             pygame.display.flip()
 
@@ -585,8 +586,12 @@ class ChoicePopup:
             return index
 
         def extra(event):
+            if not self.allow_cancel and event.pressed and event.command is UiCommand.CANCEL:
+                return True
             if (
-                event.pressed
+                self.allow_cancel
+                and self.show_close
+                and event.pressed
                 and event.button == 1
                 and event.pointer is not None
                 and popup_close_rect(self.popup_rect).collidepoint(event.pointer)
@@ -614,40 +619,82 @@ class ChoicePopup:
             return None
         return run_screen(self.configure(flush_events, require_key_release))
 
+    @staticmethod
+    def _limit_lines(lines, font, width, count):
+        """Keep unusually long text inside its allocated section."""
+        visible = list(lines[:count])
+        for index, line in enumerate(visible):
+            if font.size(line)[0] <= width and (index != count - 1 or len(lines) <= count):
+                continue
+            while line and font.size(line + "...")[0] > width:
+                line = line[:-1]
+            visible[index] = line.rstrip() + "..."
+        return visible
+
     def _layout(self):
-        """Reflow modal geometry on the active display."""
-        metrics = getattr(self.presenter, "layout_metrics", None)
-        unit = metrics.unit if metrics is not None else int
-        self._padding = unit(20)
-        self.popup_width = min(unit(520), self.width - 2 * unit(8))
-        self._header_lines = self._wrap_text(
-            self.header_message, self.popup_width - 2 * self._padding
+        """Measure header, responses, and footer against the active display."""
+        self._padding = menu_unit(self.presenter, 16)
+        self.row_padding = menu_unit(self.presenter, 5)
+        self.row_gap = menu_unit(self.presenter, 4)
+        gap = menu_unit(self.presenter, 10)
+        self.popup_width = round(self.width * 0.54)
+        text_width = max(1, self.popup_width - 2 * self._padding)
+        title_width = max(1, text_width - (40 if self.show_close else 0))
+        option_width = max(1, text_width - 2 * self._padding)
+        max_height = self.height - 2 * gap
+        title_h = self.title_font.get_height()
+        body_h = self.normal_font.get_height()
+        foot_h = self.small_font.get_height()
+
+        instructions = "Up/Down: Choose | Enter: Confirm"
+        if self.allow_cancel:
+            instructions += " | Esc: Return"
+        self._footer_lines = wrap_text_to_pixel_width(instructions, self.small_font, text_width)
+        footer_h = len(self._footer_lines) * foot_h
+        text_budget = max(
+            title_h,
+            max_height - 2 * self._padding - 3 * gap - footer_h - body_h - 2 * self.row_padding,
         )
-        self._header_line_height = max(unit(28), self.normal_font.get_height() + unit(4))
-        self._row_height = max(unit(30), self.normal_font.get_height() + unit(6))
-        title_height = self.title_font.get_height()
-        footer_height = self.small_font.get_height()
-        content_height = (
+        self.prompt_lines = self._limit_lines(
+            wrap_text_to_pixel_width(self.title, self.title_font, title_width),
+            self.title_font,
+            title_width,
+            max(1, (text_budget - (body_h if self.header_message else 0)) // title_h),
+        )
+        self._header_lines = self._limit_lines(
+            (
+                wrap_text_to_pixel_width(self.header_message, self.normal_font, text_width)
+                if self.header_message
+                else []
+            ),
+            self.normal_font,
+            text_width,
+            max(1, (text_budget - len(self.prompt_lines) * title_h) // body_h),
+        )
+        self.option_lines = [
+            wrap_text_to_pixel_width(option, self.normal_font, option_width) or [""]
+            for option in self.options
+        ]
+        self.option_heights = [
+            len(lines) * body_h + 2 * self.row_padding for lines in self.option_lines
+        ]
+        fixed_height = (
             2 * self._padding
-            + title_height
-            + unit(10)
-            + len(self._header_lines) * self._header_line_height
-            + unit(10)
-            + len(self.options) * self._row_height
-            + unit(10)
-            + footer_height
+            + 2 * gap
+            + len(self.prompt_lines) * title_h
+            + footer_h
+            + (gap + len(self._header_lines) * body_h if self._header_lines else 0)
         )
-        self.popup_height = min(self.height - 2 * unit(8), max(unit(220), content_height))
-        self.popup_x = (self.width - self.popup_width) // 2
-        self.popup_y = (self.height - self.popup_height) // 2
-        self.popup_rect = pygame.Rect(
-            self.popup_x, self.popup_y, self.popup_width, self.popup_height
+        requested_height = sum(self.option_heights) + self.row_gap * max(0, len(self.options) - 1)
+        self._options_height = min(requested_height, max(body_h, max_height - fixed_height))
+        self.popup_rect = pygame.Rect(0, 0, self.popup_width, fixed_height + self._options_height)
+        self.popup_rect.center = (self.width // 2, self.height // 2)
+        self._title_top = self.popup_rect.top + self._padding
+        self._header_top = self._title_top + len(self.prompt_lines) * title_h + gap
+        self._options_top = self._header_top + (
+            len(self._header_lines) * body_h + gap if self._header_lines else 0
         )
-        self._title_top = self.popup_y + self._padding
-        self._header_top = self._title_top + title_height + unit(10)
-        self._options_top = (
-            self._header_top + len(self._header_lines) * self._header_line_height + unit(10)
-        )
+        self._footer_top = self._options_top + self._options_height + gap
 
 
 class RewardSelectionPopup:

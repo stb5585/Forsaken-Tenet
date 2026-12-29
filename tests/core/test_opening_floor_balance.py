@@ -41,12 +41,19 @@ def test_toad_retains_leap_without_unavoidable_kidney_punch_opening():
     assert abilities.Jump().dmg_mod == 2.0
 
 
-def test_blacksmith_opens_with_magic_shop_at_level_three():
-    player = TestGameState.create_player(level=2)
-    assert not town_services.blacksmith_is_open(player)
-    assert not town_services.magic_shop_is_open(player)
-    player.level.level = 3
-    assert town_services.blacksmith_is_open(player)
-    assert town_services.magic_shop_is_open(player)
-    assert not town_services.jeweler_is_open(player)
-    assert not town_services.thieves_guild_is_open(player)
+def test_shop_stock_tiers_follow_durable_story_checkpoints():
+    player = TestGameState.create_player(level=1)
+    assert town_services.shop_stock_tier(player) == 0
+    player.level.level = 50
+    assert town_services.shop_stock_tier(player) == 0
+    player.level.level = 1
+    player.quest_dict["Progression"]["The Butcher"] = {"Turned In": True}
+    assert town_services.shop_stock_tier(player) == 1
+    player.quest_dict["Main"]["Uncertain Reports"] = {"Turned In": True}
+    assert town_services.shop_stock_tier(player) == 2
+    player.quest_dict["Main"]["The Holy Relics"] = {"Quadrata Recovered": True}
+    assert town_services.shop_stock_tier(player) == 3
+    player.main_story["hexagonum_report_seen"] = True
+    assert town_services.shop_stock_tier(player) == 4
+    player.main_story["luna_report_seen"] = True
+    assert town_services.shop_stock_tier(player) == 5

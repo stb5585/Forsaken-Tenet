@@ -195,8 +195,9 @@ class DummyLevelUpScreen:
     def show_level_up(self, player_char, game):
         self.calls.append((player_char, game))
 
-    def configure_level_up(self, *args, **kwargs):
-        return CompletedScreen(self.show_level_up(*args, **kwargs))
+    def configure_level_up(self, player_char, game, *, background=None):
+        self.background = background
+        return CompletedScreen(self.show_level_up(player_char, game))
 
 
 class DummyHud:
@@ -733,7 +734,7 @@ def test_render_combat_frame_preserves_enemy_draw_before_overlay(monkeypatch):
     manager._render_combat_frame(player, enemy, ["Attack"], 0)
 
     assert dungeon_calls
-    assert dungeon_calls[0][1] == {"clip_to_viewport": True}
+    assert dungeon_calls[0][1] == {"clip_to_viewport": True, "combat_background": True}
     assert [call[0] for call in manager.combat_view.render_calls] == ["enemy", "overlay"]
     assert manager.combat_view.render_calls[0][1] == (player, enemy)
     assert manager.combat_view.render_calls[1][2]["current_turn"] is None
@@ -1461,6 +1462,7 @@ def test_handle_combat_end_victory_defeat_and_flee_paths(monkeypatch):
     assert "Giant Spider bond increased." in popup_messages[0]
     assert "bond grows by" not in popup_messages[0]
     assert manager.level_up_screen.calls == [(player, manager.game)]
+    assert manager.level_up_screen.background is not None
     assert manager.combat_view.reset_calls == 1
     assert manager._combat_background is None
     assert popup_kwargs[0].get("flush_events") is True

@@ -508,17 +508,45 @@ class ProgressionTreeMixin:
                 required_path_ids,
                 required_endpoint_ids,
             )
+            metrics = self.presenter.layout_metrics
+            marked = status.state in {NodeState.OWNED, NodeState.AVAILABLE}
             pygame.draw.rect(
                 self.screen,
                 state_color,
                 frame_rect,
-                (
+                metrics.stroke(
                     3
                     if status.node.id in required_endpoint_ids
-                    else 2 if status.node.id in required_path_ids or selected else 1
+                    else 2 if marked or status.node.id in required_path_ids or selected else 1
                 ),
             )
+            if marked or is_pending:
+                self._draw_node_marker(frame_rect, status.state, is_pending)
         self._draw_tree_warning(rect)
+
+    def _draw_node_marker(self, frame, state, pending):
+        """Give marked nodes a shape as well as a border color."""
+        size = max(9, round(min(frame.size) * 0.28))
+        marker = pygame.Rect(frame.right - size, frame.bottom - size, size, size)
+        color = (105, 205, 250) if pending else self.STATE_COLORS[state]
+        pygame.draw.rect(self.screen, self.NODE_BACKING_COLOR, marker)
+        pygame.draw.rect(self.screen, color, marker, max(1, size // 11))
+        x, y = marker.center
+        reach = max(2, size // 4)
+        stroke = max(1, size // 8)
+        if pending:
+            pygame.draw.line(self.screen, color, (x - reach, y), (x + reach, y), stroke)
+        elif state == NodeState.OWNED:
+            pygame.draw.lines(
+                self.screen,
+                color,
+                False,
+                ((x - reach, y), (x - 1, y + reach), (x + reach, y - reach)),
+                stroke,
+            )
+        else:
+            pygame.draw.line(self.screen, color, (x - reach, y), (x + reach, y), stroke)
+            pygame.draw.line(self.screen, color, (x, y - reach), (x, y + reach), stroke)
 
     def _has_pending_promotion(self) -> bool:
         """Return whether the current distribution contains a promotion."""

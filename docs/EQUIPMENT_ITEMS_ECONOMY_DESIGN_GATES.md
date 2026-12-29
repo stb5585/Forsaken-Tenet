@@ -64,32 +64,26 @@ failure, and rollback after partial equip failure.
 
 ## Shop Stock Reveal Pacing
 
-### Current Availability Audit — September 2026
+The Blacksmith, Alchemist, Jeweler, Magic Shop, and public Thieves Guild
+counter receive visitors from the start. Each counter has a fixed catalog.
+Story checkpoints expand the visible catalog through the following rarity
+floors, from common stock toward rarer stock.
 
-Current store doors are level-gated: Magic Shop at 3, Blacksmith at 5, and
-Jeweler and Thieves Guild at 10. Once open, each shop filters stock by item
-restriction, town rarity rules, and its own category construction; restorative
-potions also add stronger tiers at levels 10 and 30. Empty tabs are suppressed
-where the shop checks availability before building the tab.
+| Latest checkpoint | Minimum rarity | Restorative potions |
+| --- | ---: | --- |
+| Arrival in town | 0.90 | Basic |
+| Turn in The Butcher | 0.80 | Basic |
+| Recover Triangulus or turn in Uncertain Reports | 0.70 | Basic and Great |
+| Recover or report Quadrata | 0.60 | Basic and Great |
+| Recover or report Hexagonum | 0.50 | Basic, Great, and Super |
+| Recover or report Luna, or turn in The Holy Relics | 0.40 | Basic, Great, and Super |
 
-No gate or stock change is approved by this audit. The next economy proposal
-should compare starter access, route guidance, and class equipment needs before
-choosing between earlier doors, starter stock, or staged stock reveal.
-
-Shop stock reveal pacing remains a future per-character economy polish gate.
-This covers slower or staged appearance of newly available shop items without
-adding account-wide storage or cross-character stock sharing.
-
-Future work must define:
-
-- which shop families, rarity bands, player levels, or dungeon milestones
-  control reveal timing;
-- whether basic items remain visible while deeper stock is delayed;
-- how unavailable stock is described in Pygame;
-- how reveal pacing interacts with existing level, rarity, and secret-shop
-  filters;
-- tests that prove prices, item ownership, inventory, gold, and equip legality
-  are unchanged unless explicitly promoted by the spec.
+The latest checkpoint is recovered from the existing quest, story, and relic
+records, including previous saves. Buy rows and category visibility share
+the same stock rules. Class restrictions, prices, equipping rules, and the
+Secret Shop's discovery and rarity band still apply. The Guild backroom
+retains its membership requirements. Quest offers use the authored exploration
+and story rules in [Quest Story Integration](QUEST_STORY_INTEGRATION_DESIGN.md#access-driven-authored-quest-offers).
 
 ### Finale Death protection — December 2026
 
@@ -108,13 +102,6 @@ purchases. See the [affordability receipts](CAMPAIGN_PROGRESSION_VERIFICATION.md
 
 ### Opening-floor starter access — December 2026
 
-The opening-floor balance slice following PR #137 changes public Blacksmith
-access from level 5 to level 3 (Magic Shop remains level 3). The regular town
-rarity filter and class restrictions still apply to equipment, with no new
-stock or changes to Secret Shop, Jeweler or Guild gates. The basic Mana Potion
-is always visible in public town stock; higher potion tiers retain their
-existing filters and unlocks.
-
 Basic Health Potion value is 60 rather than 100 and basic Mana Potion value
 is 100 rather than 250. The same item values drive purchases and sales, so
 there is no buy-only discount/resale arbitrage. Charisma scaling, recovery
@@ -125,10 +112,8 @@ character creation. The opening slice left quartermaster milestone rewards
 unchanged; the later floor-three review adds a one-time Old Key after the
 Wendigo report. The linked route models retrieving those eligible one-time supplies.
 
-Further shop stock reveal, class-specific item rebalancing and late-game
-economy changes remain deferred. Manual acceptance should check actual
-starter budgets, available inventory, and shop opening for all five base
-classes.
+Manual acceptance should check starter budgets and available inventory for
+all five base classes.
 
 ## Account-Wide Found/Sold Stock
 

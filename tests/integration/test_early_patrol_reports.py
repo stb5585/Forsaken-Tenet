@@ -48,11 +48,12 @@ def read(player, pos):
 def test_patrol_reports_reachable_and_settle_once(name, discover_first, monkeypatch):
     player = campaign.new_player("Warrior")
     q = campaign.quest_catalog()[name]
+    authored = quest_progress.prepare_quest_offer(player, name, q)
     # Production offer checks use the opening ledger and real first relic/access.
     assert not quest_progress.can_offer_authored_quest(player, name, q)
     quest_progress.ensure_uncertain_reports_quest(player)
     opening_story.record_ledger_review(player.main_story)
-    positions = [tuple(stage["Target Position"]) for stage in q["Stages"].values()]
+    positions = [tuple(stage["Target Position"]) for stage in authored["Stages"].values()]
     floor = positions[0][2]
     start = (5, 10, 1) if floor == 1 else (3, 0, 2)
     if floor == 2:
@@ -94,3 +95,41 @@ def test_patrol_reports_reachable_and_settle_once(name, discover_first, monkeypa
     assert not manager_for(player, monkeypatch).turn_in_completed_quest(name, "Progression")
     assert player.progression.total_xp == xp + q["Experience"]
     assert player.gold == gold + q["Reward Number"]
+
+
+def test_opening_patrol_sites_vary_by_seed_and_legacy_reads_stay_put(monkeypatch):
+    name = quest_progress.OPENING_PATROL
+    template = campaign.quest_catalog()[name]
+    player = campaign.new_player("Warrior")
+    layouts = set()
+    for seed in range(16):
+        player.dungeon_trap_seed = seed
+        player.load_tiles()
+        quest = quest_progress.prepare_quest_offer(player, name, template)
+        locations = tuple(tuple(stage["Target Position"]) for stage in quest["Stages"].values())
+        layouts.add(locations)
+        assert all(route_path(player.world_dict, (5, 10, 1), pos, 1, player) for pos in locations)
+    assert len(layouts) > 4
+    assert all(len(set(pair)) == 2 for pair in layouts)
+
+    assert manager_for(player, monkeypatch)._offer("Sergeant", name, template, "Progression")
+    target = tuple(player.quest_dict["Progression"][name]["Target Position"])
+    read(player, target)
+    recovered = reload_player(player)
+    assert recovered.opening_patrol_positions == player.opening_patrol_positions
+    assert recovered.world_dict[target].read
+    assert recovered.quest_dict["Progression"][name]["Stage"] == "lantern"
+
+    player.randomize_opening_patrol = False
+    player.load_tiles()
+    player.quest_dict["Progression"][name] = quest_progress.prepare_quest_offer(
+        player, name, template
+    )
+    read(player, (6, 10, 1))
+    old_payload = json.loads(json.dumps(PlayerDataSerializer.serialize(player)))
+    del old_payload["randomize_opening_patrol"]
+    old_player = PlayerDataSerializer.deserialize(old_payload)
+    assert old_player.world_dict[(6, 10, 1)].read
+    assert old_player.quest_dict["Progression"][name]["Target Position"] == [6, 9, 1]
+    read(old_player, (6, 9, 1))
+    assert old_player.quest_dict["Progression"][name]["Completed"]

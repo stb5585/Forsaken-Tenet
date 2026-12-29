@@ -13,6 +13,7 @@ from src.ui_pygame.gui.confirmation_popup import (
 )
 from src.ui_pygame.gui.popup_menus.base import BasePopupMenu
 from src.ui_pygame.gui.shop_screen import ShopScreen
+from src.ui_pygame.gui.story_scene import StoryChoicePopup
 from src.ui_pygame.gui.tavern_patrons import TavernPatronScreen
 from src.ui_pygame.gui.town_base import wrap_text_to_pixel_width
 
@@ -66,6 +67,28 @@ def test_settings_and_shared_popup_rows_fit_scaled_fonts(size):
     assert menu.line_height >= presenter.normal_font.get_height()
     assert menu_rows[0].bottom <= menu_rows[1].top
     assert menu.list_rect.top >= menu.popup_rect.top + presenter.title_font.get_height()
+
+
+@pytest.mark.parametrize("size", [(800, 600), (3840, 2160)])
+def test_story_choice_follows_selected_row_without_overlapping_footer(size):
+    presenter = _presenter(size)
+    popup = StoryChoicePopup(
+        presenter,
+        "Which patrol entry do you inspect?",
+        [f"Patrol report {index}. " * 5 for index in range(30)],
+    )
+    assert 0.50 * size[0] <= popup.popup_rect.width <= 0.56 * size[0]
+    assert popup._header_lines == []
+    assert popup._footer_lines[0].startswith("Up/Down")
+    assert not popup.option_rects()[-1].height
+    popup.current_selection = len(popup.options) - 1
+    visible = [rect for rect in popup.option_rects() if rect.height]
+    assert popup.option_rects()[-1].height
+    assert visible[0].top >= popup._options_top
+    assert visible[-1].bottom < popup._footer_top
+    assert all(before.bottom < after.top for before, after in zip(visible, visible[1:]))
+    assert presenter.screen.get_rect().contains(popup.popup_rect)
+    popup.draw(do_flip=False)
 
 
 @pytest.mark.parametrize("size", [(1024, 768), (3840, 2160)])
@@ -360,7 +383,7 @@ def test_creation_details_and_bestiary_header_fit_rendered_text(size):
             )
 
 
-def test_story_card_backing_reaches_bottom_edge():
+def test_story_card_art_has_no_backing_behind_text():
     from src.ui_pygame.gui.presentation_asset_screens import StoryCardSequence
 
     presenter = _presenter((1366, 768))
@@ -370,4 +393,33 @@ def test_story_card_backing_reaches_bottom_edge():
     card.images = [artwork]
     card.draw(force_complete=True)
     assert card.screen.get_at((0, card.height - 1)) == card.screen.get_at((0, card.height - 25))
-    assert card.screen.get_at((0, card.height - 1)).r < card.screen.get_at((0, 0)).r
+    assert card.screen.get_at((0, card.height - 1)) == artwork.get_at((0, 0))
+
+
+@pytest.mark.parametrize("size", [(800, 600), (3840, 2160)])
+def test_dungeon_transition_uses_scaled_bar_and_separate_text_rows(monkeypatch, size):
+    from src.ui_pygame.gui.dungeon_runtime import DungeonLoadingState
+
+    presenter = _presenter(size)
+    state = DungeonLoadingState(
+        SimpleNamespace(presenter=presenter, _load_dungeon_background=lambda: None),
+        "Returning to the Thirsty Dog",
+    )
+    rectangles = []
+    original = pygame.draw.rect
+
+    def record(surface, color, rect, *args):
+        rectangles.append((color, pygame.Rect(rect)))
+        return original(surface, color, rect, *args)
+
+    monkeypatch.setattr(pygame.draw, "rect", record)
+    state.elapsed = state.duration / 2
+    state.render(presenter.screen)
+
+    bar = next(rect for color, rect in rectangles if color == (31, 26, 22))
+    fill = next(rect for color, rect in rectangles if color == (218, 165, 32))
+    assert bar.height == presenter.layout_metrics.unit(34)
+    assert bar.contains(fill)
+    assert fill.width == (bar.width - 2 * max(2, presenter.layout_metrics.unit(2))) // 2
+    assert bar.top > presenter.title_font.get_height()
+    assert bar.bottom + presenter.small_font.get_height() < presenter.height

@@ -182,3 +182,46 @@ def test_level_up_popup_prepares_draws_and_shows(monkeypatch):
     )
     popup.show(flush_events=True, require_key_release=True)
     assert clear_calls == [True]
+
+
+def test_level_up_uses_combat_frame_instead_of_the_dungeon_background(monkeypatch):
+    from src.ui_pygame.gui.level_up import LevelUpScreen
+
+    pygame.init()
+    try:
+        screen = pygame.Surface((800, 600))
+        frame = screen.copy()
+        frame.fill((91, 17, 31), (620, 0, 180, 600))
+        presenter = SimpleNamespace(
+            screen=screen,
+            width=800,
+            height=600,
+            title_font=pygame.font.Font(None, 48),
+            normal_font=pygame.font.Font(None, 24),
+            small_font=pygame.font.Font(None, 20),
+            get_background_surface=lambda: pytest.fail("dungeon background used during combat"),
+        )
+        display = LevelUpScreen(screen, presenter)
+        monkeypatch.setattr(
+            display,
+            "_calculate_level_up",
+            lambda _player: {
+                "new_level": 2,
+                "health_gain": 12,
+                "mana_gain": 10,
+                "attack_gain": 1,
+                "defense_gain": 1,
+                "magic_gain": 0,
+                "magic_def_gain": 0,
+                "new_abilities": [],
+                "spell_upgrades": [],
+                "skill_upgrades": [],
+            },
+        )
+        state = display.configure_level_up(None, None, background=frame)
+        state.enter()
+        state.render(screen)
+        red, green, blue, _alpha = screen.get_at((790, 590))
+        assert red > green and red > blue
+    finally:
+        pygame.quit()

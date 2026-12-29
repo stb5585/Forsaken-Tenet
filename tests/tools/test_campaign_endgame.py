@@ -501,6 +501,8 @@ def test_class_ready_reserve_uses_only_gold_and_real_shop_stock():
     run.completed.append("Nightmare")
     award_experience(p, cumulative_experience_for_level(65))
     p.gold = 100000
+    assert run.additional_supplies() == []
+    p.main_story["hexagonum_report_seen"] = True
     before = p.gold
     purchases = run.additional_supplies()
     assert purchases

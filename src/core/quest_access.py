@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from . import items, main_story, town_services
+from . import items, main_story
 from .enemies.catalog import RANDOM_ENEMY_SPECS
 from .identity import ITEM_TYPES
 
@@ -118,8 +118,6 @@ def refresh_access(player) -> dict[str, bool]:
     story = main_story.ensure_state(player)
     access = story["quest_access_milestones"]
     access["town"] = True
-    if town_services.blacksmith_is_open(player):
-        access["blacksmith_open"] = True
     world = getattr(player, "world_dict", {}) or {}
     current = tuple(getattr(player, f"location_{axis}", None) for axis in ("x", "y", "z"))
     visited = [

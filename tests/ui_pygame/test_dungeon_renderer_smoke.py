@@ -431,7 +431,7 @@ def test_dungeon_renderer_render_view_invokes_low_health_overlay(monkeypatch):
     monkeypatch.setattr(
         renderer.scene_renderer,
         "render",
-        lambda player_char, world_dict: calls.append(("scene", player_char, world_dict)),
+        lambda player_char, world_dict, **_kwargs: calls.append(("scene", player_char, world_dict)),
     )
     monkeypatch.setattr(renderer.overlays, "render_vignette", lambda: calls.append(("vignette",)))
     monkeypatch.setattr(
@@ -1801,10 +1801,15 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
     }
 
     rendered_tiles = []
+    anchors = []
     original_render_special_tile = scene_renderer._render_special_tile
 
-    def recording_render_special_tile(tile, rect, darkness, depth, side=None, lateral_view=False):
+    def recording_render_special_tile(
+        tile, rect, darkness, depth, side=None, lateral_view=False, floor_anchor=None
+    ):
         rendered_tiles.append((type(tile).__name__ if tile else None, depth, side, lateral_view))
+        if isinstance(tile, CrystalClusterTile):
+            anchors.append(floor_anchor)
         return original_render_special_tile(
             tile,
             rect,
@@ -1812,6 +1817,7 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
             depth,
             side=side,
             lateral_view=lateral_view,
+            floor_anchor=floor_anchor,
         )
 
     scene_renderer._render_special_tile = recording_render_special_tile
@@ -1819,6 +1825,7 @@ def test_scene_renderer_renders_decorative_props_in_side_opening():
     scene_renderer.render(player, world)
 
     assert ("CrystalClusterTile", 2, "left", True) in rendered_tiles
+    assert len(anchors) == 1 and screen.get_rect().collidepoint(anchors[0])
 
     pygame.quit()
 
@@ -2975,9 +2982,11 @@ def test_scene_renderer_places_center_decorative_prop_on_next_floor_slot():
 
     rendered = []
 
-    def recording_render_special_tile(tile, rect, darkness, depth, side=None, lateral_view=False):
+    def recording_render_special_tile(
+        tile, rect, darkness, depth, side=None, lateral_view=False, floor_anchor=None
+    ):
         if isinstance(tile, BonePileTile):
-            rendered.append((rect.copy(), depth, side, lateral_view))
+            rendered.append((rect.copy(), depth, side, lateral_view, floor_anchor))
 
     scene_renderer._render_special_tile = recording_render_special_tile
     scene_renderer.render(player, world)
@@ -2993,7 +3002,8 @@ def test_scene_renderer_places_center_decorative_prop_on_next_floor_slot():
     ).bounding_rect()
 
     assert rendered
-    rect, depth, side, lateral_view = rendered[0]
+    rect, depth, side, lateral_view, floor_anchor = rendered[0]
+    assert floor_anchor == rect.center
     assert depth == 2
     assert side is None
     assert lateral_view is False
@@ -4716,7 +4726,7 @@ def test_combat_clip_preserves_viewport_pixels_and_hud(monkeypatch, width):
         screen.set_clip(original_clip)
         observed_clips = []
 
-        def fail_render(*args):
+        def fail_render(*args, **kwargs):
             observed_clips.append(screen.get_clip())
             raise RuntimeError("render failed")
 
@@ -4779,5 +4789,48 @@ def test_vignette_resize_drops_old_buffers_and_preserves_pixels():
             assert list(renderer.overlays._vignette_cache) == [(int(size[0] * 0.65), size[1])]
         assert draw((640, 480)) == expected
         assert renderer.overlays._vignette_cache[(416, 480)] is not first
+    finally:
+        pygame.quit()
+
+
+def test_critical_overlay_reuses_only_edge_surfaces_until_resize():
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((640, 480))
+        presenter = DummyPresenter(640, 480, screen)
+        overlay = DungeonRenderer(presenter).overlays
+        player = SimpleNamespace(health=SimpleNamespace(current=10, max=100))
+        overlay.render_low_health_vignette(player)
+        edges = overlay._critical_vignette.edges
+        assert sum(edge.get_width() * edge.get_height() for edge, _ in edges) < 416 * 480 // 2
+        overlay.render_low_health_vignette(player)
+        assert overlay._critical_vignette.edges is edges
+        presenter.screen = pygame.display.set_mode((800, 600))
+        overlay.render_low_health_vignette(player)
+        assert overlay._critical_vignette.edges is not edges
+    finally:
+        pygame.quit()
+
+
+def test_combat_background_hides_distant_rat_king_but_exploration_draws_it():
+    from src.core.map_tiles import RatKingBossRoom
+
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((640, 480))
+        presenter = DummyPresenter(640, 480, screen)
+        renderer = DungeonRenderer(presenter)
+        player = DummyPlayer()
+        world = {
+            (0, 0, 1): OpenTile(),
+            (1, 0, 1): OpenTile(),
+            (2, 0, 1): RatKingBossRoom(2, 0, 1),
+        }
+        renderer.render_dungeon_view(player, world, combat_background=True)
+        empty_combat = screen.copy()
+        renderer.render_dungeon_view(player, world)
+        assert pygame.image.tobytes(screen, "RGB") != pygame.image.tobytes(empty_combat, "RGB")
+        renderer.render_dungeon_view(player, world, combat_background=True)
+        assert pygame.image.tobytes(screen, "RGB") == pygame.image.tobytes(empty_combat, "RGB")
     finally:
         pygame.quit()

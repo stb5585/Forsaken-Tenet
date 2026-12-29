@@ -37,10 +37,12 @@ class LevelUpScreen:
 
         return level_info
 
-    def configure_level_up(self, player_char, game):
+    def configure_level_up(self, player_char, game, *, background=None):
         """Build a child acknowledgement for the player's recorded level increase."""
         info = self._calculate_level_up(player_char)
-        self._popup_background = self._get_background_surface()
+        self._popup_background = (
+            background if background is not None else self._get_background_surface()
+        )
         return LevelUpPopup(self.presenter, info).configure(
             background_draw_func=self._draw_popup_background,
             flush_events=True,
@@ -113,7 +115,12 @@ class LevelUpScreen:
     def _draw_popup_background(self):
         if self._popup_background is None:
             self._popup_background = self._get_background_surface()
-        self.screen.blit(self._popup_background, (0, 0))
+        screen = self.presenter.screen
+        background = self._popup_background
+        if isinstance(background, pygame.Surface) and background.get_size() != screen.get_size():
+            background = pygame.transform.smoothscale(background, screen.get_size())
+            self._popup_background = background
+        screen.blit(background, (0, 0))
 
     def _wait_for_continue(self):
         """Wait for the player to press a key or close the window."""

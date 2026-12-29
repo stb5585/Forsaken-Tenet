@@ -189,7 +189,7 @@ def test_ordinary_contracts_use_eligible_authored_offers_and_real_turn_in():
         with resources.headless_settlement(run):
             run.early_contracts()
         assert "Rat Trap" in run.player.quest_dict["Side"]
-        assert "A Candle for the Descent" not in run.player.quest_dict["Side"]
+        assert "A Candle for the Descent" in run.player.quest_dict["Side"]
         assert resources.snapshot(run.player) == before
         assert not run.events
 

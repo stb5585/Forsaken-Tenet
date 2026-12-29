@@ -19,7 +19,6 @@ class ShopManager(TownScreenBase):
 
     MAGIC_SHOPKEEPER = "Seraphine Voss"
     MAGIC_SHOP_MESSAGE = "Seraphine Voss's Magic Shop"
-    MAGIC_SHOP_MIN_LEVEL = town_services.MAGIC_SHOP_MIN_LEVEL
 
     def __init__(self, presenter, player_char):
         super().__init__(presenter)
@@ -51,15 +50,6 @@ class ShopManager(TownScreenBase):
 
     def visit_blacksmith_flow(self):
         """Visit Griswold's Blacksmith - weapons and shields."""
-        if not town_services.blacksmith_is_open(self.player_char):
-            popup = ConfirmationPopup(
-                self.presenter,
-                "Sorry but the blacksmith is currently closed. Try again later.",
-                show_buttons=False,
-            )
-            yield popup.configure(flush_events=True, require_key_release=True)
-            return
-
         if "Unobtainium" in self.player_char.special_inventory:
             yield LegacyCallState(self, self._offer_ultimate_weapon_crafting)
 
@@ -198,15 +188,6 @@ class ShopManager(TownScreenBase):
 
     def visit_jeweler_flow(self):
         """Visit the Jeweler - rings and pendants."""
-        if not town_services.jeweler_is_open(self.player_char):
-            popup = ConfirmationPopup(
-                self.presenter,
-                "Sorry but the jeweler is currently closed. Try again later.",
-                show_buttons=False,
-            )
-            yield popup.configure(flush_events=True, require_key_release=True)
-            return
-
         from .quest_manager import QuestManager
 
         # Use ShopScreen for the main interface
@@ -272,14 +253,6 @@ class ShopManager(TownScreenBase):
 
     def visit_magic_shop_flow(self):
         """Visit the Magic Shop - scrolls and arcane implements."""
-        if not town_services.magic_shop_is_open(self.player_char):
-            popup = ConfirmationPopup(
-                self.presenter,
-                "The Magic Shop is currently closed.",
-                show_buttons=False,
-            )
-            yield popup.configure(flush_events=True, require_key_release=True)
-            return
         shop_screen = ShopScreen(self.presenter, self.player_char, self.MAGIC_SHOP_MESSAGE)
         self._active_shopkeeper_portrait = self.MAGIC_SHOPKEEPER
         self._set_shopkeeper_portrait(shop_screen)
@@ -400,7 +373,7 @@ class ShopManager(TownScreenBase):
         )
 
     def buy_potions(self, background_image="town.png"):
-        """Buy potions from alchemist with level-based availability."""
+        """Buy potions from alchemist with story-based availability."""
         potion_dict = {
             "Health Potions": self._health_potion_item_classes(),
             "Mana Potions": self._mana_potion_item_classes(),
@@ -468,27 +441,27 @@ class ShopManager(TownScreenBase):
         return list(items_module.items_dict.get("Potion", {}).get("Status", []))
 
     def _health_potion_item_classes(self):
-        """Return level-appropriate health potion classes."""
+        """Return checkpoint-appropriate health potion classes."""
         potion_classes = [items_module.HealthPotion]
-        player_level = self.player_char.player_level()
-        if player_level >= 10:
+        tier = town_services.shop_stock_tier(self.player_char)
+        if tier >= 2:
             potion_classes.append(items_module.GreatHealthPotion)
-        if player_level >= 30:
+        if tier >= 4:
             potion_classes.append(items_module.SuperHealthPotion)
         return potion_classes
 
     def _mana_potion_item_classes(self):
-        """Return level-appropriate mana potion classes."""
+        """Return checkpoint-appropriate mana potion classes."""
         potion_classes = [items_module.ManaPotion]
-        player_level = self.player_char.player_level()
-        if player_level >= 10:
+        tier = town_services.shop_stock_tier(self.player_char)
+        if tier >= 2:
             potion_classes.append(items_module.GreatManaPotion)
-        if player_level >= 30:
+        if tier >= 4:
             potion_classes.append(items_module.SuperManaPotion)
         return potion_classes
 
     def _potion_item_classes(self):
-        """Return level-appropriate restorative potion classes."""
+        """Return checkpoint-appropriate restorative potion classes."""
         return self._health_potion_item_classes() + self._mana_potion_item_classes()
 
     def _musical_instrument_item_classes(self):
@@ -931,33 +904,12 @@ class ShopManager(TownScreenBase):
         return lines
 
     def _has_available_items(self, item_classes):
-        """Check if any items in the given list are available at the player's level."""
-        player_level = self.player_char.player_level()
-
-        for item_class in item_classes:
-            item = item_class()
-
-            # Check level restrictions
-            if hasattr(item, "restriction") and item.restriction:
-                try:
-                    if player_level < min(item.restriction):
-                        continue
-                except (TypeError, ValueError):
-                    # Restriction contains non-numeric values (e.g., class names like "Ninja")
-                    # Skip items with class restrictions
-                    continue
-
-            # Check rarity for town shops
-            if self.player_char.in_town():
-                min_rarity = max(0.4, (1.0 - (0.02 * player_level)))
-                if item.rarity < min_rarity:
-                    continue
-
-            # If we get here, the item is available
-            return True
-
-        # No available items found
-        return False
+        """Check whether this public shop category has visible stock."""
+        tier = town_services.shop_stock_tier(self.player_char)
+        return any(
+            town_services.shop_item_available(self.player_char, item_class(), tier=tier)
+            for item_class in item_classes
+        )
 
     def sell_items(self, background_image="town.png"):
         """Sell items from inventory using ShopScreen."""

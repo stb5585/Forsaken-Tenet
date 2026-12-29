@@ -10,6 +10,7 @@ from src.core.progression import (
     PRIMARY_ATTRIBUTES,
     TREE_NODES,
     NodeKind,
+    NodeState,
     effective_node_level_requirement,
 )
 
@@ -130,6 +131,10 @@ class ProgressionPanelMixin:
             status.node.name,
             f"{status.node.cost} {point_label}",
         ]
+        if status.state == NodeState.OWNED:
+            lines[1] = "Learned" if status.node.kind == NodeKind.ABILITY else "Acquired"
+        elif status.state == NodeState.AVAILABLE:
+            lines[1] = f"Available · {lines[1]}"
         warning_lines = set()
         content_width = rect.width - metrics.unit(28)
         displayed_class = (

@@ -80,7 +80,7 @@ class DummySurface:
     def set_alpha(self, value):
         self.alpha = value
 
-    def fill(self, color):
+    def fill(self, color, rect=None):
         self.fill_calls.append(color)
 
     def blit(self, surface, position, *args, **kwargs):
@@ -1741,8 +1741,6 @@ def test_combat_feedback_text_recoil_and_low_health_vignette(monkeypatch):
     view = _make_view()
     enemy = SimpleNamespace(name="Goblin")
     player = SimpleNamespace(health=SimpleNamespace(current=8, max=50))
-    rect_calls = []
-    ellipse_calls = []
 
     monkeypatch.setattr(
         "src.ui_pygame.gui.combat_view.pygame.Surface",
@@ -1750,14 +1748,6 @@ def test_combat_feedback_text_recoil_and_low_health_vignette(monkeypatch):
     )
     monkeypatch.setattr(
         "src.ui_pygame.gui.combat_view.pygame.font.Font", lambda *_args, **_kwargs: RecordingFont()
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.combat_view.pygame.draw.rect",
-        lambda *_args, **_kwargs: rect_calls.append((_args, _kwargs)),
-    )
-    monkeypatch.setattr(
-        "src.ui_pygame.gui.combat_view.pygame.draw.ellipse",
-        lambda *_args, **_kwargs: ellipse_calls.append((_args, _kwargs)),
     )
     ticks = iter([1000, 1010, 1000, 1240, 1900])
     monkeypatch.setattr(
@@ -1781,7 +1771,15 @@ def test_combat_feedback_text_recoil_and_low_health_vignette(monkeypatch):
     assert view._active_float_texts == []
 
     view._render_player_danger_vignette(player)
-    assert ellipse_calls
+    edges = view._danger_vignette.edges
+    assert len(edges) == 4
+    assert all(edge.fill_calls and edge.alpha for edge, _ in edges)
+    view._render_player_danger_vignette(player)
+    assert view._danger_vignette.edges is edges
+    before = len(view.screen.blit_calls)
+    player.health.current = 30
+    view._render_player_danger_vignette(player)
+    assert len(view.screen.blit_calls) == before
 
 
 def test_center_combat_enemy_uses_combat_sprite_manager_not_combat_artwork(monkeypatch):

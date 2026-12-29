@@ -45,9 +45,10 @@ class RendererCoreMixin:
         view_fraction = metrics.dungeon_view_fraction if metrics is not None else 0.65
         return int(screen_w * view_fraction), screen_h
 
-    def render(self, player_char, world_dict) -> None:
+    def render(self, player_char, world_dict, *, show_world_enemies=True) -> None:
         self.textures.ensure_loaded()
         self.player_char = player_char
+        self.show_world_enemies = show_world_enemies
         view_w, view_h = self._get_viewport_size()
 
         scene, zones, commands = self._prepare_scene(player_char, world_dict, (view_w, view_h))

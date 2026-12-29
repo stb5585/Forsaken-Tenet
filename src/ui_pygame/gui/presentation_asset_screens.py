@@ -10,9 +10,13 @@ import pygame
 
 from src.paths import PYGAME_ASSETS_DIR
 from src.ui_common.input import UiCommand
+from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 from src.ui_pygame.assets.portrait_manager import PortraitManager
 
+from .character_preview import core_attribute_rows, draw_character_preview, fit_preview_text
 from .creation_theme import draw_creation_background
+from .menu_layout import menu_unit
+from .modern_character_screen.models import EQUIPMENT_SLOT_ORDER
 from .mouse_helpers import is_left_click, mouse_position
 from .runtime_state import run_state
 from .shared_flow import SharedScreen, run_screen
@@ -78,13 +82,6 @@ class _PresentationScreenBase:
             (self.width, self.height),
             self.background_draw_func,
             fallback_color=(9, 9, 14),
-        )
-        band_height = max(140, self.height // 4)
-        band = pygame.Surface((self.width, band_height), pygame.SRCALPHA)
-        band.fill((28, 22, 34, 130))
-        self.screen.blit(band, (0, 0))
-        pygame.draw.line(
-            self.screen, (124, 102, 58), (0, band_height), (self.width, band_height), 2
         )
 
     def _draw_panel(self, rect: pygame.Rect, *, fill=(18, 18, 24), border=None) -> None:
@@ -201,7 +198,6 @@ class CharacterCreatedScreen(_PresentationScreenBase):
 
     def _summary_rows(self) -> list[tuple[str, str]]:
         return [
-            ("Name", self._attr_name(getattr(self.player_char, "name", None), "Hero")),
             ("Race", self._attr_name(getattr(self.player_char, "race", None), "Human")),
             ("Sex", self._attr_name(getattr(self.player_char, "sex", None), "Male")),
             ("Class", self._attr_name(getattr(self.player_char, "cls", None), "Adventurer")),
@@ -240,74 +236,73 @@ class CharacterCreatedScreen(_PresentationScreenBase):
             ("Speed", str(self._check_mod("speed"))),
         ]
 
-    def _portrait_rect(self, panel: pygame.Rect) -> pygame.Rect:
-        source_size = (225, 400)
-        if self.portrait is not None:
-            try:
-                source_size = self.portrait.get_size()
-            except (AttributeError, TypeError, ValueError, pygame.error):
-                pass
-        max_width = min(280, panel.width - 56)
-        max_height = max(140, panel.height - 86)
-        scale = min(max_width / max(1, source_size[0]), max_height / max(1, source_size[1]))
-        size = (max(1, int(source_size[0] * scale)), max(1, int(source_size[1] * scale)))
-        rect = pygame.Rect(0, 0, *size)
-        rect.center = panel.center
-        return rect
+    def _draw_starting_equipment(self, panel: pygame.Rect) -> None:
+        padding = menu_unit(self.presenter, 16)
+        gap = menu_unit(self.presenter, 10)
+        heading = self.normal_font.render("Starting Equipment", True, self.colors.GOLD)
+        inner = panel.inflate(-2 * padding, -2 * padding)
+        self.screen.blit(heading, inner.topleft)
+        top = inner.top + heading.get_height() + gap
+        card_width = (inner.width - gap) // 2
+        card_height = (inner.bottom - top - 2 * gap) // 3
+        equipment = getattr(self.player_char, "equipment", {}) or {}
+        renders = get_item_render_manager()
+        for index, slot in enumerate(EQUIPMENT_SLOT_ORDER):
+            row, column = divmod(index, 2)
+            card = pygame.Rect(
+                inner.left + column * (card_width + gap),
+                top + row * (card_height + gap),
+                card_width,
+                card_height,
+            )
+            item = equipment.get(slot)
+            name = getattr(item, "name", "") if getattr(item, "subtyp", None) != "None" else ""
+            self._draw_panel(card, border=self.colors.GOLD if name else None)
+            label = fit_preview_text(
+                self.small_font,
+                "Off Hand" if slot == "OffHand" else slot,
+                self.colors.GRAY,
+                card.width - 2 * gap,
+            )
+            value = fit_preview_text(
+                self.small_font, name or "Empty", self.colors.WHITE, card.width - 2 * gap
+            )
+            self.screen.blit(label, label.get_rect(midtop=(card.centerx, card.top + gap)))
+            self.screen.blit(value, value.get_rect(midbottom=(card.centerx, card.bottom - gap)))
+            art_height = card.height - label.get_height() - value.get_height() - 4 * gap
+            if name and art_height > 0:
+                size = min(art_height, card.width - 2 * gap, menu_unit(self.presenter, 110))
+                art = renders.get_scaled_render(item, (size, size))
+                self.screen.blit(art, art.get_rect(center=card.center))
 
     def draw(self) -> None:
         self._draw_background()
+        margin = menu_unit(self.presenter, 20)
+        gap = menu_unit(self.presenter, 16)
         title = self.title_font.render("Character Created", True, self.colors.GOLD)
-        self.screen.blit(title, title.get_rect(centerx=self.width // 2, top=38))
+        title_rect = title.get_rect(midtop=(self.width // 2, margin))
+        self.screen.blit(title, title_rect)
+        button = self._draw_continue_button("Begin Adventure", bottom=self.height - margin)
 
-        margin = max(28, self.width // 24)
-        top = max(120, self.height // 6)
-        gap = max(22, self.width // 48)
-        panel_height = self.height - top - 118
-        portrait_panel = pygame.Rect(
-            margin, top, (self.width - margin * 2 - gap) // 2, panel_height
+        top = title_rect.bottom + gap
+        height = button.top - gap - top
+        width = (self.width - 2 * margin - gap) // 2
+        character = pygame.Rect(margin, top, width, height)
+        equipment = character.move(width + gap, 0)
+        self._draw_panel(character)
+        self._draw_panel(equipment)
+        draw_character_preview(
+            self.presenter,
+            character,
+            self.portrait,
+            self._attr_name(getattr(self.player_char, "name", None), "Hero"),
+            self._summary_rows(),
+            (
+                ("Core Attributes", core_attribute_rows(self.player_char)),
+                ("Combat Stats", self._combat_rows()),
+            ),
         )
-        summary_panel = pygame.Rect(
-            portrait_panel.right + gap, top, portrait_panel.width, panel_height
-        )
-        self._draw_panel(portrait_panel)
-        self._draw_panel(summary_panel)
-
-        portrait_rect = self._portrait_rect(portrait_panel)
-        pygame.draw.rect(self.screen, (34, 32, 38), portrait_rect)
-        if self.portrait is not None:
-            try:
-                fitted = pygame.transform.smoothscale(self.portrait, portrait_rect.size)
-                self.screen.blit(fitted, portrait_rect)
-            except (AttributeError, TypeError, ValueError, pygame.error):
-                pass
-        pygame.draw.rect(self.screen, self.colors.GOLD, portrait_rect, 2)
-
-        y = summary_panel.top + 42
-
-        label_x = summary_panel.left + 42
-        value_x = summary_panel.right - 42
-        row_gap = max(8, self._font_height(self.normal_font) // 2)
-        for label, value in self._summary_rows():
-            label_surface = self.normal_font.render(label, True, self.colors.GRAY)
-            value_surface = self.normal_font.render(value, True, self.colors.WHITE)
-            self.screen.blit(label_surface, (label_x, y))
-            self.screen.blit(value_surface, value_surface.get_rect(right=value_x, top=y))
-            y += self._font_height(self.normal_font) + row_gap
-
-        y += 8
-        combat_heading = self.normal_font.render("Combat Stats", True, self.colors.GOLD)
-        self.screen.blit(combat_heading, (label_x, y))
-        y += self._font_height(self.normal_font) + 10
-        combat_gap = max(4, self._font_height(self.small_font) // 3)
-        for label, value in self._combat_rows():
-            label_surface = self.small_font.render(label, True, self.colors.GRAY)
-            value_surface = self.small_font.render(value, True, self.colors.WHITE)
-            self.screen.blit(label_surface, (label_x, y))
-            self.screen.blit(value_surface, value_surface.get_rect(right=value_x, top=y))
-            y += self._font_height(self.small_font) + combat_gap
-
-        self._draw_continue_button("Begin Adventure")
+        self._draw_starting_equipment(equipment)
 
     def configure(self, *, flush_events=False, require_key_release=False):
         """Build a created-character acknowledgement on the shared runtime."""
@@ -357,7 +352,6 @@ class StoryCardSequence(_PresentationScreenBase):
         self._scaled_images: dict[
             tuple[int, tuple[int, int]], tuple[pygame.Surface, tuple[int, int]]
         ] = {}
-        self._story_veil: pygame.Surface | None = None
         self._page_started_ms = 0
         self._page_complete = False
 
@@ -394,15 +388,6 @@ class StoryCardSequence(_PresentationScreenBase):
             self.screen.fill((9, 9, 14))
         else:
             self.screen.blit(*image)
-        size = (self.width, self.height)
-        if self._story_veil is None or self._story_veil.get_size() != size:
-            self._story_veil = pygame.Surface(size, pygame.SRCALPHA)
-            self._story_veil.fill((4, 5, 10, 76))
-            shade_top = max(0, self._story_body_rect().top - self.height // 36)
-            self._story_veil.fill(
-                (2, 3, 5, 149), pygame.Rect(0, shade_top, self.width, self.height - shade_top)
-            )
-        self.screen.blit(self._story_veil, (0, 0))
 
     def _visible_character_count(self, now_ms: int) -> int:
         if not self.pages:
@@ -457,13 +442,20 @@ class StoryCardSequence(_PresentationScreenBase):
     def _draw_story_text(self, text: str, rect: pygame.Rect) -> None:
         """Draw card prose directly over the art with a soft readability shadow."""
         y = rect.top
+        shadow_offset = menu_unit(self.presenter, 2)
         line_height = self._font_height(self.story_font)
         for line in text.splitlines() or [""]:
             if y + line_height > rect.bottom:
                 break
             shadow = self.story_font.render(line, True, (4, 4, 7))
             surface = self.story_font.render(line, True, (244, 235, 211))
-            for offset in ((-2, 0), (2, 0), (0, -2), (0, 2), (2, 2)):
+            for offset in (
+                (-shadow_offset, 0),
+                (shadow_offset, 0),
+                (0, -shadow_offset),
+                (0, shadow_offset),
+                (shadow_offset, shadow_offset),
+            ):
                 self.screen.blit(shadow, (rect.left + offset[0], y + offset[1]))
             self.screen.blit(surface, (rect.left, y))
             y += line_height + 12

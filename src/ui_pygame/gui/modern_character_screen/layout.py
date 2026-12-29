@@ -95,14 +95,10 @@ class CharacterLayoutMixin:
             if active:
                 pygame.draw.rect(self.screen, self.colors.HIGHLIGHT_BG, rect)
                 pygame.draw.rect(self.screen, self.colors.GOLD, rect, 2)
-            self._draw_text(
-                tab.label,
-                self.normal_font,
-                self.colors.GOLD if active else self.colors.WHITE,
-                rect.left + 12,
-                rect.centery - self.normal_font.get_height() // 2,
-                rect.width - 24,
-            )
+            font = self.normal_font
+            label = self._fit_text(tab.label, font, rect.width - 24)
+            surface = font.render(label, True, self.colors.GOLD if active else self.colors.WHITE)
+            self.screen.blit(surface, surface.get_rect(center=rect.center))
 
     def tab_button_rects(self, player_char=None) -> list[pygame.Rect]:
         """Return clickable rectangles for character tabs."""

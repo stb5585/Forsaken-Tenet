@@ -35,7 +35,9 @@ class DungeonRenderer:
         """Return the prewarm steps for the upcoming dungeon frame."""
         return self.scene_renderer.prepare_projection_cache(player_char, world_dict)
 
-    def render_dungeon_view(self, player_char, world_dict, *, clip_to_viewport: bool = False):
+    def render_dungeon_view(
+        self, player_char, world_dict, *, clip_to_viewport: bool = False, combat_background=False
+    ):
         """Draw live scenery, optionally excluding pixels covered by the opaque HUD."""
         self._refresh_screen_refs()
         previous_clip = self.screen.get_clip()
@@ -48,21 +50,24 @@ class DungeonRenderer:
             viewport.width = max(viewport.width, self.width - int(self.width * hud_fraction))
             self.screen.set_clip(previous_clip.clip(viewport))
         try:
-            self._render_dungeon_layers(player_char, world_dict)
+            self._render_dungeon_layers(player_char, world_dict, combat_background)
         finally:
             self.screen.set_clip(previous_clip)
 
-    def _render_dungeon_layers(self, player_char, world_dict):
+    def _render_dungeon_layers(self, player_char, world_dict, combat_background):
         """Draw geometry and live overlays under the caller's clip."""
         started = perf_counter()
-        self.scene_renderer.render(player_char, world_dict)
+        self.scene_renderer.render(
+            player_char, world_dict, show_world_enemies=not combat_background
+        )
         self.performance_diagnostics.record("scene", perf_counter() - started)
         self.performance_diagnostics.record_projection_activity(
             *self.textures.consume_projected_cache_activity()
         )
         started = perf_counter()
         self.overlays.render_vignette()
-        self.overlays.render_low_health_vignette(player_char)
+        if not combat_background:
+            self.overlays.render_low_health_vignette(player_char)
         self.performance_diagnostics.record("scene-overlay", perf_counter() - started)
 
     def render_message_area(self, messages, scroll_offset=0, lines_per_page=4):

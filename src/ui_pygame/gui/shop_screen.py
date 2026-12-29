@@ -9,7 +9,7 @@ Layout structure:
 import pygame
 
 from src.core import items as items_module
-from src.core.quest_progress import holy_relics_reported
+from src.core import town_services
 from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.item_render_manager import get_item_render_manager
 
@@ -737,35 +737,18 @@ class ShopScreen(TownScreenBase):
     def _build_buy_rows(self, item_classes):
         """Return visible buy rows for one item class list."""
         rows = []
+        tier = town_services.shop_stock_tier(self.player_char)
         for item_class in item_classes:
             item = item_class()
 
-            # Check class restrictions
-            if hasattr(item, "restriction") and item.restriction:
-                if self.player_char.cls.name not in item.restriction:
-                    continue
-
-            # Old Key should only be sold in the Secret Shop
-            if self.player_char.in_town() and item.name == "Old Key":
+            if not town_services.shop_item_available(
+                self.player_char,
+                item,
+                tier=tier,
+                secret=self.background_image == "dungeon.png",
+                ignore_stock=self.ignore_rarity_filter,
+            ):
                 continue
-
-            # Check rarity for town shops
-            if self.player_char.in_town() and not self.ignore_rarity_filter:
-                min_rarity = max(0.4, (1.0 - (0.02 * self.player_char.player_level())))
-                if (
-                    item.name != "Mana Potion"
-                    and item.rarity < min_rarity
-                    and not (
-                        isinstance(item, items_module.DharmaPendant)
-                        and holy_relics_reported(self.player_char)
-                    )
-                ):
-                    continue
-            elif self.background_image == "dungeon.png":
-                # Secret shop: strictly mid-rare items
-                in_secret_rarity_band = 0.2 <= item.rarity <= 0.5
-                if not in_secret_rarity_band:
-                    continue
 
             # Calculate adjusted cost based on charisma (race-aware).
             adj_scale = self.player_char.shop_price_scale()

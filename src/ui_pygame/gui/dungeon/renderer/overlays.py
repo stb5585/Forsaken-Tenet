@@ -190,6 +190,8 @@ class RendererOverlayMixin:
             return {1: 1.08, 2: 0.88, 3: 0.68}.get(depth, 0.68)
         if kind == "rotator":
             return {1: 0.56, 2: 0.46, 3: 0.34}.get(depth, 0.34)
+        if kind == "patrol_record":
+            return {1: 0.82, 2: 0.66, 3: 0.51}.get(depth, 0.51)
         if kind == "decorative_prop":
             return {1: 0.62, 2: 0.50, 3: 0.38}.get(depth, 0.38)
         return {1: 1.0, 2: 0.8, 3: 0.6}.get(depth, 0.6)

@@ -356,19 +356,17 @@ and the manual campaign queue; they do not certify every quest branch or route.
 
 All authored Main, Progression, and Side quests declare `Level Gated: false`
 and a named `Requires Access` milestone. Numeric buckets remain pacing labels.
-Shared core eligibility first checks the giver's service opening (Magic Shop at
-level 3, Blacksmith at level 3, Jeweler and Guild at level 10), then combines access with existing story, quest-turn-in,
-relic, and canonical ability requirements. The first successful evaluation
-latches the offer; the current authored access rule and service opening are
-rechecked before a cached, unaccepted offer can appear. This corrects old
-premature offer caches without resetting accepted progress. Accepted quests
-remain available regardless of later changes.
+Shared core eligibility combines authored access with quest minimums and
+existing story, turn-in, relic, and canonical ability requirements. The first
+successful evaluation latches the offer. The current authored access rule is
+rechecked before a cached, unaccepted offer can appear. Accepted quests
+retain their progress. Public shop doors are available from the start.
 
 | Quest | Access requirement |
 | --- | --- |
-| Uncertain Reports, opening rats/meat/ticket/Timmy/spores errands, A Candle for the Descent | Opening-area objectives; their giver must be available (including the level-3 Magic Shop). |
+| Uncertain Reports, opening rats/meat/ticket/Timmy/spores errands, A Candle for the Descent | Opening-area objectives. |
 | The Butcher | Leave the intro area and reach the first-floor outer encounter paths; prior Minotaur victory also proves access. |
-| An Honest Introduction | Blacksmith opened (level 3), with Mara only approachable when the Guild opens at level 10. |
+| An Honest Introduction | First-floor outer encounter paths. |
 | Cry Havoc! | Barghest unlocking means plus the opening-story requirements above. |
 | Rookie Mistake | First-floor outer encounter paths. |
 | Eight Is Enough, Put A Feather In It, Loose Ends | Actual leather and feather sources; Loose Ends requires five recovered Chest Locks from opened locked chests, never ordinary shop keys. |
@@ -494,16 +492,19 @@ Watchpost, Spring and Grotto as optional.
 The [linked readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#pre-nightmare-promotion-target)
 and [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
 establish the scale and acceptance criteria. The approved implementation uses four patrol investigations with Caedmon.
-After the opening ledger, A Lantern Kept Lit leads to the abandoned supply
-station (floor one, 6,10 and 6,9), before Minotaur. The Broken Patrol Line
+After the opening ledger, A Lantern Kept Lit sends the player to find the
+supply crate and lantern slate in separate starter branches on floor one.
+New characters roll one site per branch from the dungeon seed and keep those
+sites across reloads. Existing saves preserve the original locations (6,10
+and 6,9), including pending records. The Broken Patrol Line
 continues through the damaged checkpoint (3,13; 3,17; 10,18) before the
 Barghest door. After Triangulus and access to floor two, A Place to Rest
 uses the patrol refuge (3,3; 3,5), followed by The Scorched Survey (2,7;
 1,9; 3,12) before Nightmare. Their evidence explores supply shortages,
 fractured discipline, shelter and the signs of a dangerous presence without
 revealing Joffrey's fate. Each has staged readings and a one-time town
-report; revisiting old evidence never pays twice. The map uses existing
-record marker art on ten previously walkable tiles, safe from ambient
+report; revisiting old evidence never pays twice. The crate and slate have
+dedicated dungeon props. All ten evidence sites occupy walkable tiles free from ambient
 encounters on those exact tiles, not separate instance maps. The reports
 do not lock access to bosses or force promotion. The optional expansion
 locations retain their independent identity. See the [implemented reward
@@ -553,7 +554,7 @@ first promotion by floor-four arrival.
 The optional natural refuge complements the Underground Spring without
 opening its original door or changing Nimue, the Wendigo, Joffrey, Liora,
 or Tavin's critical path. Seraphine Voss's **Water Finds a Way** is available
-on the floor-three route subject to her ordinary service opening rule.
+on the floor-three route.
 The player may discover the grotto before accepting the quest.
 
 - Investigate the dry basin: smaller creatures driven into the refuge by
@@ -575,7 +576,7 @@ in the measured route; boss readiness is a separate matter.
 ### Fourth slice: Hollow Conservatory (floor three)
 
 Seraphine Voss offers **A Place for the Small** after actual floor-three
-access and her usual service opening. Three local records, separated by
+access. Three local records, separated by
 two guarded passages, reveal the naturalists' observations of cooperation
 and the displacement caused by the Wendigo. Read the evidence in order
 and report to Seraphine for 11,500 XP and two Great Health Potions.
@@ -585,8 +586,7 @@ required quest, relic or change to the Wendigo's story.
 
 ### Fifth slice: Silent Foundry (floor four)
 
-Griswold offers **The Right to Rest** after floor-four access and his
-usual service opening. Read the maker's register and instruction plate,
+Griswold offers **The Right to Rest** after floor-four access. Read the maker's register and instruction plate,
 clear the two local defenders, then explicitly interact with the release
 mechanism to mend its latch and free a damaged construct from compulsory
 work. Report to Griswold for 19,000 XP and one Elixir. The Gargoyle and Fire

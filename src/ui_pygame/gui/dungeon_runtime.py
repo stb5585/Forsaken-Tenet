@@ -6,8 +6,10 @@ from time import perf_counter
 import pygame
 
 from src.ui_common.input import UiCommand
+from src.ui_common.text import wrap_text_to_width
 from src.ui_pygame.input_adapter import dungeon_command_for_key
 
+from .menu_layout import menu_unit
 from .runtime_state import RuntimeState, action_result, workspace_event
 
 _LOG = logging.getLogger(__name__)
@@ -23,6 +25,7 @@ class DungeonLoadingState(RuntimeState):
         self.elapsed = 0.0
         self.preparation = preparation
         self.background = manager._load_dungeon_background()
+        self._veil = None
 
     def advance(self, elapsed_seconds):
         self.elapsed += elapsed_seconds
@@ -48,19 +51,34 @@ class DungeonLoadingState(RuntimeState):
             surface.blit(
                 self.background, self.background.get_rect(center=(width // 2, height // 2))
             )
-        veil = pygame.Surface((width, height), pygame.SRCALPHA)
-        veil.fill((0, 0, 0, 170))
-        surface.blit(veil, (0, 0))
-        text = self.presenter.title_font.render(self.message, True, (255, 255, 255))
-        surface.blit(text, text.get_rect(center=(width // 2, height // 2 - 40)))
+        if self._veil is None or self._veil.get_size() != (width, height):
+            self._veil = pygame.Surface((width, height), pygame.SRCALPHA)
+            self._veil.fill((0, 0, 0, 170))
+        surface.blit(self._veil, (0, 0))
+
+        gap = menu_unit(self.presenter, 16)
+        bar_height = menu_unit(self.presenter, 34)
+        border = max(2, menu_unit(self.presenter, 2))
+        font = self.presenter.title_font
+        lines = wrap_text_to_width(self.message, lambda value: font.size(value)[0], width - 2 * gap)
+        title_step = font.get_height() + menu_unit(self.presenter, 3)
+        title_height = len(lines) * title_step
         progress = min(1, self.elapsed / max(0.001, self.duration))
-        bar = pygame.Rect(width // 4, height // 2 + 10, width // 2, 24)
-        pygame.draw.rect(surface, (220, 220, 220), bar, 2)
-        pygame.draw.rect(
-            surface, (218, 165, 32), (bar.x + 3, bar.y + 3, int((bar.width - 6) * progress), 18)
-        )
-        label = self.presenter.small_font.render(f"{int(progress*100)}%", True, (255, 255, 255))
-        surface.blit(label, label.get_rect(center=(width // 2, bar.bottom + 16)))
+        label = self.presenter.small_font.render(f"{round(progress * 100)}%", True, (255, 255, 255))
+        group_height = title_height + bar_height + label.get_height() + 2 * gap
+        y = (height - group_height) // 2
+        for line in lines:
+            text = font.render(line, True, (255, 255, 255))
+            surface.blit(text, text.get_rect(midtop=(width // 2, y)))
+            y += title_step
+
+        bar = pygame.Rect(width // 5, y + gap, width * 3 // 5, bar_height)
+        pygame.draw.rect(surface, (31, 26, 22), bar)
+        pygame.draw.rect(surface, (220, 220, 220), bar, border)
+        fill = bar.inflate(-2 * border, -2 * border)
+        fill.width = int(fill.width * progress)
+        pygame.draw.rect(surface, (218, 165, 32), fill)
+        surface.blit(label, label.get_rect(midtop=(width // 2, bar.bottom + gap)))
 
     def exit(self):
         try:

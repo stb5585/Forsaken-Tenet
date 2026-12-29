@@ -354,27 +354,16 @@ def test_deeper_exploration_backfills_the_outer_route_and_uses_stable_item_ids()
     assert "material:SnakeSkin" not in player.main_story["quest_access_milestones"]
 
 
-@pytest.mark.parametrize(
-    "level,available", [(1, False), (4, False), (5, False), (9, False), (10, True)]
-)
-def test_honest_introduction_requires_both_service_openings(level, available):
+@pytest.mark.parametrize("level", [1, 10, 50])
+def test_honest_introduction_follows_outer_path_exploration(level):
     player = _player()
     player.level.level = level
     player.location_z = 1
-    assert quest_progress.can_offer_authored_quest(player, "An Honest Introduction") is available
-    # Old premature availability caches must not bypass the corrected rules.
-    player.main_story["quest_access_milestones"]["offer:Mara Vale:An Honest Introduction"] = True
-    assert quest_progress.can_offer_authored_quest(player, "An Honest Introduction") is available
-
-
-def test_introduction_checks_griswold_as_well_as_mara(monkeypatch):
-    from src.core import town_services
-
-    player = _player()
-    player.level.level = 10
-    monkeypatch.setattr(town_services, "BLACKSMITH_MIN_LEVEL", 12)
+    access = player.main_story["quest_access_milestones"]
+    access["blacksmith_open"] = True
+    access["offer:Mara Vale:An Honest Introduction"] = True
     assert not quest_progress.can_offer_authored_quest(player, "An Honest Introduction")
-    player.level.level = 12
+    _visited(player, CavePath1(1, 1, 1))
     assert quest_progress.can_offer_authored_quest(player, "An Honest Introduction")
 
 
@@ -441,8 +430,7 @@ def test_heard_leads_stop_repeating_and_do_not_block_ordinary_conversation():
         quest_access.choose_conversation_hint(player, "Sergeant", ["The old remark."])
         == "The old remark."
     )
-    # A newly opened counter can supply new leads after the earlier pool ends.
-    player.level.level = 3
+    _visited(player, CavePath1(1, 1, 1))
     assert quest_access.next_town_lead(player, "Sergeant")
 
 
@@ -459,30 +447,16 @@ def test_tavern_speakers_do_not_refer_to_people_in_the_same_tavern(speaker):
     assert all(key.split(":", 1)[0] not in quest_access.TAVERN_GIVERS for key in heard)
 
 
-@pytest.mark.parametrize(
-    "name,giver,level,available",
-    [
-        ("A Candle for the Descent", "Seraphine Voss", 2, False),
-        ("A Candle for the Descent", "Seraphine Voss", 3, True),
-        ("Earth, Wind, and Fire...and Water and...", "Jeweler", 9, False),
-        ("Earth, Wind, and Fire...and Water and...", "Jeweler", 10, True),
-    ],
-)
-def test_remaining_shop_openings_block_offers_even_with_a_cached_lead(
-    name, giver, level, available
-):
+@pytest.mark.parametrize("level", [1, 50])
+def test_shop_quest_offers_follow_exploration_at_any_level(level):
     player = _player()
     player.level.level = level
+    assert quest_progress.can_offer_authored_quest(player, "A Candle for the Descent")
+    jeweler_quest = "Earth, Wind, and Fire...and Water and..."
+    player.main_story["quest_access_milestones"][f"offer:Jeweler:{jeweler_quest}"] = True
+    assert not quest_progress.can_offer_authored_quest(player, jeweler_quest)
     player.location_z = 6
-    player.main_story["quest_access_milestones"][f"offer:{giver}:{name}"] = True
-    assert quest_progress.can_offer_authored_quest(player, name) is available
-    if not available:
-        for _ in range(100):
-            if quest_access.next_town_lead(player, "Sergeant") is None:
-                break
-        assert not any(
-            key.startswith(f"{giver}:") for key in player.main_story["quest_leads_heard"]
-        )
+    assert quest_progress.can_offer_authored_quest(player, jeweler_quest)
 
 
 def test_tavin_has_no_wedding_provisions_contract():

@@ -6,13 +6,13 @@ from dataclasses import dataclass
 
 import pygame
 
-from src.ui_common.input import UiCommand
 from src.ui_pygame.assets.npc_art_manager import get_npc_art_manager
 from src.ui_pygame.assets.player_dialogue_art_manager import PlayerDialogueArtManager
 from src.ui_pygame.assets.scaled_surface_cache import ScaledSurfaceCache
 
+from .confirmation_popup import ChoicePopup
 from .runtime_state import run_state
-from .shared_flow import run_screen, selection_screen
+from .shared_flow import run_screen
 from .story_models import PLAYER_PORTRAIT_KEY as PLAYER_PORTRAIT_KEY
 from .story_models import StoryBeat as StoryBeat
 from .story_runtime import StoryConversationChoiceState, StoryDialogueState
@@ -30,8 +30,8 @@ class StagedPortrait:
     slot: str
 
 
-class StoryChoicePopup:
-    """Responsive modal menu drawn over a storyline scene."""
+class StoryChoicePopup(ChoicePopup):
+    """Show an authored dialogue choice over its live scene."""
 
     def __init__(
         self,
@@ -42,134 +42,26 @@ class StoryChoicePopup:
         background_draw_func=None,
         allow_cancel: bool = True,
     ):
-        self.presenter = presenter
-        self.screen = presenter.screen
-        self.width = presenter.width
-        self.height = presenter.height
-        self.prompt = prompt
-        self.options = list(options)
         self.background_draw_func = background_draw_func
-        self.allow_cancel = allow_cancel
-        self.current_selection = 0
-        self.normal_font = presenter.normal_font
-        self.small_font = presenter.small_font
-        self.title_font = presenter.large_font
-
-        self._layout()
-
-    def option_rects(self) -> list[pygame.Rect]:
-        """Return variable-height hitboxes for each wrapped response."""
-        y = (
-            self.popup_rect.top
-            + 44
-            + (len(self.prompt_lines) * (self.title_font.get_height() + 4))
-            + 20
-        )
-        rects = []
-        for height in self.option_heights:
-            rects.append(
-                pygame.Rect(self.popup_rect.left + 24, y, self.popup_rect.width - 48, height)
-            )
-            y += height + self.row_gap
-        return rects
+        super().__init__(presenter, prompt, options, allow_cancel=allow_cancel, show_close=False)
 
     def draw(self, do_flip=True) -> None:
-        """Draw the modal prompt and its wrapped responses over the scene."""
         if self.background_draw_func is not None:
             self.background_draw_func()
-        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 165))
-        self.screen.blit(overlay, (0, 0))
-        pygame.draw.rect(self.screen, (18, 18, 24), self.popup_rect)
-        pygame.draw.rect(self.screen, (200, 200, 200), self.popup_rect, 3)
-
-        y = self.popup_rect.top + 24
-        for line in self.prompt_lines:
-            surface = self.title_font.render(line, True, (218, 165, 32))
-            self.screen.blit(surface, surface.get_rect(centerx=self.popup_rect.centerx, top=y))
-            y += self.title_font.get_height() + 4
-
-        for index, (rect, lines) in enumerate(zip(self.option_rects(), self.option_lines)):
-            selected = index == self.current_selection
-            if selected:
-                pygame.draw.rect(self.screen, (60, 60, 80), rect)
-            pygame.draw.rect(self.screen, (218, 165, 32) if selected else (96, 96, 104), rect, 2)
-            color = (218, 165, 32) if selected else (255, 255, 255)
-            line_y = rect.top + self.row_padding
-            for line in lines:
-                surface = self.normal_font.render(line, True, color)
-                self.screen.blit(surface, (rect.left + 18, line_y))
-                line_y += self.normal_font.get_height()
-
-        instruction_text = "UP/DOWN: Choose   ENTER: Confirm"
-        if self.allow_cancel:
-            instruction_text += "   ESC: Return"
-        instruction = self.small_font.render(instruction_text, True, (160, 160, 168))
-        self.screen.blit(
-            instruction,
-            instruction.get_rect(
-                centerx=self.popup_rect.centerx, bottom=self.popup_rect.bottom - 12
-            ),
-        )
-        if do_flip:
-            pygame.display.flip()
+        self.draw_popup(self.screen, do_flip=do_flip)
 
     def configure(self, *, flush_events=True, require_key_release=True):
-        """Build a guarded choice while leaving story sequencing with its owner."""
-        return selection_screen(
-            self,
-            lambda: self.draw(do_flip=False),
-            count=lambda: len(self.options),
-            index_name="current_selection",
-            rows=self.option_rects,
-            select=lambda index: index,
-            layout=self._layout,
-            extra=lambda event: bool(
-                event.pressed and event.command is UiCommand.CANCEL and not self.allow_cancel
-            ),
-            flush_events=flush_events,
-            require_key_release=require_key_release,
+        return super().configure(
+            flush_events,
+            require_key_release,
+            background_draw_func=self.background_draw_func,
         )
 
     def show(self, *, flush_events=True, require_key_release=True):
-        """Return the chosen response through the shared runtime."""
         if not self.options:
             return None
         return run_screen(
             self.configure(flush_events=flush_events, require_key_release=require_key_release)
-        )
-
-    def _layout(self):
-        """Reflow modal geometry on the active display."""
-        margin = max(24, int(self.width * 0.08))
-        popup_width = min(self.width - (margin * 2), max(560, int(self.width * 0.68)))
-        text_width = popup_width - 64
-        self.prompt_lines = wrap_text_to_pixel_width(self.prompt, self.title_font, text_width)
-        self.option_lines = [
-            wrap_text_to_pixel_width(option, self.normal_font, text_width - 36)
-            for option in self.options
-        ]
-        self.row_gap = 8
-        self.row_padding = 10
-        self.option_heights = [
-            max(38, (len(lines) * self.normal_font.get_height()) + (self.row_padding * 2))
-            for lines in self.option_lines
-        ]
-        prompt_height = len(self.prompt_lines) * (self.title_font.get_height() + 4)
-        popup_height = (
-            48
-            + prompt_height
-            + 20
-            + sum(self.option_heights)
-            + (self.row_gap * max(0, len(self.options) - 1))
-            + 54
-        )
-        popup_height = min(self.height - (margin * 2), popup_height)
-        self.popup_rect = pygame.Rect(
-            (self.width - popup_width) // 2,
-            (self.height - popup_height) // 2,
-            popup_width,
-            popup_height,
         )
 
 

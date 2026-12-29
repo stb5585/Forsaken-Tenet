@@ -301,6 +301,7 @@ class PlayerDataSerializer:
             "cambion_return": getattr(player, "cambion_return", None),
             "cambion_state": deepcopy(getattr(player, "cambion_state", None)),
             "dungeon_trap_seed": int(getattr(player, "dungeon_trap_seed", 0) or 0),
+            "randomize_opening_patrol": bool(getattr(player, "randomize_opening_patrol", False)),
             "resist_death_steps": int(getattr(player, "resist_death_steps", 0) or 0),
             "applied_toxin": getattr(player, "_applied_toxin", None),
             "selected_crossbow_bolts": getattr(player, "selected_crossbow_bolts", ""),
@@ -699,6 +700,7 @@ class PlayerDataSerializer:
         player.dungeon_trap_seed = int(
             data.get("dungeon_trap_seed", getattr(player, "dungeon_trap_seed", 0)) or 0
         )
+        player.randomize_opening_patrol = data.get("randomize_opening_patrol") is True
         player.resist_death_steps = int(data.get("resist_death_steps", 0) or 0)
         applied_toxin = data.get("applied_toxin")
         player._applied_toxin = applied_toxin if isinstance(applied_toxin, dict) else None
