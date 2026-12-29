@@ -9,7 +9,7 @@ import sys
 
 import pygame
 
-from src.core import items, main_story, opening_story, quest_progress, thieves_guild, town_services
+from src.core import items, main_story, opening_story, quest_progress, thieves_guild
 from src.core.character import Combat, Level, Resource, Stats
 from src.core.classes import archdruid, class_rings, classes_dict
 from src.core.constants import BASEMENT_QUEST, BASEMENT_STAIRS
@@ -1609,15 +1609,6 @@ class PygameGame:
 
     def visit_thieves_guild(self, background_draw_func=None):
         """Visit the public Thieves Guild shop and member backroom."""
-        if not town_services.thieves_guild_is_open(self.player_char):
-            popup = ConfirmationPopup(
-                self.presenter,
-                "Mara Vale's ledger is closed for now. Try again later.",
-                show_buttons=False,
-            )
-            popup.show(flush_events=True, require_key_release=True)
-            return
-
         self._play_location_music("shop")
         shop_screen = ShopScreen(self.presenter, self.player_char, "Mara Vale's Counter")
         shop_screen.set_location_portrait("Mara Vale")

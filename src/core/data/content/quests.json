@@ -1547,7 +1547,7 @@
           "Experience": 300,
           "Completed": false,
           "Turned In": false,
-          "Requires Access": "blacksmith_open",
+          "Requires Access": "outer_paths",
           "Town Lead": "Mara Vale is trying to trace some missing crates. She could use someone willing to ask around."
         }
       },

@@ -22,7 +22,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from src.core import enemies, items, map_tiles, opening_story, quest_progress, town, town_services
+from src.core import enemies, items, map_tiles, opening_story, quest_progress, town
 from src.core.classes import transformation
 from src.core.combat.encounter import CombatEncounter
 from src.core.constants import (
@@ -1054,8 +1054,6 @@ class CampaignRun:
         self.town("Iron Golem", discoveries=(campaign.FOUNDRY_QUEST,))
 
     def grotto(self):
-        if not town_services.magic_shop_is_open(self.player):
-            raise RouteStopped("grotto giver closed")
         self.accept(campaign.GROTTO_QUEST)
         self.walk(GROTTO_ENTRANCE)
         quest = self.player.quest_dict["Side"][campaign.GROTTO_QUEST]

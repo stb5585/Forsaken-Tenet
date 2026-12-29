@@ -66,6 +66,26 @@ The supplemental render, kitchen and progression scripts are
 `/tmp/ft177-render.py`, `/tmp/ft177-kitchen.py`,
 `/tmp/ft177-opening.py`, and `/tmp/ft177-tune-b.py`.
 
+### Second manual pass
+
+The follow-up centers grounded props using their projected floor tiles, adds
+core attributes to Character Created, centers Character workspace labels, and
+gives simple choices one measured, scrollable layout. Progression distinguishes
+learned and available nodes by shape as well as color. Public counters open
+on arrival and derive stock from the [story checkpoint table](../../EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#shop-stock-reveal-pacing).
+Mara's introduction is offered after the outer paths are reached.
+The [manual acceptance checks](../../playtest/CURRENT.md#shop-and-display-follow-up-acceptance)
+cover both small and 4K displays and a real storefront visit at each checkpoint.
+
+Headless captures at 800×600, 1366×768 and 3840×2160 show both patrol
+props, the Character Created and Character workspace screens, the progression
+tree, and a Patrol Ledgers choice. The focused tests cover overflow navigation,
+real buy rows, story-based potion stock, and exploration-based quest offers.
+A seeded opening replay across all Human base classes reached the first chest
+at level 7 in all ten runs. Seven cleared Minotaur. One Healer and two Mage
+runs stopped in ordinary encounters. Physical display and full campaign economy
+checks remain in the manual queue.
+
 ### Built-in imagegen prompt set
 
 - Supply crate. Create an isolated transparent-background sprite for a

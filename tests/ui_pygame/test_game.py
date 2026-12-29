@@ -1883,34 +1883,46 @@ def test_visit_shop_lists_magic_shop_and_thieves_guild_from_start(monkeypatch):
     assert calls == [("music", "shop"), "guild"]
 
 
-@pytest.mark.parametrize("level", [1, 9])
-def test_thieves_guild_shop_is_closed_before_level_10_even_after_exploring(monkeypatch, level):
-    popup_messages = []
-    popup_calls = []
+def test_thieves_guild_public_counter_opens_for_a_new_character(monkeypatch):
+    visits = []
 
-    class FakePopup:
-        def __init__(self, _presenter, message, show_buttons=False, **_kwargs):
-            popup_messages.append((message, show_buttons))
+    class FreshShop:
+        def __init__(self, _presenter, _player, message):
+            visits.append(message)
 
-        def show(self, **kwargs):
-            popup_calls.append(kwargs)
+        def set_location_portrait(self, name):
+            visits.append(name)
 
-        def configure(self, *args, **kwargs):
-            return CompletedScreen(self.show(*args, **kwargs))
+        def set_options(self, options):
+            visits.append(options)
+
+        def navigate_options(self):
+            return "Leave"
 
     game = pygame_game.PygameGame.__new__(pygame_game.PygameGame)
     game.presenter = SimpleNamespace()
-    game.player_char = SimpleNamespace(player_level=lambda: level, location_z=1)
-    game._play_location_music = lambda *_args, **_kwargs: (_ for _ in ()).throw(
-        AssertionError("should not open")
+    game.player_char = SimpleNamespace(player_level=lambda: 1, location_z=0)
+    game._play_location_music = visits.append
+    monkeypatch.setattr(pygame_game, "ShopScreen", FreshShop)
+    monkeypatch.setattr(
+        pygame_game,
+        "ConfirmationPopup",
+        lambda *_args, **_kwargs: SimpleNamespace(show=lambda **_: None),
     )
-    monkeypatch.setattr(pygame_game, "ConfirmationPopup", FakePopup)
 
     game.visit_thieves_guild()
 
-    assert "closed for now" in popup_messages[-1][0]
-    assert popup_messages[-1][1] is False
-    assert popup_calls[-1]["flush_events"] is True
+    assert visits == [
+        "shop",
+        "Mara Vale's Counter",
+        "Mara Vale",
+        [
+            "Buy",
+            "Sell",
+            "Ask About Backroom",
+            "Leave",
+        ],
+    ]
 
 
 def test_special_event_message_override_uses_popup_text(monkeypatch):

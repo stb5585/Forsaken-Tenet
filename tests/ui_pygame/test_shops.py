@@ -276,18 +276,22 @@ def _manager(monkeypatch, *, level=12, in_town=True, gold=500):
     )
 
 
-def test_visit_blacksmith_and_jeweler_closed_show_popup(monkeypatch):
-    manager = _manager(monkeypatch, level=2)
+def test_public_shop_counters_open_for_a_new_character(monkeypatch):
+    manager = _manager(monkeypatch, level=1)
+    FakeShopScreen.option_sequences = [["Leave"]] * 3
+    monkeypatch.setattr(shops, "ShopScreen", FakeShopScreen)
     monkeypatch.setattr(shops, "ConfirmationPopup", FakePopup)
+    monkeypatch.setattr("src.ui_pygame.gui.quest_manager.QuestManager", FakeQuestManager)
 
     manager.visit_blacksmith()
     manager.visit_jeweler()
+    manager.visit_magic_shop()
 
-    assert any(
-        "blacksmith is currently closed" in message for message, _buttons in FakePopup.messages
-    )
-    assert any("jeweler is currently closed" in message for message, _buttons in FakePopup.messages)
-    assert all(call.get("flush_events") for call in FakePopup.calls)
+    assert {screen.location_portrait_name for screen in FakeShopScreen.instances} == {
+        "Griswold",
+        "Jeweler",
+        "Seraphine Voss",
+    }
 
 
 def test_visit_blacksmith_handles_unobtainium_buy_branch_and_leave(monkeypatch):
@@ -413,18 +417,26 @@ def test_visit_magic_shop_handles_buy_sell_and_leave(monkeypatch):
     assert FakeShopScreen.instances[0].location_portrait_name == "Seraphine Voss"
 
 
-def test_magic_shop_is_closed_until_level_three(monkeypatch):
-    manager = _manager(monkeypatch, level=2)
-    monkeypatch.setattr(shops, "ShopScreen", FakeShopScreen)
-    monkeypatch.setattr(shops, "ConfirmationPopup", FakePopup)
-    FakePopup.messages = []
-    instance_count = len(FakeShopScreen.instances)
+def test_public_buy_rows_and_potion_tiers_follow_stock_checkpoints(monkeypatch):
+    manager = _manager(monkeypatch, level=50)
+    player = manager.player_char
+    player.shop_price_scale = lambda: 1.0
+    catalog = [items.Rapier, items.IronRing, items.GreatHealthPotion, items.SuperHealthPotion]
+    shop = shops.ShopScreen(manager.presenter, player, "Test stock")
 
-    manager.visit_magic_shop()
+    def names():
+        return {row[0] for row in shop._build_buy_rows(catalog)}
 
-    assert len(FakeShopScreen.instances) == instance_count
-    assert "The Magic Shop is currently closed." in FakePopup.messages[-1][0]
-    assert "level" not in FakePopup.messages[-1][0].lower()
+    assert names() == {"Rapier"}
+    assert manager._health_potion_item_classes() == [items.HealthPotion]
+    player.quest_dict = {"Progression": {"The Butcher": {"Turned In": True}}}
+    assert names() == {"Rapier", "Iron Ring"}
+    player.quest_dict["Main"] = {"Uncertain Reports": {"Turned In": True}}
+    assert names() == {"Rapier", "Iron Ring", "Great Health Potion"}
+    assert manager._mana_potion_item_classes() == [items.ManaPotion, items.GreatManaPotion]
+    player.main_story = {"hexagonum_report_seen": True}
+    assert "Super Health Potion" in names()
+    assert manager._health_potion_item_classes()[-1] is items.SuperHealthPotion
 
 
 def test_visit_blacksmith_crafts_master_monk_ultimate_staff(monkeypatch):

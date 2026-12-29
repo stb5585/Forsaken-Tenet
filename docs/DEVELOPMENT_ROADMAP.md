@@ -16,7 +16,8 @@ Campaign checkpoint
 coverage is recorded in [`CHANGELOG.md`](../CHANGELOG.md#224---2026-12-15).
 Selected combat failure boundaries and the dungeon rendering follow-up are recorded in
 [`CHANGELOG.md`](../CHANGELOG.md#223---2026-12-15). Quest offers use persisted
-access and story rules; shop opening levels remain unchanged. Current manual
+access and story rules. Public shops open on arrival and expand their stock at
+story checkpoints. Current manual
 checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
 
 - Pygame is the supported player-facing frontend. Core logic lives under

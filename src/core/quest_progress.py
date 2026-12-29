@@ -6,7 +6,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from . import items, main_story, opening_story, quest_access, town_services
+from . import items, main_story, opening_story, quest_access
 
 UNCERTAIN_REPORTS = "Uncertain Reports"
 OPENING_PATROL = "A Lantern Kept Lit"
@@ -523,7 +523,7 @@ def story_boss_ready(player, quest_name: str) -> bool:
 def can_offer_authored_quest(
     player, quest_name: str, definition: dict[str, Any] | None = None
 ) -> bool:
-    """Apply service-opening, access, relic, and story prerequisites to offers."""
+    """Apply access, relic, and story prerequisites to offers."""
     if definition is None:
         from src.core.data.data_loader import get_quests
 
@@ -561,8 +561,6 @@ def can_offer_authored_quest(
         or story.get("liora_reply")
         or getattr(player, "quest_dict", {}).get("Main", {}).get("A Bad Dream", {}).get("Turned In")
     ):
-        return False
-    if not town_services.quest_giver_is_available(player, definition.get("Who", "")):
         return False
     # Recheck the authored access milestone before a cached offer. Milestones
     # are durable, but a corrected catalog must not retain an old premature offer.

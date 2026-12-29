@@ -42,6 +42,22 @@ The synthetic checkpoint harness covers transitions, not a complete
 manual travel/combat playthrough.
 
 
+## Shop and display follow-up acceptance
+
+- On a level-one character, enter all five public counters and browse starter
+  stock. Verify the Guild backroom still checks membership. Gain levels without
+  advancing the story, then return after the Minotaur turn-in and after the
+  relic checkpoints. Check the Great and Super potion reveals and verify stock
+  after reloading an older save.
+- Check Mara's introduction before and after reaching the outer paths, and the
+  Jeweler's quest before and after reaching its elemental material route.
+- At 800×600 and 3840×2160, open the Patrol Ledgers choice and a longer response
+  menu. Check centered labels, wrapped text, footer clearance, and selection by
+  mouse, keyboard, and wheel. Check the six Character Created attributes, the
+  centered Character workspace options, and the learned and available symbols.
+- Approach the patrol crate and slate head-on and from a side opening. Check
+  that their contact shadows rest inside the floor tile and remain readable.
+
 ## Early patrol progression acceptance
 
 - After the opening ledger, accept A Lantern Kept Lit and find the supply
