@@ -9,6 +9,7 @@ from typing import Any
 from . import items, main_story, opening_story, quest_access, town_services
 
 UNCERTAIN_REPORTS = "Uncertain Reports"
+OPENING_PATROL = "A Lantern Kept Lit"
 HOLY_RELICS = "The Holy Relics"
 FOLLOW_UP_EXPLORATION_STEPS = 20
 RELIC_NAMES = (
@@ -43,6 +44,17 @@ def ensure_quest_categories(player) -> dict[str, dict]:
         if not isinstance(quest_dict.get(category), dict):
             quest_dict[category] = {}
     return quest_dict
+
+
+def prepare_quest_offer(player, name: str, definition: dict[str, Any]) -> dict[str, Any]:
+    """Copy an authored offer and bind the opening report to the loaded world."""
+    quest = deepcopy(definition)
+    if name == OPENING_PATROL:
+        positions = getattr(player, "opening_patrol_positions", {})
+        for stage, position in positions.items():
+            quest["Stages"][stage]["Target Position"] = list(position)
+        _activate_quest_stage(quest, quest["Stage"])
+    return quest
 
 
 def _activate_quest_stage(quest_data: dict[str, Any], stage_name: str) -> None:

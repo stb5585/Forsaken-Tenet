@@ -5,7 +5,6 @@ Adapts core quest data from town.quest_dict for Pygame presentation.
 
 from __future__ import annotations
 
-import copy
 import random
 import textwrap
 from typing import Any
@@ -647,7 +646,7 @@ class QuestManager:
                 StoryBeat(
                     "Kitchen hand",
                     "I went down for the flour. A rat the size of a dog came off the shelves at me. I dropped the sack and ran.",
-                    portrait_name="",
+                    portrait_name="Uneasy Patron",
                 ),
                 StoryBeat(
                     "Oren",
@@ -992,7 +991,9 @@ class QuestManager:
             # Add a copy of quest to player quest log
             if typ not in self.player_char.quest_dict:
                 self.player_char.quest_dict[typ] = {}
-            self.player_char.quest_dict[typ][quest_name] = copy.deepcopy(q)
+            self.player_char.quest_dict[typ][quest_name] = quest_progress.prepare_quest_offer(
+                self.player_char, quest_name, q
+            )
             quest_progress.sync_prior_location_progress(self.player_char)
 
             if (

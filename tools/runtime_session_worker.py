@@ -90,6 +90,9 @@ def create_scene(scenario):
         from src.core.data.data_loader import get_quests
         from src.ui_pygame.gui.quest_manager import QuestManager
 
+        # This replay has fixed movement keys and also covers legacy patrol saves.
+        player.randomize_opening_patrol = False
+        player.load_tiles()
         quest_progress.ensure_uncertain_reports_quest(player)
         opening_story.record_ledger_review(player.main_story)
         name = "A Lantern Kept Lit"

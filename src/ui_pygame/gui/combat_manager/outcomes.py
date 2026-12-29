@@ -213,7 +213,10 @@ class CombatOutcomeMixin:
         if self.dungeon_renderer and self.player_world_dict:
             try:
                 self.dungeon_renderer.render_dungeon_view(
-                    player_char, self.player_world_dict, clip_to_viewport=True
+                    player_char,
+                    self.player_world_dict,
+                    clip_to_viewport=True,
+                    combat_background=True,
                 )
             except Exception:
                 # Fallback to black screen if dungeon rendering fails
@@ -534,7 +537,9 @@ class CombatOutcomeMixin:
                     )
                 )
             if outcome.level_up:
-                yield self.level_up_screen.configure_level_up(player_char, self.game)
+                yield self.level_up_screen.configure_level_up(
+                    player_char, self.game, background=pre_outcome_background
+                )
             self._show_barghest_aftermath(enemy)
             self.combat_view.reset_combat_log()
             self._combat_background = None

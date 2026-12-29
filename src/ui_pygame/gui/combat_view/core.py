@@ -11,6 +11,7 @@ from src.ui_pygame.assets.enemy_combat_sprite_manager import get_enemy_combat_sp
 from src.ui_pygame.assets.enemy_token_manager import get_enemy_token_manager
 from src.ui_pygame.assets.player_token_manager import get_player_token_manager
 
+from ..edge_vignette import EdgeVignette
 from ..enemy_presentation import (
     present_status_log_line,
     redact_hidden_enemy_identities,
@@ -71,6 +72,7 @@ class CombatViewCoreMixin:
 
         # Status icon colors
         self.status_colors = STATUS_ICON_COLORS
+        self._danger_vignette = EdgeVignette((160, 24, 22))
 
         # Sprite animators (per enemy instance)
         self.sprite_animators = {}  # Key by enemy id()

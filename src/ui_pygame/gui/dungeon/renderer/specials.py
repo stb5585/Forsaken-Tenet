@@ -514,6 +514,17 @@ class RendererSpecialTileMixin:
             )
             return
 
+        if isinstance(tile, map_tiles.PatrolRecordTile):
+            record_position = getattr(tile, "record_position", None)
+            prop = {
+                (6, 10, 1): "patrol_supply_crate",
+                (6, 9, 1): "patrol_lantern_slate",
+            }.get(record_position, "broken_gear")
+            self._render_floor_sprite(
+                prop, rect, darkness, depth, "patrol_record", side, lateral_view
+            )
+            return
+
         decorative_sprite_key = self._get_decorative_floor_sprite_key(tile_type)
         if decorative_sprite_key is not None:
             self._render_floor_sprite(
@@ -843,8 +854,12 @@ class RendererSpecialTileMixin:
                 round(rect.y + (rect.height * (1.06 if lateral_view else 1.08))),
             )
 
+        if kind in {"patrol_record", "decorative_prop"}:
+            self._draw_floor_contact(sprite_rect, darkness)
+            darkness *= 0.6
+
         if lateral_view and side is not None:
-            if kind in {"chest", "decorative_prop"}:
+            if kind in {"chest", "decorative_prop", "patrol_record"}:
                 shaded = self._apply_darkness_to_surface(sprite, darkness)
                 self.screen.blit(shaded, sprite_rect.topleft)
             else:
@@ -855,6 +870,17 @@ class RendererSpecialTileMixin:
 
         shaded = self._apply_darkness_to_surface(sprite, darkness)
         self.screen.blit(shaded, sprite_rect.topleft)
+
+    def _draw_floor_contact(self, sprite_rect, darkness):
+        """Place a contact shadow beneath an upright dungeon prop or creature."""
+        width = max(4, round(sprite_rect.width * 0.82))
+        height = max(3, round(sprite_rect.height * 0.16))
+        shadow = pygame.Surface((width, height), pygame.SRCALPHA)
+        pygame.draw.ellipse(shadow, (4, 2, 1, 125), shadow.get_rect())
+        center = shadow.get_rect().inflate(-width // 5, -height // 3)
+        pygame.draw.ellipse(shadow, (2, 1, 1, 165), center)
+        shadow.set_alpha(round(255 * (1 - min(0.85, darkness))))
+        self.screen.blit(shadow, shadow.get_rect(center=sprite_rect.midbottom))
 
     def _render_boss_enemy(
         self,
@@ -877,6 +903,8 @@ class RendererSpecialTileMixin:
             )
             return
 
+        if not getattr(self, "show_world_enemies", True):
+            return
         enemy = getattr(tile, "enemy", None)
         if enemy is None:
             return
@@ -911,6 +939,10 @@ class RendererSpecialTileMixin:
         sprite_rect.midbottom = self._get_floor_sprite_anchor(
             rect, side=side, lateral_view=lateral_view
         )
+
+        if enemy_name == "Rat King":
+            sprite_rect.y += round(rect.height * 0.19)
+            self._draw_floor_contact(sprite_rect, darkness)
 
         if lateral_view and side is not None:
             quad = self._get_lateral_floor_sprite_quad(sprite_rect, side)

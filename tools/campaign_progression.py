@@ -645,6 +645,9 @@ def project(
         raise ValueError(f"Unknown class route: {route}")
     with using_random_source(random.Random(seed)):
         player = new_player(route[0])
+        player.dungeon_trap_seed = seed
+        with using_random_source(random.Random(seed)):
+            player.load_tiles()
         factories = enemy_factories(player.world_dict)
         quests = quest_catalog()
         checkpoints = []

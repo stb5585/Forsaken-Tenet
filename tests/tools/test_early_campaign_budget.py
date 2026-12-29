@@ -10,8 +10,8 @@ def test_optional_and_alternate_key_paths_do_not_invent_income():
     ordinary = budget.project(ROUTE, "ordinary", 42)
     alternate = budget.project(ROUTE, "alternate-key", 42)
     optional = budget.project(ROUTE, "pseudodragon", 42)
-    assert ordinary[0]["xp"] == 1000
-    assert ordinary[0]["gap"] == 1100
+    assert ordinary[0]["xp"] == 750
+    assert ordinary[0]["gap"] == 1350
     assert ordinary[1]["xp"] >= ordinary[1]["target_xp"]
     assert "Minotaur" not in alternate[1]["prior_income"]
     assert alternate[1]["xp"] == 19850

@@ -431,7 +431,7 @@ def test_dungeon_renderer_render_view_invokes_low_health_overlay(monkeypatch):
     monkeypatch.setattr(
         renderer.scene_renderer,
         "render",
-        lambda player_char, world_dict: calls.append(("scene", player_char, world_dict)),
+        lambda player_char, world_dict, **_kwargs: calls.append(("scene", player_char, world_dict)),
     )
     monkeypatch.setattr(renderer.overlays, "render_vignette", lambda: calls.append(("vignette",)))
     monkeypatch.setattr(
@@ -4716,7 +4716,7 @@ def test_combat_clip_preserves_viewport_pixels_and_hud(monkeypatch, width):
         screen.set_clip(original_clip)
         observed_clips = []
 
-        def fail_render(*args):
+        def fail_render(*args, **kwargs):
             observed_clips.append(screen.get_clip())
             raise RuntimeError("render failed")
 
@@ -4779,5 +4779,48 @@ def test_vignette_resize_drops_old_buffers_and_preserves_pixels():
             assert list(renderer.overlays._vignette_cache) == [(int(size[0] * 0.65), size[1])]
         assert draw((640, 480)) == expected
         assert renderer.overlays._vignette_cache[(416, 480)] is not first
+    finally:
+        pygame.quit()
+
+
+def test_critical_overlay_reuses_only_edge_surfaces_until_resize():
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((640, 480))
+        presenter = DummyPresenter(640, 480, screen)
+        overlay = DungeonRenderer(presenter).overlays
+        player = SimpleNamespace(health=SimpleNamespace(current=10, max=100))
+        overlay.render_low_health_vignette(player)
+        edges = overlay._critical_vignette.edges
+        assert sum(edge.get_width() * edge.get_height() for edge, _ in edges) < 416 * 480 // 2
+        overlay.render_low_health_vignette(player)
+        assert overlay._critical_vignette.edges is edges
+        presenter.screen = pygame.display.set_mode((800, 600))
+        overlay.render_low_health_vignette(player)
+        assert overlay._critical_vignette.edges is not edges
+    finally:
+        pygame.quit()
+
+
+def test_combat_background_hides_distant_rat_king_but_exploration_draws_it():
+    from src.core.map_tiles import RatKingBossRoom
+
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((640, 480))
+        presenter = DummyPresenter(640, 480, screen)
+        renderer = DungeonRenderer(presenter)
+        player = DummyPlayer()
+        world = {
+            (0, 0, 1): OpenTile(),
+            (1, 0, 1): OpenTile(),
+            (2, 0, 1): RatKingBossRoom(2, 0, 1),
+        }
+        renderer.render_dungeon_view(player, world, combat_background=True)
+        empty_combat = screen.copy()
+        renderer.render_dungeon_view(player, world)
+        assert pygame.image.tobytes(screen, "RGB") != pygame.image.tobytes(empty_combat, "RGB")
+        renderer.render_dungeon_view(player, world, combat_background=True)
+        assert pygame.image.tobytes(screen, "RGB") == pygame.image.tobytes(empty_combat, "RGB")
     finally:
         pygame.quit()

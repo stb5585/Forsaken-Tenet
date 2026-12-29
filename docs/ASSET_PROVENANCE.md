@@ -79,6 +79,15 @@ PNGs. The sprite and trophy retain alpha channels. Runtime paths are
 `dungeon_tiles/walls/basement_shelves.png`, and
 `item_art/materials/quest/rat_king_head.png`.
 
+Codex built-in imagegen created two new transparent patrol props from text
+prompts. The supply crate shows open worn pine planks, rope, a flask and a
+paper tally from a slight downward angle. The lantern slate shows a thick
+propped slate with pale chalk beside an empty bronze lantern at standing
+eye level. Both props preserve alpha and are exported at 512 pixels on the
+long edge. Contact shadows are drawn by the dungeon renderer.
+Runtime files are `dungeon_tiles/special_tiles/patrol_supply_crate.png` and
+`dungeon_tiles/special_tiles/patrol_lantern_slate.png`.
+
 ## Audio
 
 `src/ui_pygame/assets/sounds/` and `src/ui_pygame/assets/music/` are required

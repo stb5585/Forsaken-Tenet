@@ -40,6 +40,28 @@ def normalize_town_safe_zone(world_dict, map_tiles) -> int:
     return normalized
 
 
+# Branches are on the near side of the Minotaur and every candidate is an
+# ordinary level-zero path. Use separate pools so both records require travel.
+_OPENING_PATROL_SITES = {
+    "tally": ((6, 10, 1), ((4, 7, 1), (5, 7, 1), (6, 7, 1))),
+    "lantern": ((6, 9, 1), ((5, 12, 1), (7, 13, 1), (8, 12, 1), (9, 12, 1))),
+}
+
+
+def place_opening_patrol_records(world, map_tiles, rng):
+    """Place the two opening records on separate, verified starter branches."""
+    positions = {}
+    for stage, (authored, candidates) in _OPENING_PATROL_SITES.items():
+        available = [pos for pos in candidates if type(world.get(pos)) is map_tiles.CavePath0]
+        if not available or type(world.get(authored)) is not map_tiles.PatrolEvidenceTile:
+            continue
+        position = rng.choice(available)
+        world[authored] = map_tiles.CavePath0(*authored)
+        world[position] = map_tiles.PatrolEvidenceTile(*position, record_position=authored)
+        positions[stage] = position
+    return positions
+
+
 class PlayerExplorationMixin:
     def load_tiles(self):
         """Parses a file that describes the world space into the _world object"""
@@ -90,6 +112,13 @@ class PlayerExplorationMixin:
             world_dict.update(_load_text_map(map_file, z, map_tiles))
 
         normalize_town_safe_zone(world_dict, map_tiles)
+        self.opening_patrol_positions = {}
+        if getattr(self, "randomize_opening_patrol", False):
+            self.opening_patrol_positions = place_opening_patrol_records(
+                world_dict,
+                map_tiles,
+                rng=random.Random(int(self.dungeon_trap_seed) ^ 0xC2A7E),
+            )
 
         map_tiles.assign_dungeon_traps(
             world_dict,

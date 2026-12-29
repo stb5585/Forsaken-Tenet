@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Basement and opening playtest follow-up](2026-12-28-manual-playtest-basement-followup.md) — character and loading layouts, combat overlays, and randomized patrol sites.
+
 - [Development workload calibration](2026-12-28-development-resource-calibration.md) — opt-in Linux memory enforcement, measured peaks, and bounded report exports.
 
 - [Development tooling resource audit](2026-12-28-development-resource-audit.md) — workstation OOM evidence, process lifecycle, worker limits, and streaming reports.

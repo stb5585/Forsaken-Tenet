@@ -73,36 +73,13 @@ class CombatStatusMixin:
         current = getattr(health, "current", 0)
         maximum = max(1, getattr(health, "max", 1))
         ratio = current / maximum
-        if ratio > 0.25:
+        if current <= 0 or ratio > 0.25:
             return
 
         intensity = min(1.0, (0.25 - ratio) / 0.25)
         pulse = (math.sin(pygame.time.get_ticks() / 210.0) + 1.0) / 2.0
         alpha = int(36 + intensity * 58 + pulse * (12 + intensity * 34))
-        overlay = pygame.Surface((self.combat_width, self.screen_height), pygame.SRCALPHA)
-        center_rect = pygame.Rect(
-            -int(self.combat_width * 0.10),
-            -int(self.screen_height * 0.18),
-            int(self.combat_width * 1.20),
-            int(self.screen_height * 1.32),
-        )
-        for index, width in enumerate((80, 54, 32, 16)):
-            ring_alpha = max(18, alpha - index * 22)
-            ring_rect = center_rect.inflate(index * 56, index * 42)
-            pygame.draw.ellipse(
-                overlay,
-                (160, 24, 22, ring_alpha),
-                ring_rect,
-                width=width,
-            )
-        if intensity > 0.5:
-            pulse_alpha = int((intensity - 0.5) * (58 + pulse * 48))
-            pygame.draw.rect(
-                overlay,
-                (110, 18, 18, pulse_alpha),
-                pygame.Rect(0, self.screen_height - 312, self.combat_width, 156),
-            )
-        self.screen.blit(overlay, (0, 0))
+        self._danger_vignette.draw(self.screen, (self.combat_width, self.screen_height), alpha)
 
     def _effect_label(self, effect_name):
         labels = {

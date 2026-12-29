@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pygame
 
+from ..edge_vignette import EdgeVignette
+
 
 class OverlayRenderer:
     """Bottom message log and full-screen damage flash overlays."""
@@ -16,6 +18,8 @@ class OverlayRenderer:
         self._damage_flash_alpha = 0
         self._damage_flash_color = (255, 32, 16)
         self._vignette_cache: dict[tuple[int, int], tuple[pygame.Surface, pygame.Surface]] = {}
+
+        self._critical_vignette = EdgeVignette((180, 18, 18), peak_alpha=68)
 
     @property
     def screen(self) -> pygame.Surface:
@@ -130,25 +134,7 @@ class OverlayRenderer:
         if width <= 0 or height <= 0:
             return
 
-        cue = pygame.Surface((width, height), pygame.SRCALPHA)
-        min_dim = min(width, height)
-        band_width = max(16, min_dim // 12)
-        color = (180, 18, 18)
-
-        for inset, alpha in ((0, 58), (12, 36), (26, 20)):
-            inner_width = max(1, width - (inset * 2))
-            inner_height = max(1, height - (inset * 2))
-            band = max(8, band_width - inset // 2)
-            rects = (
-                pygame.Rect(inset, inset, inner_width, band),
-                pygame.Rect(inset, height - inset - band, inner_width, band),
-                pygame.Rect(inset, inset, band, inner_height),
-                pygame.Rect(width - inset - band, inset, band, inner_height),
-            )
-            for rect in rects:
-                pygame.draw.rect(cue, (*color, alpha), rect)
-
-        self.screen.blit(cue, (0, 0))
+        self._critical_vignette.draw(self.screen, (width, height))
 
     def render_message_area(
         self, messages, scroll_offset: int = 0, lines_per_page: int = 4

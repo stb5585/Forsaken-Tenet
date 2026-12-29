@@ -230,6 +230,13 @@ aspect ratio. The save-load progress and level-up dialogs measure their text
 and reserve separate regions for headings, body text, and controls.
 Information popups reserve a body between the title and scroll hint.
 Combat banners size from the active display metrics and rendered text.
+Character Created and Load Game share a proportional portrait and summary.
+Character Created uses its second panel for starting equipment. Intro cards
+draw shadowed text on the artwork. Dungeon transition titles, bars, and
+percentages have distinct scaled rows. Combat level-up acknowledgements
+reuse the settled combat frame with its HUD. Live map-boss sprites draw
+during exploration, while combat backgrounds leave enemy drawing to the
+combat renderer. The critical-health cue caches just the viewport edges.
 
 ### Large-display layout follow-up
 

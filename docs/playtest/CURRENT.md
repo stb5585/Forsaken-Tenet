@@ -44,8 +44,11 @@ manual travel/combat playthrough.
 
 ## Early patrol progression acceptance
 
-- After the opening ledger, accept A Lantern Kept Lit, read the supply
-  tally and lantern note, and return to Sergeant Varr. On a fresh character,
+- After the opening ledger, accept A Lantern Kept Lit and find the supply
+  crate and lantern slate across the starter branches. Confirm the 750 XP
+  reward. Check a second new character for different sites and a reload for
+  unchanged sites. Confirm an existing save can use the original clues.
+  On a fresh character,
   record the level at the first chest and after exploring the level-zero
   encounter area and settling the early quests. At level 10, accept The
   Broken Patrol Line and return all three records before Barghest.
@@ -67,8 +70,9 @@ manual travel/combat playthrough.
 
 ## Thirsty Dog basement acceptance
 
-- Bring six Rat Tails to Oren. Confirm the kitchen-hand scene and immediate
-  offer after settlement. Decline once, then accept on a later visit.
+- Bring six Rat Tails to Oren. Confirm the kitchen hand uses the Uneasy
+  Patron portrait and the offer follows the scene. Decline once, then accept
+  on a later visit.
 - Use **Basement** in the tavern and inspect the corner behind the shelves.
   Decline the breach, enter on a second inspection, then retrace the route.
 - Verify Giant Rat encounters are limited to the tunnels and look for the
@@ -76,8 +80,16 @@ manual travel/combat playthrough.
   HP and resources, turns, damage, and whether retreat was available.
 - Defeat the Rat King, verify the head is retained across save and reload,
   and return through the cellar stairs to turn it in to Oren only once.
-- At 800×600, 1366×768, and 4K, check both portrait displays, the save-load
-  progress dialog, the level-up summary, the Patrol Record, and combat banners.
+- From two cells away, check that the Rat King's feet meet the floor.
+  Fight a Giant Rat with the Rat King visible down the same corridor
+  before combat, then fight the King. Check each fight shows only its
+  combatants.
+- At 800×600, 1366×768, and 4K, check the shared Created/Load portrait
+  panel, starting equipment, opening slides, dungeon entry and return bars,
+  and a level-up earned in combat with the HUD visible behind the popup.
+- At critical HP, walk and turn on the physical 4K display. Heal past
+  the threshold, then repeat the same inputs and compare responsiveness.
+  Check that the patrol props read clearly at one and two cells away.
 
 ## Authored combat readiness acceptance
 
