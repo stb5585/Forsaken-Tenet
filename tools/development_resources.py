@@ -96,6 +96,7 @@ def pool_receipt(workers: int, peak: int) -> None:
                         "suite": label,
                         "pid": os.getpid(),
                         "event": "pool",
+                        "invocation_id": os.environ.get("INVOCATION_ID"),
                         "effective_workers": workers,
                         "peak_outstanding": peak,
                     }

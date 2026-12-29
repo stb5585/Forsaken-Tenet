@@ -1,6 +1,8 @@
 # Active execution plans
 
-- [Development tooling resource audit and proposed plan](2026-12-28-development-resource-audit.md) — workstation OOM evidence, process lifecycle, worker limits, and streaming reports.
+- [Development workload calibration](2026-12-28-development-resource-calibration.md) — opt-in Linux memory enforcement, measured peaks, and bounded report exports.
+
+- [Development tooling resource audit](2026-12-28-development-resource-audit.md) — workstation OOM evidence, process lifecycle, worker limits, and streaming reports.
 
 - [Manual playtest display and return flow](2026-12-28-manual-playtest-display-flow.md) — fullscreen, creation, story, Bestiary, town-return presentation, and ability icon review.
 

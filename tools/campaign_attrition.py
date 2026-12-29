@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 from src.core.constants import GROTTO_LEVEL, WATCHPOST_LEVEL
 from tools.campaign_resources import write_csv
+from tools.development_pool import read_json_array
 
 BOSSES = ("Minotaur", "Barghest", "Nightmare")
 
@@ -99,22 +100,30 @@ def compare(runs):
     """Reject incomplete/duplicate matrices rather than silently mismatching samples."""
     keys = None
     for label, reports in runs:
-        current = [route_key(report) for report in reports]
-        if len(current) != len(set(current)):
-            raise ValueError(f"Duplicate route keys in {label}")
-        if keys is None:
-            keys = set(current)
-        elif set(current) != keys:
-            raise ValueError(f"Unmatched route keys in {label}")
-        for report in sorted(reports, key=route_key):
-            for previous, following in zip(report["events"], report["events"][1:]):
+        summaries = {}
+        for report in reports:
+            key = route_key(report)
+            if key in summaries:
+                raise ValueError(f"Duplicate route keys in {label}")
+            for previous, following in pairwise(report["events"]):
                 if previous["after"] != following["before"]:
-                    raise ValueError(
-                        f"Discontinuous resource ledger in {label}: {route_key(report)}"
-                    )
+                    raise ValueError(f"Discontinuous resource ledger in {label}: {key}")
             if any(event["after"]["gold"] < 0 for event in report["events"]):
-                raise ValueError(f"Overdrawn gold in {label}: {route_key(report)}")
-            yield summarize(label, report)
+                raise ValueError(f"Overdrawn gold in {label}: {key}")
+            summaries[key] = summarize(label, report)
+        if keys is None:
+            keys = set(summaries)
+        elif summaries.keys() != keys:
+            raise ValueError(f"Unmatched route keys in {label}")
+        for key in sorted(summaries):
+            yield summaries[key]
+
+
+def read_runs(inputs):
+    """Keep one linked-route report file open at a time."""
+    for label, path in inputs:
+        with Path(path).open(encoding="utf-8") as stream:
+            yield label, read_json_array(stream)
 
 
 def main():
@@ -124,10 +133,9 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    runs = [(label, json.loads(Path(path).read_text())) for label, path in args.run]
-    rows = list(compare(runs))
+    rows = list(compare(read_runs(args.run)))
     write_csv(args.output, rows)
-    for label, _ in runs:
+    for label, _ in args.run:
         group = [row for row in rows if row["revision_policy"] == label]
         print(label, len(group))
         for name in BOSSES:

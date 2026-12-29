@@ -46,6 +46,41 @@ editor tasks and other unwrapped commands do not take the heavy-run slot.
 The watchdog owns its process group, including descendants that remain in
 that group. Managed nested launchers have their own watchdogs.
 
+### Optional hard limits and aggregate measurement
+
+From the checkout root on Linux with cgroup v2 and a systemd user manager
+supporting `--expand-environment=no` (systemd 254 or newer), use a new receipt
+path and an absolute executable path. The launcher is noninteractive.
+
+```bash
+./.venv/bin/python -m tools.development_cgroup \
+  --metrics /tmp/tenet-benchmark-01.json --memory-mib 3072 --tasks 64 --timeout 120 \
+  -- "$PWD/.venv/bin/python" -m tools.encounter_balance_review \
+  --route Wizard --variant phases --workers 1 --output /tmp/tenet-benchmark-01.csv
+```
+
+The launcher verifies the effective cgroup settings before starting the
+command. The service limits swap to zero and applies a whole-unit memory
+and task ceiling. Its receipt records elapsed time, aggregate memory and
+task peaks where supported, and memory events. A unit-local OOM returns 137,
+a deadline returns 124, and cancellation returns 130. If the systemd user
+manager or a required controller is unavailable, the launcher fails without
+starting the command. A manager failure or forced unit shutdown can prevent
+a complete receipt. [Systemd resource controls](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)
+
+Run the matched calibration with a new output directory. It runs one cohort
+at a time, starts at one worker, and uses both previous peaks and host
+admission before increasing the count. It also measures a separate staged
+boss fight with and without copied replays.
+
+```bash
+./.venv/bin/python -m tools.development_calibration \
+  --output-dir /tmp/tenet-calibration-01 --memory-mib 3072 --max-workers 4 --timeout 120
+```
+
+See the [calibration record](../docs/exec-plans/active/2026-12-28-development-resource-calibration.md)
+for measured workloads and the desktop acceptance check.
+
 ## Agent Context Gate
 
 ```bash

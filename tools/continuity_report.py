@@ -5,31 +5,41 @@ import csv
 import json
 from pathlib import Path
 
-from tools.campaign_endgame_report import write
+from tools.campaign_endgame_report import RouteReceipts, write
 from tools.nightmare_readiness_report import followthrough_row, identity
 
 OPTIONAL_CASES = {3, 13, 18, 20, 30, 32, 36, 39, 47, 57, 75, 80, 83}
 
 
-def load(directory, baseline, expected, *, optional=False, require_complete=True):
-    rows = {}
+def index_receipts(
+    directory, baseline, expected, *, optional=False, require_complete=True, validate=None
+):
+    """Validate identities and policy, keeping only keys and paths."""
+    paths = {}
     for path in sorted(directory.glob("route-*.json")):
         index = int(path.stem.split("-")[-1])
         row = json.loads(path.read_text())
         if (
             index not in expected
-            or index in rows
+            or index in paths
             or not row.get("continuity_ready")
             or row["optional_cambion_access"] != optional
             or identity(row) != identity(baseline[index])
         ):
             raise ValueError(f"Incorrect continuity receipt: {path}")
-        rows[index] = row
-    if require_complete and set(rows) != expected:
+        if validate:
+            validate(row)
+        paths[index] = path
+    if require_complete and set(paths) != expected:
         raise ValueError(
-            f"Missing continuity cases in {directory}: {sorted(expected - rows.keys())}"
+            f"Missing continuity cases in {directory}: {sorted(expected - paths.keys())}"
         )
-    return rows
+    return RouteReceipts(sorted(paths.items()))
+
+
+def load(directory, baseline, expected, **options):
+    """Load validated receipts for consumers that require an in-memory dictionary."""
+    return dict(index_receipts(directory, baseline, expected, **options))
 
 
 def route_row(index, row, old):
@@ -106,20 +116,20 @@ def main():
         baseline = {int(r["case"]): r for r in csv.DictReader(stream)}
     if set(baseline) != set(range(88)):
         raise ValueError("Expected the complete original 88-case baseline")
-    linked = load(args.linked, baseline, set(baseline))
-    optional = load(args.optional, baseline, OPTIONAL_CASES, optional=True)
+    linked = index_receipts(args.linked, baseline, set(baseline))
+    optional = index_receipts(args.optional, baseline, OPTIONAL_CASES, optional=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write(
         args.output_dir,
         args.prefix,
         "routes",
-        [route_row(i, r, baseline[i]) for i, r in sorted(linked.items())],
+        (route_row(i, r, baseline[i]) for i, r in linked.items()),
     )
     write(
         args.output_dir,
         args.prefix,
         "cambion",
-        [optional_row(i, r, baseline[i]) for i, r in sorted(optional.items())],
+        (optional_row(i, r, baseline[i]) for i, r in optional.items()),
     )
     affected = {
         i
@@ -129,16 +139,17 @@ def main():
     if args.optional_recheck:
         rechecked = {}
         for directory in args.optional_recheck:
-            subset = load(
+            subset = index_receipts(
                 directory, baseline, OPTIONAL_CASES, optional=True, require_complete=False
             )
             if rechecked.keys() & subset.keys():
                 raise ValueError("Duplicate optional recheck case")
-            rechecked.update(subset)
+            rechecked.update(subset.paths)
         if not affected <= rechecked.keys():
             raise ValueError(
                 f"Missing affected optional rechecks: {sorted(affected - rechecked.keys())}"
             )
+        rechecked = RouteReceipts(sorted(rechecked.items()))
         for i in affected:
             old_dragon = next(
                 m["state"] for m in optional[i]["milestones"] if m["name"] == "Red Dragon"
@@ -153,14 +164,14 @@ def main():
             args.output_dir,
             args.prefix,
             "cambion-rechecked",
-            [optional_row(i, r, baseline[i]) for i, r in sorted(rechecked.items())],
+            (optional_row(i, r, baseline[i]) for i, r in rechecked.items()),
         )
-        final_optional = {**optional, **rechecked}
+        final_optional = RouteReceipts(sorted({**optional.paths, **rechecked.paths}.items()))
         write(
             args.output_dir,
             args.prefix,
             "cambion-final",
-            [optional_row(i, r, baseline[i]) for i, r in sorted(final_optional.items())],
+            (optional_row(i, r, baseline[i]) for i, r in final_optional.items()),
         )
     benchmarks = {
         "Minotaur",
@@ -178,7 +189,7 @@ def main():
         "Infinitas Echo",
         "Reflection Psychopomp",
     }
-    battles = [
+    battles = (
         {
             "case": i,
             "boss": event["label"],
@@ -196,12 +207,12 @@ def main():
             "terminal_mp": event["terminal_mp"],
             "enemy_hp": event["enemy_hp"],
         }
-        for i, r in sorted(linked.items())
+        for i, r in linked.items()
         for event in r["battle_evidence"]
         if event["label"] in benchmarks
-    ]
+    )
     write(args.output_dir, args.prefix, "benchmarks", battles)
-    affinity = [
+    affinity = (
         {
             "case": i,
             "level": event["after"]["level"],
@@ -215,9 +226,9 @@ def main():
             "wizard_promotion": "sorcerer.promotion.wizard" in event["after"]["nodes"],
             "steps": event["after"]["steps"],
         }
-        for i, r in sorted(linked.items())
+        for i, r in linked.items()
         for event in r["affinity_evidence"]
-    ]
+    )
     write(args.output_dir, args.prefix, "affinity", affinity)
 
 

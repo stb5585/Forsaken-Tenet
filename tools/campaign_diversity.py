@@ -581,14 +581,15 @@ def main():
             print(case.index, row["race"], row["route"], row["stage"], row["failure"], flush=True)
     if errors:
         raise RuntimeError(f"Unexpected campaign errors: {sorted(errors)}")
-    load_complete(
+    for _, _row in iter_complete(
         args.output_dir,
         cases,
         candidate=not args.control,
         counterplay=args.counterplay,
         pacing=args.pacing,
         studies=args.study,
-    )
+    ):
+        pass
 
 
 if __name__ == "__main__":

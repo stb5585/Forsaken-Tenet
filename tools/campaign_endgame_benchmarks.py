@@ -7,6 +7,7 @@ import csv
 import json
 import random
 from concurrent.futures import ProcessPoolExecutor
+from copy import deepcopy
 from pathlib import Path
 
 from src.core import enemies, main_story, map_tiles
@@ -14,6 +15,7 @@ from src.core.classes import wizard
 from src.core.combat.encounter import CombatEncounter
 from src.core.progression import award_experience, cumulative_experience_for_level
 from tools import campaign_progression as campaign
+from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import EncounterReviewPolicy, PreparedReviewPolicy
 from tools.analytics.simulation_runner import run_battle
@@ -26,7 +28,7 @@ BENCHMARKS = (("Merzhin", 60), ("Vesperion", 80))
 FINALE_BENCHMARKS = (("Infinitas Echo", 80), ("Reflection Psychopomp", 80), ("Vesperion", 80))
 
 
-def measure(case):
+def measure(case, *, diagnostics=False):
     route, seed, target, level, *policies = case
     policy = policies[0] if policies else EncounterReviewPolicy
     trained = len(policies) > 1 and policies[1]
@@ -132,6 +134,7 @@ def measure(case):
                 paired_policy=False,
                 room=tile,
             )
+        diagnostic_input = deepcopy(scenario) if diagnostics else None
         result = run_battle(
             scenario,
             200,
@@ -163,6 +166,15 @@ def measure(case):
             "hp_left": result.player_hp_remaining,
             "mp_left": result.player_mana_remaining,
             "enemy_hp_left": sum(result.enemy_hp_remaining.values()),
+            **(
+                {
+                    "diagnostic_replays": resources.diagnostic_replays(
+                        diagnostic_input, seed, policies=(policy,)
+                    )
+                }
+                if diagnostic_input is not None
+                else {}
+            ),
             "actions": json.dumps(list(result.action_sequence)),
             "statuses": json.dumps(result.status_effects_applied, sort_keys=True),
         }

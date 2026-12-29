@@ -293,10 +293,10 @@ RAYON_NUM_THREADS=1 ./.venv/bin/python -m ruff check src
 ./.venv/bin/python -c 'import sys; from runpy import run_module; from tools.agent_task_process import MYPY_TARGETS; sys.argv = ["mypy", "--strict", "--follow-imports=skip", *MYPY_TARGETS]; run_module("mypy", run_name="__main__")'
 ```
 
-Full cohorts, representative peak-memory budgets and the systemd integration
-remain implementation acceptance work. The next proposed patch is the
-explicit Black cap and lightweight run receipts, followed by the lifecycle and
-bounded submission changes.
+PR #175 delivered the worker caps, lifecycle supervision, and bounded
+submission. The [follow-up calibration](2026-12-28-development-resource-calibration.md)
+records the opt-in systemd launcher, measured workloads, and remaining desktop
+acceptance.
 
 ## Delivery
 
@@ -311,9 +311,8 @@ bounded submission changes.
   readiness stream their route arrays. Combat traces retain the exported
   80-turn tail and the balance driver releases prior matchup results.
 - Run receipts include duration, RSS high-water marks, effective workers and
-  outstanding submissions. Per-suite calibration and a managed cgroup
-  integration with aggregate peaks are follow-up work. Some downstream
-  report-only exporters still retain full cohorts.
+  outstanding submissions. PR #175 left aggregate cgroup measurements,
+  workload calibration, and downstream report retention to the linked follow-up.
 
 See the [current tooling guide](../../../tools/README.md#development-workload-limits)
 for settings, operating scope, and receipt locations. Historical worker counts
