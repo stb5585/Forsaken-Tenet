@@ -38,7 +38,7 @@ and stops on any failure. No replay grants credit or continues the route.
 
 ## Verification and handoff
 
-See [matched results and reproduction](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).
+See [matched results and reproduction](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).
 All 44 token fights are won in the eleven entering routes; six beat Jester.
 All 30 non-Funhouse route summaries match the original. Thirteen selected
 ordinary failure observations (including Earth Myrmidon) persist when rested;

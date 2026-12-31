@@ -39,6 +39,11 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   defensive magic, and movement/transformation state. See
   [`COMBAT_BALANCE_DESIGN_GATES.md`](COMBAT_BALANCE_DESIGN_GATES.md#enemy-ability-prerequisites).
 
+The runtime asset budget uses a 243,029,529-byte baseline, a 50 MiB aggregate
+allowance, and a 4 MiB per-file cap. It includes the complete set of
+70 appearance-matched, transparent player dialogue cutouts. See the
+[presentation asset contract](PRESENTATION_ASSET_DESIGN_GATES.md).
+
 Development harness follow-up: the [dependency inventory](DEPENDENCY_INVENTORY.md)
 records the measured clean eager import graph and the remaining bounded all-scope
 circular component. Architecture CI prevents layer violations and component growth; future
@@ -242,53 +247,8 @@ infrastructure (platform builds, release attachments, provenance, and branch
 protection) are separate infrastructure initiatives. Do not bundle them into
 numeric combat tuning.
 
-### September 2026 Repository Audit Hardening
-
-Status: `Complete — Approved Follow-ups Landed; Residual Backlog Tracked`
-
-The post-foundation repository audit covered gameplay correctness, persistence,
-runtime contracts, frontend loops, stale code, assets, static-analysis scope,
-and active documentation. The current bounded implementation completed the
-following work without choosing new combat or compatibility behavior:
-
-- Fixed the Devil's reachable Regen crash and neutral fallback for unrecognized
-  damage types, with direct final-boss regressions.
-- Made foundational event, result, action-queue, and base-effect annotations
-  runtime-resolvable through a dependency-free combatant protocol; broader
-  effect-module annotation cleanup remains incremental.
-- Stopped atomic saves from stringifying unsupported runtime objects and kept
-  failed writes from replacing the prior save.
-- Isolated raw cached quest JSON from runtime reward compilation.
-- Removed silent exception suppression from Soul Vessel, player gold bonuses,
-  and shield-block class-kit/event rules, preserving their existing tested
-  behavior.
-- Replaced quadratic inventory flattening in loot and Bestiary presentation,
-  and throttled the confirmed busy loop in the empty-chest popup.
-- Made the Warlock familiar specialization regression deterministic by fixing
-  its previously uncontrolled spell-contact roll.
-- Reconciled the root status, mobile status, ability ownership, GUI launch, save
-  history, and tracked-tools documentation with the current repository.
-
-The approved follow-up delivered schema-version 2 registries and atomic invalid
-save rejection, neutral (`0.0`) ultimate Physical resistance, typed combat
-intents and explicit forced-action cancellation, context-local deterministic
-randomness for combat-reachable core draws, and narrow exception handling in
-save/progression/combat/simulator paths. Version-1 saves are intentionally
-rejected with a restart message.
-
-The Pygame frontend now has a typed screen stack, normalized pointer/text/key
-input, a 60 FPS owner clock, and a single direct event-queue boundary. Legacy
-blocking screens use the centralized compatibility event source while their
-state-by-state conversion continues. Verified-unused tutorial, standalone
-sex/stat screens, generic sprite tools, alternate presenters, composite-effect
-facade, and the completed taxonomy migration script were removed.
-
-CI now checks Ruff B004/B023/B039, strict types for the new stable contracts,
-and a committed asset budget: a 243,029,529-byte baseline, 50 MiB aggregate
-allowance, and 4 MiB per-file cap. The allowance includes the complete set of
-70 appearance-matched, transparent player dialogue cutouts. The baseline also
-includes the requested 2,310,839-byte War Turtle shell-stance sprite; its
-addition preserves the existing allowance and remaining headroom.
+The [September 2026 audit record](history/SEPTEMBER_2026_REPOSITORY_AUDIT.md)
+preserves the delivered hardening work.
 
 Bounded implementation backlog:
 
@@ -443,39 +403,39 @@ tuning remain separate content work.
 The [progression verification baseline](CAMPAIGN_PROGRESSION_VERIFICATION.md)
 now measures 24 class paths across two seeds and six no-bounty reward projections.
 It identifies early-floor-three arrival gaps and the late concentration of
-second-promotion XP. The [watchpost comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion)
+second-promotion XP. The [watchpost comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-two-watchpost-expansion)
 measures the first expansion against those original controls. Next review
 actual early floor-three combat and the Hexagonum/Joffrey leg: the [Spring
-comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-to-floor-four-transition)
+comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-to-floor-four-transition)
 shows the three existing quests add 9,450 XP and nearly close first-promotion
 arrival timing, but Cockatrice, Wendigo and Domingo combat readiness is still
 unverified. The approved Rootbound Grotto adds independently accessible
-nature-themed world-building and 2,500 XP. The [grotto comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion)
+nature-themed world-building and 2,500 XP. The [grotto comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#rootbound-grotto-expansion)
 reaches first promotion on all 48 measured class-path/seed combinations
 when both optional reward groups are completed. The
-[authored combat readiness comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+[authored combat readiness comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness)
 then fixes combat-state and immunity defects, but the prepared tactical
 sample still wins none of the Cockatrice, Wendigo or Domingo fights.
 Liora resolves in nine of ten samples. The purchase replay also shows
 that these independent shopping lists cannot be funded cumulatively.
-The [encounter counterplay comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay)
+The [encounter counterplay comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#encounter-specific-balance-and-counterplay)
 adds warned, guardable opening attacks and bounded control/sustain.
 Matched tactical wins increase to 7/10 Cockatrice, 8/10 Wendigo, and 10/10
 Domingo, while Liora remains 9/10. Named-objective-only probes still win
 just 1/10 Wendigo and 5/10 Domingo; the aggressive purchase replay remains
-in deficit. The [continuous resource verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification)
+in deficit. The [continuous resource verification](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-campaign-resource-verification)
 carries actual travel, combat, loot, consumables and town transactions
 through 60 matched routes (30 distinct opening paths). None defeats
 Minotaur or reaches floor two; ordinary contracts improve some arrival
 levels to six, but the later instance comparison is unreached. The
 overleveled itinerary fixture confirms both route branches can settle
 through Luna without demonstrating normal readiness. The
-[opening-floor balance comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
+[opening-floor balance comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#opening-floor-progression-and-combat-balance)
 revises starter XP, preparation access, local enemy pressure and first-boss
 counterplay, and corrects two verification limitations. In the same 60
 routes, 44 defeat Minotaur, 20 defeat Barghest, and 16 reach floor two.
 Three attempt Nightmare without victory; none reach floor three.
-The [early attrition comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#early-campaign-attrition-and-floor-two-readiness)
+The [early attrition comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#early-campaign-attrition-and-floor-two-readiness)
 retains two difficulty tiers per floor but empowers same-floor enemies rather
 than drawing from the next floor. Matched Minotaur and Barghest wins remain
 44 and 20; floor-two arrivals fall to 14, but Nightmare attempts rise to ten.
@@ -489,17 +449,17 @@ optional zones or bounties. The final Holy Relics reward was reduced to
 452,000 XP in that slice.
 Eight of ten fresh linked ordinary runs reached Nightmare with a first
 promotion; only one defeated it. See the [authored patrol
-evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression)
+evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-early-patrol-progression)
 and [pre-Nightmare progression plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md).
 **Intended-tier encounter review:** Minotaur and Barghest now pass all 40
 linked routes; Nightmare wins are 32 of 37 attempts (player perspective).
 Barghest has 285 live HP and form-specific AI; Pseudodragon uses Gold Toss
 once; Nightmare has telegraphed airborne/grounded phases. Preserve the
-Liora/Tavin storyline. See [review evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
+Liora/Tavin storyline. See [review evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#intended-tier-encounter-review).
 **Floor-three intended-tier investigation:** owner readiness targets are
 35 Cockatrice / 40 Wendigo / 45 Jester / 50 Iron Golem / 60 second promotion
 and Domingo, Red Dragon, Merzhin / 70 Cerberus / about 80 Vesperion.
-Optional exploration should gain importance at depth. The [review](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+Optional exploration should gain importance at depth. The [review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-intended-tier-and-xp-curve-investigation)
 identifies substantial post-30 XP gaps, poor Jester and Iron Golem
 intended-tier outcomes, and a key supply shortfall. The one-time
 quartermaster key restores the reproduced route to Iron Golem; the
@@ -507,27 +467,27 @@ owner-damage/shield-expiry bug is corrected.
 **Post-promotion pacing implemented:** the staged 35%/75%/100% marginal
 curve keeps the opening requirements intact and revises existing one-time
 quest XP, including 165,000 XP for The Holy Relics. The
-[post-promotion evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing)
+[post-promotion evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#post-promotion-xp-curve-and-reward-pacing)
 shows the optional authored budget at intended levels, but actual routes
 still fail Iron Golem and the sparse named-only path is under target.
 **Middle-floor expansion implemented:** Hollow Conservatory and Silent
 Foundry provide an optional total of 30,500 quest XP plus four local
-encounters. The [linked comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-floor-optional-expansion)
+encounters. The [linked comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#middle-floor-optional-expansion)
 raises Iron Golem arrivals to levels 48–52, with nine victories in 19
 attempts versus zero in 17 before expansion. Three itineraries reach and
 settle Domingo, but this is not verification of the ending.
 **Jester and Iron Golem counterplay implemented:** the five mask changes
 and construct armor vents are telegraphed active-enemy phases, with
-bounded control and recovery. The [matched review](CAMPAIGN_PROGRESSION_VERIFICATION.md#jester-and-iron-golem-counterplay)
+bounded control and recovery. The [matched review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#jester-and-iron-golem-counterplay)
 measures 21/48 optional Jester and 38/48 required Iron Golem rested
 victories; all 19 reached Iron Golems are defeated in the repeat linked
 profiles. Manual acceptance and class-specific outliers remain open.
 **Funhouse attrition implemented:** the four token Mimics have finite tricks
 and bounded tier/status effects; all eleven sampled entrants reach Jester
-(versus four), but only six win. The [matched diagnostics](CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis)
+(versus four), but only six win. The [matched diagnostics](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis)
 identify resource, action-policy and loadout-sensitive ordinary failures
 without changing ordinary enemy stats or the established progression targets.
-**Earned preparation implemented:** the [matched evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation)
+**Earned preparation implemented:** the [matched evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#earned-mid-campaign-equipment-and-tactical-preparation)
 separates elemental equipment blockers from action-policy limits; 12/44
 prepared routes settle Domingo versus 10/44 control, with weaker Jester
 and Iron Golem results. Broad rested wins remain 85/288 for each policy.
@@ -536,14 +496,14 @@ turn correctness are fixed in core.
 **Mid-campaign encounter counterplay implemented:** the independent Fear
 expiry correction plus finite Brain Gorger control/ward, Beholder's guarded
 focused ray and Lich's bounded recovery/desperation improve rested review
-victories from 85/288 to 261/288. The [matched evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay)
+victories from 85/288 to 261/288. The [matched evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#mid-campaign-encounter-specific-counterplay)
 records 20/44 review and 21/44 prepared Domingo settlements, including one
 post-settlement travel-budget stop per cohort. All four tokens and the
 level curve remain unchanged. Remaining attrition is concentrated in
 Nightmare, Behemoth, ordinary encounters and optional Jester; keep the
 preparation modes opt-in and do not infer human readiness.
 
-The [continuous endgame extension](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up)
+The [continuous endgame extension](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-endgame-verification-pr-150-follow-up)
 preserves the PR 150 Domingo counts (20/44 review, 21/44 prepared), reaches
 four Golems in 15/44 and 17/44, Red Dragon wins in 8/13 and 8/15 attempts,
 and one Cerberus win/Infinitas recovery. No route settles Holy Relics or
@@ -556,12 +516,12 @@ Cambion-access pilot reaches the Chalice map in two runs; an undefined
 AbilityUpgrade reward prevents valid Chalice settlement and needs a design
 decision. Headless finale story fixtures are not earned victories.
 
-The [late-boss counterplay follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151)
+The [late-boss counterplay follow-up](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#red-dragon-and-cerberus-counterplay-post-pr-151)
 raises matched rested wins to 16/20 and 12/20 at level 60/70, and earned
 wins to 13/14 and 9/11, respectively. Eight routes enter the Liminal Gap;
 five Echo victories do not settle their Guardian trial and three time out.
 **Guardian settlement and Triangulus counterplay:** the
-[post-PR 152 review](CAMPAIGN_PROGRESSION_VERIFICATION.md#guardian-trial-settlement-and-triangulus-counterplay-post-pr-152)
+[post-PR 152 review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#guardian-trial-settlement-and-triangulus-counterplay-post-pr-152)
 fixes production story-state detachment during inventory transactions, with
 save/load and retry coverage. The Triangulus level-80 rested screen rises
 from 1/20 to 20/20 victories; Infinitas remains 2/20. The continuous comparison
@@ -569,7 +529,7 @@ retains earned resources: all eight Liminal arrivals settle the first five
 trials, one settles Infinitas and reaches Reflection (timeout), and no route
 completes the ending.
 **Infinitas through the ordinary ending:** the
-[post-PR 153 review](CAMPAIGN_PROGRESSION_VERIFICATION.md#infinitas-reflection-and-ordinary-finale-counterplay-post-pr-153)
+[post-PR 153 review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#infinitas-reflection-and-ordinary-finale-counterplay-post-pr-153)
 adds encounter-local response windows, finite Silence and true-final
 counterplay while preserving the scripted first confrontation and six
 Guardian counters. The first full 22-route comparison now completes all
@@ -585,14 +545,14 @@ implements the approved permanent single-family Chalice blessing, verifies
 the real optional Cambion route, and distinguishes paid continuity preparation
 from staged rested fixtures. Cerberus readiness and the later Archvile/Basilisk
 changes preserve their encounter identities and existing progression.
-The [finale readiness follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#finale-readiness-and-companion-persistence-pr-159-follow-up)
+The [finale readiness follow-up](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#finale-readiness-and-companion-persistence-pr-159-follow-up)
 establishes companion resource persistence, recovery at a real town rest,
 Beast Master use of an earned Silence cure, and a preparation-specific Wizard
 reserve policy. The full 88-case report retains both successful and failed
 route definitions.
 
 **Templar, Sorcerer and diverse verification:** the
-[PR 160 follow-up](CAMPAIGN_PROGRESSION_VERIFICATION.md#templar-sorcerer-and-diverse-classrace-progression-pr-160-follow-up)
+[PR 160 follow-up](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#templar-sorcerer-and-diverse-classrace-progression-pr-160-follow-up)
 bounds Warforged's emergency repair and Silence locally, retains the previous
 preparation as the control and records the optional class-readiness candidate
 separately. The expanded benchmark includes every terminal class path and every

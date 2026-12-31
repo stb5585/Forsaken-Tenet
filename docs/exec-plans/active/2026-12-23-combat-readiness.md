@@ -25,7 +25,7 @@ Status: Review-ready; balance decision and continuous route verification pending
 
 - 120 matched actual-room probes, with zero invalid intents and one cap;
   detailed results, purchase replay, and next design questions are in the
-  [campaign readiness evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness).
+  [campaign readiness evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness).
 - Full partitioned test suite: 4,608 passing, 85.29% combined source
   coverage. Subsequent tactical guard and purchase-replay regressions
   were validated in the focused suite.

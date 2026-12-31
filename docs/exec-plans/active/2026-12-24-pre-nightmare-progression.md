@@ -21,7 +21,7 @@ Status: Authored progression implemented after PR #140; linked combat acceptance
   knowledge limits, later Liora/Tavin sequence and progression-tree ownership.
   Players choose a promotion; no automatic promotion or new boss level gate.
 - Owners: [quest story integration](../../QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing),
-  [progression evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#pre-nightmare-promotion-target),
+  [progression evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#pre-nightmare-promotion-target),
   [world encounter rules](../../DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md),
   and [class kit gates](../../CLASS_KIT_DESIGN_GATES.md).
 
@@ -108,7 +108,7 @@ progression on both the normal and optional exploration routes.
 
 ## Implemented slice and outstanding acceptance
 
-See the [reward ledger and measured evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
+See the [reward ledger and measured evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-early-patrol-progression).
 The four investigations and transfer are implemented with no new hard gate;
 all 24 paths meet the quantitative budget for both seeds. Eight of ten
 linked optional-free paths reached Nightmare at level 30 and promoted;

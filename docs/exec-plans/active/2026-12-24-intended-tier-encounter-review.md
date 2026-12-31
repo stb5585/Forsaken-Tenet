@@ -17,7 +17,7 @@ global nerfs or changes to Liora/Tavin.
 - [x] Develop Nightmare phase counterplay and real SDL replay.
 - [x] Repeat linked routes through floor three; record subsequent blockers.
 
-See [measured evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review)
+See [measured evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#intended-tier-encounter-review)
 and [review tool](../../../tools/encounter_balance_review.py).
 The route probes still fail at Iron Golem and some ordinary enemies;
 the floor-four route needs investigation. Manual acceptance lives in the

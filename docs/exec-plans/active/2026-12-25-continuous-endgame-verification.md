@@ -42,7 +42,7 @@ Merzhin settlement are not part of this slice.
 
 ## Verification
 
-See [method, commands, quantitative results and CSV evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up).
+See [method, commands, quantitative results and CSV evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-endgame-verification-pr-150-follow-up).
 All 88 linked cases preserve the prior Domingo outcome; 20 review and 21
 prepared return with Luna. Two historical budget stops advance. One route
 recovers Infinitas; none settle Holy Relics or reach the final threshold.

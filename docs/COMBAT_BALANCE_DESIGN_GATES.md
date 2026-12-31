@@ -146,7 +146,7 @@ inspection and equipment exports expose it.
 
 ## Approved encounter-specific tuning — floor three/four
 
-The PR #135 [readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+The PR #135 [readiness evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness)
 and owner approval authorize only the following boss adjustments. The aim is
 a readable opening, a meaningful response for all classes, and bounded
 sustain/control rather than global player, contact, reward, or shop tuning.
@@ -206,7 +206,7 @@ Defend instruction instead of replacing it with the generic charge shorthand.
 
 Liora's narrative, wail, surrender threshold, reward and return to the tavern
 are unchanged. See the paired evidence and residual risks in
-[encounter counterplay](CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay).
+[encounter counterplay](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#encounter-specific-balance-and-counterplay).
 Manual acceptance remains open.
 
 ## Opening-floor progression and combat balance — December 24, 2026
@@ -267,7 +267,7 @@ difficulty and trivialization, preserve telegraphed counterplay, and do
 not restore hard quest level gates or blindly revert the coefficients.
 See [the early progression owner contract](QUEST_STORY_INTEGRATION_DESIGN.md#pre-nightmare-promotion-pacing).
 
-The [opening-floor verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance)
+The [opening-floor verification](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#opening-floor-progression-and-combat-balance)
 separates rested fixture results from linked resource evidence. The
 [starter economy changes](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md#opening-floor-starter-access--december-2026)
 are limited to the regular consumables and access described there.
@@ -659,7 +659,7 @@ spec changes them; numeric tuning remains separately gated.
   indicator is future presentation work.
   Fire immunity, ice weakness, tier and 432 live HP remain unchanged.
   General flight behavior for other creatures remains deferred.
-  See [intended-tier review](CAMPAIGN_PROGRESSION_VERIFICATION.md#intended-tier-encounter-review).
+  See [intended-tier review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#intended-tier-encounter-review).
 - Whether status ticks should continue after enemy defeat in any future
   multi-actor flow.
 - Ignore-defense semantics and shield/Reflect/damage-resolution order.
@@ -767,7 +767,7 @@ and regression-tests existing behavior; it does not rebalance shared Parry.
 
 ## Campaign combat readiness (floor three/four)
 
-The [120 matched authored-room probes](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+The [120 matched authored-room probes](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness)
 use real public stock, earned quest rewards, and an opt-in tactical policy.
 They correct two defects without tuning coefficients: Liora's combat
 state and scripted surrender path, plus instant-kill checks ignoring
@@ -790,7 +790,7 @@ and remaining manual/linked-route verification work.
 ### Floor-three/four intended-tier follow-up
 
 The [owner level targets](QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-optional-progression-targets)
-supersede underleveled arrival as a tuning reference. The [measured review](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+supersede underleveled arrival as a tuning reference. The [measured review](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-intended-tier-and-xp-curve-investigation)
 shows Cockatrice 48/48 rested at level 35, Wendigo 36/48 at 40, Jester
 5/48 at 45 and Iron Golem 4/48 at 50 with the same assigned 5,000 gold.
 This is the **pre-counterplay baseline**. More gold alone did not solve
@@ -817,7 +817,7 @@ repair sequence (at most 187 HP) followed by venting. Control delays phase
 progress; it cannot cause a repeated heal. No global damage/status or
 shared ability/item definition changes.
 
-The [new comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#jester-and-iron-golem-counterplay)
+The [new comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#jester-and-iron-golem-counterplay)
 measures Jester 21/48 at 45 and Iron Golem 38/48 at 50 under the same
 rested budget. The optional encounter remains challenging; both require
 manual acceptance, especially class-specific play and resources.

@@ -12,5 +12,5 @@ and full cohort rerun remain open.
 - Track the newly exposed Guardian settlement and ordinary attrition as
   separate follow-up issues, not evidence of a successful full ending.
 
-[Methods and results](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151)
+[Methods and results](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#red-dragon-and-cerberus-counterplay-post-pr-151)
 and [manual acceptance](../../playtest/CURRENT.md#red-dragon-and-cerberus-counterplay).

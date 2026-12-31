@@ -32,7 +32,7 @@ save migration, mandatory optional encounters or empowered finale in this slice.
 
 ## Verification and handoff
 
-See [progression evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing).
+See [progression evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#post-promotion-xp-curve-and-reward-pacing).
 The budget-only tool produced 384 early-boundary and 2,016 pacing rows
 (all 24 Human routes × seeds 42 and 1337). Linked routes: 31, with 17
 Iron Golem attempts, zero wins and no invalid intents.

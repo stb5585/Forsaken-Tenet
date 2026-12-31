@@ -18,4 +18,11 @@ new implementation; current contracts and gates remain under `docs/`.
 - [`ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md`](ASSET_OPTIMIZATION_SAMPLE_2026_12_18.md)
   records sampled encoding savings and the limits of the estimates.
 
+- [December 23–26 campaign progression evidence](CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md)
+  preserves projections, matched campaign routes, and reproduction commands.
+- [September repository audit](SEPTEMBER_2026_REPOSITORY_AUDIT.md) records the
+  hardening work delivered from that audit.
+- [Foundational refactor delivery](FOUNDATIONAL_REFACTOR_DELIVERY.md) preserves
+  the original implementation sequence, decision template, and exit criteria.
+
 Git history remains the recovery path for deleted stale tracked material.

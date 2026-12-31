@@ -60,7 +60,7 @@ levels 30–59, 60–79, and 80–99, respectively, it charges 35%, 75%, and
 100% of the rounded original marginal cost. Level 60 costs 261,590 total
 XP; level 80 costs 913,105. The level-100 cap, point cadence and growth
 are unchanged. These are level thresholds, not class or quest gates.
-See the [campaign reward budget](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing).
+See the [campaign reward budget](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#post-promotion-xp-curve-and-reward-pacing).
 
 Ability gates below the level already required to enter a promoted class are
 redundant and are suppressed universally in that promoted tree. They impose no

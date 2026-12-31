@@ -36,7 +36,7 @@ known-route benchmark. The legacy review mode remains unchanged.
 44 historical controls match PR 148, plus 14 corrected-core, 44 prepared
 and three equipment-only routes. 576 primary and 240 supplementary
 rested probes use matched builds. Full coverage CI and manual acceptance
-remain pending. See [results](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation).
+remain pending. See [results](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#earned-mid-campaign-equipment-and-tactical-preparation).
 
 ## Handoff
 

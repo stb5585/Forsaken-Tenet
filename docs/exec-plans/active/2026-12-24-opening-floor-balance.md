@@ -10,7 +10,7 @@
   [economy](../../EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md),
   [world](../../DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md),
   [quest access](../../QUEST_STORY_INTEGRATION_DESIGN.md), and
-  [campaign verification](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance).
+  [campaign verification](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#opening-floor-progression-and-combat-balance).
 - No new mandatory side content, save migration, narrative changes, reward
   injection, shared weapon/skill coefficient changes, or later boss tuning.
   The opening floor's danger bands and their material-source access are

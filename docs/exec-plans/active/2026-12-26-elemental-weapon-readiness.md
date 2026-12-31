@@ -36,7 +36,7 @@ timeouts are absent; one route still fails at Earth Myrmidon due to an
 independently traced Polydipsia lethal tick and two now lose to Brain Gorger. All 32 routes and four repeated diverse race anchors
 have zero invalid intents. The two non-Human anchor failures and both
 Human anchor endings remain unchanged. See the
-[campaign report](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#elemental-weapon-mitigation-pr-161-follow-up)
+[campaign report](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#elemental-weapon-mitigation-pr-161-follow-up)
 for exact endpoints and compact CSV receipts.
 
 Local focused weapon, item, shop, readiness, resource and popup regressions

@@ -20,7 +20,7 @@ the existing campaign gates, bosses, promotion requirements or XP curve.
 - [x] Add topology, persistence, reward, interaction and runtime regressions.
 - [ ] Human acceptance and subsequent encounter-specific tuning.
 
-See [progression results](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-floor-optional-expansion),
+See [progression results](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#middle-floor-optional-expansion),
 [world design](../../DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#hollow-conservatory)
 and [manual checks](../../playtest/CURRENT.md#middle-floor-optional-expansion-acceptance).
 

@@ -125,7 +125,7 @@ other encounters retain their own normal resolution.
 ./.venv/bin/python -m tools.combat_readiness --route Wizard --seed 42 --output tmp/progression/readiness-wizard.json
 ```
 
-See [campaign combat readiness](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+See [campaign combat readiness](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness)
 for scope, reward/budget accounting, evidence and limitations. The purchase
 replay retains previously bought gear by quantity and charges each purchased
 consumable; it is a shopping-list feasibility diagnostic, not a linked run.
@@ -143,14 +143,14 @@ itineraries under both policies (incompatible with `--limit` or `--cambion`).
 `tools.campaign_endgame_report` produces compact route,
 late-battle and copied-replay receipts; `tools.campaign_endgame_benchmarks`
 is an independent rested target-level fixture (not an earned route).
-See [methods, commands and results](CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-endgame-verification-pr-150-follow-up).
+See [methods, commands and results](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-endgame-verification-pr-150-follow-up).
 
 ### Late boss counterplay
 
 `tools.late_boss_readiness` supports independent intended-level rested
 probes and a fixed set of continuous earned routes. `tools.late_boss_report`
 compares identical baseline/candidate setups and rejects changed Dragon entry
-snapshots. See [matched results and reproduction](CAMPAIGN_PROGRESSION_VERIFICATION.md#red-dragon-and-cerberus-counterplay-post-pr-151).
+snapshots. See [matched results and reproduction](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#red-dragon-and-cerberus-counterplay-post-pr-151).
 
 
 The post-PR 153 finale slice extends `tools.campaign_endgame_benchmarks --finale`
@@ -177,7 +177,7 @@ were a matched seed.
 `tools.nightmare_readiness_report` validates the complete original 88-case
 prefix and the twelve former failures' continuation receipts against their
 baseline identities, then exports compact CSVs separately from the independent
-seed cohort. See [campaign evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#nightmare-class-specific-readiness-post-pr-155).
+seed cohort. See [campaign evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#nightmare-class-specific-readiness-post-pr-155).
 
 ### Earned-resource continuity and Cambion (post-PR 156)
 
