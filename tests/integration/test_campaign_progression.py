@@ -197,3 +197,40 @@ def test_post_promotion_redistribution_preserves_early_reports_and_reward_budget
     # deliberately reduced with the cheaper curve (not XP-neutral).
     assert sum(expected.values()) == 483700
     assert all(not quests[name]["Level Gated"] for name in expected)
+
+
+def test_projection_publishes_only_completed_entries_on_failure(tmp_path, monkeypatch):
+    output = tmp_path / "report.json"
+    progress = tmp_path / "report.json.progress.jsonl"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "campaign_progression",
+            "--route",
+            "Templar",
+            "--profile",
+            "named",
+            "--profile",
+            "watchpost",
+            "--seed",
+            "42",
+            "--output",
+            str(output),
+        ],
+    )
+    monkeypatch.setattr(progression, "threshold_probe", lambda route, seed: {"seed": seed})
+
+    def project(route, profile, seed, **options):
+        if profile == "watchpost":
+            assert json.loads(output.read_text())["status"] == "running"
+            assert len(progress.read_text().splitlines()) == 2
+            raise ValueError("test projection failed")
+        return {"profile": profile, "seed": seed}
+
+    monkeypatch.setattr(progression, "project", project)
+    with pytest.raises(ValueError, match="test projection failed"):
+        progression.main()
+    report = json.loads(output.read_text())
+    assert report["status"] == "failed"
+    assert report["routes"] == [{"profile": "named", "seed": 42}]
+    assert report["threshold_probes"] == [{"seed": 42}]

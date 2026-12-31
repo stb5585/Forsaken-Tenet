@@ -15,7 +15,18 @@ Current snapshot:
 
 ## Run Tests
 
-Run the full suite:
+Run the serial full coverage gate inside a capped Linux systemd user service:
+
+```bash
+./.venv/bin/python -m tools.development_tests --output-dir /tmp/tenet-full-test-01
+```
+
+Use a new output directory. The default cap is 3,072 MiB with a 900-second
+deadline. The run shares the heavy-workload slot and records aggregate
+resource peaks, the slowest test durations, JUnit XML, and coverage XML.
+See [development workload limits](../tools/README.md#development-workload-limits).
+
+Run pytest directly:
 
 ```bash
 ./.venv/bin/python -m pytest tests/ -q
