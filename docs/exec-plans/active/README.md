@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Earned campaign memory baseline](2026-12-31-earned-campaign-memory.md) — matched single-route measurements through the finale and priorities for benchmark efficiency.
+
 - [Gameplay memory profiling](2026-12-31-gameplay-memory-profile.md) — repeated Pygame transitions, combat-log retention, and copied diagnostic measurements.
 
 - [Development resource follow-through](2026-12-30-development-resource-followthrough.md) — post-patrol recalibration, capped full pytest, and streamed progression projections.

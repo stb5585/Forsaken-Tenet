@@ -128,8 +128,7 @@ def calibration(output, cases, memory_mib, max_workers, timeout):
             ]
             for index in cases:
                 command.extend(("--case-index", str(index)))
-            if not diagnostics:
-                command.append("--linked-only")
+            command.append("--diagnostics" if diagnostics else "--linked-only")
             code = launch(
                 metrics,
                 memory_mib,

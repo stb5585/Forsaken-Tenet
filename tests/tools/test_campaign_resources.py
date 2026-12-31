@@ -1,5 +1,7 @@
 """Regression boundaries for the linked resource measurement (not balance gates)."""
 
+import json
+
 import pytest
 
 from src.core import enemies, items, map_tiles, quest_progress
@@ -10,6 +12,26 @@ from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 
 ROUTE = next(route for route in campaign.class_routes() if route[-1] == "Grandmaster of Arms")
+
+
+def test_event_history_shares_equal_snapshots_and_serializes_every_state():
+    with readiness.seeded(42):
+        run = resources.CampaignRun(ROUTE, "ordinary", 42)
+        initial = resources.snapshot(run.player)
+        run.player.gold += 10
+        run.log("milestone", "first", initial)
+        unchanged = resources.snapshot(run.player)
+        run.player.gold += 20
+        run.log("milestone", "second", unchanged)
+        run.player.gold += 30
+        changed = resources.snapshot(run.player)
+        run.log("milestone", "third", changed)
+
+    first, second, third = run.events
+    assert second["before"] is first["after"]
+    assert third["before"] is changed
+    assert third["before"] != second["after"]
+    assert json.loads(json.dumps(run.events)) == run.events
 
 
 def test_door_requires_real_key_and_spends_it_once():
@@ -330,6 +352,39 @@ def test_expedition_prefers_calmer_known_route_without_changing_default():
         (2, 1, 1),
         target,
     ]
+
+
+@pytest.mark.parametrize("keys", [0, 1, 2])
+def test_batched_path_lengths_match_weighted_search_and_boss_access(keys):
+    start, boss, beyond_boss = (0, 0, 1), (1, 0, 1), (2, 0, 1)
+    first_door, second_door, beyond_doors = (0, 1, 1), (0, 2, 1), (0, 3, 1)
+    world = {
+        start: map_tiles.EmptyCavePath(*start),
+        boss: map_tiles.BossRoom(*boss),
+        beyond_boss: map_tiles.EmptyCavePath(*beyond_boss),
+        first_door: map_tiles.LockedDoor(*first_door),
+        second_door: map_tiles.LockedDoor(*second_door),
+        beyond_doors: map_tiles.EmptyCavePath(*beyond_doors),
+    }
+    targets = {boss, beyond_boss, first_door, beyond_doors}
+    lengths = resources.route_path_lengths(world, start, targets, 1, 1, None, key_budget=keys)
+    expected = {boss: 1}
+    if keys >= 1:
+        expected[first_door] = 1
+    if keys >= 2:
+        expected[beyond_doors] = 3
+    assert lengths == expected
+    for target in targets - expected.keys():
+        with pytest.raises(resources.RouteStopped):
+            resources.route_path(world, start, target, 1, key_budget=keys)
+    for target, length in lengths.items():
+        assert length == len(resources.route_path(world, start, target, 1, key_budget=keys))
+
+    world[boss].defeated = True
+    assert resources.route_path_lengths(world, start, targets, 1, 1, None, key_budget=keys) == {
+        **expected,
+        beyond_boss: 2,
+    }
 
 
 def test_expedition_recovery_uses_only_held_supplies_and_earlier_retreat():

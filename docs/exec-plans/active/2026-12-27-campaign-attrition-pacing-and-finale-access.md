@@ -38,7 +38,7 @@ each run. For example:
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
 export FORSAKEN_TENET_DATA_DIR="$(mktemp -d)"
 ./.venv/bin/python -m tools.campaign_diversity --cohort targeted \
-  --control --counterplay --pacing --study windows --study death-protection \
+  --control --counterplay --pacing --diagnostics --study windows --study death-protection \
   --study ordinary-pressure --case-index 10 --case-index 13 --case-index 14 \
   --case-index 54 --case-index 56 --case-index 61 --case-index 65 \
   --workers 3 --output-dir tmp/ordinary-pressure-recheck

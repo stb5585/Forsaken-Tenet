@@ -483,7 +483,7 @@ def export(
     )
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--cohort", choices=("targeted", "diverse", "full", "race-grid"), required=True
@@ -501,14 +501,25 @@ def main():
     )
     parser.add_argument("--study", action="append", choices=endgame.PACING_STUDIES, default=[])
     parser.add_argument("--seed", type=int, help="Use an independent deterministic route seed")
-    parser.add_argument(
-        "--linked-only", action="store_true", help="Collect linked telemetry without copied replays"
+    evidence = parser.add_mutually_exclusive_group()
+    evidence.add_argument(
+        "--linked-only",
+        dest="diagnose",
+        action="store_false",
+        help="Linked telemetry only (default)",
     )
+    evidence.add_argument(
+        "--diagnostics",
+        dest="diagnose",
+        action="store_true",
+        help="Include copied encounter replays",
+    )
+    parser.set_defaults(diagnose=False)
     parser.add_argument("--case-index", type=int, action="append")
     parser.add_argument("--export-dir", type=Path)
     parser.add_argument("--prefix", default="progression-readiness")
     parser.add_argument("--baseline", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.counterplay and not args.control:
         parser.error("--counterplay requires --control")
     if args.pacing and not args.counterplay:
@@ -566,7 +577,7 @@ def main():
                 counterplay=args.counterplay,
                 pacing=args.pacing,
                 studies=args.study,
-                diagnose=not args.linked_only,
+                diagnose=args.diagnose,
             )
 
         for case, future in completed(pool, cases, submit, workers=workers):
