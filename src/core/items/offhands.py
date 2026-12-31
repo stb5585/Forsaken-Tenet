@@ -659,10 +659,7 @@ class Shamisen(OffHand):
 
 
 class GrandPiano(OffHand):
-    """
-    TODO: remove this once implemented
-    Not a lootable/equipable item; must be found and played in Cambion Realm to make Ultimate Score
-    """
+    """Placeholder item type for the world instrument associated with Chorus Time."""
 
     def __init__(self):
         super().__init__(
