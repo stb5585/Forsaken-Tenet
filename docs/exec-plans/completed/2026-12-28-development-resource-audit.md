@@ -1,6 +1,6 @@
 # Development tooling resource and subprocess audit
 
-Status: Review-ready
+Status: Completed in PR #175. Workload audit delivered. Calibration and profiling proceeded in successor plans.
 
 The audit baseline is `09d9c2a3` (PR #174). The findings below describe that
 revision. The implementation is summarized under [Delivery](#delivery). The scope is checkout tooling, its subprocesses, and
@@ -59,7 +59,7 @@ mode. Budget-only and report-only options can skip the pool. No first-party
 logical-CPU fallback or explicit multiprocessing start method was found in
 these entry points. The checked environment uses Python 3.12 with `fork`.
 Historical reproduction commands request as many as eight workers.
-[Campaign reproduction evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-endgame-verification-pr-150-follow-up).
+[Campaign reproduction evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-endgame-verification-pr-150-follow-up).
 
 | Entry point | Submission and result handling |
 | --- | --- |

@@ -34,7 +34,7 @@ Separate independent paid-preparation fixtures, linked earned-resource
 runs, and any prospective balance changes. Do not treat improved harness
 choices as improved runtime combat coefficients.
 
-Results and evidence: [early campaign attrition and floor-two readiness](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#early-campaign-attrition-and-floor-two-readiness).
+Results and evidence: [early campaign attrition and floor-two readiness](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#early-campaign-attrition-and-floor-two-readiness).
 The perception system is a separate future improvement, not an implemented
 behavior change. The experiment is opt-in; retain original benchmark policy.
 

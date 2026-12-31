@@ -15,7 +15,7 @@ Status: In review preparation. Base: PR 154 merge
 - [ ] Confirm all CI workflows on the final commit and manual acceptance.
 
 Owner evidence and limitations:
-[full campaign verification](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#full-88-route-readiness-and-optional-cambion-progression-post-pr-154).
+[full campaign verification](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#full-88-route-readiness-and-optional-cambion-progression-post-pr-154).
 
 Next priorities: Nightmare class-specific readiness; upstream HP/MP depletion
 in the War Turtle/Behemoth/Basilisk segments; real Wizard affinity progression;

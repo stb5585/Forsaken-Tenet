@@ -24,7 +24,7 @@ December 23, 2026: owner approved optional abandoned patrol watchpost, Sergeant 
 - All 4,581 collected tests passed in a five-partition rerun of the final candidate, with combined source coverage of 85.28% (80% gate). The partition-level coverage gates are intentionally assessed over the merged coverage data, not individual test groups.
 - All 12 CI runtime smoke scenarios and all 30 extended gameplay verification cases passed, including the new watchpost entry/record/exit replay.
 - Black, isort, Ruff, strict typing baseline, context/dependency boundaries, semantic documentation checks, asset budget, ability taxonomy, deterministic contact fit and compilation passed.
-- Original 96 progression control rows reproduce PR #132's floor-arrival XP/levels exactly. All 48 expansion rows and 20 paired Stalker probes are recorded in the [progression evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion). The fixed-room probes won 84/96 encounters; the representative Stalker probes improved from 3/10 to 6/10.
+- Original 96 progression control rows reproduce PR #132's floor-arrival XP/levels exactly. All 48 expansion rows and 20 paired Stalker probes are recorded in the [progression evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-two-watchpost-expansion). The fixed-room probes won 84/96 encounters; the representative Stalker probes improved from 3/10 to 6/10.
 - Reviewers should still walk the actual area, assess presentation with reused art, and try a continuous fresh-character route. The independent combat probes and reward projection are not a proof that every class can clear the watchpost or finish the whole campaign. Packaged application and remote CI acceptance remain separate.
 
 ## Handoff

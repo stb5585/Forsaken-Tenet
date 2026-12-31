@@ -9,7 +9,7 @@ Status: Review-ready
   instances, not independent rested encounter probes.
 - Starting master: `462abddd35999a0bde6ed3c4a34c6103e5679bde`,
   tree `195a9f3f2cb39d43ef05f7af9754ceed1d3030cd`.
-- Owners: [campaign verification](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification),
+- Owners: [campaign verification](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-campaign-resource-verification),
   [roadmap](../../DEVELOPMENT_ROADMAP.md), and [manual playtest queue](../../playtest/CURRENT.md).
 - Preserve runtime mechanics, maps, rewards, save rules, optional instances,
   and the complete Joffrey/Liora/Tavin sequence. No balance tuning or new

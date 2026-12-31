@@ -1,6 +1,8 @@
 # Oren’s basement and opening playtest follow-up
 
-Ready for review. Base revision `443571e6` (PR 172).
+Status: Merged in PR #174. Hands-on basement and presentation acceptance remains in the playtest queue.
+
+Base revision `443571e6` (PR 172).
 
 - Repair the character portraits, loading and level-up dialogs, Patrol Record,
   and combat banner at small windows and native 4K.

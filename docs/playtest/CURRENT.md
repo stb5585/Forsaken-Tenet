@@ -126,7 +126,7 @@ manual travel/combat playthrough.
   Cockatrice, Wendigo, Mad Waitress and Domingo fights. Track resources
   continuously rather than replenishing each checkpoint independently.
   Test skipping optional expansions as well as completing them.
-  The [authored probes](../CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness)
+  The [authored probes](../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness)
   screen potential blockers but are not manual acceptance.
 
 ## Continuous campaign resource acceptance
@@ -146,7 +146,7 @@ manual travel/combat playthrough.
   them, only after the opening route is demonstrated. Record whether the
   Iron Golem descent and floor-five transit are required by the chosen
   route to Joffrey's pens. Retain the full wail, rescue, key and recovery
-  sequence. The [continuous resource screen](../CAMPAIGN_PROGRESSION_VERIFICATION.md#continuous-campaign-resource-verification)
+  sequence. The [continuous resource screen](../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#continuous-campaign-resource-verification)
   is not a UI playthrough or manual acceptance.
 
 ## Opening-floor progression and combat acceptance
@@ -347,8 +347,9 @@ These are manual checks to record, not claims of completed manual testing.
   alone or The Butcher before reaching outer paths. Check each legitimate key,
   usable-kit, and opened-door route, including spending the last tool and reload.
 - Verify unique boss and collection contracts appear before accessible objectives,
-  shop/Guild opening levels still apply, and old accepted/completed quests retain
-  their credit. Check both Acorn-ledger and Scrap Metal-guard turn-in orders.
+  and old accepted/completed quests retain their credit. Check both Acorn-ledger
+  and Scrap Metal-guard turn-in orders. See the shop and display checks above
+  for arrival access and Guild backroom membership.
 - Verify follow-up timing across save/reload, no repeated or closed-giver leads,
   ordinary hints alongside quest leads, the always-available Sergeant Talk option,
   Joffrey patrol absences, and automatic Bring Him Home settlement.

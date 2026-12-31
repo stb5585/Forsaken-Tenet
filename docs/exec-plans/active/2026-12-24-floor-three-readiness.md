@@ -24,7 +24,7 @@ final at 90–95 is exploratory, not a new required ending.
 
 ## Evidence and handoff
 
-See [budget, rested and linked results](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation),
+See [budget, rested and linked results](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-intended-tier-and-xp-curve-investigation),
 [owner targets](../../QUEST_STORY_INTEGRATION_DESIGN.md#campaign-level-and-optional-progression-targets),
 and [playtest queue](../../playtest/CURRENT.md). The staged curve was
 illustrative in PR 143; the follow-up applies it. No battle stats, quest XP,

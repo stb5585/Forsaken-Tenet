@@ -78,7 +78,7 @@ For the targeted exports use the corresponding cohort, directory,
 `--control` for production-only, distinct prefix, and
 `--baseline reports/campaign_progression/2026-12-26-finale-readiness-routes.csv`.
 Full route and benchmark results are in
-[the verification owner guide](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#templar-sorcerer-and-diverse-classrace-progression-pr-160-follow-up).
+[the verification owner guide](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#templar-sorcerer-and-diverse-classrace-progression-pr-160-follow-up).
 
 Manual acceptance still includes checking Warforged's
 repair label, visible armored stance and release, and experimenting with

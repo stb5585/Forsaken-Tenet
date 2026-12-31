@@ -31,7 +31,7 @@ The five Human base classes reached the first chest at level 7 across seeds
 on the old layout. Four cleared Barghest directly. The other four Minotaur
 clears reached the follow-up below level 10 and the scripted itinerary
 stopped there. The Mage losses came in ordinary encounters before Minotaur.
-See the [campaign evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#opening-floor-progression-and-combat-balance).
+See the [campaign evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#opening-floor-progression-and-combat-balance).
 
 ## Verification
 

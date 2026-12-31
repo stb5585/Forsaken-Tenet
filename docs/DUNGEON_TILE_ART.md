@@ -75,13 +75,11 @@ outputs. The separate optional `unused_assets/dungeon_tiles/source/dungeon_asset
 uses a different generation path and can rewrite its mapped assets before the
 organic atlas pass.
 
-The legacy directory `src/ui_pygame/assets/dungeon_tiles/source/` is expected
-to be absent in a normal checkout. It is a migration reference, not a missing
-input; do not recreate or populate it. If local files remain there, compare any
-duplicates before moving them to matching paths under the optional, non-runtime
-`unused_assets/dungeon_tiles/source/` directory. The builder checks for legacy
-files before writing and refuses to regenerate until they are moved. No approved
-runtime tiles have been regenerated in this migration.
+The old `source/` subdirectory of the [runtime dungeon texture directory](../src/ui_pygame/assets/dungeon_tiles/)
+is absent in a normal checkout. If a local checkout still has files there,
+compare duplicates before moving them to matching paths under the optional
+`unused_assets/dungeon_tiles/source/` directory. The builder refuses to
+regenerate while files remain in the old location.
 
 Rebuild the Tiled tileset after adding or changing authoring icons:
 

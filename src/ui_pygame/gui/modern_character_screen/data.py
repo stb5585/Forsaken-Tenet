@@ -77,15 +77,6 @@ class CharacterDataMixin:
         jump_skill = self._get_jump_skill(player_char)
         return bool(jump_skill and hasattr(jump_skill, "modifications"))
 
-    def _get_totem_skill(self, player_char):
-        skills = getattr(player_char, "spellbook", {}).get("Skills", {})
-        if "Totem" in skills:
-            return skills["Totem"]
-        for skill in skills.values():
-            if getattr(skill, "name", "") == "Totem":
-                return skill
-        return None
-
     def _has_totem_aspects(self, player_char) -> bool:
         totem_skill = self._get_totem_skill(player_char)
         return bool(totem_skill and hasattr(totem_skill, "get_unlocked_aspects"))

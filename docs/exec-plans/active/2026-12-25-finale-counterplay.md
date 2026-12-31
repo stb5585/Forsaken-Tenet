@@ -46,7 +46,7 @@ The full intermediate 22-route comparison preserves 14 upstream failures
 and all eight Liminal arrivals, now eight endings. The final candidate's
 eight targeted linked routes all complete the epilogue and serializer
 round-trip, levels 80–81, zero invalid intents. See
-[matched evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#infinitas-reflection-and-ordinary-finale-counterplay-post-pr-153).
+[matched evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#infinitas-reflection-and-ordinary-finale-counterplay-post-pr-153).
 
 Validation: 344 focused tests on the final combat/story/UI candidate,
 including eight dual-renderer phase-label cases and three epilogue

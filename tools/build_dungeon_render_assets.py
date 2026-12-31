@@ -679,47 +679,6 @@ def _masonry_wall_texture(seed: int = 1210) -> Image.Image:
     return image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=110))
 
 
-def _continuous_slate_wall(seed: int = 1200) -> Image.Image:
-    rng = random.Random(seed)
-    image = base_noise(seed, (58, 68, 84), 22).filter(ImageFilter.GaussianBlur(0.8))
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(overlay, "RGBA")
-    for _ in range(170):
-        x = rng.randint(-40, SIZE + 40)
-        y = rng.randint(-40, SIZE + 40)
-        length = rng.randint(50, 210)
-        angle = rng.choice((-1, 1)) * rng.uniform(0.08, 0.72)
-        end = (x + int(math.cos(angle) * length), y + int(math.sin(angle) * length))
-        draw.line((x, y, *end), fill=(14, 18, 26, rng.randint(24, 70)), width=rng.randint(1, 3))
-        if rng.random() < 0.32:
-            draw.line(
-                (x + 1, y + 1, end[0] + 1, end[1] + 1),
-                fill=(158, 174, 196, rng.randint(12, 30)),
-                width=1,
-            )
-    for _ in range(95):
-        x = rng.randint(0, SIZE)
-        y = rng.randint(0, SIZE)
-        rx = rng.randint(18, 90)
-        ry = rng.randint(8, 40)
-        draw.ellipse((x - rx, y - ry, x + rx, y + ry), fill=(22, 30, 42, rng.randint(8, 24)))
-    image = Image.alpha_composite(image, overlay.filter(ImageFilter.GaussianBlur(0.25)))
-    edge = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    edge_draw = ImageDraw.Draw(edge, "RGBA")
-    for offset in range(54):
-        alpha = round(30 * ((54 - offset) / 54.0) ** 2)
-        edge_draw.rectangle(
-            (offset, offset, SIZE - offset - 1, SIZE - offset - 1),
-            outline=(58, 68, 84, alpha),
-            width=1,
-        )
-    image = Image.alpha_composite(image, edge)
-    alpha = Image.new("L", image.size, 255)
-    image.putalpha(alpha)
-    image = ImageEnhance.Contrast(image).enhance(1.08)
-    return image.filter(ImageFilter.UnsharpMask(radius=1.0, percent=95))
-
-
 def _add_fungus_overlay(image: Image.Image, seed: int = 940) -> Image.Image:
     result = _tint_texture(image.convert("RGBA"), (28, 44, 42), 0.05)
     rng = random.Random(seed)

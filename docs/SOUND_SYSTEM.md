@@ -273,14 +273,12 @@ The sound system gracefully handles missing audio files:
 For development without proper sound assets:
 
 ```bash
-# Generate all placeholder sound effects
-./.venv/bin/python tools/generate_placeholder_sounds.py
-
-# Specify custom output directory
-./.venv/bin/python tools/generate_placeholder_sounds.py --output path/to/sounds
+scratch_dir=$(mktemp -d)
+./.venv/bin/python tools/generate_placeholder_sounds.py --output "$scratch_dir"
 ```
 
-**Note**: Placeholder sounds are simple sine wave tones. Replace with professional sound effects for production.
+Use an explicit scratch directory. The generator defaults to the runtime sounds
+directory and overwrites existing WAV files with matching names.
 
 ## Configuration
 
@@ -309,6 +307,13 @@ Default settings (configured in `SoundManager.__init__`):
 ## Troubleshooting
 
 ### No Sound Playing
+
+Run the local diagnostic to check system playback and play the shipped menu cue
+through the game’s sound manager.
+
+```bash
+./.venv/bin/python -m tools.diagnose_audio
+```
 
 1. Check if pygame.mixer initialized:
    ```python

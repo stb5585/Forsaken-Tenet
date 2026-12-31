@@ -489,7 +489,7 @@ after the encounter when budgeting readiness for that encounter. Preserve
 the opening mystery and later Liora/Tavin reveal, and preserve the optional
 Watchpost, Spring and Grotto as optional.
 
-The [linked readiness evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#pre-nightmare-promotion-target)
+The [linked readiness evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#pre-nightmare-promotion-target)
 and [execution plan](exec-plans/active/2026-12-24-pre-nightmare-progression.md)
 establish the scale and acceptance criteria. The approved implementation uses four patrol investigations with Caedmon.
 After the opening ledger, A Lantern Kept Lit sends the player to find the
@@ -508,7 +508,7 @@ dedicated dungeon props. All ten evidence sites occupy walkable tiles free from 
 encounters on those exact tiles, not separate instance maps. The reports
 do not lock access to bosses or force promotion. The optional expansion
 locations retain their independent identity. See the [implemented reward
-ledger and verification](CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
+ledger and verification](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-early-patrol-progression).
 
 ### First slice: Abandoned Watchpost (floor two)
 
@@ -535,7 +535,7 @@ depends on completion. The normal Sergeant turn-in grants 11,200 XP and
 2,500 gold exactly once; the existing encounters also use their normal reward
 tables. No bounty, randomized objective, respawn or new save migration is
 needed. See [world encounter rules](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md)
-and [progression comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-two-watchpost-expansion).
+and [progression comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-two-watchpost-expansion).
 
 ### Second slice: Spring and draft quest contribution (floor three)
 
@@ -545,7 +545,7 @@ uses the original Old Key/lock-opening requirement; Naivete still requires
 the accepted empty vial and actual water collection. The Spring's Reflection
 and A Breath Between Stones now opt into actual prior-visit credit, including
 after save/reload. Neither the quests' XP nor other rewards change.
-The [floor-three progression evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-to-floor-four-transition)
+The [floor-three progression evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-to-floor-four-transition)
 shows their existing supply brings most watchpost-route characters to their
 first promotion by floor-four arrival.
 
@@ -569,7 +569,7 @@ The two Locate stages use `Credit Prior Visits`; the channel additionally
 uses `Requires Read`, a declarative requirement that its tile's existing
 persisted interaction flag be true. Revealing the map or merely walking
 over the channel does not satisfy it. Stages and the current save format
-retain their ordinary semantics. The [grotto comparison](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion)
+retain their ordinary semantics. The [grotto comparison](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#rootbound-grotto-expansion)
 shows the combined optional quests close the first-promotion timing gap
 in the measured route; boss readiness is a separate matter.
 
@@ -789,7 +789,7 @@ availability, equipment provenance and balance separately; avoid making
 the ordinary conclusion depend on an unapproved level-90 grind.
 
 The owner also raised changing the XP scale where requirements become
-excessive. The [floor-three study](CAMPAIGN_PROGRESSION_VERIFICATION.md#floor-three-intended-tier-and-xp-curve-investigation)
+excessive. The [floor-three study](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#floor-three-intended-tier-and-xp-curve-investigation)
 compares marginal post-30 compression while preserving early thresholds.
 The subsequent approved post-promotion pacing slice applies the staged curve:
 preserve every level 1–30 threshold, charge 35% of the original rounded
@@ -802,7 +802,7 @@ No quest requirements, item rewards, gold, enemy XP, or narrative outcomes
 change. The early reports remain unchanged. In particular, settlement of
 The Holy Relics is still required after all six relics; its reward is now
 165,000 XP rather than 452,000. See the
-[revised XP budget](CAMPAIGN_PROGRESSION_VERIFICATION.md#post-promotion-xp-curve-and-reward-pacing)
+[revised XP budget](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#post-promotion-xp-curve-and-reward-pacing)
 for individual values, route evidence, and the remaining optional-world and
 combat gaps. The modeled optional route reaches 35–50 benchmarks without
 requiring additional late quests and reaches about 60 before Merzhin or

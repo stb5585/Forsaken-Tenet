@@ -72,6 +72,9 @@ Always prefer the project virtual environment for Python commands:
 ./launch_character_menu.sh
 ./.venv/bin/python game_pygame.py --character-menu
 
+# Optional Explore Town preview
+./.venv/bin/python game_pygame.py --town-navigation --preview-name "Town Preview"
+
 # Debug launch
 ./launch_debug.sh
 
@@ -174,7 +177,7 @@ The most useful current docs are:
 - [docs/MAIN_STORY_OUTLINE.md](docs/MAIN_STORY_OUTLINE.md)
 - [docs/PROLOGUE_TRIANGULUS_PRODUCTION_PACKET.md](docs/PROLOGUE_TRIANGULUS_PRODUCTION_PACKET.md)
 - [docs/STORY_AND_ENDGAME_DESIGN.md](docs/STORY_AND_ENDGAME_DESIGN.md)
-- [docs/PLAYTEST_CHECKLIST.md](docs/PLAYTEST_CHECKLIST.md)
+- [Current playtest queue](docs/playtest/CURRENT.md)
 - [docs/ENEMY_VISUAL_SYSTEM.md](docs/ENEMY_VISUAL_SYSTEM.md)
 - [docs/DUNGEON_TILE_ART.md](docs/DUNGEON_TILE_ART.md)
 - [docs/ASSET_PROVENANCE.md](docs/ASSET_PROVENANCE.md)

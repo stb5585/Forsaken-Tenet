@@ -41,7 +41,7 @@ universal response before the original post-victory pendant reward.
 
 ## Verification
 
-- [Encounter comparison](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#encounter-specific-balance-and-counterplay)
+- [Encounter comparison](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#encounter-specific-balance-and-counterplay)
   and [170-row evidence](../../../reports/campaign_progression/2026-12-23-encounter-counterplay.csv):
   matched tactical wins 7/10 Cockatrice, 8/10 Wendigo, 9/10 Liora and
   10/10 Domingo; combined-route holdout 4/5, 5/5, 4/5, 5/5 respectively.

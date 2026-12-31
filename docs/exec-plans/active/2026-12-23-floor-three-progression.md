@@ -7,7 +7,7 @@ Status: Review-ready — Spring and approved Rootbound Grotto implemented and va
 - Starting revision: PR #133 merged master `a929e99419619c306eed55340f644d9ab1a97eab`; local watchpost candidate tree `5702afeb558ee824a449055a19372b4103f8a88d` checked against the merged patch.
 - Recheck early floor-three encounters across all 24 advancement routes, compare existing exploration and watchpost routes, and account for previously omitted optional Spring and draft quests before the third-to-fourth-floor transition.
 - Protect existing floor order, quest rewards, Joffrey's discovery, Liora's wail and recovery, Tavin's deception and save schema. Do not make first promotion a dungeon gate or assume a threshold establishes combat readiness.
-- Owners: [progression evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md), [quest integration](../../QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points--planned-content), [world gates](../../DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md).
+- Owners: [progression evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md), [quest integration](../../QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points), [world gates](../../DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md).
 
 ## Milestones
 

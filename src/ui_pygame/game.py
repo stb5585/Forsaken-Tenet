@@ -242,10 +242,6 @@ class PygameGame:
             min_display_ms=300,
         )
 
-    def _show_timmy_discovery(self) -> None:
-        """Run this application flow at a standalone boundary."""
-        return run_flow(self, self._timmy_discovery_flow())
-
     def _timmy_discovery_flow(self):
         """Stage Timmy's dungeon rescue before the existing return to town."""
         scene = StorySceneScreen(

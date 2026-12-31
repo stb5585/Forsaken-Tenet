@@ -76,7 +76,7 @@ combat tiles occur inside.
 Seraphine's optional investigation can be discovered independently of
 quest acceptance, and completed once for 2,500 XP and two Great Health
 Potions. See the [quest design](QUEST_STORY_INTEGRATION_DESIGN.md#third-slice-rootbound-grotto-floor-three)
-and [progression evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#rootbound-grotto-expansion).
+and [progression evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#rootbound-grotto-expansion).
 
 ### Hollow Conservatory
 
@@ -109,7 +109,7 @@ release persist using existing current-save flags; no legacy migration.
 There are no ambient fights inside the instances. Existing artwork and
 tile overlays represent the areas; dedicated conservatory and construct
 art is a later refinement. See [quest design](QUEST_STORY_INTEGRATION_DESIGN.md)
-and [earned-route evidence](CAMPAIGN_PROGRESSION_VERIFICATION.md#middle-floor-optional-expansion).
+and [earned-route evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#middle-floor-optional-expansion).
 
 ## Dungeon Interaction V1
 
@@ -356,7 +356,7 @@ opening-floor-specific candidate restriction and the deeper upshift rule.
   remain valid for their original revisions; do not apply them to current
   arrival-level projections.
 
-The [attrition study](CAMPAIGN_PROGRESSION_VERIFICATION.md#early-campaign-attrition-and-floor-two-readiness)
+The [attrition study](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#early-campaign-attrition-and-floor-two-readiness)
 separates the runtime change from the optional expedition-policy comparison.
 
 ## Future improvement: perception and tile identification

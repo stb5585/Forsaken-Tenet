@@ -32,7 +32,7 @@ result. No changes to routes, rewards, XP or equipment/decision policies.
 
 ## Verification and handoff
 
-See [matched evidence](../../CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay)
+See [matched evidence](../../history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#mid-campaign-encounter-specific-counterplay)
 and [design gates](../../COMBAT_BALANCE_DESIGN_GATES.md#ordinary-floor-five-counterplay).
 All 39 extended gameplay scenarios pass. Manual player acceptance and Pygame Behemoth lethal-reaction parity remain
 open. Retain the correlated Templar Fear-to-ray residual cases and Lycan rested

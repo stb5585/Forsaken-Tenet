@@ -1,6 +1,6 @@
 # Development Tools
 
-See the [development tooling resource audit](../docs/exec-plans/active/2026-12-28-development-resource-audit.md)
+See the [development tooling resource audit](../docs/exec-plans/completed/2026-12-28-development-resource-audit.md)
 for worker defaults, subprocess ownership, and the proposed workstation limits.
 
 ## Development workload limits
@@ -78,7 +78,7 @@ boss fight with and without copied replays.
   --output-dir /tmp/tenet-calibration-01 --memory-mib 3072 --max-workers 4 --timeout 120
 ```
 
-See the [calibration record](../docs/exec-plans/active/2026-12-28-development-resource-calibration.md)
+See the [calibration record](../docs/exec-plans/completed/2026-12-28-development-resource-calibration.md)
 for measured workloads and the desktop acceptance check.
 
 For the full local test suite, use the fixed serial coverage profile. It
@@ -490,7 +490,7 @@ OPENBLAS_NUM_THREADS=1 ./.venv/bin/python -m tools.profile_combat_memory \
 
 Add `--omit-events` for the logging control. Use `--workload copied-diagnostics
 --seed 1337` with and without `--diagnostics` to measure replay copies
-separately. See the [gameplay memory profile](../docs/exec-plans/active/2026-12-31-gameplay-memory-profile.md)
+separately. See the [gameplay memory profile](../docs/exec-plans/completed/2026-12-31-gameplay-memory-profile.md)
 for the measured workloads and benchmark limits.
 
 ## Campaign Progression Verification
@@ -523,7 +523,7 @@ tactical-policy study (the existing projection and simulator defaults are unchan
 
 The JSON records equipment, purchases, earned rewards, combat resources,
 and actions. These are independently resupplied checkpoint probes, not
-a linked playthrough. See the [readiness evidence](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-combat-readiness).
+a linked playthrough. See the [readiness evidence](../docs/history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-combat-readiness).
 
 
 For opening-floor encounter diagnostics, use
@@ -573,7 +573,7 @@ for independently rested target-level probes. In the linked simulator,
 `--pacing patrols` adds the four actual report settlements, and
 `--pacing patrols-pseudodragon` additionally attempts the optional boss
 before the last report. The default historical itinerary uses current data.
-See [patrol evidence and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#authored-early-patrol-progression).
+See [patrol evidence and commands](../docs/history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#authored-early-patrol-progression).
 
 ### Intended-tier encounter review
 
@@ -654,7 +654,7 @@ comparisons. It keeps the existing review policy in the linked run.
 Optional copied diagnostics restore only HP/MP or test legal owned cures,
 action choices and prebattle equipment; their outcomes and rewards never
 advance the original route. See the
-[results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).
+[results and commands](../docs/history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#funhouse-token-mimic-attrition-and-ordinary-encounter-diagnosis).
 
 
 ### Earned mid-campaign preparation
@@ -666,7 +666,7 @@ public-stock counterplay purchases. `--ordinary-rested` tests matched
 prepared/review policy probes at levels 55 and 60 (24 class paths by
 default); `--ordinary-route` and `--ordinary-seed` select additional
 cases. `--gear-subset` and `--behemoth-subset` reproduce the targeted
-earned-route experiments. See the [matched results and commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#earned-mid-campaign-equipment-and-tactical-preparation).
+earned-route experiments. See the [matched results and commands](../docs/history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#earned-mid-campaign-equipment-and-tactical-preparation).
 
 
 ### Floor-five encounter-specific counterplay
@@ -678,7 +678,7 @@ the same policy replacing only active-ray Defend with legal Attack.
 The fixed-budget isolated study is not earned-route evidence. Use
 `--linked --preparation review` and `--linked --preparation prepared`
 to repeat the 44 continuous earned-resource cases for each policy.
-See the [matched results and reproduction commands](../docs/CAMPAIGN_PROGRESSION_VERIFICATION.md#mid-campaign-encounter-specific-counterplay).
+See the [matched results and reproduction commands](../docs/history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#mid-campaign-encounter-specific-counterplay).
 
 ### Targeted progression and diverse class/race campaign screen
 
@@ -708,7 +708,7 @@ and metrics path for each invocation. Run the same case again with
 The receipt includes the linked route, travel and encounter counts, samples of
 process RSS and PSS, and timing counters for pathfinding and diagnostic replays.
 The unit receipt includes the aggregate memory peak and limit events. See the
-[earned campaign baseline](../docs/exec-plans/active/2026-12-31-earned-campaign-memory.md)
+[earned campaign baseline](../docs/exec-plans/completed/2026-12-31-earned-campaign-memory.md)
 for the measured cohort and interpretation.
 
 The targeted cohort retains the 32 original Human Templar/Wizard route IDs;

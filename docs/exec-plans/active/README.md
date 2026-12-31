@@ -1,16 +1,6 @@
 # Active execution plans
 
-- [Earned campaign memory baseline](2026-12-31-earned-campaign-memory.md) — matched single-route measurements through the finale and priorities for benchmark efficiency.
-
-- [Gameplay memory profiling](2026-12-31-gameplay-memory-profile.md) — repeated Pygame transitions, combat-log retention, and copied diagnostic measurements.
-
-- [Development resource follow-through](2026-12-30-development-resource-followthrough.md) — post-patrol recalibration, capped full pytest, and streamed progression projections.
-
 - [Basement and opening playtest follow-up](2026-12-28-manual-playtest-basement-followup.md) — character and loading layouts, combat overlays, and randomized patrol sites.
-
-- [Development workload calibration](2026-12-28-development-resource-calibration.md) — opt-in Linux memory enforcement, measured peaks, and bounded report exports.
-
-- [Development tooling resource audit](2026-12-28-development-resource-audit.md) — workstation OOM evidence, process lifecycle, worker limits, and streaming reports.
 
 - [Manual playtest display and return flow](2026-12-28-manual-playtest-display-flow.md) — fullscreen, creation, story, Bestiary, town-return presentation, and ability icon review.
 
@@ -24,12 +14,6 @@
   — measurement tooling and pilot cases; live model acceptance pending.
 
 - [Runtime PNG asset optimization](2026-12-18-runtime-art-export.md) — full export, source recovery, and visual acceptance.
-
-- [Semantic documentation drift protection](2026-12-19-semantic-documentation-drift.md) — deterministic current owner claims and CI enforcement.
-
-- [Automated maintenance intake and triage](2026-12-19-automated-maintenance-intake.md) — ranked review snapshots and confirmed documentation-task draft handoff.
-
-- [Standalone gameplay verification](2026-12-19-gameplay-verification.md) — isolated campaign and runtime matrix, recurring evidence.
 
 - [Independent agent review](2026-12-19-independent-agent-review.md) — exact-candidate packet, separate review, bounded findings and guarded handoff.
 

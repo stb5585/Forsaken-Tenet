@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-UNLOCK_LEVEL = 10
 DISCOUNT_MULTIPLIER = 0.75
 SIGNET_NAME = "Thieves Guild Signet"
 TRIAL_LEVEL = 2
@@ -72,24 +71,6 @@ def ensure_state(character: Any) -> dict[str, Any]:
 
 def class_name(character: Any) -> str:
     return str(getattr(getattr(character, "cls", None), "name", "") or "")
-
-
-def player_level(character: Any) -> int:
-    level_fn = getattr(character, "player_level", None)
-    if callable(level_fn):
-        try:
-            return int(level_fn() or 1)
-        except (TypeError, ValueError):
-            return 1
-    level = getattr(character, "level", None)
-    try:
-        return int(getattr(level, "level", 1) or 1)
-    except (TypeError, ValueError):
-        return 1
-
-
-def location_unlocked(character: Any) -> bool:
-    return player_level(character) >= UNLOCK_LEVEL
 
 
 def can_join(character: Any) -> bool:
