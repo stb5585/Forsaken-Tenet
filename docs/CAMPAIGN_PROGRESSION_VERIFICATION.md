@@ -273,7 +273,7 @@ No existing balance-suite policy was changed.
 Use the observed XP gaps to prioritize small authored instance/quest arcs
 rather than introduce unmeasured grinding, change Liora's narrative, or
 immediately increase arbitrary XP rewards. Connect any future content to
-the [world-expansion backlog](QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points--planned-content)
+the [world-expansion backlog](QUEST_STORY_INTEGRATION_DESIGN.md#world-expansion-at-leveling-choke-points)
 and [manual playtest queue](playtest/CURRENT.md).
 
 ## Floor-two watchpost expansion
