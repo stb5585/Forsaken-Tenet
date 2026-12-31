@@ -25,7 +25,7 @@ from ..input_guards import (
 )
 from ..level_up import LevelUpScreen
 from ..mouse_helpers import hit_index, is_left_click, mouse_position
-from ..runtime_state import run_flow, run_state
+from ..runtime_state import run_state
 from .constants import (
     SLOT_CARD_DECK,
     SLOT_CARD_ORDER,
@@ -738,13 +738,6 @@ class CombatManagerCoreMixin:
             return
         color = self.combat_view.colors.get("log_heal", (120, 210, 135))
         self.combat_view.trigger_floating_text(target, f"+{amount}", color)
-
-    def _play_smoke_screen_visual(
-        self, player_char: Player, enemy: Character, target: str, frames: int = 24
-    ):
-        return run_flow(
-            self, self._play_smoke_screen_visual_flow(player_char, enemy, target, frames)
-        )
 
     def _play_smoke_screen_visual_flow(
         self, player_char: Player, enemy: Character, target: str, frames: int = 24

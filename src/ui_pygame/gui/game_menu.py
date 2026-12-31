@@ -1,7 +1,7 @@
 """The shared in-game Menu for town and dungeon application contexts."""
 
 from . import confirmation_popup
-from .runtime_state import RuntimeState, action_result, run_state
+from .runtime_state import RuntimeState, action_result
 
 
 class GameMenuState(RuntimeState):
@@ -98,10 +98,3 @@ class GameMenuState(RuntimeState):
 
     def render(self, surface):
         """Configured children own menu and modal rendering."""
-
-
-def show_game_menu(view, game, player, *, in_town, background_draw=None):
-    """Run the in-game Menu from an application boundary."""
-    return run_state(
-        GameMenuState(view, game, player, in_town=in_town, background_draw=background_draw)
-    )
