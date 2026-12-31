@@ -1,5 +1,7 @@
 # Execution plan: opening-floor progression and combat balance
 
+Status: Merged in PR #138. Hands-on opening-floor acceptance remains in the playtest queue.
+
 ## Scope
 
 - Owner direction after PR #137: improve actual opening-floor progression and
