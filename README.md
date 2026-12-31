@@ -72,6 +72,9 @@ Always prefer the project virtual environment for Python commands:
 ./launch_character_menu.sh
 ./.venv/bin/python game_pygame.py --character-menu
 
+# Optional Explore Town preview
+./.venv/bin/python game_pygame.py --town-navigation --preview-name "Town Preview"
+
 # Debug launch
 ./launch_debug.sh
 
