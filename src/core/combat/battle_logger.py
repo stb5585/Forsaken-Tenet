@@ -75,11 +75,13 @@ class BattleLogger:
         actor_turn_id: int | None = None,
     ) -> None:
         """
-        Initializes the battle logger with metadata about the battle.
+        Start an independent record for this battle, even when the logger is reused.
         Args:
             player: The player character.
             enemy: The enemy character.
         """
+        self.events.clear()
+        self.turn_counter = self.round_counter = 0
         legacy_enemy = self._enemy_metadata(enemy)
         legacy_enemy["boss"] = boss
         if encounter is None:
@@ -326,7 +328,9 @@ class BattleLogger:
         """Write the structured combat record as UTF-8 JSON and return its path."""
         output_path = Path(path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(self.export_json(indent=indent), encoding="utf-8")
+        payload = self.export_payload()
+        with output_path.open("w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=indent, sort_keys=True)
         return output_path
 
     def export(self) -> list:

@@ -1171,6 +1171,33 @@ class TestBattleEngineBasics:
 
 
 class TestBattleLogger:
+    def test_reused_logger_keeps_only_the_current_battle(self):
+        from src.core import enemies
+        from src.core.combat.battle_logger import BattleLogger
+        from tests.test_framework import TestGameState
+
+        player = TestGameState.create_player(name="Hero", class_name="Warrior", race_name="Human")
+        logger = BattleLogger()
+        first = enemies.GiantRat()
+        logger.start_battle(player, first, initiative=True, boss=False)
+        logger.next_turn()
+        logger.next_round()
+        logger.log_event("Invalid Intent", actor=player, target=first)
+        logger.end_battle(result="victory", winner=player.name, boss=False)
+
+        second = enemies.Goblin()
+        logger.start_battle(player, second, initiative=True, boss=False)
+        logger.log_event("Attack", actor=player, target=second, damage=4)
+        payload = logger.export_payload()
+
+        assert payload["metadata"]["enemy"]["name"] == second.name
+        assert "result" not in payload["metadata"]
+        assert [(event["target"], event["turn"]) for event in payload["events"]] == [
+            (second.name, 0)
+        ]
+        assert payload["summary"]["invalid_intent_count"] == 0
+        assert payload["summary"]["turns"] == logger.round_counter == 0
+
     def test_rollout_metadata_and_invalid_intents_are_exported(self):
         from src.core import enemies
         from src.core.combat.battle_logger import BattleLogger
@@ -1272,7 +1299,9 @@ class TestBattleLogger:
         logger.end_battle(result="victory", winner=player.name, boss=False)
 
         output_path = logger.export_json_file(tmp_path / "logs" / "battle.json")
-        payload = json.loads(output_path.read_text(encoding="utf-8"))
+        text = output_path.read_text(encoding="utf-8")
+        assert text == logger.export_json()
+        payload = json.loads(text)
 
         assert output_path.name == "battle.json"
         assert payload["metadata"]["player"]["name"] == "Hero"

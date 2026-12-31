@@ -472,6 +472,27 @@ interpretation limits in the [phase 10 evidence](../docs/history/ASSET_CACHE_AUD
 Its JSON includes pixel-buffer retention, timing samples and activity counters
 where supported; it is not an RSS or hardware frame-rate measurement.
 
+### Gameplay memory profiling
+
+On Linux, these commands profile a single Pygame process and a separate
+long combat fixture. Use a new output path. The gameplay profiler uses
+dummy SDL drivers and disposable save data, and samples process RSS and
+PSS at matched screen boundaries.
+
+```bash
+./.venv/bin/python -m tools.development_cgroup \
+  --metrics /tmp/tenet-gameplay-memory-unit.json --memory-mib 1536 --timeout 120 \
+  -- "$PWD/.venv/bin/python" -m tools.profile_gameplay_memory --cycles 30 \
+  --width 1024 --height 768 --output /tmp/tenet-gameplay-memory.json
+OPENBLAS_NUM_THREADS=1 ./.venv/bin/python -m tools.profile_combat_memory \
+  --workload long-fight --turns 200
+```
+
+Add `--omit-events` for the logging control. Use `--workload copied-diagnostics
+--seed 1337` with and without `--diagnostics` to measure replay copies
+separately. See the [gameplay memory profile](../docs/exec-plans/active/2026-12-31-gameplay-memory-profile.md)
+for the measured workloads and benchmark limits.
+
 ## Campaign Progression Verification
 
 Project authored no-bounty reward supply across all terminal class paths, with
