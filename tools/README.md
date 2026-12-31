@@ -692,6 +692,25 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ./.venv/bin/python -m tools.campaign
   --cohort diverse --workers 4 --output-dir /tmp/progression-diverse
 ```
 
+For a serial Linux memory baseline through the late campaign, use the earned
+route profiler. It visits additional floor-one encounter tiles through normal
+travel and town returns to reach the actual patrol offer. Use a fresh output
+and metrics path for each invocation. Run the same case again with
+`--diagnostics` to measure the cost of copied replays.
+
+```bash
+./.venv/bin/python -m tools.development_cgroup \
+  --metrics /tmp/tenet-earned-route-0-unit.json --memory-mib 2560 --timeout 150 \
+  -- "$PWD/.venv/bin/python" -m tools.profile_earned_campaign_memory \
+  --case-index 0 --output /tmp/tenet-earned-route-0.json
+```
+
+The receipt includes the linked route, travel and encounter counts, samples of
+process RSS and PSS, and timing counters for pathfinding and diagnostic replays.
+The unit receipt includes the aggregate memory peak and limit events. See the
+[earned campaign baseline](../docs/exec-plans/active/2026-12-31-earned-campaign-memory.md)
+for the measured cohort and interpretation.
+
 The targeted cohort retains the 32 original Human Templar/Wizard route IDs;
 the diverse cohort contains all 24 terminal-class options, seven races and two
 same-itinerary Human race comparisons. `--cohort race-grid` preserves

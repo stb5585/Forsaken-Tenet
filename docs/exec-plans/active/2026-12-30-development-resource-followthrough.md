@@ -141,3 +141,7 @@ remains in place. It gives no memory estimate for a natural Luna arrival.
 The agent context and semantic documentation checks, dependency directions,
 source-wide Ruff, and fixed strict mypy baseline passed. The desktop
 acceptance of VS Code cancellation remains in the earlier plan.
+
+The [earned campaign memory baseline](2026-12-31-earned-campaign-memory.md)
+records the subsequent full-length serial measurements. Its profiling
+itinerary reaches the actual patrol offer with additional floor-one exploration.
