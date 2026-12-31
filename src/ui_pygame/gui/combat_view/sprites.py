@@ -42,24 +42,6 @@ class CombatSpriteMixin:
             return False
         return self._has_sight(player_char)
 
-    def _colorize_sprite(self, sprite, enemy):
-        """Prepare sprite for rendering.
-
-        Current combat sprites are authored as full-color PNG assets that
-        preserve detail and outlines. This method skips blanket colorization,
-        which would destroy that detail.
-
-        Combat sprites now include:
-        - Base color for the enemy type
-        - Shadow colors for depth
-        - Highlight colors for detail
-        - Accent colors for clothing, equipment, and eyes
-
-        No additional colorization is needed.
-        """
-        # Return sprite as-is - it's already colored from generation
-        return sprite
-
     def _enemy_sprite_surface(self, enemy, size: tuple[int, int], has_sight: bool = True):
         """Return the enemy battlefield sprite scaled to a fixed combat box."""
         if not self._enemy_hidden_by_invisibility(enemy, has_sight):
