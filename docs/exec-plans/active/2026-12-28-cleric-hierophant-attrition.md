@@ -1,5 +1,7 @@
 # Cleric and Hierophant attrition
 
+Status: Merged in PR #171. Hands-on combat acceptance remains open.
+
 Improve Cleric and Hierophant survival through the Funhouse trap, Unicorn
 and Basilisk. Keep the automatic teleport, encounter and reward rules,
 player action availability and save schema.
