@@ -81,6 +81,20 @@ boss fight with and without copied replays.
 See the [calibration record](../docs/exec-plans/active/2026-12-28-development-resource-calibration.md)
 for measured workloads and the desktop acceptance check.
 
+For the full local test suite, use the fixed serial coverage profile. It
+takes the shared workload slot and puts pytest's artifacts and save data
+under a new output directory.
+
+```bash
+./.venv/bin/python -m tools.development_tests \
+  --output-dir /tmp/tenet-full-test-01 --memory-mib 3072 --timeout 900
+```
+
+`resources.json` contains the aggregate cgroup measurements. `pytest.log`
+contains the pytest summary and slowest-test timings. `pytest.xml` contains
+test-level timings, and `coverage.xml` contains coverage evidence. The 80%
+source coverage floor matches CI.
+
 ## Agent Context Gate
 
 ```bash
@@ -470,6 +484,13 @@ optional independent combat probes. See the
 ./.venv/bin/python -m tools.campaign_progression --profile watchpost --profile spring --profile grotto --profile spring-grotto --transition-combat --route Wizard --output tmp/progression/transition.json
 ./.venv/bin/python -m tools.campaign_progression --seed 1337 --profile exploration --combat --route "Wizard" --output tmp/progression/wizard.json
 ```
+
+Choose a new report path. The CLI appends each completed projection and
+threshold probe to `<output>.progress.jsonl`. During execution, use the
+journal for progress. The final `--output` JSON retains the same schema and
+ordering and is assembled once from the journal. A handled failure or
+cancellation publishes completed records with its terminal status. After
+abrupt termination, the journal preserves complete records.
 
 For matched actual-room readiness probes, use the separate preparation and
 tactical-policy study (the existing projection and simulator defaults are unchanged):

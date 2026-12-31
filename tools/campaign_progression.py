@@ -13,6 +13,7 @@ import random
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 from src.core import companions, enemies, items, main_story, quest_progress
@@ -45,6 +46,8 @@ from tools.analytics.combat_simulator import CombatSimulator
 from tools.analytics.simulation_policy import select_default_action
 from tools.analytics.simulation_runner import run_battle
 from tools.analytics.simulation_scenario import SimulationScenario
+from tools.development_pool import json_array
+from tools.development_process import interrupt_on_term
 from tools.development_resources import suite_cli
 
 PROFILES = ("named", "exploration", "watchpost", "spring", "grotto", "spring-grotto")
@@ -825,6 +828,41 @@ def threshold_probe(route, seed: int) -> dict:
         return report
 
 
+def append_projection(stream, section, row):
+    """Append one completed probe or projection before starting the next."""
+    stream.write(json.dumps({"section": section, "row": row}) + "\n")
+    stream.flush()
+
+
+def projection_rows(progress: Path, section: str):
+    """Read complete records for one final-report section in journal order."""
+    with progress.open(encoding="utf-8") as stream:
+        for line in stream:
+            if not line.endswith("\n"):
+                break
+            record = json.loads(line)
+            if record["section"] == section:
+                yield record["row"]
+
+
+def publish_projection(output: Path, progress: Path, metadata: dict):
+    """Assemble the existing schema atomically without keeping either array in memory."""
+    with TemporaryDirectory(dir=output.parent) as temporary:
+        path = Path(temporary) / "report.json"
+        with path.open("w", encoding="utf-8") as stream:
+            stream.write("{")
+            for key, value in metadata.items():
+                stream.write(f"\n  {json.dumps(key)}: ")
+                json.dump(value, stream)
+                stream.write(",")
+            stream.write('\n  "routes": ')
+            json_array(stream, projection_rows(progress, "routes"))
+            stream.write(',\n  "threshold_probes": ')
+            json_array(stream, projection_rows(progress, "threshold_probes"))
+            stream.write("}\n")
+        path.replace(output)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, action="append")
@@ -844,6 +882,9 @@ def main() -> int:
         parser.error("--watchpost-combat requires a profile that includes the watchpost")
     if args.output.exists():
         raise FileExistsError(args.output)
+    progress = args.output.with_name(args.output.name + ".progress.jsonl")
+    if progress.exists():
+        raise FileExistsError(progress)
     report = {
         "schema": 1,
         "status": "running",
@@ -863,25 +904,18 @@ def main() -> int:
             )
         ),
         "seeds": seeds,
-        "routes": [],
-        "threshold_probes": [],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(report, stream, indent=2)
-
-    def persist():
-        temporary = args.output.with_suffix(args.output.suffix + ".partial")
-        temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(args.output)
+        json.dump({**report, "routes": [], "threshold_probes": []}, stream, indent=2)
 
     try:
-        for seed in seeds:
-            for route in routes:
-                report["threshold_probes"].append(threshold_probe(route, seed))
-                for profile in profiles:
-                    report["routes"].append(
-                        project(
+        with interrupt_on_term(), progress.open("x", encoding="utf-8") as journal:
+            for seed in seeds:
+                for route in routes:
+                    append_projection(journal, "threshold_probes", threshold_probe(route, seed))
+                    for profile in profiles:
+                        row = project(
                             route,
                             profile,
                             seed,
@@ -890,16 +924,20 @@ def main() -> int:
                             floor_three_combat=args.floor_three_combat,
                             transition_combat=args.transition_combat,
                         )
-                    )
-                print(f"Measured {seed}: {' -> '.join(route)}", flush=True)
-                persist()
+                        append_projection(journal, "routes", row)
+                    print(f"Measured {seed}: {' -> '.join(route)}", flush=True)
+    except KeyboardInterrupt:
+        report["status"] = "cancelled"
+        publish_projection(args.output, progress, report)
+        return 130
     except Exception as error:
         report["status"] = "failed"
         report["error"] = f"{type(error).__name__}: {error}"
-        persist()
+        if progress.is_file():
+            publish_projection(args.output, progress, report)
         raise
     report["status"] = "completed"
-    persist()
+    publish_projection(args.output, progress, report)
     print(f"Report: {args.output}")
     return 0
 
