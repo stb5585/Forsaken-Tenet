@@ -405,14 +405,6 @@ findings using [`CLASS_KIT_EVIDENCE_NOTES.md`](CLASS_KIT_EVIDENCE_NOTES.md).
 6. Update the owner document and roadmap in the same change when a gate is
    promoted, completed, or deferred.
 
-## Deferred Design Gate — Shop Stock And Opening Pacing
-
-No store gate or stock change is approved yet. The current gate and stock-filter
-audit is recorded in
-[`EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md`](EQUIPMENT_ITEMS_ECONOMY_DESIGN_GATES.md);
-the next slice must approve starter access, route guidance, and class-equipment
-needs before changing shop availability.
-
 ## Playtest Findings
 
 - Level up should show a brilliant light surrounding the player

@@ -347,8 +347,9 @@ These are manual checks to record, not claims of completed manual testing.
   alone or The Butcher before reaching outer paths. Check each legitimate key,
   usable-kit, and opened-door route, including spending the last tool and reload.
 - Verify unique boss and collection contracts appear before accessible objectives,
-  shop/Guild opening levels still apply, and old accepted/completed quests retain
-  their credit. Check both Acorn-ledger and Scrap Metal-guard turn-in orders.
+  and old accepted/completed quests retain their credit. Check both Acorn-ledger
+  and Scrap Metal-guard turn-in orders. See the shop and display checks above
+  for arrival access and Guild backroom membership.
 - Verify follow-up timing across save/reload, no repeated or closed-giver leads,
   ordinary hints alongside quest leads, the always-available Sergeant Talk option,
   Joffrey patrol absences, and automatic Bring Him Home settlement.
