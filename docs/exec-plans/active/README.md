@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Gameplay memory profiling](2026-12-31-gameplay-memory-profile.md) — repeated Pygame transitions, combat-log retention, and copied diagnostic measurements.
+
 - [Development resource follow-through](2026-12-30-development-resource-followthrough.md) — post-patrol recalibration, capped full pytest, and streamed progression projections.
 
 - [Basement and opening playtest follow-up](2026-12-28-manual-playtest-basement-followup.md) — character and loading layouts, combat overlays, and randomized patrol sites.
