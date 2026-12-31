@@ -84,4 +84,5 @@ Background music remains in `assets/music/`: it is streamed and looped through
 
 ## Creating Placeholder Sounds
 
-For development, you can use the `tools/generate_placeholder_sounds.py` script to create simple beep sounds as placeholders.
+See the [sound guide](../../../../docs/SOUND_SYSTEM.md#generating-placeholder-sounds)
+for generating placeholders in a scratch directory.

@@ -7,6 +7,7 @@ Checks common audio issues and provides troubleshooting steps.
 import os
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, ".")
 
@@ -18,7 +19,7 @@ print("=" * 60)
 print("\n[1] Checking system audio...")
 try:
     # Check if pulseaudio is running
-    result = subprocess.run(["pulseaudio", "--check"], capture_output=True)
+    result = subprocess.run(["pulseaudio", "--check"], capture_output=True, timeout=3)
     if result.returncode == 0:
         print("  ✓ PulseAudio is running")
     else:
@@ -26,6 +27,9 @@ try:
         print("    Try: pulseaudio --start")
 except FileNotFoundError:
     print("  ? PulseAudio not found (may be using ALSA instead)")
+
+except subprocess.TimeoutExpired:
+    print("  ⏱ PulseAudio check timed out")
 
 # Check 2: Test system audio with a simple command
 print("\n[2] Testing system audio capability...")
@@ -77,7 +81,7 @@ if os.path.exists(sound_file):
         print("  ⏱ Playback timed out")
 else:
     print(f"  ✗ Sound file not found: {sound_file}")
-    print("    Run: ./.venv/bin/python tools/generate_placeholder_sounds.py")
+    print("    Check the installed game assets and see docs/SOUND_SYSTEM.md.")
 
 # Check 4: Pygame audio test
 print("\n[4] Testing Pygame mixer...")
@@ -91,29 +95,31 @@ try:
         print(f"    Frequency: {mixer_info[0]} Hz")
         print(f"    Channels: {mixer_info[2]} (stereo)")
 
-        # Try loading and playing a sound
-        if os.path.exists(sound_file):
-            print("  Loading sound into pygame...")
-            sound = pygame.mixer.Sound(sound_file)
-            print(f"  ✓ Sound loaded, length: {sound.get_length():.2f}s")
-            print("  Playing sound with pygame...")
-            sound.set_volume(1.0)
-            channel = sound.play()
-            if channel:
-                print("  ✓ Sound playing on channel", channel)
-                print("    >> Listening for 2 seconds...")
-                import time
+        from src.core.events import get_event_bus
+        from src.ui_pygame.assets.sound_manager import get_sound_manager
 
-                time.sleep(2)
-                print("    >> Did you hear it?")
-            else:
-                print("  ✗ Failed to play sound (no channel available)")
-
-        pygame.quit()
+        manager = get_sound_manager(event_bus=get_event_bus())
+        print(f"  Sound manager enabled: {manager.enabled}")
+        print(f"  Sounds directory: {manager.sounds_dir}")
+        print(f"  Current master/SFX volume: {manager.master_volume}/{manager.sfx_volume}")
+        resolved = manager.resolve_sfx_path("menu_select")
+        if resolved is None or manager.load_sfx("menu_select") is None:
+            print("  ✗ Sound manager could not load the menu_select cue")
+        else:
+            print(f"  ✓ Sound manager loaded {resolved}")
+            print("    >> Listening for the menu cue...")
+            manager.play_sfx("menu_select", volume=1.0)
+            for _ in range(20):
+                pygame.event.pump()
+                time.sleep(0.1)
+            print("    >> Did you hear it?")
     else:
         print("  ✗ Pygame mixer failed to initialize")
 except Exception as e:
     print(f"  ✗ Pygame error: {e}")
+finally:
+    if "pygame" in globals():
+        pygame.quit()
 
 # Check 5: Environment variables
 print("\n[5] Checking audio environment...")
