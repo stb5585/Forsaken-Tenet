@@ -1,6 +1,6 @@
 # Earned campaign memory baseline
 
-Status: measurements and implementation follow-up on `perf/earned-campaign-memory`.
+Status: Completed in PR #180. Serial route results and benchmark changes recorded. Future pool admission work requires separate multi-worker evidence.
 Baseline `e71d8b54`
 includes the gameplay memory work in PR #179. This follow-up measures the
 headless linked campaign through late encounters and the finale.

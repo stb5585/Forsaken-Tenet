@@ -1,6 +1,6 @@
 # Development Tools
 
-See the [development tooling resource audit](../docs/exec-plans/active/2026-12-28-development-resource-audit.md)
+See the [development tooling resource audit](../docs/exec-plans/completed/2026-12-28-development-resource-audit.md)
 for worker defaults, subprocess ownership, and the proposed workstation limits.
 
 ## Development workload limits
@@ -78,7 +78,7 @@ boss fight with and without copied replays.
   --output-dir /tmp/tenet-calibration-01 --memory-mib 3072 --max-workers 4 --timeout 120
 ```
 
-See the [calibration record](../docs/exec-plans/active/2026-12-28-development-resource-calibration.md)
+See the [calibration record](../docs/exec-plans/completed/2026-12-28-development-resource-calibration.md)
 for measured workloads and the desktop acceptance check.
 
 For the full local test suite, use the fixed serial coverage profile. It
@@ -490,7 +490,7 @@ OPENBLAS_NUM_THREADS=1 ./.venv/bin/python -m tools.profile_combat_memory \
 
 Add `--omit-events` for the logging control. Use `--workload copied-diagnostics
 --seed 1337` with and without `--diagnostics` to measure replay copies
-separately. See the [gameplay memory profile](../docs/exec-plans/active/2026-12-31-gameplay-memory-profile.md)
+separately. See the [gameplay memory profile](../docs/exec-plans/completed/2026-12-31-gameplay-memory-profile.md)
 for the measured workloads and benchmark limits.
 
 ## Campaign Progression Verification
@@ -708,7 +708,7 @@ and metrics path for each invocation. Run the same case again with
 The receipt includes the linked route, travel and encounter counts, samples of
 process RSS and PSS, and timing counters for pathfinding and diagnostic replays.
 The unit receipt includes the aggregate memory peak and limit events. See the
-[earned campaign baseline](../docs/exec-plans/active/2026-12-31-earned-campaign-memory.md)
+[earned campaign baseline](../docs/exec-plans/completed/2026-12-31-earned-campaign-memory.md)
 for the measured cohort and interpretation.
 
 The targeted cohort retains the 32 original Human Templar/Wizard route IDs;

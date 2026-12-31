@@ -1,6 +1,6 @@
 # Development workload containment and calibration
 
-Status: Review-ready
+Status: Completed in PR #176. Resource limits and calibration evidence delivered. Workstation follow-up is recorded separately.
 
 The [resource audit](2026-12-28-development-resource-audit.md) measured the
 workstation OOM and PR #175 delivered admission and process ownership.

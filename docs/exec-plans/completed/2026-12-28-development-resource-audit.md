@@ -1,6 +1,6 @@
 # Development tooling resource and subprocess audit
 
-Status: Review-ready
+Status: Completed in PR #175. Workload audit delivered. Calibration and profiling proceeded in successor plans.
 
 The audit baseline is `09d9c2a3` (PR #174). The findings below describe that
 revision. The implementation is summarized under [Delivery](#delivery). The scope is checkout tooling, its subprocesses, and

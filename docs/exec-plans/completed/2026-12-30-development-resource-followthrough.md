@@ -1,6 +1,6 @@
 # Development resource follow-through
 
-Status: Review-ready
+Status: Completed in PR #178. Capped test and projection follow-up delivered. Links to successor evidence are preserved.
 
 Starting revision `0c0e0fcd` includes the resource changes in PRs #175 and
 #176 and the opening patrol change in PR #177. Scope covers campaign resource

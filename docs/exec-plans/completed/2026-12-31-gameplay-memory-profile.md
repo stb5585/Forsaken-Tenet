@@ -1,10 +1,10 @@
 # Gameplay memory profiling
 
-Status: Review-ready
+Status: Completed in PR #179. Gameplay memory profile and combat-log fix shipped. Physical gameplay and editor cancellation checks remain separate follow-ups.
 
 Starting revision `d972ac2a` includes PR #178. This slice profiles gameplay
 memory and fixes measured battle-log retention. It uses the existing
-[asset-cache bounds](2026-12-23-asset-cache-audit.md) and
+[asset-cache bounds](../active/2026-12-23-asset-cache-audit.md) and
 [development workload limits](../../../tools/README.md#development-workload-limits).
 Longer earned-campaign measurements follow review of this slice.
 
