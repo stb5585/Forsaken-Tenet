@@ -1809,9 +1809,7 @@ class Scythe(Weapon):
 
 
 class KoboldDagger(Weapon):
-    """
-    Used by the Kobalos Summon; has random affect on crit  TODO
-    """
+    """Weapon wielded by the Kobalos summon."""
 
     def __init__(self):
         super().__init__(
@@ -1826,12 +1824,6 @@ class KoboldDagger(Weapon):
             unequip=False,
             off=False,
         )
-
-    def special_effect(self, results: CombatResultGroup) -> None:
-        result = results[-1]
-        if result.crit > 1:
-            pass
-        return results
 
 
 class Bite(NaturalWeapon):
