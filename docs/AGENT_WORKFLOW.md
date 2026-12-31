@@ -66,6 +66,8 @@ fixture or environment-blocked observations as live model success or failure.
 - For interactive presentation, describe the scene, input sequence, expected
   behavior and observed behavior. Preserve screenshots/logs where available;
   label automated smoke evidence separately from hands-on playtesting.
+  Collect balance and pacing evidence against the ruleset expected to remain
+  in use for the playtest.
 - Store durable findings in the owner document, test, or planned evidence
   location. Do not commit incidental logs, saves, or oversized artifacts.
 

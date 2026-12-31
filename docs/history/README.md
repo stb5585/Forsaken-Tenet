@@ -25,4 +25,7 @@ new implementation; current contracts and gates remain under `docs/`.
 - [Foundational refactor delivery](FOUNDATIONAL_REFACTOR_DELIVERY.md) preserves
   the original implementation sequence, decision template, and exit criteria.
 
+- [Curses frontend retirement](CURSES_UI_RETIREMENT.md) preserves the
+  recovery commit and the transition to Pygame and headless development.
+
 Git history remains the recovery path for deleted stale tracked material.

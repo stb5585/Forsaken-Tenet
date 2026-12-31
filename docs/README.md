@@ -46,8 +46,6 @@ findings remain available in the combat owner document.
   quest, promotion, and boss recovery sequences with checkpoint saves and reports.
 - [`CAMPAIGN_PROGRESSION_VERIFICATION.md`](CAMPAIGN_PROGRESSION_VERIFICATION.md) —
   earned XP and promotion pacing, economy supply, and bounded combat probes.
-- [`PLAYTEST_CHECKLIST.md`](PLAYTEST_CHECKLIST.md) — playtest index and current
-  evidence policy.
 
 ## Gameplay And Progression Contracts
 
@@ -121,8 +119,6 @@ findings remain available in the combat owner document.
   inventory, known provenance, and attribution gaps.
 - [`EVENT_EMISSIONS.md`](EVENT_EMISSIONS.md) — event contracts, emitters,
   consumers, and payload-enrichment gate.
-- [`CURSES_UI_RETIREMENT.md`](CURSES_UI_RETIREMENT.md) — why Pygame is the only
-  supported player-facing frontend and what headless coverage remains.
 - [`../tests/README.md`](../tests/README.md) — test layout and commands.
 - [`../tools/README.md`](../tools/README.md) — development and asset tools.
 - [`../src/core/data/abilities/README.md`](../src/core/data/abilities/README.md)

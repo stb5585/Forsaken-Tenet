@@ -66,10 +66,9 @@ def outside_fences(content: str):
 
 
 def _historical(path: str) -> bool:
-    return path.startswith(("docs/history/", "docs/exec-plans/completed/")) or path in {
-        "CHANGELOG.md",
-        "docs/CURSES_UI_RETIREMENT.md",
-    }
+    return (
+        path.startswith(("docs/history/", "docs/exec-plans/completed/")) or path == "CHANGELOG.md"
+    )
 
 
 def documentation(root: Path, files: list[str]) -> tuple[list[Finding], dict]:
