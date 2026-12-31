@@ -2808,10 +2808,11 @@ intents or injected resources. The separate hardened replay of those
 eight full itineraries, with the rematch action menu and epilogue
 serializer verification, also completed all eight with save round-trips.
 These two intermediate cohorts preceded the finite Silence/exposed-will
-changes; their receipts are not substituted for the final candidate.
+changes. The matched prefix receipts are available. The separate hardened
+replay receipt is unavailable: the CSV previously linked here duplicated the
+final matched route CSV byte for byte.
 
 - [22 matched prefix receipts](../reports/campaign_progression/2026-12-25-finale-prefix.csv)
-- [8 intermediate earned ending receipts](../reports/campaign_progression/2026-12-25-finale-intermediate-linked.csv)
 
 The strengthened verifier requires true-final defeat, story completion,
 recorded epilogue choice, normal town state and exactly one requested save.
