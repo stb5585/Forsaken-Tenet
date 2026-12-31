@@ -716,8 +716,11 @@ the diverse cohort contains all 24 terminal-class options, seven races and two
 same-itinerary Human race comparisons. `--cohort race-grid` preserves
 the 26 diverse IDs and adds every other legal race/class pairing.
 All races on the same class path use the same seed, itinerary and
-preparation. Use `--linked-only` to skip copied replays while collecting
-linked turns, resources, outcomes and save receipts. `--control`
+preparation. By default the CLI collects linked turns, resources, outcomes
+and save receipts. Use `--diagnostics` with selected `--case-index` values for
+copied encounter replays. `--linked-only` explicitly selects the default.
+When reproducing older replay studies, add `--diagnostics` to the receipt
+generation command. `--control`
 uses the existing finale policy on the current production runtime;
 `--case-index` permits duplicate-free named cohort subsets. CLI execution
 requires a new output directory and retains terminal failures. Export with

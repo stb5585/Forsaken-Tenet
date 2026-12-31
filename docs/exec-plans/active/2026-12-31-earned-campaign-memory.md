@@ -1,6 +1,7 @@
 # Earned campaign memory baseline
 
-Status: measurements and tooling ready for review. Baseline `e71d8b54`
+Status: measurements and implementation follow-up on `perf/earned-campaign-memory`.
+Baseline `e71d8b54`
 includes the gameplay memory work in PR #179. This follow-up measures the
 headless linked campaign through late encounters and the finale.
 
@@ -137,3 +138,57 @@ All 88 focused tests passed. The commands above, Black and isort checks for
 the new files, and the [CI strict mypy baseline](../../../.github/workflows/main.yml)
 also passed. This headless benchmark does not add a manual gameplay
 acceptance requirement.
+
+## Implementation follow-up
+
+1. Exploration batches waypoint targets on the same floor into one weighted
+   search. The pathfinder reuses each tile's entry checks within the search.
+   Walking still replans after each step. The initial batching-only comparison
+   removed roughly 4,450 searches per route and saved 0.2 seconds of median
+   path time. That motivated reducing entry checks inside the remaining
+   searches.
+2. The diversity CLI defaults to linked-only evidence. `--diagnostics` opts in
+   to copied replays, including in the calibration driver. `--linked-only` and
+   Python API defaults are preserved.
+3. Consecutive events share equal snapshots through a route-local reference.
+   Recorded snapshots are read-only evidence. The JSON fields, event order,
+   and event counts remain the same.
+
+The final implementation reran the same ten serial profiles under the same
+2,560 MiB cap. Each full parsed route receipt matched the baseline at
+`59e70d00` in its corresponding mode, including encounter traces and copied
+replays. The ten runs exited successfully with zero limit hits or OOM events.
+
+| Case | Linked wall time (s) | Linked peak (MiB) | Diagnostics wall time (s) | Diagnostics peak (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 17.4 → 14.9 | 132.3 → 124.9 | 24.9 → 22.8 | 155.6 → 143.6 |
+| 2 | 16.4 → 13.8 | 123.1 → 115.2 | 24.2 → 21.8 | 150.2 → 139.2 |
+| 16 | 16.6 → 14.5 | 130.8 → 121.8 | 23.3 → 21.0 | 144.8 → 142.8 |
+| 22 | 17.3 → 14.9 | 134.9 → 121.6 | 24.3 → 22.2 | 151.5 → 135.4 |
+| 23 | 17.6 → 14.8 | 128.3 → 115.8 | 24.0 → 21.3 | 146.0 → 138.8 |
+
+Each route used 3,910 searches, down from 8,325–8,372. Median paired path
+time fell by 2.59 seconds linked-only and 2.53 seconds with diagnostics.
+Median paired wall time fell by 2.50 and 2.30 seconds, respectively. Median
+paired unit peak fell by 9.0 MiB linked-only and 11.0 MiB with diagnostics.
+These compare the complete implementations in the same mode and do not
+attribute the entire peak change to snapshot sharing alone. They measure
+serial routes, so pool admission still requires multi-worker evidence.
+
+The temporary raw receipts were written to `/tmp/tenet-earned-final.5cn2HK`.
+
+The rerun of the focused pytest command above, plus
+`tests/tools/test_development_pool.py`, passed 99 tests in a 1,536 MiB unit
+with zero memory-limit hits. Source-wide Ruff, the CI strict mypy baseline,
+Black and isort for the changed Python files, dependency directions, agent
+context, semantic documentation checks, and `git diff --check` passed.
+
+The calibration smoke check also passed. Both CLI modes admitted one worker and
+stopped at the same patrol offer on the ordinary itinerary. The separate
+staged Vesperion fight produced zero copied replays in control mode and two with
+diagnostics.
+
+```bash
+./.venv/bin/python -m tools.development_calibration --case-index 18 --max-workers 1 \
+  --memory-mib 1536 --timeout 90 --output-dir /tmp/tenet-calibration-smoke
+```

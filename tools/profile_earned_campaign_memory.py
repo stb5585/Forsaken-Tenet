@@ -45,6 +45,7 @@ def profile_case(index: int, diagnostics: bool) -> dict:
     original_patrol = resources.CampaignRun.patrol_report
     original_log = resources.CampaignRun.log
     original_path = resources.route_path
+    original_path_lengths = resources.route_path_lengths
     original_diagnostics = resources.diagnostic_replays
     event_types = Counter()
     samples = []
@@ -73,14 +74,17 @@ def profile_case(index: int, diagnostics: bool) -> dict:
                 }
             )
 
-    def route_path(*args, **kwargs):
-        nonlocal path_calls, path_seconds
-        started = perf_counter()
-        try:
-            return original_path(*args, **kwargs)
-        finally:
-            path_calls += 1
-            path_seconds += perf_counter() - started
+    def timed_path(search):
+        def measure(*args, **kwargs):
+            nonlocal path_calls, path_seconds
+            started = perf_counter()
+            try:
+                return search(*args, **kwargs)
+            finally:
+                path_calls += 1
+                path_seconds += perf_counter() - started
+
+        return measure
 
     def diagnostic_replays(*args, **kwargs):
         nonlocal diagnostic_calls, diagnostic_seconds, replay_count
@@ -97,7 +101,8 @@ def profile_case(index: int, diagnostics: bool) -> dict:
     with (
         patch.object(resources.CampaignRun, "patrol_report", patrol_report),
         patch.object(resources.CampaignRun, "log", log),
-        patch.object(resources, "route_path", route_path),
+        patch.object(resources, "route_path", timed_path(original_path)),
+        patch.object(resources, "route_path_lengths", timed_path(original_path_lengths)),
         patch.object(resources, "diagnostic_replays", diagnostic_replays),
     ):
         route = diversity.run_case(

@@ -34,8 +34,8 @@ reached the real diagnostic path separately.
 
 A second matched screen selected diverse cohort IDs 0, 11, 22, and 23
 (Ninja, Knight Enchanter, Berserker, Grandmaster of Arms). It ran the
-following command separately for each mode, removing `--linked-only` and
-changing both output paths for the diagnostic run.
+following command separately for each mode. Replace `--linked-only` with
+`--diagnostics` and change both output paths for the diagnostic run.
 
 ```bash
 ./.venv/bin/python -m tools.development_cgroup \

@@ -2,6 +2,7 @@
 
 import csv
 import json
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,26 @@ from tools import campaign_resources as resources
 from tools import combat_readiness as readiness
 from tools.analytics.readiness_policy import ProgressionReviewPolicy
 from tools.mid_campaign_readiness import linked_cases
+
+
+@pytest.mark.parametrize(
+    ("flags", "diagnose"), [([], False), (["--linked-only"], False), (["--diagnostics"], True)]
+)
+def test_campaign_cli_replays_are_opt_in(flags, diagnose, tmp_path, monkeypatch):
+    requested = []
+
+    def run_case(case, **options):
+        requested.append((case.index, options["diagnose"]))
+        return {"race": case.race, "route": case.itinerary[0], "stage": "test", "failure": ""}
+
+    monkeypatch.setattr(diversity, "run_case", run_case)
+    monkeypatch.setattr(diversity, "ProcessPoolExecutor", ThreadPoolExecutor)
+    monkeypatch.setattr(diversity, "iter_complete", lambda *args, **kwargs: ())
+    out = tmp_path / "receipts"
+    diversity.main(["--cohort", "diverse", "--case-index", "0", "--output-dir", str(out), *flags])
+
+    assert requested == [(0, diagnose)]
+    assert (out / "route-000.json").is_file()
 
 
 def test_matrix_covers_promotion_graph_and_all_races_without_reindexing_targets():

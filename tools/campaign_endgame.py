@@ -767,18 +767,10 @@ class ContinuityReadyRun(NightmareReadyRun):
             benefits_from_mana(p) and p.mana.current < p.mana.max * (0.25 if mp >= 0.5 else 0.45)
         )
 
-    def planned_path(self, start, target, *, risk_aware=False):
+    def path_key_budget(self):
         if not self.mid_campaign():
-            return super().planned_path(start, target, risk_aware=risk_aware)
-        return resources.route_path(
-            self.world,
-            start,
-            target,
-            self.floor,
-            self.player,
-            risk_aware=risk_aware,
-            key_budget=len(self.player.inventory.get("Old Key", [])),
-        )
+            return super().path_key_budget()
+        return len(self.player.inventory.get("Old Key", []))
 
     def walk(self, target, *, recovery=True):
         if not self.mid_campaign():

@@ -18,6 +18,7 @@ import tempfile
 from collections import Counter
 from contextlib import contextmanager
 from functools import partial
+from math import inf
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -194,23 +195,90 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
     A supplied key budget bounds unopened ordinary doors, rather than assuming
     that the same consumable key can open every door in the planned route.
     """
+    for _, path in _route_paths(
+        world, start, {target}, target[2], max_floor, player, risk_aware, key_budget
+    ):
+        return path
+    raise RouteStopped(f"no modeled path from {start} to {target}")
+
+
+def route_path_lengths(world, start, targets, target_floor, max_floor, player, *, key_budget=None):
+    """Find weighted path lengths to reachable exploration targets on one floor."""
+    return {
+        target: len(path)
+        for target, path in _route_paths(
+            world, start, targets, target_floor, max_floor, player, False, key_budget
+        )
+    }
+
+
+def _route_paths(world, start, targets, target_floor, max_floor, player, risk_aware, key_budget):
+    """Search once for destinations with the same floor-specific access rules."""
+
+    def entry_cost(neighbor):
+        tile = world.get(neighbor)
+        if tile is None or not tile.enter:
+            return None
+        floor = neighbor[2]
+        if dungeon_depth(floor) > max_floor and not (
+            start[2] == target_floor == floor == 7 and max_floor >= 4
+        ):
+            return None
+        if floor in INSTANCE_NAMES and floor not in (start[2], target_floor):
+            return None
+        if isinstance(tile, map_tiles.BossRoom) and not tile.defeated and neighbor not in targets:
+            return None
+        if isinstance(tile, map_tiles.FirePath):
+            return None
+        if isinstance(tile, map_tiles.LockedDoor):
+            needs_key = False
+            if not tile.open:
+                method = unlock_method(player, tile) if player is not None else None
+                if player is not None and method is None:
+                    return None
+                needs_key = (
+                    key_budget is not None
+                    and tile.locked
+                    and (player is None or method == "Old Key")
+                )
+            return 12, int(needs_key)
+        # Use known terrain costs without consulting hidden traps or future rolls.
+        if risk_aware and isinstance(tile, map_tiles.CavePath2):
+            return 4, 0
+        if risk_aware and isinstance(tile, map_tiles.CavePath1):
+            return 2, 0
+        return 1, 0
+
+    # The map and inventory stay fixed during a search. Reuse the entry
+    # rules for tiles reached from multiple directions or key counts.
+    entries = {}
     initial = (start, 0)
     queue = [(0, initial)]
     costs = {initial: 0}
     previous = {}
-    while queue:
+    pending = targets.copy()
+    while queue and pending:
         cost, state = heapq.heappop(queue)
         pos, keys_used = state
         if cost != costs[state]:
             continue
-        if pos == target:
+        if pos in pending:
             path = []
-            while state != initial:
-                path.append(state[0])
-                state = previous[state]
-            return list(reversed(path))
+            cursor = state
+            while cursor != initial:
+                path.append(cursor[0])
+                cursor = previous[cursor]
+            pending.remove(pos)
+            path.reverse()
+            yield pos, path
+            if not pending:
+                return
         x, y, z = pos
         tile = world[pos]
+        # An undefeated boss can be a destination or the starting room.
+        # It cannot be used as a waypoint when searching for other targets.
+        if pos != start and isinstance(tile, map_tiles.BossRoom) and not tile.defeated:
+            continue
         neighbors = [(x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z)]
         if isinstance(tile, (map_tiles.StairsDown, map_tiles.LadderDown)):
             other = (x, y, z + 1)
@@ -223,55 +291,21 @@ def route_path(world, start, target, max_floor, player=None, *, risk_aware=False
         if isinstance(tile, map_tiles.InstancePassage):
             neighbors.append(tile.endpoints[pos][0])
         for neighbor in neighbors:
-            nxt = world.get(neighbor)
-            if nxt is None or not nxt.enter:
+            if neighbor not in entries:
+                entries[neighbor] = entry_cost(neighbor)
+            entry = entries[neighbor]
+            if entry is None:
                 continue
-            if dungeon_depth(neighbor[2]) > max_floor and not (
-                start[2] == target[2] == neighbor[2] == 7 and max_floor >= 4
-            ):
+            weight, keys_needed = entry
+            spent = keys_used + keys_needed
+            if keys_needed and key_budget is not None and spent > key_budget:
                 continue
-            if neighbor[2] in INSTANCE_NAMES and neighbor[2] not in (
-                start[2],
-                target[2],
-            ):
-                continue
-            if isinstance(nxt, map_tiles.BossRoom) and not nxt.defeated and neighbor != target:
-                continue
-            if isinstance(nxt, map_tiles.FirePath):
-                continue
-            if (
-                isinstance(nxt, map_tiles.LockedDoor)
-                and not nxt.open
-                and player is not None
-                and unlock_method(player, nxt) is None
-            ):
-                continue
-            spent = keys_used
-            if (
-                key_budget is not None
-                and isinstance(nxt, map_tiles.LockedDoor)
-                and nxt.locked
-                and not nxt.open
-                and (player is None or unlock_method(player, nxt) == "Old Key")
-            ):
-                spent += 1
-                if spent > key_budget:
-                    continue
             next_state = (neighbor, spent)
-            # The known-map benchmark can prefer calmer corridors without
-            # consulting hidden trap locations or future encounter rolls.
-            weight = 12 if isinstance(nxt, map_tiles.LockedDoor) else 1
-            if risk_aware:
-                if isinstance(nxt, map_tiles.CavePath2):
-                    weight += 3
-                elif isinstance(nxt, map_tiles.CavePath1):
-                    weight += 1
             candidate = cost + weight
-            if candidate < costs.get(next_state, float("inf")):
+            if candidate < costs.get(next_state, inf):
                 costs[next_state] = candidate
                 previous[next_state] = state
                 heapq.heappush(queue, (candidate, next_state))
-    raise RouteStopped(f"no modeled path from {start} to {target}")
 
 
 class CampaignRun:
@@ -361,6 +395,10 @@ class CampaignRun:
         self.travel_steps = 0
 
     def log(self, kind, label, before, **details):
+        # Event snapshots are read-only evidence. Most events begin in the
+        # preceding event's terminal state, so retain one copy of that state.
+        if self.events and self.events[-1]["after"] == before:
+            before = self.events[-1]["after"]
         self.events.append(
             {
                 "kind": kind,
@@ -851,9 +889,21 @@ class CampaignRun:
         if search_chests and not (isinstance(tile, map_tiles.BossRoom) and not tile.defeated):
             self.adjacent_chests()
 
+    def path_key_budget(self):
+        """Return the limit on modeled ordinary key spending, when in use."""
+        return None
+
     def planned_path(self, start, target, *, risk_aware=False):
         """Route selection hook; the historical campaign retains its existing costs."""
-        return route_path(self.world, start, target, self.floor, self.player, risk_aware=risk_aware)
+        return route_path(
+            self.world,
+            start,
+            target,
+            self.floor,
+            self.player,
+            risk_aware=risk_aware,
+            key_budget=self.path_key_budget(),
+        )
 
     def walk(self, target, *, recovery=True):
         # At most one discretionary retreat per waypoint. A retreat itself is
@@ -883,17 +933,18 @@ class CampaignRun:
             remainder = targets - self.visits.keys()
             if not remainder:
                 break
-            current = position(self.player)
-            reachable = []
-            for target in sorted(remainder):
-                try:
-                    path = self.planned_path(current, target)
-                except RouteStopped:
-                    continue
-                reachable.append((len(path), target))
+            reachable = route_path_lengths(
+                self.world,
+                position(self.player),
+                remainder,
+                floor,
+                self.floor,
+                self.player,
+                key_budget=self.path_key_budget(),
+            )
             if not reachable:
                 break
-            self.walk(min(reachable)[1])
+            self.walk(min(reachable, key=lambda target: (reachable[target], target)))
 
     def boss(self, name, *, instance=False, room_position=None):
         pos = room_position or (
