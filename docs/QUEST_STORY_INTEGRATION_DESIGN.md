@@ -166,6 +166,10 @@ completion trigger.
 | `Lapidation` | Reclassify and revise | Move from Main to Side as Chapter 4/Pell survivor history. Preserve mechanics and polish continuity copy. |
 | `No Laughing Matter` | Reclassify and revise | Move from Main to Side as Chapter 6 false-guidance and illusion support. Preserve mechanics and reward; naturalize the "Agent of Chaos" reference. |
 
+The first supporting-copy pass updates Chisolm’s rescue, the Hooded Figure’s
+phylactery request, and the Priest’s lamp supplies and introduction to Izulu.
+All three retain their existing objectives, access, and settlement.
+
 No audited Side quest becomes required merely because it supports a campaign
 chapter. References and puns remain welcome as background texture, but grief,
 Guardian revelations, and causal handoffs use direct language.

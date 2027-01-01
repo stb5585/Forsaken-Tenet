@@ -313,8 +313,8 @@
           "Type": "Collect",
           "What": "Phylactery",
           "Total": 1,
-          "Start Text": "Oh impressive, you have obtained the powerful Photon Sphere spell. Interested in making it more powerful? Of course you are, who wouldn't? Bring me the soul of a Lich and I will create an item on a scale hitherto undreamt of.",
-          "End Text": "What a wonderful specimen you have brought me, this will do well in the ritual...oh right, here's that item I promised you.",
+          "Start Text": "You learned Photon Sphere. Good. A Lich's phylactery can hold power long after its maker has gone. Bring me one and I will see what it can do for your spell. I can promise you a scepter. The rest we will learn when you return.",
+          "End Text": "The phylactery took to the scepter. How much more it can hold, I cannot say. Take it. The next casting will tell you more than I can.",
           "Help Text": "A Lich is a powerful foe, do not underestimate them!",
           "Reward": [
             "UltimaScepter"
@@ -475,7 +475,7 @@
           "What": "Chisolm",
           "Total": 1,
           "Start Text": "I am so glad you stopped in, I really need your help. My baby brother, Chisolm, has been missing for far too long. He regularly goes into the dungeon but never for this long. Please help me find him and I will forever be indebted to you.",
-          "End Text": "By the light of Elysia, you have found him! I must admit I had given up hope. It comes at no surprise that he chose to stay in the depths to help those in need, perhaps he will choose to come home once the primal evil has been vanquished. As a reward, take this key—Chisolm told me of a vault deep below where legendary ore is kept. This key will grant you access.",
+          "End Text": "You found Chisolm. I wish he were coming home, but I know why he stayed. Someone has to keep the way clear for the people still down there. Take this key. He told me it opens a vault where the old miners kept their finest ore.",
           "Help Text": "I haven't the faintest idea where Chisolm may be but he is a strong warrior and I have no doubt he is still alive. I have heard rumors of secret passageways in the depths but they have never been confirmed.",
           "Reward": [
             "CrypticKey"
@@ -597,7 +597,7 @@
           "What": "BirdFat",
           "Total": 3,
           "Start Text": "I need fat..no not for eating. We have many lamps throughout the church that require fuel and one of the primary sources is a special type of fat from a Golden Eagle. Three should be enough to last for quite some time. I can't offer you payment but I can offer you information that may be specifically interesting to you. I look forward to your return.",
-          "End Text": "Excellent work! This will keep us going and help us continue to do our good work. Now for your reward...while I do not condone the art of witchcraft, we sometimes must ally with some less than savory characters to defeat a greater evil. Follow me...",
+          "End Text": "This will keep the church lamps burning for the people who come in after dark. As for what I promised, Izulu knows the calls of the birds below. That knowledge may help the next time one of those eagles dives at you. Come, I will introduce you.",
           "Help Text": "The Golden Eagle can be found on the third floor of the dungeon. Be careful of it piercing call, for it can deafen you.",
           "Reward": [
             "Izulu",
