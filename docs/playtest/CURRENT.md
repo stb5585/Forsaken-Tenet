@@ -718,6 +718,16 @@ Automated lifecycle coverage does not close these manual acceptance items:
   equipment; investigate the remaining ordinary enemy defeats on floors
   three and five. Reaching Domingo does not establish late-game readiness.
 
+## Polaris Survey Station acceptance
+
+- After Iron Golem, follow the first floor-five passage to the marked
+  station. Read the ledger and distinguish the obsolete west arrow from
+  the paired east marks. Try the marker before reading the ledger. Save
+  and reload inside, return the way you entered, and report to Varr once.
+- Compare an earned route through Polaris with and without the station.
+  Record arrival level, promotion eligibility, supplies, and extra travel
+  before accepting the provisional reward budget.
+
 ## Funhouse attrition and ordinary blocker acceptance
 
 - Step onto the active floor-four teleporter. Verify the trap triggers

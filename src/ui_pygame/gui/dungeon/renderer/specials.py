@@ -1244,6 +1244,9 @@ class RendererSpecialTileMixin:
                 "FoundryPassage",
                 "FoundryExit",
                 "FoundryRecordTile",
+                "SurveyPassage",
+                "SurveyExit",
+                "SurveyRecordTile",
                 "FoundryReleaseTile",
             )
         )

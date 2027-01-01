@@ -1484,6 +1484,9 @@ class DungeonHUD:
                 "FoundryPassage",
                 "FoundryExit",
                 "FoundryRecordTile",
+                "SurveyPassage",
+                "SurveyExit",
+                "SurveyRecordTile",
                 "FoundryReleaseTile",
             )
         ):
@@ -1615,6 +1618,9 @@ class DungeonHUD:
             "FoundryPassage",
             "FoundryExit",
             "FoundryRecordTile",
+            "SurveyPassage",
+            "SurveyExit",
+            "SurveyRecordTile",
             "FoundryReleaseTile",
         )
         if any(marker in tile_type for marker in special_markers):

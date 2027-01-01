@@ -592,3 +592,8 @@ and Seeker Nightmare. The
 compares the strongest completion paths across seeds and isolates boss
 pressure from individual actions. Carry those results into the hands-on
 pass before changing class coefficients.
+
+**Polaris Survey Station:** the optional floor-five navigation quest adds a
+short expedition with a provisional one-time reward. The [manual
+queue](playtest/CURRENT.md#polaris-survey-station-acceptance) tracks earned
+readiness and whether players can follow the survey correction.

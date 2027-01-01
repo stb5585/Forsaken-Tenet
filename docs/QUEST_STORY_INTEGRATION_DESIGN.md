@@ -605,6 +605,16 @@ visiting a tile or revealing it on a map is insufficient. Local guard
 defeats and the explicit release are prerequisites; settlement is once
 only. No new narrative scenes are required to progress the main campaign.
 
+### Sixth slice: Polaris Survey Station (floor five)
+
+Sergeant Varr offers **A Map With Corrections** after floor-five access.
+Read the ledger with O, then inspect the east marker after following the
+correction. The worn west arrow is optional evidence. The two required
+reads are credited if discovered in order before accepting. Reporting once
+pays 2,500 XP and one Great Health Potion. The reward is provisional
+pending earned-route and hands-on pacing evidence. The station adds no
+relic or promotion gate.
+
 ## Military Forms Of Address
 
 Official speaker labels, narration, and quest leads use Sergeant Varr and Scout

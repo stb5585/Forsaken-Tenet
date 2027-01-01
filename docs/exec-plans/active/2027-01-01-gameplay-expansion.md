@@ -15,3 +15,10 @@ route. Hands-on acceptance is deferred at the owner's direction.
 
 Run focused quest, save, and headless Pygame regressions followed by the
 source checks and full coverage suite. Record results with the final slice.
+
+The side-quest pass preserved every non-dialogue quest field and passed
+119 quest-access tests. The survey fixture compares settlement against a
+copy of the same floor-five entrant and covers both acceptance orders,
+one-time rewards, reload, and the paired return. The headless
+`polaris-survey` replay exercises the entrance, explicit ledger read,
+quest advance, and return through real Pygame input.

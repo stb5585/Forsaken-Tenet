@@ -153,6 +153,8 @@ class DungeonExplorationMixin:
                 messages.append("A root-covered stone arch lies ahead.")
             elif isinstance(ahead_tile, map_tiles.FoundryPassage):
                 messages.append("A soot-blackened maker's crest lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.SurveyPassage):
+                messages.append("A faded survey crest marks a passage ahead.")
             elif isinstance(ahead_tile, map_tiles.InstanceRecordTile):
                 messages.append(f"{ahead_tile.dialogue_title} lies ahead.")
             elif isinstance(ahead_tile, map_tiles.FoundryReleaseTile):

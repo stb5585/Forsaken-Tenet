@@ -224,6 +224,9 @@ class RendererOverlayMixin:
             "FoundryPassage": "broken_gear",
             "FoundryExit": "rubble",
             "FoundryRecordTile": "broken_gear",
+            "SurveyPassage": "broken_gear",
+            "SurveyExit": "rubble",
+            "SurveyRecordTile": "broken_gear",
             "FoundryReleaseTile": "broken_gear",
         }.get(tile_type)
 

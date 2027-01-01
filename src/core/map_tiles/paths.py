@@ -19,6 +19,11 @@ from ..constants import (
     GROTTO_CHANNEL,
     GROTTO_ENTRANCE,
     GROTTO_EXIT,
+    SURVEY_CORRECTED_MARKER,
+    SURVEY_ENTRANCE,
+    SURVEY_EXIT,
+    SURVEY_LEDGER,
+    SURVEY_OLD_MARKER,
     WATCHPOST_ENTRANCE,
     WATCHPOST_EXIT,
     dungeon_depth,
@@ -512,6 +517,24 @@ class FoundryExit(FoundryPassage):
         return "The workshop passage leads back to the fourth floor. Press O to leave."
 
 
+class SurveyPassage(InstancePassage):
+    """Connect the floor-five approach to the Polaris Survey Station."""
+
+    endpoints = {
+        SURVEY_ENTRANCE: (SURVEY_EXIT, "north"),
+        SURVEY_EXIT: (SURVEY_ENTRANCE, "east"),
+    }
+
+    def intro_text(self, game):
+        if (self.x, self.y, self.z) == SURVEY_EXIT:
+            return "The passage leads back to the fifth floor. Press O to leave."
+        return "A faded survey crest marks the Polaris Survey Station. Press O to enter."
+
+
+class SurveyExit(SurveyPassage):
+    """Mark the station's return passage in the map."""
+
+
 class InstanceRecordTile(SpecialTile):
     """An inspectable record with persistent, position-specific evidence."""
 
@@ -539,6 +562,36 @@ class InstanceRecordTile(SpecialTile):
         if self.read:
             return ""
         return self.inspect_record(game.player_char)
+
+
+class SurveyRecordTile(InstanceRecordTile):
+    """Record explicit inspections of the station's survey marks."""
+
+    dialogue_title = "Survey Record"
+    records = {
+        SURVEY_LEDGER: (
+            "The ledger's painted arrow sends patrols west. A later hand wrote: "
+            "'The west wall shifted. Follow the paired chisel marks east to the revised post.'"
+        ),
+        SURVEY_OLD_MARKER: (
+            "The painted arrow ends at broken masonry. Its directions were accurate once."
+        ),
+        SURVEY_CORRECTED_MARKER: (
+            "Two cuts mark a fresh survey plate. It records the blocked west passage and "
+            "the safer approach east. The last surveyor left space for the next patrol's corrections."
+        ),
+    }
+
+    def inspect_record(self, player):
+        pos = (self.x, self.y, self.z)
+        if pos != (player.location_x, player.location_y, player.location_z):
+            return ""
+        if pos == SURVEY_CORRECTED_MARKER and not player.world_dict[SURVEY_LEDGER].read:
+            return "The paired cuts refer to an entry in the survey ledger. Read the ledger first."
+        return super().inspect_record(player)
+
+    def special_text(self, game):
+        return ""
 
 
 class ConservatoryRecordTile(InstanceRecordTile):

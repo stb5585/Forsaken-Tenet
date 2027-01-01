@@ -7,7 +7,7 @@ this file should keep active, deferred, or decision-gated direction.
 
 ## Status
 
-Status: `V1 Baseline Shipped; Four Optional Expansions Implemented`
+Status: `V1 Baseline Shipped; Optional Expeditions Implemented`
 
 The first implementation slice shipped low-risk improvements that do not
 require new maps, generated art, or broad content rewrites:
@@ -29,8 +29,7 @@ local rules or encounter identity, discoverable entry, story/world-building
 purpose, and a reliable return path. Use them to reveal the dungeon's layered
 history and provide variety without making every detour mandatory to finish
 the base campaign. New maps, rewards and access gates require a separate
-design slice. The first approved slice was the Abandoned Watchpost; three additional
-instances are now implemented.
+design slice. The Abandoned Watchpost was the first expedition.
 
 
 ### Abandoned Watchpost
@@ -110,6 +109,15 @@ There are no ambient fights inside the instances. Existing artwork and
 tile overlays represent the areas; dedicated conservatory and construct
 art is a later refinement. See [quest design](QUEST_STORY_INTEGRATION_DESIGN.md)
 and [earned-route evidence](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#middle-floor-optional-expansion).
+
+### Polaris Survey Station
+
+The faded survey crest at (0, 3, 5), just beyond the first floor-five stairs,
+connects by O to (4, 5, 15). The 9 × 7 station reads as depth five. Its quiet
+branches contain the ledger, an outdated west arrow, and the corrected
+marker in the east. The return is fixed and the station has no encounters,
+traps, locks, or required campaign objectives. Visiting or revealing a record
+does not read it.
 
 ## Dungeon Interaction V1
 
