@@ -20,6 +20,13 @@ from ..runtime_state import LegacyCallState, action_result, run_flow, run_state
 
 
 class DungeonExplorationMixin:
+    def _red_alert_intro(self) -> str:
+        position = map_tiles.red_alert_ahead(self.player_char)
+        if position is None or position in self._announced_red_alert_positions:
+            return ""
+        self._announced_red_alert_positions.add(position)
+        return "Red Alert ahead."
+
     def _get_tile_intro(self):
         """Get intro text for current tile and tile ahead."""
         messages = []
@@ -135,6 +142,9 @@ class DungeonExplorationMixin:
         if ahead_tile:
             tile_type = type(ahead_tile).__name__
 
+            if alert_message := self._red_alert_intro():
+                messages.append(alert_message)
+
             danger_sense = getattr(ahead_tile, "danger_sense_text", None)
             danger_key = ("danger", ahead_x, ahead_y, ahead_z)
             if (
@@ -153,6 +163,8 @@ class DungeonExplorationMixin:
                 messages.append("A root-covered stone arch lies ahead.")
             elif isinstance(ahead_tile, map_tiles.FoundryPassage):
                 messages.append("A soot-blackened maker's crest lies ahead.")
+            elif isinstance(ahead_tile, map_tiles.SurveyPassage):
+                messages.append("A faded survey crest marks a passage ahead.")
             elif isinstance(ahead_tile, map_tiles.InstanceRecordTile):
                 messages.append(f"{ahead_tile.dialogue_title} lies ahead.")
             elif isinstance(ahead_tile, map_tiles.FoundryReleaseTile):
@@ -789,6 +801,9 @@ class DungeonExplorationMixin:
             self.add_message(
                 "Controls: Arrows/WASD=Move/Turn, O=Interact, U=Stairs Up, J=Stairs Down, M=Map, ESC=Menu"
             )
+        self._announced_red_alert_positions.clear()
+        if alert_message := self._red_alert_intro():
+            self.add_message(alert_message)
         self.running = True
         self._last_cry_time = 0
         self._cry_interval = 8000

@@ -378,15 +378,12 @@ findings using [`CLASS_KIT_EVIDENCE_NOTES.md`](CLASS_KIT_EVIDENCE_NOTES.md).
   Priest retaining Cleanse until it has an actual removable ailment. Record
   further reproducible wasted-action cases against the shared selection checks.
 
-## Future Perception And Tile Identification
+## Perception And Tile Identification
 
-Unify the exploration perception cues with Wisdom and class-specific
-recognition (especially Inquisitor and Seeker). Define concealed, sensed,
-identified and resolved tile states, and distinctive visual and textual
-indicators for Red Alerts, stronger corridors, anti-magic fields and other
-anomalies. Keep trap disarming distinct from detection. See the
-[future perception design gate](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#future-improvement-perception-and-tile-identification).
-This is future work; no current detection thresholds or assets change.
+The [Red Alert perception pilot](DUNGEON_WORLD_ENCOUNTER_DESIGN_GATES.md#perception-and-tile-identification)
+uses Wisdom and class recognition for the adjacent tile, with a text warning
+and map marker. Shared identification tiers and cues for additional special
+tiles need a separate design slice.
 
 ## World Expansion At Progression Choke Points
 
@@ -592,3 +589,8 @@ and Seeker Nightmare. The
 compares the strongest completion paths across seeds and isolates boss
 pressure from individual actions. Carry those results into the hands-on
 pass before changing class coefficients.
+
+**Polaris Survey Station:** the optional floor-five navigation quest adds a
+short expedition with a provisional one-time reward. The [manual
+queue](playtest/CURRENT.md#polaris-survey-station-acceptance) tracks earned
+readiness and whether players can follow the survey correction.

@@ -82,6 +82,14 @@ def create_scene(scenario):
     if scenario == "keyed-door":
         player.location_x, player.location_y, player.location_z = (10, 18, 1)
         player.modify_inventory(items.OldKey())
+    if scenario == "red-alert":
+        player.location_x, player.location_y, player.location_z = (1, 3, 5)
+        player.facing = "south"
+        player.stats.wisdom = 15
+        trap = player.world_dict[(1, 4, 5)]
+        trap.trap_type = "Red Alert"
+        trap.trap_triggered = trap.trap_warned = False
+        game._runtime_red_alert_tile = trap
     if scenario == "watchpost":
         player.location_x, player.location_y, player.location_z = (1, 3, 2)
         player.facing = "west"
@@ -154,9 +162,9 @@ def create_scene(scenario):
             raise RuntimeError("The grotto quest is not available")
         if not quest_manager._offer("Seraphine Voss", name, quest, "Side"):
             raise RuntimeError("Could not accept the grotto quest")
-    if scenario in ("conservatory", "foundry"):
+    if scenario in ("conservatory", "foundry", "polaris-survey"):
         from src.core import quest_progress
-        from src.core.constants import FOUNDRY_GUARDS, FOUNDRY_RECORDS
+        from src.core.constants import FOUNDRY_GUARDS, FOUNDRY_RECORDS, SURVEY_QUEST
         from src.core.data.data_loader import get_quests
         from src.core.progression import award_experience, cumulative_experience_for_level
         from src.ui_pygame.gui.quest_manager import QuestManager
@@ -168,6 +176,8 @@ def create_scene(scenario):
                 "32",
                 "A Place for the Small",
             )
+        elif scenario == "polaris-survey":
+            position, giver, group, name = (1, 3, 5), "Sergeant", "19", SURVEY_QUEST
         else:
             position, giver, group, name = (5, 0, 4), "Griswold", "42", "The Right to Rest"
             # Presentation fixture for the final interaction, not battle evidence:
@@ -206,6 +216,8 @@ def create_scene(scenario):
         "patrol-report",
         "conservatory",
         "foundry",
+        "polaris-survey",
+        "red-alert",
     ):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
@@ -429,6 +441,11 @@ def snapshot(game, runtime, frame):
                 "released": player.world_dict[FOUNDRY_RELEASE].read,
                 "completed": quest["Completed"],
             }
+        from src.core.constants import SURVEY_QUEST
+
+        if SURVEY_QUEST in player.quest_dict.get("Side", {}):
+            quest = player.quest_dict["Side"][SURVEY_QUEST]
+            result["survey"] = {"stage": quest["Stage"], "completed": quest["Completed"]}
         door = player.world_dict.get(BARGHEST_DOOR)
         if door is not None:
             result["dungeon"] = {
@@ -436,6 +453,16 @@ def snapshot(game, runtime, frame):
                 "barghest_door_locked": _scalar(getattr(door, "locked", None)),
             }
     manager = game.dungeon_manager
+    trap = getattr(game, "_runtime_red_alert_tile", None)
+    if trap is not None:
+        from src.core import map_tiles
+
+        result["red_alert"] = {
+            "visible": map_tiles.red_alert_ahead(player) is not None,
+            "messages": manager.messages.count("Red Alert ahead."),
+            "warned": trap.trap_warned,
+            "triggered": trap.trap_triggered,
+        }
     combat = getattr(manager, "combat_manager", None)
     engine = getattr(combat, "engine", None)
     if engine is not None:

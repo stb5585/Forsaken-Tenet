@@ -11,6 +11,7 @@ from src.core.randomness import gameplay_random as random
 from .. import enemies
 from ..classes import footpad
 from ..constants import ARMOR_SCALING_FACTOR, TOWN_LOCATION
+from ..player.config import DIRECTIONS
 from .rules import _queue_cambion_message, quest_biased_random_enemy
 
 TRAP_CHANCE = 0.06
@@ -54,6 +55,29 @@ def _queue_trap_feedback(player: Any, feedback: TrapFeedback | None) -> None:
             queue = []
             player._trap_feedback_queue = queue
         queue.append(feedback)
+
+
+def red_alert_ahead(player: Any) -> tuple[int, int, int] | None:
+    """Locate a recognizable active Red Alert one walkable step ahead."""
+    depth = getattr(player, "location_z", None)
+    direction = DIRECTIONS.get(getattr(player, "facing", ""))
+    if depth not in STANDARD_DUNGEON_DEPTHS or direction is None:
+        return None
+
+    dx, dy = direction["move"]
+    position = (player.location_x + dx, player.location_y + dy, depth)
+    tile = player.world_dict.get(position)
+    if (
+        not getattr(tile, "enter", False)
+        or getattr(tile, "trap_type", None) != "Red Alert"
+        or getattr(tile, "trap_triggered", False)
+    ):
+        return None
+
+    class_name = getattr(getattr(player, "cls", None), "name", "")
+    threshold = {"Inquisitor": 13, "Seeker": 11}.get(class_name, 15)
+    wisdom = int(getattr(getattr(player, "stats", None), "wisdom", 0) or 0)
+    return position if wisdom >= threshold else None
 
 
 def find_trap_warning(tile: Any, player: Any, *, rng: Any = random) -> str:

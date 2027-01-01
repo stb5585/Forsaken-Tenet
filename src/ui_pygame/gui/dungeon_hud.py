@@ -1195,6 +1195,7 @@ class DungeonHUD:
         x_margin = self.hud_x + self._unit(20) if x_margin is None else x_margin
         minimap_size = minimap_size or min(200, self.hud_width - 40)
         visible_adjacent = self._get_visible_adjacent_positions(player_char)
+        alert_position = map_tiles.red_alert_ahead(player_char)
 
         # Title
         if title:
@@ -1454,6 +1455,15 @@ class DungeonHUD:
                             ]
                             pygame.draw.polygon(self.screen, (50, 255, 50), points)
 
+                if alert_position == (tile_x, tile_y, player_char.location_z):
+                    size = min(tile_size, max(3, self._unit(18)))
+                    width = max(1, size // 5)
+                    left = screen_x + (tile_size - width) // 2
+                    top = screen_y + (tile_size - size) // 2
+                    color = (255, 213, 120)
+                    pygame.draw.rect(self.screen, color, (left, top, width, size - 2 * width))
+                    pygame.draw.rect(self.screen, color, (left, top + size - width, width, width))
+
         y_offset += minimap_size + 5
         return y_offset
 
@@ -1484,6 +1494,9 @@ class DungeonHUD:
                 "FoundryPassage",
                 "FoundryExit",
                 "FoundryRecordTile",
+                "SurveyPassage",
+                "SurveyExit",
+                "SurveyRecordTile",
                 "FoundryReleaseTile",
             )
         ):
@@ -1615,6 +1628,9 @@ class DungeonHUD:
             "FoundryPassage",
             "FoundryExit",
             "FoundryRecordTile",
+            "SurveyPassage",
+            "SurveyExit",
+            "SurveyRecordTile",
             "FoundryReleaseTile",
         )
         if any(marker in tile_type for marker in special_markers):

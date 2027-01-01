@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Gameplay expansion](2027-01-01-gameplay-expansion.md) — supporting quest copy, Polaris Survey Station, and passive Red Alert recognition.
+
 - [Basement and opening playtest follow-up](2026-12-28-manual-playtest-basement-followup.md) — character and loading layouts, combat overlays, and randomized patrol sites.
 
 - [Manual playtest display and return flow](2026-12-28-manual-playtest-display-flow.md) — fullscreen, creation, story, Bestiary, town-return presentation, and ability icon review.

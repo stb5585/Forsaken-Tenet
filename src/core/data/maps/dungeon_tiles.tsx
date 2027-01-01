@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="86" columns="0">
+<tileset version="1.10" tiledversion="1.10.2" name="DungeonTiles" tilewidth="32" tileheight="32" tilecount="89" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
   <tile id="0" type="BarghestBossRoom">
     <image width="32" height="32" source="tileset/barghest_room.png"/>
@@ -258,5 +258,14 @@
   </tile>
   <tile id="85" type="FoundryFurnaceBossRoom">
     <image width="32" height="32" source="tileset/boss_path.png"/>
+  </tile>
+  <tile id="86" type="SurveyPassage">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
+  </tile>
+  <tile id="87" type="SurveyExit">
+    <image width="32" height="32" source="tileset/ladder_up.png"/>
+  </tile>
+  <tile id="88" type="SurveyRecordTile">
+    <image width="32" height="32" source="tileset/broken_gear_tile.png"/>
   </tile>
 </tileset>

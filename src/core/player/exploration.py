@@ -9,6 +9,7 @@ from ..constants import (
     CONSERVATORY_LEVEL,
     FOUNDRY_LEVEL,
     GROTTO_LEVEL,
+    SURVEY_LEVEL,
     TOWN_LOCATION,
     WATCHPOST_LEVEL,
     dungeon_depth,
@@ -102,6 +103,7 @@ class PlayerExplorationMixin:
             (BASEMENT_LEVEL, "map_thirsty_dog_basement.json"),
             (CONSERVATORY_LEVEL, "map_hollow_conservatory.json"),
             (FOUNDRY_LEVEL, "map_silent_foundry.json"),
+            (SURVEY_LEVEL, "map_polaris_survey_station.json"),
         ):
             files_by_level[level] = map_dir / filename
 

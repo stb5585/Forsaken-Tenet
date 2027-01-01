@@ -128,6 +128,9 @@ AUTHORED_TILE_ALIASES = (
     (83, "FoundryReleaseTile", "broken_gear_tile.png"),
     (84, "FoundrySentinelBossRoom", "boss_path.png"),
     (85, "FoundryFurnaceBossRoom", "boss_path.png"),
+    (86, "SurveyPassage", "broken_gear_tile.png"),
+    (87, "SurveyExit", "ladder_up.png"),
+    (88, "SurveyRecordTile", "broken_gear_tile.png"),
 )
 
 

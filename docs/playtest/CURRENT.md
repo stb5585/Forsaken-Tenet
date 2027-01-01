@@ -718,6 +718,16 @@ Automated lifecycle coverage does not close these manual acceptance items:
   equipment; investigate the remaining ordinary enemy defeats on floors
   three and five. Reaching Domingo does not establish late-game readiness.
 
+## Polaris Survey Station acceptance
+
+- After Iron Golem, follow the first floor-five passage to the marked
+  station. Read the ledger and distinguish the obsolete west arrow from
+  the paired east marks. Try the marker before reading the ledger. Save
+  and reload inside, return the way you entered, and report to Varr once.
+- Compare an earned route through Polaris with and without the station.
+  Record arrival level, promotion eligibility, supplies, and extra travel
+  before accepting the provisional reward budget.
+
 ## Funhouse attrition and ordinary blocker acceptance
 
 - Step onto the active floor-four teleporter. Verify the trap triggers
@@ -1112,3 +1122,13 @@ to time active turns and real seconds around the grounded and cooled-hide
 windows. In the true finale, exercise Oblivion while wearing a Dharma or
 Ribbon Pendant, and record the Shadow hit, survival, and stat drain when
 they occur. See the [matched follow-up](../CAMPAIGN_PROGRESSION_VERIFICATION.md#sorcerer-recovery-and-long-fight-follow-up).
+
+## Red Alert perception acceptance
+
+- Approach an unresolved Red Alert with current Wisdom just below and at
+  the class threshold. Confirm the text appears when facing the trap and
+  the exclamation mark is readable on the minimap and enlarged map.
+- Turn away and back, reload while facing the hazard, and compare
+  recognition to Find Traps and Disarm Traps. Confirm passive recognition
+  leaves movement and disarming rules intact and that resolving the trap
+  clears the map cue.

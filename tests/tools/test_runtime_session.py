@@ -180,6 +180,8 @@ def test_navigation_readiness_observes_runtime_and_entry_guards(monkeypatch):
         "grotto",
         "conservatory",
         "foundry",
+        "polaris-survey",
+        "red-alert",
         "nightmare-flight",
         "jester-masks",
         "iron-golem-vents",
@@ -294,6 +296,19 @@ def test_connected_gameplay_runtime_scenarios(tmp_path, scenario):
         assert state["conservatory"] == {"stage": "nest", "completed": False}
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (2, 11, 3)
         assert (output / "conservatory-record.png").is_file()
+    elif scenario == "red-alert":
+        assert state["red_alert"] == {
+            "visible": True,
+            "messages": 1,
+            "warned": False,
+            "triggered": False,
+        }
+        for name in ("red-alert-ahead", "red-alert-map"):
+            assert (output / f"{name}.png").is_file()
+    elif scenario == "polaris-survey":
+        assert state["survey"] == {"stage": "marker", "completed": False}
+        for name in ("survey-entry", "survey-ledger", "survey-return"):
+            assert (output / f"{name}.png").is_file()
     elif scenario == "foundry":
         assert state["foundry"] == {"released": True, "completed": True}
         assert (state["player"]["x"], state["player"]["y"], state["player"]["z"]) == (4, 0, 4)

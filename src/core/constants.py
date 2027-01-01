@@ -141,12 +141,20 @@ BASEMENT_STAIRS = (1, 4, BASEMENT_LEVEL)
 BASEMENT_BREACH = (4, 1, BASEMENT_LEVEL)
 BASEMENT_TUNNEL_ENTRY = (6, 1, BASEMENT_LEVEL)
 BASEMENT_QUEST = "The Rat King"
+SURVEY_LEVEL = 15
+SURVEY_ENTRANCE = (0, 3, 5)
+SURVEY_EXIT = (4, 5, SURVEY_LEVEL)
+SURVEY_LEDGER = (2, 4, SURVEY_LEVEL)
+SURVEY_OLD_MARKER = (2, 2, SURVEY_LEVEL)
+SURVEY_CORRECTED_MARKER = (6, 2, SURVEY_LEVEL)
+SURVEY_QUEST = "A Map With Corrections"
 INSTANCE_NAMES = {
     BASEMENT_LEVEL: "Thirsty Dog Basement",
     WATCHPOST_LEVEL: "Abandoned Watchpost",
     GROTTO_LEVEL: "Rootbound Grotto",
     CONSERVATORY_LEVEL: "Hollow Conservatory",
     FOUNDRY_LEVEL: "Silent Foundry",
+    SURVEY_LEVEL: "Polaris Survey Station",
 }
 
 
@@ -158,6 +166,7 @@ def dungeon_depth(location_z: int) -> int:
         GROTTO_LEVEL: GROTTO_ENTRANCE[2],
         CONSERVATORY_LEVEL: CONSERVATORY_ENTRANCE[2],
         FOUNDRY_LEVEL: FOUNDRY_ENTRANCE[2],
+        SURVEY_LEVEL: SURVEY_ENTRANCE[2],
     }.get(location_z, location_z)
 
 
