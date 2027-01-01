@@ -1122,3 +1122,13 @@ to time active turns and real seconds around the grounded and cooled-hide
 windows. In the true finale, exercise Oblivion while wearing a Dharma or
 Ribbon Pendant, and record the Shadow hit, survival, and stat drain when
 they occur. See the [matched follow-up](../CAMPAIGN_PROGRESSION_VERIFICATION.md#sorcerer-recovery-and-long-fight-follow-up).
+
+## Red Alert perception acceptance
+
+- Approach an unresolved Red Alert with current Wisdom just below and at
+  the class threshold. Confirm the text appears when facing the trap and
+  the exclamation mark is readable on the minimap and enlarged map.
+- Turn away and back, reload while facing the hazard, and compare
+  recognition to Find Traps and Disarm Traps. Confirm passive recognition
+  leaves movement and disarming rules intact and that resolving the trap
+  clears the map cue.

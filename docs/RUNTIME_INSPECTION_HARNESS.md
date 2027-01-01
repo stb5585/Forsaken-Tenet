@@ -66,6 +66,7 @@ with campaign checkpoints for recurring, model-free verification.
 | `patrol-report` | Read the two supply-station records in the legacy layout, assert ordered quest updates and popup dismissal, then verify navigation re-arms for the return to town. Seeded new layouts are checked in the patrol integration tests. |
 | `watchpost` | Start adjacent to the actual floor-two watchpost alcove; walk onto it, interact, inspect the first patrol record, dismiss its popup, and walk back to the paired return passage. Assert the original dungeon position and capture the area. |
 | `conservatory` | Enter from the authored floor-three alcove, inspect the first record with the accepted quest, dismiss its popup and return via the paired passage. |
+| `red-alert` | Face a Red Alert at Wisdom 15, capture both map views, turn away and back, and verify the cue never warns or triggers the trap mechanically. |
 | `polaris-survey` | Take the fixed floor-five passage, inspect the ledger with O, verify the quest stage, and return through the paired passage. |
 | `foundry` | Enter from the floor-four alcove beside a chest, traverse to the construct with the guard and ledger prerequisites seeded, interact to release it, dismiss its popup and return. This isolates interaction and presentation, not combat balance. |
 | `keyed-door` | Start west of the authored Barghest door with one Old Key. Movement is blocked before opening; cancel unlock without spending the key, confirm unlock, consume the last key, and move into the door tile. |

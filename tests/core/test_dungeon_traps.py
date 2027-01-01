@@ -314,3 +314,43 @@ def test_full_red_alert_empowers_same_floor_without_enhancing_partial_alert(dept
     assert not tile.enemy.danger_empowered
     assert tile.trap_forced_initiative
     assert "partially disable" in message
+
+
+@pytest.mark.parametrize(
+    ("class_name", "threshold"), [("Warrior", 15), ("Inquisitor", 13), ("Seeker", 11)]
+)
+def test_red_alert_cue_is_derived_from_wisdom_facing_and_current_tile(class_name, threshold):
+    position = (1, 2, 3)
+    trap = map_tiles.EmptyCavePath(*position)
+    trap.trap_type = "Red Alert"
+    player = SimpleNamespace(
+        cls=SimpleNamespace(name=class_name),
+        stats=SimpleNamespace(wisdom=threshold - 1),
+        world_dict={position: trap},
+        location_x=1,
+        location_y=3,
+        location_z=3,
+        facing="north",
+    )
+
+    assert map_tiles.red_alert_ahead(player) is None
+    player.stats.wisdom = threshold
+    assert map_tiles.red_alert_ahead(player) == position
+    assert not trap.trap_warned and not trap.trap_triggered
+    player.facing = "west"
+    assert map_tiles.red_alert_ahead(player) is None
+    player.facing = "north"
+    trap.enter = False
+    assert map_tiles.red_alert_ahead(player) is None
+
+    payload = TileStateSerializer.serialize_tile_state(player.world_dict)
+    restored = map_tiles.EmptyCavePath(*position)
+    player.world_dict[position] = restored
+    TileStateSerializer.restore_tile_state(player.world_dict, payload)
+    assert map_tiles.red_alert_ahead(player) == position
+    assert not restored.trap_warned
+    restored.trap_triggered = True
+    assert map_tiles.red_alert_ahead(player) is None
+    restored.trap_triggered = False
+    restored.trap_type = "Alert"
+    assert map_tiles.red_alert_ahead(player) is None

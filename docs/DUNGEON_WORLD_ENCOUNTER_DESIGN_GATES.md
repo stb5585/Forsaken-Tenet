@@ -367,30 +367,19 @@ opening-floor-specific candidate restriction and the deeper upshift rule.
 The [attrition study](history/CAMPAIGN_PROGRESSION_2026_12_23_TO_26.md#early-campaign-attrition-and-floor-two-readiness)
 separates the runtime change from the optional expedition-policy comparison.
 
-## Future improvement: perception and tile identification
+## Perception and tile identification
 
-Owner direction: make identification of special locations a Wisdom/perception
-mechanic, with Inquisitors and particularly Seekers adept at recognizing
-anomalies. This is a future design gate, not an implementation in the
-same-floor danger slice.
+The Red Alert pilot gives a passive **Red Alert ahead** cue for the walkable
+tile immediately in front of the player on floors one through six. It
+requires current Wisdom of 15, or 13 for Inquisitors and 11 for Seekers.
+Pygame announces each recognized location once per dungeon session and
+marks the tile with an exclamation point in both map views while visible.
 
-Current implementation is fragmented: `CavePath2` emits a text hint with
-Wisdom ≥13, Keen Eye or Oculus; hidden Red Alerts currently rely on
-Find Traps and Dexterity at attempted entry, with no separate visual
-pre-entry Red Alert indicator. The anti-magic field, fake walls, gathering
-nodes and special passages have their own hint paths.
+The cue is derived from the current stats, facing, and serialized trap state.
+It uses no discovery flag and does not set the mechanical `trap_warned` flag
+or change entry, detection or Dexterity-based disarming. Turning away, falling
+below the threshold, or resolving the trap removes the live map cue.
 
-Future work should:
-- Define shared perception/identification tiers and Wisdom scaling;
-  distinguish detection, identification and disarm, with stronger
-  Inquisitor/Seeker anomaly recognition. Keep physical trap disarming
-  Dexterity/skill-based, and preserve other specialist niches.
-- Give detected Red Alerts, stronger corridors, anti-magic fields and
-  other special tiles distinct diegetic or UI indicators and contextual
-  text, without relying solely on color. Undetected tiles must not leak
-  hidden information; resolved traps must not retain an active warning.
-- Reconcile first-person and map presentation, remembered discoveries,
-  explicit scouting/detection tools, and save/load behavior. Decide
-  thresholds, range, uncertainty, and class/equipment bonuses before
-  implementation. Verify with low/high-Wisdom, base-class, Inquisitor
-  and Seeker playtests and regressions.
+CavePath2, MP Lock, fake walls, gathering nodes, and special passages retain
+their own hints. Shared identification tiers, longer range, remembered
+discoveries, and other hazard cues remain future design work.

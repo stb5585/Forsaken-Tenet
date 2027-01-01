@@ -82,6 +82,14 @@ def create_scene(scenario):
     if scenario == "keyed-door":
         player.location_x, player.location_y, player.location_z = (10, 18, 1)
         player.modify_inventory(items.OldKey())
+    if scenario == "red-alert":
+        player.location_x, player.location_y, player.location_z = (1, 3, 5)
+        player.facing = "south"
+        player.stats.wisdom = 15
+        trap = player.world_dict[(1, 4, 5)]
+        trap.trap_type = "Red Alert"
+        trap.trap_triggered = trap.trap_warned = False
+        game._runtime_red_alert_tile = trap
     if scenario == "watchpost":
         player.location_x, player.location_y, player.location_z = (1, 3, 2)
         player.facing = "west"
@@ -209,6 +217,7 @@ def create_scene(scenario):
         "conservatory",
         "foundry",
         "polaris-survey",
+        "red-alert",
     ):
         # Keep this controlled fixture focused on movement and UI, not ambient encounters.
         game._random_combat = False
@@ -444,6 +453,16 @@ def snapshot(game, runtime, frame):
                 "barghest_door_locked": _scalar(getattr(door, "locked", None)),
             }
     manager = game.dungeon_manager
+    trap = getattr(game, "_runtime_red_alert_tile", None)
+    if trap is not None:
+        from src.core import map_tiles
+
+        result["red_alert"] = {
+            "visible": map_tiles.red_alert_ahead(player) is not None,
+            "messages": manager.messages.count("Red Alert ahead."),
+            "warned": trap.trap_warned,
+            "triggered": trap.trap_triggered,
+        }
     combat = getattr(manager, "combat_manager", None)
     engine = getattr(combat, "engine", None)
     if engine is not None:

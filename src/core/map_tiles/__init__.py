@@ -225,5 +225,6 @@ from .traps import (
     disarm_tile_trap,
     find_trap_warning,
     pop_trap_feedback,
+    red_alert_ahead,
     trigger_tile_trap,
 )

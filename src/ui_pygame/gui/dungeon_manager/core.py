@@ -82,6 +82,7 @@ class DungeonCoreMixin:
         self.message_lines_per_page = 4
         self.message_scroll_offset = 0
         self._announced_perception_positions: set[tuple[str, int, int, int]] = set()
+        self._announced_red_alert_positions: set[tuple[int, int, int]] = set()
 
         # Control state
         self.running = True
