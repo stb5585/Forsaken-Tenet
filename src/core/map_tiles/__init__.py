@@ -209,6 +209,7 @@ from .rules import (
 from .special import (
     AntiMagicSwitch,
     Boulder,
+    BoulderOptions,
     Portal,
     Rotator,
     Trap,

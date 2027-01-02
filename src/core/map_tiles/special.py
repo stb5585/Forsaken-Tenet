@@ -70,7 +70,7 @@ class BoulderOptions:
     read: bool
 
 
-def boulder_options(player, tile):
+def boulder_options(player, tile) -> BoulderOptions:
     """Return eligible reward steps; do not award items until their notices finish."""
     progress = _ensure_chalice_progress(player.quest_dict.get("Side", {}).get(CHALICE_QUEST_NAME))
     map_ready = bool(progress and progress.get("Hooded") and not progress.get("Map"))

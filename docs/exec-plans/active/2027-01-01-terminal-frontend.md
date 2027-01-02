@@ -102,6 +102,18 @@ strict typing (31 source files), compilation and diff whitespace checks
 passed. Actual tmux/mobile acceptance and the full CI coverage suite remain
 required.
 
+CI follow-up: the first PR 185 full-suite run reported 5,088 passes and
+one failure in the split map-tile export contract. The new shared
+`BoulderOptions` result was missing from the public facade and explicit
+added-class inventory. Export it, annotate the result, and retain the
+original 85-class baseline and identity checks for every split class.
+The boulder regression verifies the public result before and after the
+reward claims. All 176 focused export, map-tile, terminal, PyGame dungeon
+and dependency tests passed; the repository-wide formatting, Ruff, context,
+dependency architecture, asset budget, taxonomy, contact fit, typing,
+compilation and whitespace checks passed again. Full-suite CI requalification
+is pending.
+
 ## Handoff
 
 Human review of the first slice after CI and Linux workstation qualification.
