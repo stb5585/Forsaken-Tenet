@@ -1,6 +1,7 @@
 """Interactive terminal playtest session over ordinary authored dungeon paths."""
 
-from src.core import items, map_tiles, quest_progress
+from src.core import dungeon_interactions, items, map_tiles, quest_progress
+from src.core.abilities import detects_encounter
 from src.core.constants import TOWN_LOCATION
 from src.core.data.data_loader import get_special_events
 from src.core.enemies import random_enemy_candidates
@@ -29,6 +30,26 @@ ORDINARY_PATHS = (
     map_tiles.CavePath2,
     map_tiles.EmptyCavePath,
 )
+ORDINARY_CHESTS = (
+    map_tiles.UnlockedChestRoom,
+    map_tiles.UnlockedChestRoom2,
+    map_tiles.LockedChestRoom,
+    map_tiles.LockedChestRoom2,
+)
+DOORS = (map_tiles.LockedDoor, map_tiles.OreVaultDoor)
+STAIRS = (map_tiles.StairsUp, map_tiles.StairsDown)
+LADDERS = (map_tiles.LadderUp, map_tiles.LadderDown)
+ENVIRONMENT = (
+    map_tiles.WarningTile,
+    map_tiles.FirePath,
+    map_tiles.FakeWall,
+    map_tiles.RubbleTile,
+    map_tiles.RootGrowthTile,
+    map_tiles.FungusPatchTile,
+    map_tiles.CrystalClusterTile,
+    map_tiles.BonePileTile,
+    map_tiles.BrokenGearTile,
+)
 FACING_GLYPHS = {"north": "^", "east": ">", "south": "v", "west": "<"}
 
 
@@ -40,6 +61,13 @@ def position(player):
 def supported_path(tile):
     """Only authored ordinary paths in the six campaign dungeon floors are ported."""
     return type(tile) in ORDINARY_PATHS and 1 <= tile.z <= 6 and tile.enter
+
+
+def supported_tile(tile):
+    """Allow only explicitly ported terrain, excluding story and instance subclasses."""
+    return (
+        type(tile) in ORDINARY_PATHS + DOORS + STAIRS + LADDERS + ENVIRONMENT and 1 <= tile.z <= 6
+    )
 
 
 def map_lines(player, radius=3):
@@ -54,7 +82,26 @@ def map_lines(player, radius=3):
                 glyph = FACING_GLYPHS[player.facing]
             elif tile is None or not (tile.near or tile.visited):
                 glyph = " "
-            elif supported_path(tile):
+            elif type(tile) in ORDINARY_CHESTS:
+                glyph = "c" if tile.open else "C"
+            elif type(tile) in DOORS:
+                if type(
+                    tile
+                ) is map_tiles.OreVaultDoor and not dungeon_interactions.vault_door_visible(
+                    player, tile
+                ):
+                    glyph = "#"
+                else:
+                    glyph = "/" if tile.open else "D"
+            elif type(tile) in (map_tiles.StairsUp, map_tiles.LadderUp):
+                glyph = "<"
+            elif type(tile) in (map_tiles.StairsDown, map_tiles.LadderDown):
+                glyph = ">"
+            elif type(tile) is map_tiles.FirePath:
+                glyph = "!"
+            elif type(tile) is map_tiles.FakeWall and not tile.visited:
+                glyph = "#"
+            elif supported_tile(tile):
                 glyph = "."
             elif not tile.enter:
                 glyph = "#"
@@ -195,22 +242,165 @@ class TerminalApplication:
             x, y, z = position(player)
             dx, dy = DIRECTIONS[player.facing]["move"]
             tile = player.world_dict.get((x + dx, y + dy, z))
-            if not supported_path(tile):
+            if not supported_tile(tile):
                 self.last_message = "Blocked wall or unported interaction. Choose another path."
                 return
-            if not player.move_forward(self):
-                self.last_message = "Movement refused by the core."
+            blocker = dungeon_interactions.tile_entry_blocker(tile)
+            if blocker:
+                self.last_message = blocker.replace("Press O", "Interact")
                 return
-            location_message = quest_progress.record_location(player, position(player))
+            if type(tile) in STAIRS:
+                dz = -1 if type(tile) is map_tiles.StairsUp else 1
+                destination = dungeon_interactions.stair_destination(
+                    player, dz, origin=(tile.x, tile.y, tile.z)
+                )
+                if not self.stair_landing_supported(destination):
+                    self.last_message = "Unported or invalid stair landing; movement stopped."
+                    return
+            warning = dungeon_interactions.trap_warning(tile, player)
+            if warning:
+                self.last_message = warning
+                return
+            dungeon_interactions.advance_position(player, dx, dy)
+            messages = [dungeon_interactions.check_hidden_cache(player)]
+            messages.append(quest_progress.record_location(player, position(player)))
+            if type(tile) in STAIRS:
+                self.use_stairs(dz)
+                self.last_message = " | ".join(
+                    message.strip() for message in (*messages, self.last_message) if message
+                )
+                return
+            hp = player.health.current
             tile.modify_player(self)
-            self.last_message = location_message or "Moved forward."
+            messages.extend(map_tiles.pop_cambion_messages(player))
+            map_tiles.pop_trap_feedback(player)
+            if type(tile) is map_tiles.FirePath and player.health.current < hp:
+                messages.append(f"The heat sears you for {hp - player.health.current} damage!")
             if not player.is_alive():
                 self.menu.message("Defeat", player.death())
-            elif player.state == "fight" and tile.enemy is not None and not player.in_town():
-                outcome = run_combat(player, tile, self.menu, game=self)
-                self.last_message = f"Combat: {outcome.result}"
+            elif getattr(tile, "enemy", None) is not None and not player.in_town():
+                enemy = tile.enemy
+                if not enemy.is_alive():
+                    tile.enemy = None
+                elif (
+                    getattr(tile, "detectable_random_encounter", False)
+                    and detects_encounter(player, enemy)
+                    and self.menu.choose(
+                        f"Detect {enemy.enemy_typ} reveals {enemy.name}. Fight it?",
+                        ["Fight", "Avoid"],
+                    )
+                    != 0
+                ):
+                    tile.enemy = None
+                    tile.detectable_random_encounter = False
+                    player.state = "normal"
+                    messages.append(f"You avoid the {enemy.name}.")
+                else:
+                    player.state = "fight"
+                    outcome = run_combat(player, tile, self.menu, game=self)
+                    messages.append(f"Combat: {outcome.result}")
+            self.last_message = (
+                " | ".join(message.strip() for message in messages if message) or "Moved forward."
+            )
         else:
             raise ValueError(f"Unsupported movement command: {command}")
+
+    def stair_landing_supported(self, destination):
+        """Do not enter unported scripted tiles or invalid endpoints through stairs."""
+        if destination == TOWN_LOCATION:
+            return True  # Town services are deferred; arrival returns to staging.
+        tile = self.player_char.world_dict.get(destination)
+        return supported_tile(tile) and not dungeon_interactions.tile_entry_blocker(tile)
+
+    def use_stairs(self, dz):
+        """Use the shared authored endpoint; ladders require an explicit command."""
+        player = self.player_char
+        destination = dungeon_interactions.stair_destination(player, dz)
+        if destination is None:
+            self.last_message = "There are no stairs or ladders in that direction."
+            return
+        if not self.stair_landing_supported(destination):
+            self.last_message = "Unported or invalid stair landing; travel stopped."
+            return
+        dungeon_interactions.apply_stair_destination(player, destination)
+        self.last_message = (
+            "Returned to town staging; town services are not ported."
+            if player.in_town()
+            else f"Now on dungeon level {player.location_z}."
+        )
+        if dz == 1:
+            message = dungeon_interactions.check_hidden_cache(player)
+            if message:
+                self.last_message += " " + message
+
+    def interact(self):
+        """Present the shared lock/chest/gathering interactions for adjacent terrain."""
+        player = self.player_char
+        x, y, z = position(player)
+        dx, dy = DIRECTIONS[player.facing]["move"]
+        ahead = player.world_dict.get((x + dx, y + dy, z))
+        current = player.world_dict.get(position(player))
+        if type(ahead) in DOORS:
+            result = dungeon_interactions.unlock_door(player, ahead)
+            if result.needs_confirmation:
+                confirmed = (
+                    self.menu.choose("Use Old Key to unlock door?", ["Use Old Key", "Cancel"]) == 0
+                )
+                result = dungeon_interactions.unlock_door(player, ahead, confirmed=confirmed)
+            self.last_message = " ".join(result.messages)
+        elif type(ahead) in ORDINARY_CHESTS:
+            self.interact_chest(ahead)
+        elif map_tiles.definition_for_tile(current) is not None:
+            if not map_tiles.can_identify_gathering_node(player, current):
+                self.last_message = (
+                    "You lack the knowledge to identify or harvest this unfamiliar growth."
+                )
+                return
+            item = map_tiles.harvest_gathering_node(player, current)
+            self.last_message = (
+                f"Gathered {item.name}." if item else "This resource has already been harvested."
+            )
+        else:
+            self.last_message = "Nothing supported to interact with here."
+
+    def interact_chest(self, tile):
+        """Resolve a chest without duplicating key, mimic or reward rules."""
+        player = self.player_char
+        kind = type(tile).__name__
+        if tile.open:
+            self.last_message = " ".join(
+                dungeon_interactions.recover_open_chest(player, tile).messages
+            )
+            return
+        messages = []
+        if tile.locked:
+            result = dungeon_interactions.unlock_chest(player, tile)
+            if result.needs_confirmation:
+                confirmed = self.menu.choose("Use Key to unlock chest?", ["Use Key", "Cancel"]) == 0
+                result = dungeon_interactions.unlock_chest(player, tile, confirmed=confirmed)
+            messages.extend(result.messages)
+            if not result.changed:
+                self.last_message = " ".join(messages)
+                return
+        enemy = dungeon_interactions.chest_mimic(player, tile, kind)
+        victory = False
+        if enemy is not None:
+            self.menu.message("Chest", "There is a Mimic in the chest!")
+            outcome = run_combat(player, tile, self.menu, game=self)
+            victory = outcome.result == "victory"
+            if not victory:
+                self.last_message = f"Chest combat: {outcome.result}; chest remains unopened."
+                return
+        notices, rewards = dungeon_interactions.complete_chest(player, tile, kind, victory=victory)
+        messages.extend(notices)
+        for reward in rewards:
+            self.menu.message(
+                reward.label, reward.item.name if reward.item else "The chest is empty."
+            )
+            message = reward.grant(player)
+            if message:
+                messages.append(message)
+        self.last_message = " ".join(messages) or "Chest opened."
 
     def practice_encounter(self):
         """Select an ordinary enemy from the actual encounter catalog on this floor."""
@@ -338,7 +528,11 @@ class TerminalApplication:
         ]
         while True:
             tile = player.world_dict.get(position(player))
-            on_path = supported_path(tile) and player.is_alive()
+            on_path = (
+                supported_tile(tile)
+                and not dungeon_interactions.tile_entry_blocker(tile)
+                and player.is_alive()
+            )
             options = [label for label, _ in navigation] if on_path else []
             handlers = (
                 [lambda command=command: self.move(command) for _, command in navigation]
@@ -346,13 +540,21 @@ class TerminalApplication:
                 else []
             )
             if on_path:
-                options += ["Select practice encounter", "View discovered map"]
+                if supported_path(tile):
+                    options.append("Select practice encounter")
+                    handlers.append(self.practice_encounter)
+                options += ["View discovered map", "Interact"]
                 handlers += [
-                    self.practice_encounter,
                     lambda: self.menu.message(
-                        "Map (# wall, ? unported)", "\n".join(map_lines(player))
+                        "Map (# wall, D door, C chest, </> stairs, ! heat, ? unported)",
+                        "\n".join(map_lines(player)),
                     ),
+                    self.interact,
                 ]
+                if type(tile) in STAIRS + LADDERS:
+                    up = type(tile) in (map_tiles.StairsUp, map_tiles.LadderUp)
+                    options.append("Use stairs/ladder up" if up else "Use stairs/ladder down")
+                    handlers.append(lambda dz=-1 if up else 1: self.use_stairs(dz))
             options += ["Character and inventory", "Spend progression points"]
             handlers += [self.inspect, self.progression]
             if player.is_alive():
@@ -367,6 +569,10 @@ class TerminalApplication:
                 + (map_lines(player, radius=2) if on_path else [])
                 + [
                     f"Position {position(player)} | Facing {player.facing}",
+                    "Red Alert ahead!" if map_tiles.red_alert_ahead(player) else "",
+                    map_tiles.gathering_hint(player, tile, current_tile=True).replace(
+                        "Press O", "Interact"
+                    ),
                     self.last_message,
                 ]
             )

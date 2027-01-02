@@ -32,6 +32,16 @@ resize, and abandon a fight. Verify the original save remains unchanged.
 Record terminal client, size, TERM and results. Automated PTY smoke evidence
 does not establish actual tmux or mobile client acceptance.
 
+From a copied save with an Old Key at (12, 18, 1), face west. Move forward
+against the locked door, Interact and cancel, then confirm; verify one key
+is consumed and entry succeeds. Face an ordinary chest, cancel/confirm its
+Key prompt, inspect loot/Chest Lock and interact again to confirm no duplicate.
+Test a mimic encounter (victory opens; flee does not), enter the stairs at
+(3, 0, 1) both directions and use the paired ladders at (0, 19, 2).
+Compare trap warning/disarm, Red Alert entry, fire damage and specialist
+harvest in PyGame and terminal. Verify unavailable story/instance landings
+remain blocked, and no source save write occurs.
+
 ## Campaign continuity acceptance
 
 Start a new character (schema-2 saves are intentionally incompatible). Follow

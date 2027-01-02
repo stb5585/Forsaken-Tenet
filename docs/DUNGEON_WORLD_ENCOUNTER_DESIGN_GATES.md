@@ -167,6 +167,13 @@ authored behavior remains the compatibility baseline:
 - inventory grant timing;
 - empty chest fallback.
 
+The shared `src/core/dungeon_interactions.py` service now owns lock selection,
+key consent/consumption, mimic creation, chest completion and staged loot
+rewards for both frontends. PyGame retains its existing modal presentation
+and grant timing; terminal practice uses the same operations without
+campaign persistence. Funhouse token policy remains in the service for the
+graphical caller, but the terminal does not yet expose the Funhouse instance.
+
 Future chest-randomness changes may tune loot tables or mimic odds, but they
 must not introduce chest respawns without a separate save/state spec.
 

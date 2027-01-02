@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Share dungeon lock, chest/mimic/loot and stair-landing operations between
+  graphical and terminal playtesting; port keyed doors, ordinary chests,
+  stairs/ladders, traps, fire and specialist gathering without changing authored
+  maps, item costs or save schema. Scripted rooms and town services remain deferred.
+
 - Restore a checkout-only curses playtest frontend for Linux terminals and SSH,
   using the current character creation, movement, combat, equipment and
   progression services. Current saves are copied into a disposable data root;
