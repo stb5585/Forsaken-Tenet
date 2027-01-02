@@ -1,5 +1,7 @@
 # Active execution plans
 
+- [Terminal frontend restoration](2027-01-01-terminal-frontend.md) — isolated playable slice, future interaction parity and remote qualification.
+
 - [Gameplay expansion](2027-01-01-gameplay-expansion.md) — supporting quest copy, Polaris Survey Station, and passive Red Alert recognition.
 
 - [Basement and opening playtest follow-up](2026-12-28-manual-playtest-basement-followup.md) — character and loading layouts, combat overlays, and randomized patrol sites.

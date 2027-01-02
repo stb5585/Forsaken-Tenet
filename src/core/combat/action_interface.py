@@ -393,3 +393,18 @@ def combat_interface_snapshot(engine: Any, player: Any) -> CombatInterfaceSnapsh
         timeline=timeline,
         environmental_effects=environmental_effect_presentations(player),
     )
+
+
+def combat_item_is_usable(item: Any, *, support_only: bool = False) -> bool:
+    """Return the shared combat item picker eligibility."""
+    subtyp = getattr(item, "subtyp", "")
+    if (
+        subtyp in {"Health", "Mana", "Elixir", "Status"}
+        or getattr(item, "name", "") == "Water Bladder"
+    ):
+        return True
+    if support_only:
+        return False
+    if subtyp == "Scroll":
+        return hasattr(item, "spell")
+    return False

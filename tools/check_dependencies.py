@@ -23,6 +23,8 @@ ALLOWED_LAYERS = {
     "ui_common": {"foundation", "contracts", "ui_common"},
     "ui_pygame": {"foundation", "contracts", "core", "ui_common", "ui_pygame"},
     "entrypoint": {"foundation", "contracts", "core", "ui_common", "ui_pygame", "entrypoint"},
+    "ui_terminal": {"foundation", "contracts", "core", "ui_common", "ui_terminal"},
+    "terminal_entrypoint": {"ui_terminal", "terminal_entrypoint"},
 }
 # Runtime third-party import roots measured from the pinned tree and declared
 # in pyproject.toml (distribution names do not always match Python imports).
@@ -33,9 +35,11 @@ ALLOWED_EXTERNAL_ROOTS = {
     "ui_common": set(),
     "ui_pygame": {"PIL", "numpy", "pygame"},
     "entrypoint": set(),
+    "ui_terminal": set(),
+    "terminal_entrypoint": set(),
 }
 DISPLAY_IMPORTS = frozenset({"pygame", "pygame_gui", "curses", "_curses", "tkinter", "_tkinter"})
-UNQUALIFIED_PROJECT_ROOTS = frozenset({"core", "ui_common", "ui_pygame", "paths"})
+UNQUALIFIED_PROJECT_ROOTS = frozenset({"core", "ui_common", "ui_pygame", "ui_terminal", "paths"})
 
 Edge = tuple[str, str]
 
@@ -66,11 +70,14 @@ def layer_for(module: str) -> str | None:
         return "foundation"
     if module == "game_pygame":
         return "entrypoint"
+    if module == "game_terminal":
+        return "terminal_entrypoint"
     for prefix, layer in (
         ("src.core.contracts", "contracts"),
         ("src.core", "core"),
         ("src.ui_common", "ui_common"),
         ("src.ui_pygame", "ui_pygame"),
+        ("src.ui_terminal", "ui_terminal"),
     ):
         if module == prefix or module.startswith(prefix + "."):
             return layer
@@ -256,7 +263,7 @@ def _call_argument(node: ast.Call, position: int, name: str) -> ast.expr | None:
 
 
 def scan(root: Path) -> Inventory:
-    """Parse every Python runtime module under src and the desktop entry point."""
+    """Parse every runtime module and both frontend entry points."""
     files = sorted((root / "src").rglob("*.py"))
     entrypoint = root / "game_pygame.py"
     errors = []
@@ -266,6 +273,11 @@ def scan(root: Path) -> Inventory:
         files.append(entrypoint)
     else:
         errors.append("game_pygame.py: desktop entry point missing.")
+    terminal_entrypoint = root / "game_terminal.py"
+    if terminal_entrypoint.is_file():
+        files.append(terminal_entrypoint)
+    elif (root / "src/ui_terminal").is_dir():
+        errors.append("game_terminal.py: terminal entry point missing.")
     modules = {}
     for path in files:
         name = _module_name(path.relative_to(root))
@@ -304,7 +316,7 @@ def boundary_errors(inventory: Inventory) -> list[str]:
         top_level = ref.target.split(".")[0]
         if top_level in UNQUALIFIED_PROJECT_ROOTS:
             reason = "use an explicit src.* or package-relative project import"
-        elif top_level == "src" or ref.target == "game_pygame":
+        elif top_level == "src" or ref.target in {"game_pygame", "game_terminal"}:
             if ref.target not in inventory.modules:
                 reason = "unresolved internal module; use an existing canonical import"
             elif target_layer not in ALLOWED_LAYERS.get(source_layer, set()):
@@ -315,6 +327,12 @@ def boundary_errors(inventory: Inventory) -> list[str]:
             top_level in DISPLAY_IMPORTS
         ):
             reason = "keep display and device dependencies inside the frontend"
+        elif source_layer in {"ui_terminal", "terminal_entrypoint"} and (
+            top_level in DISPLAY_IMPORTS - {"curses", "_curses"}
+        ):
+            reason = "terminal frontend must not import graphical or other display devices"
+        elif source_layer in {"ui_pygame", "entrypoint"} and top_level in {"curses", "_curses"}:
+            reason = "curses belongs only to the terminal frontend"
         elif (
             top_level not in sys.stdlib_module_names
             and top_level not in ALLOWED_EXTERNAL_ROOTS.get(source_layer, set())

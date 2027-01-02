@@ -1,0 +1,64 @@
+# Execution plan: terminal frontend restoration
+
+Status: Active — first playable development slice submitted for review.
+
+## Goal and scope
+
+- Restore a useful terminal-based core playtesting frontend, prioritizing
+  reuse of archived menu behavior and modern core APIs without restoring
+  obsolete compatibility methods.
+- Current starting revision: master `b31c44f` (PR 182). Original recovery
+  source: `a980649a73c965c4ad1db56f22d79773e7950a2d` (pre-retirement).
+- PyGame remains the supported campaign product. No balance, save schema,
+  story progression or distribution changes. See the
+  [terminal contract](../../TERMINAL_PLAYTEST.md) and
+  [architecture](../../ARCHITECTURE.md).
+
+## Milestones
+
+- [x] Recover old frontend history, compare APIs and choose a bounded slice.
+- [x] Adapt reverse-highlight menu behavior, shared input commands and
+  resize-safe terminal entry point.
+- [x] Extract shared new-character factory and item-picker eligibility,
+  retaining current PyGame behavior.
+- [x] Port ordinary exploration, interactive core combat, equipment,
+  progression and read-only save-copy import; enforce layer isolation.
+- [x] Add focused controller, dependency and real PTY regressions.
+- [ ] Owner manual tmux detach/reconnect and mobile SSH client qualification.
+- [ ] Next slice: route stairs, doors, chest/loot and special interaction
+  orchestration through shared domain services rather than copying PyGame.
+- [ ] Later slices: town, quest/dialogue and scripted boss flow; genuine
+  campaign save/export only after the corresponding gates are covered.
+
+## Decisions and blockers
+
+The original archived fixed-size windows, game loop and compatibility layer
+were not cherry-picked wholesale because they depend on retired callbacks,
+single-enemy menu actions and stale persistence contracts. Reuse the
+presentation conventions and active core APIs instead. A session uses
+a disposable writable root; an explicitly selected practice floor is not
+campaign travel. Unsupported interactions are blocked rather than skipped.
+No change to the active PyGame default entry point.
+
+## Verification
+
+Local pinned-checkout verification:
+- 10 terminal tests passed, including real Linux PTY resize/save isolation,
+  real combat settlement, spell/consumable use and equipment selection.
+- 126 existing PyGame game, combat manager and dependency tests passed;
+  the dependency gate separately verifies the new terminal boundary.
+- Real PyGame runtime replay: application, application-load, combat and
+  keyed-door passed.
+- Repository-wide Black, isort, Ruff, context, dependencies, asset budget,
+  ability taxonomy, deterministic contact fit, strict typing baseline and
+  compile checks passed.
+- Full coverage suite in progress at publication preparation; CI runs the
+  complete suite and all runtime scenarios before acceptance.
+- The PTY smoke is not actual tmux/hardware evidence; that qualification
+  remains in the manual playtest queue.
+
+## Handoff
+
+Human review of the first slice after CI and Linux workstation qualification.
+Expand only through modern shared APIs and update the terminal contract and
+manual queue as each additional interaction family is accepted.

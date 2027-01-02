@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Restore a checkout-only curses playtest frontend for Linux terminals and SSH,
+  using the current character creation, movement, combat, equipment and
+  progression services. Current saves are copied into a disposable data root;
+  unsupported story, town and special interactions remain unported.
+
 - Make Fourfold Surge trainable at level 75 after Storm Memory. A new aspect
   can replace a duplicate when Harmony is full.
 - Keep flight transitions out of the combat log and enemy labels.

@@ -62,10 +62,10 @@ jobs:
           retention-days: 7
 
       - name: Check formatting
-        run: python -m black --workers 1 --check src tests tools game_pygame.py
+        run: python -m black --workers 1 --check src tests tools game_pygame.py game_terminal.py
 
       - name: Check import order
-        run: python -m isort --check-only src tests tools game_pygame.py
+        run: python -m isort --check-only src tests tools game_pygame.py game_terminal.py
 
       - name: Run Ruff correctness checks
         run: python -m ruff check src
