@@ -6,6 +6,12 @@ used for deeper class-kit work. The foundational gameplay refactors are stable;
 the manual evidence queue is active and focused regression requirements remain
 active.
 
+The checkout-only terminal playtest frontend exposes specialized combat and
+promotion selectors through existing shared eligibility and class rules. It
+is a diagnostic surface, not a separate class-kit implementation. No new
+Totem aspect eligibility or interactive multi-cast rules are introduced;
+configuration outside combat remains scoped to the supported graphical flows.
+
 ## Promotion Kit V1 Status
 
 Status: `Critical Closure Shipped; Manual Tuning Evidence Active`

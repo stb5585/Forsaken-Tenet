@@ -1,6 +1,6 @@
 # Execution plan: terminal frontend restoration
 
-Status: Active — PR 184 merged; third special interaction/optional instance slice review-ready.
+Status: Active — PR 185 merged; fourth combat/progression selector slice review-ready.
 
 ## Goal and scope
 
@@ -35,7 +35,11 @@ Status: Active — PR 184 merged; third special interaction/optional instance sl
   guard settlement/retreat. Port supported relic/warp/boulder/vault/Joffrey
   interactions and copied-save basement traversal.
 - [ ] Manual acceptance of special interactions and optional expeditions.
-- [ ] Port additional ability selectors in a separate bounded slice.
+- [x] Fourth slice: share combat eligibility/option catalogs, port specialized
+  combat selectors, owner support and gated promotions with permanent choices.
+- [ ] Manual acceptance of specialized selectors and permanent choices.
+- [ ] Remaining advanced class configuration/selection where supported by
+  authoritative core rules.
 - [ ] Port remaining special interactions (spring/Nimue, water communion,
   scripted realm entry/defeat/exit and Liora) with their existing gates.
 - [ ] Later slices: town, quest/dialogue and scripted boss flow; genuine
@@ -113,6 +117,30 @@ and dependency tests passed; the repository-wide formatting, Ruff, context,
 dependency architecture, asset budget, taxonomy, contact fit, typing,
 compilation and whitespace checks passed again. Full-suite CI requalification
 is pending.
+
+## Fourth-slice verification
+
+Starting revision: master `1a5f471` (merged PR 185). Extend the shared action
+presentation and existing promotion transaction without changing balance, level
+or point gates, class mechanics, maps, save format or distribution. The terminal
+stages secondary weapon and contract choices until an action is submitted,
+uses the engine owner-support path, and confirms permanent choices through core
+APIs. Graphical ordinary and direct shortcut selections now use the same
+secondary chooser flow. The promotion PTY case checks the copied save before
+and after the actual Paladin/vow screens. The combat consumable fixture now
+starts injured to eliminate the initiative-dependent full-health potion check.
+
+569 focused terminal, graphical, combat, progression, class-kit, paired
+encounter/integration, compatibility facade and dependency tests passed.
+Five real graphical runtime replays passed: combat, paired-combat,
+nightmare-flight, jester-masks and application-load. Repository-wide Black
+(798 files), isort, Ruff, context, dependency architecture, asset budget,
+ability taxonomy, deterministic contact fit, strict typing (31 source files),
+compilation and diff whitespace checks passed. Full coverage CI and manual
+SSH/tmux/mobile qualification remain acceptance requirements. Totem aspect
+selection lacks an active shared unlocked-aspect API, so no new eligibility
+or multi-cast rules are introduced; out-of-combat class configuration remains
+deferred.
 
 ## Handoff
 

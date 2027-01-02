@@ -144,10 +144,10 @@ class TurnExecutionMixin:
                     target_ids = (self._focus_target_id,)
         return ActionIntent(action_id=action_id, choice=choice, target_ids=target_ids)
 
-    def _ability_for_action(self, action: str, choice: str | None):
+    def _ability_for_action(self, action: str, choice: str | None, *, actor=None):
         if not choice:
             return None
-        actor = self.attacker if self.attacker is not None else self.player
+        actor = actor if actor is not None else (self.attacker or self.player)
         if actor is None:
             return None
         spellbook = getattr(actor, "spellbook", {})
@@ -161,6 +161,8 @@ class TurnExecutionMixin:
         self,
         action: str,
         choice: str | None,
+        *,
+        actor=None,
     ) -> TargetScope:
         """Derive the canonical target scope for a legacy action."""
         if action in {
@@ -185,7 +187,7 @@ class TurnExecutionMixin:
                 import re
 
                 item_key = re.split(r"\s{2,}", choice)[0]
-                actor = self.attacker if self.attacker is not None else self.player
+                actor = actor if actor is not None else (self.attacker or self.player)
                 items = getattr(actor, "inventory", {}).get(item_key, [])
                 item = items[0] if items else None
                 if isinstance(item, type):
@@ -197,7 +199,7 @@ class TurnExecutionMixin:
                 ):
                     return TargetScope.SINGLE_OPPONENT
             return TargetScope.SELF
-        ability = self._ability_for_action(action, choice)
+        ability = self._ability_for_action(action, choice, actor=actor)
         if ability is not None:
             declared = getattr(ability, "target_scope", TargetScope.SINGLE_OPPONENT)
             raw_data = getattr(ability, "_raw_data", {})
@@ -220,9 +222,11 @@ class TurnExecutionMixin:
         self,
         action: str,
         choice: str | None = None,
+        *,
+        actor=None,
     ) -> TargetScope:
-        """Return the canonical target scope for a prospective action."""
-        return self._target_scope_for_action(action, choice)
+        """Return the canonical scope, including prospective summon-owner actions."""
+        return self._target_scope_for_action(action, choice, actor=actor)
 
     def _reject_intent(
         self,

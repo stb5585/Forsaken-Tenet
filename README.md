@@ -125,8 +125,9 @@ SSH session or tmux pane:
 It can create a character, explore ordinary terrain, doors, chests, stairs,
 ladders, traps and gathering nodes on the six dungeon floors, interact with
 relics and other supported special tiles, traverse five optional expeditions
-and fight their local guards. It uses the real combat engine, equipment and
-supported progression and can inspect a copied current save (including a
+and fight their local guards. It uses the real combat engine, including
+specialized class selectors, companion and summon support, and gated
+promotion/class choices, and can inspect a copied current save (including a
 basement route). No campaign saves are written; the working copy and
 temporary data are discarded at exit. See the
 [terminal playtest contract](docs/TERMINAL_PLAYTEST.md) for controls, supported

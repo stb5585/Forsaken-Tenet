@@ -13,12 +13,21 @@ import pytest
 from src.core import items
 from src.core.constants import WATCHPOST_ENTRANCE
 from src.core.player.creation import create_player_character
+from src.core.progression import (
+    TREE_NODES,
+    NodeState,
+    available_nodes,
+    ensure_progression,
+    prerequisite_groups,
+)
 from src.core.save_system import SaveManager
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux PTY qualification")
 
 
-@pytest.mark.parametrize("scenario", ["resize-combat", "keyed-door", "instance-return"])
+@pytest.mark.parametrize(
+    "scenario", ["resize-combat", "keyed-door", "instance-return", "promotion"]
+)
 def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scenario):
     import fcntl
     import pty
@@ -35,6 +44,30 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scena
     elif scenario == "instance-return":
         player.change_location(*WATCHPOST_ENTRANCE)
         player.facing = "east"
+    elif scenario == "promotion":
+        # Checkpoint fixture only: seed authored prerequisites, then use actual
+        # progression service and selection screens for the purchase.
+        player.level.level = 30
+        for key in ("strength", "intel", "wisdom", "con", "charisma", "dex"):
+            setattr(player.stats, key, 30)
+        state = ensure_progression(player)
+        state.level = 30
+        state.unspent_points = 10
+        node_id = "warrior.promotion.paladin"
+
+        def own(node):
+            for group in prerequisite_groups(node):
+                parent = group[0]
+                own(TREE_NODES[parent])
+                state.purchased_node_ids.add(parent)
+
+        own(TREE_NODES[node_id])
+        options = [
+            status.node.id
+            for status in available_nodes(player)
+            if status.state == NodeState.AVAILABLE
+        ]
+        promotion_index = options.index(node_id)
     assert SaveManager.save_player(player, "hero.save")
     file = source / "hero.save"
     original = file.read_bytes()
@@ -96,6 +129,27 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scena
             expect(b"Abandoned Watchpost")
             send(b"6")
             expect(b"Dungeon floor 2")
+            send(b"q")
+            expect(b"terminal playtest")
+            send(b"q")
+        elif scenario == "promotion":
+            expect(b"Playtest staging")
+            send(b"2")
+            expect(b"Promote: Paladin (2 PP)")
+            send(b"s" * promotion_index + b"\n")
+            expect(b"Warrior -> Paladin")
+            send(b"\n")
+            expect(b"2. Promote")
+            send(b"2")
+            expect(b"Choose Paladin vow")
+            send(b"3")
+            expect(b"Vow of Protection")
+            send(b"\n")
+            expect(b"2. Swear")
+            send(b"2")
+            expect(b"Promoted to Paladin")
+            send(b"\n")
+            expect(b"Human Paladin")
             send(b"q")
             expect(b"terminal playtest")
             send(b"q")

@@ -143,3 +143,22 @@ class CursesMenu:
                 offset = max(0, offset - page_size)
             elif command == UiCommand.PAGE_NEXT:
                 offset = min(max(0, len(lines) - page_size), offset + page_size)
+
+    def text(self, title, *, default="", max_length=20):
+        """Enter a short ASCII name; Escape cancels instead of committing it."""
+        value = terminal_text(default)[:max_length]
+        while True:
+            self.screen.erase()
+            self._line(0, title, curses.A_BOLD)
+            self._line(2, value, curses.A_REVERSE)
+            self._line(4, "Enter Confirm | Esc Cancel | Backspace Edit")
+            self.screen.refresh()
+            key = self.screen.getch()
+            if key in (10, 13, curses.KEY_ENTER):
+                return value.strip()
+            if key == 27:
+                return None
+            if key in (curses.KEY_BACKSPACE, 8, 127):
+                value = value[:-1]
+            elif 32 <= key <= 126 and len(value) < max_length:
+                value += chr(key)

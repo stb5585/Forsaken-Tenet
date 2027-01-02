@@ -2692,6 +2692,7 @@ def test_weapon_swap_shortcut_opens_weapon_chooser(monkeypatch):
         lambda action, choice=None, slot_machine_callback=None: calls.update(
             action=action,
             choice=choice,
+            weapon=skill.selected_weapon,
         )
         or SimpleNamespace(message="Hero swaps weapons.\n", fled=False),
         attacker=player,
@@ -2707,8 +2708,42 @@ def test_weapon_swap_shortcut_opens_weapon_chooser(monkeypatch):
 
     assert manager._execute_action(shortcut, player, enemy) == "action_taken"
     assert chooser_calls == [(player, enemy, skill)]
-    assert skill.selected_weapon is replacement
-    assert calls == {"action": "Use Skill", "choice": "Weapon Swap"}
+    assert skill.selected_weapon is None
+    assert calls == {"action": "Use Skill", "choice": "Weapon Swap", "weapon": replacement}
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_contract_shortcut_requires_secondary_confirmation(monkeypatch, confirmed):
+    manager = _make_manager(monkeypatch)
+    player = _make_player()
+    enemy = _make_enemy()
+    skill = SimpleNamespace(name="Call Contract", pending_intent=None)
+    player.spellbook["Skills"][skill.name] = skill
+    manager._select_contract_intent_flow = lambda owner, target: "guard" if confirmed else None
+    manager._render_combat_frame = lambda *_args, **_kwargs: None
+    manager._flush_result_frame = lambda *_args, **_kwargs: None
+    monkeypatch.setattr("src.ui_pygame.gui.combat_manager.pygame.display.flip", lambda: None)
+    calls = []
+    manager.engine = _intent_engine(
+        lambda action, choice=None, slot_machine_callback=None: calls.append(
+            (action, choice, skill.pending_intent)
+        )
+        or SimpleNamespace(message="Contract.\n", fled=False),
+        attacker=player,
+        flee=False,
+    )
+    shortcut = CombatActionPresentation(
+        action_id="contract",
+        display_name=skill.name,
+        engine_action="Use Skill",
+        choice=skill.name,
+        availability=ActionAvailability(),
+    )
+    assert manager._execute_action(shortcut, player, enemy) == (
+        "action_taken" if confirmed else None
+    )
+    assert calls == ([("Use Skill", skill.name, "guard")] if confirmed else [])
+    assert skill.pending_intent is None
 
 
 def test_select_skill_for_active_summon_renders_player_frame(monkeypatch):

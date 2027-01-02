@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import pygame
 
-from src.core.classes import (
-    grandmaster,
-    promotion_kits,
-)
+from src.core.combat.action_interface import combat_skill_is_selectable
 
 
 class SelectionSupportMixin:
@@ -15,67 +12,9 @@ class SelectionSupportMixin:
 
     def _skill_available_for_selection(self, player_char, skill, target=None) -> bool:
         """Return whether a learned skill should be shown in the combat skill list."""
-        if getattr(skill, "passive", False):
-            return False
-        if not promotion_kits.combat_skill_visible(player_char, skill):
-            return False
-
-        is_resolve_skill = self._is_resolve_skill(skill)
-        if (
-            getattr(player_char, "anti_magic_active", False)
-            and int(getattr(skill, "cost", 0) or 0) > 0
-            and not is_resolve_skill
-            and getattr(skill, "resource_type", None) != "Oath Conviction"
-        ):
-            return False
-        silence = getattr(player_char, "status_effects", {}).get("Silence")
-        if (
-            getattr(silence, "active", False)
-            and not is_resolve_skill
-            and getattr(skill, "resource_type", None) != "Oath Conviction"
-            and int(getattr(skill, "cost", 0) or 0) > 0
-        ):
-            return False
-
-        if getattr(skill, "name", None) == "Shield Slam":
-            offhand = getattr(player_char, "equipment", {}).get("OffHand")
-            return getattr(offhand, "subtyp", None) == "Shield"
-
-        if getattr(skill, "name", None) == "Mortal Strike":
-            weapon = getattr(player_char, "equipment", {}).get("Weapon")
-            if int(getattr(weapon, "handed", 0) or 0) != 2:
-                return False
-
-        if is_resolve_skill:
-            offhand = getattr(player_char, "equipment", {}).get("OffHand")
-            if getattr(offhand, "subtyp", None) != "Shield":
-                return False
-
-        class_name = getattr(getattr(player_char, "cls", None), "name", "")
-        if (
-            getattr(skill, "weapon", False)
-            and player_char.is_disarmed()
-            and "Monk" not in class_name
-        ):
-            return False
-
-        availability = getattr(skill, "is_available", None)
-        if callable(availability) and not availability(player_char, target):
-            return False
-
-        art_name = getattr(skill, "name", None)
-        if art_name in grandmaster.ART_WEAPON_TYPES:
-            return grandmaster.matching_weapon_for_art_equipped(player_char, art_name)
-
-        if art_name in {entry["name"] for entry in promotion_kits.RESOLVE_SURGES}:
-            return promotion_kits.resolve_surge_available(player_char, art_name)
-
-        if getattr(skill, "_requires_incapacitated", False):
-            incapacitated = getattr(target, "incapacitated", None)
-            if target is None or not callable(incapacitated) or not incapacitated():
-                return False
-
-        return True
+        return combat_skill_is_selectable(
+            player_char, skill, target, is_resolve_skill=self._is_resolve_skill(skill)
+        )
 
     def _render_selection_menu(self, title, options, selected, scroll_offset=0):
         """Render an in-combat selection panel without covering the enemy view."""

@@ -182,12 +182,7 @@ class ProgressionScreen(ProgressionPanelMixin, ProgressionTreeMixin, TownScreenB
                 return None
             return {"vow": vow}
         if target_class == "Warlock":
-            familiar_types = [
-                companions.Homunculus,
-                companions.Fairy,
-                companions.Mephit,
-                companions.Jinkin,
-            ]
+            familiar_types = companions.WARLOCK_FAMILIAR_TYPES
             familiar = yield FamiliarSelectionPopup(self.presenter, self, familiar_types).configure(
                 self.player_char, flush_events=True, require_key_release=True
             )
