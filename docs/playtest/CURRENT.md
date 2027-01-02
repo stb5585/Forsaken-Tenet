@@ -22,6 +22,10 @@ or a proposed, separately approved tuning slice.
 
 ## Terminal playtest acceptance
 
+Owner report after PR 186: terminal game launched in tmux; some capabilities
+were checked without issues. Exact client/size, detach/reconnect and mobile
+qualification were not reported.
+
 Use the [terminal playtest instructions](../TERMINAL_PLAYTEST.md). In a tmux
 session, create a Human Warrior, spend its point, choose floor one, select a
 Green Slime, attack, inspect the combat log and inspect earned XP/inventory.
@@ -50,7 +54,7 @@ authored prerequisites; compare quest progress and repeat interactions in
 both frontends. Flee a local guard, verify retreat and retry, defeat the
 guard, then cross the cleared room without a second reward. From a copied
 basement save, cancel/confirm the breach and return via its fixed exit and
-basement stairs; verify town staging without an invented town entry.
+basement stairs; verify genuine town recovery and service access.
 
 Cancel Triangulus's identity choice and then collect the relic once; compare
 resource restoration and quest progress with PyGame. Test unauthorized warp,
@@ -72,6 +76,20 @@ class choice, then commit; compare points, class, equipment returns, Paladin
 vow, Warlock familiar/name and permanent Xenid choice with PyGame. Close the
 terminal session and verify the source save is unchanged. Repeat on a short
 SSH/tmux pane; verify full contract and promotion text can be scrolled.
+
+From a new town character, inspect the locker before withdrawing the starting
+care package. Buy/sell a stack with cancellation and confirmation; compare
+prices, stock tiers, guild discount and inventory cap with PyGame. Store and
+retrieve differently charged packs and inspect their actual charges. Confirm
+no repeated quartermaster deposits for the same turned-in report. Inspect a
+gear replacement and its stat difference, equip/unequip it, and test a full
+return stack. Switch between injured/downed tamed companions before returning
+to town; real town arrival should recover them. Inspect and toggle unlocked
+Jump modifications; verify incompatible or over-limit selections are rejected.
+From appropriately gated copied saves, exercise Church cures, a missing vow,
+Demonologist contracts/ring awakening, Grove rituals and class crafting.
+Check the basement quest gate; return by authored stairs, and verify no
+campaign save or quest offer/turn-in has been created.
 
 ## Campaign continuity acceptance
 

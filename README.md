@@ -127,8 +127,9 @@ ladders, traps and gathering nodes on the six dungeon floors, interact with
 relics and other supported special tiles, traverse five optional expeditions
 and fight their local guards. It uses the real combat engine, including
 specialized class selectors, companion and summon support, and gated
-promotion/class choices, and can inspect a copied current save (including a
-basement route). No campaign saves are written; the working copy and
+promotion/class choices, character inventory/equipment and companion
+management, and town shops, locker, recovery and gated class services. It can
+inspect a copied current save (including a basement route). No campaign saves are written; the working copy and
 temporary data are discarded at exit. See the
 [terminal playtest contract](docs/TERMINAL_PLAYTEST.md) for controls, supported
 mechanics and remaining gaps.

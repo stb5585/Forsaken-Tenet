@@ -333,26 +333,23 @@ class TestPlayerPreviewCoverage:
     def test_equip_offhand_with_two_handed_weapon_unequips_weapon_and_jump_lookup_via_values(self):
         player = TestGameState.create_player(class_name="Warrior", race_name="Human")
         player.cls.equip_check = lambda item, equip_slot: True
-        player.equipment["Weapon"] = _fake_item("Great Pike", subtyp="Polearm", handed=2, crit=0.2)
+        weapon = items.Partisan()
+        player.equipment["Weapon"] = weapon
         player.equipment["OffHand"] = items.NoOffHand()
         player.spellbook["Skills"] = {
             "Leap Alias": SimpleNamespace(
                 name="Jump", enforce_modification_limit=lambda _player: ["Long"]
             )
         }
-        captured = []
-        player.modify_inventory = lambda item, num=1, subtract=False, **_kwargs: captured.append(
-            (item.name, subtract)
-        )
-
-        result = player.equip(
-            "OffHand", _fake_item("Buckler", typ="OffHand", subtyp="Shield", handed=0)
-        )
+        buckler = items.Buckler()
+        player.modify_inventory(buckler)
+        result = player.equip("OffHand", buckler)
 
         assert result is True
         assert player.equipment["Weapon"].subtyp == "None"
         assert player.equipment["OffHand"].name == "Buckler"
-        assert ("Great Pike", False) in captured
+        assert player.inventory[weapon.name][0] is weapon
+        assert buckler.name not in player.inventory
 
     def test_unequip_promo_and_missing_slot_branch(self):
         player = TestGameState.create_player(class_name="Warrior", race_name="Human")

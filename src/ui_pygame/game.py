@@ -1775,10 +1775,9 @@ class PygameGame:
                 continue
 
             affinity = selected.replace(" Ritual", "")
-            success, message = archdruid.perform_ritual(self.player_char, affinity)
-            ring = self.player_char.equipment.get("Ring")
-            if success and getattr(ring, "name", None) == "Class Ring":
-                ring.class_mod(self.player_char)
+            from src.core.town_services import perform_grove_ritual
+
+            success, message = perform_grove_ritual(self.player_char, affinity)
             popup = ConfirmationPopup(self.presenter, message.strip(), show_buttons=False)
             popup.show(**self._popup_show_kwargs())
 

@@ -94,6 +94,16 @@ choices use the shared promotion preview and `purchase_node` transaction,
 including the familiar type catalog and Xenid validation; no terminal-only
 progression rules are introduced.
 
+`src/core/town_services.py` owns the shared public shop catalogs, price and
+quantity quotes, purchase/sale and locker transfers, quartermaster milestone
+deposits and crafting/service eligibility. `src/core/character_management.py`
+shares inventory use eligibility, discard and unequip operations. The existing
+inventory transfer primitive preserves actual carried instances and the core
+equipment transaction rejects replacements that cannot be returned to
+inventory. Both frontends retain their presentation and confirmations; town
+services rely on the existing progression, quest and class-system contracts.
+Terminal town recovery calls the existing Player town-rest operation on arrival.
+
 `ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
 main menu and shared selector/modal family use normalized input and explicit stack
 transitions. This includes load, choice/reward, popup menus, town/shop/storage

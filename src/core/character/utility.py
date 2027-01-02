@@ -66,11 +66,19 @@ class CharacterUtilityMixin:
         inventory = self.special_inventory if rare else self.inventory
         if subtract:
             for _ in range(num):
-                inventory[item.name].pop(0)
+                stack = inventory[item.name]
+                # A single-item action may refer to a specific carried instance
+                # (for example a newly purchased weapon). Bulk moves remain FIFO.
+                index = (
+                    next((i for i, entry in enumerate(stack) if entry is item), 0)
+                    if num == 1 and not storage
+                    else 0
+                )
+                moved = stack.pop(index)
                 if storage:
                     if item.name not in self.storage:
                         self.storage[item.name] = []
-                    self.storage[item.name].append(item)
+                    self.storage[item.name].append(moved)
             if not len(inventory[item.name]):
                 del inventory[item.name]
         else:
@@ -78,9 +86,9 @@ class CharacterUtilityMixin:
                 inventory[item.name] = []
             num = min(num, 99 - len(inventory[item.name]))
             for _ in range(num):
-                inventory[item.name].append(item)
+                moved = self.storage[item.name].pop(0) if storage else item
+                inventory[item.name].append(moved)
                 if storage:
-                    self.storage[item.name].pop(0)
                     if not len(self.storage[item.name]):
                         del self.storage[item.name]
         if not subtract and num > 0 and hasattr(self, "main_story"):

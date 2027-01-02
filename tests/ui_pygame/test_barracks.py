@@ -124,12 +124,10 @@ def test_visit_barracks_routes_and_special_event(monkeypatch):
         "src.ui_pygame.gui.barracks.get_special_events",
         lambda: {"Joffrey's Key": {"Text": ["Line one", "Line two"]}},
     )
-    monkeypatch.setattr(barracks.items, "BrassKey", lambda: SimpleNamespace(name="Brass Key"))
+    monkeypatch.setattr(items, "BrassKey", lambda: SimpleNamespace(name="Brass Key"))
+    monkeypatch.setattr(items, "JoffreysLetter", lambda: SimpleNamespace(name="Joffrey's Letter"))
     monkeypatch.setattr(
-        barracks.items, "JoffreysLetter", lambda: SimpleNamespace(name="Joffrey's Letter")
-    )
-    monkeypatch.setattr(
-        barracks.items, "GreatHealthPotion", lambda: SimpleNamespace(name="Great Health Potion")
+        items, "GreatHealthPotion", lambda: SimpleNamespace(name="Great Health Potion")
     )
 
     manager = barracks.BarracksManager(presenter, player)

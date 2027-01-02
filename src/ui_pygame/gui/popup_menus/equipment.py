@@ -1,6 +1,6 @@
 """Equipment behavior for the popup menus package."""
 
-from src.core import items
+from src.core import character_management, items
 
 from ..shared_flow import run_action
 from .base import BasePopupMenu
@@ -226,6 +226,13 @@ class EquipmentPopupMenu(BasePopupMenu):
         """Unequip an item and move to inventory."""
         # Don't unequip placeholder items (NoRing, NoOffHand, etc.)
         if getattr(item, "unequip", False):
+            return
+
+        if callable(getattr(player_char, "equip", None)):
+            success, message = character_management.remove_equipped_item(player_char, slot)
+            if not success:
+                self.presenter.show_message(message)
+            self.build_items(player_char)
             return
 
         # Remove from equipment and replace with appropriate NoItem

@@ -5,12 +5,12 @@ Implements the core barracks logic from town.py adapted for Pygame presenter.
 
 from src.core import (
     enemies,
-    items,
     main_story,
     map_tiles,
     opening_story,
     quest_access,
     quest_progress,
+    town_services,
 )
 from src.core.classes import class_rings, grandmaster
 from src.core.data.data_loader import get_special_events
@@ -86,45 +86,6 @@ class BarracksManager(TownScreenBase):
             },
         },
     }
-
-    MILESTONE_STORAGE_REWARDS = (
-        (
-            "Rookie Mistake",
-            (
-                (items.HealthPotion, 2),
-                (items.ManaPotion, 1),
-            ),
-        ),
-        (
-            "The Butcher",
-            (
-                (items.HealthPotion, 3),
-                (items.ManaPotion, 1),
-            ),
-        ),
-        ("The Power of Elysia Compels You!", ((items.OldKey, 1),)),
-        (
-            "A Bad Dream",
-            (
-                (items.GreatHealthPotion, 2),
-                (items.GreatManaPotion, 1),
-            ),
-        ),
-        (
-            "No Laughing Matter",
-            (
-                (items.Remedy, 2),
-                (items.Elixir, 1),
-            ),
-        ),
-        (
-            "The Wizard's Folly",
-            (
-                (items.Elixir, 2),
-                (items.Megalixir, 1),
-            ),
-        ),
-    )
 
     def __init__(self, presenter, player_char, game=None):
         super().__init__(presenter)
@@ -782,46 +743,9 @@ class BarracksManager(TownScreenBase):
         self._show_message(message.strip() or f"The Class Ring awakens through {config['label']}.")
         return success
 
-    def _quest_turned_in(self, quest_name):
-        quest_dict = getattr(self.player_char, "quest_dict", {})
-        for quest_type in ("Main", "Progression", "Side"):
-            quest_data = quest_dict.get(quest_type, {}).get(quest_name)
-            if isinstance(quest_data, dict) and quest_data.get("Turned In"):
-                return True
-        return False
-
-    def _deposit_storage_reward(self, item_factory, quantity: int) -> str | None:
-        """Add milestone reward items directly to storage without moving inventory."""
-        if quantity <= 0:
-            return None
-
-        storage = getattr(self.player_char, "storage", None)
-        if not isinstance(storage, dict):
-            self.player_char.storage = {}
-            storage = self.player_char.storage
-
-        sample_item = item_factory()
-        item_list = storage.setdefault(sample_item.name, [])
-        item_list.extend(item_factory() for _ in range(quantity))
-        return f"{quantity}x {sample_item.name}"
-
     def _grant_milestone_storage_rewards(self, background_draw_func=None):
-        """Deposit one-time milestone supplies in the player's storage locker."""
-        quest_dict = getattr(self.player_char, "quest_dict", None)
-        if not isinstance(quest_dict, dict):
-            return []
-
-        claimed = quest_dict.setdefault("Milestone Storage Rewards", {})
-        granted = []
-        for quest_name, rewards in self.MILESTONE_STORAGE_REWARDS:
-            if claimed.get(quest_name) or not self._quest_turned_in(quest_name):
-                continue
-
-            for item_factory, quantity in rewards:
-                grant_text = self._deposit_storage_reward(item_factory, quantity)
-                if grant_text:
-                    granted.append(grant_text)
-            claimed[quest_name] = True
+        """Deposit and present the shared one-time quartermaster supply grants."""
+        granted = town_services.grant_milestone_storage_rewards(self.player_char)
 
         if granted:
             reward_text = ", ".join(granted)
@@ -942,10 +866,8 @@ class BarracksManager(TownScreenBase):
                 continue
 
             # Move to storage
-            self.player_char.modify_inventory(item, num=quantity, storage=True, subtract=True)
-            popup = ConfirmationPopup(
-                self.presenter, f"Stored {quantity}x {item.name}", show_buttons=False
-            )
+            _, message = town_services.transfer_storage(self.player_char, item.name, quantity)
+            popup = ConfirmationPopup(self.presenter, message, show_buttons=False)
             popup.show(flush_events=True, require_key_release=True)
 
     def retrieve_items(self):
@@ -1000,14 +922,20 @@ class BarracksManager(TownScreenBase):
 
             item, count = storage_data_list[choice]
 
-            # Use QuantityPopup for quantity selection
+            # Respect the remaining carried-stack capacity before opening the form.
+            limit = town_services.storage_limit(self.player_char, item.name, retrieve=True)
+            if not limit:
+                ConfirmationPopup(
+                    self.presenter, f"No inventory room for {item.name}.", show_buttons=False
+                ).show(flush_events=True, require_key_release=True)
+                continue
             qty_popup = QuantityPopup(
                 self.presenter,
                 item.name,
                 unit_cost=0,
-                max_quantity=count,
+                max_quantity=limit,
                 action="retrieve",
-                default_quantity=count,
+                default_quantity=limit,
             )
             quantity = qty_popup.show(flush_events=True, require_key_release=True)
 
@@ -1015,8 +943,8 @@ class BarracksManager(TownScreenBase):
                 continue
 
             # Move from storage to inventory (subtract=False means add to inventory, remove from storage)
-            self.player_char.modify_inventory(item, num=quantity, storage=True, subtract=False)
-            popup = ConfirmationPopup(
-                self.presenter, f"Retrieved {quantity}x {item.name}", show_buttons=False
+            _, message = town_services.transfer_storage(
+                self.player_char, item.name, quantity, retrieve=True
             )
+            popup = ConfirmationPopup(self.presenter, message, show_buttons=False)
             popup.show(flush_events=True, require_key_release=True)

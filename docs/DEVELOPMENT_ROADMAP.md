@@ -27,7 +27,8 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   environmental hazards, specialist gathering, special-tile interactions,
   five optional dungeon expeditions and copied-save basement traversal, and
   local guard combat, specialized combat selectors, summon support, and gated
-  promotion/class choices without creating a second supported campaign release.
+  promotion/class choices, character management and town-service access
+  without creating a second supported campaign release.
 - Flat global progression and all 49 authored class ability trees are shipped.
   [`ABILITY_TREE_DESIGN.md`](ABILITY_TREE_DESIGN.md),
   [`PROMOTION_ABILITY_RULES.md`](PROMOTION_ABILITY_RULES.md), and the

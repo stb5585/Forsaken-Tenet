@@ -39,12 +39,31 @@ def warrior():
 
 
 def test_new_character_progression_and_opening_encounter():
-    menu = ScriptedMenu("Human", "Warrior", "Piercing Strike", "Floor 1")
+    menu = ScriptedMenu(
+        "Human",
+        "Warrior",
+        "Retrieve items",
+        "Health Potion",
+        "Maximum",
+        "Confirm 5",
+        "Retrieve items",
+        "Mana Potion",
+        "Maximum",
+        "Confirm 2",
+        None,
+        "Piercing Strike",
+        "Floor 1",
+    )
     with using_random_source(random.Random(1337)):
         app = TerminalApplication(menu)
         app.player_char = app.new_character()
         player = app.player_char
         assert player.player_level() == 1
+        assert len(player.storage["Health Potion"]) == 5
+        assert "Health Potion" not in player.inventory
+        from src.ui_terminal.town import barracks
+
+        barracks(player, menu)
         assert len(player.inventory["Health Potion"]) == 5
         assert len({id(potion) for potion in player.inventory["Health Potion"]}) == 5
         assert not player.storage
@@ -99,6 +118,9 @@ def test_discard_does_not_award_unfinished_combat(warrior):
     warrior.world_dict[(1, 1, 1)] = tile
     tile.enemy = GreenSlime()
     warrior.state = "fight"
+    # This verifies abandonment at the first player choice, not survival of
+    # an enemy-first opening hit on a freshly generated low-level character.
+    warrior.health.current = warrior.health.max = 1000
     menu = ScriptedMenu("Abandon playtest", "Discard")
     gold = warrior.gold
     with using_random_source(random.Random(1337)), pytest.raises(AbandonPlaytest):
@@ -140,15 +162,17 @@ def test_equipment_selection_uses_player_inventory(warrior):
 
 
 def test_real_cast_and_consumable_use():
-    player = create_player_character("Human", "Mage")
-    assert purchase_node(player, "mage.ability.firebolt").success
-    potion = items.HealthPotion()
-    player.modify_inventory(potion)
-    player.health.current = max(1, player.health.max - 5)
-    tile = map_tiles.CavePath0(1, 1, 1)
-    player.change_location(1, 1, 1)
-    player.world_dict[(1, 1, 1)] = tile
     with using_random_source(random.Random(1337)):
+        player = create_player_character("Human", "Mage")
+        assert purchase_node(player, "mage.ability.firebolt").success
+        potion = items.HealthPotion()
+        player.modify_inventory(potion)
+        # A real potion target that also survives an enemy-first opening hit.
+        player.health.max = max(40, player.health.max)
+        player.health.current = player.health.max - 10
+        tile = map_tiles.CavePath0(1, 1, 1)
+        player.change_location(1, 1, 1)
+        player.world_dict[(1, 1, 1)] = tile
         tile.enemy = GreenSlime()
     player.state = "fight"
     initial_mana = player.mana.current

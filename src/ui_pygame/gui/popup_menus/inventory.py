@@ -2,6 +2,8 @@
 
 import pygame
 
+from src.core import character_management
+
 from ..confirmation_popup import ConfirmationPopup
 from ..shared_flow import run_action
 from .base import BasePopupMenu
@@ -171,11 +173,7 @@ class InventoryPopupMenu(BasePopupMenu):
             current_equipped = player_char.equipment.get(item_slot)
             if current_equipped != obj:
                 actions.append("Equip")
-        item_subtyp = getattr(obj, "subtyp", None)
-        if item_subtyp in ("Health", "Mana", "Elixir", "Stat") or getattr(obj, "name", "") in {
-            "Sanctuary Scroll",
-            "Water Bladder",
-        }:
+        if character_management.inventory_item_is_usable(obj):
             actions.append("Use")
         actions.extend(["Drop", "Cancel"])
         action_popup = SelectionPopup(
@@ -369,7 +367,9 @@ class InventoryPopupMenu(BasePopupMenu):
             )
         ):
             return
-        if category in player_char.inventory and item in player_char.inventory[category]:
+        if category == item.name and callable(getattr(player_char, "modify_inventory", None)):
+            character_management.discard_inventory_item(player_char, item.name)
+        elif category in player_char.inventory and item in player_char.inventory[category]:
             player_char.inventory[category].remove(item)
             if not player_char.inventory[category]:
                 del player_char.inventory[category]

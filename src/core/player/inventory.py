@@ -1,6 +1,7 @@
 """Player inventory, equipment, loot, saving, and Bestiary behavior."""
 
 import os
+from collections import Counter
 from itertools import chain
 
 from src.core.randomness import gameplay_random as random
@@ -262,57 +263,61 @@ class PlayerInventoryMixin:
         if item.subtyp != "None" and not allowed:
             return False
 
-        if self.equipment[equip_slot].subtyp != "None" and not check:
-            self.modify_inventory(self.equipment[equip_slot])
+        if not check and item.subtyp != "None":
+            stack = self.inventory.get(item.name, ())
+            if not stack:
+                return False
+            # Legacy callers may provide a freshly constructed catalog item.
+            # Prefer the selected carried instance, never fabricate equipment.
+            item = next((entry for entry in stack if entry is item), stack[0])
+
+        # Calculate the existing two-handed conflict before mutating equipment.
+        conflict = None
+        if equip_slot == "Weapon" and item.handed == 2:
+            weapon, offhand = item, self.equipment["OffHand"]
+            conflict = "OffHand"
+        elif (
+            equip_slot == "OffHand"
+            and item.subtyp != "None"
+            and self.equipment["Weapon"].handed == 2
+        ):
+            weapon, offhand = self.equipment["Weapon"], item
+            conflict = "Weapon"
+        if conflict and (
+            ability_mechanics.can_keep_polearm_shield(self, weapon, offhand)
+            or ability_mechanics.can_keep_staff_shield(self, weapon, offhand)
+            or ability_mechanics.can_keep_berserker_heavy_offhand(self, weapon, offhand)
+        ):
+            conflict = None
+        if not check:
+            replaced = [
+                self.equipment[slot]
+                for slot in (equip_slot, conflict)
+                if slot is not None and self.equipment[slot].subtyp != "None"
+            ]
+            if any(
+                len(self.inventory.get(name, ())) + count > 99
+                for name, count in Counter(entry.name for entry in replaced).items()
+            ):
+                return False
+            for entry in replaced:
+                self.modify_inventory(entry)
         if self.equipment[equip_slot].name == "Pendant of Vision" and (
             self.cls.name not in ["Inquisitor", "Seeker"]
         ):
             self.sight = False
         if self.equipment[equip_slot].name in ["Invisibility Amulet", "Tarnkappe", "Tarnhelm"]:
             self.invisible = False
-        if self.equipment[equip_slot].name == "Levitation Necklace":
+        if self.equipment[equip_slot].name in {"Levitation Necklace", "Levitation Pendant"}:
             self.flying = False
-
-        # Handle two-handed weapon conflicts with offhand items
-        if equip_slot == "Weapon":
-            if item.handed == 2:
-                can_keep_offhand = (
-                    ability_mechanics.can_keep_polearm_shield(self, item, self.equipment["OffHand"])
-                    or ability_mechanics.can_keep_staff_shield(
-                        self, item, self.equipment["OffHand"]
-                    )
-                    or ability_mechanics.can_keep_berserker_heavy_offhand(
-                        self, item, self.equipment["OffHand"]
-                    )
-                )
-
-                if not can_keep_offhand:
-                    if self.equipment["OffHand"].subtyp != "None" and not check:
-                        self.modify_inventory(self.equipment["OffHand"])
-                    if not check:
-                        self.equipment["OffHand"] = remove_equipment("OffHand")
-
-        if equip_slot == "OffHand":
-            if self.equipment["Weapon"].handed == 2:
-                can_keep_weapon = (
-                    ability_mechanics.can_keep_polearm_shield(self, self.equipment["Weapon"], item)
-                    or ability_mechanics.can_keep_staff_shield(self, self.equipment["Weapon"], item)
-                    or ability_mechanics.can_keep_berserker_heavy_offhand(
-                        self, self.equipment["Weapon"], item
-                    )
-                )
-
-                if not can_keep_weapon:
-                    if self.equipment["Weapon"].subtyp != "None" and not check:
-                        self.modify_inventory(self.equipment["Weapon"])
-                    if not check:
-                        self.equipment["Weapon"] = remove_equipment("Weapon")
+        if conflict and not check:
+            self.equipment[conflict] = remove_equipment(conflict)
         self.equipment[equip_slot] = item
         if item.name == "Pendant of Vision":
             self.sight = True
         if item.name in ["Invisibility Amulet", "Tarnkappe", "Tarnhelm"]:
             self.invisible = True
-        if item.name == "Levitation Necklace":
+        if item.name in {"Levitation Necklace", "Levitation Pendant"}:
             self.flying = True
         if not check and item.subtyp != "None":
             self.modify_inventory(item, subtract=True)
@@ -335,6 +340,8 @@ class PlayerInventoryMixin:
                 # if deactivated:
                 #     print(f"Jump modifications deactivated due to equipment change: {', '.join(deactivated)}")
 
+        if not check:
+            self.encumbered = self.current_weight() > self.max_weight()
         return True
 
     def can_equip_item(self, item, equip_slot: str | None = None) -> bool:
@@ -435,13 +442,16 @@ class PlayerInventoryMixin:
                     "Tarnhelm",
                 ]:
                     self.invisible = False
-                if getattr(original_item, "name", "") == "Levitation Necklace":
+                if getattr(original_item, "name", "") in {
+                    "Levitation Necklace",
+                    "Levitation Pendant",
+                }:
                     self.flying = False
                 if item.name == "Pendant of Vision":
                     self.sight = True
                 if item.name in ["Invisibility Amulet", "Tarnkappe", "Tarnhelm"]:
                     self.invisible = True
-                if item.name == "Levitation Necklace":
+                if item.name in {"Levitation Necklace", "Levitation Pendant"}:
                     self.flying = True
             if equip_slot == "Weapon" and item.subtyp in self.cls.restrictions["OffHand"] and buy:
                 self.equipment["OffHand"] = item

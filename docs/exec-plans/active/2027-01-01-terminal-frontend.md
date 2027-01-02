@@ -1,6 +1,6 @@
 # Execution plan: terminal frontend restoration
 
-Status: Active — PR 185 merged; fourth combat/progression selector slice review-ready.
+Status: Active — PR 186 merged; fifth character/town-service slice review-ready.
 
 ## Goal and scope
 
@@ -24,6 +24,7 @@ Status: Active — PR 185 merged; fourth combat/progression selector slice revie
 - [x] Port ordinary exploration, interactive core combat, equipment,
   progression and read-only save-copy import; enforce layer isolation.
 - [x] Add focused controller, dependency and real PTY regressions.
+- [x] Owner reported successful tmux launch and some capability checks after PR 186.
 - [ ] Owner manual tmux detach/reconnect and mobile SSH client qualification.
 - [x] Second slice: route ordinary doors, chest/mimic/loot, stairs/ladder
   landing and movement through shared domain services; surface core trap,
@@ -38,11 +39,15 @@ Status: Active — PR 185 merged; fourth combat/progression selector slice revie
 - [x] Fourth slice: share combat eligibility/option catalogs, port specialized
   combat selectors, owner support and gated promotions with permanent choices.
 - [ ] Manual acceptance of specialized selectors and permanent choices.
+- [x] Fifth slice: share public shop/locker transactions and rewards, inventory
+  and equipment management, real town recovery, companion roster, unlocked
+  Jump modifications and gated town class services.
+- [ ] Manual acceptance of character workspace and town services.
 - [ ] Remaining advanced class configuration/selection where supported by
   authoritative core rules.
 - [ ] Port remaining special interactions (spring/Nimue, water communion,
   scripted realm entry/defeat/exit and Liora) with their existing gates.
-- [ ] Later slices: town, quest/dialogue and scripted boss flow; genuine
+- [ ] Later slices: remaining town story/service access, quest/dialogue and scripted boss flow; genuine
   campaign save/export only after the corresponding gates are covered.
 
 ## Decisions and blockers
@@ -141,6 +146,49 @@ SSH/tmux/mobile qualification remain acceptance requirements. Totem aspect
 selection lacks an active shared unlocked-aspect API, so no new eligibility
 or multi-cast rules are introduced; out-of-combat class configuration remains
 deferred.
+
+## Fifth-slice verification
+
+Starting revision: master `e849234` (merged PR 186). Owner confirmed launching
+the terminal game inside tmux and experiencing no issues with the capabilities
+they tried; detach/reconnect and mobile-client acceptance were not reported.
+Public shop catalogs, quantity/cost quotes, transactions, locker transfer and
+milestone deposits, inventory use/discard/unequip, class crafting/rituals and
+town recovery use shared core operations. The initial care package remains in
+the real locker. The terminal town entrance is a practice descent without
+invented story flags. Quest/NPC dialogue, bounty acceptance/turn-in, guild
+initiation, warehouse/warp research, scripted trials and campaign saving
+remain deferred.
+
+Bulk transfers retain the individual item instances and purchases create
+distinct items. Equipment replacement rejects insufficient return capacity
+and unowned gear, removes the selected actual carried item, and recomputes
+encumbrance. Unequipping a shield does not displace a compatible two-handed
+weapon; equip and preview now recognize the authored Levitation Pendant name.
+Tests that previously mocked ownership now use real inventory; the abandoned
+combat and consumable/cast fixtures start with sufficient HP to survive an
+enemy-first opportunity.
+
+Qualification (isolated writable data root and dummy SDL):
+
+```bash
+export FORSAKEN_TENET_DATA_DIR=$(mktemp -d) SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+core=$(find tests/core -maxdepth 1 -type f | grep -E '/test_(items|character|player|equipment|crossbows|archdruid|dragoon|lancer|tamed_companion|persistent|warlock|demonologist|paladin|town|remaining_module_exports|next_module_exports|save|inventory)' | sort)
+./.venv/bin/python -m pytest tests/ui_terminal tests/ui_pygame $core \
+  tests/core/test_class_ability_mechanics.py tests/tools/test_combat_readiness.py \
+  tests/tools/test_dependencies.py -q
+```
+
+1,743 focused regressions passed, including all PyGame and terminal tests,
+selected core and tool tests. All 68 terminal tests passed again after the
+final purchased-instance and companion inspection regressions. Five real
+graphical runtime replays passed:
+`town`, `character`, `application-load`, `keyed-door` and `combat`. Run with
+`python -m tools.runtime_session --scenario <name> --output-dir <isolated-path>`.
+Repository-wide Black (802 files), isort, Ruff, agent context, dependency
+architecture, asset budget, taxonomy, contact model, strict mypy baseline
+(31 files), compilation and whitespace checks passed. Full-suite coverage CI
+and manual qualification of the new services remain required.
 
 ## Handoff
 

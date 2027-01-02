@@ -466,7 +466,9 @@ class ChurchManager(TownScreenBase):
         return vow if confirm.show(flush_events=True, require_key_release=True) else None
 
     def _legacy_paladin_vow_available(self):
-        return paladin.is_paladin_lineage(self.player_char) and not paladin.path(self.player_char)
+        from src.core.town_services import legacy_vow_available
+
+        return legacy_vow_available(self.player_char)
 
     def visit_legacy_paladin_vow_choice(self):
         if not self._legacy_paladin_vow_available():

@@ -696,7 +696,8 @@ def test_buy_with_shop_screen_covers_cancel_insufficient_gold_and_purchase(monke
 
     assert messages == ["Not enough gold! Need 200g"]
     assert manager.player_char.gold == 100
-    assert manager.player_char.inventory_calls == [("Potion", 2, False)]
+    assert manager.player_char.inventory_calls == [("Potion", 1, False)] * 2
+    assert len({id(entry) for entry in manager.player_char.inventory["Potion"]}) == 2
     assert FakeShopScreen.instances[0].update_calls == [(itemdict, "Buy"), (itemdict, "Buy")]
     assert any("Purchased 2x Potion!" in message for message, _buttons in FakePopup.messages)
     assert not any(message.startswith("Buy 2x Potion") for message, _buttons in FakePopup.messages)

@@ -1,6 +1,7 @@
 # Terminal playtest frontend
 
-Status: shared dungeon interactions, optional expeditions, specialized combat selectors and progression choices; not a full campaign port.
+Status: shared dungeon interactions, optional expeditions, specialized combat selectors, progression choices, character management and
+town services; not a full campaign port.
 
 ## Launch and remote use
 
@@ -45,8 +46,9 @@ width.
 ## Supported gameplay
 
 - Create a new character with an authored race/base-class combination using
-  the same character factory as PyGame. The existing starting care package is
-  transferred from storage into inventory for practice.
+  the same character factory as PyGame. The authored starting care package
+  remains in the barracks locker; use Town services > Barracks storage to
+  retrieve it (no extra supplies are granted).
 - Load a **copy** of a current schema-3 save with `--load`; select it in the
   main menu. Unsupported schema versions are rejected by `SaveManager`.
 - Select a practice floor (1–6), which places the test character on an ordinary
@@ -63,7 +65,9 @@ width.
   stepping onto unclaimed ore is blocked to preserve the visited-flag contract.
 - Walking onto ordinary stairs automatically traverses to the shared authored
   adjacent landing. Ladders require **Use stairs/ladder up/down**; they retain
-  their paired coordinates. Return to town is staging only. A stair landing
+  their paired coordinates. Supported returns to town restore resources through
+  the normal town recovery service; town services are available at the authored
+  town location. A stair landing
   on an unported tile (including live campaign boss rooms) or a missing
   endpoint is refused before movement. Supported already-defeated ordinary
   campaign boss rooms can be crossed; no alternate landing is
@@ -82,7 +86,9 @@ width.
   exit; these are not practice floors and grant no extra descent cache.
   A copied save already at the Thirsty Dog basement can enter/exit its
   breach (with confirmation) and use the basement stairs to return to town
-  staging. Town entry and NPC services remain unported.
+  and use supported town services. A visitor in town can enter the basement
+  only when the existing basement quest is present. Quest offer/turn-in remains
+  unported.
 - Read automatic patrol evidence and Watchpost records; interact explicitly
   with records that require deliberate inspection, including the survey
   station. Restore the grotto channel and operate the foundry release only
@@ -98,7 +104,7 @@ width.
   Cancellation leaves it unclaimed. Joffrey's recovery and locket use the
   existing story gate; the subsequent scripted Liora battle remains blocked.
   Warp points require the existing authorization and confirmation and return
-  to staging. Boulder rewards use the existing spring-drink and Chalice
+  to town. Boulder rewards use the existing spring-drink and Chalice
   prerequisites; use a copied save with the corresponding state.
 - Map legend: **D** closed door, **/** open door, **C/c** closed/open chest,
   **</>** up/down stair or ladder (also facing arrows at the player's cell),
@@ -124,6 +130,29 @@ width.
   scrollable preview shows class bonuses, closing branches and equipment
   conflicts. Confirm a Paladin vow, a Warlock familiar/name or a permanent
   Xenid choice when required; cancellation makes no purchase.
+- The Character workspace includes inspectable stats, learned abilities, normal
+  and key/special inventory, equipment slots and stat-difference previews.
+  Equip one legal slot at a time, unequip with confirmation, use carried potions,
+  elixirs, stat items, Water Bladders, Sanctuary Scrolls on supported routes,
+  and select crossbow ammunition. Confirm quantity and permanent discard;
+  special items are read-only. Inspect familiars and summons, and switch,
+  rename or release real tamed companions through core roster operations.
+  Downed companions remain downed until authentic town recovery. Toggle
+  unlocked Jump modifications within their existing limit.
+- At the actual town coordinate, Town services exposes Blacksmith, Alchemist,
+  Jeweler, Magic Shop and Thieves Guild counters, with the same stock tiers,
+  class eligibility, prices and earned guild discount. Inspect stock, choose
+  quantity and inspect the total before purchasing/selling; equip purchased
+  gear using the existing API. Visit the barracks for the actual locker and
+  one-time quartermaster milestone deposits (already turned-in quests only).
+  Visit the Church for existing curse cures, missing Paladin vows and gated
+  Demonologist contracts/ring awakening; use the Ancient Grove for the existing
+  Archdruid rituals. Craft an ultimate weapon and a Draconite Pendant only
+  when their original material/class gates allow. These services do not offer
+  quests, guild initiation, scripted class trials, or campaign saving.
+  Enter dungeon (practice descent) uses the authored entrance without marking
+  introductory story events as seen. Direct floor placement still bypasses
+  travel only as an explicitly separate test override.
 - Combat selectors support ordinary spells and skills, Resolve/Bursts,
   transformations, companion commands and optional tame names, mastered
   repertoire, Runic Boost, stolen/inscribed scrolls, living summons and
@@ -139,7 +168,8 @@ width.
 
 The terminal frontend uses `src/core/player/creation.py`,
 `src/core/combat/action_interface.py`, `src/core/dungeon_interactions.py`,
-`src/core/special_dungeon.py`, the real game rules and existing data,
+`src/core/special_dungeon.py`, `src/core/town_services.py`, `src/core/character_management.py`,
+the real game rules and existing data,
 and does not import PyGame or tools. The dependency gate explicitly allows
 the new terminal layer but forbids reverse and cross-frontend imports.
 There is no restoration of the removed curses APIs in Player or map tiles.
@@ -158,14 +188,15 @@ generated dungeon trap/layout seed is not guaranteed to match another new
 character. Use an identical copied save, identical placement and actions for
 repeatable combat studies.
 
-Non-goals for this slice: full story/quest interactions, town services,
+Non-goals for this slice: full story/quest/NPC interactions, hidden shop
+access, guild initiation, town scripted trials,
 underground spring/Nimue, water communion, live campaign bosses and the
 scripted Funhouse, Cambion and Liminal/final-realm entry/exit/defeat flows,
 the scripted Liora encounter, and campaign persistence. Unsupported paths
 are stopped before entry rather than silently bypassing their mechanics.
-Out-of-combat class configuration (such as church vow changes,
-roster switching and shortcut editing), movement magic, and a complete
-player-facing HUD remain deferred. The data-driven Totem Surge does not
+Remaining out-of-combat class configuration (including shortcut editing),
+movement magic beyond Sanctuary Scrolls, and a complete player-facing HUD
+remain deferred. The data-driven Totem Surge does not
 expose a shared unlocked-aspect selector; this slice does not invent aspect
 eligibility. Multi-cast selection retains existing engine behavior rather
 than adding a new spell-selection rule. The displayed opponent HP is a
@@ -186,7 +217,12 @@ keyed door from a copied save, verifies cancel, unlock and entry, and leaves
 the source unchanged. The third PTY case enters and returns from the
 authored Watchpost passage, checking the original save checksum. A fourth
 PTY case performs a gated promotion and Paladin vow through the actual
-curses screens and again verifies the source save checksum. Real-engine
+curses screens and again verifies the source save checksum. A fifth PTY case
+withdraws the starting Health Potions from the barracks locker and checks
+source-save isolation. Town and character
+controller regressions cover commerce, capacity, cancellation, independent
+charged items, storage milestones, inventory, companion recovery, class gates
+and authentic town arrival. Real-engine
 selector regressions cover cancellation, weapon choice, contract terms,
 runes, repertoire, theft, summons/support, companion commands, Slot Machine,
 paired targets, and permanent progression choices. Controller regressions
@@ -196,6 +232,7 @@ warning/damage, gathering and fire defeat. Special-interaction regressions
 cover all five paired expedition passages, a basement route, explicit records
 and release prerequisites, guard retreat and actual battle settlement,
 Joffrey recovery, relic cancellation and idempotent claims. The scripted combat regression
-plays a seeded real battle to victory and checks settlement. Actual tmux
-detach/reattach and phone clients remain manual acceptance tasks (see the
+plays a seeded real battle to victory and checks settlement. The owner reported successfully launching the terminal game in tmux after
+PR 186 and trying some capabilities without issues. Actual tmux
+detach/reattach, phone clients and the new services remain manual acceptance tasks (see the
 [playtest queue](playtest/CURRENT.md)).

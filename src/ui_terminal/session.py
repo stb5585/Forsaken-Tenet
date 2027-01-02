@@ -2,14 +2,14 @@
 
 from src.core import (
     dungeon_interactions,
-    items,
     map_tiles,
     opening_story,
     quest_progress,
     special_dungeon,
 )
 from src.core.abilities import detects_encounter
-from src.core.constants import INSTANCE_NAMES, TOWN_LOCATION
+from src.core.classes import archdruid
+from src.core.constants import BASEMENT_QUEST, BASEMENT_STAIRS, INSTANCE_NAMES, TOWN_LOCATION
 from src.core.data.data_loader import get_special_events
 from src.core.enemies import random_enemy_candidates
 from src.core.player import DIRECTIONS
@@ -25,6 +25,7 @@ from src.core.races import races_dict
 from src.core.save_system import SaveManager
 from src.ui_common.input import UiCommand
 
+from . import character, town
 from .combat import AbandonPlaytest, run_combat
 from .progression import purchase_with_choices
 
@@ -236,7 +237,7 @@ class TerminalApplication:
                 self.player_char = None
 
     def new_character(self):
-        """Use shared race/class initialization and withdraw the existing care package."""
+        """Use shared race/class initialization with the authored starting locker."""
         race_names = list(races_dict)
         index = self.menu.choose("Select race", race_names)
         if index is None:
@@ -246,12 +247,7 @@ class TerminalApplication:
         index = self.menu.choose("Select starting class", classes)
         if index is None:
             return None
-        player = create_player_character(race, classes[index], name="Terminal Hero")
-        # Use the existing storage inventory transfer, not new granted items.
-        for stack in list(player.storage.values()):
-            for item in tuple(stack):
-                player.modify_inventory(item, storage=True)
-        return player
+        return create_player_character(race, classes[index], name="Terminal Hero")
 
     def choose_floor(self):
         """Explicit sandbox placement, not travel or campaign progression."""
@@ -494,14 +490,14 @@ class TerminalApplication:
             == 0
         )
         if special_dungeon.use_warp_point(player, tile, confirmed=confirmed):
-            self.last_message = "Returned to town staging; town services are not ported."
+            self.last_message = "Returned to town."
         else:
             self.last_message = "You remain in the dungeon."
 
     def stair_landing_supported(self, destination):
         """Do not enter unported scripted tiles or invalid endpoints through stairs."""
         if destination == TOWN_LOCATION:
-            return True  # Town services are deferred; arrival returns to staging.
+            return True  # The main session applies the existing town recovery.
         tile = self.player_char.world_dict.get(destination)
         return (
             supported_tile(tile)
@@ -521,7 +517,7 @@ class TerminalApplication:
             return
         dungeon_interactions.apply_stair_destination(player, destination)
         self.last_message = (
-            "Returned to town staging; town services are not ported."
+            "Returned to town."
             if player.in_town()
             else f"Now on dungeon level {player.location_z}."
         )
@@ -552,7 +548,7 @@ class TerminalApplication:
                 return
         if type(current) is map_tiles.BasementStairs:
             player.to_town()
-            self.last_message = "Returned to the Thirsty Dog (town staging)."
+            self.last_message = "Returned to the Thirsty Dog."
         elif type(current) in PASSAGES:
             self.traverse_passage(current)
         elif type(ahead) in DOORS:
@@ -692,41 +688,35 @@ class TerminalApplication:
 
     def equip_item(self):
         """Select from legal slots using the real inventory and equipment service."""
-        player = self.player_char
-        choices = [
-            (slot, item)
-            for stack in player.inventory.values()
-            if stack
-            for item in stack[:1]
-            for slot in items.equipment_slots_for_item(item, player)
-        ]
-        if not choices:
-            self.menu.message("Equipment", "No equipable inventory items.")
-            return
-        index = self.menu.choose("Equip item", [f"{item.name} -> {slot}" for slot, item in choices])
-        if index is not None:
-            slot, item = choices[index]
-            if self.menu.choose(f"Equip {item.name} in {slot}?", ["Cancel", "Equip"]) == 1:
-                result = player.equip(slot, item)
-                self.menu.message(
-                    "Equipment",
-                    f"Equipped {item.name}." if result else "Equipment rejected by the core.",
-                )
+        character.equip_item(self.player_char, self.menu)
 
     def inspect(self):
-        """Display and manage supported character data using shared services."""
-        selected = self.menu.choose(
-            "Character workspace", ["Stats and inventory", "Equip inventory item", "Quest journal"]
-        )
+        """Display character data, inventory, equipment and available configuration."""
+        player = self.player_char
+        options = [
+            "Stats and inventory",
+            "Equip inventory item",
+            "Quest journal",
+            "Manage inventory",
+            "Manage equipment",
+            "Learned abilities",
+            "Companions",
+        ]
+        jump = player.spellbook.get("Skills", {}).get("Jump")
+        if callable(getattr(jump, "set_modification", None)):
+            options.append("Jump modifications")
+        selected = self.menu.choose("Character workspace", options)
         if selected is None:
             return
-        if selected == 1:
+        action = options[selected]
+        if action == "Equip inventory item":
             self.equip_item()
-            return
-        if selected == 2:
+        elif action == "Quest journal":
             rows = []
-            for category, quests in self.player_char.quest_dict.items():
+            for category, quests in player.quest_dict.items():
                 for name, quest in quests.items():
+                    if not isinstance(quest, dict):
+                        continue  # The locker reward ledger is not a quest category.
                     status = (
                         "Turned in"
                         if quest.get("Turned In")
@@ -734,20 +724,88 @@ class TerminalApplication:
                     )
                     rows.append(f"{category}: {name} ({status})")
             self.menu.message("Quest journal (read-only)", "\n".join(rows) or "No active quests.")
-            return
+        elif action == "Manage inventory":
+            tile = player.world_dict.get(position(player))
+            character.inventory(
+                player, self.menu, allow_travel=player.in_town() or supported_tile(tile)
+            )
+        elif action == "Manage equipment":
+            character.equipment(player, self.menu)
+        elif action == "Learned abilities":
+            character.abilities(player, self.menu)
+        elif action == "Companions":
+            character.companion_roster(player, self.menu)
+        elif action == "Jump modifications":
+            character.jump_modifications(player, self.menu)
+        else:
+            inventory = "\n".join(
+                f"{name}: {len(stack)}" for name, stack in player.inventory.items()
+            )
+            self.menu.message(
+                "Character",
+                "\n".join(
+                    [
+                        f"{player.name} | {player.race.name} {player.cls.name} | Level {player.player_level()} | Gold {player.gold}",
+                        player.status_str(),
+                        player.combat_str(),
+                        player.equipment_str(),
+                        player.resist_str(),
+                        inventory or "Empty inventory",
+                    ]
+                ),
+            )
+
+    def town_services(self):
+        """Only enter supported services at the authored town coordinate."""
         player = self.player_char
-        inventory = "\n".join(f"{name}: {len(stack)}" for name, stack in player.inventory.items())
-        self.menu.message(
-            "Character",
-            "\n".join(
-                [
-                    f"{player.name} | {player.race.name} {player.cls.name} | Level {player.player_level()} | Gold {player.gold}",
-                    player.status_str(),
-                    player.equipment_str(),
-                    inventory or "Empty inventory",
-                ]
-            ),
-        )
+        if not town.available_in_town(player):
+            self.menu.message("Town", "You must return to town first.")
+            return
+        while player.in_town():
+            options = [
+                "Shops",
+                "Barracks storage",
+                "Church of Elysia",
+                "Enter dungeon (practice descent)",
+            ]
+            handlers = [town.shopping, town.barracks, town.church]
+            if archdruid.grove_unlocked(player):
+                options.append("Ancient Grove")
+            if BASEMENT_QUEST in player.quest_dict.get("Side", {}):
+                options.append("Tavern basement")
+            selected = self.menu.choose(
+                "Town services",
+                options,
+                body=(
+                    f"Gold {player.gold} | HP {player.health.current}/{player.health.max} MP {player.mana.current}/{player.mana.max}",
+                ),
+            )
+            if selected is None:
+                return
+            if selected < len(handlers):
+                handlers[selected](player, self.menu)
+            elif options[selected] == "Ancient Grove":
+                town.grove(player, self.menu)
+            elif options[selected] == "Enter dungeon (practice descent)":
+                target = (TOWN_LOCATION[0], TOWN_LOCATION[1], 1)
+                if self.stair_landing_supported(target):
+                    player.change_location(*target)
+                    player.previous_location = target
+                    player.facing = "east"
+                    self.last_message = (
+                        "Entered the dungeon at the authored entrance (practice; story unchanged)."
+                    )
+                else:
+                    self.menu.message("Dungeon", "Entrance unavailable.")
+            elif options[selected] == "Tavern basement":
+                if (
+                    self.stair_landing_supported(BASEMENT_STAIRS)
+                    and self.menu.choose("Enter the tavern basement?", ["Cancel", "Enter"]) == 1
+                ):
+                    player.change_location(*BASEMENT_STAIRS)
+                    player.previous_location = BASEMENT_STAIRS
+                    player.facing = "north"
+                    self.last_message = "Entered the tavern basement."
 
     def play(self):
         """Offer a bounded subset of the original game loop, with no campaign writes."""
@@ -758,7 +816,13 @@ class TerminalApplication:
             ("Turn right", UiCommand.DUNGEON_TURN_RIGHT),
             ("Turn around", UiCommand.DUNGEON_TURN_AROUND),
         ]
+        was_in_town = False
         while True:
+            in_town = player.in_town()
+            if in_town and not was_in_town:
+                player.town_heal()
+                self.last_message = "You rest in town. HP, MP and eligible companions recover."
+            was_in_town = in_town
             tile = player.world_dict.get(position(player))
             if type(tile) in GUARDS and not tile.defeated and player.is_alive():
                 self.last_message = " | ".join(self.resolve_tile_arrival(tile))
@@ -795,6 +859,9 @@ class TerminalApplication:
             if player.is_alive():
                 options.append("Choose practice floor")
                 handlers.append(self.choose_floor)
+            if town.available_in_town(player):
+                options.append("Town services")
+                handlers.append(self.town_services)
             options.append("End playtest (discard)")
             body = (
                 [
@@ -803,7 +870,7 @@ class TerminalApplication:
                 ]
                 + (map_lines(player, radius=2) if on_path else [])
                 + [
-                    f"{INSTANCE_NAMES.get(player.location_z, 'Dungeon')} | Position {position(player)} | Facing {player.facing}",
+                    f"{'Town' if in_town else INSTANCE_NAMES.get(player.location_z, 'Dungeon')} | Position {position(player)} | Facing {player.facing}",
                     "Red Alert ahead!" if map_tiles.red_alert_ahead(player) else "",
                     map_tiles.gathering_hint(player, tile, current_tile=True).replace(
                         "Press O", "Interact"
