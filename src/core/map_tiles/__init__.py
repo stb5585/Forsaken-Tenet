@@ -209,10 +209,14 @@ from .rules import (
 from .special import (
     AntiMagicSwitch,
     Boulder,
+    BoulderOptions,
     Portal,
     Rotator,
     Trap,
     UndergroundSpring,
+    boulder_options,
+    claim_boulder_map,
+    claim_boulder_sword,
 )
 from .traps import (
     DEATHCAP_CHANCE,

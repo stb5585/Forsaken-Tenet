@@ -1,5 +1,7 @@
 """Interactive and Realm of Cambion map tiles."""
 
+from dataclasses import dataclass
+
 from src.core.randomness import gameplay_random as random
 
 from .. import items
@@ -59,6 +61,50 @@ class UndergroundSpring(SpecialTile):
         return []
 
 
+@dataclass(frozen=True)
+class BoulderOptions:
+    """Current boulder rewards after applying the existing save backfill."""
+
+    sword: bool
+    map_ready: bool
+    read: bool
+
+
+def boulder_options(player, tile) -> BoulderOptions:
+    """Return eligible reward steps; do not award items until their notices finish."""
+    progress = _ensure_chalice_progress(player.quest_dict.get("Side", {}).get(CHALICE_QUEST_NAME))
+    map_ready = bool(progress and progress.get("Hooded") and not progress.get("Map"))
+    if "Excaliper" in player.special_inventory and not getattr(tile, "read", False):
+        tile.read = True
+    read = bool(getattr(tile, "read", False))
+    spring = player.world_dict.get((4, 9, 3))
+    return BoulderOptions(not read and bool(getattr(spring, "drink", False)), map_ready, read)
+
+
+def claim_boulder_sword(player, tile):
+    """Grant Excaliper once, only after the spring has been drunk from."""
+    if not boulder_options(player, tile).sword:
+        return False
+    player.modify_inventory(items.Excaliper(), rare=True)
+    tile.read = True
+    return True
+
+
+def claim_boulder_map(player, tile):
+    """Grant and synchronize the existing Chalice map stage once."""
+    options = boulder_options(player, tile)
+    if not (options.map_ready and options.read):
+        return False
+    progress = _ensure_chalice_progress(player.quest_dict.get("Side", {}).get(CHALICE_QUEST_NAME))
+    player.modify_inventory(items.ChaliceMap(), rare=True, quest=True)
+    progress["Map"] = True
+    sync_chalice_map_description(player)
+    player.quest_dict["Side"][CHALICE_QUEST_NAME][
+        "Help Text"
+    ] = "Bring the map to the Sergeant at the barracks for help deciphering it."
+    return True
+
+
 class Boulder(SpecialTile):
 
     def __init__(self, x, y, z):
@@ -77,23 +123,16 @@ class Boulder(SpecialTile):
         pass
 
     def special_text(self, game):
-        earth_message = nature_communion_text(game.player_char, "Earth")
-        if game.player_char.world_dict[(4, 9, 3)].drink and not self.read:
+        player = game.player_char
+        earth_message = nature_communion_text(player, "Earth")
+        options = boulder_options(player, self)
+        if options.sword:
             game.special_event("Boulder")
-            game.player_char.modify_inventory(items.Excaliper(), rare=True)
-            self.read = True
-
-        quest_data = game.player_char.quest_dict.get("Side", {}).get(CHALICE_QUEST_NAME)
-        progress = _ensure_chalice_progress(quest_data)
-        if progress and progress.get("Hooded") and not progress.get("Map"):
-            if self.read:
-                game.special_event("Chalice Map")
-                game.player_char.modify_inventory(items.ChaliceMap(), rare=True, quest=True)
-                progress["Map"] = True
-                sync_chalice_map_description(game.player_char)
-                quest_data["Help Text"] = (
-                    "Bring the map to the Sergeant at the barracks for help deciphering it."
-                )
+            claim_boulder_sword(player, self)
+        options = boulder_options(player, self)
+        if options.map_ready and options.read:
+            game.special_event("Chalice Map")
+            claim_boulder_map(player, self)
         return earth_message
 
 

@@ -4,7 +4,7 @@ import traceback
 
 import pygame
 
-from src.core import map_tiles, quest_progress
+from src.core import map_tiles, quest_progress, special_dungeon
 from src.core.abilities import detects_encounter
 from src.core.constants import BASEMENT_LEVEL
 from src.core.player import DIRECTIONS
@@ -320,7 +320,12 @@ class DungeonExplorationMixin:
                     return ""
 
             # These core tile callbacks may present synchronous story UI.
-            if tile_type in {
+            if special_dungeon.is_arrival_notice(current_tile):
+                notice = special_dungeon.arrival_notice(self.game, current_tile)
+                special_text = notice.text
+                if notice.progress:
+                    self.add_message(notice.progress.rstrip())
+            elif tile_type in {
                 "Boulder",
                 "RelicRoom",
                 "UnobtainiumRoom",
@@ -335,14 +340,6 @@ class DungeonExplorationMixin:
                 special_text = yield LegacyCallState(self, tile_notice)
             else:
                 special_text = tile_notice()
-            if special_text and isinstance(
-                current_tile, (map_tiles.PatrolEvidenceTile, map_tiles.InstanceRecordTile)
-            ):
-                progress = quest_progress.record_location(
-                    self.player_char, (current_tile.x, current_tile.y, current_tile.z)
-                )
-                if progress:
-                    self.add_message(progress.rstrip())
             if special_text:
                 from ..confirmation_popup import ConfirmationPopup
 
@@ -490,10 +487,7 @@ class DungeonExplorationMixin:
             elif not self.player_char.is_alive():
                 self._handle_exploration_defeat()
             else:
-                current_tile.enemy = None
-                if isinstance(current_tile, map_tiles.InstanceGuardBossRoom):
-                    # A successful escape must not put the player past a live guard.
-                    current_tile.retreat(self.player_char)
+                if special_dungeon.resolve_escape(self.player_char, current_tile):
                     self._mark_view_dirty()
                 self.add_message("You escaped from combat.")
         if "WarningTile" in tile_type and (not hasattr(current_tile, "_warning_shown")):

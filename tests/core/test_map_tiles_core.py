@@ -641,9 +641,15 @@ class TestSpecialTiles:
         )
         game = _make_game(player)
         boulder = map_tiles.Boulder(2, 19, 3)
+        assert map_tiles.boulder_options(player, boulder) == map_tiles.BoulderOptions(
+            sword=True, map_ready=True, read=False
+        )
 
         boulder.special_text(game)
 
+        assert map_tiles.boulder_options(player, boulder) == map_tiles.BoulderOptions(
+            sword=False, map_ready=False, read=True
+        )
         assert boulder.read is True
         assert progress["Map"] is True
         assert "Chalice Map" in game.events

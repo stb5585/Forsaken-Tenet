@@ -31,6 +31,14 @@ history and provide variety without making every detour mandatory to finish
 the base campaign. New maps, rewards and access gates require a separate
 design slice. The Abandoned Watchpost was the first expedition.
 
+The terminal playtest frontend shares the fixed passage endpoints, local guard
+settlement and retreat, record inspection and local environmental prerequisites
+with PyGame for the five dungeon-side expeditions. The basement breach is
+available from a copied basement save. The terminal does not invent new entry
+or return paths, add a Seeker cache, or bypass explicit record actions. Town
+quest offers/turn-in and scripted Funhouse, Cambion and final-realm flows
+remain outside the terminal allowlist.
+
 
 ### Abandoned Watchpost
 

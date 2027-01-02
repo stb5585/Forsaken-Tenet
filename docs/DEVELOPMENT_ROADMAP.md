@@ -24,8 +24,9 @@ checks are in [`playtest/CURRENT.md`](playtest/CURRENT.md).
   `src/core/`; headless tests, simulators, and reports provide non-graphical
   development coverage. The [terminal playtest frontend](TERMINAL_PLAYTEST.md)
   adds interactive ordinary exploration, shared door/chest/stair interactions,
-  environmental hazards, specialist gathering and combat without creating a
-  second supported campaign release.
+  environmental hazards, specialist gathering, special-tile interactions,
+  five optional dungeon expeditions and copied-save basement traversal, and
+  local guard combat without creating a second supported campaign release.
 - Flat global progression and all 49 authored class ability trees are shipped.
   [`ABILITY_TREE_DESIGN.md`](ABILITY_TREE_DESIGN.md),
   [`PROMOTION_ABILITY_RULES.md`](PROMOTION_ABILITY_RULES.md), and the
