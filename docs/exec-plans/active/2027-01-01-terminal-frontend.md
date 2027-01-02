@@ -1,6 +1,6 @@
 # Execution plan: terminal frontend restoration
 
-Status: Active — first playable development slice submitted for review.
+Status: Active — PR 183 merged; second ordinary dungeon interaction slice review-ready.
 
 ## Goal and scope
 
@@ -25,8 +25,13 @@ Status: Active — first playable development slice submitted for review.
   progression and read-only save-copy import; enforce layer isolation.
 - [x] Add focused controller, dependency and real PTY regressions.
 - [ ] Owner manual tmux detach/reconnect and mobile SSH client qualification.
-- [ ] Next slice: route stairs, doors, chest/loot and special interaction
-  orchestration through shared domain services rather than copying PyGame.
+- [x] Second slice: route ordinary doors, chest/mimic/loot, stairs/ladder
+  landing and movement through shared domain services; surface core trap,
+  fire, gathering and Seeker mapping behavior. Preserve all graphical
+  storyline/instance gates and popup grant timing.
+- [ ] Manual acceptance of shared interaction slice (see playtest queue).
+- [ ] Port scripted special interactions/optional instances and ability
+  selectors in separate bounded slices.
 - [ ] Later slices: town, quest/dialogue and scripted boss flow; genuine
   campaign save/export only after the corresponding gates are covered.
 
@@ -56,6 +61,22 @@ Local pinned-checkout verification:
   complete suite and all runtime scenarios before acceptance.
 - The PTY smoke is not actual tmux/hardware evidence; that qualification
   remains in the manual playtest queue.
+
+## Second-slice verification
+
+Starting revision: master `1c9f1e8` (merged PR 183). No authored maps,
+balance, quest access policy or save shape changed. Actual stairs use
+the graphical landing policy; a terminal-only allowlist refuses unported
+landings before committing the step rather than choosing a different path.
+339 focused terminal, PyGame, core, quest-access, floor-three integration
+and dependency tests passed; real runtime replays (keyed-door, dungeon,
+application and jester-masks) passed. The second Linux PTY scenario (authored
+keyed-door cancel/unlock/entry with original save checksum) passed alongside
+the resize/combat scenario. Repository-wide Black, isort, Ruff, context,
+dependency architecture, asset budget, ability taxonomy, deterministic
+contact fit, strict typing and compilation gates passed. Both frontend
+flows retain their own presentation and call the shared service.
+Full-suite coverage and actual manual tmux/phone acceptance remain required.
 
 ## Handoff
 

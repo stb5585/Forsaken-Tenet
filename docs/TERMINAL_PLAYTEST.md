@@ -1,6 +1,6 @@
 # Terminal playtest frontend
 
-Status: first development-only playable slice; not a full campaign port.
+Status: ordinary dungeon interaction parity slice; not a full campaign port.
 
 ## Launch and remote use
 
@@ -52,7 +52,31 @@ width.
 - Select a practice floor (1–6), which places the test character on an ordinary
   path without unlocking any campaign gate. The starter floor prefers the
   authored entrance-tier CavePath0. Walk and turn on supported paths, using
-  the existing movement and tile mutation APIs; see a discovered ASCII map.
+  the shared movement and tile mutation APIs; see a discovered ASCII map.
+- Face a door or chest and choose **Interact**. The same lock rules used by
+  PyGame determine Master Key, Lockpick/Master Lockpick Kit, Old Key, Key and
+  hidden vault access. Ordinary consumable keys require confirmation. Chest
+  loot is staged for presentation then granted once; the persistent mimic
+  roll, combat victory requirement and one-time Chest Lock recovery are shared.
+  The Ore Vault Door can be unlocked by its authored rules, but the
+  Unobtainium room interaction itself remains deferred.
+- Walking onto ordinary stairs automatically traverses to the shared authored
+  adjacent landing. Ladders require **Use stairs/ladder up/down**; they retain
+  their paired coordinates. Return to town is staging only. A stair landing
+  on an unported tile (including uncleared or cleared scripted boss rooms)
+  or a missing endpoint is refused before movement; no alternate landing is
+  substituted to circumvent the map. Practice placement remains a separate
+  explicit diagnostic override.
+- Walk across ordinary decorative terrain, plain false walls and fire paths.
+  Quest-gated false-wall subclasses and scripted nature communion remain
+  unported. Trap warning/disarm, one-use damage and Alert/Red Alert encounter
+  resolution use existing core rules. Read the passive Red Alert cue, and
+  choose Interact on a recognized gathering node for one-time specialist
+  harvest. The Seeker mapping-cache check runs on actual movement and descent.
+- Map legend: **D** closed door, **/** open door, **C/c** closed/open chest,
+  **</>** up/down stair or ladder (also facing arrows at the player's cell),
+  **!** fire path, **#** wall, **?** unported feature, **.** traversable path.
+  Unvisited plain fake walls and undiscovered vault doors appear as walls.
 - Encounter naturally generated ordinary enemies, or explicitly select a
   practice opponent from the current tile's base encounter catalog.
   Selecting one is a test override, not an ordinary encounter rollout or
@@ -72,7 +96,8 @@ width.
 ## Boundaries and safety
 
 The terminal frontend uses `src/core/player/creation.py`,
-`src/core/combat/action_interface.py`, the real game rules and existing data,
+`src/core/combat/action_interface.py`, `src/core/dungeon_interactions.py`,
+the real game rules and existing data,
 and does not import PyGame or tools. The dependency gate explicitly allows
 the new terminal layer but forbids reverse and cross-frontend imports.
 There is no restoration of the removed curses APIs in Player or map tiles.
@@ -92,7 +117,8 @@ character. Use an identical copied save, identical placement and actions for
 repeatable combat studies.
 
 Non-goals for this slice: full story/quest interactions, town services,
-special tiles, doors/chests, stairs, optional instances and scripted bosses,
+scripted special tiles (including relics, boulders, portals, vault contents
+and nature communion), optional instances and scripted bosses,
 advanced class-choice menus (including Weapon Swap, Call Contract, Slot
 Machine and Thaumaturgist calling choices), full ability UI parity, and
 campaign persistence. Unsupported paths are stopped before entry rather than
@@ -110,7 +136,11 @@ core rules, not graphical or audio behavior.
 
 The Linux PTY integration regression exercises the actual curses program,
 a copied current save, resize, practice placement, selecting a combat,
-discarding the encounter, and clean exit. The scripted controller regression
+discarding the encounter, and clean exit. The second PTY case uses an authored
+keyed door from a copied save, verifies cancel, unlock and entry, and leaves
+the source unchanged. Controller regressions cover authored stairs/ladder
+travel, lock and loot idempotence, actual weakened-mimic settlement, trap
+warning/damage, gathering and fire defeat. The scripted combat regression
 plays a seeded real battle to victory and checks settlement. Actual tmux
 detach/reattach and phone clients remain manual acceptance tasks (see the
 [playtest queue](playtest/CURRENT.md)).

@@ -122,8 +122,9 @@ SSH session or tmux pane:
 ./.venv/bin/python game_terminal.py --load /path/to/current.save
 ```
 
-It can create a character, practice ordinary exploration and combat on the six
-dungeon floors, use equipment, spend supported progression points, and inspect
+It can create a character, explore ordinary terrain, doors, chests, stairs,
+ladders, traps and gathering nodes on the six dungeon floors, use the real combat
+engine, equipment and supported progression, and inspect
 a copied current save. No campaign saves are written; the working copy and
 temporary data are discarded at exit. See the
 [terminal playtest contract](docs/TERMINAL_PLAYTEST.md) for controls, supported

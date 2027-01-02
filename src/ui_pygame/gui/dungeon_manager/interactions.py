@@ -5,6 +5,7 @@ import random
 import pygame
 
 from src.core import (
+    dungeon_interactions,
     enemies,
     items,
     map_tiles,
@@ -86,13 +87,11 @@ class DungeonInteractionMixin:
                 yield from action_result(self._interact_chest_flow(ahead_tile, tile_type))
                 return
             elif "Door" in tile_type:
-                if tile_type == "OreVaultDoor":
-                    has_cryptic_key = "Cryptic Key" in self.player_char.inventory
-                    has_keen_eye = "Keen Eye" in self.player_char.spellbook.get("Skills", [])
-                    is_open = getattr(ahead_tile, "open", False)
-                    if not (has_cryptic_key or has_keen_eye or is_open):
-                        self.add_message("There's nothing to interact with here.")
-                        return
+                if tile_type == "OreVaultDoor" and not dungeon_interactions.vault_door_visible(
+                    self.player_char, ahead_tile
+                ):
+                    self.add_message("There's nothing to interact with here.")
+                    return
                 yield from action_result(self._interact_door_flow(ahead_tile))
                 return
             elif "Relic" in tile_type:
@@ -243,227 +242,93 @@ class DungeonInteractionMixin:
         return run_flow(self, self._interact_chest_flow(chest_tile, tile_type))
 
     def _interact_chest_flow(self, chest_tile, tile_type):
-        """Handle chest interaction."""
-        if hasattr(chest_tile, "open") and chest_tile.open:
-            if isinstance(chest_tile, map_tiles.LockedChestRoom):
-                lock = chest_tile.recover_lock(self.player_char)
-                if lock is not None:
-                    self.add_message(f"Recovered {lock.name} from the opened chest.")
-                    self._mark_view_dirty()
-                    return
-            self.add_message("This chest has already been opened.")
+        """Adapt shared lock, encounter and loot operations to popup flows."""
+        player = self.player_char
+        if getattr(chest_tile, "open", False):
+            result = dungeon_interactions.recover_open_chest(player, chest_tile)
+            for message in result.messages:
+                self.add_message(message)
+            if result.changed:
+                self._mark_view_dirty()
             return
-        if hasattr(chest_tile, "locked") and chest_tile.locked:
-            if "Master Key" in self.player_char.special_inventory:
-                chest_tile.locked = False
-                self.add_message("You unlock the chest with the Master Key!")
-            elif "Lockpick" in self.player_char.spellbook.get(
-                "Skills", []
-            ) and items.has_lockpick_kit(self.player_char):
-                chest_tile.locked = False
-                self.add_message("You skillfully pick the lock!")
-                _used, kit_message = items.use_lockpick_kit(self.player_char)
-                self.add_message(kit_message)
-            elif "Key" in self.player_char.inventory:
+        if getattr(chest_tile, "locked", False):
+            result = dungeon_interactions.unlock_chest(player, chest_tile)
+            if result.needs_confirmation:
                 self._refresh_cached_frame()
-                use_key = yield self.loot_popup.configure_unlock(
+                confirmed = yield self.loot_popup.configure_unlock(
                     "chest",
                     background_draw_func=self._draw_cached_popup_background,
                     flush_events=True,
                     require_key_release=True,
                 )
-                if use_key:
-                    chest_tile.locked = False
-                    self.player_char.modify_inventory(
-                        self.player_char.inventory["Key"][0], subtract=True
-                    )
-                    self.add_message("You unlock the chest with a Key!")
-                else:
-                    self.add_message("The chest remains locked.")
-                    return
-            else:
-                self.add_message(
-                    "The chest is locked! You need a Key or Lockpick Kit with the Lockpick skill."
+                result = dungeon_interactions.unlock_chest(
+                    player, chest_tile, confirmed=bool(confirmed)
                 )
+            for message in result.messages:
+                self.add_message(message)
+            if not result.changed:
                 return
             self._cached_frame = None
             self._mark_view_dirty()
             self._refresh_cached_frame()
-        locked = int("Locked" in tile_type)
-        plus = int("ChestRoom2" in tile_type)
-        is_funhouse_mimic = "FunhouseMimicChest" in tile_type
-        mimic_outcome = getattr(chest_tile, "mimic_outcome", None)
-        if not is_funhouse_mimic and mimic_outcome is None:
-            mimic_outcome = map_tiles.ordinary_chest_spawns_mimic(
-                self.player_char, locked=locked, plus=plus
-            )
-            chest_tile.mimic_outcome = mimic_outcome
-        if is_funhouse_mimic or mimic_outcome:
-            from src.core import enemies
-
-            mimic_level = 4 if is_funhouse_mimic else self.player_char.location_z + locked + plus
-            enemy = enemies.Mimic(
-                mimic_level,
-                player_level=self.player_char.player_level(),
-                funhouse=is_funhouse_mimic,
-            )
-            enemy.anti_magic_active = self.player_char.anti_magic_active
-            chest_tile.enemy = enemy
+        enemy = dungeon_interactions.chest_mimic(player, chest_tile, tile_type)
+        victory = False
+        if enemy is not None:
             self.add_message("There is a Mimic in the chest!")
-            if is_funhouse_mimic:
+            if "FunhouseMimicChest" in tile_type:
                 self.add_message(
                     "Its tricks are finite; watch for Doom and use cures before the countdown ends."
                 )
-            self.player_char.state = "fight"
             self._refresh_cached_frame()
-            victory = yield self.combat_manager.configure(self.player_char, enemy, chest_tile)
+            victory = yield self.combat_manager.configure(player, enemy, chest_tile)
             if not getattr(enemy, "is_alive", lambda: True)():
                 chest_tile.enemy = None
-            if not victory or not self.player_char.is_alive():
+            if not victory or not player.is_alive():
                 return
-        chest_tile.open = True
-        if isinstance(chest_tile, map_tiles.LockedChestRoom):
-            lock = chest_tile.recover_lock(self.player_char)
-            if lock is not None:
-                self.add_message(f"Recovered {lock.name} from the opened chest.")
+        messages, rewards = dungeon_interactions.complete_chest(
+            player, chest_tile, tile_type, victory=bool(victory)
+        )
+        if not rewards:
+            return
+        for message in messages:
+            self.add_message(message)
         self._cached_frame = None
         self._mark_view_dirty()
         self._refresh_cached_frame()
-        if not hasattr(chest_tile, "loot") or chest_tile.loot is None:
-            chest_tile.generate_loot()
-        if chest_tile.loot:
-            loot_item = chest_tile.loot()
-            chest_name = "Locked Chest" if "Locked" in tile_type else "Chest"
+        for reward in rewards:
             self._refresh_cached_frame()
             yield self.loot_popup.configure_loot(
-                loot_item,
-                chest_name,
+                reward.item if reward.item is not None else [],
+                reward.label,
                 background_draw_func=self._draw_cached_popup_background,
                 flush_events=True,
                 require_key_release=True,
             )
-            self.player_char.modify_inventory(loot_item)
-            self.add_message(f"Obtained {loot_item.name}!")
-        else:
-            self._refresh_cached_frame()
-            yield self.loot_popup.configure_loot(
-                [],
-                "Empty Chest",
-                background_draw_func=self._draw_cached_popup_background,
-                flush_events=True,
-                require_key_release=True,
-            )
-
-        if is_funhouse_mimic:
-            from src.core import items as items_module
-
-            token = items_module.JesterToken()
-            self._refresh_cached_frame()
-            yield self.loot_popup.configure_loot(
-                token,
-                "Mimic Reward",
-                background_draw_func=self._draw_cached_popup_background,
-                flush_events=True,
-                require_key_release=True,
-            )
-            self.player_char.modify_inventory(token, rare=True)
-            self.add_message(f"A shimmering {token.name} manifests as the Mimic dissolves!")
+            message = reward.grant(player)
+            if message:
+                self.add_message(message)
 
     def _interact_door(self, door_tile):
         return run_flow(self, self._interact_door_flow(door_tile))
 
     def _interact_door_flow(self, door_tile):
-        """Handle door interaction."""
-        if not hasattr(door_tile, "locked"):
-            self.add_message("This door cannot be interacted with.")
-            return
-        if not door_tile.locked:
-            self.add_message("The door is already unlocked.")
-            return
-        door_type = type(door_tile).__name__
-        if door_type == "OreVaultDoor":
-            if "Cryptic Key" in self.player_char.inventory:
-                door_tile.locked = False
-                door_tile.open = True
-                door_tile.enter = True
-                door_tile.detected = True
-                self.player_char.modify_inventory(
-                    self.player_char.inventory["Cryptic Key"][0], subtract=True
-                )
-                self.add_message("The Cryptic Key turns smoothly in the hidden lock.")
-                self.add_message("The door swings open, revealing the vault beyond!")
-                self._play_sfx("open_door")
-                self._mark_view_dirty()
-                return
-            elif "Master Key" in self.player_char.special_inventory:
-                if "Keen Eye" in self.player_char.spellbook.get("Skills", []):
-                    door_tile.locked = False
-                    door_tile.open = True
-                    door_tile.enter = True
-                    door_tile.detected = True
-                    self.add_message("You unlock and open the hidden door with the Master Key!")
-                    self._play_sfx("open_door")
-                    self._mark_view_dirty()
-                    return
-            elif "Master Lockpick" in self.player_char.spellbook.get(
-                "Skills", []
-            ) and items.has_lockpick_kit(self.player_char):
-                if "Keen Eye" in self.player_char.spellbook.get("Skills", []):
-                    door_tile.locked = False
-                    door_tile.open = True
-                    door_tile.enter = True
-                    door_tile.detected = True
-                    _used, kit_message = items.use_lockpick_kit(self.player_char, master=True)
-                    self.add_message("You skillfully pick the hidden door's lock!")
-                    self.add_message(kit_message)
-                    self._play_sfx("open_door")
-                    self._mark_view_dirty()
-                    return
-            self.add_message(
-                "You sense something is hidden here, but you lack the means to open it."
-            )
-            return
-        if "Master Key" in self.player_char.special_inventory:
-            door_tile.locked = False
-            door_tile.open = True
-            door_tile.blocked = None
-            self.add_message("You unlock and open the door with the Master Key!")
-            self._play_sfx("open_door")
-        elif "Master Lockpick" in self.player_char.spellbook.get(
-            "Skills", []
-        ) and items.has_lockpick_kit(self.player_char):
-            door_tile.locked = False
-            door_tile.open = True
-            door_tile.blocked = None
-            _used, kit_message = items.use_lockpick_kit(self.player_char, master=True)
-            self.add_message("You skillfully pick the lock and open the door!")
-            self.add_message(kit_message)
-            self._play_sfx("open_door")
-        elif "Old Key" in self.player_char.inventory:
+        """Adapt a shared door operation to the existing confirmation popup."""
+        result = dungeon_interactions.unlock_door(self.player_char, door_tile)
+        if result.needs_confirmation:
             self._refresh_cached_frame()
-            use_key = yield self.loot_popup.configure_unlock(
+            confirmed = yield self.loot_popup.configure_unlock(
                 "door",
                 background_draw_func=self._draw_cached_popup_background,
                 flush_events=True,
                 require_key_release=True,
             )
-            if use_key:
-                door_tile.locked = False
-                door_tile.open = True
-                door_tile.blocked = None
-                self.player_char.modify_inventory(
-                    self.player_char.inventory["Old Key"][0], subtract=True
-                )
-                self.add_message("You unlock and open the door with an Old Key!")
-                self._play_sfx("open_door")
-            else:
-                self.add_message("The door remains locked.")
-        else:
-            self.add_message(
-                "The door is locked! You need an Old Key or Lockpick Kit with the Master Lockpick skill."
+            result = dungeon_interactions.unlock_door(
+                self.player_char, door_tile, confirmed=bool(confirmed)
             )
-        if door_tile.open:
-            door_tile.enter = True
+        for message in result.messages:
+            self.add_message(message)
+        if result.changed:
+            self._play_sfx("open_door")
             self._mark_view_dirty()
 
     def _interact_relic(self, relic_tile):

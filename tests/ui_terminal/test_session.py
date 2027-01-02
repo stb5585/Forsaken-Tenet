@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from src.core import items, map_tiles
+from src.core import abilities, dungeon_interactions, items, map_tiles
 from src.core.enemies import GreenSlime
 from src.core.player.creation import create_player_character
 from src.core.progression import purchase_node
@@ -13,6 +13,7 @@ from src.core.randomness import using_random_source
 from src.ui_common.input import UiCommand
 from src.ui_terminal.combat import AbandonPlaytest, run_combat
 from src.ui_terminal.session import TerminalApplication, map_lines, position, supported_path
+from tests.test_framework import TestGameState
 
 
 class ScriptedMenu:
@@ -85,7 +86,7 @@ def test_ordinary_movement_and_unsupported_interaction_boundary(warrior):
     assert position(warrior) == (2, 1, 1)
     assert warrior.gameplay_stats == before
     assert not stairs.visited
-    assert "unported" in app.last_message
+    assert "stair landing" in app.last_message
     assert not supported_path(stairs)
     assert ">" in "\n".join(map_lines(warrior))
     app.move(UiCommand.DUNGEON_TURN_LEFT)
@@ -145,7 +146,8 @@ def test_real_cast_and_consumable_use():
     tile = map_tiles.CavePath0(1, 1, 1)
     player.change_location(1, 1, 1)
     player.world_dict[(1, 1, 1)] = tile
-    tile.enemy = GreenSlime()
+    with using_random_source(random.Random(1337)):
+        tile.enemy = GreenSlime()
     player.state = "fight"
     initial_mana = player.mana.current
     menu = ScriptedMenu("Item: Health Potion", *(["Spell: Firebolt"] * 30))
@@ -156,3 +158,189 @@ def test_real_cast_and_consumable_use():
     assert player.mana.current < initial_mana
     assert "casts Firebolt" in menu.messages[-1][1]
     assert "resistance reduces damage" in menu.messages[-1][1]
+
+
+def test_door_cancel_then_unlock_and_enter(warrior):
+    app = TerminalApplication(ScriptedMenu("Cancel", "Use Old Key"))
+    app.player_char = warrior
+    app._random_combat = False
+    warrior.change_location(1, 1, 1)
+    warrior.facing = "east"
+    door = map_tiles.LockedDoor(2, 1, 1)
+    warrior.world_dict = {(1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1), (2, 1, 1): door}
+    warrior.modify_inventory(items.OldKey())
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert position(warrior) == (1, 1, 1)
+    assert "locked door" in app.last_message
+    app.interact()
+    assert door.locked and len(warrior.inventory["Old Key"]) == 1
+    app.interact()
+    assert door.open and not door.locked and "Old Key" not in warrior.inventory
+    app.interact()  # No additional cost.
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert position(warrior) == (2, 1, 1) and door.visited
+
+
+def test_locked_chest_consumes_key_only_on_consent_and_rewards_once(warrior):
+    app = TerminalApplication(ScriptedMenu("Cancel", "Use Key"))
+    app.player_char = warrior
+    warrior.change_location(1, 1, 1)
+    warrior.facing = "east"
+    chest = map_tiles.LockedChestRoom(2, 1, 1)
+    chest.mimic_outcome = False
+    chest.loot = items.HealthPotion
+    warrior.world_dict = {(1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1), (2, 1, 1): chest}
+    warrior.modify_inventory(items.Key())
+    app.interact()
+    assert chest.locked and not chest.open and len(warrior.inventory["Key"]) == 1
+    app.interact()
+    assert chest.open and chest.lock_recovered and "Key" not in warrior.inventory
+    assert len(warrior.inventory["Health Potion"]) == 1
+    assert len(warrior.special_inventory["Chest Lock"]) == 1
+    app.interact()
+    assert len(warrior.inventory["Health Potion"]) == 1
+    assert len(warrior.special_inventory["Chest Lock"]) == 1
+
+
+def test_chest_mimic_victory_required_before_loot(warrior, monkeypatch):
+    app = TerminalApplication(ScriptedMenu())
+    app.player_char = warrior
+    warrior.change_location(1, 1, 1)
+    chest = map_tiles.UnlockedChestRoom(2, 1, 1)
+    chest.loot = items.HealthPotion
+    chest.mimic_outcome = True
+    warrior.world_dict = {(1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1), (2, 1, 1): chest}
+
+    def flee(*args, **kwargs):
+        assert chest.enemy.name == "Mimic"
+        assert not chest.open
+        return Mock(result="flee")
+
+    monkeypatch.setattr("src.ui_terminal.session.run_combat", flee)
+    app.interact_chest(chest)
+    assert not chest.open and chest.mimic_outcome
+    assert "Health Potion" not in warrior.inventory
+    assert dungeon_interactions.complete_chest(warrior, chest, type(chest).__name__) == ((), ())
+
+    # Real engine settlement against a deliberately weakened test mimic, not a balance claim.
+    original = dungeon_interactions.chest_mimic
+
+    def weakened(*args):
+        enemy = original(*args)
+        enemy.health.current = 1
+        return enemy
+
+    monkeypatch.setattr("src.ui_terminal.session.run_combat", run_combat)
+    monkeypatch.setattr(dungeon_interactions, "chest_mimic", weakened)
+    app.menu.choices = iter(["Attack"] * 50)
+    with using_random_source(random.Random(1337)):
+        app.interact_chest(chest)
+    assert chest.open and chest.enemy is None
+    assert len(warrior.inventory["Health Potion"]) >= 1
+    assert warrior.kill_dict["Aberration"]["Mimic"] == 1
+
+
+def test_authored_stair_route_and_ladders(warrior):
+    app = TerminalApplication(ScriptedMenu())
+    app.player_char = warrior
+    app._random_combat = False
+    warrior.change_location(3, 1, 1)
+    warrior.facing = "north"
+    start = warrior.gameplay_stats["stairs_used"]
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert position(warrior) == (3, 1, 2)
+    assert warrior.world_dict[(3, 0, 1)].visited
+    assert warrior.world_dict[position(warrior)].visited
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert position(warrior) == (3, 1, 1)
+    assert warrior.gameplay_stats["stairs_used"] == start + 2
+    warrior.change_location(0, 19, 2)
+    app.use_stairs(1)
+    assert position(warrior) == (0, 19, 3)
+    app.use_stairs(-1)
+    assert position(warrior) == (0, 19, 2)
+    assert warrior.gameplay_stats["stairs_used"] == start + 4
+
+
+def test_stair_landing_on_unported_tile_refused_before_stepping(warrior):
+    app = TerminalApplication(ScriptedMenu())
+    app.player_char = warrior
+    warrior.change_location(1, 1, 1)
+    warrior.facing = "east"
+    stair = map_tiles.StairsDown(2, 1, 1)
+    warrior.world_dict = {
+        (1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1),
+        (2, 1, 1): stair,
+        (2, 1, 2): map_tiles.StairsUp(2, 1, 2),
+        (3, 1, 2): map_tiles.FinalBlocker(3, 1, 2),
+    }
+    before = dict(warrior.gameplay_stats)
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert position(warrior) == (1, 1, 1)
+    assert not stair.visited and warrior.gameplay_stats == before
+    assert "stair landing" in app.last_message
+
+
+def test_trap_warning_then_one_use_damage(warrior):
+    app = TerminalApplication(ScriptedMenu())
+    app.player_char = warrior
+    app._random_combat = False
+    warrior.change_location(1, 1, 2)
+    warrior.facing = "east"
+    warrior.spellbook["Skills"]["Find Traps"] = abilities.FindTraps()
+    trap = map_tiles.EmptyCavePath(2, 1, 2)
+    trap.trap_type = "Tripwire"
+    warrior.world_dict = {(1, 1, 2): map_tiles.EmptyCavePath(1, 1, 2), (2, 1, 2): trap}
+
+    class TrapRng(random.Random):
+        def random(self):
+            return 0.0
+
+    health = warrior.health.current
+    with using_random_source(TrapRng(1337)):
+        app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+        assert position(warrior) == (1, 1, 2)
+        assert trap.trap_warned and not trap.trap_triggered
+        assert "stops before entering" in app.last_message
+        app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert trap.trap_triggered and warrior.health.current < health
+    assert "arrow" in app.last_message
+    assert map_tiles.pop_trap_feedback(warrior) == []
+    after = warrior.health.current
+    app.move(UiCommand.DUNGEON_TURN_AROUND)
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    app.move(UiCommand.DUNGEON_TURN_AROUND)
+    app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert warrior.health.current == after
+
+
+def test_gathering_uses_specialist_and_one_time_rules(warrior):
+    druid = TestGameState.create_player(class_name="Druid", level=30)
+    tile = map_tiles.EmptyCavePath(1, 1, 1)
+    tile.gathering_resource = "acorn"
+    tile.gathering_available = True
+    app = TerminalApplication(ScriptedMenu())
+    for player in (warrior, druid):
+        player.change_location(1, 1, 1)
+        player.world_dict = {(1, 1, 1): tile}
+        app.player_char = player
+        app.interact()
+    assert "Acorn" not in warrior.inventory
+    assert len(druid.inventory["Acorn"]) == 1 and tile.gathering_harvested
+    app.interact()
+    assert len(druid.inventory["Acorn"]) == 1
+
+
+def test_fire_damage_resolves_before_encounter(warrior):
+    app = TerminalApplication(ScriptedMenu())
+    app.player_char = warrior
+    app._random_combat = False
+    warrior.change_location(1, 1, 1)
+    warrior.facing = "east"
+    warrior.health.current = 1
+    fire = map_tiles.FirePath(2, 1, 1)
+    warrior.world_dict = {(1, 1, 1): map_tiles.EmptyCavePath(1, 1, 1), (2, 1, 1): fire}
+    with using_random_source(random.Random(1337)):
+        app.move(UiCommand.DUNGEON_MOVE_FORWARD)
+    assert warrior.in_town()
+    assert any(title == "Defeat" for title, _ in app.menu.messages)

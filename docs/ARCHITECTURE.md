@@ -68,8 +68,15 @@ The new [terminal playtest frontend](TERMINAL_PLAYTEST.md) is a checkout-only
 development surface under `src/ui_terminal`, not a supported campaign runtime.
 Its input loop adapts the archived selector to shared `UiCommand` values,
 calls the same character factory, progression and battle APIs, and isolates
-all writable data before importing the core. The retired callback compatibility
-layer is not restored.
+all writable data before importing the core. The retired callback
+compatibility layer is not restored.
+
+Shared dungeon interaction policy lives in
+`src/core/dungeon_interactions.py`: movement commitment, terrain/door checks,
+stair landing, lock consent and consumption, mimic setup, and staged chest
+rewards. Frontends own modal timing, battle display and loot presentation;
+scripted story flows are not exposed by the terminal allowlist. Existing
+trap, gathering and quest-location services remain authoritative.
 
 `ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
 main menu and shared selector/modal family use normalized input and explicit stack

@@ -10,13 +10,15 @@ from pathlib import Path
 
 import pytest
 
+from src.core import items
 from src.core.player.creation import create_player_character
 from src.core.save_system import SaveManager
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux PTY qualification")
 
 
-def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch):
+@pytest.mark.parametrize("exercise_door", [False, True], ids=["resize-combat", "keyed-door"])
+def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, exercise_door):
     import fcntl
     import pty
     import termios
@@ -25,6 +27,10 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch):
     monkeypatch.setattr(SaveManager, "SAVE_DIR", str(source))
     monkeypatch.setattr(SaveManager, "TMP_DIR", str(tmp_path / "temporary"))
     player = create_player_character("Human", "Warrior", name="PTY Hero")
+    if exercise_door:
+        player.change_location(12, 18, 1)
+        player.facing = "west"
+        player.modify_inventory(items.OldKey())
     assert SaveManager.save_player(player, "hero.save")
     file = source / "hero.save"
     original = file.read_bytes()
@@ -63,25 +69,43 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch):
     try:
         expect(b"Load copy: hero.save")
         send(b"2")
-        expect(b"Playtest staging")
-        # Start a new terminal size; curses must repaint without executing a move.
-        fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 12, 40, 0, 0))
-        import signal
+        if exercise_door:
+            expect(b"Dungeon practice")
+            send(b"1")
+            expect(b"A locked door blocks your path.")
+            send(b"7")
+            expect(b"Use Old Key to unlock door?")
+            send(b"2")
+            expect(b"The door remains locked.")
+            send(b"7")
+            expect(b"Use Old Key to unlock door?")
+            send(b"1")
+            expect(b"You unlock and open the door with an Old Key!")
+            send(b"1")
+            expect(b"Moved forward.")
+            send(b"q")
+            expect(b"terminal playtest")
+            send(b"q")
+        else:
+            expect(b"Playtest staging")
+            # Start a new terminal size; curses must repaint without executing a move.
+            fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", 12, 40, 0, 0))
+            import signal
 
-        process.send_signal(signal.SIGWINCH)
-        send(b"3")
-        expect(b"Practice placement")
-        send(b"1")
-        expect(b"Dungeon practice")
-        send(b"5")
-        expect(b"Practice encounter")
-        send(b"1")
-        expect(b"Combat - choose action")
-        send(b"q")
-        expect(b"Discard this entire playtest?")
-        send(b"2")
-        expect(b"terminal playtest")
-        send(b"q")
+            process.send_signal(signal.SIGWINCH)
+            send(b"3")
+            expect(b"Practice placement")
+            send(b"1")
+            expect(b"Dungeon practice")
+            send(b"5")
+            expect(b"Practice encounter")
+            send(b"1")
+            expect(b"Combat - choose action")
+            send(b"q")
+            expect(b"Discard this entire playtest?")
+            send(b"2")
+            expect(b"terminal playtest")
+            send(b"q")
         assert process.wait(timeout=15) == 0
     finally:
         if process.poll() is None:
