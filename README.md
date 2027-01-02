@@ -19,7 +19,7 @@ roadmap pass:
   `ScreenRuntime`; [the GUI contract](src/ui_pygame/gui/GUI_README.md) records
   input, lifecycle, and remaining application callback boundaries.
 - Terminal development remains available through tests, simulators, reports,
-  and diagnostic tools rather than a second playable frontend.
+  and diagnostic tools, plus an isolated [terminal playtest frontend](docs/TERMINAL_PLAYTEST.md).
 - The [campaign checkpoint harness](docs/CAMPAIGN_CHECKPOINT_HARNESS.md) connects
   representative quest, promotion, and boss recovery sequences through real
   managers and disk saves, retaining artifacts for regression reproduction.
@@ -113,9 +113,23 @@ smoke-test it. Ordinary pushes run source validation.
 
 ## Terminal Development
 
-The retired curses frontend remains recoverable from the Git tag
-`curses-ui-final`. Current terminal workflows exercise the shared engine
-without maintaining a second player-facing UI:
+The checkout-only curses frontend is a development and remote playtesting
+interface, not a second supported campaign release. Run it from a Linux terminal,
+SSH session or tmux pane:
+
+```bash
+./.venv/bin/python game_terminal.py --seed 1337
+./.venv/bin/python game_terminal.py --load /path/to/current.save
+```
+
+It can create a character, practice ordinary exploration and combat on the six
+dungeon floors, use equipment, spend supported progression points, and inspect
+a copied current save. No campaign saves are written; the working copy and
+temporary data are discarded at exit. See the
+[terminal playtest contract](docs/TERMINAL_PLAYTEST.md) for controls, supported
+mechanics and remaining gaps.
+
+Headless development commands remain available:
 
 ```bash
 ./.venv/bin/python -m pytest tests/core -q
@@ -150,6 +164,7 @@ src/
   core/          Shared game logic, combat, data, classes, items, saves
     data/maps/   Packaged dungeon maps and tileset images
   ui_pygame/     Pygame UI, assets, renderer, menus, combat view
+  ui_terminal/   Isolated curses playtest frontend
 
 docs/            Roadmap, durable design references, implementation notes, archive
 tools/           Development, asset, audio, and balance utilities

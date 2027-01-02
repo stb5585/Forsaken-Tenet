@@ -5,6 +5,7 @@ from __future__ import annotations
 import pygame
 
 from src.core.classes import paladin, promotion_kits
+from src.core.combat.action_interface import combat_item_is_usable
 from src.core.combat.battle_engine import STOLEN_SCROLL_CHOICE_PREFIX
 
 from ..combat_runtime import CombatInputState, combat_action_result
@@ -76,17 +77,7 @@ class AbilitySelectionMixin:
     @staticmethod
     def _combat_item_is_usable(item, *, support_only=False) -> bool:
         """Return whether an inventory item belongs in the combat item picker."""
-        subtyp = getattr(item, "subtyp", "")
-        if (
-            subtyp in {"Health", "Mana", "Elixir", "Status"}
-            or getattr(item, "name", "") == "Water Bladder"
-        ):
-            return True
-        if support_only:
-            return False
-        if subtyp == "Scroll":
-            return hasattr(item, "spell")
-        return False
+        return combat_item_is_usable(item, support_only=support_only)
 
     def _select_spell(self, player_char, enemy):
         return run_flow(self, self._select_spell_flow(player_char, enemy))

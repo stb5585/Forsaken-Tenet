@@ -10,11 +10,11 @@ import sys
 import pygame
 
 from src.core import items, main_story, opening_story, quest_progress, thieves_guild
-from src.core.character import Combat, Level, Resource, Stats
 from src.core.classes import archdruid, class_rings, classes_dict
 from src.core.constants import BASEMENT_QUEST, BASEMENT_STAIRS
 from src.core.data.data_loader import get_intro_story, get_special_events
 from src.core.player import summarize_gameplay_stat_groups
+from src.core.player.creation import create_player_character
 from src.core.races import races_dict
 from src.core.save_system import SaveManager
 from src.paths import CORE_DATA_DIR, MAP_FILES_DIR, PYGAME_ASSETS_DIR, USER_SAVE_DIR
@@ -325,80 +325,16 @@ class PygameGame:
     def _build_player_character(
         self, race_name, class_name, name="Hero", sex="Male", portrait_variant=0
     ):
-        """Build a player character from selected race/class and name."""
-        from src.core.player import Player
-
-        race_ctor = self.races_dict.get(race_name)
-        class_entry = self.classes_dict.get(class_name, {})
-        class_ctor = class_entry.get("class") if isinstance(class_entry, dict) else None
-
-        if race_ctor is None:
-            race_name, race_ctor = next(iter(self.races_dict.items()))
-        race = race_ctor()
-
-        if class_ctor is None:
-            class_name = race.cls_res["Base"][0]
-            class_ctor = self.classes_dict[class_name]["class"]
-        char_class = class_ctor()
-
-        location_x, location_y, location_z = (5, 10, 0)
-        stats_tuple = tuple(
-            map(
-                lambda x, y: x + y,
-                (race.strength, race.intel, race.wisdom, race.con, race.charisma, race.dex),
-                (
-                    char_class.str_plus,
-                    char_class.int_plus,
-                    char_class.wis_plus,
-                    char_class.con_plus,
-                    char_class.cha_plus,
-                    char_class.dex_plus,
-                ),
-            )
+        """Delegate character initialization to the shared core service."""
+        return create_player_character(
+            race_name,
+            class_name,
+            name,
+            sex,
+            portrait_variant,
+            race_catalog=self.races_dict,
+            class_catalog=self.classes_dict,
         )
-        hp = stats_tuple[3] * 2
-        mp = stats_tuple[1] * 2
-        attack = race.base_attack + char_class.att_plus
-        defense = race.base_defense + char_class.def_plus
-        magic = race.base_magic + char_class.magic_plus
-        magic_def = race.base_magic_def + char_class.magic_def_plus
-        gold = stats_tuple[4] * 25
-
-        player_char = Player(
-            location_x,
-            location_y,
-            location_z,
-            level=Level(),
-            health=Resource(hp, hp),
-            mana=Resource(mp, mp),
-            stats=Stats(
-                stats_tuple[0],
-                stats_tuple[1],
-                stats_tuple[2],
-                stats_tuple[3],
-                stats_tuple[4],
-                stats_tuple[5],
-            ),
-            combat=Combat(attack=attack, defense=defense, magic=magic, magic_def=magic_def),
-            gold=gold,
-            resistance=race.resistance,
-        )
-        player_char.name = name or "Hero"
-        player_char.sex = sex or "Male"
-        player_char.portrait_variant = int(portrait_variant or 0)
-        player_char.race = race
-        player_char.cls = char_class
-        player_char.transform_type = char_class
-        player_char.equipment = char_class.equipment
-
-        from ..core.progression import initialize_progression
-
-        initialize_progression(player_char)
-
-        player_char.storage["Health Potion"] = [items.HealthPotion() for _ in range(5)]
-        player_char.storage["Mana Potion"] = [items.ManaPotion() for _ in range(2)]
-        player_char.load_tiles()
-        return player_char
 
     def create_default_character(self, name="Hero"):
         """Create a default preview character for quick UI testing."""

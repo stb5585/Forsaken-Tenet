@@ -9,18 +9,14 @@ decisions; this document owns the shape of the application.
 Allowed dependency direction (arrows point from caller to dependency):
 
 ```text
-game_pygame.py ---> ui_pygame
-                      |     \
-                      v      v
-                    core    ui_common
-                      |       |
-                      v       v
-                    contracts (no runtime dependencies)
+game_pygame.py   --> ui_pygame   --> core, ui_common
+game_terminal.py --> ui_terminal --> core, ui_common
+core, ui_common  --> contracts (no runtime dependencies)
 ```
 
 The table below is the complete internal layer policy, including shared paths.
-Each layer may depend on itself; the desktop composition entry point may
-depend on any runtime layer, but no runtime layer may import it.
+Each layer may depend on itself. The two frontend entry points are separate;
+no runtime layer may import either entry point.
 
 | Importing layer | Permitted internal dependencies | Permitted third-party import roots |
 | --- | --- | --- |
@@ -29,11 +25,15 @@ depend on any runtime layer, but no runtime layer may import it.
 | Core (`src.core` excluding contracts) | Foundation, contracts, core | `numpy`, `yaml` |
 | Shared UI (`src.ui_common`) | Foundation, contracts, shared UI | None |
 | Pygame (`src.ui_pygame`) | Foundation, contracts, core, shared UI, Pygame | `PIL`, `numpy`, `pygame` |
-| Desktop entry point (`game_pygame.py`) | All runtime layers, entry point | None |
+| Desktop entry point (`game_pygame.py`) | Foundation, contracts, core, shared UI, Pygame, desktop entry point | None |
+| Terminal (`src.ui_terminal`) | Foundation, contracts, core, shared UI, terminal | None |
+| Terminal entry point (`game_terminal.py`) | Terminal, terminal entry point | None |
 
 The standard library is available in every layer, except known display/device
-modules (Pygame, retired curses, tkinter and related roots) are excluded from
-foundation, contracts, core and shared UI. Third-party roots correspond to
+modules (Pygame, curses, tkinter and related roots) are excluded from
+foundation, contracts, core and shared UI. Curses belongs to the terminal layer;
+Pygame and other graphics libraries are not permitted in terminal runtime code.
+Neither frontend may import the other. Third-party roots correspond to
 declared runtime dependencies in [pyproject.toml](../pyproject.toml).
 A new dependency or architectural layer requires a reviewed change to this
 policy; do not use unqualified imports or dynamic loading to bypass it.
@@ -62,9 +62,14 @@ injects its choice popup factory into the runtime choice state. The runtime
 does not import the scene.
 
 `src/ui_pygame/` is the supported player-facing frontend. It translates input
-into core operations and renders core state and results. The retired curses UI
-is preserved at the `curses-ui-final` Git tag and is not a second supported
-runtime.
+into core operations and renders core state and results. The original
+curses UI remains in Git history at commit `a980649`.
+The new [terminal playtest frontend](TERMINAL_PLAYTEST.md) is a checkout-only
+development surface under `src/ui_terminal`, not a supported campaign runtime.
+Its input loop adapts the archived selector to shared `UiCommand` values,
+calls the same character factory, progression and battle APIs, and isolates
+all writable data before importing the core. The retired callback compatibility
+layer is not restored.
 
 `ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
 main menu and shared selector/modal family use normalized input and explicit stack

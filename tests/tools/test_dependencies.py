@@ -76,6 +76,22 @@ class TestDependencyGate(unittest.TestCase):
         self.assertTrue(any("deferred import 'src.ui_pygame.game'" in error for error in errors))
         self.assertTrue(any("display and device" in error for error in errors))
 
+    def test_terminal_is_a_separate_frontend(self) -> None:
+        self.write("src/ui_terminal/__init__.py")
+        self.write(
+            "src/ui_terminal/game.py",
+            "import curses\nfrom src.core import logic\nfrom src.ui_common import input\n",
+        )
+        self.write("src/core/logic.py")
+        self.write("game_terminal.py", "from src.ui_terminal.game import main\n")
+        inventory = scan(self.root)
+        self.assertEqual(inventory.errors + boundary_errors(inventory), [])
+        self.write("src/ui_terminal/game.py", "import pygame\nfrom src.ui_pygame import game\n")
+        self.write("src/ui_pygame/game.py", "import curses\nfrom src.ui_terminal import game\n")
+        self.write("src/core/logic.py", "from src.ui_terminal import game\n")
+        errors = boundary_errors(scan(self.root))
+        self.assertEqual(len(errors), 5)
+
     def test_runtime_cannot_import_development_tools(self) -> None:
         self.write("tools/analytics/combat_simulator.py")
         self.write(

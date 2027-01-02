@@ -20,6 +20,18 @@ Record results against this baseline. Do not alter combat numbers merely to
 resolve an observation; promote a reproducible defect to a focused regression
 or a proposed, separately approved tuning slice.
 
+## Terminal playtest acceptance
+
+Use the [terminal playtest instructions](../TERMINAL_PLAYTEST.md). In a tmux
+session, create a Human Warrior, spend its point, choose floor one, select a
+Green Slime, attack, inspect the combat log and inspect earned XP/inventory.
+Repeat with a copied current Mage save and choose an ability and consumable.
+Detach at an action prompt, reconnect from a different terminal size, and
+verify the same actor opportunity and HP/MP are retained; try a small pane,
+resize, and abandon a fight. Verify the original save remains unchanged.
+Record terminal client, size, TERM and results. Automated PTY smoke evidence
+does not establish actual tmux or mobile client acceptance.
+
 ## Campaign continuity acceptance
 
 Start a new character (schema-2 saves are intentionally incompatible). Follow
