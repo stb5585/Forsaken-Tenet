@@ -421,6 +421,10 @@ class Jinkin(Familiar):
         return fam_level_str
 
 
+# The promotion choice catalog is shared by both frontends.
+WARLOCK_FAMILIAR_TYPES = (Homunculus, Fairy, Mephit, Jinkin)
+
+
 # summons
 class Summons(Character):
     """

@@ -56,3 +56,9 @@ def test_scroll_message_and_safe_text():
     CursesMenu(screen).message("Log", "\n".join("Line " + str(i) for i in range(40)))
     assert terminal_text("hello\x1b[2J\nè") == "hello [2J ?"
     assert any("Line 10" in line for line in screen.lines)
+
+
+def test_naming_handles_resize_backspace_and_cancel():
+    menu = CursesMenu(Screen([127, ord("y"), curses.KEY_RESIZE, 10, 27]))
+    assert menu.text("Name", default="Fox") == "Foy"
+    assert menu.text("Name", default="Fairy") is None

@@ -84,6 +84,16 @@ and claims live with their tile implementation. Both frontends call these
 operations; tile and quest APIs retain the authored gates, coordinates and
 persisted flags. No frontend calls the other.
 
+`src/core/combat/action_interface.py` owns shared combat selector eligibility
+and option catalogs (spells, skills, scrolls, summons and contract terms).
+Both frontends retain presentation, stage secondary choices before executing
+a core intent, and clear temporary weapon/contract parameters after the
+attempt. Terminal support turns use the BattleEngine owner-support API;
+target scopes derive from the actual acting ability owner. Permanent class
+choices use the shared promotion preview and `purchase_node` transaction,
+including the familiar type catalog and Xenid validation; no terminal-only
+progression rules are introduced.
+
 `ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
 main menu and shared selector/modal family use normalized input and explicit stack
 transitions. This includes load, choice/reward, popup menus, town/shop/storage

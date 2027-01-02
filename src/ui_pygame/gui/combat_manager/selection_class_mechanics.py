@@ -5,6 +5,11 @@ from __future__ import annotations
 import pygame
 
 from src.core.classes import ability_mechanics, astromancer, bard, demonologist, promotion_kits
+from src.core.combat.action_interface import (
+    contract_terms,
+    living_summon_names,
+    spell_theft_choices,
+)
 
 from ..combat_runtime import CombatInputState, combat_action_result
 from ..confirmation_popup import ChoicePopup
@@ -195,9 +200,7 @@ class ClassMechanicSelectionMixin:
         summon = None
         "Show summon selection menu and return selected summon name."
         summons = getattr(player_char, "summons", {}) or {}
-        summon_names = [
-            name for name, summon in summons.items() if self._living_summon_available(summon)
-        ]
+        summon_names = living_summon_names(player_char)
         if not summon_names:
             self.combat_view.add_combat_message("No summons available!")
             yield from combat_action_result(self, self._pause_with_events_flow(500))
@@ -243,11 +246,6 @@ class ClassMechanicSelectionMixin:
 
         selection_result = yield CombatInputState(self, draw, handle)
         return selection_result
-
-    @staticmethod
-    def _living_summon_available(summon) -> bool:
-        is_alive = getattr(summon, "is_alive", None)
-        return bool(is_alive()) if callable(is_alive) else True
 
     def _select_runic_boost_spell(self, player_char, enemy):
         return run_flow(self, self._select_runic_boost_spell_flow(player_char, enemy))
@@ -317,21 +315,7 @@ class ClassMechanicSelectionMixin:
         item_list = None
         spell = None
         "Show Steal As Well spell/scroll selection and return the selected name."
-        from src.core import items as core_items
-
-        options = [
-            name
-            for name, spell in player_char.spellbook["Spells"].items()
-            if spell.subtyp not in {"Support", "Movement"}
-            and spell.cost <= player_char.mana.current
-        ]
-        options.extend(
-            (
-                item_name
-                for item_name, item_list in player_char.inventory.items()
-                if item_list and isinstance(item_list[0], core_items.InscribedSpellScroll)
-            )
-        )
+        options = list(spell_theft_choices(player_char))
         if not options:
             self.combat_view.add_combat_message("No spell theft options are ready!")
             yield from combat_action_result(self, self._pause_with_events_flow(500))
@@ -404,18 +388,7 @@ class ClassMechanicSelectionMixin:
                 self.combat_view.add_combat_message(quote.get("reason", "The patron refuses."))
                 yield from combat_action_result(self, self._pause_with_events_flow(700))
                 return None
-            costs = quote["costs"]
-            lines = [
-                f"{quote['patron']} demands {costs['gold']} gold.",
-                f"Misbehavior risk: {int(quote['misbehavior_chance'] * 100)}%",
-            ]
-            if costs.get("item"):
-                lines.append("Additional demand: one potion.")
-            permanent = costs.get("permanent")
-            if permanent:
-                lines.append(
-                    f"Additional demand: permanent {permanent['amount']} {permanent['stat']}."
-                )
+            lines = contract_terms(quote)
             if not demonologist.can_pay_quote(player_char, quote):
                 self.combat_view.add_combat_message("You cannot pay that price.")
                 yield from combat_action_result(self, self._pause_with_events_flow(700))

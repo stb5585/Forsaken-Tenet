@@ -112,6 +112,7 @@ def test_declined_discard_retries_selection_without_pre_turn():
 
     engine = Mock()
     engine.available_actions = ["Attack"]
+    engine.encounter.living_members = []
     engine.attacker.spellbook = {}
     engine.target_scope_for_action.return_value = "self"
     intent = object()
@@ -121,7 +122,7 @@ def test_declined_discard_retries_selection_without_pre_turn():
     from unittest.mock import patch
 
     with patch("src.ui_terminal.combat._combat_body", return_value=[]):
-        assert _select_intent(engine, menu, []) is intent
+        assert _select_intent(engine, menu, []).intent is intent
     engine.pre_turn.assert_not_called()
     engine.prepare_intent.assert_called_once_with("Attack", None)
 
@@ -143,6 +144,7 @@ def test_real_cast_and_consumable_use():
     assert purchase_node(player, "mage.ability.firebolt").success
     potion = items.HealthPotion()
     player.modify_inventory(potion)
+    player.health.current = max(1, player.health.max - 5)
     tile = map_tiles.CavePath0(1, 1, 1)
     player.change_location(1, 1, 1)
     player.world_dict[(1, 1, 1)] = tile

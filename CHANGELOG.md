@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Extend the terminal playtest frontend with shared combat eligibility,
+  weapon and contract selection, Calling, companion, repertoire, rune and
+  stolen-spell selectors, summon support, paired target focus and gated
+  promotions with permanent class choices. Route graphical shortcuts through
+  their existing secondary selectors; preserve core rules and save isolation.
+
 - Share special dungeon interactions and fixed optional-instance passages
   across graphical and terminal playtesting. Add the five dungeon expeditions,
   copied-save tavern basement route, local guard combat/retreat, record and

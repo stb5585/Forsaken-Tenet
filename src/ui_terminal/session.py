@@ -16,18 +16,17 @@ from src.core.player import DIRECTIONS
 from src.core.player.creation import create_player_character
 from src.core.progression import (
     PRIMARY_ATTRIBUTES,
-    NodeKind,
     NodeState,
     available_nodes,
     ensure_progression,
     increase_attribute,
-    purchase_node,
 )
 from src.core.races import races_dict
 from src.core.save_system import SaveManager
 from src.ui_common.input import UiCommand
 
 from .combat import AbandonPlaytest, run_combat
+from .progression import purchase_with_choices
 
 # Exact classes intentionally exclude unported story and boss subclasses.
 # Unsupported tile entry is blocked before position, quest or inventory mutation.
@@ -657,13 +656,11 @@ class TerminalApplication:
         self.last_message = f"Combat: {outcome.result}"
 
     def progression(self):
-        """Purchase ordinary nodes or attributes using the core progression service."""
+        """Purchase available nodes, promotions, or attributes through core services."""
         player = self.player_char
         state = ensure_progression(player)
         nodes = [
-            status.node
-            for status in available_nodes(player)
-            if status.state == NodeState.AVAILABLE and status.node.kind != NodeKind.PROMOTION
+            status.node for status in available_nodes(player) if status.state == NodeState.AVAILABLE
         ]
         options = [f"{node.name} ({node.cost} PP)" for node in nodes]
         attributes = list(PRIMARY_ATTRIBUTES)
@@ -672,24 +669,26 @@ class TerminalApplication:
         if not options:
             self.menu.message(
                 "Progression",
-                "No supported purchases available. Promotion choice screens are deferred.",
+                "No purchases available.",
             )
             return
         index = self.menu.choose(
             "Progression",
             options,
-            body=(
-                f"{state.unspent_points} PP | {state.unspent_attribute_points} AP",
-                "Promotion and additional-choice screens are deferred.",
-            ),
+            body=(f"{state.unspent_points} PP | {state.unspent_attribute_points} AP",),
         )
         if index is None:
             return
         if index < len(nodes):
-            result = purchase_node(player, nodes[index].id)
+            result = purchase_with_choices(player, nodes[index], self.menu)
+            if result is None:
+                return
         else:
             result = increase_attribute(player, attributes[index - len(nodes)])
-        self.menu.message("Progression", result.message)
+        message = result.message
+        if getattr(result, "removed_equipment", ()):
+            message += "\nReturned to inventory: " + ", ".join(result.removed_equipment)
+        self.menu.message("Progression", message)
 
     def equip_item(self):
         """Select from legal slots using the real inventory and equipment service."""

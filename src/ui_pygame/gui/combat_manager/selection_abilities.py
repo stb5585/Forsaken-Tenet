@@ -5,7 +5,11 @@ from __future__ import annotations
 import pygame
 
 from src.core.classes import paladin, promotion_kits
-from src.core.combat.action_interface import combat_item_is_usable
+from src.core.combat.action_interface import (
+    combat_item_is_usable,
+    combat_spell_is_selectable,
+    inscribed_scroll_choices,
+)
 from src.core.combat.battle_engine import STOLEN_SCROLL_CHOICE_PREFIX
 
 from ..combat_runtime import CombatInputState, combat_action_result
@@ -84,7 +88,6 @@ class AbilitySelectionMixin:
 
     def _select_spell_flow(self, player_char, enemy):
         """Show spell selection menu and return selected spell name."""
-        from src.core import items as core_items
         from src.core.abilities.descriptions import described_selection_text
 
         spell_entries = [
@@ -94,18 +97,15 @@ class AbilitySelectionMixin:
                 described_selection_text(player_char, spell, in_combat=True),
             )
             for name, spell in player_char.spellbook["Spells"].items()
-            if not getattr(spell, "passive", False)
-            and (not getattr(spell, "exploration_cast", False))
-            and (getattr(spell, "subtyp", None) != "Movement" or name == "Volitation")
+            if combat_spell_is_selectable(name, spell)
         ]
         scroll_entries = [
             (
                 f"{STOLEN_SCROLL_CHOICE_PREFIX}{item_name}",
                 f"{item_name} (Scroll)",
-                getattr(item_list[0], "description", ""),
+                getattr(player_char.inventory[item_name][0], "description", ""),
             )
-            for item_name, item_list in player_char.inventory.items()
-            if item_list and isinstance(item_list[0], core_items.InscribedSpellScroll)
+            for item_name in inscribed_scroll_choices(player_char)
         ]
         entries = spell_entries + scroll_entries
         if not entries:

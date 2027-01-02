@@ -800,21 +800,6 @@ class CombatLifecycleMixin:
             )
             if not selected_spell:
                 return None
-            spell = actor.spellbook.get("Spells", {}).get(selected_spell)
-            calling_category = getattr(spell, "category", "")
-            class_name = str(getattr(getattr(actor, "cls", None), "name", ""))
-            if (
-                calling_category
-                and class_name == "Thaumaturgist"
-                and (
-                    not (
-                        yield from combat_action_result(
-                            self, self._choose_calling_xenid_flow(actor, enemy, calling_category)
-                        )
-                    )
-                )
-            ):
-                return None
             choice = selected_spell
         elif action == "Runic Boost":
             selected_spell = yield from combat_action_result(
@@ -859,23 +844,6 @@ class CombatLifecycleMixin:
             if not selected_skill:
                 return None
             choice = selected_skill
-            if selected_skill == "Weapon Swap":
-                skill_obj = actor.spellbook.get("Skills", {}).get(selected_skill)
-                selected_weapon = yield from combat_action_result(
-                    self, self._select_combat_weapon_flow(actor, enemy, skill_obj)
-                )
-                if selected_weapon is None:
-                    return None
-                skill_obj.selected_weapon = selected_weapon
-            if selected_skill == "Call Contract":
-                intent = yield from combat_action_result(
-                    self, self._select_contract_intent_flow(player_char, enemy)
-                )
-                if not intent:
-                    return None
-                skill_obj = actor.spellbook.get("Skills", {}).get("Call Contract")
-                if skill_obj:
-                    skill_obj.pending_intent = intent
         elif action == "Resolve":
             selected_skill = yield from combat_action_result(
                 self, self._select_resolve_ability_flow(actor, enemy)
@@ -912,17 +880,38 @@ class CombatLifecycleMixin:
             if not callable(is_disarmed) or not is_disarmed():
                 self.combat_view.add_combat_message("Not disarmed!")
                 return None
+        pending_skill_choice = None
+        if engine_action == "Cast Spell":
+            spell = actor.spellbook.get("Spells", {}).get(choice)
+            calling_category = getattr(spell, "category", "")
+            class_name = str(getattr(getattr(actor, "cls", None), "name", ""))
+            if calling_category and class_name == "Thaumaturgist":
+                if not (
+                    yield from combat_action_result(
+                        self, self._choose_calling_xenid_flow(actor, enemy, calling_category)
+                    )
+                ):
+                    return None
         if engine_action == "Use Skill" and choice == "Weapon Swap":
             skill_obj = actor.spellbook.get("Skills", {}).get(choice)
             if skill_obj is None:
                 return None
-            if getattr(skill_obj, "selected_weapon", None) is None:
-                selected_weapon = yield from combat_action_result(
-                    self, self._select_combat_weapon_flow(actor, enemy, skill_obj)
-                )
-                if selected_weapon is None:
-                    return None
-                skill_obj.selected_weapon = selected_weapon
+            selected_weapon = yield from combat_action_result(
+                self, self._select_combat_weapon_flow(actor, enemy, skill_obj)
+            )
+            if selected_weapon is None:
+                return None
+            pending_skill_choice = (skill_obj, "selected_weapon", selected_weapon)
+        if engine_action == "Use Skill" and choice == "Call Contract":
+            intent = yield from combat_action_result(
+                self, self._select_contract_intent_flow(player_char, enemy)
+            )
+            if not intent:
+                return None
+            skill_obj = actor.spellbook.get("Skills", {}).get(choice)
+            if skill_obj is None:
+                return None
+            pending_skill_choice = (skill_obj, "pending_intent", intent)
         if choice is not None:
             self._render_combat_frame(self._selection_frame_player(player_char), enemy, [], -1)
             if not getattr(self, "_runtime_combat_active", False):
@@ -938,30 +927,37 @@ class CombatLifecycleMixin:
         actor_hp_before = getattr(getattr(actor, "health", None), "current", 0)
         enemy_name_before = enemy.name
         slot_cb = None
-        if action in {"Skills", "Resolve", "Bursts"} and choice:
+        if engine_action == "Use Skill" and choice:
             skill_obj = actor.spellbook.get("Skills", {}).get(choice)
             if skill_obj and skill_obj.name == "Slot Machine":
 
                 def slot_cb(_u, _t):
                     return self._show_slot_machine_reveal(actor, enemy)
 
-        if support_mode:
-            result = self.engine.execute_summoner_support_action(
-                engine_action, choice=choice, slot_machine_callback=slot_cb
-            )
-        elif encounter is not None and hasattr(self.engine, "target_scope_for_action"):
-            scope = self.engine.target_scope_for_action(engine_action, choice)
-            target_ids = (
-                (self.engine.focus_target_id,) if scope == TargetScope.SINGLE_OPPONENT else ()
-            )
-            result = self.engine.execute_intent(
-                ActionIntent(action_id=engine_action, choice=choice, target_ids=target_ids),
-                slot_machine_callback=slot_cb,
-            )
-        else:
-            result = self.engine.execute_intent(
-                self.engine.prepare_intent(engine_action, choice), slot_machine_callback=slot_cb
-            )
+        if pending_skill_choice:
+            pending_skill, attribute, value = pending_skill_choice
+            setattr(pending_skill, attribute, value)
+        try:
+            if support_mode:
+                result = self.engine.execute_summoner_support_action(
+                    engine_action, choice=choice, slot_machine_callback=slot_cb
+                )
+            elif encounter is not None and hasattr(self.engine, "target_scope_for_action"):
+                scope = self.engine.target_scope_for_action(engine_action, choice)
+                target_ids = (
+                    (self.engine.focus_target_id,) if scope == TargetScope.SINGLE_OPPONENT else ()
+                )
+                result = self.engine.execute_intent(
+                    ActionIntent(action_id=engine_action, choice=choice, target_ids=target_ids),
+                    slot_machine_callback=slot_cb,
+                )
+            else:
+                result = self.engine.execute_intent(
+                    self.engine.prepare_intent(engine_action, choice), slot_machine_callback=slot_cb
+                )
+        finally:
+            if pending_skill_choice:
+                setattr(pending_skill, attribute, None)
         damage_to_enemy = max(0, enemy_hp_before - enemy.health.current)
         favored_msg = ability_mechanics.consume_favored_enemy_bonus_message(player_char)
         if damage_to_enemy > 0:

@@ -60,6 +60,19 @@ bosses, the Liora battle, underground spring and scripted realm transitions
 remain blocked. These are disposable playtests; NPC quest turn-in and campaign
 save/export remain unported.
 
+Using copied promoted-class saves, cancel then commit Weapon Swap, Call
+Contract (read every term), Runic Boost, Repertoire, Steal As Well and a
+stolen scroll. Compare resources and turn results with PyGame. Confirm a
+Calling once, exercise a live Xenid's attack, owner support item/skill and
+Recall; check cancellation and support opportunity accounting. Compare a
+Beast Master companion command, tame naming and Slot Machine result log;
+for a paired encounter, switch focus without taking a turn and target each
+revealed enemy. Open a gated promotion preview, cancel its confirmation and
+class choice, then commit; compare points, class, equipment returns, Paladin
+vow, Warlock familiar/name and permanent Xenid choice with PyGame. Close the
+terminal session and verify the source save is unchanged. Repeat on a short
+SSH/tmux pane; verify full contract and promotion text can be scrolled.
+
 ## Campaign continuity acceptance
 
 Start a new character (schema-2 saves are intentionally incompatible). Follow
