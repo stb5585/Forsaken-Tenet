@@ -736,32 +736,13 @@ class ShopScreen(TownScreenBase):
 
     def _build_buy_rows(self, item_classes):
         """Return visible buy rows for one item class list."""
-        rows = []
-        tier = town_services.shop_stock_tier(self.player_char)
-        for item_class in item_classes:
-            item = item_class()
-
-            if not town_services.shop_item_available(
-                self.player_char,
-                item,
-                tier=tier,
-                secret=self.background_image == "dungeon.png",
-                ignore_stock=self.ignore_rarity_filter,
-            ):
-                continue
-
-            # Calculate adjusted cost based on charisma (race-aware).
-            adj_scale = self.player_char.shop_price_scale()
-            adj_cost = max(1, int(item.value * adj_scale * self.price_multiplier))
-
-            # Count owned items
-            owned = 0
-            if item.name in self.player_char.inventory:
-                owned = len(self.player_char.inventory[item.name])
-
-            # Store item data (no formatting needed - we render at fixed positions)
-            rows.append((item.name, item, adj_cost, owned))
-        return rows
+        return town_services.buy_rows(
+            self.player_char,
+            item_classes,
+            secret=self.background_image == "dungeon.png",
+            ignore_stock=self.ignore_rarity_filter,
+            multiplier=self.price_multiplier,
+        )
 
     def _build_sell_list(self, itemdict):
         """Build item list for selling."""
@@ -773,7 +754,7 @@ class ShopScreen(TownScreenBase):
             owned = len(items_list)
 
             # Calculate sell price (half value, adjusted by charisma; race-aware).
-            sell_price = int((item.value // 2) * self.player_char.shop_sell_price_multiplier())
+            sell_price = town_services.sell_price(self.player_char, item)
 
             # Store item data (no formatting needed - we render at fixed positions)
             self.item_list.append((name, item, sell_price, owned))

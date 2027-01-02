@@ -490,11 +490,6 @@ class TestPlayerProgression:
         self, monkeypatch
     ):
         player = TestGameState.create_player(class_name="Warrior", race_name="Human")
-        calls = []
-        player.modify_inventory = lambda item, num=1, subtract=False, **_kwargs: calls.append(
-            (item.name, subtract)
-        )
-
         assert player.equip("Helmet", items.IronHelm(), check=True) is True
         assert player.equipment["Helmet"].name == "Iron Helm"
 
@@ -502,14 +497,14 @@ class TestPlayerProgression:
         assert player.equip("Weapon", SimpleNamespace(subtyp="Sword")) is False
 
         player.cls.equip_check = lambda item, slot: True
-        two_hander = SimpleNamespace(name="Great Pike", subtyp="Polearm", handed=2)
+        two_hander = items.Partisan()
+        assert not player.equip("Weapon", two_hander)  # Cannot equip unowned gear.
+        player.modify_inventory(two_hander)
         assert player.equip("Weapon", two_hander) is True
         assert player.equipment["Weapon"] is two_hander
         assert player.equipment["OffHand"].subtyp == "None"
-        assert (
-            any(name == "No OffHand" or "No OffHand" == name for name, _subtract in calls) is False
-        )
-        assert any(subtract is True and name == "Great Pike" for name, subtract in calls)
+        assert "No OffHand" not in player.inventory
+        assert two_hander.name not in player.inventory
 
         enforced = []
         player.spellbook["Skills"]["Jump"] = SimpleNamespace(
@@ -517,13 +512,20 @@ class TestPlayerProgression:
             enforce_modification_limit=lambda _player: enforced.append(True) or ["Long"],
         )
         ring = items.PowerRing()
+        player.modify_inventory(ring)
         assert player.equip("Ring", ring) is True
         assert enforced == [True]
 
     def test_equip_updates_visibility_sight_and_flight_flags(self):
         player = TestGameState.create_player(class_name="Warrior", race_name="Human")
         player.cls.equip_check = lambda item, slot: True
-        player.modify_inventory = lambda *_args, **_kwargs: None
+        for item in (
+            items.PlateMail(),
+            items.Tarnhelm(),
+            items.HelmOfRostam(),
+            items.LevitationPendant(),
+        ):
+            player.modify_inventory(item)
 
         player.sight = True
         player.equipment["Pendant"] = items.VisionPendant()
@@ -545,10 +547,10 @@ class TestPlayerProgression:
         player.equip("Helmet", items.HelmOfRostam())
         assert player.invisible is False
 
-        player.equip(
-            "Pendant", SimpleNamespace(name="Levitation Necklace", subtyp="Pendant", handed=0)
-        )
+        assert player.equip("Pendant", items.LevitationPendant())
         assert player.flying is True
+        assert player.equip("Pendant", items.NoPendant())
+        assert player.flying is False
 
     def test_action_and_movement_helpers_cover_transform_move_forward_and_stairs(self):
         player = TestGameState.create_player(class_name="Lycan", race_name="Human", level=12)

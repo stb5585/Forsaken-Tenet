@@ -132,15 +132,12 @@ class ShopManager(TownScreenBase):
             )
             return
 
-        weapon_cls = dict(options).get(choice)
-        if weapon_cls is None:
+        success, message = town_services.craft_ultimate_weapon(self.player_char, choice)
+        if not success:
+            self.presenter.show_message(message)
             return
-        weapon = weapon_cls()
-        self.player_char.modify_inventory(weapon)
-        del self.player_char.special_inventory["Unobtainium"]
         self.presenter.show_message(
-            f"{intro}\n\nGive me a moment and I will make you an ultimate weapon...\n\n"
-            f"I present to you the mighty {weapon.name}!"
+            f"{intro}\n\nGive me a moment and I will make you an ultimate weapon...\n\n{message}"
         )
 
     def visit_alchemist(self):
@@ -298,9 +295,7 @@ class ShopManager(TownScreenBase):
             return
 
         handed = handed_choice
-        weapon_groups = dict(items_module.items_dict["Weapon"][handed])
-        if handed == "2-Handed":
-            weapon_groups.pop("Staff", None)
+        weapon_groups = town_services.weapon_groups(handed)
         weapon_tabs = self._available_item_groups(weapon_groups)
         if not weapon_tabs:
             return
@@ -349,10 +344,7 @@ class ShopManager(TownScreenBase):
 
     def buy_jewelry(self):
         """Buy rings and pendants from one tabbed jeweler browser."""
-        jewelry_tabs = {
-            "Rings": items_module.items_dict["Accessory"]["Ring"],
-            "Pendants": items_module.items_dict["Accessory"]["Pendant"],
-        }
+        jewelry_tabs = town_services.jewelry_groups()
         self._buy_with_shop_screen(jewelry_tabs, "Jewelry")
 
     def buy_scrolls(self, background_image="town.png"):
@@ -383,54 +375,19 @@ class ShopManager(TownScreenBase):
 
     def buy_alchemist_goods(self):
         """Buy alchemist stock from one tabbed browser."""
-        alchemist_tabs = {
-            "Health Potions": self._health_potion_item_classes(),
-            "Mana Potions": self._mana_potion_item_classes(),
-            "Status Items": self._status_item_classes(),
-        }
+        alchemist_tabs = town_services.alchemist_groups(self.player_char)
         self._buy_with_shop_screen(alchemist_tabs, "Alchemist Goods")
 
     def buy_thieves_guild_goods(self):
         """Buy keys, blank scrolls, and miscellaneous contraband from the Thieves Guild."""
-        misc_dict = dict(items_module.items_dict.get("Misc", {}))
-        tools = list(misc_dict.get("Key", []))
-        tools.extend(cls for cls in misc_dict.get("Scroll", []) if cls is items_module.BlankScroll)
-        for label, item_classes in misc_dict.items():
-            if label in {
-                "Key",
-                "Scroll",
-                "Magic Tool",
-                "Toxin Reagent",
-                "Toxin",
-                "Ammunition",
-                "Crossbow Bolts",
-            }:
-                continue
-            tools.extend(item_classes)
-        guild_tabs = {"Tools": tools} if self._has_available_items(tools) else {}
-        guild_tabs["Toxins"] = [items_module.MildToxin]
-        guild_tabs["Ammunition"] = [items_module.ThrowingDaggers]
-        guild_tabs["Crossbows"] = list(items_module.items_dict["OffHand"].get("Crossbow", []))
-        guild_tabs["Crossbow Bolts"] = list(
-            items_module.items_dict["Misc"].get("Crossbow Bolts", [])
-        )
+        guild_tabs = town_services.guild_groups()
+        if not self._has_available_items(guild_tabs["Tools"]):
+            guild_tabs.pop("Tools")
         self._buy_with_shop_screen(guild_tabs, "Thieves Guild Goods")
 
     def buy_magic_shop_goods(self):
         """Buy spell scrolls, staves, tomes, rods, and musical instruments."""
-        spell_scrolls = [
-            cls
-            for cls in items_module.items_dict["Misc"].get("Scroll", [])
-            if cls is not items_module.BlankScroll
-        ]
-        magic_tabs = {
-            "Spell Scrolls": spell_scrolls,
-            "Staves": items_module.items_dict["Weapon"]["2-Handed"].get("Staff", []),
-            "Tomes": items_module.items_dict["OffHand"].get("Tome", []),
-            "Rods": items_module.items_dict["OffHand"].get("Rod", []),
-            "Musical Instruments": self._musical_instrument_item_classes(),
-            "Magic Items": items_module.items_dict["Misc"].get("Magic Tool", []),
-        }
+        magic_tabs = town_services.magic_shop_groups()
         self._buy_with_shop_screen(
             {label: item_classes for label, item_classes in magic_tabs.items() if item_classes},
             "Magic Shop Goods",
@@ -442,23 +399,11 @@ class ShopManager(TownScreenBase):
 
     def _health_potion_item_classes(self):
         """Return checkpoint-appropriate health potion classes."""
-        potion_classes = [items_module.HealthPotion]
-        tier = town_services.shop_stock_tier(self.player_char)
-        if tier >= 2:
-            potion_classes.append(items_module.GreatHealthPotion)
-        if tier >= 4:
-            potion_classes.append(items_module.SuperHealthPotion)
-        return potion_classes
+        return town_services.health_potion_classes(self.player_char)
 
     def _mana_potion_item_classes(self):
         """Return checkpoint-appropriate mana potion classes."""
-        potion_classes = [items_module.ManaPotion]
-        tier = town_services.shop_stock_tier(self.player_char)
-        if tier >= 2:
-            potion_classes.append(items_module.GreatManaPotion)
-        if tier >= 4:
-            potion_classes.append(items_module.SuperManaPotion)
-        return potion_classes
+        return town_services.mana_potion_classes(self.player_char)
 
     def _potion_item_classes(self):
         """Return checkpoint-appropriate restorative potion classes."""
@@ -466,17 +411,7 @@ class ShopManager(TownScreenBase):
 
     def _musical_instrument_item_classes(self):
         """Return musical instruments sold by the Magic Shop."""
-        return [
-            items_module.Lute,
-            items_module.Mbira,
-            items_module.Lyre,
-            items_module.Tambourine,
-            items_module.Accordina,
-            items_module.Didgeridoo,
-            items_module.Sitar,
-            items_module.Bagpipes,
-            items_module.Shamisen,
-        ]
+        return town_services.musical_instrument_classes()
 
     def buy_equipment(self, item_list, category_name, background_image="town.png"):
         """Generic equipment buying interface using ShopScreen."""
@@ -534,7 +469,7 @@ class ShopManager(TownScreenBase):
             if remaining <= 0:
                 self.presenter.show_message(f"You already carry the maximum number of {item.name}.")
                 continue
-            max_qty = min(self.player_char.gold // cost, remaining) if cost > 0 else remaining
+            max_qty = town_services.purchase_limit(self.player_char, item, cost)
 
             qty_popup = QuantityPopup(self.presenter, item.name, cost, max_qty)
             quantity = qty_popup.show(
@@ -546,32 +481,17 @@ class ShopManager(TownScreenBase):
             if quantity is None or quantity == 0:
                 continue
 
-            total_cost = cost * quantity
-
-            if self.player_char.gold < total_cost:
-                self.presenter.show_message(f"Not enough gold! Need {total_cost}g")
-                # Update the shop screen to reflect current gold
+            equip_actions = self._equip_actions_for_purchase(item, quantity)
+            success, message = town_services.purchase_item(self.player_char, item, quantity, cost)
+            if not success:
+                self.presenter.show_message(message)
                 shop_screen.draw_all()
                 continue
-
-            if quantity > 99 - len(self.player_char.inventory.get(item.name, ())):
-                self.presenter.show_message(f"There is no room for {quantity} more {item.name}.")
-                continue
-
-            equip_actions = self._equip_actions_for_purchase(item, quantity)
-
-            # Purchase items
-            self.player_char.gold -= total_cost
-            if equip_actions:
-                for _ in range(quantity):
-                    self.player_char.modify_inventory(self._fresh_shop_item(item))
-            else:
-                self.player_char.modify_inventory(item, num=quantity)
 
             # Show transaction summary in popup
             summary_popup = ConfirmationPopup(
                 self.presenter,
-                f"Purchased {quantity}x {item.name}!\n\nGold remaining: {self.player_char.gold}",
+                message,
                 show_buttons=False,
             )
             summary_popup.show(
@@ -582,13 +502,6 @@ class ShopManager(TownScreenBase):
 
             # Update item list to reflect new owned count
             shop_screen.update_item_list(itemdict, "Buy")
-
-    @staticmethod
-    def _fresh_shop_item(item):
-        try:
-            return item.__class__()
-        except TypeError:
-            return item
 
     @staticmethod
     def _slot_label(slot: str) -> str:
@@ -947,10 +860,7 @@ class ShopManager(TownScreenBase):
 
         while True:
             # Build sellable inventory (exclude ultimate items)
-            sellable = {}
-            for name, items_list in self.player_char.inventory.items():
-                if items_list and not items_list[0].ultimate:
-                    sellable[name] = items_list
+            sellable = town_services.sellable_inventory(self.player_char)
 
             if not sellable:
                 # Capture current shop background to avoid flicker
@@ -1011,14 +921,13 @@ class ShopManager(TownScreenBase):
             )
 
             if confirm:
-                self.player_char.gold += total_gold
-                self.player_char.modify_inventory(item, num=quantity, subtract=True)
+                _, message = town_services.sell_item(self.player_char, item, quantity, sell_price)
 
                 # Show transaction summary in popup using captured background
                 shop_screen.draw_all(do_flip=False)
                 summary_popup = ConfirmationPopup(
                     self.presenter,
-                    f"Sold {quantity}x {item.name} for {total_gold}g!\n\nGold: {self.player_char.gold}",
+                    message,
                     show_buttons=False,
                 )
                 summary_popup.show(

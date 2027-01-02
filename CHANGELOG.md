@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- Share character inventory and town-service operations between the graphical
+  and terminal frontends: public shop catalogs/prices and transactions, locker
+  and milestone rewards, actual town recovery, gated Church/crypt/Grove
+  services and class crafting. Add terminal inventory, equipment previews,
+  companion roster and Jump configuration. Preserve independently charged
+  items during bulk purchases/transfers and reject equipment changes that
+  would lose returned gear; recognize the actual Levitation Pendant in equip
+  and stat previews. Keep the starter care package in the authored locker
+  and isolate all terminal writes from campaign saves.
+
 - Extend the terminal playtest frontend with shared combat eligibility,
   weapon and contract selection, Calling, companion, repertoire, rune and
   stolen-spell selectors, summon support, paired target focus and gated

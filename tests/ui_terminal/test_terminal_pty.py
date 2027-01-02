@@ -26,7 +26,7 @@ pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux PTY quali
 
 
 @pytest.mark.parametrize(
-    "scenario", ["resize-combat", "keyed-door", "instance-return", "promotion"]
+    "scenario", ["resize-combat", "keyed-door", "instance-return", "promotion", "town-locker"]
 )
 def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scenario):
     import fcntl
@@ -150,6 +150,27 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scena
             expect(b"Promoted to Paladin")
             send(b"\n")
             expect(b"Human Paladin")
+            send(b"q")
+            expect(b"terminal playtest")
+            send(b"q")
+        elif scenario == "town-locker":
+            expect(b"Playtest staging")
+            send(b"4")
+            expect(b"Barracks storage")
+            send(b"2")
+            expect(b"Retrieve items")
+            send(b"2")
+            expect(b"Health Potion x5")
+            send(b"1")
+            expect(b"Quantity 1/5")
+            send(b"61")
+            expect(b"Retrieved 5x Health Potion")
+            send(b"\n")
+            expect(b"Inspect locker")
+            send(b"q")
+            expect(b"Town services")
+            send(b"q")
+            expect(b"Playtest staging")
             send(b"q")
             expect(b"terminal playtest")
             send(b"q")
