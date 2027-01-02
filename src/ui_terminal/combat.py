@@ -162,7 +162,7 @@ def _select_intent(engine, menu, messages):
 
 
 def run_combat(player, tile, menu, *, game=None):
-    """Play one real ordinary encounter; cancellation throws away the whole session."""
+    """Play one real encounter; cancellation throws away the whole session."""
     enemy = tile.enemy
     if enemy is None:
         raise ValueError("Combat requires an existing tile enemy")
@@ -217,7 +217,7 @@ def run_combat(player, tile, menu, *, game=None):
     record(outcome.message)
     if outcome.result == "defeat":
         record(getattr(player, "last_death_message", ""))
-    # Ordinary paths do not preserve a resolved hostile between encounters.
+    # The exploration caller restores a live fixed guard after escape, if applicable.
     tile.enemy = None
     player.state = "normal"
     menu.message(f"Combat result: {outcome.result}", "\n".join(messages))

@@ -11,8 +11,8 @@ from src.core import (
     map_tiles,
     opening_story,
     quest_progress,
+    special_dungeon,
 )
-from src.core.constants import BASEMENT_BREACH
 from src.core.player import DIRECTIONS
 from src.paths import PYGAME_ASSETS_DIR
 
@@ -58,10 +58,7 @@ class DungeonInteractionMixin:
             self.player_char.to_town()
             self.running = False
             return
-        if (
-            isinstance(current_tile, map_tiles.BasementPassage)
-            and (current_tile.x, current_tile.y, current_tile.z) == BASEMENT_BREACH
-        ):
+        if special_dungeon.passage_requires_confirmation(current_tile):
             decision = yield from self._show_dungeon_choice_flow(
                 "Behind the shelves, the wall crumbles into a low dirt burrow. Climb through?",
                 ["Climb through", "Stay here"],
@@ -70,7 +67,7 @@ class DungeonInteractionMixin:
                 return
         # The explicit passage interaction takes priority over adjacent objects.
         if isinstance(current_tile, map_tiles.InstancePassage):
-            if current_tile.traverse(self.player_char):
+            if special_dungeon.traverse_passage(self.player_char, current_tile, confirmed=True):
                 self._sync_realm_scoped_effects()
                 self._sync_dungeon_music()
                 self._mark_view_dirty()
@@ -121,36 +118,14 @@ class DungeonInteractionMixin:
             adjacent_tile = self.player_char.world_dict.get(adjacent_pos)
             if adjacent_tile and "SecretShop" in type(adjacent_tile).__name__:
                 adjacent_secret_shop = adjacent_tile
-        if isinstance(current_tile, (map_tiles.InstanceRecordTile, map_tiles.FoundryReleaseTile)):
-            if isinstance(current_tile, map_tiles.InstanceRecordTile):
-                message = current_tile.inspect_record(self.player_char)
-                title = current_tile.dialogue_title
-            else:
-                message = current_tile.release(self.player_char)
-                title = "Silent Foundry"
-            if message:
-                progress = quest_progress.record_location(
-                    self.player_char, (current_tile.x, current_tile.y, current_tile.z)
-                )
-                if progress:
-                    self.add_message(progress.rstrip())
-                self._mark_view_dirty()
-                yield from action_result(self._show_dungeon_dialogue_flow(message, title=title))
-        elif isinstance(current_tile, map_tiles.PatrolRecordTile):
-            yield from action_result(
-                self._show_dungeon_dialogue_flow(current_tile.record_text(), title="Patrol Record")
-            )
-        elif isinstance(current_tile, map_tiles.GrottoChannelTile):
-            message = current_tile.restore(self.player_char)
-            if message:
-                progress = quest_progress.record_location(
-                    self.player_char, (current_tile.x, current_tile.y, current_tile.z)
-                )
-                if progress:
-                    self.add_message(progress.rstrip())
+        if special_dungeon.is_record_interaction(current_tile):
+            notice = special_dungeon.inspect_record(self.player_char, current_tile)
+            if notice.text:
+                if notice.progress:
+                    self.add_message(notice.progress.rstrip())
                 self._mark_view_dirty()
                 yield from action_result(
-                    self._show_dungeon_dialogue_flow(message, title="Rootbound Grotto")
+                    self._show_dungeon_dialogue_flow(notice.text, title=notice.title)
                 )
         elif "SecretShop" in tile_type or adjacent_secret_shop:
             shop_tile = current_tile if "SecretShop" in tile_type else adjacent_secret_shop
@@ -377,11 +352,12 @@ class DungeonInteractionMixin:
                 yield from self._game_special_event_flow("Relic Room", message=discovery_message)
             else:
                 self.add_message(discovery_message)
-            result = quest_progress.collect_relic(self.player_char, z, triangulus_answer=answer)
+            result = special_dungeon.collect_relic(
+                self.player_char, relic_tile, triangulus_answer=answer
+            )
             if not result.collected:
                 self.add_message("The relic remains on its pedestal.")
                 return
-            relic_tile.read = True
             self._cached_frame = None
             self._mark_view_dirty()
             if result.quest_message:
@@ -396,7 +372,7 @@ class DungeonInteractionMixin:
 
     def _handle_warp_point_flow(self, warp_tile):
         """Handle warp point interaction - return to town."""
-        if not getattr(self.player_char, "warp_point", False):
+        if not special_dungeon.warp_authorized(self.player_char):
             self.add_message("The warp point is inactive. It looks like it requires authorization.")
             return
         choice = yield from action_result(
@@ -407,11 +383,11 @@ class DungeonInteractionMixin:
         if choice == 0:
             self.add_message("Warping to town...")
             yield from action_result(self._show_town_entry_loading_screen_flow())
-            self.player_char.to_town()
-            self.running = False
+            if special_dungeon.use_warp_point(self.player_char, warp_tile, confirmed=True):
+                self.running = False
         else:
+            special_dungeon.use_warp_point(self.player_char, warp_tile)
             self.add_message("You remain in the dungeon.")
-            warp_tile.warped = False
 
     def _game_special_event_flow(self, name, **kwargs):
         native = getattr(self.game, "_special_event_flow", None)
@@ -429,40 +405,23 @@ class DungeonInteractionMixin:
         if communion:
             self.add_message(communion.strip())
 
-        progress = map_tiles.get_chalice_progress(self.player_char)
-        map_ready = bool(progress and progress.get("Hooded") and not progress.get("Map"))
-        has_excaliper = "Excaliper" in self.player_char.special_inventory
-
-        # Backfill old saves/states where Excaliper was already obtained but tile wasn't marked read.
-        if has_excaliper and hasattr(boulder_tile, "read") and not boulder_tile.read:
-            boulder_tile.read = True
-
-        if hasattr(boulder_tile, "read") and boulder_tile.read and not map_ready:
+        options = map_tiles.boulder_options(self.player_char, boulder_tile)
+        if options.read and not options.map_ready:
             self.add_message("Just a broken boulder where you found that sword.")
             return
-
-        # Check if player has drunk from the spring
-        spring_tile = self.player_char.world_dict.get((4, 9, 3))
-        if spring_tile and hasattr(spring_tile, "drink") and spring_tile.drink:
-            if not getattr(boulder_tile, "read", False):
-                yield from self._game_special_event_flow("Boulder")
+        if options.sword:
+            yield from self._game_special_event_flow("Boulder")
+            if map_tiles.claim_boulder_sword(self.player_char, boulder_tile):
                 self.add_message("You find a magnificent sword embedded in the boulder!")
                 self.add_message("You obtained: Excaliper!")
-                self.player_char.modify_inventory(items.Excaliper(), rare=True)
-                boulder_tile.read = True
-        else:
+        elif not getattr(self.player_char.world_dict.get((4, 9, 3)), "drink", False):
             self.add_message("An oddly placed boulder. Nothing seems special about it.")
 
-        if map_ready and getattr(boulder_tile, "read", False):
+        options = map_tiles.boulder_options(self.player_char, boulder_tile)
+        if options.map_ready and options.read:
             yield from self._game_special_event_flow("Chalice Map")
-            self.add_message("You find a weathered map tucked inside a crevice.")
-            self.player_char.modify_inventory(items.ChaliceMap(), rare=True, quest=True)
-            progress["Map"] = True
-            map_tiles.sync_chalice_map_description(self.player_char)
-            chalice_quest = self.player_char.quest_dict["Side"]["The Holy Grail of Quests"]
-            chalice_quest["Help Text"] = (
-                "Bring the map to the Sergeant at the barracks for help deciphering it."
-            )
+            if map_tiles.claim_boulder_map(self.player_char, boulder_tile):
+                self.add_message("You find a weathered map tucked inside a crevice.")
 
     def _interact_underground_spring(self, spring_tile):
         return run_flow(self, self._interact_underground_spring_flow(spring_tile))
@@ -631,9 +590,8 @@ class DungeonInteractionMixin:
             return
 
         yield from self._game_special_event_flow("Unobtainium")
-        self.add_message("You spot Unobtainium on the ground and pick it up!")
-        self.player_char.modify_inventory(items.Unobtainium(), rare=True, quest=True)
-        unobtainium_tile.visited = True
+        if special_dungeon.claim_unobtainium(self.player_char, unobtainium_tile):
+            self.add_message("You spot Unobtainium on the ground and pick it up!")
 
     def _interact_dead_body(self, body_tile):
         return run_flow(self, self._interact_dead_body_flow(body_tile))

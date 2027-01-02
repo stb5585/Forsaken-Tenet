@@ -75,8 +75,14 @@ Shared dungeon interaction policy lives in
 `src/core/dungeon_interactions.py`: movement commitment, terrain/door checks,
 stair landing, lock consent and consumption, mimic setup, and staged chest
 rewards. Frontends own modal timing, battle display and loot presentation;
-scripted story flows are not exposed by the terminal allowlist. Existing
+unported scripted story flows are blocked by the terminal allowlist. Existing
 trap, gathering and quest-location services remain authoritative.
+`src/core/special_dungeon.py` coordinates fixed instance passage consent,
+record/environment inspection, passive notices, local guard retreat,
+warp authorization, relic and vault collection. Boulder reward eligibility
+and claims live with their tile implementation. Both frontends call these
+operations; tile and quest APIs retain the authored gates, coordinates and
+persisted flags. No frontend calls the other.
 
 `ScreenRuntime` owns the Pygame event pump and migrated screen lifecycle. The
 main menu and shared selector/modal family use normalized input and explicit stack

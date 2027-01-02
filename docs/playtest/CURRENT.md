@@ -39,8 +39,26 @@ Key prompt, inspect loot/Chest Lock and interact again to confirm no duplicate.
 Test a mimic encounter (victory opens; flee does not), enter the stairs at
 (3, 0, 1) both directions and use the paired ladders at (0, 19, 2).
 Compare trap warning/disarm, Red Alert entry, fire damage and specialist
-harvest in PyGame and terminal. Verify unavailable story/instance landings
-remain blocked, and no source save write occurs.
+harvest in PyGame and terminal. Verify unavailable scripted landings remain
+blocked, and no source save write occurs.
+
+Using copied saves near each fixed passage, enter and return from the
+Watchpost, Grotto, Conservatory, Foundry and Survey Station. Verify coordinates
+and facing, no extra depth/cache reward, and automatic versus explicit record
+updates. Inspect the grotto channel and foundry release before and after their
+authored prerequisites; compare quest progress and repeat interactions in
+both frontends. Flee a local guard, verify retreat and retry, defeat the
+guard, then cross the cleared room without a second reward. From a copied
+basement save, cancel/confirm the breach and return via its fixed exit and
+basement stairs; verify town staging without an invented town entry.
+
+Cancel Triangulus's identity choice and then collect the relic once; compare
+resource restoration and quest progress with PyGame. Test unauthorized warp,
+cancel and confirm, conditional boulder rewards, vault ore once before
+stepping onto its tile, and gated Joffrey recovery. Verify live campaign
+bosses, the Liora battle, underground spring and scripted realm transitions
+remain blocked. These are disposable playtests; NPC quest turn-in and campaign
+save/export remain unported.
 
 ## Campaign continuity acceptance
 

@@ -11,14 +11,15 @@ from pathlib import Path
 import pytest
 
 from src.core import items
+from src.core.constants import WATCHPOST_ENTRANCE
 from src.core.player.creation import create_player_character
 from src.core.save_system import SaveManager
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux PTY qualification")
 
 
-@pytest.mark.parametrize("exercise_door", [False, True], ids=["resize-combat", "keyed-door"])
-def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, exercise_door):
+@pytest.mark.parametrize("scenario", ["resize-combat", "keyed-door", "instance-return"])
+def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, scenario):
     import fcntl
     import pty
     import termios
@@ -27,10 +28,13 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, exerc
     monkeypatch.setattr(SaveManager, "SAVE_DIR", str(source))
     monkeypatch.setattr(SaveManager, "TMP_DIR", str(tmp_path / "temporary"))
     player = create_player_character("Human", "Warrior", name="PTY Hero")
-    if exercise_door:
+    if scenario == "keyed-door":
         player.change_location(12, 18, 1)
         player.facing = "west"
         player.modify_inventory(items.OldKey())
+    elif scenario == "instance-return":
+        player.change_location(*WATCHPOST_ENTRANCE)
+        player.facing = "east"
     assert SaveManager.save_player(player, "hero.save")
     file = source / "hero.save"
     original = file.read_bytes()
@@ -69,7 +73,7 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, exerc
     try:
         expect(b"Load copy: hero.save")
         send(b"2")
-        if exercise_door:
+        if scenario == "keyed-door":
             expect(b"Dungeon practice")
             send(b"1")
             expect(b"A locked door blocks your path.")
@@ -83,6 +87,15 @@ def test_real_terminal_session_copy_resize_and_exit(tmp_path, monkeypatch, exerc
             expect(b"You unlock and open the door with an Old Key!")
             send(b"1")
             expect(b"Moved forward.")
+            send(b"q")
+            expect(b"terminal playtest")
+            send(b"q")
+        elif scenario == "instance-return":
+            expect(b"Dungeon practice")
+            send(b"6")
+            expect(b"Abandoned Watchpost")
+            send(b"6")
+            expect(b"Dungeon floor 2")
             send(b"q")
             expect(b"terminal playtest")
             send(b"q")

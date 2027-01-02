@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Share special dungeon interactions and fixed optional-instance passages
+  across graphical and terminal playtesting. Add the five dungeon expeditions,
+  copied-save tavern basement route, local guard combat/retreat, record and
+  environment actions, relics, warp points, boulder rewards, vault ore and
+  Joffrey recovery to the terminal allowlist. Preserve authored access,
+  encounter settlement, quest updates, and save schema; scripted realm and
+  main-boss encounters remain deferred.
+
 - Share dungeon lock, chest/mimic/loot and stair-landing operations between
   graphical and terminal playtesting; port keyed doors, ordinary chests,
   stairs/ladders, traps, fire and specialist gathering without changing authored

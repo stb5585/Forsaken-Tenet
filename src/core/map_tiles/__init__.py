@@ -213,6 +213,9 @@ from .special import (
     Rotator,
     Trap,
     UndergroundSpring,
+    boulder_options,
+    claim_boulder_map,
+    claim_boulder_sword,
 )
 from .traps import (
     DEATHCAP_CHANCE,

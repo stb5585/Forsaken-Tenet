@@ -1,6 +1,6 @@
 # Execution plan: terminal frontend restoration
 
-Status: Active — PR 183 merged; second ordinary dungeon interaction slice review-ready.
+Status: Active — PR 184 merged; third special interaction/optional instance slice review-ready.
 
 ## Goal and scope
 
@@ -30,8 +30,14 @@ Status: Active — PR 183 merged; second ordinary dungeon interaction slice revi
   fire, gathering and Seeker mapping behavior. Preserve all graphical
   storyline/instance gates and popup grant timing.
 - [ ] Manual acceptance of shared interaction slice (see playtest queue).
-- [ ] Port scripted special interactions/optional instances and ability
-  selectors in separate bounded slices.
+- [x] Third slice: share special-tile coordination, paired expedition
+  passages, record/Locate updates, environment prerequisites, and local
+  guard settlement/retreat. Port supported relic/warp/boulder/vault/Joffrey
+  interactions and copied-save basement traversal.
+- [ ] Manual acceptance of special interactions and optional expeditions.
+- [ ] Port additional ability selectors in a separate bounded slice.
+- [ ] Port remaining special interactions (spring/Nimue, water communion,
+  scripted realm entry/defeat/exit and Liora) with their existing gates.
 - [ ] Later slices: town, quest/dialogue and scripted boss flow; genuine
   campaign save/export only after the corresponding gates are covered.
 
@@ -77,6 +83,24 @@ dependency architecture, asset budget, ability taxonomy, deterministic
 contact fit, strict typing and compilation gates passed. Both frontend
 flows retain their own presentation and call the shared service.
 Full-suite coverage and actual manual tmux/phone acceptance remain required.
+
+## Third-slice verification
+
+Starting revision: master `37bdcf0` (merged PR 184). Reuse the authored
+passage and record tile APIs, quest services, BattleEngine and guard retreat
+contract. No maps, balance, quest policy, save schema or distribution changes.
+Live campaign bosses and the Funhouse, Cambion and Liminal/final-realm
+scripted transitions remain blocked. The new PTY passage case verifies a
+Watchpost round trip and the unchanged original save checksum. Eight real
+PyGame runtime replays passed: patrol-report, watchpost, grotto, conservatory,
+foundry, polaris-survey, keyed-door and spring.
+212 focused terminal, PyGame, map-tile, expedition and dependency regressions
+passed, including 19 new controller cases and all three PTY scenarios.
+Repository-wide Black (796 files), isort, source Ruff, context, dependency
+architecture, asset budget, ability taxonomy, deterministic contact fit,
+strict typing (31 source files), compilation and diff whitespace checks
+passed. Actual tmux/mobile acceptance and the full CI coverage suite remain
+required.
 
 ## Handoff
 
